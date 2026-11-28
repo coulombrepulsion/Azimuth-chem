@@ -1030,8 +1030,8 @@ Spectrum reads the result of a calculation: energies and convergence, vibrations
 - «File → Open a calculation result…» – an output of ORCA (`.out`), Gaussian (`.log`), xtb, Psi4 and other programs.
 - An output of Quantum ESPRESSO (`pw.out`) – «File → Open…» or dropped on the window (0.249.1): in the folder of a run of a crystal project it opens that project with this run in Spectrum; elsewhere the crystal of the output becomes a new project, the run is copied into it (without the folder `out` of the wave functions), and Spectrum shows its results.
 - «File → Open orbitals…» – Molden, fchk, an ORCA output; «File → Open CUBE (3D)…».
-- Teaching ORCA results (energy, vibrations, an orbital) are in the «File» menu, without files.
-- «Edit → Use geometry from result» moves the final structure to Compass.
+- Teaching ORCA results (energy, vibrations, an orbital) are in the menu «File → Teaching examples» (0.249.35), without files.
+- «Result → Use geometry from result» moves the final structure to Compass.
 
 The file name, the program, the termination and the energy are in the status line at the bottom. The folder icon in this line opens the «Анализ» subfolder of the result – the CSV tables of all analyses and the outputs of Multiwfn.
 
@@ -1165,7 +1165,7 @@ Table: Analysis tables
 
 ### Reaction energy diagram
 
-1. «File → Reaction diagram…» or the «To the reaction diagram» button above an open result (it becomes a stage).
+1. «Tools → Reaction diagram…» or the «To the reaction diagram» button above an open result (it becomes a stage).
 2. «Stages from files…» – choose the results of the reactants, the transition state and the products: each file becomes a stage of its own (in the order of names; «Up» and «Down» reorder them). If a stage has two substances (A + B), choose the stage and click «Add to the stage…». Numbers from a paper or from the blackboard – «Type in…». A double click on a stage renames it.
 3. At the top choose the quantity (ΔE, ΔE₀ with zero-point vibrations, ΔH, ΔG), the units, T and P and the stage to count from. ΔH and ΔG need a frequency calculation. For reactions in solution where the number of molecules changes (A + B → C), check «Standard state 1 mol/L».
 4. Under the diagram – the barriers (‡ – a transition state, it has exactly one imaginary frequency) and the reaction energy. The ⚠ signs are checks: atoms or charge do not balance, different levels of theory, extra imaginary frequencies, normal termination not confirmed.

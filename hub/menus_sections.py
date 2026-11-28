@@ -651,55 +651,82 @@ def sextant_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
 
 
 def spectrum_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu, quit_, print3d_window):
-    """The menus of spectrum (self is the hub window)."""
+    """The menus of spectrum (self is the hub window). 0.249.35 (the owner: «пересмотри меню Спектра все», the layout
+    agreed on a preview): «Файл» — the project, the files to open, the examples in a submenu, the program; «Результат»
+    (in the place of «Правка» of one item) — the file of the result and what is taken from it; «Вид» — only the tabs
+    the result has, by their groups; «Инструменты» — the reaction and the energies of several files, the
+    thermochemistry, the reference tables. «Отчёт об ошибке…» is in «Справка» only."""
+    examples = menu(
+        'Учебные примеры',
+        'Открыть пример…', 'Учебный результат ORCA', 'Учебные колебания ORCA', 'Учебная орбиталь (3D)',
+    )
     files = menu(
         'Файл',
         'Новый проект с расчётами…', 'Открыть проект…', 'Молекулы и расчёты проекта…',
         'Сохранить', None,
         'Открыть результат расчёта…',
         studio.recent_menu,
-        'Перечитать файл',
         'Открыть CUBE (3D)…',
         'Открыть орбитали…',
-        own('Диаграмма реакции…', studio.reaction_diagram),
-        'Открыть пример…',
-        None,
-        'Учебный результат ORCA',
-        'Учебные колебания ORCA',
-        'Учебная орбиталь (3D)',
+        examples,
         None,
         'Настройки…',  # the preferences of the whole program
-        'Отчёт об ошибке…',
         quit_,
     )
-    edit = menu('Правка')
     adopt = own('Взять геометрию из результата', studio.adopt_geometry)
-    edit.addAction(adopt)
-    edit.aboutToShow.connect(lambda: adopt.setEnabled(studio.use_geometry.isEnabled()))
+    result = menu(
+        'Результат',
+        'Перечитать файл',
+        'Показать файл в папке',
+        None,
+        adopt,
+        own('Методика расчёта…', lambda: studio.spectrum_tools.methods_dialog()),
+    )
+    result.aboutToShow.connect(lambda: adopt.setEnabled(studio.use_geometry.isEnabled()))
     view = menu('Вид')
     tabs = studio.result_tabs
     group = QActionGroup(view)
     group.setExclusive(True)
-    for index in range(tabs.count()):
-        item = own(to_source(tabs.tabText(index)), lambda checked=False, i=index: tabs.setCurrentIndex(i), True)
-        item.setText(tabs.tabText(index))
-        group.addAction(item)
-        view.addAction(item)
-    view.aboutToShow.connect(
-        lambda: [a.setChecked(i == tabs.currentIndex()) for i, a in enumerate(group.actions())]
-    )
+    # the tabs by their groups (results_page: «Результат», «Спектры», «Волновая функция»), a line between the groups;
+    # a tab the result has not is not in the menu (all twelve were listed and the hidden ones did nothing)
+    order, lines = [], []
+    groups = getattr(tabs, 'group_of', None)
+    titles = [groups(i) if callable(groups) else '' for i in range(tabs.count())]
+    for title in dict.fromkeys(titles):
+        if order:
+            lines.append(view.addSeparator())
+        for index in [i for i in range(tabs.count()) if titles[i] == title]:
+            item = own(to_source(tabs.tabText(index)), lambda checked=False, i=index: tabs.setCurrentIndex(i), True)
+            item.setText(tabs.tabText(index))
+            group.addAction(item)
+            view.addAction(item)
+            order.append((index, item, len(lines)))
+
+    def shown():
+        seen = set()
+        for index, item, part in order:
+            visible = tabs.isTabVisible(index)
+            item.setVisible(visible)
+            item.setChecked(index == tabs.currentIndex())
+            if visible:
+                seen.add(part)
+        for k, line in enumerate(lines):  # a line only between two groups with tabs
+            line.setVisible(k + 1 in seen and any(p <= k for p in seen))
+
+    view.aboutToShow.connect(shown)
     tools = menu(  # the Chemcraft tools that work on results
         'Инструменты',
-        own('Изотопный пик молекулярного иона…', lambda: studio.spectrum_tools.show_isotopes()),
+        own('Диаграмма реакции…', studio.reaction_diagram),
         own('Энергии из нескольких файлов…', lambda: studio.spectrum_tools.energies_of_files()),
+        None,
         own('Доли по Больцману…', lambda: studio.spectrum_tools.boltzmann_dialog()),
         own('Равновесие двух форм…', lambda: studio.spectrum_tools.equilibrium_dialog()),
         own('Заторможенный ротатор…', lambda: studio.spectrum_tools.hindered_rotor_dialog()),
-        own('Методика расчёта…', lambda: studio.spectrum_tools.methods_dialog()),
+        own('Изотопный пик молекулярного иона…', lambda: studio.spectrum_tools.show_isotopes()),
         None,
         own('Множители частот…', lambda: studio.vibrations.open_factor_table()),
         own('Опытные данные для молекулы…', lambda: self._measured_data()),
         own('Пересчёт единиц…', lambda: self._unit_converter()),
     )
     helps = help_menu()
-    return [(m.title(), m) for m in (files, edit, view, tools, helps)]
+    return [(m.title(), m) for m in (files, result, view, tools, helps)]

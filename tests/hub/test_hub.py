@@ -802,15 +802,28 @@ def test_section_menus_live_in_the_header(hub, app):
     items['Считать на этом компьютере'].trigger()
     assert hub.studio.where == 'local' and hub.studio.where_buttons['local'].isChecked()
     spectrum = menus('spectrum')
-    assert 'Открыть результат расчёта…' in spectrum['Файл'] and 'Новая молекула' not in spectrum['Файл']
-    assert spectrum['Вид'] == [
-        to_source(hub.studio.result_tabs.tabText(i)) for i in range(hub.studio.result_tabs.count())
-    ]
-    assert 'Изотопный пик молекулярного иона…' in spectrum['Инструменты']  # the tools of results
-    assert {'Множители частот…', 'Опытные данные для молекулы…', 'Пересчёт единиц…'} <= set(spectrum['Инструменты'])
+    # 0.249.35: «Результат» in the place of «Правка», the examples in a submenu, the tools together, «Вид» by groups
+    assert list(spectrum) == ['Файл', 'Результат', 'Вид', 'Инструменты', 'Справка']
+    assert spectrum['Файл'] == ['Новый проект с расчётами…', 'Открыть проект…', 'Молекулы и расчёты проекта…', 'Сохранить',
+                                'Открыть результат расчёта…', 'Недавние файлы', 'Открыть CUBE (3D)…', 'Открыть орбитали…',
+                                'Учебные примеры', 'Открыть пример…', 'Учебный результат ORCA', 'Учебные колебания ORCA',
+                                'Учебная орбиталь (3D)', 'Настройки…', 'Выход']
+    assert spectrum['Результат'] == ['Перечитать файл', 'Показать файл в папке', 'Взять геометрию из результата',
+                                     'Методика расчёта…']
+    tabs = hub.studio.result_tabs
+    assert sorted(spectrum['Вид']) == sorted(to_source(tabs.tabText(i)) for i in range(tabs.count()))
+    assert spectrum['Вид'][:4] == ['Энергии и частоты', 'Термохимия', 'Сходимость', 'Опыт']  # the group «Результат»
+    view = next(b.menu() for b in hub.header.menu_buttons if to_source(b.text()) == 'Вид')
+    view.aboutToShow.emit()  # only the tabs the result has
+    assert {to_source(a.text()) for a in view.actions() if not a.isSeparator() and a.isVisible()} == {
+        to_source(tabs.tabText(i)) for i in range(tabs.count()) if tabs.isTabVisible(i)}
+    assert spectrum['Инструменты'][:2] == ['Диаграмма реакции…', 'Энергии из нескольких файлов…']
+    assert {'Изотопный пик молекулярного иона…', 'Множители частот…', 'Опытные данные для молекулы…',
+            'Пересчёт единиц…'} <= set(spectrum['Инструменты'])
+    assert 'Отчёт об ошибке…' in spectrum['Справка'] and 'Отчёт об ошибке…' not in spectrum['Файл']
     hub.set_language('en')
     try:  # back to Russian even when it fails — the next tests of the hub read Russian tooltips
-        assert [b.text() for b in hub.header.menu_buttons] == ['File', 'Edit', 'View', 'Tools', 'Help']
+        assert [b.text() for b in hub.header.menu_buttons] == ['File', 'Result', 'View', 'Tools', 'Help']
     finally:
         hub.set_language('ru')
     hub.show_section(hub_window.HOME, animate=False)  # the home page has no header (the Atlas is on the site)

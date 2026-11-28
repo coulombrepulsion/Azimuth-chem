@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.35 — 28 November 2026
+
+- ### 0.249.35 — The menus of Spectrum
+
+The menus of Spectrum are grouped by meaning. A new menu «Result» holds the file and the geometry of the result and the methods text. «View» lists only the tabs of this result, by groups. The teaching examples are in a submenu of «File».
+
 ## 0.249.34 — 28 November 2026
 
 - ### 0.249.34 — Sorting and filtering of the tables
