@@ -224,7 +224,7 @@ The Azimuth window consists of the left panel and the working area of a section.
 - **The left panel.** At the top – the program icon, which opens the home page; under it – the «Back» and «Forward» buttons. Below – the sections: the Atlas (set apart by a line; the arrow ↗ reminds you that it opens in the browser), «Compass · Molecule», «Compass · Crystal», Sextant and Spectrum. At the bottom – the choice of language (Russian, English, Chinese), the theme, the settings and «About». The keys `Ctrl+1` … `Ctrl+5` also switch the sections.
 - **The section header** – the name of the section and its menus: «File», «Edit», «View», «Calculation» and the menus of the section itself (Compass has «Tools», «Project», «Server», the crystal has «Crystal»); the last one is always «Help».
 - **The working area** – the content of the section. At its top right there is a pale azimuth gyroscope on the background, at the bottom left – the picture of the section (a compass, a sextant, a spectrum). Since 0.245.0 the background has depth: the light falls from the upper left corner, the panels cast a soft shadow, and the pictures of the background are seen through the panels as through thick glass – slightly blurred and shifted; the left panel shows them the same way. On the home page the isolines of the electron density of a nitro group lie behind the panels (a model, not a calculation), and the gyroscope turns slowly: the outer ring, the inner ring and the needle. When you go to another section it comes smoothly to rest in the flat position with the needle to the north. The picture of a section in the lower left corner comes alive when the section opens (0.246.0): the needle of the compass swings and settles, the index arm of the sextant swings and stops, the bands of the spectrum rise one after another.
-- **Panels and tables** (0.249.33–0.249.34). The left and right panels of a section (in Sextant — «Task setup» and the column on the right, in Spectrum — the cards of «Vibrations and IR», «Energies and frequencies», «Experiment») are moved apart by the handle between them; the widths are kept until the next start. The same by height (0.249.37): the spectrum and the modes, the plots and tables of UV-Vis, NMR and convergence, the panels of delocalization. Any table is sorted by a click on a column header (a second click — descending, a third — as it was); a right click on the header filters by the column: a text the cell must contain, or a condition on the number («> 1.5», «<= 0», «2..5»). The header of a filtered column is underlined.
+- **Panels and tables** (0.249.33–0.249.34). The left and right panels of a section (in Sextant — «Task setup» and the column on the right, in Spectrum — the cards of «Vibrations and IR», «Energies and frequencies», «Experiment») are moved apart by the handle between them; the widths are kept until the next start. The same by height (0.249.37): the spectrum and the modes, the plots and tables of UV-Vis, NMR and convergence, the panels of delocalization. Any table is sorted by a click on a column header (a second click — descending, a third — as it was); a right click on the header filters by the column: a text the cell must contain, or a condition on the number («> 1.5», «<= 0», «2..5»). The header of a filtered column is underlined. «Help → Keyboard shortcuts…» (0.249.38) shows the keys of all the menu items of the section and of the window in one table. In Spectrum «File → Export» saves the plot of the tab (PNG or SVG), its table (CSV, in the order and with the filter set on the headers) or all the tables of the result into a folder.
 
 ![The home page: the «Continue» cards and the cards of the sections](img/home-en.jpg)
 
@@ -991,7 +991,7 @@ The password does not go into the settings of the program: it is kept until the 
 
 1. Choose «Server» in the calculation card. The «Processes» and «Memory» fields get a recommendation from the free resources of the server.
 2. Click «Run calculation». The input files are uploaded to the server, the job is put into the SLURM queue; the program follows it and downloads the result.
-3. A calculation on the server goes on after the program is closed. At the next start «Calculation → Calculation history…» → «Check on the server» follows it again and downloads the result without sending anything anew.
+3. A calculation on the server goes on after the program is closed. At the next start «View → Calculation history…» → «Check on the server» follows it again and downloads the result without sending anything anew.
 
 While a calculation runs on the server, the next one can be started: the running one goes into a window of its own, and the Sextant card takes the new one. «Server → Other calculations on the server» – the list of such windows (▶ running, ✓ finished). A calculation on this computer and calculations on the server run at the same time.
 
@@ -1014,7 +1014,7 @@ The «Files on the server» icon next to «Server…» opens a two-panel window:
 
 ### Calculation history
 
-«Calculation → Calculation history…» – the last 60 calculations started from Sextant: when, where (this computer or a server), what, and what state they are in now. «Open the result» opens the output of a finished calculation, «Folder» – its folder, «Check on the server» follows a server calculation again. If the connection broke at the moment of queuing, the calculation is marked «not known whether the server accepted it – check»: the check finds the job by the mark of the upload. A calculation closed before sending is marked «prepared, not sent» – it has to be started anew. «Clear the list» removes the entries; the calculation folders stay on the disk.
+«View → Calculation history…» – the last 60 calculations started from Sextant: when, where (this computer or a server), what, and what state they are in now. «Open the result» opens the output of a finished calculation, «Folder» – its folder, «Check on the server» follows a server calculation again. If the connection broke at the moment of queuing, the calculation is marked «not known whether the server accepted it – check»: the check finds the job by the mark of the upload. A calculation closed before sending is marked «prepared, not sent» – it has to be started anew. «Clear the list» removes the entries; the calculation folders stay on the disk.
 
 ### Back to Compass
 
@@ -1027,7 +1027,7 @@ Spectrum reads the result of a calculation: energies and convergence, vibrations
 ### How to open a result
 
 - The result of a calculation from Sextant opens by itself – in the tab from which the calculation was started.
-- «File → Open a calculation result…» – an output of ORCA (`.out`), Gaussian (`.log`), xtb, Psi4 and other programs.
+- «File → Open…» – an output of ORCA (`.out`), Gaussian (`.log`), xtb, Psi4 and other programs.
 - An output of Quantum ESPRESSO (`pw.out`) – «File → Open…» or dropped on the window (0.249.1): in the folder of a run of a crystal project it opens that project with this run in Spectrum; elsewhere the crystal of the output becomes a new project, the run is copied into it (without the folder `out` of the wave functions), and Spectrum shows its results.
 - «File → Open orbitals…» – Molden, fchk, an ORCA output; «File → Open CUBE (3D)…».
 - Teaching ORCA results (energy, vibrations, an orbital) are in the menu «File → Teaching examples» (0.249.35), without files.
@@ -1312,7 +1312,7 @@ Table: Sextant and the input file editor
 | `Ctrl+Enter` | Run the calculation or the queue |
 | `Ctrl+.` | Stop the calculation or the queue |
 | `Ctrl+F` / `F3` / `Shift+F3` | Find / find next / find previous |
-| `Ctrl+R` | Replace |
+| `Ctrl+H` (on a Mac `⌥⌘F`) | Replace |
 | `Ctrl+G` | Go to line |
 | `Ctrl+D` | Duplicate the line |
 | `Ctrl+Shift+K` | Delete the line |

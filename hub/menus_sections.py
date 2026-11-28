@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import QApplication
 from azimuth.i18n import to_source, tr
+from azimuth.text_editor import REPLACE_KEYS
 
 
 def _held():
@@ -21,6 +22,8 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     """The menus of compass (self is the hub window). grouped in submenus; the menus of Chemcraft (Файл, Правка, Вид,"""
     # Отображение, Инструменты, Расчёт) — everything Compass can do, also what was only a button
     acts, more = studio.chem_actions, studio.chem_menus
+    # «Обзор / выделение» is a mode of the mouse, not a command: checked while it is on (0.249.38)
+    browse = own('Обзор / выделение', lambda checked=False: studio.select_mode(0), checkable=True)
 
     # 0.249.36 (the owner: «давай» to the layout on a preview): «Файл» in five groups — new, the project, open (the
     # examples and «Мои молекулы» as submenus), save and «Экспорт», the tab; «Отчёт об ошибке…» in «Справка» only
@@ -62,7 +65,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         'Отменить',
         'Повторить',
         None,
-        'Обзор / выделение',
+        browse,
         menu('Выделение', studio.select_all_action, studio.select_none_action, studio.invert_action,
              studio.element_select_menu, None, acts['expand'], acts['whole'],
              acts['select_numbers'], acts['select_box']),
@@ -106,6 +109,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         more['guides'],  # «Векторы и плоскости»
         menu('Копирование', studio.copy_action, acts['copy_smiles'], studio.paste_action),
     )
+    edit.aboutToShow.connect(lambda: browse.setChecked(studio.build_mode.currentIndex() == 0))
     view = menu(
         'Вид',
         acts['isometry'],  # with «Перспектива», one of the two checked
@@ -566,7 +570,7 @@ def sextant_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         keyed('Повторить', studio.preview.redo, 'Ctrl+Shift+Z'),
         None,
         keyed('Найти…', pane.actions['find'], 'Ctrl+F'),
-        keyed('Заменить…', pane.actions['replace'], 'Ctrl+R'),
+        keyed('Заменить…', pane.actions['replace'], REPLACE_KEYS),  # Ctrl+R is «Перечитать файл» elsewhere
         keyed('Перейти к строке…', pane.actions['go_to'], 'Ctrl+G'),
         None,
         keyed('Закомментировать / раскомментировать', pane.actions['comment'], 'Ctrl+/'),
@@ -637,8 +641,7 @@ def sextant_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     calc.addAction(own('Указать программу…', studio.run_tool.choose_program))
     calc.addAction(own('Установить программы для расчёта…', lambda: studio.run_tool.install_tools_dialog()))
     calc.addSeparator()
-    calc.addAction(own('Папка расчёта', studio.run_tool.open_job_folder))
-    calc.addAction(own('История расчётов…', studio.run_tool.show_history))
+    calc.addAction(own('Папка расчёта', studio.run_tool.open_job_folder))  # «История расчётов…» — in «Вид» (0.249.38)
     calc.addAction(own('Методика расчёта…', lambda: studio.spectrum_tools.methods_dialog()))
     calc.aboutToShow.connect(
         lambda: (run.setEnabled(studio.run_button.isEnabled()), stop.setEnabled(studio.run_tool.job_running()))
@@ -655,6 +658,11 @@ def spectrum_menus(self, studio, menu, own, help_menu, picture_menu, compare_men
     (in the place of «Правка» of one item) — the file of the result and what is taken from it; «Вид» — only the tabs
     the result has, by their groups; «Инструменты» — the reaction and the energies of several files, the
     thermochemistry, the reference tables. «Отчёт об ошибке…» is in «Справка» only."""
+    # «Открыть…» as in Compass (0.249.38; was «Открыть результат расчёта…»): the outputs of the programs; no keys of its
+    # own — Ctrl+O is the «Открыть…» of the window, which opens an output here too
+    opened = own('Открыть…', studio.open_result_file)
+    opened.setToolTip(tr('Результат расчёта: ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC'))
+    export = self._spectrum_export_menu(menu, own)
     examples = menu(
         'Учебные примеры',
         'Открыть пример…', 'Учебный результат ORCA', 'Учебные колебания ORCA', 'Учебная орбиталь (3D)',
@@ -662,12 +670,14 @@ def spectrum_menus(self, studio, menu, own, help_menu, picture_menu, compare_men
     files = menu(
         'Файл',
         'Новый проект с расчётами…', 'Открыть проект…', 'Молекулы и расчёты проекта…',
-        'Сохранить', None,
-        'Открыть результат расчёта…',
+        'Сохранить', 'Сохранить как…', None,
+        opened,
         studio.recent_menu,
         'Открыть CUBE (3D)…',
         'Открыть орбитали…',
         examples,
+        None,
+        export,
         None,
         'Настройки…',  # the preferences of the whole program
         quit_,

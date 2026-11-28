@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.38 — 28 November 2026
+
+- ### 0.249.38 — Shortcuts and export
+
+«Help → Keyboard shortcuts…» shows all the keys in one table. Spectrum has «File → Export»: the plot, the table of the tab or all the tables at once. «Replace» in the editor is Ctrl+H now.
+
 ## 0.249.37 — 28 November 2026
 
 - ### 0.249.37 — Panels by height

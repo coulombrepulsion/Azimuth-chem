@@ -390,6 +390,7 @@
 - `modules/spectrum/result_analyses.py` — The analyses of a result in Spectrum that live on its tabs: the topology of the density, the maps and profiles, the delocalization, the excitations and their NTO, the density of states. Methods of SpectrumWorkspace (self is the window), …
 - `modules/spectrum/result_orbitals.py` — The orbitals and grids of a result in Spectrum: the CUBE window, the orbital window (Molden, fchk, an ORCA .gbw turned into Molden, an output with printed orbitals), the orbitals handed to the density panel of Compass. Methods of Spectru…
 - `modules/spectrum/results_page.py` — The page of Spectrum: the tabs of the result (ResultTabs over WholeTabBar), the cards, the pill of the status. results_page is a method of SpectrumWorkspace (self is the window), kept here to make workspace.py shorter.
+- `modules/spectrum/tab_export.py` — «Файл → Экспорт» of Spectrum: the plot and the table of the tab shown, all the tables of the result (0.249.38, the owner: «Сделай все» on the list of the menus — Spectrum had no export in its menus, only the buttons of the tabs).
 - `modules/spectrum/workspace.py` — SpectrumWorkspace: module-owned pages and operations. Contract: docs/MODULES.md.
 
 ## modules/spectrum/readers

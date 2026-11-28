@@ -8,8 +8,8 @@
     spaces and tabs shown, the zoom — with the keys of AkelPad, all in the context menu with their keys; the status line
     (line, column, selection, lines, INS/OVR, wrap).
 §2 KEYS (AkelPad, the defaults of its menus)
-    Ctrl+F find · F3 / Shift+F3 next / previous · Ctrl+F3 / Ctrl+Shift+F3 the selected word down / up · Ctrl+R
-    (and Ctrl+H) replace · Ctrl+G go to line · Ctrl+U word wrap · Insert overwrite · F5 date and time · Ctrl+D the line
+    Ctrl+F find · F3 / Shift+F3 next / previous · Ctrl+F3 / Ctrl+Shift+F3 the selected word down / up · Ctrl+H
+    (⌥⌘F on a Mac; Ctrl+R until 0.249.38 — it is «Перечитать файл» of the window) replace · Ctrl+G go to line · Ctrl+U word wrap · Insert overwrite · F5 date and time · Ctrl+D the line
     duplicated · Ctrl+Shift+K the line deleted · Alt+Up / Alt+Down the line moved · Tab / Shift+Tab the block indented /
     outdented · Ctrl+/ comment · Ctrl+Shift+U upper case · Ctrl+Shift+L lower case · Ctrl+Alt+U capitals · Ctrl+Up /
     Ctrl+Down the text scrolled · Ctrl+= / Ctrl+- / Ctrl+0 zoom (and Ctrl+wheel) · Ctrl+S save, Ctrl+O open (when the
@@ -49,6 +49,10 @@ from azimuth.text_highlight import guess_language, Highlighter, _Numbers, LANGUA
 PAIRS = {'(': ')', '[': ']', '{': '}'}
 CLOSING = {v: k for k, v in PAIRS.items()}
 
+# «Заменить…»: Ctrl+H (Windows, Linux), ⌥⌘F on a Mac (⌘H hides the program there) — not Ctrl+R, which is «Перечитать
+# файл» of Compass and Spectrum (0.249.38, the owner: «Сделай все» on the list of the menus)
+REPLACE_KEYS = 'Alt+Ctrl+F' if sys.platform == 'darwin' else 'Ctrl+H'
+
 # (key of the action, its title, its keys) — the context menu and the list of F1 are made of it
 KEYS = (
     ('find', 'Найти…', 'Ctrl+F'),
@@ -56,7 +60,7 @@ KEYS = (
     ('previous', 'Найти назад', 'Shift+F3'),
     ('word_next', 'Найти выделенное вниз', 'Ctrl+F3'),
     ('word_previous', 'Найти выделенное вверх', 'Ctrl+Shift+F3'),
-    ('replace', 'Заменить…', 'Ctrl+R'),
+    ('replace', 'Заменить…', REPLACE_KEYS),
     ('go_to', 'Перейти к строке…', 'Ctrl+G'),
     (None, None, None),
     ('duplicate', 'Дублировать строку', 'Ctrl+D'),
@@ -686,7 +690,7 @@ class EditorPane(QWidget):
         for key, _title, keys in KEYS:
             if key and keys:
                 self.keymap[QKeySequence(keys).toString()] = self.actions[key]
-        for keys, slot in (('Ctrl+H', self.actions['replace']), ('Ctrl+Shift+=', self.actions['zoom_in']),
+        for keys, slot in (('Ctrl+Shift+=', self.actions['zoom_in']),
                            ('Ctrl++', self.actions['zoom_in']), ('Ctrl+S', self._saved if save else None),
                            ('Ctrl+O', self._opened if open_ else None)):
             if slot is not None:  # without a file to save or open the keys stay those of the window

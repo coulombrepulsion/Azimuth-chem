@@ -6664,5 +6664,18 @@
   "Идут и ждут": "Running and waiting",
   "Сохранённые очереди…": "Saved queues…",
   "Учебные примеры": "Teaching examples",
-  "Примеры": "Examples"
+  "Примеры": "Examples",
+  "Клавиши раздела, открытого сейчас, и общие клавиши окна. В редакторе входного файла — свои клавиши: F1 в редакторе. Щелчок по заголовку сортирует, правая кнопка — фильтр.": "The keys of the section open now and the common keys of the window. The editor of the input file has keys of its own: F1 in the editor. A click on a header sorts, a right click filters.",
+  "Меню": "Menu",
+  "Команда": "Command",
+  "Окно": "Window",
+  "График вкладки (PNG, SVG)…": "Plot of the tab (PNG, SVG)…",
+  "Таблица вкладки (CSV)…": "Table of the tab (CSV)…",
+  "Все таблицы результата в папку…": "All tables of the result to a folder…",
+  "На этой вкладке нет графика.": "This tab has no plot.",
+  "На этой вкладке нет таблицы со строками.": "This tab has no table with rows.",
+  "Сохранено таблиц: {} — в папке {}.": "Tables saved: {} — in the folder {}.",
+  "Сохранить график": "Save the plot",
+  "Папка для таблиц результата": "Folder for the tables of the result",
+  "Результат расчёта: ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC": "A calculation result: ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC"
 }

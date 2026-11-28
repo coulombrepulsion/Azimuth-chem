@@ -105,6 +105,7 @@ class HubMenus:
                 own('Руководство', manual),
                 own('Что нового', journal),
                 own('Таблица Менделеева', elements_table),
+                own('Горячие клавиши…', lambda: self.show_shortcuts()),
                 menu('Справочник',
                      own('Единицы и константы', lambda: handbook('units')),
                      own('Растворители', lambda: handbook('solvents')),
@@ -235,6 +236,72 @@ class HubMenus:
         box.aboutToShow.connect(shown)
         return box
 
+    def shortcut_rows(self):
+        """(menu path, command, keys) of every item with keys of the menus of the section shown and of the window
+        (Studio) — the table of «Справка → Горячие клавиши…», made of the menus themselves, so it never differs from
+        them. The keys in the notation of the system (⌘ on a Mac)."""
+        from PySide6.QtGui import QKeySequence
+
+        rows, seen = [], set()
+
+        def walk(menu, path):
+            for action in menu.actions():
+                if action.isSeparator():
+                    continue
+                title = action.text().replace('&', '')
+                if action.menu() is not None:
+                    walk(action.menu(), path + [title])
+                    continue
+                keys = [k.toString(QKeySequence.SequenceFormat.NativeText) for k in action.shortcuts() if not k.isEmpty()]
+                if keys and (title, keys[0]) not in seen:
+                    seen.add((title, keys[0]))
+                    rows.append((' → '.join(path), title, ', '.join(keys)))
+
+        for menu in list(self._header_menus):
+            try:
+                if menu.parent() is not None and isinstance(menu.parent(), QMenu):
+                    continue  # a submenu: walked from its menu
+                walk(menu, [menu.title().replace('&', '')])
+            except RuntimeError:  # a menu of the header already deleted
+                continue
+        for action in self.studio.menuBar().actions():
+            if action.menu() is not None:
+                walk(action.menu(), [tr('Окно') + ': ' + action.menu().title().replace('&', '')])
+        return rows
+
+    def show_shortcuts(self, show=True):
+        """«Справка → Горячие клавиши…»: the keys of the section shown and of the window in one table (sorted and
+        filtered by its headers as every table)."""
+        from PySide6.QtWidgets import QDialog, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout
+
+        from azimuth.ui import button, label
+
+        rows = self.shortcut_rows()
+        box = QDialog(self)
+        box.setWindowTitle(tr('Горячие клавиши'))
+        layout = QVBoxLayout(box)
+        note = label(tr('Клавиши раздела, открытого сейчас, и общие клавиши окна. В редакторе входного файла — свои '
+                        'клавиши: F1 в редакторе. Щелчок по заголовку сортирует, правая кнопка — фильтр.'), 'subtitle')
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        table = QTableWidget(len(rows), 3)
+        table.setHorizontalHeaderLabels([tr('Меню'), tr('Команда'), tr('Клавиши')])
+        for r, row in enumerate(rows):
+            for c, text in enumerate(row):
+                table.setItem(r, c, QTableWidgetItem(text))
+        table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        table.verticalHeader().hide()
+        table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        layout.addWidget(table, 1)
+        layout.addWidget(button(tr('Закрыть'), box.accept))
+        box.resize(720, 560)
+        box.table = table
+        self.shortcuts_dialog = box
+        if show:
+            box.show()
+        return box
+
     def _examples_menu(self, menu):
         """«Файл → Примеры» of «Компас · Молекула» (0.249.36): the molecules of the program by their groups (the menu
         «Примеры молекул» of Studio, without «Мои молекулы» — they are a submenu of «Файл» of their own), then the
@@ -250,6 +317,40 @@ class HubMenus:
         for title in ('Открыть пример…', 'Учебная оптимизация ORCA'):
             box.addAction(self.studio_action(title))
         return box
+
+    def _spectrum_export_menu(self, menu, own):
+        """«Файл → Экспорт» of Spectrum (modules/spectrum/tab_export.py): the plot and the table of the tab shown, all
+        the tables of the result into a folder; a tab without a plot or a table says so."""
+        from modules.spectrum import tab_export
+
+        studio = self.studio
+
+        def plot():
+            found = tab_export.plot_of(studio.result_tabs.currentWidget())
+            if found is None:
+                studio.notify(tr('На этой вкладке нет графика.'), 6000)
+                return None
+            return tab_export.save_plot(studio, found)
+
+        def table():
+            tabs = studio.result_tabs
+            found = tab_export.table_of(tabs.currentWidget())
+            if found is None:
+                studio.notify(tr('На этой вкладке нет таблицы со строками.'), 6000)
+                return None
+            return tab_export.save_table(studio, found, name=tab_export.slug(tabs.tabText(tabs.currentIndex())))
+
+        def every():
+            written = tab_export.save_all(studio, studio.result_tabs)
+            if written:
+                studio.notify(tr('Сохранено таблиц: {} — в папке {}.').format(len(written), written[0].parent), 9000)
+            return written
+
+        return menu('Экспорт',
+                    own('График вкладки (PNG, SVG)…', plot),
+                    own('Таблица вкладки (CSV)…', table),
+                    None,
+                    own('Все таблицы результата в папку…', every))
 
     def _delete_atoms_action(self, own):
         """«Удалить выбранные атомы» with its key Delete shown as a key (it was «(Delete)» in the text); the key
@@ -274,6 +375,7 @@ class HubMenus:
             own('Входной файл', studio.show_input_card),
             expand,
             own('Окно расчёта', studio.show_job_window),
+            own('История расчётов…', studio.run_tool.show_history),  # from «Расчёт» (0.249.38): what was calculated
             None,
             compass,
             spectrum,

@@ -1361,3 +1361,34 @@ def test_the_search_of_critical_points_says_why(window, monkeypatch):
     panel.multiwfn = lambda: None
     assert window.find_result_topology() is None and 'не найден Multiwfn' in status.text()
     assert result_analyses.xtb_wavefunction(window)
+
+
+def test_the_export_of_the_tab_shown(window, app, tmp_path):
+    # «Файл → Экспорт» of Spectrum (0.249.38): the plot and the table of the tab shown, all the tables of the result
+    from modules.spectrum import tab_export
+    from modules.spectrum.wavefunction import field_tables
+
+    window.navigate(2)
+    window.open_output_path(str(Path(__file__).parents[1] / 'data' / 'orca601' / 'h2o_optfreq.out'))
+    app.processEvents()
+    tabs = window.result_tabs
+    tabs.setCurrentIndex(window.vibrations_tab)
+    window.resize(1200, 800)
+    window.show()
+    app.processEvents()
+    plot = tab_export.plot_of(tabs.currentWidget())
+    assert type(plot).__name__ == 'IRSpectrum'
+    assert tab_export.save_plot(window, plot, tmp_path / 'ir.png') and (tmp_path / 'ir.png').stat().st_size > 1000
+    assert tab_export.save_plot(window, plot, tmp_path / 'ir.svg') and '<svg' in (tmp_path / 'ir.svg').read_text(encoding='utf-8')
+    table = tab_export.table_of(tabs.currentWidget())
+    assert table is window.vibrations.table
+    tools = getattr(table, '_table_tools', None)
+    if tools is not None:  # the order the user set is the order written
+        tools.sort(1, __import__('PySide6.QtCore', fromlist=['Qt']).Qt.SortOrder.DescendingOrder)
+    path = tab_export.save_table(window, table, tmp_path / 'modes.csv')
+    text = (tmp_path / 'modes.csv').read_text(encoding='utf-8-sig')
+    assert path and text.count('\n') >= 3 and 'см⁻¹' in text
+    written = tab_export.save_all(window, tabs, tmp_path / 'all')
+    names = {p.name for p in written}
+    assert any(n.startswith('Колебания') for n in names) and all(p.is_file() for p in written)
+    assert field_tables is not None
