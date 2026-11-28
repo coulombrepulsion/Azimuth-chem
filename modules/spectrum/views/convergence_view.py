@@ -249,13 +249,16 @@ class ConvergencePanel(QWidget):
         controls.addWidget(self.export_button)
         column.addLayout(controls)
         self.plot = ConvergencePlot()
-        column.addWidget(self.plot, 3)
         self.table = QTableWidget(0, 4)
         self.table.setHorizontalHeaderLabels([tr('Критерий'), tr('Последнее значение'), tr('Порог'), tr('Выполнен')])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().hide()
-        column.addWidget(self.table, 1)
+        from azimuth.ui import side_split
+
+        # the plot over the table; the heights set by a handle, kept (0.249.37)
+        self.split = side_split('spectrum.convergence', self.plot, self.table, (3, 1), vertical=True)
+        column.addWidget(self.split, 1)
 
     def load(self, history):
         self.history = history

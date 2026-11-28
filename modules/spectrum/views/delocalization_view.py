@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from azimuth.i18n import tr
-from azimuth.ui import card, help_button
+from azimuth.ui import card, help_button, side_split
 from modules.spectrum.analysis import delocalization
 
 FLOOR = 0.05  # DI below this (pairs far apart) is not listed
@@ -72,7 +72,7 @@ class DelocalizationPanel(QWidget):
         row.addStretch(1)
         row.addWidget(help_button(ring_note))
         rings.addLayout(row)
-        column.addWidget(ring_card, 2)
+        top_card = ring_card  # over the indices; the heights set by a handle (0.249.37)
         di_card, di = card(tr('Индексы делокализации'))
         di.setContentsMargins(14, 12, 14, 14)
         # the explanation behind «?» (help_button), not on the page
@@ -83,8 +83,7 @@ class DelocalizationPanel(QWidget):
         tables.setSpacing(12)
         self.pair_table = _table(('Пара атомов', 'DI'))
         self.atom_table = _table(('Атом', 'Локализация LI', 'Валентность'))
-        tables.addWidget(self.pair_table, 3)
-        tables.addWidget(self.atom_table, 2)
+        tables.addWidget(side_split('spectrum.deloc_tables', self.pair_table, self.atom_table, (3, 2)), 1)
         di.addLayout(tables, 1)
         row = QHBoxLayout()
         self.di_button = QPushButton(tr('Посчитать индексы делокализации'))
@@ -94,7 +93,7 @@ class DelocalizationPanel(QWidget):
         row.addStretch(1)
         row.addWidget(help_button(di_note))
         di.addLayout(row)
-        column.addWidget(di_card, 3)
+        column.addWidget(side_split('spectrum.deloc', top_card, di_card, (2, 3), vertical=True), 1)
         self.status = QLabel()
         self.status.setObjectName('subtitle')
         self.status.setWordWrap(True)

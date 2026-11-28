@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.37 — 28 November 2026
+
+- ### 0.249.37 — Panels by height
+
+In Spectrum the upper and lower panels are moved apart by a handle between them: the spectrum and the modes, the plots and tables of UV-Vis, NMR and convergence, the delocalization. The heights are kept.
+
 ## 0.249.36 — 28 November 2026
 
 - ### 0.249.36 — The menus of Compass

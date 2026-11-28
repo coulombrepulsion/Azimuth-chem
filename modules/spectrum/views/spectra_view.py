@@ -228,12 +228,15 @@ class NMRPanel(QWidget):
         split_row.addWidget(self.conformers_button)
         column.addLayout(split_row)
         self.plot = NMRPlot()
-        column.addWidget(self.plot, 1)
+        plots = QWidget()  # the spectrum and the multiplet over the table; the heights set by a handle (0.249.37)
+        plots_column = QVBoxLayout(plots)
+        plots_column.setContentsMargins(0, 0, 0, 0)
+        plots_column.addWidget(self.plot, 1)
         self.multiplet = MultipletPlot()
-        column.addWidget(self.multiplet, 1)
+        plots_column.addWidget(self.multiplet, 1)
         self.multiplet_note = QLabel()
         self.multiplet_note.setWordWrap(True)
-        column.addWidget(self.multiplet_note)
+        plots_column.addWidget(self.multiplet_note)
         self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels([tr('Атомы'), tr('Элемент'), tr('σ, м.д.'), tr('δ, м.д.'), tr('Мультиплет')])
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
@@ -241,7 +244,10 @@ class NMRPanel(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().hide()
-        column.addWidget(self.table, 2)
+        from azimuth.ui import side_split
+
+        self.panes = side_split('spectrum.nmr', plots, self.table, (1, 1), vertical=True)  # self.split: the multiplets
+        column.addWidget(self.panes, 1)
         self.rows = []
         self.couplings = ()
         self.splittings = {}  # atoms tuple -> [(n, J)]

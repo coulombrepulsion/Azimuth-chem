@@ -51,3 +51,27 @@ def test_the_columns_of_the_vibrations_are_not_cut(app):
             corner = button.mapTo(right, button.rect().bottomRight())
             assert corner.x() <= right.width() and corner.y() <= right.height()
     panel.close()
+
+
+def test_the_panels_one_over_another_too(app):
+    # 0.249.37 (the owner: «добавь взаимное регулирование панелей по вертикали так же»): the spectrum over the modes,
+    # the plots of UV-Vis, NMR and the convergence over their tables, the rings over the delocalization indices
+    from PySide6.QtCore import Qt
+
+    from modules.spectrum.views.convergence_view import ConvergencePanel
+    from modules.spectrum.views.delocalization_view import DelocalizationPanel
+    from modules.spectrum.views.spectra_view import NMRPanel
+    from modules.spectrum.views.uv_view import UVVisPanel
+    from modules.spectrum.views.vibrations import VibrationPanel
+
+    vibrations = VibrationPanel()
+    left = vibrations.split.widget(0).findChildren(type(vibrations.split))
+    assert any(s.orientation() == Qt.Orientation.Vertical and s.property('azimuthSplitKey') == 'split/spectrum.vibrations_left'
+               for s in left)
+    for panel, split, key in ((p := UVVisPanel(), p.split, 'spectrum.uv'), (n := NMRPanel(), n.panes, 'spectrum.nmr'),
+                              (c := ConvergencePanel(), c.split, 'spectrum.convergence')):
+        assert split.orientation() == Qt.Orientation.Vertical and split.widget(1) is panel.table, key
+        assert split.property('azimuthSplitKey') == 'split/' + key and not split.childrenCollapsible()
+    deloc = DelocalizationPanel()
+    keys = {s.property('azimuthSplitKey') for s in deloc.findChildren(type(vibrations.split))}
+    assert {'split/spectrum.deloc', 'split/spectrum.deloc_tables'} <= keys

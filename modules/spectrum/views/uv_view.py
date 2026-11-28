@@ -5,7 +5,7 @@ the reference result.
 Split off modules/spectrum/views/spectra_view.py (0.222.30); the NMR stays there.
 """
 
-from azimuth.ui import rounded
+from azimuth.ui import rounded, side_split
 from pathlib import Path
 from PySide6.QtCore import QPointF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
@@ -466,11 +466,14 @@ class UVVisPanel(ExtrasMixin, QWidget):
             b.setVisible(False)
         self.plot = UVPlot()
         self.plot.fwhm = self.fwhm.value()
-        column.addWidget(self.plot, 2)
+        plots = QWidget()  # the plots over the table; the heights set by a handle, kept (0.249.37)
+        plots_column = QVBoxLayout(plots)
+        plots_column.setContentsMargins(0, 0, 0, 0)
+        plots_column.addWidget(self.plot, 1)
         self.emission_plot = EmissionPlot()
         self.emission_plot.fwhm = self.fwhm.value()
         self.emission_plot.hide()
-        column.addWidget(self.emission_plot, 2)
+        plots_column.addWidget(self.emission_plot, 1)
         # + the indices of the analysis (hidden until done); + R (hidden without rotatory strengths)
         self.table = QTableWidget(0, 6 + len(INDEX_COLUMNS))
         self.table.setHorizontalHeaderLabels(
@@ -485,7 +488,8 @@ class UVVisPanel(ExtrasMixin, QWidget):
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QTableWidget.SelectionMode.ExtendedSelection)  # several states to analyse
         self.table.verticalHeader().hide()
-        column.addWidget(self.table, 1)
+        self.split = side_split('spectrum.uv', plots, self.table, (2, 1), vertical=True)
+        column.addWidget(self.split, 1)
         self.plot.selected.connect(self.table.selectRow)
         self.table.currentCellChanged.connect(lambda row, *_: self.highlight(row))
         self.table.currentCellChanged.connect(lambda row, *_: self.update_nto_note(row))
