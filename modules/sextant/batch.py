@@ -315,9 +315,8 @@ def result_of(kind, text, path=None):
                 sigma = thermo.symmetry_number(point.get('name', '') if 'err' not in point else '')
             except Exception:  # noqa: BLE001 — no point group: σ = 1
                 sigma = 1
-            found = thermo.thermochemistry(geometry, output.frequencies, energy, multiplicity=thermo.multiplicity(text),
-                                           sigma=sigma)
-            gibbs = found.total(found.gibbs)
+            # in the scheme of the program, as printed when it is (thermo.standard, 0.249.39: ORCA's quasi-RRHO)
+            gibbs = thermo.standard(text, geometry, output.frequencies, energy, sigma)['G']
         except (ValueError, ZeroDivisionError):
             gibbs = None
     return energy, geometry, gibbs, getattr(output, 'heat_of_formation', None)

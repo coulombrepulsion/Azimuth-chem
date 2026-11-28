@@ -1,5 +1,21 @@
 # Изменения
 
+## 0.249.39 — 2026-11-28: G без окна совпадает с ORCA (quasi-RRHO и напечатанное G)
+
+Основание: отчёт владельца, 2026-11-28 — «G в автоматических результатах Азимута не совпадает с «Final Gibbs free energy» из ORCA». Пример владельца: комплекс Sr с криптандом [3.2.2] и двумя нитратами, 84 атома, TPSSh-D3BJ/def2-TZVP, около 15 мод ниже 60 см⁻¹. T·S у Азимута 0,12897 Eh против 0,11976 у ORCA, G расходится на 5,8 ккал/моль (около 4 единиц lgK); H совпадает.
+
+- Fixed: `thermochemistry_hartree` результатов без окна (`azimuth/headless.py`, MCP `azimuth_status` и `azimuth_result`) и G очереди Секстанта (`modules/sextant/batch.py`).
+  - Причина: оба вызова `thermo.thermochemistry` шли без `qrrho`, то есть энтропия считалась в чистом RRHO. ORCA же по умолчанию применяет quasi-RRHO Гримме.
+  - Теперь энтропия считается по схеме программы (`thermo.standard`): у ORCA quasi-RRHO, у остальных (Gaussian и другие) чистый RRHO.
+  - G берётся так, как программа его напечатала, если она его напечатала: у ORCA «Final Gibbs free energy … Eh», у Gaussian «Sum of electronic and thermal Free Energies=». Так результат совпадает с программой и при нестандартном `%freq` (другая температура, другой порог). Своё значение остаётся рядом как проверка.
+  - Новые поля: `G_computed`, `G_printed`, `G_source` ('program' | 'azimuth'), `qrrho` — по какой схеме посчитана G, `sigma_program` — какое σ взяла программа.
+  - Окно «Термохимия» Спектра, `equilibrium.py` и `reaction.py` передавали `qrrho` явно и не менялись.
+- Проверено на настоящем расчёте ORCA 6.0.1: 1,2-диметоксиэтан, B3LYP-D3BJ/def2-SVP, торсия 68,8 см⁻¹. Своя G при quasi-RRHO и σ = 1 совпадает с «Final Gibbs free energy» до 10⁻⁵ Eh; чистый RRHO даёт G ниже. ORCA не нашла здесь симметрию и взяла σ = 1, а Азимут по точечной группе берёт σ = 2. Это отдельная разница RT ln 2 = 0,41 ккал/моль. Поэтому σ программы теперь показан (`sigma_program`), а G взята напечатанная.
+- Tests:
+  - `tests/core/test_headless.py::test_g_is_that_of_orca_for_a_floppy_molecule` (новый вывод `tests/data/orca601/dme_b3lyp_optfreq.out`); проверки воды: схема qRRHO, G напечатанная, своя в пределах 10⁻⁵;
+  - у MOPAC — RRHO и G нет;
+  - `tests/spectrum/test_thermo.py::test_the_scheme_and_the_g_of_the_program`.
+
 ## 0.249.38 — 2026-11-28: «Горячие клавиши», «Экспорт» Спектра и другие правки меню
 
 Основание: владелец, 2026-11-28 — «Сделай все» на список из восьми правок меню.

@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.39 — 28 November 2026
+
+- ### 0.249.39 — G as in ORCA
+
+The Gibbs free energy of the queues of Sextant and of the results without a window matches ORCA now: the entropy uses the same quasi-RRHO correction, and G is taken as the program printed it. For floppy molecules the difference reached several kcal/mol.
+
 ## 0.249.38 — 28 November 2026
 
 - ### 0.249.38 — Shortcuts and export

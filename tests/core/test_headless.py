@@ -59,6 +59,9 @@ def test_the_result_of_an_optimization_with_frequencies():
     assert thermo['sigma'] == 2 and thermo['zpe'] == pytest.approx(0.02120171, abs=2e-8)
     assert thermo['H'] == pytest.approx(-76.29628871, abs=2e-8)
     assert thermo['G'] == pytest.approx(-76.31773280, abs=2e-6)  # ORCA: the same entropy terms, its own rounding
+    # 0.249.39: the scheme of ORCA (quasi-RRHO) and G as it printed it; the own value next to it as a check
+    assert thermo['qrrho'] is True and thermo['G_source'] == 'program' and thermo['G'] == thermo['G_printed']
+    assert abs(thermo['G_computed'] - thermo['G_printed']) < 1e-5
     assert 'problems' not in found
     # water is a molecule of the course: «Опыт» of Spectrum without the window (CCCBDB)
     experiment = found['experiment']
@@ -158,6 +161,7 @@ def test_mopac_gets_the_corrections_of_thermochemistry_without_a_total_energy():
     found = headless.result(str(path))
     thermo = found['thermochemistry_hartree']
     assert thermo['sigma'] == 2 and thermo['H'] is None and thermo['G'] is None  # C2v; a heat of formation, no energy
+    assert thermo['qrrho'] is False and thermo['G_source'] is None  # MOPAC: pure RRHO, nothing printed as G
     assert abs(thermo['zpe'] * 627.5095 - 10.094) < 0.01  # «ZERO POINT ENERGY 10.094 KCAL/MOL» of MOPAC 23.2.5
 
 
@@ -197,3 +201,24 @@ def test_a_calculation_from_here_has_the_dispersion_of_a_new_window():
     assert headless.calculation({'dispersion': ''}).dispersion == ''
     assert headless.calculation({'method': 'HF'}).dispersion == ''
     assert 'D3BJ' in headless.preview('orca', {'smiles': 'O'}, {'task': 'Энергия'})
+
+
+def test_g_is_that_of_orca_for_a_floppy_molecule():
+    # 0.249.39 (the owner's report: G of the results without a window was pure RRHO, ORCA's — quasi-RRHO; 5.8 kcal/mol
+    # for a Sr cryptate). 1,2-dimethoxyethane, B3LYP-D3BJ/def2-SVP, ORCA 6.0.1 (computed 2026-11-28 for this test): a
+    # torsion at 68.8 cm⁻¹, ORCA found no symmetry (σ = 1); «Final Gibbs free energy … -308.35173860 Eh»
+    from modules.spectrum.analysis import thermo as th
+    from modules.spectrum.readers.outputs import read_any
+
+    path = DATA / 'orca601' / 'dme_b3lyp_optfreq.out'
+    found = headless.result(path)['thermochemistry_hartree']
+    assert abs(found['G'] - (-308.35173860)) <= 1e-5 and found['G_source'] == 'program' and found['qrrho'] is True
+    assert found['sigma_program'] == 1
+    text = path.read_text(encoding='utf-8', errors='replace')
+    output = read_any(text, path)
+    geometry = output.vibration_geometry or output.geometry
+    energy = output.energies[-1]
+    ours = th.thermochemistry(geometry, output.frequencies, energy, sigma=1, qrrho=True)
+    assert abs(ours.total(ours.gibbs) - (-308.35173860)) <= 1e-5  # the same scheme and σ: ORCA to 10⁻⁵ Eh
+    rrho = th.thermochemistry(geometry, output.frequencies, energy, sigma=1, qrrho=False)
+    assert rrho.total(rrho.gibbs) < ours.total(ours.gibbs) - 1e-4  # pure RRHO: the soft torsion overcounts S

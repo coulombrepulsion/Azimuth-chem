@@ -173,3 +173,14 @@ def test_rrho_reproduces_mopac_thermo():
 def test_mopac_multiplicity():
     assert thermo.find_multiplicity(_mopac('h2o_pm7_force_thermo')[1]) == 1  # RHF, doubly occupied levels only
     assert thermo.find_multiplicity(_mopac('ch3_pm7_uhf_doublet_force')[1]) == 2  # «DOUBLET STATE CALCULATION»
+
+
+def test_the_scheme_and_the_g_of_the_program():
+    # 0.249.39 (the owner's report): the results without a window follow the scheme of the program — ORCA computes S
+    # with Grimme's quasi-RRHO by default — and take G as printed
+    text = (DATA.parent / 'orca601' / 'h2o_optfreq.out').read_text(encoding='utf-8', errors='replace')
+    assert thermo.printed_gibbs(text) == -76.31773280 and thermo.program_qrrho(text)
+    assert thermo.printed_gibbs(' Sum of electronic and thermal Free Energies=          -76.320011\n') == -76.320011
+    assert thermo.printed_gibbs('no thermochemistry') is None
+    gaussian = 'Entering Gaussian System, Link 0=g16\n Gaussian, Inc.\n'
+    assert not thermo.program_qrrho(gaussian)  # pure RRHO, as Gaussian

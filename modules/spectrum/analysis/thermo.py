@@ -39,6 +39,18 @@
     totals E0 + correction when energy is given (total_* properties); linear, modes, left_out, notes.
     symmetry_number(name) -> int; find_multiplicity(text) -> int | None; multiplicity(text) -> int. ValueError: no
     atoms, T ≤ 0, P ≤ 0, σ < 1.
+    printed_gibbs(text) -> float | None — G the program printed (hartree): ORCA «Final Gibbs free energy … Eh»,
+    Gaussian «Sum of electronic and thermal Free Energies=» (the last one); program_qrrho(text) -> bool — the scheme
+    of S the program uses by default: quasi-RRHO for ORCA, pure RRHO for the others; standard(text, molecule,
+    frequencies, energy, sigma) -> dict of the results without a window (azimuth/headless.py, the queue of Sextant):
+    the corrections computed in the scheme of the program, G as printed when the program printed it ('G_source'),
+    'qrrho' — the scheme of the computed values, 'sigma_program' — σ the program used (ORCA takes 1 when it finds
+    no symmetry: a C2h structure off by 10⁻⁴ Å is C1 for it, RT ln 2 = 0.41 kcal/mol in G); printed_sigma(text).
+§6' THE SCHEME OF THE PROGRAM (0.249.38, the owner's report, 2026-11-28)
+    The results without a window computed S in pure RRHO, ORCA by default with Grimme's quasi-RRHO: for an 84-atom Sr
+    cryptate (TPSSh-D3BJ/def2-TZVP, ~15 modes under 60 cm⁻¹) T·S was 0.12897 Eh against 0.11976 of ORCA — G 5.8
+    kcal/mol off, H the same. Now the scheme follows the program (ORCA — qRRHO: 0.004 kcal/mol apart), and G is taken
+    as printed when it is (another temperature or another cut-off of %freq is then the program's own).
 §5 PROCEDURES - below.
 §6 NOTES
     Constants CODATA 2018. Verified 2026-10-24 against the thermochemistry printed by Psi4 1.7 for
@@ -193,6 +205,51 @@ def _vibration(freqs, T, qrrho, moments_unused=None):
             s_v = w * s_v + (1 - w) * s_r
         s += s_v
     return zpe, e, s, cv
+
+
+GIBBS_PRINTED = (
+    re.compile(r'Final Gibbs free energy\s*\.+\s*(-?\d+\.\d+)\s*Eh'),  # ORCA
+    re.compile(r'Sum of electronic and thermal Free Energies=\s*(-?\d+\.\d+)'),  # Gaussian
+)
+
+
+def printed_gibbs(text):
+    """The last G (hartree) the program printed, or None."""
+    for pattern in GIBBS_PRINTED:
+        found = pattern.findall(text or '')
+        if found:
+            return float(found[-1])
+    return None
+
+
+SIGMA_PRINTED = re.compile(r'Point Group:\s*\S+,\s*Symmetry Number:\s*(\d+)')  # ORCA
+
+
+def printed_sigma(text):
+    """The rotational symmetry number the program used (ORCA prints it), or None."""
+    found = SIGMA_PRINTED.findall(text or '')
+    return int(found[-1]) if found else None
+
+
+def program_qrrho(text):
+    """True when the program of the output computes S with the quasi-RRHO by default (ORCA)."""
+    from modules.spectrum.readers.outputs import program
+
+    return program(text or '') == 'ORCA'
+
+
+def standard(text, molecule, frequencies, energy=None, sigma=1):
+    """The thermochemistry of a result without a window, in the scheme of its program (§6')."""
+    qrrho = program_qrrho(text)
+    found = thermochemistry(molecule, frequencies, energy, multiplicity=multiplicity(text), sigma=sigma, qrrho=qrrho)
+    computed = found.total(found.gibbs) if energy is not None else None
+    printed = printed_gibbs(text) if energy is not None else None
+    return {'temperature_K': found.temperature, 'sigma': found.sigma, 'zpe': found.zpe,
+            'enthalpy_correction': found.enthalpy, 'gibbs_correction': found.gibbs, 'entropy': found.entropy,
+            'H': found.total(found.enthalpy) if energy is not None else None,
+            'G': printed if printed is not None else computed, 'G_computed': computed, 'G_printed': printed,
+            'G_source': 'program' if printed is not None else ('azimuth' if computed is not None else None),
+            'qrrho': qrrho, 'sigma_program': printed_sigma(text)}
 
 
 def thermochemistry(molecule, frequencies, energy=None, temperature=298.15, pressure=101325.0, multiplicity=1,

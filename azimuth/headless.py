@@ -290,14 +290,10 @@ def result(path, kind=None, settings=None, code=None):
                 sigma = thermo.symmetry_number(point.get('name', '') if 'err' not in point else '')
             except Exception:  # noqa: BLE001 — no point group: σ = 1
                 sigma = 1
-            # no total energy (MOPAC: a heat of formation) — the corrections only, H and G stay None
-            found = thermo.thermochemistry(vibrated, output.frequencies, energy,
-                                           multiplicity=thermo.multiplicity(text), sigma=sigma)
-            summary['thermochemistry_hartree'] = {
-                'temperature_K': found.temperature, 'sigma': found.sigma, 'zpe': found.zpe,
-                'enthalpy_correction': found.enthalpy, 'gibbs_correction': found.gibbs, 'entropy': found.entropy,
-                'H': found.total(found.enthalpy) if energy is not None else None,
-                'G': found.total(found.gibbs) if energy is not None else None}
+            # no total energy (MOPAC: a heat of formation) — the corrections only, H and G stay None. The scheme of S
+            # is that of the program (ORCA: quasi-RRHO), G as the program printed it when it did (thermo.standard,
+            # 0.249.39: it was pure RRHO — 5.8 kcal/mol off ORCA for a floppy complex)
+            summary['thermochemistry_hartree'] = thermo.standard(text, vibrated, output.frequencies, energy, sigma)
         except (ValueError, ZeroDivisionError) as exc:
             summary['thermochemistry_hartree'] = {'error': str(exc)}
     experiment = _experiment(output)  # a molecule of the course, or one found before in CCCBDB: next to experiment
