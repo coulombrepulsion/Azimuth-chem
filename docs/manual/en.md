@@ -184,7 +184,7 @@ Pages with molecules have «Open in Compass» buttons: the browser passes the mo
 ### Step 2. The molecule in Compass
 
 1. Go to «Compass · Molecule» (`Ctrl+2`).
-2. Open ethanol from the library: «File → Example molecules → Alcohols and ethers → Ethanol · C₂H₆O». Or build it from SMILES: «File → Molecule from SMILES…» and the line `CCO`.
+2. Open ethanol from the library: «File → Examples → Alcohols and ethers → Ethanol · C₂H₆O». Or build it from SMILES: «File → Molecule from SMILES…» and the line `CCO`.
 3. Rotate the molecule with the mouse, zoom with the wheel. «View → Atom labels → Element and number · C1» labels the atoms.
 4. Click an oxygen atom and a hydrogen atom – the O–H bond length (about 0.96 Å) appears under the model.
 5. Click the symmetry button under the model: ethanol in the zigzag conformation has the group Cs.
@@ -328,7 +328,7 @@ Table: Sections of the «Settings» window
 
 When something breaks, the program does not keep silent: the error is written into the log, and a window says «Something went wrong» (the program goes on working) and offers «Save the report…». If the program closed after a crash, it offers to save the report at the next start.
 
-The report is one `.zip` archive: the logs of errors, crashes and starts, the versions of Azimuth, Python, Qt, NumPy, VTK, information on the system and the settings without passwords. The **«Send to the author…»** button (in the error window, in the question after a crash and in «Settings → Errors») saves the report on the desktop and opens in the mail program a letter to contact@azimuth-chem.com with the version, the system and the last error. You only need to drag the report file into the letter and add what you were doing. The same – «File → Error report…».
+The report is one `.zip` archive: the logs of errors, crashes and starts, the versions of Azimuth, Python, Qt, NumPy, VTK, information on the system and the settings without passwords. The **«Send to the author…»** button (in the error window, in the question after a crash and in «Settings → Errors») saves the report on the desktop and opens in the mail program a letter to contact@azimuth-chem.com with the version, the system and the last error. You only need to drag the report file into the letter and add what you were doing. The same – «Help → Error report…».
 
 ### Pictures of states
 
@@ -406,7 +406,7 @@ The Compass menus: «File» (open, save, picture), «Edit» (selection, atoms, b
 3. To place a group, choose a fragment (methyl, phenyl, carbonyl, rings…) and click the field, an atom or a hydrogen – the fragment takes its place.
 4. «Add hydrogens» adds the missing H atoms, «Tidy the geometry» arranges the atoms by the VSEPR rules.
 
-A ready molecule can be taken from the library – «File → Example molecules» (106 molecules in 7 sections) – or built from SMILES: «File → Molecule from SMILES…», for example `CC(=O)O` for acetic acid.
+A ready molecule can be taken from the library – «File → Examples» (106 molecules in 7 sections) – or built from SMILES: «File → Molecule from SMILES…», for example `CC(=O)O` for acetic acid.
 
 **Building switches** (icons in the pencil menu and in «Edit → Atoms, fragments and molecules»):
 
@@ -431,9 +431,9 @@ A ready molecule can be taken from the library – «File → Example molecules�
 **Save.**
 
 - «File → Save project…» – the molecule together with the calculation settings.
-- «File → Export coordinates» – XYZ in ångströms or another format.
+- «File → Export» – XYZ in ångströms or another format.
 - The «Snapshot» button at the model – PNG (×1 and ×3; the magnification is in «Settings → Snapshots», a transparent background optional), a GIF of rotation and a GIF of optimization steps, vector SVG and PDF.
-- «File → Model for 3D printing…» – what is on the screen as balls and sticks: STL in one colour for any printer or VRML in the colours of the elements. The scale is millimetres per ångström (10 by default: water is about 2.5 cm); bonds are not thinner than the thickness set, so that they do not break.
+- «File → Export → Model for 3D printing…» – what is on the screen as balls and sticks: STL in one colour for any printer or VRML in the colours of the elements. The scale is millimetres per ångström (10 by default: water is about 2.5 cm); bonds are not thinner than the thickness set, so that they do not break.
 
 ### Projects
 
@@ -505,7 +505,7 @@ Theory – in the Atlas: [«Point groups»](https://www.azimuth-chem.com/atlas/?
 **Molecule.**
 
 1. Right-click an atom – «Save the molecule to «My molecules»…» (all atoms connected to this one are saved). Or the same item in the «Molecule» menu of the building mode: the selected atoms, without a selection – the whole structure.
-2. The molecule appears in «File → Example molecules → My molecules» and in the «Molecule» menu when building (it is placed with a click on the field next to the others). The same place has «Delete my molecule».
+2. The molecule appears in «File → My molecules» and in the «Molecule» menu when building (it is placed with a click on the field next to the others). The same place has «Delete my molecule».
 
 ### Structure check, solvent, protons and isotopes
 
@@ -629,7 +629,7 @@ Theory – in the Atlas: [«Atomic charges: comparing the schemes»](https://www
 
 «View → Display scheme» changes at once the model, bonds, labels, projection, axes, atom size, colours, background and grid. The built-in schemes: «Azimuth», «Publication · white background», «Black and white», «Jmol colours», «Sticks», «Space filling», «Presentation». The white or black background of a scheme goes into snapshots too. «Save the current look as a scheme…» adds a scheme of your own.
 
-- **«Display → Own look…»** – all view parameters in one window, each change at once on the model: the model kind, atom size and bond thickness, bond colour, double bonds, labels, perspective, axes, background, grid, palette and your own element colours. «Save the scheme» – under your own name (a check box – start the program with it); «Export schemes…» and «Import schemes…» – as a `.json` file for colleagues.
+- **«Display → Display scheme → Own look…»** – all view parameters in one window, each change at once on the model: the model kind, atom size and bond thickness, bond colour, double bonds, labels, perspective, axes, background, grid, palette and your own element colours. «Save the scheme» – under your own name (a check box – start the program with it); «Export schemes…» and «Import schemes…» – as a `.json` file for colleagues.
 - **«Bond style…»** («View → Bond display»): bond colour (by atoms smoothly, with a sharp border or in one colour), thickness, multiple bonds as several cylinders or one, the look of aromatic bonds, long bonds dashed, hydrogen bonds.
 - The colour of one element – «Element colour…» in the atom menu.
 
@@ -649,7 +649,7 @@ Theory – in the Atlas: [«Atomic charges: comparing the schemes»](https://www
 
 1. «File → Open CIF…» (or open a CIF from «Molecules» – the program comes here by itself). Teaching crystals – «File → Open an example…»: CsCl, NaCl, graphite, benzoic acid, silicon.
 2. The crystal is built at once: one cell, whole molecules, with disorder – one part. The atoms of the asymmetric unit are multiplied by the symmetry operations of the file (repeats on special positions are merged). The space group and Z are in the line under the model, the density is in the status line.
-3. The crystal button above the model or «File → Rebuild the crystal (cells, surface)…» opens the «Crystal» panel to the right of the model.
+3. The crystal button above the model or «Crystal → Rebuild the crystal (cells, surface)…» opens the «Crystal» panel to the right of the model.
 
 While the field is empty, it tells you to open a crystal from a CIF file («File → Open CIF…») or take an example («Open example…»).
 
@@ -796,7 +796,7 @@ Table: Programs for periodic calculations
 
 **Heat capacity from phonons** (0.239.0). After the task «Phonon branches and density of states» a third window opens – «Heat capacity»: C_V(T) from 10 to 1000 K from the phonon density of states, the curve of the Debye model with the fitted temperature Θ_D, and the Dulong–Petit limit. The table («Save data…») has C_V, the entropy, the internal and the free energy per mole of formula units and Θ_D(T) – the Debye temperature that gives the same C_V at that T. The calculation is harmonic and gives C_V; experiment measures C_P, a few per cent larger. An example, NaCl: C_V(300 K) = 47.8 J/(mol·K), S = 72.1 J/(mol·K), Θ_D(10 K) = 325 K (experiment: C_P = 50.5, S° = 72.1, Θ_D = 321 K).
 
-**Monolayer of a layered crystal** (0.239.0). «File → Monolayer of a layered crystal» in «Compass · Crystal» cuts out one layer (MoS₂, graphite, h-BN) and opens it as a crystal of its own with 15 Å of vacuum. The layers are recognized by an empty gap of 2.4 Å or more along the c axis.
+**Monolayer of a layered crystal** (0.239.0). «Crystal → Monolayer of a layered crystal» in «Compass · Crystal» cuts out one layer (MoS₂, graphite, h-BN) and opens it as a crystal of its own with 15 Å of vacuum. The layers are recognized by an empty gap of 2.4 Å or more along the c axis.
 
 **Body-centred tetragonal lattice** (0.238.0). For crystals like anatase the band structure now follows the standard path of this lattice (for c > a: Γ–X–Y–Σ–Γ–Z–Σ₁–N–P–Y₁–Z and X–P); before, it had only the general path along the axes. An example, anatase in PBE: an indirect gap of 2.11 eV, the top of the valence band at 87 % of the way Γ–X, the bottom of the conduction band at Γ.
 
@@ -826,7 +826,7 @@ For simple solids (Si, Ge, C, SiC, GaAs, NaCl, LiF, MgO, metals – 30 substance
 
 ### Saving and export
 
-«File → Save the crystal as CIF…» writes the crystal from the file with its symmetry or the slab built. «File → Export the crystal» – POSCAR, extended XYZ, a block of cells in CIF (P 1) and a picture. «File → Model for 3D printing…» saves a block of cells or a shell for a printer together with the cell edges.
+«File → Save the crystal as CIF…» writes the crystal from the file with its symmetry or the slab built. «File → Export» – POSCAR, extended XYZ, a block of cells in CIF (P 1) and a picture. «File → Export → Model for 3D printing…» saves a block of cells or a shell for a printer together with the cell edges.
 
 Theory – in the Atlas: [«Crystals: lattice and cell»](https://www.azimuth-chem.com/atlas/?lang=en#cryst).
 
@@ -1238,7 +1238,7 @@ Table: Common problems and solutions
 | The model is not drawn or drawn incorrectly | Turn off «View → 3D graphics by VTK (trial)» and restart the program; on Linux under Wayland start it under X11 |
 | The program broke or closed | Save the report and send it to the author (section «Errors and the report for the author») |
 
-**Report an error.** The «Report an error» button in the «About» window and «File → Error report…» open a letter to the author with the version of the program. Describe what you were doing and what you expected to see; attach the report, and if the error is connected with a file, the file itself. Address: contact@azimuth-chem.com.
+**Report an error.** The «Report an error» button in the «About» window and «Help → Error report…» open a letter to the author with the version of the program. Describe what you were doing and what you expected to see; attach the report, and if the error is connected with a file, the file itself. Address: contact@azimuth-chem.com.
 
 ## Appendix A. File formats
 

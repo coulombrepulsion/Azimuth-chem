@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.36 — 28 November 2026
+
+- ### 0.249.36 — The menus of Compass
+
+«File» of Compass has five groups now instead of thirty items in a row: the examples and «My molecules» are submenus, all saving to other formats is one submenu «Export». The repeated items are gone.
+
 ## 0.249.35 — 28 November 2026
 
 - ### 0.249.35 — The menus of Spectrum

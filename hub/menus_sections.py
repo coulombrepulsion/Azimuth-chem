@@ -22,31 +22,32 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     # Отображение, Инструменты, Расчёт) — everything Compass can do, also what was only a button
     acts, more = studio.chem_actions, studio.chem_menus
 
+    # 0.249.36 (the owner: «давай» to the layout on a preview): «Файл» in five groups — new, the project, open (the
+    # examples and «Мои молекулы» as submenus), save and «Экспорт», the tab; «Отчёт об ошибке…» in «Справка» only
     files = menu(
         'Файл',
         'Новая молекула',
+        own('Новая вкладка', lambda: _held() or studio.new_document()),
+        None,
         'Новый проект с расчётами…',
         'Создать проект из расчётов…',  # of outputs of ORCA or Gaussian (project_import.py)
         'Открыть проект…',
         'Молекулы и расчёты проекта…',
-        own('Новая вкладка', lambda: _held() or studio.new_document()),
+        None,
         'Открыть…',
         studio.recent_menu,
         'Перечитать файл',
-        'Открыть пример…',
-        None,
         'Молекула по SMILES…',
         'Молекула по названию…',  # PubChem
         'Вставить структуру из буфера',  # XYZ, molfile or SMILES
-        self._studio_menu('Примеры молекул'),
+        self._examples_menu(menu),
+        studio.user_molecules_menu,
         None,
         'Сохранить',  # Ctrl+S into the project of the tab, «Сохранить как…» — Ctrl+Shift+S
         'Сохранить как…',
         'Восстановить аварийные копии…',
-        menu('Экспорт координат', 'Сохранить XYZ (Å)…', 'Сохранить координаты в выбранном формате…'),
-        studio.batch_menu,
-        picture_menu(),
-        own('Модель для 3D-печати…', lambda: print3d_window().show(studio)),  # STL, VRML
+        menu('Экспорт', 'Сохранить XYZ (Å)…', 'Сохранить координаты в выбранном формате…', None, studio.batch_menu,
+             None, picture_menu(), own('Модель для 3D-печати…', lambda: print3d_window().show(studio))),  # STL, VRML
         None,
         'Показать файл в папке',
         'Закрыть вкладку',
@@ -54,7 +55,6 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         'Очистить',  # Clear of Chemcraft
         None,
         'Настройки…',  # the preferences of the whole program
-        'Отчёт об ошибке…',
         quit_,
     )
     edit = menu(
@@ -71,8 +71,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
             'Добавить атом…',
             'Добавить фрагмент',
             'Добавить молекулу',
-            'Сохранить выделенное как фрагмент…',
-            'Сохранить молекулу в «Мои молекулы»…',
+            'Сохранить выделенное как фрагмент…',  # «Сохранить молекулу в «Мои молекулы»…» — in «Файл → Мои молекулы»
             None,
             acts['set_element'],
             acts['dummy'],
@@ -80,20 +79,22 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
             studio.hydrogens_live_action,
             None,
             acts['overlap'],
-            'Удалить выбранные атомы (Delete)',
+            self._delete_atoms_action(own),
         ),
         menu('Связи', 'Создать связь', 'Разорвать связь', None, acts['rebond'], acts['unbond_selected'],
              acts['unbond_all']),
         menu(
             'Геометрия',
-            studio.cleanup_action,
-            studio.uff_action,
-            studio.make_3d_action,
+            studio.make_3d_action,  # build
             studio.peptide_action,
             studio.coordination_action,
+            None,
+            studio.cleanup_action,  # tidy and optimize; the switches «при построении»
+            studio.uff_action,
             studio.tidy_live_action,
             studio.tidy_uff_action,
-            'Вращать вокруг связи…',
+            None,
+            'Вращать вокруг связи…',  # change by hand
             'Редактор Z-матрицы…',
             acts['transform'],
             studio.mirror_menu,  # reflects the atoms in place: an edit of the geometry, not a copy
@@ -139,8 +140,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         self._studio_menu('Отображение связей'),
         acts['hide_h'],
         None,
-        studio.scheme_menu,
-        studio.scheme_editor_action,  # the user's own look instead of more ready ones
+        studio.scheme_menu,  # «Свой вид…» is in it (it stood here a second time)
         studio.engine_action,  # also in «Компас · Молекула»
     )
     tools = menu(
@@ -179,8 +179,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         # «Открыть шаги расчёта…» and what is done with the steps — one submenu
         menu('Шаги расчёта', own('Открыть шаги расчёта…', studio.trajectory_tool.open_trajectory), None,
              *menus_of_calc['steps_data'].actions()),  # Job tools of Chemcraft
-        tools_of_calc['modes_of_atoms'],
-        'Учебная оптимизация ORCA',
+        tools_of_calc['modes_of_atoms'],  # «Учебная оптимизация ORCA» — in «Файл → Примеры»
         studio.properties_menu,
         studio.surface_menu,
     )
@@ -211,38 +210,37 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
 
         return module
 
+    # 0.249.36: as «Компас · Молекула» — the project, open (the examples in a submenu), save and «Экспорт», the tab;
+    # rebuilding the crystal and the monolayer are in «Кристалл»
     files = menu(
         'Файл',
-        # projects open from the crystal page too
-        'Новый проект с расчётами…',
+        own('Новая вкладка', lambda: _held() or studio.new_document()),
+        None,
+        'Новый проект с расчётами…',  # projects open from the crystal page too
         'Открыть проект…',
+        None,
         own('Открыть CIF…', studio.crystal_tool.open_cif),
         own('Найти кристалл в COD…', lambda: cod_window().show(studio)),  # the open database
-        # reopens the CIF window to rebuild the crystal: the block of cells, the surface (hkl), the view
-        'Перестроить кристалл (ячейки, поверхность)…',
-        own('Монослой из слоистого кристалла', lambda: studio.crystal_tool.monolayer()),
         studio.recent_menu,
         'Перечитать файл',  # as in «Компас · Молекула»
         'Открыть пример…',
-        own('Новая вкладка', lambda: _held() or studio.new_document()),
         None,
         'Сохранить кристалл в CIF…',
-        # the crystal to other programs and its picture (crystal_export; the snapshots of Compass)
-        menu('Экспорт кристалла',
+        'Восстановить аварийные копии…',
+        # the crystal to other programs, its coordinates and its picture (crystal_export; the snapshots of Compass)
+        menu('Экспорт',
              own('POSCAR (VASP)…', lambda: studio.crystal_tool.export_crystal('poscar')),
              own('Расширенный XYZ (ASE, OVITO)…', lambda: studio.crystal_tool.export_crystal('extxyz')),
-             own('Блок ячеек в CIF (P 1)…', lambda: studio.crystal_tool.export_crystal('block'))),
-        menu('Экспорт координат', 'Сохранить XYZ (Å)…', 'Сохранить координаты в выбранном формате…'),
-        picture_menu('GIF: вращение кристалла'),
-        own('Модель для 3D-печати…', lambda: print3d_window().show(studio)),  # as Mercury «Print 3D»
+             own('Блок ячеек в CIF (P 1)…', lambda: studio.crystal_tool.export_crystal('block')),
+             None, 'Сохранить XYZ (Å)…', 'Сохранить координаты в выбранном формате…',
+             None, picture_menu('GIF: вращение кристалла'),
+             own('Модель для 3D-печати…', lambda: print3d_window().show(studio))),  # as Mercury «Print 3D»
         None,
         'Показать файл в папке',  # as in «Компас · Молекула»
-        'Восстановить аварийные копии…',
         'Закрыть вкладку',
         'Закрыть остальные вкладки',
         None,
         'Настройки…',  # the preferences of the whole program
-        'Отчёт об ошибке…',
         quit_,
     )
     acts, more = studio.chem_actions, studio.chem_menus
@@ -258,7 +256,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         None,
         menu('Выделение', studio.select_all_action, studio.select_none_action, studio.invert_action,
              studio.element_select_menu, None, acts['expand'], acts['whole'], acts['select_numbers']),
-        'Удалить выбранные атомы (Delete)',
+        self._delete_atoms_action(own),
     )
     view = menu(
         'Вид',
@@ -292,8 +290,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         self._studio_menu('Отображение связей'),
         acts['hide_h'],
         None,
-        studio.scheme_menu,
-        studio.scheme_editor_action,
+        studio.scheme_menu,  # «Свой вид…» is in it
         studio.engine_action,
     )
     # «Кристалл»: everything the panel buttons do; «Расчёт»: the calculation and its results
@@ -407,7 +404,10 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         'Кристалл',
         unverified,
         None,
-        # the CIF window is opened from «Файл → Перестроить кристалл…» only
+        # the CIF window (the block of cells, the surface (hkl), the view) and the monolayer — from «Файл» (0.249.36)
+        'Перестроить кристалл (ячейки, поверхность)…',
+        own('Монослой из слоистого кристалла', lambda: studio.crystal_tool.monolayer()),
+        None,
         blocks,
         looks,
         labels,
@@ -533,8 +533,7 @@ def sextant_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     files.addAction(own('Сохранить входной файл…', studio.input_tool.export_program_input))
     files.addAction(own('Входные файлы для набора структур…', lambda: studio.input_tool.export_set_inputs()))
     files.addSeparator()
-    for title in ('Настройки…', 'Отчёт об ошибке…'):
-        files.addAction(self.studio_action(title))
+    files.addAction(self.studio_action('Настройки…'))  # «Отчёт об ошибке…» — in «Справка» (0.249.36)
     files.addAction(quit_)
     # the input editor (azimuth/text_editor.py): find, replace, lines; ready blocks of the program; the check
     pane = studio.preview_pane

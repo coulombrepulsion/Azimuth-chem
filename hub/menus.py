@@ -235,6 +235,33 @@ class HubMenus:
         box.aboutToShow.connect(shown)
         return box
 
+    def _examples_menu(self, menu):
+        """«Файл → Примеры» of «Компас · Молекула» (0.249.36): the molecules of the program by their groups (the menu
+        «Примеры молекул» of Studio, without «Мои молекулы» — they are a submenu of «Файл» of their own), then the
+        example files and the teaching optimization of ORCA."""
+        box = menu('Примеры')
+        source = self._studio_menu('Примеры молекул')
+        mine = getattr(self.studio, 'user_molecules_menu', None)
+        actions = [a for a in source.actions() if mine is None or a.menu() is not mine]
+        while actions and actions[-1].isSeparator():  # the line that stood before «Мои молекулы»
+            actions.pop()
+        box.addActions(actions)
+        box.addSeparator()
+        for title in ('Открыть пример…', 'Учебная оптимизация ORCA'):
+            box.addAction(self.studio_action(title))
+        return box
+
+    def _delete_atoms_action(self, own):
+        """«Удалить выбранные атомы» with its key Delete shown as a key (it was «(Delete)» in the text); the key
+        itself is the model's (WidgetShortcut: a field of text keeps its Delete)."""
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QKeySequence
+
+        item = own('Удалить выбранные атомы', self.studio.remove_atom)
+        item.setShortcut(QKeySequence(QKeySequence.StandardKey.Delete))
+        item.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
+        return item
+
     def _sextant_view_menu(self, menu, own):
         """«Вид» of Sextant — the input file and the window of the calculation, the result of the last one in
         Compass or Spectrum (the buttons of that window, enabled when they are there)."""

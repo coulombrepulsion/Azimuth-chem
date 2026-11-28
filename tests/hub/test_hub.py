@@ -733,6 +733,15 @@ def test_section_menus_live_in_the_header(hub, app):
     assert {'Расширить выделение на шаг', 'Выделить по номерам…', 'Найти связи заново', 'Оси по трём выделенным атомам',
             'Повернуть к главным осям инерции'} <= set(compass['Правка'])
     assert {'Перспектива', 'Оси X, Y, Z', 'Копировать положение камеры', 'Все валентные углы', 'Копировать рисунок'} <= set(compass['Вид'])
+    # 0.249.36: «Файл» in groups — the examples and «Мои молекулы» as submenus, «Экспорт»; no item twice
+    top = [to_source(a.text()) for a in next(b.menu() for b in hub.header.menu_buttons
+                                             if to_source(b.text()) == 'Файл').actions() if not a.isSeparator()]
+    assert top[:2] == ['Новая молекула', 'Новая вкладка'] and {'Примеры', 'Мои молекулы', 'Экспорт'} <= set(top)
+    assert 'Отчёт об ошибке…' not in compass['Файл'] and 'Отчёт об ошибке…' in compass['Справка']
+    assert {'Вода · H₂O', 'Открыть пример…', 'Учебная оптимизация ORCA', 'Снимок PNG', 'Модель для 3D-печати…'} <= set(compass['Файл'])
+    assert 'Учебная оптимизация ORCA' not in compass['Расчёт']
+    assert compass['Правка'].count('Сохранить молекулу в «Мои молекулы»…') == 0
+    assert 'Удалить выбранные атомы' in compass['Правка'] and compass['Отображение'].count('Свой вид…') <= 1
     assert {'Моменты инерции и вращательные постоянные…', 'Масса молекулы…', 'Фрагменты структуры'} <= set(compass['Инструменты'])
     assert compass['Инструменты'][:3] == ['Определить точечную группу', 'Симметризовать',
                                           'Симметризовать и повернуть в стандартную ориентацию']
@@ -767,7 +776,10 @@ def test_section_menus_live_in_the_header(hub, app):
     # the projects are opened from «Компас · Кристалл» too
     assert {'Открыть проект…', 'Новый проект с расчётами…', 'Недавние файлы'} <= set(crystal['Файл'])
     # from «Правка»
-    assert 'Сохранить кристалл в CIF…' in crystal['Файл'] and 'Перестроить кристалл (ячейки, поверхность)…' in crystal['Файл']
+    assert 'Сохранить кристалл в CIF…' in crystal['Файл'] and 'Экспорт' in crystal['Файл'] and 'POSCAR (VASP)…' in crystal['Файл']
+    # 0.249.36: rebuilding the crystal and the monolayer are in «Кристалл»
+    assert {'Перестроить кристалл (ячейки, поверхность)…', 'Монослой из слоистого кристалла'} <= set(crystal['Кристалл'])
+    assert 'Отчёт об ошибке…' not in crystal['Файл']
     assert not any('Кристалл' in t for t in crystal['Правка'])
     assert 'Показывать ячейку' in crystal['Вид'] and 'Создать связь' not in crystal['Правка']
     assert hub.studio.stack.currentIndex() == 0 and hub.studio.compass_mode == 'crystal'
@@ -791,7 +803,7 @@ def test_section_menus_live_in_the_header(hub, app):
     assert sextant['Файл'] == ['Новый проект с расчётами…', 'Создать проект из расчётов…', 'Открыть проект…',
                                'Молекулы и расчёты проекта…', 'Сохранить', 'Сохранить как…',
                                'Восстановить аварийные копии…', 'Открыть входной файл…', 'Сохранить входной файл…',
-                               'Входные файлы для набора структур…', 'Настройки…', 'Отчёт об ошибке…', 'Выход']
+                               'Входные файлы для набора структур…', 'Настройки…', 'Выход']  # the report in «Справка»
     # «Правка» of Sextant — the editor of the input, the blocks of the program, the check
     assert {'Найти…', 'Заменить…', 'Перейти к строке…', 'Закомментировать / раскомментировать', 'Вставить блок',
             'Проверить входной файл', 'Собрать файл заново по настройкам', 'Скопировать входной файл'} <= set(sextant['Правка'])
