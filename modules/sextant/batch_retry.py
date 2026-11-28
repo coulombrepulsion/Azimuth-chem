@@ -101,8 +101,8 @@ def retry_dialog(owner, parent, indices):
     dialog = QDialog(owner)
     dialog.setWindowTitle(tr('Подготовить повтор выбранных расчётов'))
     layout = QVBoxLayout(dialog)
-    note = label(tr('Проверьте геометрию, заряд и мультиплетность каждой строки. Будет создан новый пакет без запуска. '
-                    'Исходный пакет останется без изменений. Для редактирования одной геометрии сначала используйте '
+    note = label(tr('Проверьте геометрию, заряд и мультиплетность каждой строки. Будет создана новая очередь без запуска. '
+                    'Исходная очередь останется без изменений. Для редактирования одной геометрии сначала используйте '
                     '«Исходная структура в Компас», затем выберите здесь текущую вкладку.'))
     if parent.extra.get('project'):
         note.setText(tr('Проверьте геометрию, заряд и мультиплетность. Расчёты добавятся к выбранным молекулам проекта. '
@@ -110,7 +110,7 @@ def retry_dialog(owner, parent, indices):
     layout.addWidget(note)
     settings = QComboBox()
     settings.addItem((tr('Настройки первой выбранной молекулы (для всех строк)') if parent.extra.get('project_selection')
-                     else tr('Метод и задача исходного пакета')) + f' · {parent.kind.upper()} · {parent.calc.method} · '
+                     else tr('Метод и задача исходной очереди')) + f' · {parent.kind.upper()} · {parent.calc.method} · '
                      + tr(parent.calc.task), 'parent')
     settings.addItem(tr('Текущие настройки Секстанта'), 'current')
     layout.addWidget(settings)
@@ -186,7 +186,7 @@ def retry_dialog(owner, parent, indices):
         dialog.created = retry
         dialog.accept()
         owner.batch_tool.show_saved_batches(retry.folder)
-        owner.notify(tr('Новый пакет подготовлен. Проверьте строки и нажмите «Запустить пакет».'), 10000)
+        owner.notify(tr('Новая очередь подготовлена. Проверьте строки и нажмите «Запустить очередь».'), 10000)
         return retry
 
     place = QComboBox()
@@ -194,7 +194,7 @@ def retry_dialog(owner, parent, indices):
     place.addItem(tr('Сервер'), 'server')
     place.setCurrentIndex(place.findData(parent.place))
     row.addWidget(place)
-    create_button = button(tr('Создать новый пакет'), create, True)
+    create_button = button(tr('Создать новую очередь'), create, True)
     row.addWidget(create_button)
     row.addStretch(1)
     row.addWidget(button(tr('Отмена'), dialog.reject))

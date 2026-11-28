@@ -68,6 +68,7 @@
 - `azimuth/settings_dialog.py` — «Файл → Настройки…»: one window for the preferences of the whole program.
 - `azimuth/site.py` — The site of Azimuth: the Atlas lives there, the program opens it in the browser.
 - `azimuth/state_icons.py` — Small pictures of states in thin lines: the windows of the program show them where Quill stood until 0.247.0.
+- `azimuth/table_tools.py` — Sorting and filtering of every table of the program by its column headers (the owner, 2026-11-28: «добавь возможность фильтра и сортировки во всех таблицах по заголовкам»).
 - `azimuth/tasks.py` — Background tasks of the program: long work off the window's thread.
 - `azimuth/text_editor.py` — The text editor of the program. §1 PURPOSE     One editor for the input files of Sextant and the text files of «Файлы на сервере»: what a plain text editor such     as AkelPad gives — the line numbers, the line of the cursor, the pairs o…
 - `azimuth/text_highlight.py` — The colours of the editor of input files: the language of a text guessed (guess_language), the highlighter of its keywords, numbers and comments (Highlighter), the column of line numbers (_Numbers).
@@ -316,7 +317,7 @@
 - `modules/sextant/advice.py` — Sextant: what the molecule suggests — charge and multiplicity, the computer's cores and memory, a method.
 - `modules/sextant/batch.py` — A queue of calculations for a set of structures: the conformers or the structures of the drawer of Compass with the same settings of Sextant, one after another on this computer.
 - `modules/sextant/batch_actions.py` — Sextant: a queue of calculations for the set of the drawer of Compass (conformers, the structures of a project), and the series built on queues — Fukui functions, CDA. The pure part: batch.py; a queue on a server: batch_server.py.
-- `modules/sextant/batch_browser.py` — Saved calculation packages: reopen the whole queue after a restart, including completed queues.
+- `modules/sextant/batch_browser.py` — Saved queues of calculations («Очереди расчётов»): reopen the whole queue after a restart, including completed ones.
 - `modules/sextant/batch_conformers.py` — The best conformer of every structure of a queue before its calculation — the methods of the program, chosen in «Настройки → Расчёты».
 - `modules/sextant/batch_dialog.py` — BatchDialog: the window «Очередь расчётов» — which structures go into a queue, and «Комплексы с ионом».
 - `modules/sextant/batch_results.py` — The end of a queue: the table of its results, the conformers, interaction energies, CDA and Fukui functions, the results put into Compass, «QTAIM для всех» and «Дескрипторы и logK…». Methods of BatchTool (self is the tool; the window onl…

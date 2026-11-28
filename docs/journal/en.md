@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.34 — 28 November 2026
+
+- ### 0.249.34 — Sorting and filtering of the tables
+
+Any table is sorted by a click on a header and filtered by a right click on it. The window «Calculation queues» lists all the queues, with ΔE and a filter by state.
+
 ## 0.249.33 — 28 November 2026
 
 - ### 0.249.33 — The widths of the panels

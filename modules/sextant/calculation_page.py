@@ -586,9 +586,8 @@ def calculation_page(self):
     self.resume_batch_button = icon_button(tr('Продолжить очередь'), lambda: self.batch_tool.resume_batch(), 'forward')
     self.resume_batch_button.hide()
     title_row.addWidget(self.resume_batch_button, 0, Qt.AlignmentFlag.AlignVCenter)
-    self.saved_batches_button = button(tr('Пакеты…'), lambda: self.batch_tool.show_saved_batches())
-    self.saved_batches_button.setToolTip(tr('Открыть сохранённый пакет расчётов целиком'))
-    title_row.addWidget(self.saved_batches_button, 0, Qt.AlignmentFlag.AlignVCenter)
+    # the saved queues: «Расчёт → Очередь расчётов → Сохранённые очереди…» and «История расчётов» (the button «Пакеты…»
+    # of this row went in 0.249.34 — the input file has nothing to do with the queues of before)
     # the input file can take the whole column (the card of the molecule folds away)
     self.expand_input_button = icon_button(tr('Развернуть'), self.toggle_input_expanded, 'expand')
     self.expand_input_button.setCheckable(True)

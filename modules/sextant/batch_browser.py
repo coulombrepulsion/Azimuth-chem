@@ -1,5 +1,9 @@
-"""Saved calculation packages: reopen the whole queue after a restart, including completed queues.
+"""Saved queues of calculations («Очереди расчётов»): reopen the whole queue after a restart, including completed ones.
 
+Window (0.249.34, the owner: «согласен», «Пусть очередь вместо пакета»): the queues on the left — the name, the program,
+the date, done ✓ and failed ✗, «идёт»; on the right the summary, the filter by state and the table (sorted and filtered
+by its headers as every table, azimuth/table_tools.py) with ΔE, kcal/mol from the lowest energy; under it two groups of
+buttons — for the rows selected and for the whole queue; the widths of the two sides are kept (side_split).
 Contract: folders(root, extras) discovers batch.json at the root and one level below, plus explicitly
 remembered folders. Browsing only reads files; it never resumes, submits, rewrites states or connects to a server.
 BatchBrowser shows every item in original order, including failures. Resume is an explicit action, separate from
@@ -13,13 +17,14 @@ server callbacks to check the user's restart scenario. Real server and Multiwfn 
 from pathlib import Path
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView,
+    QAbstractItemView, QComboBox, QDialog, QFileDialog, QHBoxLayout, QHeaderView, QListWidget, QListWidgetItem,
     QTableWidget, QTableWidgetItem, QVBoxLayout,
 )
 
 from azimuth.i18n import tr
-from azimuth.ui import button, label
+from azimuth.ui import button, card, flow_layout, label, side_split
 from modules.sextant import batch, history
 
 
@@ -46,13 +51,13 @@ def folders(root, extras=()):
 def qtaim_note(queue):
     """Explain availability in this implementation; do not imply all MOPAC exports are impossible."""
     if queue.kind == 'mopac':
-        return tr('Этот пакет рассчитан в MOPAC. Пакетный QTAIM в Азимуте не поддерживает его файлы. '
+        return tr('Эта очередь рассчитана в MOPAC. QTAIM очереди в Азимуте не поддерживает её файлы. '
                   'Откройте готовые структуры в Компасе и подготовьте расчёт, например в ORCA, '
-                  'с файлом волновой функции. Затем откройте новый пакет здесь.')
+                  'с файлом волновой функции. Затем откройте новую очередь здесь.')
     if queue.purpose in ('fukui', 'cda'):
-        return tr('Для пакетов Фукуи и CDA общий QTAIM не предусмотрен.')
-    return tr('QTAIM обрабатывает завершённые расчёты всего выбранного пакета через Multiwfn. '
-              'Нужны файлы Molden или fchk; таблицы сохраняются в «Анализ» папки пакета.')
+        return tr('Для очередей Фукуи и CDA общий QTAIM не предусмотрен.')
+    return tr('QTAIM обрабатывает завершённые расчёты всей выбранной очереди через Multiwfn. '
+              'Нужны файлы Molden или fchk; таблицы сохраняются в «Анализ» папки очереди.')
 
 
 def restore_completed_results(queue):
@@ -86,65 +91,150 @@ def restore_completed_results(queue):
                 item.note = str(exc)
 
 
+KCAL_PER_HARTREE = 627.5094740631
+STATE_FILTERS = (('all', 'Все'), ('done', 'Готово'), ('problem', 'С ошибкой'), ('open', 'Идут и ждут'))
+STATE_COLOURS = {'done': '#2e8b57', 'failed': '#c0392b', 'stopped': '#c0392b', 'uncertain': '#b8893f',
+                 'running': '#2a62b8', 'sent': '#2a62b8', 'searching': '#2a62b8', 'waiting': '#7a8596'}
+COLUMNS = ('Структура', 'Состояние', 'Заряд', 'Мультиплетность', 'Результат', 'ΔE, ккал/моль', 'Примечание')
+NOTE = 6  # the column of the note
+
+
+def relative_energies(queue):
+    """ΔE of every row from the lowest of the queue, kcal/mol: of the total energies (Eh), or of ΔHf of MOPAC; None
+    where there is no value."""
+    energies = [item.energy if item.state == 'done' else None for item in queue.items]
+    if any(e is not None for e in energies):
+        low = min(e for e in energies if e is not None)
+        return [None if e is None else (e - low) * KCAL_PER_HARTREE for e in energies]
+    heats = [item.heat if item.state == 'done' else None for item in queue.items]
+    if any(h is not None for h in heats):
+        low = min(h for h in heats if h is not None)
+        return [None if h is None else h - low for h in heats]
+    return [None] * len(queue.items)
+
+
+class QueueList(QListWidget):
+    """The queues found: the folder of each in the data of its line; the API of the combo box the window had
+    (findData, currentData, setCurrentIndex, currentIndexChanged)."""
+
+    def findData(self, data):
+        return next((k for k in range(self.count()) if self.item(k).data(Qt.ItemDataRole.UserRole) == data), -1)
+
+    def currentData(self):
+        item = self.currentItem()
+        return item.data(Qt.ItemDataRole.UserRole) if item is not None else None
+
+    def setCurrentIndex(self, index):
+        self.setCurrentRow(index)
+
+    def currentIndex(self):
+        return self.currentRow()
+
+    @property
+    def currentIndexChanged(self):
+        return self.currentRowChanged
+
+
+def queue_line(path):
+    """The two lines of a queue in the list: its name; the program, the date, ✓ done, ✗ failed, «идёт»."""
+    try:
+        queue = batch.Batch.load(path)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return path.name, tr('не прочитана')
+    counts = queue.counts()
+    when = (queue.created or '').replace('T', ' ')[:16]
+    parts = [queue.kind.upper(), when, f'{counts.get("done", 0)} ✓']
+    failed = counts.get('failed', 0) + counts.get('stopped', 0)
+    if failed:
+        parts.append(f'{failed} ✗')
+    if not queue.done():
+        parts.append(tr('идёт'))
+    return path.name, ' · '.join(p for p in parts if p)
+
+
 class BatchBrowser(QDialog):
     def __init__(self, owner, folder=None):
         super().__init__(owner)
         self.owner, self.queue = owner, None
-        self.setWindowTitle(tr('Пакеты расчётов'))
+        self.setWindowTitle(tr('Очереди расчётов'))
         layout = QVBoxLayout(self)
+        # left: the queues
+        left, left_box = card(tr('Очереди'))
+        left_box.setContentsMargins(12, 10, 12, 12)
+        self.packages = QueueList()
+        self.packages.setMinimumWidth(220)
+        left_box.addWidget(self.packages, 1)
         row = QHBoxLayout()
-        self.packages = QComboBox()
-        self.packages.setMinimumContentsLength(36)
-        self.packages.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        row.addWidget(self.packages, 1)
-        row.addWidget(button(tr('Открыть папку пакета…'), self.choose_folder))
+        row.addWidget(button(tr('Открыть папку очереди…'), self.choose_folder))
         row.addWidget(button(tr('Обновить'), self.refresh))
-        layout.addLayout(row)
+        left_box.addLayout(row)
+        # right: the summary, the filter, the table, the note of the analysis, the buttons
+        right, box = card('')
+        box.setContentsMargins(14, 12, 14, 12)
         self.summary = label('', 'subtitle')
         self.summary.setTextFormat(Qt.TextFormat.PlainText)
         self.summary.setWordWrap(True)
-        layout.addWidget(self.summary)
-        self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels([tr('Структура'), tr('Состояние'), tr('Заряд'), tr('Мультиплетность'),
-                                             tr('Результат'), tr('Примечание')])
+        box.addWidget(self.summary)
+        filters = QHBoxLayout()
+        filters.addWidget(label(tr('Показать:'), 'subtitle'))
+        self.state_filter = QComboBox()
+        for key, title in STATE_FILTERS:
+            self.state_filter.addItem(tr(title), key)
+        self.state_filter.setToolTip(tr('Строки очереди по состоянию; столбцы сортируются щелчком по заголовку, '
+                                        'фильтр по столбцу — правой кнопкой по заголовку'))
+        self.state_filter.currentIndexChanged.connect(lambda *_: self.filter_rows())
+        filters.addWidget(self.state_filter)
+        filters.addStretch(1)
+        box.addLayout(filters)
+        self.table = QTableWidget(0, len(COLUMNS))
+        self.table.setHorizontalHeaderLabels([tr(c) for c in COLUMNS])
+        self.table.horizontalHeaderItem(5).setToolTip(tr('Разность с самой низкой энергией очереди (у MOPAC — теплот '
+                                                         'образования ΔHf), ккал/моль'))
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.verticalHeader().hide()
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        for column in (0, 5):
+        for column in (0, NOTE):
             self.table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.Stretch)
-        layout.addWidget(self.table, 1)
+        box.addWidget(self.table, 1)
         self.analysis_note = label('', 'subtitle')
         self.analysis_note.setWordWrap(True)
-        layout.addWidget(self.analysis_note)
-        row = QHBoxLayout()
+        box.addWidget(self.analysis_note)
+        # the rows selected | the whole queue
         self.result_button = button(tr('Открыть результат'), self.open_result)
-        self.structures_button = button(tr('Готовые структуры в Компас'), self.open_structures)
-        self.resume_button = button(tr('Продолжить очередь'), self.resume)
-        self.qtaim_button = button(tr('QTAIM для всего пакета'), self.analyse)
-        for widget in (self.result_button, self.structures_button, self.resume_button, self.qtaim_button):
-            row.addWidget(widget)
-        layout.addLayout(row)
-        row = QHBoxLayout()
-        self.folder_button = button(tr('Папка'), self.open_folder)
-        row.addWidget(self.folder_button)
-        row.addStretch(1)
-        row.addWidget(button(tr('Закрыть'), self.accept))
-        layout.addLayout(row)
-        row = QHBoxLayout()
-        self.problems_button = button(tr('Выбрать проблемные'), self.select_problems)
         self.inspect_button = button(tr('Диагностика'), self.inspect_selected)
         self.input_button = button(tr('Исходная структура в Компас'), self.open_input_structure)
         self.retry_button = button(tr('Подготовить повтор выбранных…'), self.prepare_selected)
         # a row whose sending is not known — the server asked, nothing sent again
         self.check_button = button(tr('Проверить на сервере'), self.check_selected)
-        for widget in (self.problems_button, self.inspect_button, self.input_button, self.retry_button, self.check_button):
-            row.addWidget(widget)
-        layout.addLayout(row)
+        self.problems_button = button(tr('Выбрать проблемные'), self.select_problems)
+        self.resume_button = button(tr('Продолжить очередь'), self.resume)
+        self.structures_button = button(tr('Готовые структуры в Компас'), self.open_structures)
+        self.qtaim_button = button(tr('QTAIM для всей очереди'), self.analyse)
+        self.descriptors_button = button(tr('Дескрипторы и logK…'), self.descriptors)
+        self.folder_button = button(tr('Папка'), self.open_folder)
+        rows_group = flow_layout(6)
+        rows_group.addWidget(label(tr('Выбранные:'), 'subtitle'))
+        for widget in (self.result_button, self.inspect_button, self.input_button, self.retry_button,
+                       self.check_button, self.problems_button):
+            rows_group.addWidget(widget)
+        box.addLayout(rows_group)
+        queue_group = flow_layout(6)
+        queue_group.addWidget(label(tr('Очередь:'), 'subtitle'))
+        for widget in (self.resume_button, self.structures_button, self.qtaim_button, self.descriptors_button,
+                       self.folder_button):
+            queue_group.addWidget(widget)
+        box.addLayout(queue_group)
+        layout.addWidget(side_split('sextant.queues', left, right, (1, 3)), 1)
+        bottom = QHBoxLayout()
+        bottom.addStretch(1)
+        bottom.addWidget(button(tr('Закрыть'), self.accept))
+        layout.addLayout(bottom)
         self.packages.currentIndexChanged.connect(self.load_selected)
         self.table.itemSelectionChanged.connect(self.update_buttons)
         self.table.cellDoubleClicked.connect(lambda *_: self.open_result())
-        self.resize(1050, 650)
+        self.resize(1180, 680)
         self.refresh(folder)
 
     def refresh(self, folder=None):
@@ -154,11 +244,13 @@ class BatchBrowser(QDialog):
         self.packages.blockSignals(True)
         self.packages.clear()
         for path in folders(self.owner.run_tool.jobs_root(), extras):
-            self.packages.addItem(path.name, str(path))
-        if selected:
-            index = self.packages.findData(str(Path(selected).resolve()))
-            if index >= 0:
-                self.packages.setCurrentIndex(index)
+            name, details = queue_line(path)
+            item = QListWidgetItem(f'{name}\n{details}')
+            item.setData(Qt.ItemDataRole.UserRole, str(path))
+            item.setToolTip(str(path))
+            self.packages.addItem(item)
+        index = self.packages.findData(str(Path(selected).resolve())) if selected else -1
+        self.packages.setCurrentIndex(index if index >= 0 else (0 if self.packages.count() else -1))
         self.packages.blockSignals(False)
         self.load_selected()
 
@@ -166,7 +258,7 @@ class BatchBrowser(QDialog):
         folder = QFileDialog.getExistingDirectory(self, tr('Папка очереди (с batch.json)'), str(self.owner.run_tool.jobs_root()))
         if folder:
             if not (Path(folder) / batch.FILE).is_file():
-                self.owner.notify(tr('В выбранной папке нет batch.json. Выберите общую папку пакета.'), 8000)
+                self.owner.notify(tr('В выбранной папке нет batch.json. Выберите общую папку очереди.'), 8000)
                 return
             self.refresh(folder)
 
@@ -175,7 +267,7 @@ class BatchBrowser(QDialog):
         self.table.setRowCount(0)
         self.analysis_note.clear()
         folder = self.packages.currentData()
-        self.summary.setText(tr('Сохранённых пакетов нет. Можно выбрать папку пакета вручную.'))
+        self.summary.setText(tr('Сохранённых очередей нет. Можно выбрать папку очереди вручную.'))
         if folder:
             try:
                 active = [getattr(self.owner, 'batch', None)]
@@ -195,6 +287,7 @@ class BatchBrowser(QDialog):
                                  + ' · ' + tr(f'геометрий для переноса: {sum(i.state == "done" and i.geometry is not None for i in queue.items)}')
                                  + '\n' + folder)
             self.table.setRowCount(len(queue.items))
+            relative = relative_energies(queue)
             for r, item in enumerate(queue.items):
                 energy = (f'{item.energy:.8f} Eh' if item.energy is not None else
                           f'ΔHf = {item.heat:.3f} ' + tr('ккал/моль') if item.heat is not None else '')
@@ -207,16 +300,45 @@ class BatchBrowser(QDialog):
                 elif item.state == 'done' and item.geometry is None:
                     note = tr('Геометрия результата не прочитана; в набор готовых структур не включена.') + (
                         ' ' + item.note if item.note else '')
-                values = (item.name, tr(batch.STATE_NAMES.get(item.state, item.state)), str(item.charge),
-                          str(item.multiplicity), energy, note)
+                delta = '' if relative[r] is None else f'{relative[r]:.2f}'
+                values = (item.name, '● ' + tr(batch.STATE_NAMES.get(item.state, item.state)), str(item.charge),
+                          str(item.multiplicity), energy, delta, note)
                 for c, text in enumerate(values):
                     cell = QTableWidgetItem(text)
                     cell.setToolTip(text)
+                    if c == 1:
+                        cell.setForeground(QColor(STATE_COLOURS.get(item.state, '#7a8596')))
                     self.table.setItem(r, c, cell)
             self.analysis_note.setText(qtaim_note(queue))
+            self.filter_rows()
             if queue.items:
                 self.table.selectRow(0)
         self.update_buttons()
+
+    def state_shown(self, item):
+        key = self.state_filter.currentData()
+        if key == 'done':
+            return item.state == 'done'
+        if key == 'problem':
+            return item.state in ('failed', 'stopped', 'uncertain') or (item.state == 'done' and item.geometry is None)
+        if key == 'open':
+            return item.state in ('waiting', 'running', 'sent', 'searching')
+        return True
+
+    def filter_rows(self):
+        """The filter by state; the filters of the headers then hide rows of their own (azimuth/table_tools.py)."""
+        if self.queue is None:
+            return 0
+        shown = 0
+        for r, item in enumerate(self.queue.items):
+            visible = self.state_shown(item)
+            self.table.setRowHidden(r, not visible)
+            shown += visible
+        tools = getattr(self.table, '_table_tools', None)
+        if tools is not None:
+            tools.hidden.clear()
+            tools.apply()
+        return shown
 
     def chosen(self):
         row = self.table.currentRow()
@@ -313,7 +435,8 @@ class BatchBrowser(QDialog):
                                                            for k in indices))
         self.check_button.setEnabled(single and item is not None and item.state == 'uncertain'
                                      and not self.owner.run_tool.job_running(queue.place))
-        self.resume_button.setText(tr('Запустить пакет') if queue is not None and queue.items
+        self.descriptors_button.setEnabled(queue is not None and any(i.state == 'done' for i in queue.items))
+        self.resume_button.setText(tr('Запустить очередь') if queue is not None and queue.items
                                    and all(i.state == 'waiting' for i in queue.items) else tr('Продолжить очередь'))
 
     def open_result(self):
@@ -352,3 +475,10 @@ class BatchBrowser(QDialog):
     def analyse(self):
         if self.queue is not None and self.qtaim_button.isEnabled():
             return self.owner.batch_tool.batch_qtaim(folder=str(self.queue.folder))
+
+    def descriptors(self):
+        """Descriptors and logK of the whole queue (as «Расчёт → Очередь расчётов → Дескрипторы и logK очереди…»,
+        without choosing the folder again)."""
+        if self.queue is not None and self.descriptors_button.isEnabled():
+            return self.owner.batch_tool.batch_descriptors(folder=str(self.queue.folder))
+        return None

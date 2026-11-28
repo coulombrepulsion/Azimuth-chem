@@ -52,7 +52,7 @@ class HistoryDialog(QDialog):
         for item in (self.open_button, self.resume_button, self.folder_button, self.forget_button, self.clear_button):
             row.addWidget(item)
         row.addStretch(1)
-        row.addWidget(button(tr('Пакеты…'), lambda: owner.batch_tool.show_saved_batches()))
+        row.addWidget(button(tr('Очереди…'), lambda: owner.batch_tool.show_saved_batches()))
         row.addWidget(button(tr('Закрыть'), self.accept))
         layout.addLayout(row)
         self.resize(820, 460)

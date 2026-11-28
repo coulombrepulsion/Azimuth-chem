@@ -215,7 +215,7 @@ class BatchTool:
             return 0
         if getattr(self.w, 'compass_mode', 'molecule') == 'crystal':
             self.w.crystal_tool.set_compass_mode('molecule')
-        path = self.w.new_project_tab(tr('Пакет · ') + queue.folder.name)
+        path = self.w.new_project_tab(tr('Очередь · ') + queue.folder.name)
         with projects.edit(path) as project:
             for item in items:
                 calc = replace(queue.calc, charge=item.charge, multiplicity=item.multiplicity)

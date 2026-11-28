@@ -71,7 +71,7 @@ def test_multi_selection_and_explicit_draft_creation(window):
     dialog.create_button.click()
     assert dialog.created is not None and len(dialog.created.items) == 5
     assert window.batch is None
-    assert window._batch_browser.resume_button.text() == 'Запустить пакет'
+    assert window._batch_browser.resume_button.text() == 'Запустить очередь'
     assert (parent.folder / 'batch.json').read_bytes() == before
 
 
@@ -123,7 +123,7 @@ def test_a_row_whose_sending_is_not_known_is_checked_not_repeated(window, monkey
     browser.table.selectRow(0)
     assert not browser.retry_button.isEnabled() and browser.prepare_selected() is None
     assert browser.check_button.isEnabled()
-    assert 'Проверить на сервере' in browser.table.item(0, 5).text()
+    assert 'Проверить на сервере' in browser.table.item(0, 6).text()
     taken = []
     monkeypatch.setattr(window.batch_tool, 'resume_batch', lambda folder=None: taken.append(folder) or 'resumed')
     browser.check_button.click()  # the button itself, not the method

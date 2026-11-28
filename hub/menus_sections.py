@@ -628,7 +628,7 @@ def sextant_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     calc.addMenu(chains)
     queues = menu(
         'Очередь расчётов',
-        own('Пакеты расчётов…', lambda: studio.batch_tool.show_saved_batches()),
+        own('Сохранённые очереди…', lambda: studio.batch_tool.show_saved_batches()),
         own('QTAIM для очереди…', lambda: studio.batch_tool.batch_qtaim(choose=True)),
         own('Дескрипторы и logK очереди…', lambda: studio.batch_tool.batch_descriptors(choose=True)),
     )

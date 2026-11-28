@@ -60,6 +60,9 @@ def use_fusion(app):
     from azimuth.ui import round_menus
 
     round_menus(app)  # every menu with the rounded corners of the style sheet, not only those passed to rounded()
+    from azimuth import table_tools
+
+    table_tools.install(app)  # every table sorted and filtered by its headers (0.249.34)
     return True
 
 

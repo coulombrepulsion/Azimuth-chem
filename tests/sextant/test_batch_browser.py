@@ -78,7 +78,7 @@ def test_reopen_all_44_without_starting_or_rewriting(window):
     assert dialog.table.rowCount() == 44
     assert dialog.table.item(0, 0).text() == 'Молекула 1'
     assert dialog.table.item(43, 0).text() == 'Молекула 44'
-    assert dialog.table.item(43, 5).text() == 'SCF did not converge'
+    assert dialog.table.item(43, 6).text() == 'SCF did not converge'
     assert 'готово: 40, с ошибкой: 4' in dialog.summary.text()
     assert not dialog.resume_button.isEnabled()
     assert not dialog.qtaim_button.isEnabled()
@@ -129,7 +129,7 @@ def test_completed_geometries_names_and_charge_spin_are_kept(window):
     assert window.project_molecules.count() == 40  # a project of their own
     assert not window.drawer.conformers  # distinct molecules must not acquire Boltzmann populations
     source, rows = window.batch_tool.batch_source()
-    assert source == 'Пакет · ' + q.folder.name
+    assert source == 'Очередь · ' + q.folder.name
     assert [row[0] for row in rows] == [f'Молекула {k + 1}' for k in range(40)]
     assert rows[1][3:] == (1, 2)
     assert rows[39][1].atoms[0].x == 39
@@ -182,5 +182,5 @@ def test_invalid_completed_geometry_is_not_replaced_by_input(window):
     q.save()
     dialog = window.batch_tool.show_saved_batches(q.folder)
     assert dialog.queue.items[0].geometry is None
-    assert '0,1 Å' in dialog.table.item(0, 5).text()
+    assert '0,1 Å' in dialog.table.item(0, 6).text()
     assert dialog.open_structures() == 1  # no substitution of the unoptimized input for an invalid output
