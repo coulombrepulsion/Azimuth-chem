@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.40 — 28 November 2026
+
+- ### 0.249.40 — QTAIM of ORCA calculations without the window
+
+The new tool `azimuth_qtaim` runs the QTAIM analysis of finished ORCA calculations from a list: it makes the file of orbitals when it is missing, finds the critical points with Multiwfn and gathers common tables of bonds and interactions in the folder chosen. For Cs, Sr and other atoms with a pseudopotential the core density (EDF) is included, and this is checked for every molecule.
+
 ## 0.249.39 — 28 November 2026
 
 - ### 0.249.39 — G as in ORCA

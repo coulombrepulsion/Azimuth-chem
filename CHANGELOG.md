@@ -1,5 +1,16 @@
 # Изменения
 
+## 0.249.40 — 2026-11-28: MCP-инструмент azimuth_qtaim
+
+Основание: владелец, 2026-11-28 — «Нужен MCP-инструмент `azimuth_qtaim(paths: list[str], cores: int = 7)`… Тяжёлые атомы (Cs, Sr) идут с def2-ECP — нужно учесть остовную плотность через EDF… Запускать по одному файлу на 7 ядрах, долгим заданием с job id для `azimuth_status`.»
+
+- Added: MCP-инструмент `azimuth_qtaim(paths, cores=7, out_folder)` (`tools/azimuth_mcp.py`, `headless.Jobs.start_qtaim`, `azimuth/headless_qtaim.py`).
+  - Для каждого вывода ORCA по очереди: `<base>.molden.input` рядом, иначе он делается из `<base>.gbw` через `orca_2mkl <base> -molden` (ORCA из настроек Азимута); затем `multiwfn.run_topology` и `contacts.classify` с зарядом, напечатанным ORCA, — те же шаги, что `batch_qtaim.analyse`. Таблицы каждой молекулы, как и там, ложатся в «Анализ» её папки.
+  - Таблицы всех молекул (`batch_qtaim.tables`): `qtaim_summary.csv`, `qtaim_bonds.csv`, `qtaim_contacts.csv` и `qtaim_result.json` в `out_folder`; они же в результате `azimuth_status`, когда задание закончено.
+  - Задание — отдельный процесс (как тесты): номер `q…`, ход «k/n» и журнал в `azimuth_status`, остановка `azimuth_stop`.
+- ECP и остовная плотность. Проверено на настоящем расчёте: CsF B3LYP/def2-SVP, ORCA 6.0.1, orca_2mkl, Multiwfn 2026.7.15 (Homebrew). orca_2mkl пишет в `[Atoms]` полный заряд ядра (55), а ECP — отдельной секцией `[Pseudo]` («Cs 1 9»). Multiwfn по умолчанию сам подгружает EDF («Cs( 1) Core electrons: 46») и находит максимум плотности на Cs (n = 2, b = 1). Явно включать ничего не нужно; программа проверяет это для каждой молекулы: атомы с ECP читаются из `[Pseudo]`, строки EDF — из вывода Multiwfn. Если EDF не загрузилась, в строке молекулы стоит «EDF не загружена…», а в JSON `edf: false`.
+- Tests: `tests/core/test_headless_qtaim.py` — записанный вывод Multiwfn для CsF (`tests/data/multiwfn/csf_ecp`), molden из gbw поддельным orca_2mkl, вывод без EDF, ошибки, схема инструмента.
+
 ## 0.249.39 — 2026-11-28: G без окна совпадает с ORCA (quasi-RRHO и напечатанное G)
 
 Основание: отчёт владельца, 2026-11-28 — «G в автоматических результатах Азимута не совпадает с «Final Gibbs free energy» из ORCA». Пример владельца: комплекс Sr с криптандом [3.2.2] и двумя нитратами, 84 атома, TPSSh-D3BJ/def2-TZVP, около 15 мод ниже 60 см⁻¹. T·S у Азимута 0,12897 Eh против 0,11976 у ORCA, G расходится на 5,8 ккал/моль (около 4 единиц lgK); H совпадает.

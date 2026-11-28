@@ -33,6 +33,7 @@
 | `azimuth_window_show` | открыть структуру, кристалл или проект этого компьютера в Компасе открытого окна, как «Файл → Открыть…» — например файл, записанный `azimuth_structure_molecule` |
 | `azimuth_window_select` | выбрать атомы на модели Компаса (номера с 1; пустой список — никаких) |
 | `azimuth_window_snapshot` | снимок окна в PNG; ответ — путь к файлу |
+| `azimuth_qtaim` | QTAIM выводов ORCA (`*_t.out`, `*.out`) по одному на `cores` ядрах (по умолчанию 7): `<base>.molden.input` рядом или из `<base>.gbw` через `orca_2mkl <base> -molden`, критические точки Multiwfn, взаимодействия названы, как в «QTAIM для очереди»; остовная плотность атомов с ECP — из библиотеки EDF Multiwfn (проверяется по его выводу) → номер задания; таблицы summary/bonds/contacts — CSV и `qtaim_result.json` в `out_folder` и в результате `azimuth_status` |
 | `azimuth_tests` | `tools/test.py affected / quick / area <имя> / full / isolated / list` → номер задания (`full` — частями в нескольких процессах) |
 
 Молекула задаётся как `{"smiles": "CC=O"}`, `{"xyz": "<текст XYZ>"}` или `{"path": "<файл структуры>"}`.

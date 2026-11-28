@@ -12,7 +12,7 @@ state and its result — the same code Sextant and Spectrum use; and the checks 
        'title' names it. An input file brings its charge and multiplicity (returned beside the molecule).
     2. calculation(settings): the fields of azimuth.core.Calculation by name; an unknown name or a wrong type is a
        ValueError that names it; Calculation.validate is the check of the program.
-    3. Jobs live in the process (Jobs): an id, a kind ('calculation' | 'tests' | 'server'), the folder, the start; the state is
+    3. Jobs live in the process (Jobs): an id, a kind ('calculation' | 'tests' | 'server' | 'qtaim'), the folder, the start; the state is
        read when asked (Job.poll). A calculation runs in a session of its own, so it outlives the process; its folder
        stays readable by result(folder).
     4. Only the programs Sextant knows are run (runner.find_program, or the path given); the checks of the program —
@@ -24,7 +24,8 @@ state and its result — the same code Sextant and Spectrum use; and the checks 
     programs(configured=None) -> {kind: path | None}; options(kind) -> {tasks, methods, bases, solvents, dispersions};
     molecule(spec) -> (Molecule, charge | None, multiplicity | None); calculation(settings, base=None) -> Calculation;
     preview(kind, spec, settings) -> text; Jobs: start_calculation(kind, spec, settings, root=None, program=None),
-    start_tests(profile, area=None, options=()), status(id, lines=40), stop(id), listing(); result(path, kind=None,
+    start_tests(profile, area=None, options=()), start_qtaim(paths, out_folder, cores=7),
+    status(id, lines=40), stop(id), listing(); result(path, kind=None,
     settings=None) -> dict (energy, convergence, frequencies, thermochemistry, problems and the doctor's remedies).
 §7 TESTS tests/core/test_headless.py.
 """
@@ -510,6 +511,49 @@ class Jobs:
                             'started': time.time()}
         return {'job': ident, 'log': str(log), 'command': ' '.join(args[1:])}
 
+    def start_qtaim(self, paths, out_folder, cores=7):
+        """QTAIM of ORCA outputs, one after another on `cores` processes (azimuth/headless_qtaim.py) — a process of
+        its own, its log as that of the tests, the tables in out_folder."""
+        paths = [str(Path(p).expanduser()) for p in (paths or [])]
+        if not paths:
+            raise ValueError('paths: no output of ORCA given')
+        if not out_folder:
+            raise ValueError('out_folder: the folder for the tables is needed')
+        out = Path(out_folder).expanduser()
+        missing = [p for p in paths if not Path(p).is_file()]
+        if missing:
+            raise ValueError('no such file: ' + ', '.join(missing))
+        folder = ROOT / 'artifacts' / 'mcp'
+        folder.mkdir(parents=True, exist_ok=True)
+        ident = self._id('qtaim')
+        log = folder / f'{ident}.log'
+        handle = open(log, 'w', encoding='utf-8')
+        args = [self.python, '-m', 'azimuth.headless_qtaim', '--out', str(out), '--cores', str(max(1, int(cores)))] + paths
+        group = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else {'start_new_session': True}
+        process = subprocess.Popen(args, cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT,
+                                   env={**os.environ, 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8'}, **group)
+        self.jobs[ident] = {'kind': 'qtaim', 'process': process, 'log': log, 'handle': handle, 'out': out,
+                            'paths': paths, 'started': time.time()}
+        return {'job': ident, 'log': str(log), 'out_folder': str(out), 'files': len(paths)}
+
+    def _qtaim_status(self, ident, entry, lines):
+        from azimuth import headless_qtaim
+
+        code = entry['process'].poll()
+        text = entry['log'].read_text(encoding='utf-8', errors='replace')
+        state = 'running' if code is None else 'done' if code == 0 else 'stopped' if entry.get('stopped') else 'failed'
+        done = len(re.findall(r'^  \S', text, re.M))  # one indented line — its outcome — for every file finished
+        out = {'job': ident, 'state': state, 'exit_code': code, 'seconds': round(time.time() - entry['started']),
+               'progress': f'{done}/{len(entry["paths"])}', 'out_folder': str(entry['out']),
+               'tail': '\n'.join(text.splitlines()[-lines:])}
+        found = entry['out'] / headless_qtaim.RESULT
+        if code == 0 and found.is_file():
+            try:
+                out['result'] = json.loads(found.read_text(encoding='utf-8'))
+            except (OSError, ValueError) as exc:
+                out['result'] = {'error': str(exc)}
+        return out
+
     def status(self, ident, lines=40):
         entry = self.jobs.get(ident)
         if entry is None:
@@ -525,6 +569,8 @@ class Jobs:
             if code is not None and summary:
                 out['artifacts'] = summary[-1]
             return out
+        if entry['kind'] == 'qtaim':
+            return self._qtaim_status(ident, entry, lines)
         if entry['kind'] == 'server':
             return self._server_status(ident, entry, lines)
         from modules.sextant import runner
@@ -550,7 +596,7 @@ class Jobs:
         entry = self.jobs.get(ident)
         if entry is None:
             raise ValueError(f'no job {ident!r}')
-        if entry['kind'] == 'tests':
+        if entry['kind'] in ('tests', 'qtaim'):
             process = entry['process']
             entry['stopped'] = True
             if process.poll() is None:
