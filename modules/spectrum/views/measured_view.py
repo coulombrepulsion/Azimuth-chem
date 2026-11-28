@@ -90,12 +90,14 @@ class MeasuredPanel(QWidget):
         self.modes_note.setObjectName('subtitle')
         self.modes_note.setWordWrap(True)
         modes_box.addWidget(self.modes_note)
-        cards.addWidget(modes_card, 1)
+        first_card = modes_card
         props_card, props_box = card(tr('Строение и свойства'))
         props_box.setContentsMargins(14, 12, 14, 14)
         self.properties = _table([tr('Величина'), tr('Расчёт'), tr('Опыт'), tr('Δ')])
         props_box.addWidget(self.properties, 1)
-        cards.addWidget(props_card, 1)
+        from azimuth.ui import side_split
+
+        cards.addWidget(side_split('spectrum.measured', first_card, props_card), 1)  # widths kept (0.249.33)
         column.addWidget(self.cards, 1)
         self.source = QLabel()
         self.source.setObjectName('subtitle')

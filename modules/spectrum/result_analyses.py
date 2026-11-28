@@ -11,13 +11,46 @@ from azimuth.i18n import tr
 
 
 # -- the detailed table of the critical points of the result -------------------------------------------------
+def xtb_wavefunction(self):
+    """The result shown is of xtb (GFN): its orbitals are of a minimal basis without the core electrons."""
+    output = getattr(self, 'output', None)
+    return str(getattr(output, 'program', '') or '').lower() == 'xtb'
+
+
+XTB_NOTE = ('Волновая функция xtb (GFN) приближённая: минимальный базис, без остовных электронов. Критические точки '
+            'по ней ищутся, но часть ядер и связей может не найтись — для QTAIM нужен расчёт HF или DFT (например, '
+            'B3LYP/def2-SVP в ORCA).')
+
+
 def find_result_topology(self):
     """«Найти критические точки» of the tab «Топология ЭП»: the search of the panel of Compass for the orbitals of
-    the result (so that the list there and the table here show the same points)."""
+    the result (so that the list there and the table here show the same points). Every end is said on this tab
+    (0.249.33; the owner: a press on the button after a GFN calculation seemed to do nothing): why nothing was
+    searched, how many points, the notes of the search; for xtb — that its wavefunction is approximate."""
+    status = self.topology_panel.status
     drawer = self.density_tool.ensure_density_content() if hasattr(self, 'density_tool') else None
     if drawer is None or drawer.panel is None:
+        status.setText(tr('Критические точки не искались: орбитали результата не прочитаны (нужен файл Molden, fchk '
+                          'или .gbw рядом с выводом).'))
         return None
-    return drawer.panel.find_points()
+    panel = drawer.panel
+    if getattr(panel, 'multiwfn', None) is None or panel.multiwfn() is None:
+        status.setText(tr('Критические точки не искались: не найден Multiwfn или файл орбиталей для него. Укажите '
+                          'Multiwfn в «Настройках» или установите его («Установить программы для расчёта…»).'))
+        return None
+    try:
+        found = panel.find_points()
+    except Exception as exc:  # noqa: BLE001 — said on the tab, not lost
+        status.setText(tr('Поиск критических точек не удался: ') + f'{type(exc).__name__}: {exc}')
+        return None
+    if found is None:
+        status.setText(tr('Критические точки не найдены.') + (' ' + tr(XTB_NOTE) if xtb_wavefunction(self) else ''))
+        return None
+    count = len(found.points) + len(getattr(found, 'nuclei', ()))
+    notes = ' '.join(getattr(found, 'notes', ()) or ())
+    status.setText(' '.join(part for part in (tr(f'Найдено критических точек: {count}.'), notes,
+                                              tr(XTB_NOTE) if xtb_wavefunction(self) and not notes else '') if part))
+    return found
 
 
 def topology_found(self, orbital_set, source, topology):

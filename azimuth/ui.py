@@ -727,3 +727,87 @@ def align_form_labels(*forms):
     return width
 
 
+
+
+SPLIT_KEY = 'split/{}'  # the shares of the panels of a side_split, kept in the settings
+
+
+def side_split(key, first, second, shares=(1, 1), handle=12, vertical=False, settings=None):
+    """Two panels side by side (or one above the other) with a handle between them: the user sets their widths, and
+    the shares are kept in the settings under SPLIT_KEY.format(key) — the next start opens them so (the owner,
+    2026-11-28: «чтобы левая и правая панели могли регулироваться по ширине … и сохраняли свой размер»). A panel is
+    never made narrower than it can be drawn (no collapsing: «Колебания и ИК» cut the right panel at its edge and
+    did not let it back); when the window changes its size the shares stay. Returns the QSplitter."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QSplitter
+
+    split = QSplitter(Qt.Orientation.Vertical if vertical else Qt.Orientation.Horizontal)
+    split.setObjectName('sideSplit')
+    split.setHandleWidth(handle)
+    split.addWidget(first)
+    split.addWidget(second)
+    return remember_split(split, key, shares, settings)
+
+
+def remember_split(split, key, shares=(1, 1), settings=None):
+    """A splitter of two panels that keeps the shares the user set (side_split); its panels never collapse."""
+    from PySide6.QtCore import QEvent, QObject, Qt, QTimer
+
+    vertical = split.orientation() == Qt.Orientation.Vertical
+    split.setChildrenCollapsible(False)
+    for index, share in enumerate(shares):
+        split.setStretchFactor(index, int(share))
+    if settings is None:
+        from azimuth.settings import open_settings
+
+        settings = open_settings()
+    name = SPLIT_KEY.format(key)
+    split.setProperty('azimuthSplitKey', name)
+
+    def kept():
+        try:
+            raw = settings.value(name, None)
+            values = [float(v) for v in (raw if isinstance(raw, (list, tuple)) else str(raw).split(','))] if raw else []
+        except (TypeError, ValueError):
+            values = []
+        if len(values) == 2 and all(v > 0 for v in values):
+            return values
+        return [float(v) for v in shares]
+
+    def apply():
+        length = (split.height() if vertical else split.width()) - split.handleWidth()
+        if length <= 0 or split.count() != 2:
+            return False
+        parts = kept()
+        total = sum(parts)
+        split.blockSignals(True)
+        split.setSizes([round(length * p / total) for p in parts])
+        split.blockSignals(False)
+        return True
+
+    saver = QTimer(split)
+    saver.setSingleShot(True)
+    saver.setInterval(250)
+
+    def save():
+        sizes = split.sizes()
+        if len(sizes) == 2 and min(sizes) > 0:
+            total = float(sum(sizes))
+            settings.setValue(name, f'{sizes[0] / total:.4f},{sizes[1] / total:.4f}')
+            return True
+        return False
+
+    saver.timeout.connect(save)
+    split.splitterMoved.connect(lambda *_: saver.start())
+
+    class Keeper(QObject):
+        def eventFilter(self, watched, event):
+            if event.type() in (QEvent.Type.Resize, QEvent.Type.Show) and not saver.isActive():
+                apply()
+            return False
+
+    split._keeper = Keeper(split)
+    split.installEventFilter(split._keeper)
+    split.apply_shares = apply
+    split.save_shares = save
+    return split

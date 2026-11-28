@@ -338,7 +338,8 @@ def calculation_page(self):
             «Сходимость» with its cycles, is 386 px beside the labels: 574 in all)."""
             column = self.parentWidget()
             if column is not None and self.preferred:
-                column.setMaximumWidth(max(self.preferred, self.minimumSizeHint().width()))
+                # in the splitter of the page (0.249.33) the user sets the width; only never narrower than the fields
+                column.setMinimumWidth(self.minimumSizeHint().width())
 
     self.setup_scroll = FitScroll()
     self.setup_scroll.setObjectName('setupScroll')
@@ -358,11 +359,17 @@ def calculation_page(self):
     # wider only when the fields need it (fit_column)
     self.setup_scroll.preferred = 500
     self.setup_scroll.fit_column()
-    layout.addWidget(setup, 2)
     right = QVBoxLayout()  # the molecule to be calculated above the input file
     right.setContentsMargins(0, 0, 0, 0)
     right.setSpacing(18)
-    layout.addLayout(right, 3)
+    right_column = QWidget()
+    right_column.setLayout(right)
+    from azimuth.ui import side_split
+
+    # the setup and the input file side by side; the handle between them sets the widths, kept (0.249.33; was a
+    # setup column of 500 px at most)
+    self.calc_split = side_split('sextant.calculation', setup, right_column, (10, 26), handle=18)
+    layout.addWidget(self.calc_split, 1)
     from modules.sextant.molecule_card import MoleculeThumb
 
     # one card — the molecule, a thin grey rule, the launch (were «Что считаем» and «Запуск расчёта»); no

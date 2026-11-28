@@ -2644,24 +2644,24 @@ def test_a_chain_chosen_in_the_list_of_tasks(window, app, monkeypatch):
 
 
 def test_the_setup_fits_its_column_for_every_task(window, app):
-    # «Постановка задачи» has a column of at most 500 px: a list as wide as its longest item («Цепочка: Оптимизация +
-    # частоты → энергия в большем базисе», 460 px) made the card 648 px and the edge of the column cut every field on
-    # the right — on a window of 1133 points, as on the screen of the owner
+    # «Постановка задачи»: a list as wide as its longest item («Цепочка: Оптимизация + частоты → энергия в большем
+    # базисе», 460 px) made the card 648 px and the edge of the column cut every field on the right — on a window of
+    # 1133 points, as on the screen of the owner. Since 0.249.33 the column is a panel of a splitter whose width the
+    # user sets: never narrower than its fields need
     window.resize(1133, 730)
     window.show()
     window.navigate(1)
     scroll = window.setup_scroll
     column = scroll.parentWidget()
+    assert window.calc_split.objectName() == 'sideSplit' and window.calc_split.widget(0) is column
     for k in range(window.task.count()):
         window.task.setCurrentIndex(k)
         app.processEvents()
         need = scroll.widget().minimumSizeHint().width()
-        assert need <= column.maximumWidth(), (window.task.itemText(k), need)
+        assert column.minimumWidth() >= need - 1, (window.task.itemText(k), need)
         assert scroll.widget().width() >= need, window.task.itemText(k)  # nothing cut on the right
-        assert column.maximumWidth() <= max(500, need)  # no wider than wished, or than the fields need
     window.task.setCurrentIndex(0)
     app.processEvents()
-    assert column.maximumWidth() == 500  # «Энергия» fits: the column narrow again
     # the card of the setup is as white as the card of the molecule: the style of its scroll area made it see through
     # to the grey of the window (0.222.4)
     setup, molecule = scroll.widget(), window.calc_card

@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QGridLayout,
-    QSplitter,
     QLabel,
     QPushButton,
     QDoubleSpinBox,
@@ -33,7 +32,7 @@ from modules.compass.view.viewer import MoleculeView
 from modules.compass.chemistry.builder import connections
 from modules.spectrum.readers.vibration_data import normalized_vectors, displaced, vibration_frames, displaced_along, frames_xyz
 from azimuth.icons import iconify
-from azimuth.ui import card
+from azimuth.ui import card, flow_layout, side_split
 from azimuth.i18n import tr
 from azimuth import quill  # the messages with Quill
 
@@ -125,7 +124,6 @@ class VibrationPanel(ExtrasMixin, QWidget):
         self.timer.timeout.connect(self.tick)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 6, 6, 6)
-        split = QSplitter()
         left = QWidget()
         col = QVBoxLayout(left)
         col.setContentsMargins(0, 0, 0, 0)
@@ -137,7 +135,7 @@ class VibrationPanel(ExtrasMixin, QWidget):
         col.addWidget(spectrum_card, 3)
         self.spectrum = IRSpectrum()
         spectrum_box.addWidget(self.spectrum, 1)
-        irtools = QHBoxLayout()
+        irtools = flow_layout(6)  # wraps when the panel is narrow (0.249.33: the row was cut)
         # IR or Raman (the switch is shown when the result has Raman activities)
         self.ir_kind = QComboBox()
         self.ir_kind.addItem(tr('ИК'), 'ir')
@@ -224,7 +222,6 @@ class VibrationPanel(ExtrasMixin, QWidget):
         self.modes_box.setSpacing(10)
         self.modes_box.addWidget(self.table, 1)
         col.addWidget(modes_card, 2)
-        split.addWidget(left)
         right = QWidget()
         holder = QVBoxLayout(right)
         holder.setContentsMargins(0, 0, 0, 0)
@@ -254,7 +251,7 @@ class VibrationPanel(ExtrasMixin, QWidget):
         self.compass_button.clicked.connect(lambda: self.compassRequested.emit(self.table.currentRow()))
         controls.addWidget(self.compass_button)
         rv.addLayout(controls)
-        settings = QHBoxLayout()
+        settings = flow_layout(8)  # the pairs «name, field» wrap when the panel is narrow
         self.amplitude = QDoubleSpinBox()
         self.amplitude.setRange(0.02, 0.8)
         self.amplitude.setSingleStep(0.05)
@@ -281,10 +278,15 @@ class VibrationPanel(ExtrasMixin, QWidget):
         self.arrow_length.setMaximumWidth(116)
         self.arrow_length.setToolTip(tr('Длина стрелки у атома, который смещается больше всех; у остальных — пропорционально.'))
         for name, widget in [(tr('Амплитуда'), self.amplitude), (tr('Показ'), self.speed), (tr('Стрелки'), self.arrow_length)]:
-            settings.addWidget(QLabel(name))
-            settings.addWidget(widget)
+            pair = QWidget()
+            pair_row = QHBoxLayout(pair)
+            pair_row.setContentsMargins(0, 0, 0, 0)
+            pair_row.setSpacing(6)
+            pair_row.addWidget(QLabel(name))
+            pair_row.addWidget(widget)
+            settings.addWidget(pair)
         rv.addLayout(settings)
-        more = QHBoxLayout()
+        more = flow_layout(8)  # the five buttons wrap when the panel is narrow
         self.both = QPushButton(tr('В обе стороны'))
         self.both.setCheckable(True)
         self.both.setToolTip(tr('Стрелки к обеим крайним точкам колебания'))
@@ -298,14 +300,13 @@ class VibrationPanel(ExtrasMixin, QWidget):
             button.setToolTip(
                 tr('Геометрия, смещённая вдоль моды на амплитуду (у самого подвижного атома), — в Компас. Для мнимой частоты — шаг от седловой точки.')
             )
-        # the five buttons share the width of the row,
-        # edge to edge as the row of the amplitude, the speed and the arrows over them
+        # the five buttons in a row that wraps (a narrow column cut them before, 0.249.33)
         for b in (self.both, self.gif_button, self.xyz_button, self.plus_button, self.minus_button):
-            more.addWidget(b, 1)
+            more.addWidget(b)
         rv.addLayout(more)
-        split.addWidget(right)
-        split.setSizes([430, 560])
-        split.setHandleWidth(12)  # the room between the cards
+        # the widths of the two columns — set by the handle between them, kept for the next start (side_split)
+        split = side_split('spectrum.vibrations', left, right, (430, 560))
+        self.split = split
         layout.addWidget(split, 1)
         self.detail = QLabel(tr('Частоты ещё не загружены'))
         self.detail.setObjectName('subtitle')

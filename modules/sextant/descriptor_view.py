@@ -218,6 +218,9 @@ class DescriptorWindow(QDialog):
         splitter.addWidget(frame)
         splitter.setStretchFactor(0, 1)
         splitter.setStretchFactor(1, 2)
+        from azimuth.ui import remember_split
+
+        remember_split(splitter, 'sextant.descriptors', (1, 2))  # the heights set by the user, kept
         outer.addWidget(splitter, 1)
         # with fewer than two numbers of three values there is nothing to fit: the note alone, no empty plot
         fits = len(self.numeric) >= 2

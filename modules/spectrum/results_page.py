@@ -404,8 +404,10 @@ def results_page(self):
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         box.addWidget(table, 1)  # the table fills its card (the frequencies took a third of it)
     layout_f.addWidget(self.empty_page, 1)
-    row.addWidget(card_e, 2)  # a few energies, many frequencies
-    row.addWidget(card_f, 3)
+    from azimuth.ui import side_split
+
+    # a few energies, many frequencies; the widths set by the handle, kept (0.249.33)
+    row.addWidget(side_split('spectrum.energies', card_e, card_f, (2, 3)), 1)
     self.vibrations = VibrationPanel()
     self.vibrations_tab = self.result_tabs.addTab(self.vibrations, tr('Колебания и ИК'))
     self.result_tabs.setTabVisible(self.vibrations_tab, False)  # only for a result with frequencies

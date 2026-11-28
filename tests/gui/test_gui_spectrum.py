@@ -1339,3 +1339,25 @@ def test_a_molecule_of_the_course_next_to_experiment(window, app):
         time.sleep(0.01)
     app.processEvents()
     assert found and 'нет' in panel.state.text() and panel.search_button.isEnabled()
+
+
+def test_the_search_of_critical_points_says_why(window, monkeypatch):
+    # 0.249.33 (the owner: after a GFN calculation the button seemed to do nothing): every end is said on the tab
+    from types import SimpleNamespace
+
+    from modules.spectrum import result_analyses
+
+    status = window.topology_panel.status
+    monkeypatch.setattr(window.density_tool, 'ensure_density_content', lambda: None)
+    assert window.find_result_topology() is None and 'орбитали результата не прочитаны' in status.text()
+    found = SimpleNamespace(points=(1, 2), nuclei=(3,), notes=())
+    panel = SimpleNamespace(multiwfn=lambda: ('Multiwfn', 'm.molden.input', 1), find_points=lambda: found)
+    monkeypatch.setattr(window.density_tool, 'ensure_density_content', lambda: SimpleNamespace(panel=panel))
+    monkeypatch.setattr(window, 'output', SimpleNamespace(program='xtb'), raising=False)
+    assert window.find_result_topology() is found
+    assert 'Найдено критических точек: 3.' in status.text() and 'xtb (GFN)' in status.text()
+    panel.find_points = lambda: None
+    assert window.find_result_topology() is None and 'не найдены' in status.text() and 'HF или DFT' in status.text()
+    panel.multiwfn = lambda: None
+    assert window.find_result_topology() is None and 'не найден Multiwfn' in status.text()
+    assert result_analyses.xtb_wavefunction(window)

@@ -212,12 +212,15 @@ class CrystalModeTool:
         column = QVBoxLayout(setup)
         column.setContentsMargins(0, 0, 0, 0)
         column.addWidget(frame, 1)
-        setup.setMaximumWidth(500)
-        outer.addWidget(setup, 2)
         right = QVBoxLayout()
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(18)
-        outer.addLayout(right, 3)
+        right_column = QWidget()
+        right_column.setLayout(right)
+        from azimuth.ui import side_split
+
+        # the widths set by the handle between the columns, kept (0.249.33; the setup was 500 px at most)
+        outer.addWidget(side_split('sextant.crystal', setup, right_column, (10, 26), handle=18), 1)
         # the card of the crystal and the run
         crystal_card, crystal_layout = card('')
         title = crystal_layout.itemAt(0).widget()

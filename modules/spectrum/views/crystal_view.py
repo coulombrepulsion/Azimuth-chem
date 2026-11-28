@@ -238,8 +238,10 @@ class CrystalResultsView(QWidget):
         box.addWidget(self.energy_plot, 1)
         box.addWidget(self.cell_plot, 1)
         box.addWidget(self.empty, 1)
-        row.addWidget(card_steps, 2)  # 2 : 3, as the energies
-        row.addWidget(card_plots, 3)  # and the frequencies of a molecule (workspace.py)
+        from azimuth.ui import side_split
+
+        # 2 : 3, as the energies and the frequencies of a molecule; the widths set by the handle, kept (0.249.33)
+        row.addWidget(side_split('spectrum.crystal_steps', card_steps, card_plots, (2, 3)), 1)
         # the first tab is there for every run, as «Энергии и частоты» of a molecule — the steps of an optimization, or
         # the one row of an energy
         self.optimization_tab = self.tabs.addTab(page, tr('Энергия и шаги'))

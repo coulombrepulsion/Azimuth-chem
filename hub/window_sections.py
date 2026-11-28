@@ -175,12 +175,16 @@ def _transition(self, change, animate):
     if still is None or still.isNull():
         change()
         return
-    change()
+    # the still of the old section covers the page BEFORE the change (0.249.33): a change that painted (a layout, a
+    # page that processes events) showed the new section for a moment, then the old one came back over it and faded —
+    # «предыдущий раздел будто моргает перед полным включением нового» (the owner, 2026-11-28)
     self.fader.setPixmap(still)
     self.fader.setGeometry(self.content.rect())
     self.fader_effect.setOpacity(1.0)
     self.fader.show()
     self.fader.raise_()
+    change()
+    self.fader.raise_()  # over whatever the change raised
     animation = QPropertyAnimation(self.fader_effect, b'opacity', self)
     animation.setDuration(FADE_MS)
     animation.setStartValue(1.0)

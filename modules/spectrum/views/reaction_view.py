@@ -410,6 +410,9 @@ class ReactionWindow(QWidget):
         side.addLayout(files)
         split.addWidget(right)
         split.setSizes([360, 740])
+        from azimuth.ui import remember_split
+
+        remember_split(split, 'spectrum.reaction', (360, 740))  # the widths set by the user, kept
         self._fill()
 
     # -- settings --------------------------------------------------------------------------------------

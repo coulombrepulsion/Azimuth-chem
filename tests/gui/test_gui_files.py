@@ -1411,8 +1411,10 @@ def test_a_new_project_made_in_the_crystal_stays_there(window):
     assert tabs.currentIndex() == empty.optimization_tab and empty.steps_table.rowCount() == 0
     assert empty.steps_table.isVisibleTo(empty) and not empty.energy_plot.isVisibleTo(empty)  # the table empty
     assert tabs.header.isVisibleTo(empty) and tabs.header.count() == 1  # the tabs on the top of the frame, as a molecule's
-    cards = empty.tabs.widget(empty.optimization_tab).layout()  # the cards share the width 2 : 3, as a molecule's
-    assert [cards.stretch(k) for k in range(cards.count())] == [2, 3]
+    # the cards share the width 2 : 3, as a molecule's — in a splitter whose handle the user moves (0.249.33)
+    split = empty.tabs.widget(empty.optimization_tab).layout().itemAt(0).widget()
+    assert split.objectName() == 'sideSplit' and split.count() == 2
+    assert [split.widget(k).sizePolicy().horizontalStretch() for k in range(2)] == [2, 3]
     assert not empty.empty_quill.pixmap().isNull() and empty.empty_quill.isVisibleTo(empty)
     from PySide6.QtCore import Qt
 

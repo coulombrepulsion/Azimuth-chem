@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.33 — 28 November 2026
+
+- ### 0.249.33 — The widths of the panels
+
+The left and right panels of Sextant and Spectrum are moved apart by a handle between them, and their widths are kept until the next start. «Density topology» says how the search of the critical points ended, and for xtb it warns that its wavefunction is approximate. The sections change without a flicker.
+
 ## 0.249.32 — 28 November 2026
 
 - ### 0.249.32 — Smooth corners

@@ -6622,5 +6622,10 @@
   "На сервере считаются ORCA, MOPAC и xtb — выберите одну из них.": "A server runs ORCA, MOPAC and xtb — choose one of them.",
   "Опыт из таблицы ({}), растворитель:": "Measured, from the table ({}), solvent:",
   "Сдвиги этой молекулы из таблиц Fulmer et al. (2010) в выбранном растворителе, уже на атомах расчёта. Расчёт — в газе или в модели растворителя: ¹H расходятся с раствором на 0.1–0.3 м.д., ¹³C — на 1–2 м.д. уже от этого; C6D6 и толуол-d8 сдвигают протоны сильнее. OH и NH не даны: их сдвиг зависит от концентрации.": "The shifts of this molecule from the tables of Fulmer et al. (2010) in the solvent chosen, already on the atoms of the calculation. The calculation is in the gas or a continuum model: from that alone ¹H differ from the solution by 0.1–0.3 ppm and ¹³C by 1–2 ppm; C6D6 and toluene-d8 shift the protons more. OH and NH are not given: their shift depends on the concentration.",
-  "Сохранить входной файл…": "Save the input file…"
+  "Сохранить входной файл…": "Save the input file…",
+  "Критические точки не искались: орбитали результата не прочитаны (нужен файл Molden, fchk или .gbw рядом с выводом).": "No search of the critical points: the orbitals of the result were not read (a Molden, fchk or .gbw file next to the output is needed).",
+  "Критические точки не искались: не найден Multiwfn или файл орбиталей для него. Укажите Multiwfn в «Настройках» или установите его («Установить программы для расчёта…»).": "No search of the critical points: Multiwfn or the orbital file for it was not found. Set Multiwfn in «Settings» or install it («Install calculation programs…»).",
+  "Поиск критических точек не удался: ": "The search of the critical points failed: ",
+  "Критические точки не найдены.": "No critical points were found.",
+  "Волновая функция xtb (GFN) приближённая: минимальный базис, без остовных электронов. Критические точки по ней ищутся, но часть ядер и связей может не найтись — для QTAIM нужен расчёт HF или DFT (например, B3LYP/def2-SVP в ORCA).": "The wavefunction of xtb (GFN) is approximate: a minimal basis without the core electrons. Critical points are searched in it, but some nuclei and bonds may be missed — QTAIM needs an HF or DFT calculation (for example B3LYP/def2-SVP in ORCA)."
 }
