@@ -119,10 +119,47 @@ class CodeEdit(QPlainTextEdit):
         self.found = []  # the selections of the last search (shown in yellow)
         self.outside = []  # the extra selections set by the owner (setExtraSelections)
         self.highlighter = None  # set_language: the colours of an input
+        # (line, column) -> (word, rich text) | None: «Что это?» of the word under the pointer (the owner sets it —
+        # Sextant: the keywords of ORCA and Gaussian, modules/sextant/keyword_help.py)
+        self.help_at = None
         if text:
             self.setPlainText(text)
         self._margins()
         self._marks()
+
+    def word_help(self, pos):
+        """(word, rich text) of the word at the point pos of the viewport, or None."""
+        if self.help_at is None:
+            return None
+        cursor = self.cursorForPosition(pos)
+        try:
+            return self.help_at(cursor.block().text(), cursor.positionInBlock())
+        except (ValueError, KeyError, IndexError):
+            return None
+
+    def contextMenuEvent(self, event):
+        from PySide6.QtGui import QAction
+
+        from azimuth.ui import rounded
+
+        menu = rounded(self.createStandardContextMenu(event.pos()))
+        found = self.word_help(event.pos())
+        if found is not None:
+            word, text = found
+            first = menu.actions()[0] if menu.actions() else None
+            action = QAction(tr('Что это: «{}»?').format(word), menu)
+            action.setObjectName('whatIsIt')
+            point = event.globalPos()
+            action.triggered.connect(lambda checked=False: self.show_word_help(text, point))
+            menu.insertAction(first, action)
+            menu.insertSeparator(first)
+        self._context_menu = menu
+        menu.popup(event.globalPos())
+
+    def show_word_help(self, text, point):
+        from azimuth.ui_windows import show_help
+
+        return show_help(self, text, point)
 
     def set_language(self, language):
         """The colours of the input of a program (LANGUAGES), None — plain text; the sign of Ctrl+/ follows."""

@@ -89,6 +89,14 @@ class PictureFold:
         self.motion.start()
 
 
+
+def keyword_card(kind, line, column):
+    """«Что это?» of the editor of the input: (word, rich text with the source) of modules/sextant/keyword_help.py."""
+    from modules.sextant import keyword_help
+
+    found = keyword_help.help_at(kind, line, column)
+    return None if found is None else (found.word, keyword_help.card_html(found))
+
 def calculation_page(self):
     page = QWidget()
     outer = QVBoxLayout(page)  # the tabs of Compass above, every tab has its own settings
@@ -126,6 +134,10 @@ def calculation_page(self):
         combo.hide()
     self.method_picker = FamilyPicker(self.method)
     self.basis_picker = FamilyPicker(self.basis)
+    from modules.sextant import keyword_help
+
+    self.method_picker.cards = keyword_help.method_card  # the card of each method in its menu and on the button
+    self.basis_picker.cards = keyword_help.basis_card
     self.task = QComboBox()
     self.fill_tasks('orca')  # refilled by apply_program with the tasks of the program
     set_combo_key(self.task, 'Оптимизация + частоты')
@@ -599,6 +611,7 @@ def calculation_page(self):
 
     self.preview = CodeEdit()
     self.preview.setFont(QFont('Menlo', 12))
+    self.preview.help_at = lambda line, column: keyword_card(self.program.currentData(), line, column)
     # Ctrl+S saves the file as it is in the editor, of the program chosen (export_program_input; the edit kept)
     self.preview_pane = EditorPane(self.preview, save=lambda: self.input_tool.export_program_input(),
                                    open_=lambda: self.input_tool.open_input_file())

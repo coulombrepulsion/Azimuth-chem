@@ -354,6 +354,7 @@
 - `modules/sextant/job_dialogs.py` — The small windows of a calculation in Sextant: the output of the program (OutputWindow), «Дополнительные настройки…» (OptionsDialog), the picker of methods and basis sets by family (FamilyPicker).
 - `modules/sextant/job_window.py` — Sextant: the window of a running calculation and the dialog of additional settings.
 - `modules/sextant/keychain.py` — Sextant: the password of a server in the Keychain of macOS or the Credential Manager of Windows.
+- `modules/sextant/keyword_help.py` — «Что это?» of the input file and the cards of the methods and the basis sets (docs/plans/ROADMAP.md, the handbook: item 4 — the keywords of ORCA and Gaussian, item 5 — the cards of the functionals and the basis sets).
 - `modules/sextant/magnetism.py` — The magnetic order of a crystal: ferro- or antiferromagnetic starting moments of its d and f atoms.
 - `modules/sextant/molecule_card.py` — The molecule to be calculated, small, in Sextant.
 - `modules/sextant/program_actions.py` — ProgramTool: the program of Sextant shown and chosen — its mark, name and tick (the path in the tooltip), «Указать…», «Искать самой», «Установить…» shown when it is missing, and, with «Сервер», what the check of the server found there. W…
@@ -517,6 +518,7 @@
 - `tools/dialog_gallery.py` — Галерея окон «Азимута»: снимки всех диалогов, окон сообщений и меню в светлой и тёмной теме.
 - `tools/fit_sto.py` — Fit Slater-type radial functions with K Gaussians; writes modules/spectrum/analysis/sto_fits.py.
 - `tools/make_crystal_tables.py` — Make the crystal data tables of Compass from spglib and xraydb.
+- `tools/make_keyword_help.py` — Writes modules/sextant/data/keyword_help.json and method_cards.json (run once; the JSON is what the program reads).
 - `tools/manual_pdf.py` — The user manual as one PDF: docs/manual/<lang>.md → docs/manual/Azimuth-manual-<lang>.pdf.
 - `tools/mixin_to_tool.py` — Turn a mixin of the window into a tool with a declared port (the second version — what was done by hand in 0.108.24 is done here; the roadmap of 2026-11-09, stage 5).
 - `tools/modules_index.py` — The index of the modules of the program: docs/MODULES_INDEX.md — every module with the first line of its docstring (the audit: docs/MODULES.md named about a third of the 184 modules).

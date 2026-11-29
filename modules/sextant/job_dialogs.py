@@ -382,6 +382,7 @@ class FamilyPicker(QPushButton):
         self.clicked.connect(self.open_menu)
         self.menu = None
         self.recommended = None  # (data, text, apply) — the first item of the menu, also in the tooltip
+        self.cards = None  # data -> keyword_help.Help | None: the card of an item (its tooltip in the menu)
         self.sync()
 
     def sync(self, *args):
@@ -411,12 +412,43 @@ class FamilyPicker(QPushButton):
                 target = rounded(smooth(menu.addMenu(text)))
                 continue
             action = target.addAction(text)
+            card = self.card_of(self.combo.itemData(i))
+            if card:
+                action.setToolTip(card)
+                target.setToolTipsVisible(True)
             action.setCheckable(True)
             action.setChecked(i == current)
             if i == current and target is not menu:
                 menu.marked = target.menuAction()  # blue in a gold frame (FamilyMenu)
             action.triggered.connect(lambda checked=False, i=i: self.combo.setCurrentIndex(i))
         return menu
+
+    def card_of(self, data):
+        """The card of an item as rich text (a column of the width of «?»), '' without one."""
+        if self.cards is None or data is None:
+            return ''
+        found = self.cards(data)
+        if found is None:
+            return ''
+        from azimuth.ui_windows import HELP_WIDTH
+        from modules.sextant.keyword_help import card_html
+
+        return f'<table width="{HELP_WIDTH}"><tr><td>{card_html(found)}</td></tr></table>'
+
+    def event(self, event):
+        # the card of the item chosen under the tooltip of the button (the advice of the window keeps its place above)
+        if event.type() == QEvent.Type.ToolTip and self.cards is not None:
+            from PySide6.QtWidgets import QToolTip
+
+            card = self.card_of(self.combo.currentData())
+            if card:
+                own = self.toolTip()
+                from html import escape
+
+                head = ('<p>' + escape(own).replace('\n', '<br>') + '</p>') if own else ''
+                QToolTip.showText(event.globalPos(), head + card, self)
+                return True
+        return super().event(event)
 
     def open_menu(self):
         """A press on the button while its menu is open closes the menu, and on Windows the press goes on to

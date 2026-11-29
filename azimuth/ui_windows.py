@@ -50,7 +50,7 @@ class _HelpPopup:
     closed_at = (None, 0.0)  # (button, monotonic) — the press on the button that closed it must not open it again
 
 
-def show_help(button, text=None):
+def show_help(button, text=None, point=None):
     """The explanation of a «?» (button.toolTip() unless text) in a panel under the button that stays
     until a click past it, Esc or another click on the button (a popup window: QToolTip.showText closed at the first
     move of the pointer, and on a Mac at once). Its own tooltip is not shown on the way. Returns the popup, or None
@@ -84,18 +84,21 @@ def show_help(button, text=None):
     label = QLabel(words)
     label.setWordWrap(True)
     label.setTextFormat(Qt.TextFormat.AutoText)
-    label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+    label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse
+                                  | Qt.TextInteractionFlag.LinksAccessibleByMouse)
+    label.setOpenExternalLinks(True)  # the source of a card of «Что это?»
     label.setFixedWidth(HELP_WIDTH)
     lay.addWidget(label)
     popup.adjustSize()
-    point = button.mapToGlobal(QPoint(0, button.height() + 2))
+    below = point is None
+    point = button.mapToGlobal(QPoint(0, button.height() + 2)) if below else point  # a point: by the pointer
     screen = button.screen()
     if screen is not None:
         room = screen.availableGeometry()
         size = popup.sizeHint()
         x = min(max(room.left(), point.x()), room.right() - size.width())
         y = point.y() if point.y() + size.height() <= room.bottom() else \
-            max(room.top(), button.mapToGlobal(QPoint(0, 0)).y() - size.height() - 2)
+            max(room.top(), (button.mapToGlobal(QPoint(0, 0)).y() if below else point.y()) - size.height() - 2)
         point = QPoint(x, y)
     popup.move(point)
 

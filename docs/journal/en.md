@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.45 — 29 November 2026
+
+- ### 0.249.45 — «What is it?» in the input file
+
+A right click on a word of an input file of ORCA or Gaussian now explains what it does and when to put it. Every explanation was checked against the manual of the program, and the link to the page is right there. Every functional and basis set got a short card: what it is, what it is for and where people usually go wrong.
+
 ## 0.249.44 — 29 November 2026
 
 - ### 0.249.44 — G as the program gives it and the handbook of errors

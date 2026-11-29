@@ -1,0 +1,959 @@
+{
+ "methods": {
+  "HF": {
+   "type": {
+    "ru": "Волновая функция без корреляции электронов.",
+    "en": "A wavefunction without electron correlation.",
+    "zh": "不含电子相关的波函数。"
+   },
+   "use": {
+    "ru": "Опорный расчёт, начало для MP2 и связанных кластеров, учебные сравнения.",
+    "en": "A reference, the start of MP2 and coupled clusters, comparisons in teaching.",
+    "zh": "参考计算，MP2 与耦合簇的起点，教学对比。"
+   },
+   "pitfall": {
+    "ru": "Завышает частоты (около 10 %) и барьеры, не описывает дисперсию.",
+    "en": "Overestimates frequencies (about 10 %) and barriers, has no dispersion.",
+    "zh": "高估频率（约 10%）和能垒，不描述色散。"
+   },
+   "dispersion": {
+    "ru": "Нет; программа её не добавляет.",
+    "en": "None; the program does not add it.",
+    "zh": "无；程序不添加。"
+   },
+   "source": "Bursch et al., Angew. Chem. Int. Ed. 61, e202205735 (2022) — best-practice DFT protocols"
+  },
+  "MP2": {
+   "type": {
+    "ru": "Теория возмущений Мёллера — Плессета 2-го порядка: корреляция электронов, N⁵.",
+    "en": "Møller–Plesset perturbation theory of second order: electron correlation, N⁵.",
+    "zh": "二阶 Møller–Plesset 微扰理论：电子相关，N⁵。"
+   },
+   "use": {
+    "ru": "Нековалентные взаимодействия и опорные энергии малых молекул с большим базисом.",
+    "en": "Non-covalent interactions and reference energies of small molecules with a large basis.",
+    "zh": "大基组下的非共价相互作用与小分子参考能量。"
+   },
+   "pitfall": {
+    "ru": "Переоценивает π-стэкинг, сильно зависит от базиса (BSSE), плох для переходных металлов и малой щели.",
+    "en": "Overestimates π stacking, depends strongly on the basis (BSSE), poor for transition metals and a small gap.",
+    "zh": "高估 π 堆积，强烈依赖基组（BSSE），不适合过渡金属和小能隙体系。"
+   },
+   "dispersion": {
+    "ru": "Учитывает сама (часть корреляции).",
+    "en": "Included by itself (a part of the correlation).",
+    "zh": "自身已包含（相关能的一部分）。"
+   },
+   "source": "Bursch et al., Angew. Chem. Int. Ed. 61, e202205735 (2022) — best-practice DFT protocols"
+  },
+  "BLYP": {
+   "type": {
+    "ru": "GGA (обобщённый градиент).",
+    "en": "GGA (generalized gradient).",
+    "zh": "GGA（广义梯度近似）。"
+   },
+   "use": {
+    "ru": "Быстрые оптимизации, молекулярная динамика.",
+    "en": "Fast optimizations, molecular dynamics.",
+    "zh": "快速优化、分子动力学。"
+   },
+   "pitfall": {
+    "ru": "Занижает барьеры и частоты, удлиняет связи.",
+    "en": "Underestimates barriers and frequencies, lengthens bonds.",
+    "zh": "低估能垒和频率，键长偏长。"
+   },
+   "dispersion": {
+    "ru": "Нужна D3(BJ) или D4.",
+    "en": "D3(BJ) or D4 needed.",
+    "zh": "需要 D3(BJ) 或 D4。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "BP86": {
+   "type": {
+    "ru": "GGA.",
+    "en": "GGA.",
+    "zh": "GGA。"
+   },
+   "use": {
+    "ru": "Геометрии и частоты, в том числе комплексов переходных металлов; с RI быстрый.",
+    "en": "Geometries and frequencies, also of transition-metal complexes; fast with RI.",
+    "zh": "几何与频率，包括过渡金属配合物；配合 RI 很快。"
+   },
+   "pitfall": {
+    "ru": "Энергии реакций и барьеры заметно хуже гибридных функционалов.",
+    "en": "Reaction energies and barriers clearly worse than those of hybrids.",
+    "zh": "反应能和能垒明显不如杂化泛函。"
+   },
+   "dispersion": {
+    "ru": "Нужна D3(BJ) или D4.",
+    "en": "D3(BJ) or D4 needed.",
+    "zh": "需要 D3(BJ) 或 D4。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "PBE": {
+   "type": {
+    "ru": "GGA без подгоночных параметров.",
+    "en": "A GGA without fitted parameters.",
+    "zh": "无拟合参数的 GGA。"
+   },
+   "use": {
+    "ru": "Геометрии, кристаллы и поверхности.",
+    "en": "Geometries, crystals and surfaces.",
+    "zh": "几何、晶体和表面。"
+   },
+   "pitfall": {
+    "ru": "Занижает барьеры и щель ВЗМО–НСМО (ошибка самодействия).",
+    "en": "Underestimates barriers and the HOMO–LUMO gap (self-interaction error).",
+    "zh": "低估能垒和 HOMO–LUMO 能隙（自相互作用误差）。"
+   },
+   "dispersion": {
+    "ru": "Нужна D3(BJ) или D4.",
+    "en": "D3(BJ) or D4 needed.",
+    "zh": "需要 D3(BJ) 或 D4。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "TPSS": {
+   "type": {
+    "ru": "Мета-GGA без подгоночных параметров.",
+    "en": "A meta-GGA without fitted parameters.",
+    "zh": "无拟合参数的 meta-GGA。"
+   },
+   "use": {
+    "ru": "Геометрии и частоты.",
+    "en": "Geometries and frequencies.",
+    "zh": "几何与频率。"
+   },
+   "pitfall": {
+    "ru": "Энергетика хуже гибридов; мета-GGA требовательнее к сетке интегрирования.",
+    "en": "Energetics worse than hybrids; a meta-GGA asks more of the integration grid.",
+    "zh": "能量学不如杂化泛函；meta-GGA 对积分格点要求更高。"
+   },
+   "dispersion": {
+    "ru": "Нужна D3(BJ) или D4.",
+    "en": "D3(BJ) or D4 needed.",
+    "zh": "需要 D3(BJ) 或 D4。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "r2SCAN": {
+   "type": {
+    "ru": "Мета-GGA (регуляризованный SCAN).",
+    "en": "A meta-GGA (regularized SCAN).",
+    "zh": "meta-GGA（正则化 SCAN）。"
+   },
+   "use": {
+    "ru": "Хорошая точность за цену GGA; основа составного метода r²SCAN-3c.",
+    "en": "Good accuracy for the price of a GGA; the base of the composite r²SCAN-3c.",
+    "zh": "以 GGA 的代价获得良好精度；复合方法 r²SCAN-3c 的基础。"
+   },
+   "pitfall": {
+    "ru": "Барьеры реакций всё же ниже, чем у гибридов.",
+    "en": "Reaction barriers still lower than those of hybrids.",
+    "zh": "反应能垒仍低于杂化泛函。"
+   },
+   "dispersion": {
+    "ru": "Нужна D4 (или D3(BJ)).",
+    "en": "D4 (or D3(BJ)) needed.",
+    "zh": "需要 D4（或 D3(BJ)）。"
+   },
+   "source": "Bursch et al., Angew. Chem. Int. Ed. 61, e202205735 (2022) — best-practice DFT protocols"
+  },
+  "B3LYP": {
+   "type": {
+    "ru": "Гибридный функционал: 20 % точного обмена.",
+    "en": "A hybrid functional: 20 % exact exchange.",
+    "zh": "杂化泛函：20% 精确交换。"
+   },
+   "use": {
+    "ru": "Органические молекулы, геометрии и частоты; учебный стандарт.",
+    "en": "Organic molecules, geometries and frequencies; the standard of teaching.",
+    "zh": "有机分子、几何与频率；教学标准。"
+   },
+   "pitfall": {
+    "ru": "Без дисперсии ошибается в конформациях и слабых взаимодействиях; занижает барьеры; в TD-DFT плох для переноса заряда.",
+    "en": "Without dispersion it errs in conformations and weak interactions; underestimates barriers; in TD-DFT poor for charge transfer.",
+    "zh": "不加色散时构象和弱相互作用出错；低估能垒；TD-DFT 中不适合电荷转移。"
+   },
+   "dispersion": {
+    "ru": "Обязательно D3(BJ) или D4.",
+    "en": "D3(BJ) or D4 is a must.",
+    "zh": "必须加 D3(BJ) 或 D4。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "PBE0": {
+   "type": {
+    "ru": "Гибридный функционал: 25 % точного обмена.",
+    "en": "A hybrid functional: 25 % exact exchange.",
+    "zh": "杂化泛函：25% 精确交换。"
+   },
+   "use": {
+    "ru": "Энергии, валентные возбуждения (TD-DFT), комплексы металлов.",
+    "en": "Energies, valence excitations (TD-DFT), metal complexes.",
+    "zh": "能量、价激发（TD-DFT）、金属配合物。"
+   },
+   "pitfall": {
+    "ru": "Занижает энергии переноса заряда и ридберговских состояний.",
+    "en": "Underestimates the energies of charge-transfer and Rydberg states.",
+    "zh": "低估电荷转移态和里德堡态的能量。"
+   },
+   "dispersion": {
+    "ru": "Нужна D3(BJ) или D4.",
+    "en": "D3(BJ) or D4 needed.",
+    "zh": "需要 D3(BJ) 或 D4。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "TPSSh": {
+   "type": {
+    "ru": "Мета-гибрид: 10 % точного обмена.",
+    "en": "A meta-hybrid: 10 % exact exchange.",
+    "zh": "meta 杂化：10% 精确交换。"
+   },
+   "use": {
+    "ru": "Комплексы переходных металлов, энергии спиновых состояний.",
+    "en": "Transition-metal complexes, energies of spin states.",
+    "zh": "过渡金属配合物、自旋态能量。"
+   },
+   "pitfall": {
+    "ru": "Мало точного обмена — барьеры занижены.",
+    "en": "Little exact exchange — barriers too low.",
+    "zh": "精确交换少——能垒偏低。"
+   },
+   "dispersion": {
+    "ru": "Нужна D3(BJ) или D4.",
+    "en": "D3(BJ) or D4 needed.",
+    "zh": "需要 D3(BJ) 或 D4。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "M06-2X": {
+   "type": {
+    "ru": "Мета-гибрид Миннесоты: 54 % точного обмена.",
+    "en": "A Minnesota meta-hybrid: 54 % exact exchange.",
+    "zh": "明尼苏达 meta 杂化：54% 精确交换。"
+   },
+   "use": {
+    "ru": "Термохимия и барьеры элементов главных групп, слабые взаимодействия.",
+    "en": "Thermochemistry and barriers of main-group elements, weak interactions.",
+    "zh": "主族元素的热化学与能垒、弱相互作用。"
+   },
+   "pitfall": {
+    "ru": "Не для переходных металлов; чувствителен к сетке интегрирования — возьмите крупную.",
+    "en": "Not for transition metals; sensitive to the integration grid — take a large one.",
+    "zh": "不适用于过渡金属；对积分格点敏感——请用大格点。"
+   },
+   "dispersion": {
+    "ru": "Ближняя дисперсия частично учтена параметрами; программа поправку не добавляет.",
+    "en": "Short-range dispersion partly in the parameters; the program adds no correction.",
+    "zh": "参数中已部分包含短程色散；程序不再添加校正。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "CAM-B3LYP": {
+   "type": {
+    "ru": "Гибрид с разделением по расстоянию: 19 % точного обмена вблизи, 65 % вдали.",
+    "en": "A range-separated hybrid: 19 % exact exchange at short range, 65 % at long range.",
+    "zh": "范围分离杂化：短程 19%、长程 65% 精确交换。"
+   },
+   "use": {
+    "ru": "TD-DFT с переносом заряда, длинные сопряжённые системы.",
+    "en": "TD-DFT with charge transfer, long conjugated systems.",
+    "zh": "含电荷转移的 TD-DFT、长共轭体系。"
+   },
+   "pitfall": {
+    "ru": "Для обычной термохимии не лучше B3LYP.",
+    "en": "Not better than B3LYP for ordinary thermochemistry.",
+    "zh": "用于常规热化学并不比 B3LYP 好。"
+   },
+   "dispersion": {
+    "ru": "Нужна D3(BJ) или D4.",
+    "en": "D3(BJ) or D4 needed.",
+    "zh": "需要 D3(BJ) 或 D4。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "ωB97X-D": {
+   "type": {
+    "ru": "Гибрид с разделением по расстоянию и своей дисперсией (Чай, Хед-Гордон, 2008).",
+    "en": "A range-separated hybrid with its own dispersion (Chai, Head-Gordon, 2008).",
+    "zh": "自带色散的范围分离杂化（Chai、Head-Gordon，2008）。"
+   },
+   "use": {
+    "ru": "Термохимия, слабые взаимодействия, возбуждения.",
+    "en": "Thermochemistry, weak interactions, excitations.",
+    "zh": "热化学、弱相互作用、激发态。"
+   },
+   "pitfall": {
+    "ru": "Есть в Gaussian; в ORCA его вариант — ωB97X-D3.",
+    "en": "In Gaussian; its ORCA variant is ωB97X-D3.",
+    "zh": "Gaussian 中提供；ORCA 中对应 ωB97X-D3。"
+   },
+   "dispersion": {
+    "ru": "Своя — отдельную поправку не добавлять.",
+    "en": "Its own — add no separate correction.",
+    "zh": "自带——不要再加色散校正。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "ωB97X-D3": {
+   "type": {
+    "ru": "Гибрид с разделением по расстоянию и дисперсией D3 (Линь и др., 2013).",
+    "en": "A range-separated hybrid with D3 dispersion (Lin et al., 2013).",
+    "zh": "带 D3 色散的范围分离杂化（Lin 等，2013）。"
+   },
+   "use": {
+    "ru": "Термохимия, слабые взаимодействия, возбуждения.",
+    "en": "Thermochemistry, weak interactions, excitations.",
+    "zh": "热化学、弱相互作用、激发态。"
+   },
+   "pitfall": {
+    "ru": "Дороже GGA из-за точного обмена на больших расстояниях.",
+    "en": "Costlier than a GGA for the exact exchange at long range.",
+    "zh": "因长程精确交换比 GGA 更贵。"
+   },
+   "dispersion": {
+    "ru": "Своя — отдельную поправку не добавлять.",
+    "en": "Its own — add no separate correction.",
+    "zh": "自带——不要再加色散校正。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "ωB97X-V": {
+   "type": {
+    "ru": "Гибрид с разделением по расстоянию и нелокальной корреляцией VV10 (Мардиросян, Хед-Гордон, 2014).",
+    "en": "A range-separated hybrid with the non-local correlation VV10 (Mardirossian, Head-Gordon, 2014).",
+    "zh": "带非局域相关 VV10 的范围分离杂化（Mardirossian、Head-Gordon，2014）。"
+   },
+   "use": {
+    "ru": "Один из лучших гибридов на наборе GMTKN55: термохимия, барьеры, слабые взаимодействия.",
+    "en": "One of the best hybrids on GMTKN55: thermochemistry, barriers, weak interactions.",
+    "zh": "GMTKN55 上最好的杂化泛函之一：热化学、能垒、弱相互作用。"
+   },
+   "pitfall": {
+    "ru": "VV10 дороже D3 и требует сетки.",
+    "en": "VV10 costs more than D3 and needs its grid.",
+    "zh": "VV10 比 D3 更贵且需要格点。"
+   },
+   "dispersion": {
+    "ru": "Своя (VV10) — отдельную не добавлять.",
+    "en": "Its own (VV10) — add no other.",
+    "zh": "自带（VV10）——不要再加。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "B2PLYP": {
+   "type": {
+    "ru": "Двойной гибрид: 53 % точного обмена и 27 % корреляции MP2.",
+    "en": "A double hybrid: 53 % exact exchange and 27 % MP2 correlation.",
+    "zh": "双杂化：53% 精确交换与 27% MP2 相关。"
+   },
+   "use": {
+    "ru": "Точная термохимия и барьеры.",
+    "en": "Accurate thermochemistry and barriers.",
+    "zh": "精确的热化学与能垒。"
+   },
+   "pitfall": {
+    "ru": "Дороже гибрида (часть MP2), нужен большой и вспомогательный базис; аналитических частот в ORCA нет.",
+    "en": "Costlier than a hybrid (the MP2 part), needs a large and an auxiliary basis; no analytic frequencies in ORCA.",
+    "zh": "比杂化贵（MP2 部分），需要大基组和辅助基组；ORCA 中无解析频率。"
+   },
+   "dispersion": {
+    "ru": "Нужна D3(BJ).",
+    "en": "D3(BJ) needed.",
+    "zh": "需要 D3(BJ)。"
+   },
+   "source": "Goerigk et al., Phys. Chem. Chem. Phys. 19, 32184 (2017) — GMTKN55"
+  },
+  "CCSD(T)": {
+   "type": {
+    "ru": "Связанные кластеры с поправкой на тройки — «золотой стандарт», N⁷.",
+    "en": "Coupled clusters with perturbative triples — the «gold standard», N⁷.",
+    "zh": "含微扰三激发的耦合簇——“金标准”，N⁷。"
+   },
+   "use": {
+    "ru": "Точные энергии малых молекул на геометрии DFT.",
+    "en": "Accurate energies of small molecules at a DFT geometry.",
+    "zh": "在 DFT 几何下计算小分子的精确能量。"
+   },
+   "pitfall": {
+    "ru": "Очень дорог; нужен большой базис или CBS; не для сильной статической корреляции.",
+    "en": "Very costly; needs a large basis or CBS; not for strong static correlation.",
+    "zh": "非常昂贵；需要大基组或 CBS；不适用于强静态相关。"
+   },
+   "dispersion": {
+    "ru": "Учтена.",
+    "en": "Included.",
+    "zh": "已包含。"
+   },
+   "source": "Bursch et al., Angew. Chem. Int. Ed. 61, e202205735 (2022) — best-practice DFT protocols"
+  },
+  "DLPNO-CCSD(T)": {
+   "type": {
+    "ru": "Локальное приближение ORCA к CCSD(T).",
+    "en": "ORCA's local approximation of CCSD(T).",
+    "zh": "ORCA 对 CCSD(T) 的局域近似。"
+   },
+   "use": {
+    "ru": "Энергии молекул из десятков и сотен атомов.",
+    "en": "Energies of molecules of tens and hundreds of atoms.",
+    "zh": "数十到数百原子分子的能量。"
+   },
+   "pitfall": {
+    "ru": "Ошибка локализации около 1 ккал/моль (TightPNO точнее); нужен вспомогательный базис.",
+    "en": "A localization error of about 1 kcal/mol (TightPNO is closer); needs an auxiliary basis.",
+    "zh": "局域化误差约 1 kcal/mol（TightPNO 更精确）；需要辅助基组。"
+   },
+   "dispersion": {
+    "ru": "Учтена.",
+    "en": "Included.",
+    "zh": "已包含。"
+   },
+   "source": "Bursch et al., Angew. Chem. Int. Ed. 61, e202205735 (2022) — best-practice DFT protocols"
+  },
+  "GFN2-xTB": {
+   "type": {
+    "ru": "Полуэмпирический метод сильной связи (Баннварт и др., 2019).",
+    "en": "A semiempirical tight-binding method (Bannwarth et al., 2019).",
+    "zh": "半经验紧束缚方法（Bannwarth 等，2019）。"
+   },
+   "use": {
+    "ru": "Быстрые геометрии, конформеры, предварительная оптимизация больших систем.",
+    "en": "Fast geometries, conformers, pre-optimization of large systems.",
+    "zh": "快速几何、构象、大体系的预优化。"
+   },
+   "pitfall": {
+    "ru": "Энергии реакций ненадёжны — итоговые числа считайте DFT.",
+    "en": "Reaction energies unreliable — compute the final numbers by DFT.",
+    "zh": "反应能不可靠——最终数值请用 DFT。"
+   },
+   "dispersion": {
+    "ru": "D4 встроена.",
+    "en": "D4 built in.",
+    "zh": "内置 D4。"
+   },
+   "source": "Bursch et al., Angew. Chem. Int. Ed. 61, e202205735 (2022) — best-practice DFT protocols"
+  },
+  "PM7": {
+   "type": {
+    "ru": "Полуэмпирический NDDO (Стюарт, 2013).",
+    "en": "A semiempirical NDDO method (Stewart, 2013).",
+    "zh": "半经验 NDDO 方法（Stewart，2013）。"
+   },
+   "use": {
+    "ru": "Быстрые геометрии и теплоты образования органических молекул.",
+    "en": "Fast geometries and heats of formation of organic molecules.",
+    "zh": "有机分子的快速几何和生成热。"
+   },
+   "pitfall": {
+    "ru": "Ошибка теплот образования — несколько ккал/моль.",
+    "en": "Errors of heats of formation of several kcal/mol.",
+    "zh": "生成热误差为数 kcal/mol。"
+   },
+   "dispersion": {
+    "ru": "Учтена параметризацией.",
+    "en": "In the parametrization.",
+    "zh": "已包含在参数化中。"
+   },
+   "source": "Stewart, J. Mol. Model. 19, 1 (2013)"
+  },
+  "PM6": {
+   "type": {
+    "ru": "Полуэмпирический NDDO (Стюарт, 2007).",
+    "en": "A semiempirical NDDO method (Stewart, 2007).",
+    "zh": "半经验 NDDO 方法（Stewart，2007）。"
+   },
+   "use": {
+    "ru": "Быстрые геометрии, широкий набор элементов.",
+    "en": "Fast geometries, a wide set of elements.",
+    "zh": "快速几何，元素覆盖广。"
+   },
+   "pitfall": {
+    "ru": "Плохо описывает водородные связи и дисперсию — для них PM6-D3H4.",
+    "en": "Poor for hydrogen bonds and dispersion — use PM6-D3H4 for them.",
+    "zh": "氢键与色散描述差——请改用 PM6-D3H4。"
+   },
+   "dispersion": {
+    "ru": "Нет.",
+    "en": "None.",
+    "zh": "无。"
+   },
+   "source": "Stewart, J. Mol. Model. 13, 1173 (2007)"
+  },
+  "PM6-D3H4": {
+   "type": {
+    "ru": "PM6 с поправками на дисперсию D3 и водородные связи (Ржезач, Гобза, 2012).",
+    "en": "PM6 with corrections for D3 dispersion and hydrogen bonds (Řezáč, Hobza, 2012).",
+    "zh": "加 D3 色散与氢键校正的 PM6（Řezáč、Hobza，2012）。"
+   },
+   "use": {
+    "ru": "Нековалентные комплексы, белки, большие системы.",
+    "en": "Non-covalent complexes, proteins, large systems.",
+    "zh": "非共价复合物、蛋白质、大体系。"
+   },
+   "pitfall": {
+    "ru": "Поправки подогнаны для H, C, N, O — с другими элементами осторожнее.",
+    "en": "The corrections were fitted for H, C, N, O — be careful with other elements.",
+    "zh": "校正针对 H、C、N、O 拟合——其他元素须谨慎。"
+   },
+   "dispersion": {
+    "ru": "D3 встроена.",
+    "en": "D3 built in.",
+    "zh": "内置 D3。"
+   },
+   "source": "Řezáč, Hobza, J. Chem. Theory Comput. 8, 141 (2012)"
+  },
+  "AM1": {
+   "type": {
+    "ru": "Полуэмпирический метод 1985 года.",
+    "en": "A semiempirical method of 1985.",
+    "zh": "1985 年的半经验方法。"
+   },
+   "use": {
+    "ru": "Учебные и исторические сравнения.",
+    "en": "Teaching and historical comparisons.",
+    "zh": "教学与历史对比。"
+   },
+   "pitfall": {
+    "ru": "Плохо описывает водородные связи и конформации.",
+    "en": "Poor for hydrogen bonds and conformations.",
+    "zh": "氢键与构象描述差。"
+   },
+   "dispersion": {
+    "ru": "Нет.",
+    "en": "None.",
+    "zh": "无。"
+   },
+   "source": "Dewar et al., J. Am. Chem. Soc. 107, 3902 (1985)"
+  },
+  "RM1": {
+   "type": {
+    "ru": "Переподгонка AM1 (2006).",
+    "en": "A reparametrization of AM1 (2006).",
+    "zh": "AM1 的重新参数化（2006）。"
+   },
+   "use": {
+    "ru": "Органические молекулы с H, C, N, O, P, S и галогенами.",
+    "en": "Organic molecules with H, C, N, O, P, S and halogens.",
+    "zh": "含 H、C、N、O、P、S 和卤素的有机分子。"
+   },
+   "pitfall": {
+    "ru": "Мало элементов.",
+    "en": "Few elements.",
+    "zh": "元素种类少。"
+   },
+   "dispersion": {
+    "ru": "Нет.",
+    "en": "None.",
+    "zh": "无。"
+   },
+   "source": "Rocha et al., J. Comput. Chem. 27, 1101 (2006)"
+  },
+  "MNDO": {
+   "type": {
+    "ru": "Полуэмпирический метод 1977 года.",
+    "en": "A semiempirical method of 1977.",
+    "zh": "1977 年的半经验方法。"
+   },
+   "use": {
+    "ru": "Исторические сравнения.",
+    "en": "Historical comparisons.",
+    "zh": "历史对比。"
+   },
+   "pitfall": {
+    "ru": "Не описывает водородные связи.",
+    "en": "Does not describe hydrogen bonds.",
+    "zh": "不能描述氢键。"
+   },
+   "dispersion": {
+    "ru": "Нет.",
+    "en": "None.",
+    "zh": "无。"
+   },
+   "source": "Dewar, Thiel, J. Am. Chem. Soc. 99, 4899 (1977)"
+  }
+ },
+ "bases": {
+  "STO-3G": {
+   "type": {
+    "ru": "Минимальный базис.",
+    "en": "A minimal basis.",
+    "zh": "最小基组。"
+   },
+   "use": {
+    "ru": "Только учебные демонстрации.",
+    "en": "Teaching demonstrations only.",
+    "zh": "仅用于教学演示。"
+   },
+   "pitfall": {
+    "ru": "Геометрии и энергии грубы.",
+    "en": "Crude geometries and energies.",
+    "zh": "几何与能量很粗糙。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "6-31G": {
+   "type": {
+    "ru": "Валентно-расщеплённый базис Попла без поляризации.",
+    "en": "A Pople split-valence basis without polarization.",
+    "zh": "无极化的 Pople 劈裂价基组。"
+   },
+   "use": {
+    "ru": "Учебные сравнения.",
+    "en": "Teaching comparisons.",
+    "zh": "教学对比。"
+   },
+   "pitfall": {
+    "ru": "Без поляризующих функций искажает углы и энергии.",
+    "en": "Without polarization functions it distorts angles and energies.",
+    "zh": "没有极化函数会使键角和能量失真。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "6-31G*": {
+   "type": {
+    "ru": "Двухэкспонентный Попла с d-функциями на тяжёлых атомах.",
+    "en": "A Pople double-zeta with d functions on heavy atoms.",
+    "zh": "重原子上加 d 函数的 Pople 双 zeta 基组。"
+   },
+   "use": {
+    "ru": "Геометрии органических молекул.",
+    "en": "Geometries of organic molecules.",
+    "zh": "有机分子的几何。"
+   },
+   "pitfall": {
+    "ru": "Для энергий мал; на водороде поляризации нет.",
+    "en": "Too small for energies; no polarization on hydrogen.",
+    "zh": "用于能量偏小；氢上无极化。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "6-31G**": {
+   "type": {
+    "ru": "6-31G* и p-функции на водороде.",
+    "en": "6-31G* plus p functions on hydrogen.",
+    "zh": "6-31G* 加氢上的 p 函数。"
+   },
+   "use": {
+    "ru": "Водородные связи, перенос протона.",
+    "en": "Hydrogen bonds, proton transfer.",
+    "zh": "氢键、质子转移。"
+   },
+   "pitfall": {
+    "ru": "Для итоговых энергий мал.",
+    "en": "Too small for final energies.",
+    "zh": "用于最终能量偏小。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "6-31+G*": {
+   "type": {
+    "ru": "6-31G* и диффузные функции на тяжёлых атомах.",
+    "en": "6-31G* plus diffuse functions on heavy atoms.",
+    "zh": "6-31G* 加重原子上的弥散函数。"
+   },
+   "use": {
+    "ru": "Анионы, неподелённые пары.",
+    "en": "Anions, lone pairs.",
+    "zh": "阴离子、孤对电子。"
+   },
+   "pitfall": {
+    "ru": "Диффузные функции замедляют SCF и могут мешать сходимости.",
+    "en": "Diffuse functions slow the SCF and may hinder its convergence.",
+    "zh": "弥散函数会减慢 SCF 并可能妨碍收敛。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "6-311G**": {
+   "type": {
+    "ru": "Трёхэкспонентный Попла с поляризацией.",
+    "en": "A Pople triple-zeta with polarization.",
+    "zh": "带极化的 Pople 三 zeta 基组。"
+   },
+   "use": {
+    "ru": "Энергии лёгких молекул.",
+    "en": "Energies of light molecules.",
+    "zh": "轻分子的能量。"
+   },
+   "pitfall": {
+    "ru": "По качеству ближе к двухэкспонентным, чем def2-TZVP.",
+    "en": "In quality closer to double-zeta sets than def2-TZVP.",
+    "zh": "质量上更接近双 zeta 基组而非 def2-TZVP。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "def2-SVP": {
+   "type": {
+    "ru": "Двухэкспонентный базис Вейгенда — Альрихса с поляризацией; псевдопотенциал с Rb.",
+    "en": "The Weigend–Ahlrichs double-zeta with polarization; a pseudopotential from Rb on.",
+    "zh": "Weigend–Ahlrichs 带极化的双 zeta 基组；从 Rb 起使用赝势。"
+   },
+   "use": {
+    "ru": "Геометрии и частоты — стандарт учебных расчётов.",
+    "en": "Geometries and frequencies — the standard of teaching calculations.",
+    "zh": "几何与频率——教学计算的标准。"
+   },
+   "pitfall": {
+    "ru": "Для итоговых энергий мал — их считайте с def2-TZVP.",
+    "en": "Too small for final energies — compute those with def2-TZVP.",
+    "zh": "用于最终能量偏小——请用 def2-TZVP 计算。"
+   },
+   "source": "Weigend, Ahlrichs, Phys. Chem. Chem. Phys. 7, 3297 (2005)"
+  },
+  "def2-TZVP": {
+   "type": {
+    "ru": "Трёхэкспонентный def2 с поляризацией.",
+    "en": "The triple-zeta def2 with polarization.",
+    "zh": "带极化的三 zeta def2 基组。"
+   },
+   "use": {
+    "ru": "Итоговые энергии DFT, свойства.",
+    "en": "Final DFT energies, properties.",
+    "zh": "DFT 最终能量、性质。"
+   },
+   "pitfall": {
+    "ru": "Для анионов и поляризуемостей нужны диффузные функции (def2-TZVPD).",
+    "en": "Anions and polarizabilities need diffuse functions (def2-TZVPD).",
+    "zh": "阴离子与极化率需要弥散函数（def2-TZVPD）。"
+   },
+   "source": "Weigend, Ahlrichs, Phys. Chem. Chem. Phys. 7, 3297 (2005)"
+  },
+  "def2-TZVPP": {
+   "type": {
+    "ru": "def2-TZVP с большей поляризацией.",
+    "en": "def2-TZVP with more polarization.",
+    "zh": "极化更多的 def2-TZVP。"
+   },
+   "use": {
+    "ru": "Коррелированные методы (MP2, двойные гибриды, связанные кластеры).",
+    "en": "Correlated methods (MP2, double hybrids, coupled clusters).",
+    "zh": "相关方法（MP2、双杂化、耦合簇）。"
+   },
+   "pitfall": {
+    "ru": "Для DFT обычно хватает def2-TZVP.",
+    "en": "For DFT def2-TZVP is usually enough.",
+    "zh": "对 DFT 通常 def2-TZVP 已足够。"
+   },
+   "source": "Weigend, Ahlrichs, Phys. Chem. Chem. Phys. 7, 3297 (2005)"
+  },
+  "def2-QZVP": {
+   "type": {
+    "ru": "Четырёхэкспонентный def2.",
+    "en": "The quadruple-zeta def2.",
+    "zh": "四 zeta def2 基组。"
+   },
+   "use": {
+    "ru": "Энергии DFT почти на пределе базиса, опорные расчёты.",
+    "en": "DFT energies near the basis-set limit, references.",
+    "zh": "接近基组极限的 DFT 能量、参考计算。"
+   },
+   "pitfall": {
+    "ru": "Дорог; для оптимизаций избыточен.",
+    "en": "Costly; excessive for optimizations.",
+    "zh": "昂贵；用于优化过度。"
+   },
+   "source": "Weigend, Ahlrichs, Phys. Chem. Chem. Phys. 7, 3297 (2005)"
+  },
+  "def2-SVPD": {
+   "type": {
+    "ru": "def2-SVP с диффузными функциями (Раппопорт, Фурхе, 2010).",
+    "en": "def2-SVP with diffuse functions (Rappoport, Furche, 2010).",
+    "zh": "加弥散函数的 def2-SVP（Rappoport、Furche，2010）。"
+   },
+   "use": {
+    "ru": "Анионы, возбуждённые состояния, поляризуемости.",
+    "en": "Anions, excited states, polarizabilities.",
+    "zh": "阴离子、激发态、极化率。"
+   },
+   "pitfall": {
+    "ru": "SCF дольше; для нейтральных геометрий не нужен.",
+    "en": "A longer SCF; not needed for neutral geometries.",
+    "zh": "SCF 更慢；中性分子几何无需使用。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "def2-TZVPD": {
+   "type": {
+    "ru": "def2-TZVP с диффузными функциями.",
+    "en": "def2-TZVP with diffuse functions.",
+    "zh": "加弥散函数的 def2-TZVP。"
+   },
+   "use": {
+    "ru": "Анионы, слабые взаимодействия, свойства отклика.",
+    "en": "Anions, weak interactions, response properties.",
+    "zh": "阴离子、弱相互作用、响应性质。"
+   },
+   "pitfall": {
+    "ru": "Дороже def2-TZVP; диффузные функции могут мешать сходимости.",
+    "en": "Costlier than def2-TZVP; diffuse functions may hinder convergence.",
+    "zh": "比 def2-TZVP 贵；弥散函数可能妨碍收敛。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "cc-pVDZ": {
+   "type": {
+    "ru": "Корреляционно-согласованный базис Даннинга, двухэкспонентный.",
+    "en": "Dunning's correlation-consistent double-zeta.",
+    "zh": "Dunning 相关一致双 zeta 基组。"
+   },
+   "use": {
+    "ru": "Коррелированные методы и экстраполяция к полному базису.",
+    "en": "Correlated methods and extrapolation to the complete basis.",
+    "zh": "相关方法和完全基组外推。"
+   },
+   "pitfall": {
+    "ru": "Для DFT сходится медленнее def2 и pcseg.",
+    "en": "For DFT it converges more slowly than def2 and pcseg.",
+    "zh": "对 DFT 收敛比 def2 和 pcseg 慢。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "cc-pVTZ": {
+   "type": {
+    "ru": "Корреляционно-согласованный трёхэкспонентный.",
+    "en": "Correlation-consistent triple-zeta.",
+    "zh": "相关一致三 zeta 基组。"
+   },
+   "use": {
+    "ru": "Коррелированные методы, CBS.",
+    "en": "Correlated methods, CBS.",
+    "zh": "相关方法、CBS。"
+   },
+   "pitfall": {
+    "ru": "Дорог для больших молекул.",
+    "en": "Costly for large molecules.",
+    "zh": "对大分子昂贵。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "aug-cc-pVDZ": {
+   "type": {
+    "ru": "cc-pVDZ с диффузными функциями.",
+    "en": "cc-pVDZ with diffuse functions.",
+    "zh": "加弥散函数的 cc-pVDZ。"
+   },
+   "use": {
+    "ru": "Анионы, слабые взаимодействия, ридберговские состояния.",
+    "en": "Anions, weak interactions, Rydberg states.",
+    "zh": "阴离子、弱相互作用、里德堡态。"
+   },
+   "pitfall": {
+    "ru": "Диффузные функции замедляют SCF и усиливают BSSE на малых базисах.",
+    "en": "Diffuse functions slow the SCF and enlarge BSSE in small sets.",
+    "zh": "弥散函数减慢 SCF，并在小基组中加大 BSSE。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "aug-cc-pVTZ": {
+   "type": {
+    "ru": "cc-pVTZ с диффузными функциями.",
+    "en": "cc-pVTZ with diffuse functions.",
+    "zh": "加弥散函数的 cc-pVTZ。"
+   },
+   "use": {
+    "ru": "Точные энергии слабых взаимодействий.",
+    "en": "Accurate energies of weak interactions.",
+    "zh": "弱相互作用的精确能量。"
+   },
+   "pitfall": {
+    "ru": "Дорог.",
+    "en": "Costly.",
+    "zh": "昂贵。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "pcseg-1": {
+   "type": {
+    "ru": "Поляризационно-согласованный базис Йенсена для DFT, двухэкспонентный.",
+    "en": "Jensen's polarization-consistent basis for DFT, double-zeta.",
+    "zh": "Jensen 面向 DFT 的极化一致双 zeta 基组。"
+   },
+   "use": {
+    "ru": "DFT: качество лучше def2-SVP при той же цене.",
+    "en": "DFT: better quality than def2-SVP at the same price.",
+    "zh": "DFT：同等代价下质量优于 def2-SVP。"
+   },
+   "pitfall": {
+    "ru": "Только H–Kr.",
+    "en": "H–Kr only.",
+    "zh": "仅 H–Kr。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "pcseg-2": {
+   "type": {
+    "ru": "Базис Йенсена для DFT, трёхэкспонентный.",
+    "en": "Jensen's basis for DFT, triple-zeta.",
+    "zh": "Jensen 面向 DFT 的三 zeta 基组。"
+   },
+   "use": {
+    "ru": "Итоговые энергии DFT.",
+    "en": "Final DFT energies.",
+    "zh": "DFT 最终能量。"
+   },
+   "pitfall": {
+    "ru": "Только H–Kr.",
+    "en": "H–Kr only.",
+    "zh": "仅 H–Kr。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "pcSseg-1": {
+   "type": {
+    "ru": "pcseg-1 с крутыми p-функциями для экранирования ядер (Йенсен, 2015).",
+    "en": "pcseg-1 with tight p functions for nuclear shieldings (Jensen, 2015).",
+    "zh": "为核屏蔽加入紧 p 函数的 pcseg-1（Jensen，2015）。"
+   },
+   "use": {
+    "ru": "Химические сдвиги ЯМР.",
+    "en": "NMR chemical shifts.",
+    "zh": "NMR 化学位移。"
+   },
+   "pitfall": {
+    "ru": "Для геометрий не нужен.",
+    "en": "Not needed for geometries.",
+    "zh": "几何优化无需使用。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "pcSseg-2": {
+   "type": {
+    "ru": "pcseg-2 для экранирования ядер.",
+    "en": "pcseg-2 for nuclear shieldings.",
+    "zh": "用于核屏蔽的 pcseg-2。"
+   },
+   "use": {
+    "ru": "Точные химические сдвиги ЯМР.",
+    "en": "Accurate NMR chemical shifts.",
+    "zh": "精确的 NMR 化学位移。"
+   },
+   "pitfall": {
+    "ru": "Дорог.",
+    "en": "Costly.",
+    "zh": "昂贵。"
+   },
+   "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  }
+ },
+ "cbs": {
+  "type": {
+   "ru": "Экстраполяция к полному базису по двум расчётам (ORCA, Extrapolate).",
+   "en": "Extrapolation to the complete basis from two calculations (ORCA, Extrapolate).",
+   "zh": "由两次计算外推到完全基组（ORCA，Extrapolate）。"
+  },
+  "use": {
+   "ru": "Энергии коррелированных методов (MP2, связанные кластеры).",
+   "en": "Energies of correlated methods (MP2, coupled clusters).",
+   "zh": "相关方法（MP2、耦合簇）的能量。"
+  },
+  "pitfall": {
+   "ru": "Только энергия; для DFT не нужна.",
+   "en": "An energy only; not needed for DFT.",
+   "zh": "仅限能量；DFT 不需要。"
+  },
+  "source": "Neese, Valeev, J. Chem. Theory Comput. 7, 33 (2011)"
+ }
+}

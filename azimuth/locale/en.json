@@ -6724,5 +6724,7 @@
   "Схема энтропии здесь не та, что у программы: у ORCA — квази-RRHO.": "The scheme of the entropy here is not that of the program: ORCA uses quasi-RRHO.",
   "Квази-RRHO здесь включён, а программа считает чистый RRHO.": "Quasi-RRHO is on here, while the program computes the pure RRHO.",
   "Квази-RRHO включён, как считает ORCA.": "Quasi-RRHO is on, as ORCA computes it.",
-  "Программа взяла σ = {} (здесь σ = {}): RT·ln(σ) меняет G на {} ккал/моль. Поставьте σ = {}, чтобы сравнить с ней.": "The program took σ = {} (here σ = {}): RT·ln(σ) changes G by {} kcal/mol. Set σ = {} to compare with it."
+  "Программа взяла σ = {} (здесь σ = {}): RT·ln(σ) меняет G на {} ккал/моль. Поставьте σ = {}, чтобы сравнить с ней.": "The program took σ = {} (here σ = {}): RT·ln(σ) changes G by {} kcal/mol. Set σ = {} to compare with it.",
+  "Что это: «{}»?": "What is «{}»?",
+  "Расчёт в отдельном окне": "Calculation in a separate window"
 }

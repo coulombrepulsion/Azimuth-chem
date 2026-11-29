@@ -1,0 +1,463 @@
+{
+ "checked": "2026-11-29",
+ "orca": {
+  "Opt": {
+   "ru": "Оптимизация геометрии: поиск локального минимума энергии. Критерии сходимости по умолчанию — изменение энергии 5·10⁻⁶ Eh, градиент 3·10⁻⁴ Eh/бор (наибольший).",
+   "en": "Geometry optimization: a search for a local minimum of the energy. The default convergence: an energy change of 5·10⁻⁶ Eh, a largest gradient of 3·10⁻⁴ Eh/bohr.",
+   "zh": "几何优化：寻找能量的局部极小值。默认收敛标准：能量变化 5·10⁻⁶ Eh，最大梯度 3·10⁻⁴ Eh/bohr。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/geomopt.html"
+  },
+  "OptTS": {
+   "ru": "Поиск переходного состояния (седловой точки первого порядка) по методу следования за модой (EF). Нужен гессиан в начале — Calc_Hess true в %geom.",
+   "en": "A search for a transition state (a first-order saddle point) by eigenvector following (EF). It needs a Hessian at the start — Calc_Hess true in %geom.",
+   "zh": "用本征向量跟随法（EF）搜索过渡态（一阶鞍点）。开始时需要 Hessian——在 %geom 中设 Calc_Hess true。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/typical/optimizations.html"
+  },
+  "TightOpt": {
+   "ru": "Более строгие критерии сходимости оптимизации, чем по умолчанию: для частот после оптимизации и для мягких молекул.",
+   "en": "Tighter convergence of the optimization than the default: for frequencies after it and for floppy molecules.",
+   "zh": "比默认更严格的优化收敛标准：用于优化后的频率计算和柔性分子。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/structure.html"
+  },
+  "Freq": {
+   "ru": "Аналитические частоты колебаний (гессиан) и термохимия: ZPE, H, S, G при 298,15 К. Аналитически — только для HF и DFT (без двойных гибридов); частоты имеют смысл только в стационарной точке.",
+   "en": "Analytic vibrational frequencies (the Hessian) and thermochemistry: ZPE, H, S, G at 298.15 K. Analytic for HF and DFT only (not double hybrids); frequencies mean something only at a stationary point.",
+   "zh": "解析振动频率（Hessian）与热化学：298.15 K 下的 ZPE、H、S、G。仅 HF 与 DFT 有解析形式（双杂化除外）；频率只在驻点有意义。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/frequencies.html"
+  },
+  "NumFreq": {
+   "ru": "Численные частоты — из градиентов в смещённых геометриях. Для методов без аналитического гессиана; дольше, чем Freq.",
+   "en": "Numerical frequencies — from gradients at displaced geometries. For methods without an analytic Hessian; slower than Freq.",
+   "zh": "数值频率——由位移几何的梯度求得。用于没有解析 Hessian 的方法；比 Freq 慢。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/frequencies.html"
+  },
+  "NMR": {
+   "ru": "Тензоры экранирования ЯМР (GIAO). Химический сдвиг δ = σ(эталона) − σ: считайте эталон (ТМС) тем же методом.",
+   "en": "NMR shielding tensors (GIAO). The chemical shift δ = σ(reference) − σ: compute the reference (TMS) with the same method.",
+   "zh": "NMR 屏蔽张量（GIAO）。化学位移 δ = σ(参比) − σ：参比物（TMS）须用同一方法计算。",
+   "source": "https://www.faccts.de/docs/orca/6.0/tutorials/spec/NMR.html"
+  },
+  "NormalSCF": {
+   "ru": "Обычная сходимость SCF (по умолчанию).",
+   "en": "Normal SCF convergence (the default).",
+   "zh": "常规 SCF 收敛（默认）。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/scfconv.html"
+  },
+  "TightSCF": {
+   "ru": "Строгая сходимость SCF: изменение энергии 10⁻⁸ Eh. Для оптимизаций, частот и комплексов переходных металлов.",
+   "en": "Tight SCF convergence: an energy change of 10⁻⁸ Eh. For optimizations, frequencies and complexes of transition metals.",
+   "zh": "严格 SCF 收敛：能量变化 10⁻⁸ Eh。用于优化、频率和过渡金属配合物。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/scfconv.html"
+  },
+  "VeryTightSCF": {
+   "ru": "Очень строгая сходимость SCF: 10⁻⁹ Eh. Для численных частот и точных свойств.",
+   "en": "Very tight SCF convergence: 10⁻⁹ Eh. For numerical frequencies and accurate properties.",
+   "zh": "非常严格的 SCF 收敛：10⁻⁹ Eh。用于数值频率和精确性质。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/scfconv.html"
+  },
+  "SlowConv": {
+   "ru": "Настройки SCF для трудных случаев (демпфирование): переходные металлы, открытые оболочки, малая щель ВЗМО–НСМО.",
+   "en": "SCF settings for difficult cases (damping): transition metals, open shells, a small HOMO–LUMO gap.",
+   "zh": "困难情形的 SCF 设置（阻尼）：过渡金属、开壳层、HOMO–LUMO 能隙小。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/structure.html"
+  },
+  "VerySlowConv": {
+   "ru": "Настройки SCF для очень трудных случаев — сильнее, чем SlowConv.",
+   "en": "SCF settings for very difficult cases — stronger than SlowConv.",
+   "zh": "非常困难情形的 SCF 设置——比 SlowConv 更强。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/structure.html"
+  },
+  "DefGrid3": {
+   "ru": "Самая крупная сетка интегрирования DFT (по умолчанию DefGrid2). Когда нужна ошибка меньше 0,2 ккал/моль, для анионов с большим зарядом, тонких слабых взаимодействий, больших сопряжённых систем.",
+   "en": "The largest DFT integration grid (the default is DefGrid2). When an error below 0.2 kcal/mol is needed, for highly charged anions, subtle weak interactions, large conjugated systems.",
+   "zh": "最大的 DFT 积分格点（默认 DefGrid2）。用于需要误差小于 0.2 kcal/mol、高电荷阴离子、细微弱相互作用、大共轭体系。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/numint.html"
+  },
+  "RIJCOSX": {
+   "ru": "Приближения RI для кулоновской части и COSX для обмена: по умолчанию для гибридного DFT в ORCA, сильно ускоряют расчёт. Нужен вспомогательный базис /J (def2 его берёт сам).",
+   "en": "The RI approximation of the Coulomb part and COSX of the exchange: the default of hybrid DFT in ORCA, a large speed-up. It needs a /J auxiliary basis (def2 takes its own).",
+   "zh": "库仑部分的 RI 近似与交换部分的 COSX：ORCA 中杂化 DFT 的默认设置，大幅加速。需要 /J 辅助基组（def2 自动选用）。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/model.html"
+  },
+  "NoRI": {
+   "ru": "Без приближения RI: интегралы считаются точно. Дольше; для проверки ошибки RI.",
+   "en": "No RI approximation: the integrals are exact. Slower; to check the error of RI.",
+   "zh": "不使用 RI 近似：积分精确计算。更慢；用于检验 RI 误差。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/model.html"
+  },
+  "def2/J": {
+   "ru": "Вспомогательный базис Вейгенда для кулоновской части RI (H–Rn). Подходит к любому орбитальному базису.",
+   "en": "Weigend's auxiliary basis for the Coulomb part of RI (H–Rn). It goes with any orbital basis.",
+   "zh": "Weigend 的 RI 库仑辅助基组（H–Rn）。可与任何轨道基组搭配。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/basisset.html"
+  },
+  "AutoAux": {
+   "ru": "Вспомогательный базис, построенный самой ORCA из орбитального: для RI-MP2, двойных гибридов и DLPNO, когда готового нет. Так же точен, как готовые, но до двух раз больше.",
+   "en": "An auxiliary basis built by ORCA itself from the orbital one: for RI-MP2, double hybrids and DLPNO when there is no ready one. As accurate as the optimized ones, up to twice as large.",
+   "zh": "ORCA 根据轨道基组自动生成的辅助基组：用于 RI-MP2、双杂化和 DLPNO（当没有现成基组时）。精度与优化基组相当，但最多大一倍。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/basisset.html"
+  },
+  "D3BJ": {
+   "ru": "Дисперсионная поправка Гримме D3 с демпфированием Беке — Джонсона: рекомендуемый вариант D3. Почти ничего не стоит и нужна в любом расчёте DFT без своей дисперсии.",
+   "en": "Grimme's D3 dispersion correction with Becke–Johnson damping: the recommended variant of D3. It costs almost nothing and is needed in any DFT calculation without its own dispersion.",
+   "zh": "Grimme 的 D3 色散校正（Becke–Johnson 阻尼）：推荐的 D3 形式。几乎不增加计算量，任何不含自身色散的 DFT 计算都需要它。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/model.html"
+  },
+  "D3ZERO": {
+   "ru": "Поправка D3 с «нулевым» демпфированием — исходный вариант D3; D3BJ обычно лучше.",
+   "en": "The D3 correction with zero damping — the original variant of D3; D3BJ is usually better.",
+   "zh": "零阻尼的 D3 校正——D3 的原始形式；通常 D3BJ 更好。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/model.html"
+  },
+  "D4": {
+   "ru": "Дисперсионная поправка Гримме D4 — более новая, чем D3, зависит от зарядов атомов.",
+   "en": "Grimme's D4 dispersion correction — newer than D3, it depends on the atomic charges.",
+   "zh": "Grimme 的 D4 色散校正——比 D3 新，依赖于原子电荷。",
+   "source": "https://www.faccts.de/docs/orca/6.0/tutorials/prop/disp.html"
+  },
+  "CPCM": {
+   "ru": "Неявный растворитель C-PCM: только электростатическая часть сольватации. Для энергии сольватации нужен SMD (%cpcm smd true).",
+   "en": "The implicit solvent C-PCM: the electrostatic part of solvation only. For a solvation energy use SMD (%cpcm smd true).",
+   "zh": "隐式溶剂 C-PCM：只含溶剂化的静电部分。溶剂化能请用 SMD（%cpcm smd true）。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/solvationmodels.html"
+  },
+  "SMD": {
+   "ru": "Модель сольватации SMD: C-PCM плюс неэлектростатическая часть (полость, дисперсия, структура растворителя) — для энергий сольватации.",
+   "en": "The SMD solvation model: C-PCM plus the non-electrostatic part (cavity, dispersion, solvent structure) — for solvation energies.",
+   "zh": "SMD 溶剂化模型：C-PCM 加上非静电部分（空腔、色散、溶剂结构）——用于溶剂化能。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/solvationmodels.html"
+  },
+  "NBO": {
+   "ru": "Анализ натуральных орбиталей связей (NPA-заряды, связи, неподелённые пары). Нужна отдельная программа NBO 6 или 7 и переменная NBOEXE.",
+   "en": "Natural bond orbital analysis (NPA charges, bonds, lone pairs). It needs the separate program NBO 6 or 7 and the variable NBOEXE.",
+   "zh": "自然键轨道分析（NPA 电荷、键、孤对）。需要单独的 NBO 6 或 7 程序及环境变量 NBOEXE。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/nbo.html"
+  },
+  "Hirshfeld": {
+   "ru": "Заряды Хиршфельда.",
+   "en": "Hirshfeld charges.",
+   "zh": "Hirshfeld 电荷。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/population.html"
+  },
+  "DKH": {
+   "ru": "Скалярный релятивистский гамильтониан Дугласа — Кролла — Гесса 2-го порядка; с базисами DKH-def2 и SARC. Для геометрий ORCA советует X2C.",
+   "en": "The scalar relativistic Douglas–Kroll–Hess Hamiltonian of second order; with DKH-def2 and SARC bases. For geometries ORCA advises X2C.",
+   "zh": "二阶标量相对论 Douglas–Kroll–Hess 哈密顿量；搭配 DKH-def2 和 SARC 基组。ORCA 建议几何优化用 X2C。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/typical/relativistic.html"
+  },
+  "ZORA": {
+   "ru": "Скалярное релятивистское приближение ZORA; с базисами ZORA-def2 и SARC.",
+   "en": "The scalar relativistic approximation ZORA; with ZORA-def2 and SARC bases.",
+   "zh": "标量相对论近似 ZORA；搭配 ZORA-def2 和 SARC 基组。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/typical/relativistic.html"
+  },
+  "X2C": {
+   "ru": "Скалярный релятивистский метод X2C — его ORCA рекомендует в первую очередь; единственный из трёх с аналитическими градиентами. Базисы x2c-…",
+   "en": "The scalar relativistic method X2C — the one ORCA recommends first; the only one of the three with analytic gradients. Bases x2c-…",
+   "zh": "标量相对论方法 X2C——ORCA 首推的方法；三者中唯一有解析梯度的。基组 x2c-…",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/typical/relativistic.html"
+  },
+  "MORead": {
+   "ru": "Начать SCF с орбиталей прежнего расчёта (файл .gbw в %moinp) — экономит время при повторе.",
+   "en": "Start the SCF from the orbitals of an earlier calculation (a .gbw file in %moinp) — saves time in a repeat.",
+   "zh": "从先前计算的轨道（%moinp 中的 .gbw 文件）开始 SCF——重复计算时节省时间。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/initguess.html"
+  },
+  "XTB2": {
+   "ru": "Метод GFN2-xTB через программу xtb: быстрые геометрии, частоты, NEB, конформеры. Базиса нет.",
+   "en": "The GFN2-xTB method through the program xtb: fast geometries, frequencies, NEB, conformers. No basis set.",
+   "zh": "通过 xtb 程序使用 GFN2-xTB 方法：快速几何、频率、NEB、构象。无基组。",
+   "source": "https://www.faccts.de/docs/orca/6.1/manual/contents/modelchemistries/semiempirical.html"
+  },
+  "NEB-TS": {
+   "ru": "Метод подталкиваемой упругой ленты между реагентом и продуктом (%neb), затем уточнение переходного состояния.",
+   "en": "The nudged elastic band between the reactant and the product (%neb), then the refinement of the transition state.",
+   "zh": "在反应物与产物之间进行微动弹性带（%neb）计算，然后精修过渡态。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/frequencies.html"
+  },
+  "IRC": {
+   "ru": "Внутренняя координата реакции: спуск от переходного состояния к реагенту и продукту — проверка, что TS соединяет нужные минимумы.",
+   "en": "The intrinsic reaction coordinate: the descent from a transition state to the reactant and the product — the check that the TS joins the right minima.",
+   "zh": "内禀反应坐标：从过渡态下降到反应物和产物——检验过渡态是否连接正确的极小点。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/frequencies.html"
+  },
+  "%pal": {
+   "ru": "Число параллельных процессов ORCA (nprocs). ORCA сама запускает MPI — её не запускают через mpirun.",
+   "en": "The number of parallel processes of ORCA (nprocs). ORCA starts MPI itself — it is not started with mpirun.",
+   "zh": "ORCA 的并行进程数（nprocs）。ORCA 自行启动 MPI——不要用 mpirun 启动它。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/calling.html"
+  },
+  "%maxcore": {
+   "ru": "Память на один процесс в МБ для рабочих массивов. Обычно оставляют запас от физической памяти: процессы × maxcore меньше её.",
+   "en": "The memory per process in MB for the scratch arrays. Leave room: processes × maxcore below the physical memory.",
+   "zh": "每个进程用于临时数组的内存（MB）。应留有余地：进程数 × maxcore 小于物理内存。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/structure.html"
+  },
+  "%geom": {
+   "ru": "Блок настроек оптимизации: ограничения (Constraints), скан (Scan), число циклов (MaxIter), гессиан (Calc_Hess).",
+   "en": "The block of the optimization: constraints, a scan, the number of cycles (MaxIter), the Hessian (Calc_Hess).",
+   "zh": "优化设置块：约束（Constraints）、扫描（Scan）、循环数（MaxIter）、Hessian（Calc_Hess）。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/geomopt.html"
+  },
+  "MaxIter": {
+   "ru": "Наибольшее число циклов оптимизации (по умолчанию 3N, не меньше 50). Расчёт, остановленный на этом пределе, может всё равно напечатать «ORCA TERMINATED NORMALLY» — смотрите, сошлась ли оптимизация.",
+   "en": "The largest number of optimization cycles (default 3N, at least 50). A run stopped at this limit may still print «ORCA TERMINATED NORMALLY» — check that the optimization converged.",
+   "zh": "最大优化循环数（默认 3N，至少 50）。在此上限停止的计算仍可能打印 “ORCA TERMINATED NORMALLY”——请检查优化是否收敛。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/geomopt.html"
+  },
+  "Calc_Hess": {
+   "ru": "Посчитать гессиан в начале оптимизации. Нужен для поиска переходного состояния.",
+   "en": "Compute the Hessian at the start of the optimization. Needed for a transition state search.",
+   "zh": "在优化开始时计算 Hessian。过渡态搜索需要它。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/geomopt.html"
+  },
+  "Constraints": {
+   "ru": "Закреплённые координаты: { B i j C } — связь, { A i j k C } — угол, { D i j k l C } — двугранный угол, { C i C } — положение атома (номера с 0).",
+   "en": "Fixed coordinates: { B i j C } — a bond, { A i j k C } — an angle, { D i j k l C } — a dihedral, { C i C } — the position of an atom (numbered from 0).",
+   "zh": "固定坐标：{ B i j C }——键，{ A i j k C }——键角，{ D i j k l C }——二面角，{ C i C }——原子位置（从 0 编号）。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/geomopt.html"
+  },
+  "Scan": {
+   "ru": "Релаксированный скан: B i j = начало, конец, шагов — оптимизация при каждом значении координаты, остальные свободны.",
+   "en": "A relaxed scan: B i j = start, end, steps — an optimization at every value of the coordinate, the rest free.",
+   "zh": "弛豫扫描：B i j = 起点, 终点, 步数——在坐标的每个值下优化，其余自由。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/geomopt.html"
+  },
+  "%tddft": {
+   "ru": "Блок TD-DFT: nroots — число состояний, tda — приближение Тамма — Данкова (по умолчанию включено; false — полный TD-DFT), triplets — триплеты тоже, iroot — состояние для градиента, DoNTO — натуральные орбитали переходов.",
+   "en": "The TD-DFT block: nroots — the number of states, tda — the Tamm–Dancoff approximation (on by default; false — full TD-DFT), triplets — the triplets too, iroot — the state of the gradient, DoNTO — natural transition orbitals.",
+   "zh": "TD-DFT 块：nroots——态数，tda——Tamm–Dancoff 近似（默认开启；false 为完整 TD-DFT），triplets——同时算三重态，iroot——求梯度的态，DoNTO——自然跃迁轨道。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/tddft.html"
+  },
+  "nroots": {
+   "ru": "Число возбуждённых состояний TD-DFT.",
+   "en": "The number of excited states of TD-DFT.",
+   "zh": "TD-DFT 激发态的数目。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/tddft.html"
+  },
+  "tda": {
+   "ru": "Приближение Тамма — Данкова (по умолчанию в ORCA); tda false — полный TD-DFT.",
+   "en": "The Tamm–Dancoff approximation (the default of ORCA); tda false — full TD-DFT.",
+   "zh": "Tamm–Dancoff 近似（ORCA 默认）；tda false——完整 TD-DFT。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/tddft.html"
+  },
+  "triplets": {
+   "ru": "Считать и триплетные состояния (только для замкнутой оболочки).",
+   "en": "Compute the triplet states too (closed shell only).",
+   "zh": "同时计算三重态（仅限闭壳层）。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/tddft.html"
+  },
+  "iroot": {
+   "ru": "Возбуждённое состояние, градиент которого считается (оптимизация возбуждённого состояния); по умолчанию 1.",
+   "en": "The excited state whose gradient is computed (an excited-state optimization); 1 by default.",
+   "zh": "计算梯度的激发态（激发态优化）；默认 1。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/tddft.html"
+  },
+  "DoNTO": {
+   "ru": "Натуральные орбитали переходов — наглядная пара «откуда — куда» для каждого возбуждения.",
+   "en": "Natural transition orbitals — a plain «from — to» pair for every excitation.",
+   "zh": "自然跃迁轨道——每个激发的直观“从—到”轨道对。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/tddft.html"
+  },
+  "%freq": {
+   "ru": "Блок частот: Temp — температура термохимии (по умолчанию 298,15 К), QuasiRRHO — квази-RRHO для энтропии низких мод.",
+   "en": "The block of frequencies: Temp — the temperature of the thermochemistry (298.15 K by default), QuasiRRHO — quasi-RRHO for the entropy of low modes.",
+   "zh": "频率块：Temp——热化学温度（默认 298.15 K），QuasiRRHO——低频模熵的准 RRHO 处理。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/frequencies.html"
+  },
+  "%scf": {
+   "ru": "Блок SCF; STABPerform true — проверка устойчивости решения (RHF/RKS по отношению к UHF/UKS): отрицательное собственное значение — решение не минимум.",
+   "en": "The SCF block; STABPerform true — the stability check of the solution (RHF/RKS against UHF/UKS): a negative eigenvalue — the solution is not a minimum.",
+   "zh": "SCF 块；STABPerform true——检验解的稳定性（RHF/RKS 相对 UHF/UKS）：出现负本征值说明解不是极小。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/stabilityanalysis.html"
+  },
+  "%cpcm": {
+   "ru": "Блок растворителя; smd true с SMDsolvent \"имя\" — модель SMD.",
+   "en": "The solvent block; smd true with SMDsolvent \"name\" — the SMD model.",
+   "zh": "溶剂块；smd true 加 SMDsolvent \"名称\"——SMD 模型。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/solvationmodels.html"
+  },
+  "%output": {
+   "ru": "Что печатать: Print[P_Hirshfeld] 1 — заряды Хиршфельда, Print[P_MOs] 1 — коэффициенты МО, Print[P_Basis] 2 — базис с примитивами.",
+   "en": "What to print: Print[P_Hirshfeld] 1 — Hirshfeld charges, Print[P_MOs] 1 — the MO coefficients, Print[P_Basis] 2 — the basis with its primitives.",
+   "zh": "打印内容：Print[P_Hirshfeld] 1——Hirshfeld 电荷，Print[P_MOs] 1——MO 系数，Print[P_Basis] 2——含原函数的基组。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/population.html"
+  },
+  "%eprnmr": {
+   "ru": "Блок ЯМР: Nuclei = all H { shift, ssall } — экранирование ядер H и все константы спин-спинового взаимодействия J.",
+   "en": "The NMR block: Nuclei = all H { shift, ssall } — the shielding of the H nuclei and all spin–spin couplings J.",
+   "zh": "NMR 块：Nuclei = all H { shift, ssall }——H 核的屏蔽及全部自旋–自旋耦合常数 J。",
+   "source": "https://www.faccts.de/docs/orca/6.0/tutorials/spec/NMR.html"
+  },
+  "%moinp": {
+   "ru": "Файл .gbw, орбитали которого берёт MORead.",
+   "en": "The .gbw file whose orbitals MORead takes.",
+   "zh": "MORead 读取轨道的 .gbw 文件。",
+   "source": "https://www.faccts.de/docs/orca/6.0/manual/contents/detailed/initguess.html"
+  }
+ },
+ "gaussian": {
+  "Opt": {
+   "ru": "Оптимизация геометрии (по умолчанию — поиск локального минимума). Параметры в скобках: Opt=(TS,CalcFC,…).",
+   "en": "Geometry optimization (by default a search for a local minimum). Options in brackets: Opt=(TS,CalcFC,…).",
+   "zh": "几何优化（默认寻找局部极小值）。括号内为选项：Opt=(TS,CalcFC,…)。",
+   "source": "https://gaussian.com/opt/"
+  },
+  "TS": {
+   "ru": "Оптимизация к переходному состоянию, а не к минимуму; обычно вместе с CalcFC.",
+   "en": "Optimization to a transition state rather than a minimum; usually with CalcFC.",
+   "zh": "优化到过渡态而非极小值；通常与 CalcFC 一起使用。",
+   "source": "https://gaussian.com/opt/"
+  },
+  "CalcFC": {
+   "ru": "Посчитать силовые постоянные (гессиан) в первой точке текущим методом.",
+   "en": "Compute the force constants (the Hessian) at the first point with the current method.",
+   "zh": "在第一个点用当前方法计算力常数（Hessian）。",
+   "source": "https://gaussian.com/opt/"
+  },
+  "NoEigenTest": {
+   "ru": "Не проверять кривизну (число отрицательных собственных значений) в оптимизации Берни — при поиске TS.",
+   "en": "Do not test the curvature (the number of negative eigenvalues) in the Berny optimization — for a TS search.",
+   "zh": "在 Berny 优化中不检验曲率（负本征值个数）——用于过渡态搜索。",
+   "source": "https://gaussian.com/opt/"
+  },
+  "ModRedundant": {
+   "ru": "Изменить избыточные внутренние координаты перед расчётом: F — закрепить, S n шаг — релаксированный скан (строки после геометрии).",
+   "en": "Modify the redundant internal coordinates before the run: F — freeze, S n step — a relaxed scan (lines after the geometry).",
+   "zh": "在计算前修改冗余内坐标：F——冻结，S n 步长——弛豫扫描（几何之后的行）。",
+   "source": "https://gaussian.com/opt/"
+  },
+  "Tight": {
+   "ru": "Более строгие критерии сходимости (сил и шага); для SCF=Tight — обычная строгая сходимость SCF (по умолчанию в Gaussian 16).",
+   "en": "Tighter convergence (of forces and step); for SCF=Tight — the normal tight SCF convergence (the default of Gaussian 16).",
+   "zh": "更严格的收敛标准（力与步长）；SCF=Tight 为常规严格 SCF 收敛（Gaussian 16 默认）。",
+   "source": "https://gaussian.com/opt/"
+  },
+  "VeryTight": {
+   "ru": "Очень строгие критерии сходимости.",
+   "en": "Very tight convergence criteria.",
+   "zh": "非常严格的收敛标准。",
+   "source": "https://gaussian.com/opt/"
+  },
+  "MaxCycles": {
+   "ru": "Наибольшее число шагов оптимизации.",
+   "en": "The largest number of optimization steps.",
+   "zh": "最大优化步数。",
+   "source": "https://gaussian.com/opt/"
+  },
+  "Freq": {
+   "ru": "Силовые постоянные, частоты колебаний и ИК-интенсивности, термохимия при 298,15 К и 1 атм. Только в стационарной точке.",
+   "en": "Force constants, vibrational frequencies and IR intensities, thermochemistry at 298.15 K and 1 atm. At a stationary point only.",
+   "zh": "力常数、振动频率与红外强度，298.15 K、1 atm 下的热化学。仅在驻点有意义。",
+   "source": "https://gaussian.com/freq/"
+  },
+  "Numer": {
+   "ru": "Freq=Numer — вторые производные численно, из аналитических первых: для методов без аналитического гессиана.",
+   "en": "Freq=Numer — second derivatives numerically, from analytic first ones: for methods without an analytic Hessian.",
+   "zh": "Freq=Numer——由解析一阶导数数值求二阶导数：用于没有解析 Hessian 的方法。",
+   "source": "https://gaussian.com/freq/"
+  },
+  "Temperature": {
+   "ru": "Температура термохимии (по умолчанию 298,15 К).",
+   "en": "The temperature of the thermochemistry (298.15 K by default).",
+   "zh": "热化学温度（默认 298.15 K）。",
+   "source": "https://gaussian.com/freq/"
+  },
+  "Pressure": {
+   "ru": "Давление термохимии (по умолчанию 1 атм).",
+   "en": "The pressure of the thermochemistry (1 atm by default).",
+   "zh": "热化学压力（默认 1 atm）。",
+   "source": "https://gaussian.com/freq/"
+  },
+  "TD": {
+   "ru": "Возбуждённые состояния TD-HF или TD-DFT; NStates — число состояний (по умолчанию 3), Root — состояние интереса (по умолчанию 1), Triplets, 50-50.",
+   "en": "Excited states by TD-HF or TD-DFT; NStates — the number of states (3 by default), Root — the state of interest (1 by default), Triplets, 50-50.",
+   "zh": "TD-HF 或 TD-DFT 激发态；NStates——态数（默认 3），Root——关注的态（默认 1），Triplets、50-50。",
+   "source": "https://gaussian.com/td/"
+  },
+  "TDA": {
+   "ru": "TD-DFT в приближении Тамма — Данкова.",
+   "en": "TD-DFT in the Tamm–Dancoff approximation.",
+   "zh": "Tamm–Dancoff 近似下的 TD-DFT。",
+   "source": "https://gaussian.com/td/"
+  },
+  "NMR": {
+   "ru": "Тензоры экранирования ЯМР (по умолчанию GIAO); NMR=SpinSpin — ещё и константы J.",
+   "en": "NMR shielding tensors (GIAO by default); NMR=SpinSpin — the couplings J too.",
+   "zh": "NMR 屏蔽张量（默认 GIAO）；NMR=SpinSpin——同时计算 J 耦合常数。",
+   "source": "https://gaussian.com/nmr/"
+  },
+  "XQC": {
+   "ru": "SCF=XQC — если обычный SCF не сошёлся, добавить квадратично сходящийся шаг (QC): медленнее, но надёжнее.",
+   "en": "SCF=XQC — when the ordinary SCF has not converged, add a quadratically convergent step (QC): slower but more reliable.",
+   "zh": "SCF=XQC——常规 SCF 未收敛时追加二次收敛步骤（QC）：较慢但更可靠。",
+   "source": "https://gaussian.com/scf/"
+  },
+  "SCF": {
+   "ru": "Настройки SCF: Tight, VeryTight, XQC, MaxCycle (по умолчанию 64).",
+   "en": "The SCF settings: Tight, VeryTight, XQC, MaxCycle (64 by default).",
+   "zh": "SCF 设置：Tight、VeryTight、XQC、MaxCycle（默认 64）。",
+   "source": "https://gaussian.com/scf/"
+  },
+  "SuperFineGrid": {
+   "ru": "Integral=SuperFineGrid — сетка DFT точнее UltraFine (по умолчанию в Gaussian 16 UltraFine).",
+   "en": "Integral=SuperFineGrid — a DFT grid more accurate than UltraFine (UltraFine is the default of Gaussian 16).",
+   "zh": "Integral=SuperFineGrid——比 UltraFine 更精确的 DFT 格点（Gaussian 16 默认 UltraFine）。",
+   "source": "https://gaussian.com/integral/"
+  },
+  "DKH2": {
+   "ru": "Integral=DKH2 — скалярный релятивистский расчёт Дугласа — Кролла — Гесса 2-го порядка.",
+   "en": "Integral=DKH2 — a scalar relativistic Douglas–Kroll–Hess calculation of second order.",
+   "zh": "Integral=DKH2——二阶标量相对论 Douglas–Kroll–Hess 计算。",
+   "source": "https://gaussian.com/integral/"
+  },
+  "GD3BJ": {
+   "ru": "EmpiricalDispersion=GD3BJ — дисперсия Гримме D3 с демпфированием Беке — Джонсона.",
+   "en": "EmpiricalDispersion=GD3BJ — Grimme's D3 dispersion with Becke–Johnson damping.",
+   "zh": "EmpiricalDispersion=GD3BJ——Becke–Johnson 阻尼的 Grimme D3 色散。",
+   "source": "https://gaussian.com/dft/"
+  },
+  "GD3": {
+   "ru": "EmpiricalDispersion=GD3 — дисперсия Гримме D3 с исходным демпфированием.",
+   "en": "EmpiricalDispersion=GD3 — Grimme's D3 dispersion with the original damping.",
+   "zh": "EmpiricalDispersion=GD3——原始阻尼的 Grimme D3 色散。",
+   "source": "https://gaussian.com/dft/"
+  },
+  "SCRF": {
+   "ru": "Неявный растворитель: SCRF=(CPCM,Solvent=…) — модель CPCM, SCRF=(SMD,Solvent=…) — SMD, рекомендуемая для ΔG сольватации.",
+   "en": "An implicit solvent: SCRF=(CPCM,Solvent=…) — the CPCM model, SCRF=(SMD,Solvent=…) — SMD, the recommended choice for ΔG of solvation.",
+   "zh": "隐式溶剂：SCRF=(CPCM,Solvent=…)——CPCM 模型，SCRF=(SMD,Solvent=…)——SMD，计算溶剂化 ΔG 的推荐选择。",
+   "source": "https://gaussian.com/scrf/"
+  },
+  "Stable": {
+   "ru": "Stable=Opt — проверить устойчивость волновой функции и, если она неустойчива, переоптимизировать её.",
+   "en": "Stable=Opt — test the stability of the wavefunction and reoptimize it when it is unstable.",
+   "zh": "Stable=Opt——检验波函数稳定性，不稳定时重新优化波函数。",
+   "source": "https://gaussian.com/stable/"
+  },
+  "Pop": {
+   "ru": "Анализ заселённостей: Pop=NBO — натуральные орбитали связей (NBO 3), Pop=Hirshfeld — заряды Хиршфельда и CM5.",
+   "en": "Population analysis: Pop=NBO — natural bond orbitals (NBO 3), Pop=Hirshfeld — Hirshfeld and CM5 charges.",
+   "zh": "布居分析：Pop=NBO——自然键轨道（NBO 3），Pop=Hirshfeld——Hirshfeld 与 CM5 电荷。",
+   "source": "https://gaussian.com/population/"
+  },
+  "Gen": {
+   "ru": "Свой базис: он читается из раздела после геометрии.",
+   "en": "A user basis set: read from a section after the geometry.",
+   "zh": "自定义基组：从几何之后的部分读取。",
+   "source": "https://gaussian.com/gen/"
+  },
+  "%nprocshared": {
+   "ru": "Число ядер на одном узле (общая память).",
+   "en": "The number of cores on one node (shared memory).",
+   "zh": "单节点（共享内存）上的核数。",
+   "source": "https://gaussian.com/link0/"
+  },
+  "%mem": {
+   "ru": "Память на весь расчёт; без единиц — в 8-байтовых словах, лучше писать МБ или ГБ.",
+   "en": "The memory of the whole job; without units — in 8-byte words, better give MB or GB.",
+   "zh": "整个作业的内存；不写单位时以 8 字节字计，最好写 MB 或 GB。",
+   "source": "https://gaussian.com/link0/"
+  }
+ }
+}
