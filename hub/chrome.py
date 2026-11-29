@@ -175,9 +175,19 @@ class Ornament(QWidget):
         return 0.0 if self._pulse_start is None else time.monotonic() - self._pulse_start
 
     def pulse_rect(self):
+        """Where the pulsing stars are: on the bare page and as through the glass of a panel (moved, enlarged)."""
         from hub import backdrop
 
-        return backdrop.nitro_rect(self.height()).toAlignedRect()
+        rect = backdrop.nitro_rect(self.height())
+        return (rect.toAlignedRect() | self._through_glass(rect).toAlignedRect()).adjusted(-2, -2, 2, 2)
+
+    @staticmethod
+    def _through_glass(rect):
+        """A rectangle of the page as backdrop.draw_glass shows it under a panel: ×GROW, moved by SHIFT."""
+        from hub import backdrop
+
+        return QRectF(rect.left() * backdrop.GROW + backdrop.SHIFT[0], rect.top() * backdrop.GROW + backdrop.SHIFT[1],
+                      rect.width() * backdrop.GROW, rect.height() * backdrop.GROW)
 
     def _pulse_tick(self):
         if self.section != 'home' or not self.isVisible():
@@ -523,9 +533,34 @@ class Ornament(QWidget):
         from hub import backdrop
 
         base = QRegion(self.rect()) if opaque is None or opaque.isEmpty() else QRegion(self.rect()).subtracted(opaque)
+        strength, t = self.STRENGTH[self.dark], self.pulse_time()
         painter.save()
         painter.setClipRegion(base.subtracted(surfaces))
-        backdrop.draw_nitro_stars(painter, self.height(), self.STRENGTH[self.dark], self.pulse_time())
+        backdrop.draw_nitro_stars(painter, self.height(), strength, t)
+        painter.restore()
+        under = surfaces.intersected(base)
+        if under.isEmpty():
+            return
+        # under a panel: as the glass shows the background — drawn GLASS times smaller (blurred when enlarged), moved
+        # and enlarged, at THROUGH (two of the three stars lie under the cards of the home page)
+        import math
+
+        rect = backdrop.nitro_rect(self.height())
+        small = QPixmap(max(1, math.ceil(rect.width() / backdrop.GLASS)), max(1, math.ceil(rect.height() / backdrop.GLASS)))
+        small.fill(Qt.GlobalColor.transparent)
+        inner = QPainter(small)
+        try:
+            inner.setRenderHint(QPainter.RenderHint.Antialiasing)
+            inner.scale(1 / backdrop.GLASS, 1 / backdrop.GLASS)
+            inner.translate(-rect.left(), -rect.top())
+            backdrop.draw_nitro_stars(inner, self.height(), strength, t)
+        finally:
+            inner.end()
+        painter.save()
+        painter.setClipRegion(under)
+        painter.setOpacity(self.THROUGH)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        painter.drawPixmap(self._through_glass(rect), small, QRectF(small.rect()))
         painter.restore()
 
     def paint_gyro(self, painter, surfaces, opaque=None):
@@ -626,7 +661,9 @@ class Ornament(QWidget):
 
         key = (self.width(), self.height(), self.ink.rgba(), self.section, self.intro)
         if self._glass[0] != key:
-            self._glass = (key, backdrop.glass_picture(self._art, self.width(), self.height(), self.MARGIN))
+            # the stars of the nitro group pulse under the panels too (paint_pulse draws them as through the glass)
+            self._glass = (key, backdrop.glass_picture(lambda painter: self._art(painter, nitro=False), self.width(),
+                                                       self.height(), self.MARGIN))
         return self._glass[1]
 
     def paint_glass(self, painter):

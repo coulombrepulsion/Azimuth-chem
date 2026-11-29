@@ -1821,3 +1821,22 @@ def test_the_stages_and_the_lists_follow_the_language(hub, app):
     finally:
         hub.set_language('ru')
         window.finish()
+
+
+def test_the_keys_of_the_studio_are_keys_of_the_window(hub, app):
+    # the eye check of 2026-11-29 (macOS): Cmd+S and Cmd+N in Compass did nothing, Cmd+4 of the hub worked — the keys
+    # of the actions of the Studio are QShortcuts of the hub window now; the action keeps its key for the menus, on
+    # the Studio only, so no key is two shortcuts
+    from PySide6.QtGui import QAction, QKeySequence, QShortcut
+
+    keys = {s.key().toString(): s for s in hub.action_shortcuts}
+    assert {'Ctrl+S', 'Ctrl+N', 'Ctrl+O', 'Ctrl+Shift+S'} <= set(keys)
+    save = next(a for a in hub.studio.findChildren(QAction) if a.shortcut() == QKeySequence(QKeySequence.StandardKey.Save))
+    assert save.shortcutContext() == Qt.ShortcutContext.WidgetShortcut
+    called = []
+    save.triggered.disconnect()  # not the dialog of saving in a test: only that the key reaches the action
+    save.triggered.connect(lambda *a: called.append(1))
+    keys['Ctrl+S'].activated.emit()
+    assert called == [1]
+    every = [k.toString() for s in hub.findChildren(QShortcut) if s.isEnabled() for k in [s.key()] if not k.isEmpty()]
+    assert every.count('Ctrl+S') == 1  # one shortcut of the window for the key

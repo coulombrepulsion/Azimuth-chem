@@ -142,9 +142,20 @@ class HubWindow(HubMenus, QMainWindow):
         self.studio.setMinimumSize(0, 0)
         self.studio.menuBar().setNativeMenuBar(False)
         self.studio.menuBar().hide()  # the menus live in the section header
+        # the keys of the actions of the Studio — QShortcuts of this window, as Ctrl+1 … of the sections. On macOS the
+        # shortcuts of the actions themselves never fired: Cmd+S, Cmd+N in Compass did nothing while Cmd+4 of the hub
+        # worked (the eye check of 2026-11-29; offscreen both fired). The action keeps its keys for the menus and the
+        # list of keys, on the Studio alone (WidgetShortcut: it never has the focus), so one key is never two shortcuts
+        self.action_shortcuts = []
         for each in self._studio_actions():
-            if not each.shortcut().isEmpty():
-                self.studio.addAction(each)
+            if each.shortcut().isEmpty():
+                continue
+            self.studio.addAction(each)
+            each.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
+            for sequence in each.shortcuts():
+                shortcut = QShortcut(sequence, self)
+                shortcut.activated.connect(lambda action=each: action.isEnabled() and action.trigger())
+                self.action_shortcuts.append(shortcut)
         self._header_menus = []
         self.studio.exit_action.triggered.disconnect()
         self.studio.exit_action.triggered.connect(self.close)

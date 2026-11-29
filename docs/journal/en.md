@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.49 — 29 November 2026
+
+- ### 0.249.49 — Cmd+S on the Mac
+
+On the Mac Cmd+S, Cmd+N, Cmd+O and the other keys of Compass work again: before, they silently did nothing. The stars of the nitro group on the home page pulse under the cards too.
+
 ## 0.249.48 — 29 November 2026
 
 - ### 0.249.48 — A calculation before saving stays in the project

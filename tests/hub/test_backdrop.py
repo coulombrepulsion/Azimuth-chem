@@ -307,7 +307,9 @@ def test_the_stars_of_the_nitro_group_pulse(app, tmp_path, monkeypatch):
         ornament = window.ornament
         assert ornament.pulse_timer.isActive() and ornament.pulse_timer.interval() == ornament.PULSE_TICK
         assert ornament.pulse_rect().width() < 400  # a frame repaints the stars only
+        assert ornament.pulse_rect().contains(ornament._through_glass(backdrop.nitro_rect(ornament.height())).toAlignedRect())
         ornament._pulse_tick()
+        ornament.grab()  # the stars on the page and under the cards (as through their glass)
         window.show_section('sextant', animate=False)
         assert not ornament.pulse_timer.isActive()
         window.show_section(sections.HOME, animate=False)
