@@ -932,7 +932,7 @@ The text of the input file is shown to the right of the settings and changes wit
 3. «Program output» opens the output file itself and follows it while the program writes (search, «Follow the end», «Open in an editor»).
 4. «Stop» (`Ctrl+.`) interrupts the program together with all its processes.
 
-In other sections the progress of a calculation is opened by the icon on the left panel (the background work indicator); in Sextant also by «View → Calculation window».
+In other sections the progress of a calculation is opened by the icon on the left panel (the background work indicator); in Sextant also by «View → Calculation window». **«View → Calculation in a separate window»** (0.249.47) is the second mode: in Sextant too the calculation runs in a window of its own and the input file stays in its place (handy with a large screen or a second monitor). The choice is kept; unchecked, the calculation is a card in the place of the file again.
 
 When the calculation ends, the calculation window shows «Go to Compass» (optimization steps, frequencies, orbitals) and «Go to Spectrum» (frequencies, spectra, thermochemistry). If the calculation broke off with an error or was stopped, but there already were optimization steps, they still go to the tab: the last geometry becomes its structure (`Ctrl+Z` brings back the previous one).
 

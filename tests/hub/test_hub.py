@@ -797,8 +797,8 @@ def test_section_menus_live_in_the_header(hub, app):
     assert hub.studio.cell_button.isVisibleTo(hub.studio) and not hub.studio.cell_button.text()  # by the axes
     sextant = menus('sextant')
     assert list(sextant) == ['Файл', 'Правка', 'Вид', 'Расчёт', 'Сервер', 'Справка']
-    assert sextant['Вид'] == ['Входной файл', 'Развернуть входной файл', 'Окно расчёта', 'История расчётов…',
-                              'Результат в Компасе', 'Результат в Спектре']
+    assert sextant['Вид'] == ['Входной файл', 'Развернуть входной файл', 'Окно расчёта', 'Расчёт в отдельном окне',
+                              'История расчётов…', 'Результат в Компасе', 'Результат в Спектре']
     # 0.249.30: the calculations moved aside are in «Сервер», «Окно расчёта» only in «Вид», the queues in a submenu
     assert sextant['Сервер'] == ['Считать на этом компьютере', 'Считать на сервере', 'Профиль сервера…',
                                  'Проверить подключение к серверу', 'Другие расчёты на сервере', 'Файлы на сервере',

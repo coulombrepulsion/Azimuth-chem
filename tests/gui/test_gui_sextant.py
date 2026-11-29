@@ -611,6 +611,17 @@ def test_sextant_job_window_and_options(window, app, tmp_path, monkeypatch):
         assert jw.controls.parentWidget() is jw.frame  # a window of its own: the group at its bottom
         window.navigate(1)
         assert jw.docked and jw.isVisible() and not jw.isWindow() and not jw.parked and window.preview_card.isHidden()
+        # the second mode («Вид → Расчёт в отдельном окне», kept): in Sextant too a window of its own, the input
+        # file stays in its place; the section changed and back — the window stays as it is
+        assert window.job_window_mode() == 'card'
+        assert window.set_job_window_mode(True) == 'window' and window.job_window_mode() == 'window'
+        assert not jw.docked and jw.isWindow() and jw.isVisible() and not window.preview_card.isHidden()
+        assert window.job_slot.isHidden() and window.show_job_window() is jw and jw.isWindow()
+        assert window.job_follow() == 'window' and jw.isWindow() and jw.isVisible()
+        window.navigate(0)
+        window.navigate(1)
+        assert jw.isWindow() and not window.preview_card.isHidden()
+        assert window.set_job_window_mode('card') == 'card' and jw.docked and window.preview_card.isHidden()
         window.hide()
     finally:
         window.program.setCurrentIndex(0)

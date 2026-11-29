@@ -371,11 +371,15 @@ class HubMenus:
         expand = own('Развернуть входной файл', lambda: studio.expand_input_button.click(), checkable=True)
         compass = own('Результат в Компасе', lambda: studio.run_tool.go_to_result('compass'))
         spectrum = own('Результат в Спектре', lambda: studio.run_tool.go_to_result('spectrum'))
+        # the two modes of the calculation: a card in the place of the input file, or a window of its own
+        separate = own('Расчёт в отдельном окне', lambda checked: studio.set_job_window_mode(bool(checked)),
+                       checkable=True)
         box = menu(
             'Вид',
             own('Входной файл', studio.show_input_card),
             expand,
             own('Окно расчёта', studio.show_job_window),
+            separate,
             own('История расчётов…', studio.run_tool.show_history),  # from «Расчёт» (0.249.38): what was calculated
             None,
             compass,
@@ -386,6 +390,9 @@ class HubMenus:
             expand.blockSignals(True)
             expand.setChecked(studio.expand_input_button.isChecked())
             expand.blockSignals(False)
+            separate.blockSignals(True)
+            separate.setChecked(studio.job_window_mode() == 'window')
+            separate.blockSignals(False)
             window = studio.job_window
             compass.setEnabled(not window.compass_button.isHidden() and window.compass_button.isEnabled())
             spectrum.setEnabled(not window.spectrum_button.isHidden() and window.spectrum_button.isEnabled())

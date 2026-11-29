@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.47 — 29 November 2026
+
+- ### 0.249.47 — The calculation in a separate window
+
+The progress of a calculation can now stay a separate window in Sextant too — «View → Calculation in a separate window». The input file then stays in its place, handy on a large screen or with a second monitor. Unchecked, everything is as before: the calculation takes the place of the file.
+
 ## 0.249.46 — 29 November 2026
 
 - ### 0.249.46 — NMR of glycine and phenol

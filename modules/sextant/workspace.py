@@ -244,6 +244,45 @@ class SextantWorkspace:
         """The page of Sextant is what the user sees now (in the hub: the Studio is the shown section)."""
         return self.isVisible() and self.stack.currentIndex() == 1
 
+    JOB_MODE_KEY = 'sextant/job_window_mode'  # 'card' — in the place of the input file (default), 'window' — its own
+    JOB_MODES = ('card', 'window')
+
+    def job_window_mode(self):
+        """How Sextant shows a calculation: 'card' (the place of the input file) or 'window' (a window of its own,
+        the input file stays) — the choice of «Вид → Расчёт в отдельном окне», kept in the settings."""
+        try:
+            mode = str(self._job_mode_store().value(self.JOB_MODE_KEY, 'card') or 'card')
+        except Exception:  # noqa: BLE001 — no settings: the card, as before
+            mode = 'card'
+        return mode if mode in self.JOB_MODES else 'card'
+
+    def set_job_window_mode(self, mode):
+        """Choose the mode and show the calculation shown so in it at once (nothing is stopped or restarted)."""
+        mode = 'window' if mode in (True, 'window') else 'card'
+        self._job_mode_store().setValue(self.JOB_MODE_KEY, mode)
+        if getattr(self, '_job_shown', False) and hasattr(self, 'job_window') and self.sextant_shown():
+            visible = self.job_window.isVisible() or self.job_panel_open
+            if mode == 'window':
+                self.job_window.undock()
+                self._show_job_card(False)
+                if visible:
+                    self.job_window.show_window()
+            elif visible:
+                self.show_job_window()
+        return mode
+
+    def _job_mode_store(self):
+        store = getattr(self, 'preferences', None)
+        if store is None:
+            from azimuth.settings import open_settings
+
+            store = open_settings()
+        return store
+
+    def job_in_card(self):
+        """The calculation is a card of Sextant now: Sextant is shown and its mode is the card."""
+        return self.sextant_shown() and self.job_window_mode() == 'card'
+
     def _show_job_card(self, shown):
         """In Sextant the calculation and the input file share one place of the right column."""
         self.job_slot.setVisible(shown)
@@ -258,7 +297,7 @@ class SextantWorkspace:
         # job of the window too (install_tool.begin), only not self.job
         if self.job is None and not getattr(jw, 'used', False):
             jw.show_idle()
-        if self.sextant_shown():
+        if self.job_in_card():
             self.job_panel_open = True
             crystal = getattr(self, 'crystal_mode_tool', None)
             if crystal is not None and crystal.active and crystal.page is not None:
@@ -276,7 +315,7 @@ class SextantWorkspace:
         open where it is (not raised, not focused), a hidden one stays hidden behind the hourglass of the hub."""
         self._job_shown = True
         jw = self.job_window
-        if self.sextant_shown():  # the card as job_follow leaves it: «Входной файл» chosen stays chosen
+        if self.job_in_card():  # the card as job_follow leaves it: «Входной файл» chosen stays chosen
             jw.dock(self.job_slot)
             jw.show()
             self._show_job_card(self.job_panel_open)
@@ -320,12 +359,17 @@ class SextantWorkspace:
         if not getattr(self, '_job_shown', False) or not hasattr(self, 'job_window'):
             return None
         jw = self.job_window
-        if self.sextant_shown():
+        if self.job_in_card():
             jw.dock(self.job_slot)
             jw.show()
             self._show_job_card(self.job_panel_open)
             jw._set_parked(False)
             return 'docked'
+        if self.sextant_shown():  # a window of its own in Sextant too: it stays as the user left it
+            if jw.docked:
+                jw.undock()
+                self._show_job_card(False)
+            return 'window'
         if jw.docked:
             jw.undock()
             jw.hide()
