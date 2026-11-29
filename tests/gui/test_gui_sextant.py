@@ -3117,3 +3117,51 @@ def test_a_geometry_taken_is_not_an_edit_after_the_start():
     assert not ProjectActions._edited_since_start(water, Project, entry, 'a1')
     assert ProjectActions._edited_since_start(moved, Project, entry, 'a1')
     assert ProjectActions._edited_since_start(water, Project, entry, 'other')  # nothing to compare with
+    # the tab shows the optimized geometry of the result already (EYE_CHECK §2: acetone, toluene in xtb)
+    optimized = Molecule('w', (Atom('O', 0, 0, 0), Atom('H', 0.97, 0, 0), Atom('H', -0.25, 0.94, 0)))
+    adopted = dict(entry, structure=optimized)
+    assert not ProjectActions._edited_since_start(optimized, Project, adopted, 'a1')
+    assert ProjectActions._edited_since_start(moved, Project, adopted, 'a1')
+
+
+def test_the_card_says_why_it_offers_to_move_along_the_imaginary_mode(window, tmp_path):
+    # EYE_CHECK §2 (2026-11-29): acetone (−74 cm⁻¹) and toluene (−28) in xtb — the card of the calculation showed the
+    # button «Сдвинуть по мнимой моде…» alone; now the problem is said above it (a saddle, or a small imaginary
+    # frequency of a nearly free rotor)
+    import re
+    from types import SimpleNamespace
+
+    from azimuth.core import Calculation
+
+    text = (Path(__file__).parents[1] / 'data' / 'orca601' / 'h2o_optfreq.out').read_text(encoding='utf-8')
+    found = re.search(r'^\s*6:\s*(\d+\.\d+)\s*cm\*\*-1', text, re.M)
+    output = tmp_path / 'h2o.out'
+    for value, said in (('-' + found.group(1), 'седле'), ('-12.00', 'практически минимум')):
+        output.write_text(text[:found.start(1)] + value + text[found.end(1):], encoding='utf-8')
+        job = SimpleNamespace(spec=SimpleNamespace(kind='orca', output=output), _calc=Calculation(task='Оптимизация + частоты'),
+                              _edited=False)
+        remedies = window.doctor_tool.offer(job, output.read_text(encoding='utf-8'), 'finished')
+        problem = window.job_window.problem
+        assert remedies and said in problem.text() and not problem.isHidden()
+        assert window.job_window.remedy_button.text() == 'Сдвинуть по мнимой моде и оптимизировать заново'
+
+
+def test_another_molecule_of_a_project_brings_its_program_mark_and_task_note(window, monkeypatch):
+    # EYE_CHECK §2 (2026-11-29): caffeine chosen in the list of the project after water with MOPAC «Частоты и
+    # термохимия» — the form said xtb and «Оптимизация + частоты», the card still the mark of MOPAC and the note of the
+    # frequencies («Частоты считаются на этой геометрии…»)
+    from azimuth.core import Calculation
+
+    window.navigate(1)
+    window.program.setCurrentIndex(window.program.findData('mopac'))
+    window.task.setCurrentIndex(window.task.findText('Частоты и термохимия'))
+    assert 'без оптимизации' in window.task_note.text()
+    refreshed = []
+    real = window.run_tool.refresh_program_path
+    monkeypatch.setattr(window.run_tool, 'refresh_program_path', lambda: refreshed.append(window.program_kind()) or real())
+    try:
+        window.apply_calculation(Calculation(task='Оптимизация + частоты', cores=2), program='xtb')
+        assert window.program_kind() == 'xtb' and refreshed == ['xtb']  # the mark of xtb
+        assert 'без оптимизации' not in window.task_note.text()
+    finally:
+        window.program.setCurrentIndex(0)

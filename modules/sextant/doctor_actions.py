@@ -51,6 +51,9 @@ class DoctorTool:
         elif ended == 'finished':
             remedy = doctor.imaginary(job.spec.kind, text or '', calc, str(job.spec.output))
             remedies = [remedy] if remedy is not None else []
+            # what the button is for, above it: a saddle (−74 см⁻¹ of acetone) or a small imaginary frequency (−28 of
+            # toluene, «почти свободное вращение») — the card showed the button alone (EYE_CHECK §2, 2026-11-29)
+            self.w.job_window.show_problems([(r.what, r.why) for r in remedies])
         else:
             remedies = doctor.examine(job.spec.kind, text or '', getattr(job, 'code', None), calc, self._molecule(),
                                       edited)

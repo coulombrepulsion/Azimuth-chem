@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.50 — 29 November 2026
+
+- ### 0.249.50 — The doctor explains an imaginary frequency
+
+When an imaginary frequency is left after «Optimization + frequencies», the card of the calculation now says what it is: a saddle or an almost free rotation of a group. The optimized geometry is taken into the molecule of the project more reliably, and choosing another molecule of a project no longer leaves the mark of the program and the note of the task behind.
+
 ## 0.249.49 — 29 November 2026
 
 - ### 0.249.49 — Cmd+S on the Mac

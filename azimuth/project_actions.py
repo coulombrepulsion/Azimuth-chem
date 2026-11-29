@@ -138,19 +138,23 @@ class ProjectActions(ProjectNavigation):
 
     @staticmethod
     def _edited_since_start(molecule, project, entry, attempt_id):
-        """Whether the geometry of the tab is not the one the attempt started from (its input): an edit of the
-        user after the start. True when it cannot be told."""
+        """Whether the geometry of the tab is neither the one the attempt started from (its input) nor the one it
+        gave (the structure adopted, as the result opened in the tab shows it): an edit of the user after the start.
+        True when it cannot be told. (0.249.50: the acetone and the toluene of xtb, EYE_CHECK §2, were refused — the
+        tab showed the optimized geometry of the result already.)"""
         attempt = next((a for a in entry.get('attempts', ()) if a.get('id') == attempt_id), None)
         if molecule is None or attempt is None or not attempt.get('input'):
             return True
-        try:
-            started, _ = project.read_structure(attempt['input'])
-        except (KeyError, ValueError):
-            return True
-        if [a.symbol for a in molecule.atoms] != [a.symbol for a in started.atoms]:
-            return True
-        return any(abs(p - q) > 1e-4 for a, b in zip(molecule.atoms, started.atoms)
-                   for p, q in zip(a.position, b.position))
+
+        def same(structure):
+            try:
+                other, _ = project.read_structure(structure)
+            except (KeyError, ValueError, TypeError):
+                return False
+            return [a.symbol for a in molecule.atoms] == [a.symbol for a in other.atoms] and not any(
+                abs(p - q) > 1e-4 for a, b in zip(molecule.atoms, other.atoms) for p, q in zip(a.position, b.position))
+
+        return not (same(attempt['input']) or (entry.get('structure') is not None and same(entry['structure'])))
 
     def research_path(self):
         path = getattr(self, '_research_path', None)

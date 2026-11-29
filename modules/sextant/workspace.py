@@ -701,10 +701,12 @@ class SextantWorkspace:
                    self.solvent_model, self.stability, self.scan_index, self.scan_end, self.scan_steps, self.nto,
                    self.scan2_index, self.scan2_end, self.scan2_steps)
         blocked = [w.blockSignals(True) for w in widgets]
+        switched = False
         try:
             if program and self.program.findData(program) >= 0 and program != self.program_kind():
                 self.program.setCurrentIndex(self.program.findData(program))
                 self.apply_program()
+                switched = True
             for widget, value in [(self.method, calc.method), (self.basis, calc.basis)]:
                 index = widget.findData(value)
                 if index >= 0:
@@ -728,6 +730,13 @@ class SextantWorkspace:
                 picker.sync()
         self.update_dispersion()
         self.update_options_summary()
+        # what the signals blocked above would have done: the mark of the program in the card and the rows and the note
+        # of the task — another molecule of a project chosen showed the mark of MOPAC over xtb and the note of
+        # «Частоты и термохимия» over «Оптимизация + частоты» (EYE_CHECK §2, 2026-11-29)
+        if switched and hasattr(self, 'run_tool') and hasattr(self, 'program_badge'):
+            self.run_tool.refresh_program_path()
+        if hasattr(self, 'task_note') and hasattr(self, 'update_task_box'):
+            self.update_task_box()
         self.input_tool.refresh_input()
 
     def apply_calculation_options(self, calc):
