@@ -693,8 +693,11 @@ def thin_separators(combo):
         def sizeHint(self, option, index):
             if self.is_separator(index):
                 return QSize(option.rect.width(), 9)
-            return super().sizeHint(option, index)
+            size = super().sizeHint(option, index)  # the rows as combo_row_delegate keeps them
+            size.setHeight(max(size.height(), option.fontMetrics.height() + 12, ROW_HEIGHT))
+            return size
 
+    combo.setProperty('thinSeparators', True)  # app_theme.style_combo puts the delegate back on a new list
     view = combo.view()
     # the class is made anew at each call: the delegate set before is known by its name (each call of
     # crystal_mode.sync_programs gave the list a new one)

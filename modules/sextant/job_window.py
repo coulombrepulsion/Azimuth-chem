@@ -551,8 +551,17 @@ class JobWindow(QWidget):
         self.queue_scroll.ensureVisible(0, self.queue_line_middle(number), 0, 2 * line)
         return True
 
+    NARROW = 600  # px: a card narrower than this (Sextant with the list of the molecules of a project open) has the small Quill
+
+    def docked_picture(self):
+        """Quill of the card: DOCKED_PICTURE, or PICTURE on a narrow card — the big one took the half of a card 470 px
+        wide and cut the stages and the button of the doctor under it (EYE_CHECK §3, 2026-11-29)."""
+        return DOCKED_PICTURE if self.width() >= self.NARROW else PICTURE
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        if getattr(self, 'docked', False):
+            self.set_picture_size(self.docked_picture())
         if getattr(self, '_queue_follow', False):
             from PySide6.QtCore import QTimer
 
@@ -722,7 +731,7 @@ class JobWindow(QWidget):
         self.setObjectName('jobPanel')
         self.close_button.hide()
         self.input_button.show()
-        self.set_picture_size(DOCKED_PICTURE)
+        self.set_picture_size(self.docked_picture())
         self.place_controls(host)
         return self
 

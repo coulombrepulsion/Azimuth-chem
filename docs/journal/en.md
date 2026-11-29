@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.51 — 29 November 2026
+
+- ### 0.249.51 — A thin line before the chains
+
+In the «Task» list the chains of calculations are now set apart by a thin line, not by an empty space. The card of a calculation in a narrow Sextant no longer hides the progress behind a big picture.
+
 ## 0.249.50 — 29 November 2026
 
 - ### 0.249.50 — The doctor explains an imaginary frequency

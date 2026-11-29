@@ -597,7 +597,7 @@ class VibrationPanel(ExtrasMixin, QWidget):
         self.viewer.vectors = normalized_vectors(mode) if enabled else ()
         if mode:
             freq = f'{abs(mode.frequency):.2f}i' if mode.frequency < 0 else f'{mode.frequency:.2f}'
-            detail = tr(f'Мода {mode.index} · {freq} см⁻¹')
+            detail = tr(f'Мода {row + 1} · {freq} см⁻¹')  # as the row of the table (0.249.48: numbered from 1)
             if mode.frequency < 0:
                 detail += tr(' · Мнимая частота: показ направления неустойчивости')
             if mode.raman_activity is not None and mode.index not in getattr(self, 'raman_seen', ()):

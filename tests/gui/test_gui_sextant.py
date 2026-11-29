@@ -2289,11 +2289,15 @@ def test_combo_rows_have_their_height_and_a_picker_closes_on_a_second_press(wind
 
     window.navigate(1)
     app.processEvents()
+    from PySide6.QtCore import Qt
+
     for combo in (window.program, window.task, window.solvent):
         window.style_combo(combo)
         view = combo.view()
-        assert all(view.sizeHintForRow(k) >= ROW_HEIGHT for k in range(combo.count()))
-        assert all(view.sizeHintForRow(k) >= view.fontMetrics().height() + 12 for k in range(combo.count()))
+        rows = [k for k in range(combo.count())  # a separator is a thin line of 9 px (the chains of «Задача»)
+                if combo.model().index(k, 0).data(Qt.ItemDataRole.AccessibleDescriptionRole) != 'separator']
+        assert all(view.sizeHintForRow(k) >= ROW_HEIGHT for k in rows)
+        assert all(view.sizeHintForRow(k) >= view.fontMetrics().height() + 12 for k in rows)
     picker = window.method_picker
     monkeypatch.setattr(picker, 'underMouse', lambda: True)
     menu = picker.open_menu()
@@ -3165,3 +3169,36 @@ def test_another_molecule_of_a_project_brings_its_program_mark_and_task_note(win
         assert 'без оптимизации' not in window.task_note.text()
     finally:
         window.program.setCurrentIndex(0)
+
+
+def test_the_chains_of_the_task_list_are_after_a_thin_line(window, app):
+    # the owner, 2026-11-29: «в задаче цепочка пустым местом отделена — нужно линией тонкой»; the list keeps the line
+    # when the theme gives it a new view (app_theme.style_combo)
+    from PySide6.QtCore import Qt
+
+    window.navigate(1)
+    window.program.setCurrentIndex(window.program.findData('xtb'))
+    model = window.task.model()
+    separators = [r for r in range(model.rowCount())
+                  if model.index(r, 0).data(Qt.ItemDataRole.AccessibleDescriptionRole) == 'separator']
+    assert separators and window.task.property('thinSeparators')
+    window.task.setProperty('quail_list', False)
+    window.style_combo(window.task)
+    assert window.task.view().itemDelegate().objectName() == 'thinSeparators'
+    window.program.setCurrentIndex(0)
+
+
+def test_a_narrow_card_of_a_calculation_has_the_small_quill(window, app):
+    # EYE_CHECK §3 (2026-11-29): with the list of the molecules of a project open the card was 470 px wide and Quill of
+    # 220 px cut the stages and the button «Продолжить с последней геометрии» under it
+    from modules.sextant import job_window as jw
+
+    card = window.job_window
+    card.dock(window.job_slot)  # the card of Sextant (the window of the tests is not shown)
+    assert card.docked
+    from PySide6.QtGui import QResizeEvent
+
+    for width, picture in ((470, jw.PICTURE), (800, jw.DOCKED_PICTURE)):
+        card.resize(width, 500)
+        card.resizeEvent(QResizeEvent(card.size(), card.size()))  # a hidden widget gets it only when shown
+        assert card.picture_size == picture, width

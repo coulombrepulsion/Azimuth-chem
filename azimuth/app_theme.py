@@ -88,6 +88,10 @@ def style_combo(self, combo):
         combo.setView(QListView(combo))
         combo.view().setItemDelegate(combo_row_delegate(combo.view()))  # rows of their full height
         combo.setProperty('quail_list', True)
+        if combo.property('thinSeparators'):  # its separators a thin line again (azimuth.ui.thin_separators)
+            from azimuth.ui import thin_separators
+
+            thin_separators(combo)
     view = combo.view()
     combo.setPalette(palette)
     view.setPalette(palette)

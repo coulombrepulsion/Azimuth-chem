@@ -661,6 +661,9 @@ class SextantWorkspace:
         # their key is the task of their first step (the form and the input file shown are of that step)
         chains = [key for key in chain.PRESETS if chain.available(key, kind)]
         if chains:
+            from azimuth.ui import thin_separators
+
+            thin_separators(self.task)  # a thin line before the chains, not an empty row (the owner, 2026-11-29)
             self.task.insertSeparator(self.task.count())
             for key in chains:
                 title, steps = chain.PRESETS[key]
