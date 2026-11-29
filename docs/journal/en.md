@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.54 — 29 November 2026
+
+- ### 0.249.54 — A gold needle
+
+The northern half of the needle of the gyroscope is gold now, like its marks; on the light background the gold is deeper. The stars of the nitro group twinkle slower and softer.
+
 ## 0.249.53 — 29 November 2026
 
 - ### 0.249.53 — You see the calculation going to the server

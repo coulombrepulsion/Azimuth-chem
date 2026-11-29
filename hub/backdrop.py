@@ -287,7 +287,7 @@ def draw_isolines(painter, height, ink, strength=1.0, nitro=True):
 # в виде звезд на главной как бы пульсировали»): each grows and brightens and comes back, slowly, the three out of step
 # (N, then one O, then the other) — a twinkle, not a blink
 NITRO = 3  # the last atoms of nitrobenzene(): N and its two O
-PULSE_PERIOD = 2.8  # s
+PULSE_PERIOD = 4.0  # s (2.8 until 0.249.54, the owner: «чуть слабее свечение и медленнее»)
 # 0.249.53 (the owner: «мерцание звезд усиль, а то в светлом фоне слабо видно»): the star grows more, goes from half
 # its alpha to full (it was 0.88 at rest on the light page, so the brightening was clipped away), its glow is three
 # times stronger, and on the light page the gold is deeper (STAR_LIGHT)
@@ -295,7 +295,7 @@ PULSE_GROW = 0.6  # the star grows up to 1 + PULSE_GROW times
 PULSE_BRIGHT = 1.0  # and its alpha up to (1 + PULSE_BRIGHT) times the alpha at rest, PULSE_REST
 PULSE_REST = 0.5  # the alpha of a pulsing star at rest
 HALO = 3.0  # the soft glow round a star, in radii of the star
-GLOW = 0.55  # the alpha of the middle of the glow at the top of the pulse
+GLOW = 0.38  # the alpha of the middle of the glow at the top of the pulse (0.55 in 0.249.53: «чуть слабее»)
 STAR_LIGHT = '#d4920a'  # the gold of the pulsing stars on the light page (STAR is pale there)
 
 
@@ -467,7 +467,7 @@ class Gyro:
 
     def lines(self):
         """[(points (n, 3) of a broken line in its frame, frame, strength)]: the frames, then the marks."""
-        return self.frames() + self.marks()
+        return self.frames() + self.marks() + self.north()
 
     def frames(self):
         """The rings, the axles and the needle — everything but the marks."""
@@ -481,12 +481,20 @@ class Gyro:
             found.append(([[0, sign * self.ROTOR, 0], [0, sign * self.INNER, 0]], 1, 0.6))
         found.append((ring(self.INNER), 1, 0.6))
         found.append((ring(self.ROTOR, 60), 2, 0.5))
-        found.append(([[0, 66, 0], [13, 0, 0], [0, -66, 0], [-13, 0, 0], [0, 66, 0]], 2, 0.7))
+        found.append(([[13, 0, 0], [0, -66, 0], [-13, 0, 0]], 2, 0.7))  # the southern half; the northern — north()
         # the needle has a ridge (0.248.1, the owner: «Можно ли стрелку объемной тоже сделать немного?»): its top
         # along the needle and across it
         for ridge in (self.RIDGE, -self.RIDGE):  # 0.248.3: on both sides («с обеих сторон выпячивание»)
-            found.append(([[0, 66, 0], [0, 0, ridge], [0, -66, 0]], 2, 0.45))
+            found.append(([[0, 0, ridge], [0, -66, 0]], 2, 0.45))
             found.append(([[13, 0, 0], [0, 0, ridge], [-13, 0, 0]], 2, 0.3))
+        return found
+
+    def north(self):
+        """The northern half of the needle — its outline and its ridges to the tip — drawn gold, as its faces (0.249.54,
+        the owner: «не хватает золотого у гироскопа» — «Северная половина стрелки»)."""
+        found = [([[-13, 0, 0], [0, 66, 0], [13, 0, 0]], 2, 0.7)]
+        for ridge in (self.RIDGE, -self.RIDGE):
+            found.append(([[0, 66, 0], [0, 0, ridge]], 2, 0.45))
         return found
 
     def project(self, points):
@@ -516,7 +524,7 @@ class Gyro:
 
     def paint(self, painter, ink):
         buckets = [[] for _ in range(self.SHADES)]
-        for gold, group in ((False, self.frames()), (True, self.marks())):
+        for gold, group in ((False, self.frames()), (True, self.marks() + self.north())):
             for points, frame, strength in group:
                 x, y, z = self.project(self.placed(points, frame))
                 depth = np.clip((z[:-1] + z[1:]) / 120.0, -1.0, 1.0)  # of the middle of each piece
@@ -525,10 +533,12 @@ class Gyro:
                 for k in range(len(index)):
                     buckets[index[k]].append((QLineF(x[k], y[k], x[k + 1], y[k + 1]), strength, gold))
         colour = QColor(ink)
+        # the deeper gold on the light page (its ink is dark), as the pulsing stars: STAR there was pale
+        gold_tone = self.MARK if colour.lightnessF() > 0.6 else STAR_LIGHT
         for number, bucket in enumerate(buckets):
             share = 0.4 + 0.6 * number / (self.SHADES - 1)
             for strength, gold in sorted({(s, g) for _, s, g in bucket}):
-                pencil = QColor(self.MARK) if gold else QColor(ink)
+                pencil = QColor(gold_tone) if gold else QColor(ink)
                 pencil.setAlphaF(min(1.0, strength * share * (self.MARK_STRENGTH if gold else 1.0)))
                 pen = QPen(pencil, self.LINE)
                 pen.setCapStyle(Qt.PenCapStyle.FlatCap)
@@ -556,8 +566,9 @@ class Gyro:
             path.lineTo(x[1], y[1])
             path.lineTo(x[2], y[2])
             path.closeSubpath()
-            colour.setAlphaF(base * lit)
-            painter.fillPath(path, colour)
+            face = QColor(gold_tone) if tip is n else colour  # the northern half gold (0.249.54)
+            face.setAlphaF(min(1.0, base * lit * (self.MARK_STRENGTH if tip is n else 1.0)))
+            painter.fillPath(path, face)
         colour.setAlphaF(0.6)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(colour)

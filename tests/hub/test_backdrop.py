@@ -328,7 +328,7 @@ def test_the_marks_of_the_gyroscope_are_gold(app):
     # 0.249.53, the owner: «сделай деления у гироскопа золотыми» — the marks of both rings in the gold of the stars,
     # the rings and the needle in the ink
     gyro = backdrop.Gyro()
-    assert len(gyro.lines()) == len(gyro.frames()) + len(gyro.marks()) and len(gyro.marks()) == 10 + 6
+    assert len(gyro.lines()) == len(gyro.frames()) + len(gyro.marks()) + len(gyro.north()) and len(gyro.marks()) == 10 + 6
     image = gyro.picture(QColor('#2a62b8')).toImage()
     half = gyro.size() / 2
 
@@ -344,6 +344,12 @@ def test_the_marks_of_the_gyroscope_are_gold(app):
     ring = colour_at(gyro.OUTER, 15)  # the ring between two marks
     assert mark.alpha() > 0 and mark.red() > mark.blue()  # gold
     assert ring.alpha() > 0 and ring.blue() > ring.red()  # the ink
+    # the northern half of the needle gold (0.249.54), the southern in the ink; the needle on the diagonal, its tip to
+    # the north-east (NEEDLE_TURN 45°): along it, a third of the way to each tip
+    tip = colour_at(66 / 3, 90 - gyro.NEEDLE_TURN)
+    tail = colour_at(66 / 3, 270 - gyro.NEEDLE_TURN)
+    assert tip.alpha() > 0 and tip.red() > tip.blue()
+    assert tail.alpha() > 0 and tail.blue() > tail.red()
 
 
 def test_the_pulse_is_seen_on_the_light_page(app):
