@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.44 — 29 November 2026
+
+- ### 0.249.44 — G as the program gives it and the handbook of errors
+
+In the tab «Thermochemistry» the entropy of ORCA calculations is computed at once as ORCA does it, and the G printed by the program itself stands next to ours: one sees whether they agree, and why not if they do not. The «Handbook» has a new tab «Calculation errors» — the frequent errors of the programs with what to do, and what the window of a calculation can fix by itself.
+
 ## 0.249.43 — 29 November 2026
 
 - ### 0.249.43 — QTAIM after a calculation and on the server

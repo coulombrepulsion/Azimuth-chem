@@ -110,7 +110,8 @@ class HubMenus:
                      own('Единицы и константы', lambda: handbook('units')),
                      own('Растворители', lambda: handbook('solvents')),
                      own('Множители частот', lambda: handbook('factors')),
-                     own('Опытные данные', lambda: handbook('experiment'))),
+                     own('Опытные данные', lambda: handbook('experiment')),
+                     own('Ошибки расчётов', lambda: handbook('errors'))),
                 None,
                 own('Проверить обновления…', lambda: self.check_updates()),
                 own('Проверить установку…', lambda: self.verify_installation()),  # a lambda: «triggered» must not reach

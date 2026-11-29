@@ -9,6 +9,10 @@ puts the table as tab-separated text on the clipboard.
 0.91.6, MOPAC: no total energy — the row ΔHf(T) = ΔHf(298 K) + H(T) − H(298 K) instead (MOPAC's own formula: its
 heat of formation is for 298 K; H without ZPE cancels it in the difference), and the THERMO table of MOPAC at the
 chosen temperature, when it has one, as a check (ΔHf, S printed by MOPAC next to ours).
+0.249.40: the scheme of the program by default — quasi-RRHO checked for an ORCA result (ORCA computes S so), off for the
+others; G printed by the program (ORCA «Final Gibbs free energy», Gaussian «Sum of electronic and thermal Free
+Energies») is a row of the table next to ours, the difference said, and σ of the program when it is not ours (ORCA takes
+1 when it finds no symmetry) — as the results without a window give them (thermo.standard).
 """
 
 from PySide6.QtCore import Qt
@@ -138,6 +142,13 @@ class ThermoPanel(QWidget):
             name = found.get('name', '') if 'err' not in found else ''
         except Exception:  # the point group only proposes σ; the user can set it
             name = ''
+        # the scheme of the program (ORCA: quasi-RRHO) and what it printed — G and σ — for the comparison
+        self.printed_g = thermo.printed_gibbs(text) if self.energy is not None else None
+        self.program_sigma = thermo.printed_sigma(text)
+        self.program_scheme = thermo.program_qrrho(text) if text else False
+        self.qrrho.blockSignals(True)
+        self.qrrho.setChecked(self.program_scheme)
+        self.qrrho.blockSignals(False)
         found = thermo.find_multiplicity(text)  # not printed — 1, and said so
         self.multiplicity_missing = found is None
         for widget, value in ((self.sigma, thermo.symmetry_number(name)), (self.multiplicity, found or 1)):
@@ -147,6 +158,7 @@ class ThermoPanel(QWidget):
         self.group.setText(
             (tr(f'Точечная группа {name}: σ = {thermo.symmetry_number(name)}. ') if name else '')
             + tr('Идеальный газ, жёсткий ротатор и гармонический осциллятор (RRHO).')
+            + (' ' + tr('Квази-RRHO включён, как считает ORCA.') if self.program_scheme else '')
             + (tr(' Мультиплетность в выводе не найдена — взята 1; проверьте поле 2S + 1.') if self.multiplicity_missing else '')
         )
         self.refresh()
@@ -188,6 +200,23 @@ class ThermoPanel(QWidget):
             ]
         mopac = self.mopac_rows(r)
         rows += mopac[0]
+        printed = getattr(self, 'printed_g', None)
+        program_notes = []
+        if printed is not None and r.energy is not None:
+            rows.append((tr('G, напечатанная программой'), printed))
+            ours = r.energy + r.gibbs
+            program_notes.append(tr('G программы и G здесь расходятся на {} ккал/моль.').format(
+                f'{(ours - printed) * thermo.KCAL:+.3f}'))
+            sigma = getattr(self, 'program_sigma', None)
+            if sigma is not None and sigma != self.sigma.value():
+                program_notes.append(tr('Программа взяла σ = {} (здесь σ = {}): RT·ln(σ) меняет G на {} ккал/моль. '
+                                        'Поставьте σ = {}, чтобы сравнить с ней.').format(
+                    sigma, self.sigma.value(),
+                    f'{thermo.R * T * __import__("math").log(self.sigma.value() / sigma) / 4184.0:.2f}', sigma))
+            if self.qrrho.isChecked() != getattr(self, 'program_scheme', False):
+                program_notes.append(tr('Схема энтропии здесь не та, что у программы: у ORCA — квази-RRHO.')
+                                     if getattr(self, 'program_scheme', False) else
+                                     tr('Квази-RRHO здесь включён, а программа считает чистый RRHO.'))
         self._fill(self.table, [(n, f'{v:.8f}', f'{v * thermo.KCAL:.3f}', f'{v * thermo.KJ:.3f}') for n, v in rows])
         per = thermo.HARTREE * thermo.NA  # J/mol per hartree
         names = {
@@ -198,7 +227,7 @@ class ThermoPanel(QWidget):
         }
         parts = [(names[k], v[1] * per) for k, v in r.parts.items()] + [(tr('Всего'), r.entropy * per)]
         self._fill(self.entropy, [(n, f'{s / CAL:.3f}', f'{s:.3f}') for n, s in parts])
-        notes = list(r.notes) + mopac[1]
+        notes = list(r.notes) + mopac[1] + program_notes
         notes.append(
             tr(f'Мод учтено: {r.modes}') + (tr(' · молекула линейная') if r.linear else '') + f' · P = {r.pressure:.0f} ' + tr('Па')
         )

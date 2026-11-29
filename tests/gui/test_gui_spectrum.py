@@ -1392,3 +1392,19 @@ def test_the_export_of_the_tab_shown(window, app, tmp_path):
     names = {p.name for p in written}
     assert any(n.startswith('Колебания') for n in names) and all(p.is_file() for p in written)
     assert field_tables is not None
+
+
+def test_the_thermochemistry_of_orca_in_its_own_scheme(window, app):
+    # 0.249.40: an ORCA result opens with quasi-RRHO checked (ORCA's S), G printed by ORCA beside ours and σ of ORCA
+    # said when it is not ours (1,2-dimethoxyethane: ORCA found no symmetry, σ = 1; the point group here gives 2)
+    path = Path(__file__).parents[1] / 'data' / 'orca601' / 'dme_b3lyp_optfreq.out'
+    window.display_output(path.read_text(encoding='utf-8'), path.name, False, str(path))
+    panel = window.thermo_panel
+    assert panel.qrrho.isChecked() and panel.printed_g == -308.35173860 and panel.program_sigma == 1
+    names = [panel.table.item(r, 0).text() for r in range(panel.table.rowCount())]
+    assert 'G, напечатанная программой' in names and 'Программа взяла σ = 1' in panel.notes.text()
+    panel.sigma.setValue(1)  # the σ of ORCA: the two G agree to 10⁻⁵ Eh (0.006 kcal/mol)
+    ours = panel.result.energy + panel.result.gibbs
+    assert abs(ours - (-308.35173860)) < 1e-5 and 'σ = 1' not in panel.notes.text().split('Программа взяла')[-1][:3]
+    panel.qrrho.setChecked(False)
+    assert 'Схема энтропии здесь не та' in panel.notes.text()

@@ -25,8 +25,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGroupBox,
 from azimuth import handbook
 from azimuth.i18n import tr
 
-TABS = ('units', 'solvents', 'factors', 'experiment')
-TITLES = {'units': 'Единицы и константы', 'solvents': 'Растворители', 'factors': 'Множители частот',
+TABS = ('units', 'solvents', 'factors', 'experiment', 'errors')
+TITLES = {'errors': 'Ошибки расчётов', 'units': 'Единицы и константы', 'solvents': 'Растворители', 'factors': 'Множители частот',
           'experiment': 'Опытные данные'}
 QUANTITIES = {'energy': 'Энергия', 'length': 'Длина', 'dipole': 'Дипольный момент'}
 
@@ -105,7 +105,7 @@ class HandbookDialog(QDialog):
         self.tabs = QTabWidget()
         self.tables = {}
         builders = {'units': self._units, 'solvents': self._solvents, 'factors': self._factors,
-                    'experiment': self._experiment}
+                    'experiment': self._experiment, 'errors': self._errors}
         for key in TABS:
             self.tabs.addTab(builders[key](), tr(TITLES[key]))
         self.tabs.currentChanged.connect(lambda *_: self.filter_rows(self.search.text()))
@@ -197,6 +197,35 @@ class HandbookDialog(QDialog):
             return None
         fill(self.converted, [(tr(name), num(found[name])) for name in handbook.units(kind)])
         return found
+
+    # -- the errors of calculations (modules/sextant/doctor.py) ---------------------------------------------------
+    def _errors(self):
+        """«Ошибки расчётов»: what goes wrong, in which programs, why and what to do, and what the doctor of the window
+        of a calculation repeats by itself (0.249.40)."""
+        from modules.sextant import doctor
+
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        intro = QLabel(tr('Частые ошибки расчётов. Окно расчёта само узнаёт их по выводу программы, говорит то же '
+                          'самое и, где исправление известно, предлагает повтор одной кнопкой (последний столбец).'))
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+        self.errors = table(('Что случилось', 'Программы', 'Почему и что сделать', 'Повтор одной кнопкой'))
+        fill(self.errors, doctor.reference_rows())
+        self.errors.setWordWrap(True)
+        head = self.errors.horizontalHeader()
+        head.setStretchLastSection(False)
+        for column, width in ((0, 240), (3, 260)):
+            head.setSectionResizeMode(column, QHeaderView.ResizeMode.Interactive)
+            self.errors.setColumnWidth(column, width)
+        head.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        head.sectionResized.connect(lambda *_: self.errors.resizeRowsToContents())
+        from PySide6.QtCore import QTimer
+
+        QTimer.singleShot(0, self.errors.resizeRowsToContents)  # the wrapped texts, once the widths are known
+        layout.addWidget(self.errors, 1)
+        self.tables['errors'] = self.errors
+        return page
 
     # -- the solvents ---------------------------------------------------------------------------------------------
     def _solvents(self):

@@ -37,6 +37,11 @@ settings to repeat it with.
     Calculation; last_geometry(text, path=None) -> Molecule | None (the last geometry the output holds);
     stopped(calc) -> Remedy | None; imaginary(kind, text, calc, path=None) -> Remedy | None; displaced(text, path=None,
     step=NUDGE) -> Molecule | None.
+§3' THE TABLE FOR READING (0.249.40, the owner: «делай 3-7», item 5 — «доктор текстом»)
+    reference_rows() -> [(what, programs, why and what to do, the repeat of the doctor)] — every problem of
+    runner.PROBLEMS, the stop by the system, the stopped optimization and the imaginary frequency, for the tab
+    «Ошибки расчётов» of the handbook (azimuth/handbook_window.py): the same texts the window of a calculation shows.
+    REPEATS — the repeat of the doctor for a problem in general words (the label of a Remedy names the numbers).
 §4 TESTS tests/sextant/test_doctor.py — real outputs of the test data cut where they fail, and the rules of §2."""
 
 from __future__ import annotations
@@ -232,3 +237,42 @@ def displaced(text, path=None, step=NUDGE, output=None):
     k = step / largest
     atoms = tuple(_replace(a, x=a.x + k * v[0], y=a.y + k * v[1], z=a.z + k * v[2]) for a, v in zip(base.atoms, mode.vectors))
     return _replace(base, atoms=atoms)
+
+
+REPEATS = {
+    SCF: 'Повтор с трудной сходимостью (SlowConv), затем с очень трудной (VerySlowConv); не для xtb и MOPAC.',
+    OPT: 'Продолжение с последней геометрии, циклов вдвое больше (не меньше 200).',
+    MEMORY: 'Повтор на вдвое меньшем числе процессов с вдвое большей памятью на процесс.',
+    'Программу остановила система.': 'Повтор на вдвое меньшем числе процессов с вдвое большей памятью на процесс.',
+    MPI: 'Повтор на 16 процессах (если их было больше) или на одном; оптимизация — с последней геометрии.',
+    INPUT: 'Если файл правили руками — собрать его заново по настройкам и повторить.',
+    BASIS: 'Повтор с базисом def2-SVP.',
+    FUNCTIONALS[0]: 'Повтор с функционалом PBE0.',
+    FUNCTIONALS[1]: 'Повтор с функционалом PBE0.',
+    STATE: 'Повтор с наименьшей возможной мультиплетностью (1 при чётном числе электронов, 2 при нечётном).',
+    STOPPED: 'Продолжение с последней геометрии.',
+    IMAGINARY: 'Сдвиг по мнимой моде на 0,15 Å и новая оптимизация.',
+    SMALL_IMAGINARY: 'Тот же сдвиг по мнимой моде, если нужен строгий минимум.',
+}
+PROGRAM_NAMES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'xtb': 'xtb', 'nwchem': 'NWChem',
+                 'mopac': 'MOPAC', 'crest': 'CREST'}
+
+
+def reference_rows():
+    """[(what, programs, why and what to do, the repeat of the doctor or '—')], translated."""
+    rows = []
+    for markers, what, why in runner.PROBLEMS:
+        programs = ', '.join(PROGRAM_NAMES.get(k, k) for k, found in markers.items() if found)
+        rows.append((tr(what), programs, tr(why), tr(REPEATS[what]) if what in REPEATS else '—'))
+    rows.append((tr(runner.KILLED), tr('все'),
+                 tr('Чаще всего — нехватка памяти (процесс убит) или завершение сеанса; уменьшите память или процессы.'),
+                 tr(REPEATS[runner.KILLED])))
+    rows.append((tr(STOPPED), tr('все'), tr('Расчёт остановили вручную или он прервался.'), tr(REPEATS[STOPPED])))
+    rows.append((tr(IMAGINARY), tr('все'),
+                 tr('Оптимизация пришла в седловую точку, а не в минимум: структуру нужно сдвинуть вдоль мнимой моды.'),
+                 tr(REPEATS[IMAGINARY])))
+    rows.append((tr(SMALL_IMAGINARY), tr('все'),
+                 tr('Мнимая частота меньше 30 см⁻¹ — почти свободное вращение группы (метил) или шум гессиана; '
+                    'практически минимум.'), tr(REPEATS[SMALL_IMAGINARY])))
+    return rows
+

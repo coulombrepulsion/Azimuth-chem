@@ -147,3 +147,19 @@ def test_mpi_broken_in_the_middle_of_an_optimization_is_not_a_lack_of_cycles():
     ran_out = 'The optimization has not yet converged - more geometry cycles are needed\n****ORCA TERMINATED NORMALLY****'
     assert [k for k, _ in runner.problem_keys('orca', ran_out, 0)] == [doctor.OPT]
     assert [k for k, _ in runner.problem_keys('orca', OPT, 1)] == [doctor.OPT]
+
+
+def test_gaussian_atoms_too_close_before_the_input_error():
+    # Gaussian 16 prints «Small interatomic distances encountered» and then «Error termination via Lnk1e», the marker of
+    # an input error: the atoms come first (0.249.40)
+    from modules.sextant import runner
+
+    text = ' Small interatomic distances encountered:  1 2\n Error termination via Lnk1e in /g16/l202.exe\n'
+    assert runner.problem_keys('gaussian', text)[0][0] == 'Два атома слишком близко друг к другу.'
+
+
+def test_the_table_for_reading_has_every_problem():
+    from modules.sextant import doctor, runner
+
+    rows = doctor.reference_rows()
+    assert len(rows) == len(runner.PROBLEMS) + 4 and all(len(r) == 4 and r[0] and r[2] for r in rows)

@@ -756,6 +756,12 @@ PROBLEMS = (
      'Частоты считаются в минимуме энергии (или в переходном состоянии), а здесь градиент слишком велик — MOPAC сам '
      'не оптимизирует. Выберите задачу «Оптимизация + частоты» или сначала оптимизацию, а частоты — на её '
      'геометрии.'),
+    # Gaussian 16 stops at once when two atoms are closer than 0.5 Å: «Small interatomic distances encountered» and
+    # then «Error termination via Lnk1e in l202.exe» (that is also the marker of an input error, so this comes first)
+    ({'gaussian': ('Small interatomic distances encountered',)},
+     'Два атома слишком близко друг к другу.',
+     'Обычно атомы наложились при построении. Раздвиньте или удалите лишний атом в Компасе; «Выровнять геометрию» '
+     'исправляет такие структуры.'),
     ({'orca': ('SCF NOT CONVERGED', 'The SCF is NOT converged', 'SCF not fully converged'),
       'gaussian': ('Convergence failure -- run terminated',), 'psi4': ('SCFConvergenceError', 'Could not converge SCF'),
       'xtb': ('Self consistent charge iterator did not converge', 'SCC is not converged'),

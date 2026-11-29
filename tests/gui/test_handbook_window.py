@@ -9,7 +9,7 @@ def test_the_tabs_the_search_and_the_conversion(app):
 
     dialog = HandbookDialog(None, 'units')
     assert [dialog.tabs.tabText(i) for i in range(dialog.tabs.count())] == [
-        'Единицы и константы', 'Растворители', 'Множители частот', 'Опытные данные']
+        'Единицы и константы', 'Растворители', 'Множители частот', 'Опытные данные', 'Ошибки расчётов']
     dialog.value.setText('1')
     rows = {dialog.converted.item(r, 0).text(): dialog.converted.item(r, 1).text()
             for r in range(dialog.converted.rowCount())}
@@ -22,7 +22,16 @@ def test_the_tabs_the_search_and_the_conversion(app):
     assert [dialog.solvents.item(r, 0).text() for r in shown] == ['Вода']
     dialog.search.clear()
     assert not any(dialog.solvents.isRowHidden(r) for r in range(dialog.solvents.rowCount()))
-    assert len(TABS) == 4
+    assert len(TABS) == 5
+    # «Ошибки расчётов» (0.249.40): the problems the window of a calculation knows, the repeat of its doctor
+    dialog.show_tab('errors')
+    rows = [[dialog.errors.item(r, c).text() for c in range(4)] for r in range(dialog.errors.rowCount())]
+    scf = next(r for r in rows if r[0].startswith('Самосогласованное поле'))
+    assert 'ORCA' in scf[1] and 'Gaussian' in scf[1] and 'SlowConv' in scf[3]
+    assert any(r[0].startswith('Есть мнимая частота') and '0,15 Å' in r[3] for r in rows)
+    assert any(r[0] == 'Два атома слишком близко друг к другу.' and r[1] == 'Gaussian' for r in rows)
+    dialog.search.setText('MPI')
+    assert [r for r in range(dialog.errors.rowCount()) if not dialog.errors.isRowHidden(r)]
     dialog.close()
 
 
