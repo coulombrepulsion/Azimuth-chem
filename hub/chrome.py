@@ -699,9 +699,20 @@ class Ornament(QWidget):
         color.setAlphaF(alpha)
         return QPen(color, width, style)
 
-    def _star(self, painter, sx, sy, r1=7.0, alpha=0.22):
-        color = QColor(self.ink)
+    STAR_ALPHA = 0.75  # the guide star in gold — drawn stronger than the faint ink of the pictures (0.22)
+
+    def star_colour(self, alpha=STAR_ALPHA):
+        """The gold of the guide stars of Compass, Sextant and Spectrum (0.249.55, the owner: «у компаса, секстанта и
+        спектра пусть звезда золотой будет на фоновой анимации») — the gold of the stars and the gyroscope of the home
+        page: deep on the light page, light on the dark one."""
+        from hub import backdrop
+
+        color = QColor(backdrop.STAR if self.dark else backdrop.STAR_LIGHT)
         color.setAlphaF(alpha)
+        return color
+
+    def _star(self, painter, sx, sy, r1=7.0, alpha=STAR_ALPHA):
+        color = self.star_colour(alpha)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(color)
         r2 = r1 * 0.3
@@ -767,7 +778,7 @@ class Ornament(QWidget):
         for c, hgt, _ in bands[::2]:
             painter.drawLine(QPointF(x0 + c * width, y0), QPointF(x0 + c * width, y0 - hgt - 12 * rise[2]))
         if rise[2] > 0:
-            self._star(painter, x0 + 0.47 * width, y0 - (168 + 30) * rise[2], alpha=0.22 * rise[2])
+            self._star(painter, x0 + 0.47 * width, y0 - (168 + 30) * rise[2], alpha=self.STAR_ALPHA * rise[2])
 
     def _sextant(self, painter):
         h = self.height()
@@ -792,20 +803,8 @@ class Ornament(QWidget):
         painter.setPen(QPen(color, 1.0, Qt.PenStyle.DashLine))
         a = math.radians(-38 + self.swing(self.phase(), -24.0, 0.9, 3.6))  # the index arm; 0.246.0: it swings
         painter.drawLine(QPointF(cx, cy), QPointF(cx + R * 1.06 * math.cos(a), cy + R * 1.06 * math.sin(a)))
-        a = math.radians(-38)  # the guide star stays
-        color.setAlphaF(0.22)  # the guide star, as after the name
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(color)
-        sx, sy, r1 = cx + R * 1.18 * math.cos(a), cy + R * 1.18 * math.sin(a), 7.0
-        r2 = r1 * 0.3
-        pts = [
-            QPointF(
-                sx + (r1 if k % 2 == 0 else r2) * math.sin(math.radians(k * 45)),
-                sy - (r1 if k % 2 == 0 else r2) * math.cos(math.radians(k * 45)),
-            )
-            for k in range(8)
-        ]
-        painter.drawPolygon(QPolygonF(pts))
+        a = math.radians(-38)  # the guide star stays — gold, as in Compass and Spectrum
+        self._star(painter, cx + R * 1.18 * math.cos(a), cy + R * 1.18 * math.sin(a))
 
     def _azimuth(self, painter, glass=False):
         """The azimuth as a gyroscope, top right, in every section: turning on the home page, flat and still elsewhere

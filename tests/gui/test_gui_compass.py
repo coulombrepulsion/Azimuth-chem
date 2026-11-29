@@ -2099,3 +2099,27 @@ def test_the_periodic_table_of_help_shows_an_atom(window):
         assert dialog.card.isHidden() and not dialog.buttons['Tc'].isChecked()
     finally:
         dialog.deleteLater()
+
+
+def test_the_field_of_vtk_takes_the_theme_at_once(window, monkeypatch):
+    # the owner, 2026-11-29: «поле в компасе при переключении темы переключается с задержкой» — the picture of VTK was
+    # made at the next turn of the event loop, after the window had been grabbed for the wipe of the theme
+    made = []
+
+    class Native:
+        active = True
+
+        def refresh(self):
+            made.append(window.viewer.dark)
+
+        def schedule(self):
+            pass
+
+    monkeypatch.setattr(window.viewer, '_native', Native(), raising=False)
+    theme = window.theme.currentIndex()
+    try:
+        window.theme.setCurrentIndex(1 - theme)
+        assert made and made[-1] == (1 - theme == 1)  # made at once, in the new theme
+    finally:
+        window.viewer._native = None
+        window.theme.setCurrentIndex(theme)

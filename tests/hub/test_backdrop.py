@@ -371,3 +371,22 @@ def test_the_pulse_is_seen_on_the_light_page(app):
         sums.append(sum(0xfa - image.pixelColor(x, y).blue() for x in range(rect.left(), rect.right(), 2)  # off the page
                         for y in range(rect.top(), rect.bottom(), 2)))
     assert sums[1] > 2.5 * sums[0] > 0  # the top of the pulse stands out on the light page
+
+
+def test_the_guide_stars_of_the_sections_are_gold(app):
+    # 0.249.55, the owner: «у компаса, секстанта и спектра пусть звезда золотой будет на фоновой анимации»
+    from hub.chrome import Ornament
+
+    ornament = Ornament()
+    ornament.resize(900, 700)
+    for dark, gold in ((False, backdrop.STAR_LIGHT), (True, backdrop.STAR)):
+        ornament.set_color('#6ea2f0' if dark else '#2a62b8', dark)
+        assert ornament.star_colour().name() == QColor(gold).name()
+        for section in ('compass', 'sextant', 'spectrum'):
+            ornament.section, ornament.intro = section, None
+            image = _image(900, 700)
+            painter = QPainter(image)
+            ornament._art(painter)
+            painter.end()
+            golden = [image.pixelColor(x, y) for x in range(0, 900, 2) for y in range(0, 700, 2)]
+            assert any(c.alpha() > 60 and c.red() > c.blue() + 40 for c in golden), (section, dark)

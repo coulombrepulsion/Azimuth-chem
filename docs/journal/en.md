@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.55 — 29 November 2026
+
+- ### 0.249.55 — Gold stars of the sections
+
+The guide stars of the background pictures of Compass, Sextant and Spectrum are gold now, as on the home page. The field of the model in Compass changes its colour together with the theme, with no delay.
+
 ## 0.249.54 — 29 November 2026
 
 - ### 0.249.54 — A gold needle

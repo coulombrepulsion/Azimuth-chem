@@ -204,7 +204,7 @@ def _apply_theme(self):
         table.verticalHeader().setPalette(palette)
     iconify(self.theme_toggle, 'sun' if dark else 'moon', tr('Светлая тема') if dark else tr('Тёмная тема'))
     self.viewer.dark = dark
-    self.viewer.update()
+    self.viewer.refresh_now()  # the field of VTK in the new colour before the window is grabbed for the wipe
     if hasattr(self, 'update_side_quill'):
         self.update_side_quill()  # the bubble of Quill in the colours of the theme
     if hasattr(self, 'next_button'):  # the arrow button paints itself in the colour of the theme
@@ -215,7 +215,7 @@ def _apply_theme(self):
         item.update()
     self.drawer.plot.update()
     self.vibrations.viewer.dark = dark
-    self.vibrations.viewer.update()
+    self.vibrations.viewer.refresh_now()
     self.vibrations.spectrum.update()
     if self.cube_dialog is not None:
         self.cube_dialog.set_theme(dark)

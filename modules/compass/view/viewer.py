@@ -538,6 +538,15 @@ class MoleculeView(ViewerDrawing, QWidget):
         QWidget.update(self)
         return getattr(self, '_native', None) is not None
 
+    def refresh_now(self):
+        """The picture of VTK made at once, not at the next turn of the event loop (schedule): the change of theme grabs
+        the window right after it is restyled, and the field of Compass came in the old colour, then changed after the
+        wipe (the owner, 2026-11-29: «поле в компасе при переключении темы переключается с задержкой»)."""
+        n = getattr(self, '_native', None)
+        if n is not None and n.active:
+            n.refresh()
+        QWidget.update(self)
+
     def native_active(self):
         n = getattr(self, '_native', None)
         return n is not None and n.active
