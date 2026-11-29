@@ -22,7 +22,7 @@ def _built(key):
 
 def test_the_numbers_of_the_table():
     data = measured_nmr._data()
-    assert len(data['molecules']) == 14 and data['solvents'][2] == 'CDCl3' and len(data['solvents']) == 12
+    assert len(data['molecules']) == 16 and data['solvents'][2] == 'CDCl3' and len(data['solvents']) == 12
     assert set(data['molecules']) <= {m['key'] for m in measured.molecules()}
     acetone = {(s['nucleus'], s['label']): s['shifts'] for s in data['molecules']['acetone']}
     assert acetone[('H', 'CH3')]['CDCl3'] == 2.17 and acetone[('C', 'CO')]['CDCl3'] == 207.07
@@ -38,7 +38,9 @@ def test_each_signal_finds_its_atoms():
     sizes = {('benzene', 'C', 'CH'): 6, ('benzene', 'H', 'CH'): 6, ('toluene', 'C', 'CH(2,6)'): 2,
              ('toluene', 'C', 'CH(4)'): 1, ('toluene', 'H', 'CH(2,4,6)'): 3, ('toluene', 'H', 'CH3'): 3,
              ('pyridine', 'H', 'CH(2,6)'): 2, ('ethanol', 'H', 'CH2'): 2, ('acetone', 'H', 'CH3'): 6,
-             ('acetone', 'C', 'CO'): 1, ('co2', 'C', 'CO2'): 1, ('furan', 'C', 'CH(3,4)'): 2}
+             ('acetone', 'C', 'CO'): 1, ('co2', 'C', 'CO2'): 1, ('furan', 'C', 'CH(3,4)'): 2,
+             ('phenol', 'C', 'CH(2,6)'): 2, ('phenol', 'H', 'CH(3,5)'): 2, ('phenol', 'C', 'C(1)'): 1,
+             ('glycine', 'H', 'CH2'): 2}
     for key, signals in measured_nmr._data()['molecules'].items():
         molecule = _built(key)
         taken = {}
@@ -80,3 +82,16 @@ def test_what_is_not_in_the_table():
     assert measured_nmr.solvents(_built('co2'), 'H') == []  # no hydrogen
     assert measured_nmr.text(_built('benzene'), 'C', 'D2O') == ''  # not measured in water
     assert measured_nmr.entry(from_smiles('CCCO', quick=True)) is None
+
+
+def test_glycine_and_phenol_of_bmrb():
+    # BMRB bmse000089 and bmse000290 as printed: D2O, pH 7.4, DSS; the source of each on the first line
+    phenol = _built('phenol')
+    assert measured_nmr.solvents(phenol, 'C') == ['D2O'] and measured_nmr.solvents(phenol, 'H') == ['D2O']
+    text = measured_nmr.text(phenol, 'C', 'D2O')
+    assert text.splitlines()[0].startswith('# BMRB bmse000290') and 'doi:10.13018/BMSE000290' in text
+    lines = nmr_compare.parse(text)
+    assert sorted(m.delta for m in lines) == [118.08, 123.35, 132.7, 158.11]
+    glycine = _built('glycine')
+    assert [m.delta for m in nmr_compare.parse(measured_nmr.text(glycine, 'H', 'D2O'))] == [3.54]  # 3.545 printed with two digits
+    assert measured_nmr.source(_built('acetone')) == measured_nmr.SOURCE

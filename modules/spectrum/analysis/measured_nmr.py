@@ -8,7 +8,11 @@ tab when the structure of the result is one of them (analysis/measured.py tells 
 §2 DATA (data/measured_nmr.json)
     Fulmer et al., Organometallics 29, 2176 (2010), Tables S1 and S2 — the shifts of common solvents and gases as trace
     impurities in twelve deuterated solvents (298 K): 14 of the 30 molecules (methane, ethane, ethylene, CO₂, methanol,
-    ethanol, acetic acid, acetone, acetonitrile, benzene, cyclohexane, furan, pyridine, toluene; water left out). The
+    ethanol, acetic acid, acetone, acetonitrile, benzene, cyclohexane, furan, pyridine, toluene; water left out); and
+    glycine and phenol from the metabolomics entries of BMRB (bmse000089, bmse000290: D2O, pH 7.4, 298 K, DSS — glycine
+    the zwitterion, so its carbonyl is that of COO⁻), each with its source («sources»; BMRB asks to be cited). The
+    other 14 have no open source fit for the program: not in the tables of Fulmer, SDBS forbids taking its data in
+    bulk, nmrshiftdb2 asks an OSI license (below). The
     data are published facts with their source named; no database license applies (nmrshiftdb2 was not used: its
     license asks an OSI license of the program that relies on it). OH and NH are left out: their shift moves with the
     concentration and the water of the sample. A signal is given on heavy atoms of the SMILES of the molecule in
@@ -23,7 +27,7 @@ tab when the structure of the result is one of them (analysis/measured.py tells 
     entry(molecule) -> [signal] | None; solvents(molecule, element) -> [str] (those where at least one signal of the
     element has a value, in the order of the table, CDCl3 first); atoms(molecule, signal) -> [0-based atoms of the calculation];
     text(molecule, element, solvent=DEFAULT) -> str — lines «C2 C6 149.90  # CH(2,6)» for nmr_compare.parse, the source
-    on the first line ('' when there is nothing); SOURCE, DEFAULT.
+    on the first line ('' when there is nothing); source(molecule) -> str; SOURCE, DEFAULT.
 §7 TESTS tests/spectrum/test_measured_nmr.py.
 """
 
@@ -113,4 +117,9 @@ def text(molecule, element, solvent=DEFAULT):
             lines.append(f"{names} {signal['shifts'][solvent]:.2f}  # {signal['label']}")
     if not lines:
         return ''
-    return '\n'.join([f'# {SOURCE}, {solvent}'] + lines)
+    return '\n'.join([f'# {source(molecule)}, {solvent}'] + lines)
+
+
+def source(molecule):
+    """The source of the shifts of the molecule: its own (data «sources»), else the table of Fulmer."""
+    return _data().get('sources', {}).get(_key(molecule), SOURCE)

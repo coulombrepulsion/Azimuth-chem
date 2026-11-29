@@ -940,6 +940,114 @@
      "CD3OD": 126.29
     }
    }
+  ],
+  "glycine": [
+   {
+    "nucleus": "H",
+    "atoms": [
+     1
+    ],
+    "label": "CH2",
+    "shifts": {
+     "D2O": 3.545
+    }
+   },
+   {
+    "nucleus": "C",
+    "atoms": [
+     1
+    ],
+    "label": "CH2",
+    "shifts": {
+     "D2O": 44.133
+    }
+   },
+   {
+    "nucleus": "C",
+    "atoms": [
+     2
+    ],
+    "label": "COO⁻",
+    "shifts": {
+     "D2O": 175.225
+    }
+   }
+  ],
+  "phenol": [
+   {
+    "nucleus": "H",
+    "atoms": [
+     2
+    ],
+    "label": "CH(2,6)",
+    "shifts": {
+     "D2O": 6.924
+    }
+   },
+   {
+    "nucleus": "H",
+    "atoms": [
+     3
+    ],
+    "label": "CH(3,5)",
+    "shifts": {
+     "D2O": 7.323
+    }
+   },
+   {
+    "nucleus": "H",
+    "atoms": [
+     4
+    ],
+    "label": "CH(4)",
+    "shifts": {
+     "D2O": 6.99
+    }
+   },
+   {
+    "nucleus": "C",
+    "atoms": [
+     1
+    ],
+    "label": "C(1)",
+    "shifts": {
+     "D2O": 158.11
+    }
+   },
+   {
+    "nucleus": "C",
+    "atoms": [
+     2
+    ],
+    "label": "CH(2,6)",
+    "shifts": {
+     "D2O": 118.08
+    }
+   },
+   {
+    "nucleus": "C",
+    "atoms": [
+     3
+    ],
+    "label": "CH(3,5)",
+    "shifts": {
+     "D2O": 132.7
+    }
+   },
+   {
+    "nucleus": "C",
+    "atoms": [
+     4
+    ],
+    "label": "CH(4)",
+    "shifts": {
+     "D2O": 123.35
+    }
+   }
   ]
+ },
+ "sources": {
+  "glycine": "BMRB bmse000089 (Madison Metabolomics Consortium; D2O, 50 mM phosphate, pH 7.4, 298 K, DSS 0.00 ppm), doi:10.13018/BMSE000089",
+  "phenol": "BMRB bmse000290 (Madison Metabolomics Consortium; D2O, 50 mM phosphate, pH 7.4, 298 K, DSS 0.00 ppm), doi:10.13018/BMSE000290"
  }
 }

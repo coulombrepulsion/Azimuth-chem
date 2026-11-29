@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.46 — 29 November 2026
+
+- ### 0.249.46 — NMR of glycine and phenol
+
+Glycine and phenol got measured NMR shifts from the open database BMRB: a calculation can be compared with experiment at once. For the other molecules of the course no open data with a fitting license were found.
+
 ## 0.249.45 — 29 November 2026
 
 - ### 0.249.45 — «What is it?» in the input file
