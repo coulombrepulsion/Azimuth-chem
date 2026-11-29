@@ -34,7 +34,10 @@
 | `azimuth_window_select` | выбрать атомы на модели Компаса (номера с 1; пустой список — никаких) |
 | `azimuth_window_snapshot` | снимок окна в PNG; ответ — путь к файлу |
 | `azimuth_qtaim` | QTAIM выводов ORCA (`*_t.out`, `*.out`) по одному на `cores` ядрах (по умолчанию 7): `<base>.molden.input` рядом или из `<base>.gbw` через `orca_2mkl <base> -molden`, критические точки Multiwfn, взаимодействия названы, как в «QTAIM для очереди»; остовная плотность атомов с ECP — из библиотеки EDF Multiwfn (проверяется по его выводу); у молекулы с металлом — заряды AIM и индексы делокализации DI (`metals: false` — без них), связи металла с DI, q(M) и зарядом лиганда → номер задания; таблицы summary/bonds/contacts — CSV и `qtaim_result.json` в `out_folder` и в результате `azimuth_status` |
+| `azimuth_qtaim_server` | QTAIM расчётов, уже сделанных на сервере отсюда (выводы здесь, рядом `job.json`): Multiwfn сервера в одной задаче SLURM, по одному расчёту на `cores` потоках (по умолчанию 8) — критические точки и, с металлом, заряды AIM и DI; его файлы скачиваются рядом с выводом (`qtaim_server/`), таблицы `azimuth_qtaim` собираются здесь в `out_folder` → номер задания |
 | `azimuth_tests` | `tools/test.py affected / quick / area <имя> / full / isolated / list` → номер задания (`full` — частями в нескольких процессах) |
+
+QTAIM после расчёта (0.249.43): у `azimuth_run` и `azimuth_run_server` для ORCA параметр `qtaim` — `true` или `{"where": "here" | "server", "cores", "metals", "out_folder"}`. Когда расчёт закончился нормально, его вывод идёт в QTAIM: у расчёта этого компьютера — в очередь QTAIM этого компьютера (по одному за раз, 7 ядер), у расчёта сервера по умолчанию — Multiwfn того же сервера. Номер задания QTAIM — в `azimuth_status` расчёта (`qtaim.job`), таблицы — в `<папка расчёта>/qtaim`. `azimuth_qtaim` тоже идёт через эту очередь: в ответе `ahead_in_queue`, в состоянии `queued`.
 
 Молекула задаётся как `{"smiles": "CC=O"}`, `{"xyz": "<текст XYZ>"}` или `{"path": "<файл структуры>"}`.
 Настройки — поля расчёта Секстанта: `{"method": "B3LYP", "basis": "def2-SVP", "task": "Оптимизация + частоты",

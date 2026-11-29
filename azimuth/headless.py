@@ -24,7 +24,9 @@ state and its result — the same code Sextant and Spectrum use; and the checks 
     programs(configured=None) -> {kind: path | None}; options(kind) -> {tasks, methods, bases, solvents, dispersions};
     molecule(spec) -> (Molecule, charge | None, multiplicity | None); calculation(settings, base=None) -> Calculation;
     preview(kind, spec, settings) -> text; Jobs: start_calculation(kind, spec, settings, root=None, program=None),
-    start_tests(profile, area=None, options=()), start_qtaim(paths, out_folder, cores=7, metals=True),
+    start_tests(profile, area=None, options=()), start_qtaim(paths, out_folder, cores=7, metals=True, server=None,
+    hours=None, after=None) (here: one after another), start_calculation(…, qtaim=None), start_server(…, qtaim=None)
+    (qtaim: true | {where 'here' | 'server', cores, metals, out_folder} — QTAIM when the calculation ends),
     status(id, lines=40), stop(id), listing(); result(path, kind=None,
     settings=None) -> dict (energy, convergence, frequencies, thermochemistry, problems and the doctor's remedies).
 §7 TESTS tests/core/test_headless.py.
@@ -368,7 +370,7 @@ class Jobs:
         self.counter += 1
         return f'{kind[0]}{self.counter}-{time.strftime("%H%M%S")}'
 
-    def start_calculation(self, kind, spec, settings=None, root=None, program=None, configured=None):
+    def start_calculation(self, kind, spec, settings=None, root=None, program=None, configured=None, qtaim=None):
         from modules.sextant import runner
 
         made, calc = _prepared(kind, spec, settings)
@@ -383,7 +385,10 @@ class Jobs:
         ident = self._id('calculation')
         self.jobs[ident] = {'kind': 'calculation', 'program': kind, 'job': job, 'spec': spec_, 'settings': settings,
                             'started': time.time()}
-        return {'job': ident, 'folder': str(spec_.folder), 'output': str(spec_.output)}
+        out = {'job': ident, 'folder': str(spec_.folder), 'output': str(spec_.output)}
+        if qtaim:
+            out['qtaim'] = self._qtaim_after(ident, qtaim)
+        return out
 
     def start_crystal(self, kind, spec, settings=None, root=None, tools_root=None):
         """A calculation of a crystal in Quantum ESPRESSO or CP2K on this computer (azimuth/headless_crystal.py)."""
@@ -403,15 +408,20 @@ class Jobs:
 
     # -- a server (azimuth/headless_server.py: the key only, the limits, the journal) ----------------------------------
     def start_server(self, kind, spec, settings=None, store=None, server=None, cores=None, memory_mb=None, hours=None,
-                     root=None, opener=None, interval=10.0):
+                     root=None, opener=None, interval=10.0, qtaim=None):
         """One calculation of ORCA or MOPAC sent to the server of a profile of Sextant; the cores and the memory are
         those of the call (within what is free there), not those of settings."""
         from azimuth import headless_server
 
         made, calc = _prepared(kind, spec, settings)
+        if qtaim and kind != 'orca':
+            raise ValueError('qtaim: only for ORCA (its orbitals by orca_2mkl)')
         job, plan, profile = headless_server.send(kind, made, calc, store, server, cores, memory_mb, hours, root, opener,
                                                   interval)
-        return self._watch_server(job, kind, settings, root, profile.title(), plan)
+        out = self._watch_server(job, kind, settings, root, profile.title(), plan)
+        if qtaim:
+            out['qtaim'] = self._qtaim_after(out['job'], qtaim)
+        return out
 
     def start_crystal_server(self, kind, spec, settings=None, store=None, server=None, cores=None, memory_mb=None,
                              hours=None, root=None, opener=None, interval=10.0, tools_root=None):
@@ -474,6 +484,8 @@ class Jobs:
         out = {'job': ident, 'where': entry['server'], 'state': job.state, 'message': job.message, 'slurm_job': job.job_id,
                'exit_code': code, 'seconds': round(time.time() - entry['started']), 'cycles': cycles,
                'last_energy_hartree': energy, 'folder': str(entry['spec'].folder), 'tail': runner.tail(text, min(lines, 60))}
+        if entry.get('qtaim'):
+            out['qtaim'] = dict(entry['qtaim'])
         if code is not None:
             headless_server.ended(entry['root'], entry['spec'].folder, job.state, code)
             try:
@@ -511,9 +523,11 @@ class Jobs:
                             'started': time.time()}
         return {'job': ident, 'log': str(log), 'command': ' '.join(args[1:])}
 
-    def start_qtaim(self, paths, out_folder, cores=7, metals=True):
-        """QTAIM of ORCA outputs, one after another on `cores` processes (azimuth/headless_qtaim.py) — a process of
-        its own, its log as that of the tests, the tables in out_folder."""
+    def start_qtaim(self, paths, out_folder, cores=7, metals=True, server=None, hours=None, after=None):
+        """QTAIM of ORCA outputs (azimuth/headless_qtaim.py) — a process of its own, its log as that of the tests, the
+        tables in out_folder. On this computer the QTAIM jobs go one after another (a queue: the owner's rule — one
+        calculation at a time on 7 cores); server — its Multiwfn in one SLURM job (azimuth/headless_qtaim_server.py),
+        started at once (it mostly waits). after — the calculation it follows (the step «qtaim» of azimuth_run)."""
         paths = [str(Path(p).expanduser()) for p in (paths or [])]
         if not paths:
             raise ValueError('paths: no output of ORCA given')
@@ -523,29 +537,132 @@ class Jobs:
         missing = [p for p in paths if not Path(p).is_file()]
         if missing:
             raise ValueError('no such file: ' + ', '.join(missing))
+        if server is not None:
+            from azimuth import headless_qtaim_server
+
+            for p in paths:
+                headless_qtaim_server.remote_of(p)  # ValueError: not a calculation of a server
         folder = ROOT / 'artifacts' / 'mcp'
         folder.mkdir(parents=True, exist_ok=True)
         ident = self._id('qtaim')
         log = folder / f'{ident}.log'
-        handle = open(log, 'w', encoding='utf-8')
-        args = [self.python, '-m', 'azimuth.headless_qtaim', '--out', str(out), '--cores', str(max(1, int(cores)))] + ([] if metals else ['--no-metals']) + paths
+        module = 'azimuth.headless_qtaim_server' if server is not None else 'azimuth.headless_qtaim'
+        args = [self.python, '-m', module, '--out', str(out), '--cores', str(max(1, int(cores)))]
+        args += ([] if metals else ['--no-metals'])
+        if server is not None:
+            args += (['--server', str(server)] if server else []) + (['--hours', str(int(hours))] if hours else [])
+        args += paths
+        entry = {'kind': 'qtaim', 'process': None, 'log': log, 'handle': None, 'out': out, 'paths': paths,
+                 'started': time.time(), 'args': args, 'where': 'server' if server is not None else 'here',
+                 'after': after}
+        self.jobs[ident] = entry
+        if server is not None:
+            self._launch(entry)
+            return {'job': ident, 'log': str(log), 'out_folder': str(out), 'files': len(paths), 'where': 'server'}
+        log.write_text('в очереди QTAIM этого компьютера\n', encoding='utf-8')
+        ahead = self._qtaim_waiting()
+        self._qtaim_queue().put(ident)
+        return {'job': ident, 'log': str(log), 'out_folder': str(out), 'files': len(paths), 'where': 'here',
+                'ahead_in_queue': ahead}
+
+    def _launch(self, entry):
+        handle = open(entry['log'], 'w', encoding='utf-8')
         group = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else {'start_new_session': True}
-        process = subprocess.Popen(args, cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT,
-                                   env={**os.environ, 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8'}, **group)
-        self.jobs[ident] = {'kind': 'qtaim', 'process': process, 'log': log, 'handle': handle, 'out': out,
-                            'paths': paths, 'started': time.time()}
-        return {'job': ident, 'log': str(log), 'out_folder': str(out), 'files': len(paths)}
+        entry['process'] = subprocess.Popen(entry['args'], cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT,
+                                            env={**os.environ, 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8'},
+                                            **group)
+        entry['handle'], entry['began'] = handle, time.time()
+        return entry['process']
+
+    def _qtaim_waiting(self):
+        return sum(1 for v in self.jobs.values() if v['kind'] == 'qtaim' and v.get('where') == 'here'
+                   and (v['process'] is None and not v.get('stopped') or v['process'] is not None
+                        and v['process'].poll() is None))
+
+    def _qtaim_queue(self):
+        import queue
+        import threading
+
+        if getattr(self, '_queue', None) is None:
+            self._queue = queue.Queue()
+            threading.Thread(target=self._qtaim_worker, name='azimuth-qtaim-queue', daemon=True).start()
+        return self._queue
+
+    def _qtaim_worker(self):
+        while True:
+            ident = self._queue.get()
+            entry = self.jobs.get(ident)
+            if entry is None or entry.get('stopped'):
+                continue
+            try:
+                self._launch(entry).wait()
+            except OSError as exc:
+                entry['error'] = str(exc)
+            finally:
+                if entry.get('handle') is not None:
+                    entry['handle'].close()
+
+    def _qtaim_after(self, ident, options):
+        """The step «qtaim» of a calculation: when it ends normally, QTAIM of its output — here (the queue) or by
+        Multiwfn of the server it ran on; the job of that QTAIM in the status of the calculation."""
+        import threading
+
+        entry = self.jobs[ident]
+        options = dict(options) if isinstance(options, dict) else {}
+        where = options.get('where') or ('server' if entry['kind'] == 'server' else 'here')
+        if where not in ('here', 'server') or (where == 'server' and entry['kind'] != 'server'):
+            raise ValueError("qtaim.where: 'here' or, for a calculation of a server, 'server'")
+        if entry.get('program') != 'orca':
+            raise ValueError('qtaim: only for ORCA (its orbitals by orca_2mkl)')
+        entry['qtaim'] = {'state': 'waiting', 'where': where}
+
+        def follow():
+            from modules.sextant import runner
+
+            job = entry['job']
+            while job.poll() is None:
+                time.sleep(5)
+            text = job.text(limit=4_000_000) or ''
+            if not runner.finished_normally('orca', text, job.poll()):
+                entry['qtaim'] = {'state': 'skipped', 'where': where, 'reason': 'the calculation did not end normally'}
+                return
+            output = Path(entry['spec'].output)
+            out = Path(options.get('out_folder') or output.parent / 'qtaim').expanduser()
+            try:
+                found = self.start_qtaim([output], out, options.get('cores') or (8 if where == 'server' else 7),
+                                         options.get('metals', True) is not False,
+                                         server=(entry.get('server') or '') if where == 'server' else None,
+                                         after=ident)
+            except (OSError, ValueError) as exc:
+                entry['qtaim'] = {'state': 'failed', 'where': where, 'reason': str(exc)}
+                return
+            entry['qtaim'] = {'state': 'started', 'where': where, 'job': found['job'], 'out_folder': str(out)}
+
+        waiting = dict(entry['qtaim'])
+        threading.Thread(target=follow, name='azimuth-qtaim-after', daemon=True).start()
+        return waiting
 
     def _qtaim_status(self, ident, entry, lines):
         from azimuth import headless_qtaim
 
-        code = entry['process'].poll()
-        text = entry['log'].read_text(encoding='utf-8', errors='replace')
-        state = 'running' if code is None else 'done' if code == 0 else 'stopped' if entry.get('stopped') else 'failed'
+        process = entry['process']
+        code = process.poll() if process is not None else None
+        text = entry['log'].read_text(encoding='utf-8', errors='replace') if entry['log'].is_file() else ''
+        if process is None:
+            state = 'stopped' if entry.get('stopped') else 'failed' if entry.get('error') else 'queued'
+        else:
+            state = 'running' if code is None else 'done' if code == 0 else 'stopped' if entry.get('stopped') else 'failed'
         done = len(re.findall(r'^  [✓✗]', text, re.M))  # the line of its outcome for every file finished
-        out = {'job': ident, 'state': state, 'exit_code': code, 'seconds': round(time.time() - entry['started']),
-               'progress': f'{done}/{len(entry["paths"])}', 'out_folder': str(entry['out']),
-               'tail': '\n'.join(text.splitlines()[-lines:])}
+        out = {'job': ident, 'state': state, 'where': entry.get('where', 'here'), 'exit_code': code,
+               'seconds': round(time.time() - entry['started']), 'progress': f'{done}/{len(entry["paths"])}',
+               'out_folder': str(entry['out']), 'tail': '\n'.join(text.splitlines()[-lines:])}
+        if entry.get('after'):
+            out['after'] = entry['after']
+        if state == 'queued':
+            out['ahead_in_queue'] = sum(1 for k, v in self.jobs.items() if k != ident and v['kind'] == 'qtaim'
+                                        and v.get('where') == 'here' and not v.get('stopped')
+                                        and (v['process'] is None and v['started'] < entry['started']
+                                             or v['process'] is not None and v['process'].poll() is None))
         found = entry['out'] / headless_qtaim.RESULT
         if code == 0 and found.is_file():
             try:
@@ -584,6 +701,8 @@ class Jobs:
         out = {'job': ident, 'state': state, 'exit_code': code, 'seconds': elapsed, 'cycles': cycles,
                'last_energy_hartree': energy, 'folder': str(entry['spec'].folder),
                'tail': runner.tail(text, min(lines, 60))}
+        if entry.get('qtaim'):
+            out['qtaim'] = dict(entry['qtaim'])
         if code is not None:
             try:
                 out['result'] = result(entry['spec'].output, entry['program'], entry['settings'], code)
@@ -599,7 +718,7 @@ class Jobs:
         if entry['kind'] in ('tests', 'qtaim'):
             process = entry['process']
             entry['stopped'] = True
-            if process.poll() is None:
+            if process is not None and process.poll() is None:
                 if os.name == 'nt':
                     from modules.sextant import runner
 

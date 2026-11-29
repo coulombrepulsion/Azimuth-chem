@@ -33,7 +33,8 @@ MCP-инструмент azimuth_qtaim(paths, cores = 7)»).
     base_of(path) -> Path; charge_of(text) -> int; molden_of(output, configured=None) -> Path (ValueError: no .gbw,
     no orca_2mkl); ecp_atoms(molden_text) -> [(index, symbol)]; edf_loaded(multiwfn_text) -> bool;
     run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=print, analyse=None, measure=None) -> dict
-    (measure — multiwfn.run_topology, a recorded one in the tests);
+    (measure — multiwfn.run_topology, a recorded one in the tests; sources(path) -> (measure, basins) | None — the
+    outputs of Multiwfn made on the server, headless_qtaim_server);
     main(argv=None) -> int.
 §7 TESTS tests/core/test_headless_qtaim.py (the recorded topology of CsF with EDF by Multiwfn; the molden made by a
     fake orca_2mkl; the tables written; an ECP atom without EDF said).
@@ -105,7 +106,7 @@ def edf_loaded(multiwfn_text):
 
 
 def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=print, analyse=None, measure=None,
-        metals=True, basins=None):
+        metals=True, basins=None, sources=None):
     from modules.spectrum.wavefunction import batch_qtaim, field_tables, multiwfn
 
     analyse = analyse or batch_qtaim.analyse
@@ -139,9 +140,11 @@ def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=prin
         entry['molden'] = str(molden)
         entry['ecp_atoms'] = [f'{s}{i}' for i, s in ecp_atoms(molden.read_text(encoding='utf-8', errors='replace'))]
         said = {}
+        own = sources(path) if sources is not None else None  # the outputs of Multiwfn made elsewhere (the server)
+        measure_k, basins_k = own if own else (measure, basins)
 
-        def topology(program_, wavefunction, cores_, inner, said=said):
-            found = measure(program_, wavefunction, cores_, inner)
+        def topology(program_, wavefunction, cores_, inner, said=said, measure_k=measure_k):
+            found = measure_k(program_, wavefunction, cores_, inner)
             said['text'] = found[1]
             return found
 
@@ -155,7 +158,7 @@ def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=prin
                     'EDF не загружена: остовная плотность атомов с ECP ({}) не учтена.'.format(
                         ', '.join(entry['ecp_atoms'])),)
         if metals and found and not found[0].error:
-            _metal_bonds(found[0], program, molden, cores, item.charge, basins, entry, log)
+            _metal_bonds(found[0], program, molden, cores, item.charge, basins_k, entry, log)
         results.extend(found)
         for result in found:
             if result.error:

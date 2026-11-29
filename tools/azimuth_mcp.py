@@ -68,6 +68,13 @@ CRYSTAL_SETTINGS = {
                    'true, "supercell": [1, 1, 1], "spacing": 0.25, "functional": "pbesol", "vdw": "d3bj", "processes": '
                    '4}; the tasks and the names — azimuth_crystal_options.',
 }
+QTAIM_STEP = {'description': 'ORCA only: true, or {"where": "here" | "server" (a calculation of a server: Multiwfn '
+                             'there), "cores", "metals" (default true), "out_folder" (default <folder>/qtaim)} — QTAIM '
+                             'of the output when the calculation ends normally.',
+              'oneOf': [{'type': 'boolean'}, {'type': 'object', 'properties': {
+                  'where': {'type': 'string', 'enum': ['here', 'server']}, 'cores': {'type': 'integer'},
+                  'metals': {'type': 'boolean'}, 'out_folder': {'type': 'string'}}}]}
+
 TOOLS = [
     {'name': 'azimuth_programs', 'description': 'Which calculation programs are installed on this computer.',
      'inputSchema': {'type': 'object', 'properties': {}}},
@@ -79,8 +86,12 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': {'program': PROGRAM, 'molecule': MOLECULE, 'settings': SETTINGS},
                      'required': ['program', 'molecule']}},
     {'name': 'azimuth_run', 'description': 'Start a calculation on this computer (in the folder of the calculations '
-                                           'of Azimuth). Returns a job id; follow it with azimuth_status.',
-     'inputSchema': {'type': 'object', 'properties': {'program': PROGRAM, 'molecule': MOLECULE, 'settings': SETTINGS},
+                                           'of Azimuth). Returns a job id; follow it with azimuth_status. qtaim '
+                                           '(ORCA): when it ends normally, QTAIM of its output as azimuth_qtaim does '
+                                           '(in the queue of QTAIM of this computer, one at a time); its job is in '
+                                           'the status of the calculation (qtaim.job).',
+     'inputSchema': {'type': 'object', 'properties': {'program': PROGRAM, 'molecule': MOLECULE, 'settings': SETTINGS,
+                                                      'qtaim': QTAIM_STEP},
                      'required': ['program', 'molecule']}},
     {'name': 'azimuth_crystal_options', 'description': 'The tasks and the settings of a calculation of a crystal in '
                                                        'Quantum ESPRESSO or CP2K, with their defaults.',
@@ -160,7 +171,18 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': {
          'program': {'type': 'string', 'enum': ['orca', 'mopac', 'xtb']}, 'molecule': MOLECULE, 'settings': SETTINGS,
          'server': {'type': 'string'}, 'cores': {'type': 'integer'}, 'memory_mb': {'type': 'integer'},
-         'hours': {'type': 'integer'}}, 'required': ['program', 'molecule']}},
+         'hours': {'type': 'integer'}, 'qtaim': QTAIM_STEP}, 'required': ['program', 'molecule']}},
+    {'name': 'azimuth_qtaim_server', 'description': 'QTAIM of calculations already made on a server from here (their '
+                                                    'outputs here, next to job.json): Multiwfn of the server in one '
+                                                    'SLURM job, one calculation after another on `cores` threads — '
+                                                    'the critical points and, with a metal, the AIM charges and the '
+                                                    'delocalization indices; its files downloaded next to each output '
+                                                    '(qtaim_server/), the tables of azimuth_qtaim made here into '
+                                                    'out_folder. Returns a job id for azimuth_status.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'paths': {'type': 'array', 'items': {'type': 'string'}}, 'out_folder': {'type': 'string'},
+         'cores': {'type': 'integer', 'default': 8}, 'server': {'type': 'string'}, 'hours': {'type': 'integer'},
+         'metals': {'type': 'boolean', 'default': True}}, 'required': ['paths', 'out_folder']}},
     {'name': 'azimuth_server_resume', 'description': 'Watch again a calculation sent to a server from here before this '
                                                      'server process was restarted (its folder is in azimuth_server → '
                                                      'calculations_open): nothing is sent again; returns a job id.',
@@ -265,7 +287,7 @@ class Server:
             return headless.preview(args['program'], args['molecule'], args.get('settings'))
         if name == 'azimuth_run':
             return self.jobs.start_calculation(args['program'], args['molecule'], args.get('settings'),
-                                               configured=self.configured)
+                                               configured=self.configured, qtaim=args.get('qtaim'))
         if name == 'azimuth_crystal_options':
             from azimuth import headless_crystal
 
@@ -300,7 +322,12 @@ class Server:
             return headless_server.state(settings_store(), args.get('server'))
         if name == 'azimuth_run_server':
             return self.jobs.start_server(args['program'], args['molecule'], args.get('settings'), settings_store(),
-                                          args.get('server'), args.get('cores'), args.get('memory_mb'), args.get('hours'))
+                                          args.get('server'), args.get('cores'), args.get('memory_mb'), args.get('hours'),
+                                          qtaim=args.get('qtaim'))
+        if name == 'azimuth_qtaim_server':
+            return self.jobs.start_qtaim(args['paths'], args['out_folder'], args.get('cores') or 8,
+                                         args.get('metals', True) is not False, server=args.get('server') or '',
+                                         hours=args.get('hours'))
         if name == 'azimuth_server_resume':
             return self.jobs.resume_server(args['folder'], settings_store())
         if name in ('azimuth_structure_molecule', 'azimuth_structure_crystal', 'azimuth_structure_catalogue'):

@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.43 — 29 November 2026
+
+- ### 0.249.43 — QTAIM after a calculation and on the server
+
+QTAIM can be ordered together with a calculation: when ORCA finishes, the analysis starts by itself. Calculations on the server need nothing downloaded for it: Multiwfn runs on the server itself, and only its short outputs come back, from which the tables are made. On this computer the analyses go one at a time so as not to get in each other's way.
+
 ## 0.249.42 — 29 November 2026
 
 - ### 0.249.42 — Charges and DI of the bonds of a metal

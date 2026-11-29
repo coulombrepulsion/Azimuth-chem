@@ -1,0 +1,210 @@
+ ----------------   CP     1,     Type (3,-3)   ----------------
+ Corresponding nucleus:     2(F )
+ Position (Bohr):       -0.000000000000    0.000000000001    4.440854359258
+ Position (Angstrom):   -0.000000000000    0.000000000000    2.349998923859
+ Density of all electrons:  0.4026118747E+03
+ Density of Alpha electrons:  0.2013059373E+03
+ Density of Beta electrons:  0.2013059373E+03
+ Spin density of electrons:  0.0000000000E+00
+ Lagrangian kinetic energy G(r):  0.1205204436E+03
+ G(r) in X,Y,Z:  0.3984191235E+02  0.3984191232E+02  0.4083661896E+02
+ Hamiltonian kinetic energy K(r):  0.5341991278E+06
+ Potential energy density V(r): -0.5343196482E+06
+ Energy density E(r) or H(r): -0.5341991278E+06
+ Laplacian of electron density: -0.2136314429E+07
+ Electron localization function (ELF):  0.9999963438E+00
+ Localized orbital locator (LOL):  0.9980915320E+00
+ Local information entropy: -0.6950873138E+02
+ Interaction region indicator (IRI):  0.4258743667E-12
+ Reduced density gradient (RDG):  0.1000000000E+03
+ Reduced density gradient with promolecular approximation:  0.1000000000E+03
+ Sign(lambda2)*rho: -0.4026118747E+03
+ Sign(lambda2)*rho with promolecular approximation: -0.4093365622E+03
+ Corr. hole for alpha, ref.:   0.00000   0.00000   0.00000 : -0.4337036315E+00
+ Source function, ref.:   0.00000   0.00000   0.00000 :  0.3828148526E+05
+ Wavefunction value for orbital       1 : -0.1369991749E+02
+ Average local ionization energy (ALIE):  0.2286937811E+02
+ van der Waals potential (probe atom: C ):  0.1249052690E+78 kcal/mol
+ Delta-g (under promolecular approximation):  0.3132719143E-02
+ Delta-g (under Hirshfeld partition):  0.5725288725E-02
+ User-defined real space function:  0.1000000000E+01
+ ESP from nuclear charges:  0.4378622618E+07
+ ESP from electrons: -0.2878307075E+02
+ Total ESP:  0.4378593835E+07 a.u. ( 0.1191476E+09 eV, 0.2747611E+10 kcal/mol)
+ 
+ Note: Below information is for electron density
+ 
+ Components of gradient in x/y/z are:
+ -0.8647362237E-21  0.2804801520E-21 -0.3123609526E-09
+ Norm of gradient is:  0.3123609526E-09
+ 
+ Components of Laplacian in x/y/z are:
+ -0.7121060614E+06 -0.7121060614E+06 -0.7121023066E+06
+ Total: -0.2136314429E+07
+ 
+ Hessian matrix:
+ -0.7121060614E+06  0.8394839170E-06 -0.1086129335E-05
+  0.8394839170E-06 -0.7121060614E+06  0.6090161761E-06
+ -0.1086129335E-05  0.6090161761E-06 -0.7121023066E+06
+ Eigenvalues of Hessian: -0.7121060614E+06 -0.7121060614E+06 -0.7121023066E+06
+ Eigenvectors (columns) of Hessian:
+  0.6686079981E+00 -0.7436150516E+00 -0.2892688219E-06
+ -0.7436150516E+00 -0.6686079981E+00  0.1621992240E-06
+  0.3140212322E-06 -0.1066569515E-06  0.1000000000E+01
+ Determinant of Hessian: -0.3611035495E+18
+ Ellipticity of electron density:    0.000000
+ eta index:   -1.000005
+ Stiffness:   -1.000005
+ 
+ Stress tensor:
+ -0.1781061992E+06 -0.2124557827E-06  0.2491102794E-06
+ -0.2124557827E-06 -0.1781061992E+06 -0.2094122065E-06
+  0.2491102794E-06 -0.2094122065E-06 -0.1781072499E+06
+ Eigenvalues of stress tensor: -0.1781072499E+06 -0.1781061992E+06 -0.1781061992E+06
+ Eigenvectors (columns) of stress tensor:
+ -0.2370834856E-06  0.7147294493E+00  0.6994010397E+00
+  0.1993019958E-06  0.6994010397E+00 -0.7147294493E+00
+  0.1000000000E+01  0.3005852603E-07  0.3082634421E-06
+ Stress tensor stiffness:    1.000006
+ Stress tensor polarizability:    0.999994
+ 
+ ----------------   CP     2,     Type (3,-3)   ----------------
+ Corresponding nucleus:     1(Cs)
+ Position (Bohr):        0.000000000000    0.000000000000    0.000000000000
+ Position (Angstrom):    0.000000000000    0.000000000000    0.000000000000
+ Density of all electrons:  0.6463292107E+06
+ Density of Alpha electrons:  0.3231646054E+06
+ Density of Beta electrons:  0.3231646054E+06
+ Spin density of electrons:  0.0000000000E+00
+ Lagrangian kinetic energy G(r):  0.7590801013E-03
+ G(r) in X,Y,Z:  0.2649262860E-03  0.2649262862E-03  0.2292275291E-03
+ Hamiltonian kinetic energy K(r): -0.4489167276E-03
+ Potential energy density V(r): -0.3101633737E-03
+ Energy density E(r) or H(r):  0.4489167276E-03
+ Laplacian of electron density: -0.2847162638E+14
+ Electron localization function (ELF):  0.8204600755E-10
+ Localized orbital locator (LOL):  0.9077316615E-05
+ Local information entropy: -0.3766193528E+06
+ Interaction region indicator (IRI):  0.2751003405E-26
+ Reduced density gradient (RDG):  0.1000000000E+03
+ Reduced density gradient with promolecular approximation:  0.1000000000E+03
+ Sign(lambda2)*rho: -0.6463292107E+06
+ Sign(lambda2)*rho with promolecular approximation: -0.8684842480E+06
+ Corr. hole for alpha, ref.:   0.00000   0.00000   0.00000 : -0.3365722230E-05
+ Source function, ref.:   0.00000   0.00000   0.00000 :  0.1012937462E+31
+ Wavefunction value for orbital       1 : -0.1478905781E-04
+ Average local ionization energy (ALIE):  0.6309498554E+00
+ van der Waals potential (probe atom: C ):  0.2518208125+222 kcal/mol
+ Delta-g (under promolecular approximation):  0.1063495874E-03
+ Delta-g (under Hirshfeld partition):  0.5234766006E-01
+ User-defined real space function:  0.1000000000E+01
+ ESP from nuclear charges:  0.4023673481E+19
+ ESP from electrons: -0.6661007290E+01
+ Total ESP:  0.4023673481E+19 a.u. ( 0.1094897E+21 eV, 0.2524895E+22 kcal/mol)
+ 
+ Note: Below information is for electron density
+ 
+ Components of gradient in x/y/z are:
+  0.1514612938E-27  0.0000000000E+00  0.6776263578E-20
+ Norm of gradient is:  0.6776263578E-20
+ 
+ Components of Laplacian in x/y/z are:
+ -0.9490542127E+13 -0.9490542127E+13 -0.9490542127E+13
+ Total: -0.2847162638E+14
+ 
+ Hessian matrix:
+ -0.9490542127E+13 -0.3471577409E-12 -0.8756515524E-13
+ -0.3471577409E-12 -0.9490542127E+13  0.2074485844E-11
+ -0.8756515524E-13  0.2074485844E-11 -0.9490542127E+13
+ Eigenvalues of Hessian: -0.9490542127E+13 -0.9490542127E+13 -0.9490542127E+13
+ Eigenvectors (columns) of Hessian:
+  0.9991103241E+00  0.4217298030E-01  0.0000000000E+00
+  0.4217298030E-01 -0.9991103241E+00  0.0000000000E+00
+  0.0000000000E+00  0.0000000000E+00  0.1000000000E+01
+ Determinant of Hessian: -0.8548168294E+39
+ Ellipticity of electron density:    0.000000
+ eta index:   -1.000000
+ Stiffness:   -1.000000
+ 
+ Stress tensor:
+ -0.1011938337E-03  0.2530876129E-12 -0.2975461966E-12
+  0.2530876129E-12 -0.1011938338E-03  0.8757803882E-13
+ -0.2975461966E-12  0.8757803882E-13 -0.1077757061E-03
+ Eigenvalues of stress tensor: -0.1077757061E-03 -0.1011938340E-03 -0.1011938335E-03
+ Eigenvectors (columns) of stress tensor:
+  0.4520692325E-07 -0.6495670464E+00  0.7603043156E+00
+ -0.1330594794E-07  0.7603043156E+00  0.6495670464E+00
+  0.1000000000E+01  0.3948149725E-07 -0.2572791354E-07
+ Stress tensor stiffness:    1.065042
+ Stress tensor polarizability:    0.938930
+ 
+ ----------------   CP     3,     Type (3,-1)   ----------------
+ Connected atoms:     2(F )   --     1(Cs)
+ Position (Bohr):       -0.000000001832    0.000000002457    2.466599337601
+ Position (Angstrom):   -0.000000000969    0.000000001300    1.305268157887
+ Density of all electrons:  0.5610277421E-01
+ Density of Alpha electrons:  0.2805138710E-01
+ Density of Beta electrons:  0.2805138710E-01
+ Spin density of electrons:  0.0000000000E+00
+ Lagrangian kinetic energy G(r):  0.6599944305E-01
+ G(r) in X,Y,Z:  0.6060456532E-02  0.6060456535E-02  0.5387852998E-01
+ Hamiltonian kinetic energy K(r):  0.1428388239E-02
+ Potential energy density V(r): -0.6742783129E-01
+ Energy density E(r) or H(r): -0.1428388239E-02
+ Laplacian of electron density:  0.2659890538E+00
+ Electron localization function (ELF):  0.1114477611E+00
+ Localized orbital locator (LOL):  0.2615422047E+00
+ Local information entropy:  0.1798699130E-01
+ Interaction region indicator (IRI):  0.5155342200E-16
+ Reduced density gradient (RDG):  0.1000000000E+03
+ Reduced density gradient with promolecular approximation:  0.1593072648E+00
+ Sign(lambda2)*rho: -0.5610277421E-01
+ Sign(lambda2)*rho with promolecular approximation: -0.5919901209E-01
+ Corr. hole for alpha, ref.:   0.00000   0.00000   0.00000 : -0.3892132803E-05
+ Source function, ref.:   0.00000   0.00000   0.00000 : -0.8581343567E-02
+ Wavefunction value for orbital       1 :  0.6124307703E-03
+ Average local ionization energy (ALIE):  0.5454218599E+00
+ van der Waals potential (probe atom: C ):  0.2800579434E+06 kcal/mol
+ Delta-g (under promolecular approximation):  0.1354914435E+00
+ Delta-g (under Hirshfeld partition):  0.1288391869E+00
+ User-defined real space function:  0.1000000000E+01
+ ESP from nuclear charges:  0.8207425076E+01
+ ESP from electrons: -0.7997405530E+01
+ Total ESP:  0.2100195469E+00 a.u. ( 0.5714922E+01 eV, 0.1317894E+03 kcal/mol)
+ 
+ Note: Below information is for electron density
+ 
+ Components of gradient in x/y/z are:
+ -0.1851866752E-24 -0.3239454152E-23  0.2168404345E-17
+ Norm of gradient is:  0.2168404345E-17
+ 
+ Components of Laplacian in x/y/z are:
+ -0.5498462923E-01 -0.5498462923E-01  0.3759583122E+00
+ Total:  0.2659890538E+00
+ 
+ Hessian matrix:
+ -0.5498462923E-01 -0.6020098006E-10 -0.2359399568E-09
+ -0.6020098006E-10 -0.5498462923E-01  0.3582474712E-09
+ -0.2359399568E-09  0.3582474712E-09  0.3759583122E+00
+ Eigenvalues of Hessian: -0.5498462929E-01 -0.5498462917E-01  0.3759583122E+00
+ Eigenvectors (columns) of Hessian:
+ -0.7120669264E+00 -0.7021115954E+00 -0.5474969748E-09
+ -0.7021115954E+00  0.7120669264E+00  0.8313106833E-09
+  0.1938183820E-09 -0.9763528176E-09  0.1000000000E+01
+ Determinant of Hessian:  0.1136638319E-02
+ Ellipticity of electron density:    0.000000
+ eta index:    0.146252
+ Stiffness:    0.146252
+ 
+ Stress tensor:
+ -0.2569222029E-01  0.1326493713E-10 -0.4530782659E-10
+  0.1326493713E-10 -0.2569222029E-01  0.1346039427E-09
+ -0.4530782659E-10  0.1346039427E-09 -0.1604339071E-01
+ Eigenvalues of stress tensor: -0.2569222030E-01 -0.2569222028E-01 -0.1604339071E-01
+ Eigenvectors (columns) of stress tensor:
+  0.6323788645E+00 -0.7746592617E+00 -0.4695681070E-08
+ -0.7746592617E+00 -0.6323788645E+00  0.1395028708E-07
+  0.1377616855E-07  0.5184313873E-08  0.1000000000E+01
+ Stress tensor stiffness:    1.601421
+ Stress tensor polarizability:    0.624445
+ 
