@@ -227,11 +227,14 @@ STATIC = r'''/* Azimuth Atlas as a static site (made by tools/build_atlas_site.p
     const dark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
     const put = () => {
       if (typeof window.qcScales !== 'function') return;
-      const z = SCALES.size, colour = dark() ? '#6ea2f0' : '#2a62b8';
+      const z = SCALES.size, colour = dark() ? '#6ea2f0' : '#2a62b8', gold = dark() ? '#e3b341' : '#d4920a';
       if (innerWidth < 700) { window.qcScales(null); return; }  // a phone: no room for them
-      window.qcScales({dial: url(SCALES.dial, colour), book: url(SCALES.book, colour), size: z,
-                       dx: innerWidth - z, dy: 0, bx: document.getElementById('siteRail') ? 68 : 0, by: innerHeight - z,
-                       spin: url(SCALES.spin, colour), spinBox: SCALES.spinBox});
+      // the book with its guide star gold (site_scales.GOLD, the deeper gold of the light page put in on the dark one);
+      // top right the gyroscope of the program (rail.js SiteGyro), turning while a topic loads (0.249.57)
+      window.qcScales({dial: url(SCALES.dial, colour), book: url(SCALES.book, colour).split(encodeURIComponent('#d4920a')).join(encodeURIComponent(gold)),
+                       size: z, dx: innerWidth - z, dy: 0, bx: document.getElementById('siteRail') ? 68 : 0, by: innerHeight - z,
+                       spin: url(SCALES.spin, colour), spinBox: SCALES.spinBox,
+                       gyro: {cx: SCALES.gyro[0], cy: SCALES.gyro[1], ink: colour, gold}});
     };
     /* 2026-11-17: at once, not on «load» — «load» waits for the first topic, and the dial turns while it loads */
     put();
@@ -1251,6 +1254,7 @@ def card_pictures(html):
     return NAV.sub(nav, ICON.sub(icon, ART.sub(art, html)))
 
 
+
 SHOT = re.compile(r'<!--SHOT ([a-z-]+) ([A-Za-z0-9]+)-->')
 SHOT_SIZE = (1600, 1000)  # of site/img-program/*.webp, made from the windows of the program (tools/site_screenshots.py)
 
@@ -1388,7 +1392,8 @@ def build(out, package=PACKAGE, pyodide=PYODIDE, landing=LANDING, answered=True,
             page.write_text(changed, encoding='utf-8')
     scripts = atlas / 'assets' / 'js'
     scales = {'size': site_scales.ZONE, 'dial': site_scales.dial(), 'book': site_scales.book(),
-              'spin': site_scales.spin_dial(), 'spinBox': list(site_scales.spin_box())}  # turned while a topic loads
+              'spin': site_scales.spin_dial(), 'spinBox': list(site_scales.spin_box()),
+              'gyro': [site_scales.DIAL_CX, site_scales.DIAL_CY]}  # turned while a topic loads
     shutil.copyfile(ROOT / 'site' / 'atlas-page.css', atlas / 'assets' / 'css' / 'site-page.css')
     page_js = (ROOT / 'site' / 'atlas-page.js').read_text(encoding='utf-8')  # with the compass
     if '__COMPASS__' not in page_js or '__COMPASS_CSS__' not in page_js:
@@ -1419,11 +1424,12 @@ def build(out, package=PACKAGE, pyodide=PYODIDE, landing=LANDING, answered=True,
         home = landing.read_text(encoding='utf-8')
         if '/*WORD*/' not in home:
             raise ValueError(f'{landing}: no /*WORD*/ place for the wordmarks')
-        if '<!--DIAL-->' not in home:
-            raise ValueError(f'{landing}: no <!--DIAL--> place for the scale of the background')
+        if 'class="scale gyroBox"' not in home:
+            raise ValueError(f'{landing}: no place (div.gyroBox) for the gyroscope of the background')
         # the sextant of the lower left corner is no longer on the home page; the four parts
-        # of the program carry the pictures of their sections in their cards (card_pictures)
-        home = card_pictures(home.replace('<!--DIAL-->', site_scales.dial(turning=True)).replace('<!--CORNER-->', site_scales.sextant()))
+        # of the program carry the pictures of their sections in their cards (card_pictures); top right the gyroscope
+        # of the program turns (rail.js SiteGyro, 0.249.57; the turning dial of the scroll until then)
+        home = card_pictures(home.replace('<!--CORNER-->', site_scales.sextant()))
         # a click on the title of a section slides out its panel on the right, with the pictures of the section
         program_pictures(landing.parent, out, home)
         topic_pictures(landing.parent, out, home)
@@ -1440,11 +1446,12 @@ def build(out, package=PACKAGE, pyodide=PYODIDE, landing=LANDING, answered=True,
             page = shot_language(home_page(home, texts, url, path=path, lang=lang), lang)
             page = page.replace('download/Azimuth-manual-ru.pdf', f'download/Azimuth-manual-{lang}.pdf')  # its own book
             page = page.replace('</head>', RAIL_EARLY + '</head>', 1).replace('/*WORD*/', wordmark_script(web))
-            brand = '<a class="brand" href="./" id="brand" aria-label="Азимут"></a>'
+            # the name drawn in the page itself (in its h1 since 0.249.57: the header is gone), not only by the script
+            brand = '<span class="brand" id="brand"></span>'
             if page.count(brand) != 1:
                 raise ValueError('the home page: the place of the name (#brand) was not found once')
             label = {'ru': 'Азимут', 'en': 'Azimuth', 'zh': '方位'}[lang]
-            page = page.replace(brand, f'<a class="brand" href="./" id="brand" aria-label="{label}">{wordmarks(web)[lang]}</a>')
+            page = page.replace(brand, f'<span class="brand" id="brand" role="img" aria-label="{label}">{wordmarks(web)[lang]}</span>')
             page = fonts_inline(page, fonts_css, HOME_FONTS, '../' if path else '')
             if path:
                 page = in_folder(page, lang)

@@ -496,8 +496,8 @@ window.qcScrollPos=()=>{let w=window;if(home.hidden){const f=frames[cur+'|'+lang
     if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
     const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W,H);const [top,most]=pos(),z=S.size;
     const lf=home.hidden?frames[cur+'|'+lang]:null,loading=!!(lf&&!lf.hidden&&lf.dataset.ld!=='1'&&S.spin&&S.spinBox);
-    turn(loading,top,z);
-    if(!loading&&ok(S.di)&&S.dy-top+z>0)c.drawImage(S.di,S.dx,S.dy-top,z,z);
+    const spun=gyro(loading,top,z);if(!spun)turn(loading,top,z);
+    if(!spun&&!loading&&ok(S.di)&&S.dy-top+z>0)c.drawImage(S.di,S.dx,S.dy-top,z,z);
     const by=S.by+Math.max(0,most-top),f=home.hidden?frames[cur+'|'+lang]:null,ready=!f||f.dataset.ld==='1';/* not while a topic is still loading (its page is short then, and the book flashed in the corner) */
     if(ready&&ok(S.bi)&&by<H)c.drawImage(S.bi,S.bx,by,z,z);
     c.globalCompositeOperation='destination-out';
@@ -514,9 +514,17 @@ window.qcScrollPos=()=>{let w=window;if(home.hidden){const f=frames[cur+'|'+lang
     const [x0,y0,side]=S.spinBox,k=z/S.size;if(ring.getAttribute('src')!==S.spin)ring.src=S.spin;
     Object.assign(ring.style,{left:(S.dx+x0*k)+'px',top:(S.dy-top+y0*k)+'px',width:(side*k)+'px',height:(side*k)+'px'});
     if(!ringCss.isConnected)document.head.appendChild(ringCss);if(!ring.isConnected)document.body.appendChild(ring);R.classList.add('qcDialTurning')}
+  /* 0.249.57 on the site (S.gyro, rail.js SiteGyro): instead of the dial the gyroscope of the program, flat and still,
+     turning while the Atlas or a topic loads and coming back to its flat position when it has loaded, as the gyroscope
+     of the program when a section opens (Gyro.leave) (the owner: «пока грузит
+     страницы — будет вращаться гироскоп вместо того, что было»); it goes up with the page as the dial did */
+  let G=null;const gc=document.createElement('canvas');gc.setAttribute('aria-hidden','true');gc.style.cssText='position:fixed;pointer-events:none;z-index:2147483000;opacity:.5';
+  function gyro(on,top,z){if(!S||!S.gyro||!window.SiteGyro)return false;if(!G)G=window.SiteGyro.mount(gc);if(!gc.isConnected)document.body.appendChild(gc);
+    const k=z/S.size,h=G.size/2;G.colours(S.gyro.ink,S.gyro.gold);gc.style.left=(S.dx+S.gyro.cx*k-h)+'px';gc.style.top=(S.dy-top+S.gyro.cy*k-h)+'px';
+    if(on||document.readyState!=='complete')G.start();else G.leave();document.documentElement.classList.toggle('qcDialTurning',on);return true}
   const hooked=new WeakSet();function hook(){addEventListener('scroll',draw,{passive:true});
     Object.values(frames).forEach(f=>{try{const w=f.contentWindow;if(w&&!hooked.has(w)){hooked.add(w);w.addEventListener('scroll',draw,{passive:true});w.addEventListener('resize',draw)}}catch(e){}})}
-  let tick=0;window.qcScales=d=>{if(!d){S=null;cv.remove();turn(false);clearInterval(tick);tick=0;cancelAnimationFrame(loop);loop=0;return false}
+  let tick=0;window.qcScales=d=>{if(!d){S=null;cv.remove();turn(false);gc.remove();clearInterval(tick);tick=0;cancelAnimationFrame(loop);loop=0;return false}
     S=Object.assign({},d,{di:load(d.dial),bi:load(d.book)});if(!cv.isConnected)document.body.appendChild(cv);hook();draw();
     if(!tick)tick=setInterval(()=>{hook();draw()},200);/* new frames, Quill moving */
     if(!loop)watch();return true};

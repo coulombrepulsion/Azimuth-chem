@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.58 — 29 November 2026
+
+- ### 0.249.58 — The gyroscope on the site
+
+The home page of the site now has the same turning gyroscope as the program, and in the Atlas it spins while a topic loads. The pictures of the sections on the cards move as when the sections open in the program, with gold stars — the book of the Atlas too. The home page has no header any more: the icon and the name stand large, as in the program, with a single «Open the Atlas» button. The cards of the systems under «Download» download the program themselves, and the installation notes are gathered in «First launch».
+
 ## 0.249.57 — 29 November 2026
 
 - ### 0.249.57 — The site in the colours of the new icon

@@ -151,9 +151,9 @@ def test_the_site_has_the_icon_of_the_program_and_the_scales_of_its_background(t
     assert (out / 'favicon.ico').read_bytes() == (icons / 'Azimuth.ico').read_bytes()
     for name in ('apple-touch-icon.png', 'apple-touch-icon-precomposed.png'):  # asked for by Safari itself
         assert (out / name).read_bytes() == (icons / 'azimuth-256.png').read_bytes()
-    # on the home page the panel's script follows the header
+    # on the home page the panel's script comes before the page (no header since 0.249.57)
     home_text = (out / 'index.html').read_text(encoding='utf-8')
-    assert home_text.index('</header>') < home_text.index('<script src="rail.js') < home_text.index('id="atlas"')
+    assert '<header' not in home_text and home_text.index('<script src="rail.js') < home_text.index('id="atlas"')
     home = (out / 'index.html').read_text(encoding='utf-8')
     assert 'href="img/azimuth-icon-32.png"' in home and 'atlas/assets/img/d4fffdebdad3.png' not in home
     for page in [out / '404.html', out / 'en' / 'index.html', out / 'zh' / 'index.html']:
@@ -311,7 +311,7 @@ def test_the_home_page_has_its_text_and_the_marks_of_a_preview_in_the_html(tmp_p
     home = (out / 'index.html').read_text(encoding='utf-8')
     texts = json.loads((ROOT / 'site' / 'texts.json').read_text(encoding='utf-8'))
     assert set(texts) == {'ru', 'en', 'zh'} and set(texts['ru']) == set(texts['en']) == set(texts['zh'])
-    assert f'<h1 data-t="h1">{texts["ru"]["h1"]}</h1>' in home
+    assert f'<span class="vh" data-t="h1">{texts["ru"]["h1"]}</span></h1>' in home
     assert not re.search(r'data-t="[A-Za-z0-9]+"[^>]*></', home)  # no element left empty
     # {mail} is put in as a link the script fills; the address itself is nowhere whole (robots of spam)
     assert '<a class="mail" href="#author"></a>' in home.split('</aside>')[0]  # in the page, before its scripts
@@ -336,10 +336,20 @@ def test_the_pictures_of_the_background_move_with_the_scroll(tmp_path):
 
     out, _ = _built(tmp_path)
     home = (out / 'index.html').read_text(encoding='utf-8')
-    for mark in ('data-turn="dial"', 'data-turn="needle"', 'data-turn="arm"', 'data-ride="trace"', 'data-flip="leaf"'):
+    # 0.249.57 (the owner: «новые анимации гироскопа и разделов — заменить»): they move as in the program when the card
+    # comes into view (the swing of the needle and of the arm, the bands rising, a leaf turned once); top right the
+    # gyroscope of the program (rail.js SiteGyro) instead of the dial turned by the scroll
+    for mark in ('data-swing="34 1.0 4.4"', 'data-swing="-24 0.9 3.6"', 'data-bands="', 'data-rise="198"', 'data-flip="leaf"'):
         assert home.count(mark) == 1, mark
-    assert "matchMedia('(prefers-reduced-motion: reduce)')" in home and 'getPointAtLength' in home
-    assert '<polyline class="trace"' in home and 'style="opacity:0"' in home  # the leaf unseen at rest
+    assert home.count('data-band="') == 3 and 'data-turn=' not in home and 'data-ride=' not in home
+    assert "matchMedia('(prefers-reduced-motion: reduce)')" in home and 'IntersectionObserver' in home
+    assert 'class="move trace"' in home and 'style="opacity:0"' in home  # the leaf unseen at rest
+    assert '<div class="scale gyroBox" aria-hidden="true"><canvas></canvas></div>' in home and 'SiteGyro.mount(box)' in home
+    rail = (out / 'rail.js').read_text(encoding='utf-8')
+    assert 'window.SiteGyro = (function' in rail and 'SPEED = [360 / 44, 360 / 30, -360 / 16]' in rail
+    # the guide stars gold (class gstar), as in the program
+    assert home.count('class="gstar"') == 4 and '.cardArt .gstar{fill:#d4920a}' in home
+    assert 'class="gstar"' in site_scales.book() and site_scales.GOLD in site_scales.book()
     # the dial of the Atlas and of the program keeps its half of marks; the turning one has them all round
     assert site_scales.dial().count('<path') + 35 == site_scales.dial(turning=True).count('<path')  # 72 marks, not 37
     assert 'class="move"' not in site_scales.dial()
@@ -669,7 +679,7 @@ def test_the_cards_the_dial_and_the_letters(tmp_path):
 
     out, _ = _built(tmp_path)
     home = (out / 'index.html').read_text(encoding='utf-8')
-    assert 'class="scale corner"' not in home and '.scale.dial{position:absolute;top:0;right:0}' in home
+    assert 'class="scale corner"' not in home and '.scale.gyroBox{position:absolute;top:0;right:0;' in home
     arts = re.findall(r'<div class="(cardArt[^"]*)" aria-hidden="true"><svg', home)
     # the icon of the section from the program before each title, on the cards and on the panel
     for part in ('atlas', 'compass', 'sextant', 'spectrum'):
@@ -731,12 +741,12 @@ def test_the_wishes_of_2026_11_13_evening(tmp_path):
     texts = json.loads((site.ROOT / 'site' / 'texts.json').read_text(encoding='utf-8'))
     assert 'gC1T' not in texts['ru'] and texts['ru']['p2w'] == 'Молекула / Кристалл'
     assert '<h2 id="dh-compass"><svg class="navIcon"' in home and '<span data-t="p2T">' in home and '<h3 class="sub" data-t="gC2w">' in home
-    assert 'section{scroll-margin-top:72px}' in home and 'max-width:44em' not in home
+    assert 'section{scroll-margin-top:16px}' in home and 'max-width:44em' not in home
     assert 'class="hello"' in home and texts['ru']['qHello2'][:30] in home
     # then (the same evening) in the place of the lead of the first screen, told for the site; «lead» stays the
     # description of the page for the search engines
     hero = home[home.index('<div class="hero">'):home.index('<section id="atlas">')]
-    assert 'class="hello"' in hero and 'data-t="lead"' not in home and texts['ru']['qHello2'].startswith('Это «Азимут»')  # «ни слова про Азимут» — now its first words
+    assert 'class="hello"' in hero and 'data-t="lead"' not in home and texts['ru']['qHello2'].startswith('«Азимут» —')  # «ни слова про Азимут» — its first words (0.249.57: without «Это»)
     assert f'<meta name="description" content="{texts["ru"]["lead"][:20]}' in home
     for lang in ('ru', 'en', 'zh'):
         assert '<b class="qa">QuAIL</b>' in texts[lang]['qHello1']
@@ -798,9 +808,13 @@ def test_the_header_of_the_home_page_and_the_names_of_the_phone_bar(tmp_path):
     page."""
     out, _ = _built(tmp_path)
     home = (out / 'index.html').read_text(encoding='utf-8')
-    header = home[home.index('<header class="top">'):home.index('</header>')]
-    assert 'class="tag" data-t="tag">Квантовая химия<' in header and 'id="openAtlas4"' in header
-    assert '<a href="#' not in header and 'nav.links' not in home
+    # 0.249.57 (the owner: «многовато кнопок открыть Атлас … убери шапку на главной сайта и перенеси название с
+    # иконкой ниже и сделай крупнее, как на главной программы»): no header; the glyph, the name and the motto in h1;
+    # «Открыть Атлас» once on the page (and in the panel of the Atlas)
+    assert '<header' not in home and 'data-t="tag"' not in home and 'nav.links' not in home
+    hero = home[home.index('<div class="hero">'):home.index('<section id="atlas">')]
+    assert '<h1 class="name"><img class="glyph lt" src="img/glyph-light.svg"' in hero and 'data-t="motto"' in hero
+    assert home.count('data-t="openAtlas"') == 2 and 'id="openAtlas"' in hero and 'id="openAtlas3"' in home
     rail = (out / 'rail.js').read_text(encoding='utf-8')
     assert "['atlas', HERE === 'home' ? home + '#atlas' : atlas]" in rail
     assert '#siteRail a[data-nav] span{display:none}' in rail
@@ -840,7 +854,7 @@ def test_the_home_page_has_an_address_in_every_language(tmp_path):
     texts = json.loads((ROOT / 'site' / 'texts.json').read_text(encoding='utf-8'))
     for lang, path, mark in (('ru', '', 'ru'), ('en', 'en/', 'en'), ('zh', 'zh/', 'zh-CN')):
         page = (out / path / 'index.html').read_text(encoding='utf-8')
-        assert f'<html lang="{mark}">' in page and f'<h1 data-t="h1">{texts[lang]["h1"]}</h1>' in page
+        assert f'<html lang="{mark}">' in page and f'<span class="vh" data-t="h1">{texts[lang]["h1"]}</span></h1>' in page
         assert f'<link rel="canonical" href="{site.SITE_URL}{path}">' in page
         for other in ('', 'en/', 'zh/'):
             assert f'href="{site.SITE_URL}{other}"' in page  # hreflang of all three
@@ -864,12 +878,15 @@ def test_the_download_part_names_linux(tmp_path):
     out, _ = _built(tmp_path)
     home = (out / 'index.html').read_text(encoding='utf-8')
     part = home[home.index('<section id="download">'):home.index('</section>', home.index('<section id="download">'))]
-    assert [os for os in ('macOS', 'Windows', 'Linux') if f'<div class="os">{os}</div>' in part] == ['macOS', 'Windows', 'Linux']
-    assert part.count('class="card"') == 3 and '<path d="M7 12l3 2.5L7 17"/>' in part and 'data-t="lin"' in part
+    # 0.249.57 (the owner): the whole card downloads, no button; the words of the installation in «Первый запуск»
+    assert [os for os in ('macOS', 'Windows', 'Linux') if f'<span class="os">{os}</span>' in part] == ['macOS', 'Windows', 'Linux']
+    assert part.count('<a class="card osCard" href=') == 3 and 'class="btn primary small get"' not in part
+    assert '<path d="M7 12l3 2.5L7 17"/>' in part or 'class="osLogo"' in part
+    assert 'data-t="firstLin"' in part and 'data-label="getLin"' in part
     assert '.dl{display:grid;grid-template-columns:repeat(3,1fr)' in home
     texts = json.loads((Path(__file__).resolve().parents[2] / 'site' / 'texts.json').read_text(encoding='utf-8'))
     for lang in ('ru', 'en', 'zh'):
-        assert 'Linux x86_64' in texts[lang]['lin'] and 'Ubuntu 22.04' in texts[lang]['lin']
+        assert 'x86_64' in texts[lang]['firstLin'] and 'Ubuntu 22.04' in texts[lang]['firstLin'] and 'lin' not in texts[lang]
         assert 'Linux x86_64' in texts[lang]['reqBody']
     # the files of the latest release under the names without the version, the same names the builds give them
     latest = 'https://github.com/coulombrepulsion/Azimuth-chem/releases/latest'
@@ -930,7 +947,7 @@ def test_the_name_and_the_fonts_are_in_the_first_picture(tmp_path):
         assert files and all(f.startswith(base) and (out / path).parent.joinpath(f).resolve().is_file() for f in files), path
         assert words[lang] in page, path
     home = (out / 'en' / 'index.html').read_text(encoding='utf-8')
-    assert f'id="brand" aria-label="Azimuth">{words["en"]}</a>' in home
+    assert f'id="brand" role="img" aria-label="Azimuth">{words["en"]}</span>' in home
     shell = (out / 'atlas' / 'index.html').read_text(encoding='utf-8')
     assert '<span class="q1 qBrand">Азимут</span>' not in shell and shell.count('<span class="q1 qBrand"><svg') >= 1
     phone = site.RAIL_EARLY[site.RAIL_EARLY.index('@media (max-width:700px)'):]

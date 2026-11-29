@@ -454,3 +454,151 @@ body.hasRail .qtip.qtipL{left:calc(var(--rail-w) + 18px)}
   texts();
   window.SiteRail = {lang: () => lang, setLang, theme: () => (isDark() ? 'dark' : 'light'), setTheme};
 })();
+/* The gyroscope of the program (hub/backdrop.py Gyro, 0.249.57, the owner: «новые анимации гироскопа и разделов —
+   заменить … пока грузит страницы — будет вращаться гироскоп»): three frames one inside another — the outer ring
+   turns about the vertical axis, the inner ring about the horizontal axis of the outer one, the needle (on the diagonal
+   of its ring) about the vertical axis of the inner ring; weak perspective, the strength of a line by its depth, the
+   marks and the northern half of the needle gold. start(): the speeds rise from zero; leave(): every frame goes on to
+   its next flat position, slowing, and stops there (the needle to the north-east). The same numbers as the program.
+   SiteGyro.mount(canvas) -> {start, leave, colours(ink, gold), draw, size, moving}; nothing turns for a reader who
+   asked the system for less motion. */
+window.SiteGyro = (function () {
+  'use strict';
+  const SPEED = [360 / 44, 360 / 30, -360 / 16], FLAT = 360, RISE_FIRST = 3.0, RISE = 1.2, SETTLE = 4.2, AHEAD = 30;
+  const SIDE = 352, OUTER = 150, INNER = 116, ROTOR = 78, GROW = 1.75, EYE = 1100, LINE = 0.55, NEEDLE_TURN = 45, RIDGE = 7;
+  const SHADES = 6, MARK_STRENGTH = 1.4, SIZE = Math.round(SIDE * GROW);
+  const rad = d => d * Math.PI / 180;
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const LIGHT = (v => { const l = Math.hypot(...v); return v.map(x => x / l); })([-0.45, 0.55, 0.7]);
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function ring(r, n) {
+    const out = [];
+    for (let k = 0; k <= n; k++) { const t = 2 * Math.PI * k / n; out.push([r * Math.cos(t), r * Math.sin(t), 0]); }
+    return out;
+  }
+  const FRAMES = [[ring(OUTER, 72), 0, 0.6]];  // Gyro.frames: the rings, the axles, the southern half of the needle
+  for (const s of [1, -1]) {
+    FRAMES.push([[[s * INNER, 0, 0], [s * OUTER, 0, 0]], 0, 0.6]);
+    FRAMES.push([[[0, s * ROTOR, 0], [0, s * INNER, 0]], 1, 0.6]);
+  }
+  FRAMES.push([ring(INNER, 72), 1, 0.6], [ring(ROTOR, 60), 2, 0.5], [[[13, 0, 0], [0, -66, 0], [-13, 0, 0]], 2, 0.7]);
+  for (const r of [RIDGE, -RIDGE]) FRAMES.push([[[0, 0, r], [0, -66, 0]], 2, 0.45], [[[13, 0, 0], [0, 0, r], [-13, 0, 0]], 2, 0.3]);
+  const GOLD = [];  // Gyro.marks and Gyro.north
+  for (let k = 0; k < 12; k++) {
+    if (k === 0 || k === 6) continue;
+    const c = Math.cos(rad(30 * k)), s = Math.sin(rad(30 * k)), r0 = OUTER - (k % 3 === 0 ? 13 : 7);
+    GOLD.push([[[r0 * c, r0 * s, 0], [OUTER * c, OUTER * s, 0]], 0, 0.6]);
+  }
+  for (const d of [0, 45, 135, 180, 225, 315]) {
+    const c = Math.cos(rad(d)), s = Math.sin(rad(d)), r0 = INNER - (d % 180 === 0 ? 10 : 6);
+    GOLD.push([[[r0 * c, r0 * s, 0], [INNER * c, INNER * s, 0]], 1, 0.6]);
+  }
+  GOLD.push([[[-13, 0, 0], [0, 66, 0], [13, 0, 0]], 2, 0.7]);
+  for (const r of [RIDGE, -RIDGE]) GOLD.push([[[0, 66, 0], [0, 0, r]], 2, 0.45]);
+  const aboutY = (p, d) => { const c = Math.cos(rad(d)), s = Math.sin(rad(d)); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; };
+  const aboutX = (p, d) => { const c = Math.cos(rad(d)), s = Math.sin(rad(d)); return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c]; };
+  const inPlane = (p, d) => { const c = Math.cos(rad(d)), s = Math.sin(rad(d)); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2]]; };
+  function placed(p, frame, A) {
+    if (frame >= 2) p = aboutY(inPlane(p, -NEEDLE_TURN), A[2]);
+    if (frame >= 1) p = aboutX(p, A[1]);
+    return aboutY(p, A[0]);
+  }
+  const project = p => { const f = EYE / (EYE - p[2]) * GROW; return [SIZE / 2 + p[0] * f, SIZE / 2 - p[1] * f, p[2]]; };
+  function paint(c, A, ink, gold) {
+    c.lineWidth = LINE;
+    c.lineCap = 'butt';
+    for (const [group, golden] of [[FRAMES, false], [GOLD, true]]) {
+      c.strokeStyle = golden ? gold : ink;
+      for (const [points, frame, strength] of group) {
+        const q = points.map(p => project(placed(p, frame, A)));
+        for (let k = 0; k < q.length - 1; k++) {
+          const depth = Math.max(-1, Math.min(1, (q[k][2] + q[k + 1][2]) / 120));
+          const index = Math.max(0, Math.min(SHADES - 1, Math.round((0.7 + 0.3 * depth - 0.4) / 0.6 * (SHADES - 1))));
+          c.globalAlpha = Math.min(1, strength * (0.4 + 0.6 * index / (SHADES - 1)) * (golden ? MARK_STRENGTH : 1));
+          c.beginPath(); c.moveTo(q[k][0], q[k][1]); c.lineTo(q[k + 1][0], q[k + 1][1]); c.stroke();
+        }
+      }
+    }
+    // the four faces of the needle on each side, as bright as they are turned to the light; the northern half gold
+    const n = [0, 66, 0], south = [0, -66, 0], east = [13, 0, 0], west = [-13, 0, 0];
+    for (const r of [RIDGE, -RIDGE]) {
+      for (const [tip, side, base] of [[n, east, 0.34], [n, west, 0.34], [south, east, 0.12], [south, west, 0.12]]) {
+        const P = [tip, side, [0, 0, r]].map(p => placed(p, 2, A));
+        const u = [0, 1, 2].map(i => P[1][i] - P[0][i]), v = [0, 1, 2].map(i => P[2][i] - P[0][i]);
+        let m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        const l = Math.hypot(...m);
+        if (!l) continue;
+        m = m.map(x => x / l);
+        const middle = [0, 1, 2].map(i => (P[0][i] + P[1][i] + P[2][i]) / 3);
+        if (dot(m, middle) < 0) m = m.map(x => -x);
+        if (m[2] <= 0) continue;
+        const lit = 0.35 + 0.65 * Math.max(0, dot(m, LIGHT)), Q = P.map(project);
+        c.globalAlpha = Math.min(1, base * lit * (tip === n ? MARK_STRENGTH : 1));
+        c.fillStyle = tip === n ? gold : ink;
+        c.beginPath(); c.moveTo(Q[0][0], Q[0][1]); c.lineTo(Q[1][0], Q[1][1]); c.lineTo(Q[2][0], Q[2][1]); c.closePath(); c.fill();
+      }
+    }
+    c.globalAlpha = 0.6; c.fillStyle = ink;
+    c.beginPath(); c.arc(SIZE / 2, SIZE / 2, 2.5, 0, 2 * Math.PI); c.fill();
+    c.globalAlpha = 1;
+  }
+  function mount(canvas) {
+    const st = {angles: [0, 0, 0], mode: 'rest', since: 0, rise: RISE_FIRST, started: false, from: null, to: null,
+                ink: '#2a62b8', gold: '#d4920a', frame: 0, last: 0};
+    function draw() {
+      const r = window.devicePixelRatio || 1, px = Math.round(SIZE * r);
+      if (canvas.width !== px) { canvas.width = px; canvas.height = px; }
+      canvas.style.width = canvas.style.height = SIZE + 'px';
+      const c = canvas.getContext('2d');
+      c.setTransform(r, 0, 0, r, 0, 0);
+      c.clearRect(0, 0, SIZE, SIZE);
+      paint(c, st.angles, st.ink, st.gold);
+    }
+    function advance(seconds) {
+      seconds = Math.max(0, Math.min(seconds, 0.1));
+      st.since += seconds;
+      if (st.mode === 'run') {
+        const u = Math.min(1, st.since / st.rise);
+        st.angles = st.angles.map((a, k) => a + SPEED[k] * u * (2 - u) * seconds);
+      } else if (st.mode === 'settle') {
+        const u = Math.min(1, st.since / SETTLE), eased = 1 - (1 - u) ** 3;
+        st.angles = st.from.map((a, k) => a + (st.to[k] - a) * eased);
+        if (u >= 1) { st.angles = st.to.map(a => ((a % 360) + 360) % 360); st.mode = 'rest'; }
+      }
+    }
+    function loop() {
+      if (st.frame) return;
+      st.last = performance.now();
+      const step = now => {
+        st.frame = 0;
+        advance((now - st.last) / 1000);
+        st.last = now;
+        draw();
+        if (st.mode !== 'rest') st.frame = requestAnimationFrame(step);
+      };
+      st.frame = requestAnimationFrame(step);
+    }
+    function start() {
+      if (still.matches || st.mode === 'run') return;
+      st.rise = st.started ? RISE : RISE_FIRST;
+      st.started = true;
+      st.mode = 'run'; st.since = 0;
+      loop();
+    }
+    function leave() {
+      if (st.mode !== 'run') return;
+      st.from = st.angles.slice();
+      st.to = st.angles.map((a, k) => SPEED[k] > 0 ? Math.ceil((a + AHEAD) / FLAT) * FLAT : Math.floor((a - AHEAD) / FLAT) * FLAT);
+      st.mode = 'settle'; st.since = 0;
+      loop();
+    }
+    function colours(ink, gold) {
+      if (ink === st.ink && gold === st.gold) return;
+      st.ink = ink; st.gold = gold;
+      draw();
+    }
+    draw();
+    return {start, leave, colours, draw, size: SIZE, get moving() { return st.mode !== 'rest'; }};
+  }
+  return {mount, size: SIZE};
+})();

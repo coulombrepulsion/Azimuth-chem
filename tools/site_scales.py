@@ -11,8 +11,11 @@ colour in, for a picture drawn on a canvas).
 dial() book() sextant() compass() spectrum() -> str (an <svg> element). The parts the home page of the site moves
 while it is scrolled are groups <g class="move"> with what to do in their data (site/index.html): data-turn — turned
 about (data-cx, data-cy) between data-from and data-to degrees as the card crosses the window, or data-rate degrees a
-pixel of the scroll; data-ride — the star rides along the line of that class; data-flip — a page of the book turned
-over about the spine at data-spine. At rest each picture is the one of the program: a group is not drawn otherwise. The numbers are those of Ornament._azimuth,
+pixel of the scroll (only the dial); since 0.249.57 the pictures of the sections move as in the program when they come
+into view: data-swing «amplitude decay rate» — turned about (data-cx, data-cy) by Ornament.swing; data-bands — the
+trace of the spectrum with its bands rising, data-band — a dashed line under one of them, data-rise — the star rising
+with the third band; data-flip — a leaf of the book turned over once about the spine at data-spine. The guide stars
+gold (class gstar). At rest each picture is the one of the program: a group is not drawn otherwise. The numbers are those of Ornament._azimuth,
 ._sextant, ._compass, ._spectrum (and of
 Ornament._book, the corner of the Atlas, until the book is now drawn only here);
 tests/tools/test_site_scales.py checks them against the count of marks and the box.
@@ -33,11 +36,16 @@ def _line(x1, y1, x2, y2, alpha, width, dash=False):
             + (' stroke-dasharray="4 3"' if dash else '') + '/>')
 
 
-def _star(sx, sy, r1=7.0, alpha=0.22):
+GOLD = '#d4920a'  # the guide stars gold, as in the program (hub/chrome.py Ornament.star_colour, 0.249.55): the deep gold
+GOLD_DARK = '#e3b341'  # of the light page; on the dark one the page puts this one in (class gstar, or GOLD replaced)
+STAR_ALPHA = 0.75  # Ornament.STAR_ALPHA
+
+
+def _star(sx, sy, r1=7.0, alpha=STAR_ALPHA):
     r2 = r1 * 0.3
     points = ' '.join(f'{_f(sx + (r1 if k % 2 == 0 else r2) * math.sin(math.radians(k * 45)))},'
                       f'{_f(sy - (r1 if k % 2 == 0 else r2) * math.cos(math.radians(k * 45)))}' for k in range(8))
-    return f'<polygon points="{points}" fill="currentColor" fill-opacity="{alpha}" stroke="none"/>'
+    return f'<polygon class="gstar" points="{points}" fill="{GOLD}" fill-opacity="{alpha}" stroke="none"/>'
 
 
 def _svg(parts):
@@ -114,10 +122,11 @@ def sextant():
     for r in (R, R * 0.70):
         parts.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" stroke-opacity="0.11" stroke-width="1.1"/>')
     a = math.radians(-38)
-    parts.append(f'<g class="move" data-turn="arm" data-from="-24" data-to="24" data-cx="{_f(cx)}" data-cy="{_f(cy)}">')
+    # the index arm swings when the picture comes into view (Ornament._sextant: swing(t, −24, 0.9, 3.6)); the star stays
+    parts.append(f'<g class="move" data-swing="-24 0.9 3.6" data-cx="{_f(cx)}" data-cy="{_f(cy)}">')
     parts.append(_line(cx, cy, cx + R * 1.06 * math.cos(a), cy + R * 1.06 * math.sin(a), 0.08, 1.0, dash=True))
-    parts.append(_star(cx + R * 1.18 * math.cos(a), cy + R * 1.18 * math.sin(a)))
     parts.append('</g>')
+    parts.append(_star(cx + R * 1.18 * math.cos(a), cy + R * 1.18 * math.sin(a)))
     return _svg(parts)
 
 
@@ -152,6 +161,8 @@ def book():
         leaf.append(f'<path d="M{_f(sp + 14)} {_f(yy - 1)}Q{_f(sp + L * 0.45)} {_f(yy - 12)} {_f(sp + L - 16)} {_f(yy - sag + 2)}" '
                     f'stroke-opacity="0.07" stroke-width="1"/>')
     parts.append(f'<g class="move" data-flip="leaf" data-spine="{_f(sp)}" style="opacity:0">' + ''.join(leaf) + '</g>')
+    # (the Atlas has no picture in the program: on the site a leaf turns over once when the book comes into view, and
+    # its guide star is gold as those of the other sections — 0.249.57, the owner: «для атласа тоже звезду добавить»)
     parts.append(_line(sp, y0 - top, sp, y0, 0.16, 1.3))
     ribbon = [(sp + 40, y0 - top - 18), (sp + 40, y0 - top + 70), (sp + 48, y0 - top + 60), (sp + 56, y0 - top + 70),
               (sp + 56, y0 - top - 17)]
@@ -179,12 +190,13 @@ def compass():
     mid = (cx + R * 0.38 * math.cos(a), cy + R * 0.38 * math.sin(a))
     left = (mid[0] + w * math.cos(side), mid[1] + w * math.sin(side))
     right = (mid[0] - w * math.cos(side), mid[1] - w * math.sin(side))
-    parts.append(f'<g class="move" data-turn="needle" data-from="-32" data-to="32" data-cx="{_f(cx)}" data-cy="{_f(cy)}">')
+    # the needle swings and settles (Ornament._compass: swing(t, 34, 1.0, 4.4)); the star stays where it comes to rest
+    parts.append(f'<g class="move" data-swing="34 1.0 4.4" data-cx="{_f(cx)}" data-cy="{_f(cy)}">')
     parts.append('<polygon points="' + ' '.join(f'{_f(x)},{_f(y)}' for x, y in ((cx, cy), left, tip, right))
                  + '" stroke-opacity="0.14" stroke-width="1.1"/>')
     parts.append(_line(cx, cy, tip[0], tip[1], 0.08, 1.0, dash=True))
-    parts.append(_star(cx + R * 1.12 * math.cos(a), cy + R * 1.12 * math.sin(a)))
     parts.append('</g>')
+    parts.append(_star(cx + R * 1.12 * math.cos(a), cy + R * 1.12 * math.sin(a)))
     return _svg(parts)
 
 
@@ -203,12 +215,15 @@ def spectrum():
     for t in range(0, 381, 2):
         y = sum(h * g * g / ((t - c * width) ** 2 + g * g) for c, h, g in bands)
         points.append((x0 + t, y0 - y))
-    parts.append('<polyline class="trace" points="' + ' '.join(f'{_f(x)},{_f(y)}' for x, y in points)
-                 + '" stroke-opacity="0.16" stroke-width="1.2"/>')
-    for c, h, _ in bands[::2]:
-        parts.append(_line(x0 + c * width, y0, x0 + c * width, y0 - h - 12, 0.07, 1.0, dash=True))
+    # the bands rise one after another when the picture comes into view (Ornament._spectrum), the star with the third
+    parts.append(f'<polyline class="move trace" data-bands="{" ".join(f"{c:g},{h:g},{g:g}" for c, h, g in bands)}" '
+                 f'data-x0="{_f(x0)}" data-y0="{_f(y0)}" data-width="{_f(width)}" points="'
+                 + ' '.join(f'{_f(x)},{_f(y)}' for x, y in points) + '" stroke-opacity="0.16" stroke-width="1.2"/>')
+    for k, (c, h, _) in list(enumerate(bands))[::2]:
+        parts.append(f'<path class="move" data-band="{k}" data-h="{h:g}" data-y0="{_f(y0)}" d="M{_f(x0 + c * width)} {_f(y0)}'
+                     f'L{_f(x0 + c * width)} {_f(y0 - h - 12)}" stroke-opacity="0.07" stroke-width="1" stroke-dasharray="4 3"/>')
     sx, sy = x0 + 0.47 * width, y0 - 168 - 30
-    parts.append(f'<g class="move" data-ride="trace" data-x="{_f(sx)}" data-y="{_f(sy)}" data-lift="30">')
+    parts.append('<g class="move" data-rise="198">')
     parts.append(_star(sx, sy))
     parts.append('</g>')
     return _svg(parts)

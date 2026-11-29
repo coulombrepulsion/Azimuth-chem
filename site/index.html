@@ -53,6 +53,16 @@ header.top .btn.small{margin-left:auto}
 .langs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .hero{display:grid;grid-template-columns:1.3fr .7fr;gap:40px;align-items:center;padding:56px 0 40px}  /* the bubble wider, Quill a little smaller */
 .hero h1{font:700 clamp(32px,5vw,50px)/1.12 var(--f-display);margin:0 0 18px;letter-spacing:-.01em;text-wrap:balance}
+/* the name as on the home page of the program: the glyph, the wordmark large, the motto under it (0.249.57) */
+.hero h1.name{display:flex;align-items:center;gap:20px;margin:0 0 26px}
+.hero h1.name .glyph{width:clamp(64px,8vw,88px);height:auto;flex:none}
+.hero h1.name .glyph.dk{display:none}
+:root[data-theme="dark"] .hero h1.name .glyph.lt{display:none}:root[data-theme="dark"] .hero h1.name .glyph.dk{display:block}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero h1.name .glyph.lt{display:none}:root:not([data-theme="light"]) .hero h1.name .glyph.dk{display:block}}
+.hero h1.name>span:not(.vh){display:flex;flex-direction:column;gap:10px;min-width:0}
+.hero h1.name .brand{font-size:clamp(40px,6vw,64px);color:var(--ink)}
+.hero h1.name .motto{font:600 clamp(12px,1.4vw,15px)/1.3 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero p.lead{font-size:18px;color:var(--muted);margin:0 0 28px;max-width:34em}
 .steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px;padding:0;list-style:none}
 .steps li{font-size:14px;padding:4px 12px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
@@ -68,7 +78,7 @@ section h2{font:700 30px/1.2 var(--f-display);margin:0 0 10px}
 section p.sub{color:var(--muted);margin:0 0 28px;text-wrap:pretty}
 /* the text of a part is as wide as its cards, and the last
    line is not left with a word (text-wrap:pretty where the browser has it) */
-section{scroll-margin-top:72px}  /* the part gone to stands below the header (60 px), not under it */
+section{scroll-margin-top:16px}  /* no header since 0.249.57 */
 /* Quill of a part beside its heading, 220 px */
 .partHead{display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:center;margin-bottom:8px}  /* Quill to the left of the heading */
 .partHead p.sub{margin-bottom:0}
@@ -113,9 +123,15 @@ details.first p,details.first li{color:var(--muted);font-size:15px;text-wrap:pre
 details.first ul{margin:8px 0 0;padding-left:20px}
 details.first li{margin:6px 0}
 details.first code{font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
-.dl .card{display:flex;flex-direction:column}
-.dl .get{margin-top:auto;align-self:flex-start}  /* the button at the foot of the card, the three in one line */
-.dl .card p{margin-bottom:14px}
+/* a card of a system is the link of its download (0.249.58): the line picture of a computer and beside it the name of the
+   system, the processor under the name */
+.dl .osCard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:2px;align-items:center;padding:22px 22px;color:var(--ink);text-decoration:none;cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.dl .osCard svg{grid-row:1 / 3;align-self:center}
+.dl .osCard .os{align-self:end}.dl .osCard .osSub{align-self:start}
+.dl .osCard:hover{border-color:var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.10);transform:translateY(-2px)}
+.dl .osCard:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dl .osCard svg{width:48px;height:48px;color:var(--accent)}
+.dl .osCard .os{margin:0}.dl .osCard .osSub{font-size:14px;color:var(--muted)}
 .manual{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .manual p{margin:0;flex:1 1 260px;color:var(--muted)}
 details.first.top{margin:0 0 0}  /* above the manual and the cards of the systems: read before the download */
@@ -228,23 +244,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 @media (max-width:600px){.tag{display:none}}
 .scale{position:fixed;width:430px;height:430px;pointer-events:none;z-index:0;color:var(--accent)}
 .scale svg{display:block}
-/* as in the program (hub/chrome.py Ornament.set_scroll): the dial is printed on the page — it goes up as the page
-   is scrolled, not fixed on the window */
-.scale.dial{position:absolute;top:0;right:0}
+/* as in the program: the gyroscope is printed on the page — it goes up as the page is scrolled; its centre 70 px from
+   the right and the top edge, its square (616 px) cut by the page */
+.scale.gyroBox{position:absolute;top:0;right:0;width:378px;height:378px;overflow:hidden}
+.gyroBox canvas{position:absolute;left:0;top:-238px;display:block}
+/* the guide stars of the pictures of the sections gold, as in the program (0.249.55–57) */
+.cardArt .gstar{fill:#d4920a}
+:root[data-theme="dark"] .cardArt .gstar{fill:#e3b341}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cardArt .gstar{fill:#e3b341}}
 main,footer{position:relative;z-index:1}
 @media (max-width:700px){.scale{display:none}}
 </style>
 </head>
 <body>
-<!-- the faint scales of the program's background (hub/chrome.py Ornament; put in by tools/build_atlas_site.py) -->
-<div class="scale dial" aria-hidden="true"><!--DIAL--></div>
-<header class="top"><div class="wrap">
-  <a class="brand" href="./" id="brand" aria-label="Азимут"></a>
-  <!-- as the header of the
-       Atlas: the wordmark, the name of the place, the parts of the page and the way into the Atlas -->
-  <span class="tag" data-t="tag"></span>
-  <a class="btn primary small" id="openAtlas4" href="atlas/" data-t="openAtlas"></a>
-</div></header>
+<!-- the gyroscope of the program's home page top right (hub/backdrop.py Gyro; drawn by rail.js SiteGyro, 0.249.57) -->
+<div class="scale gyroBox" aria-hidden="true"><canvas></canvas></div>
 <!-- the side panel right after the header, not at the end
      of the page — it is drawn with the header (rail.js needs nothing of the page below it) -->
 <script src="rail.js" data-root="./" data-here="home"></script>
@@ -252,7 +266,10 @@ main,footer{position:relative;z-index:1}
 <main class="wrap">
   <div class="hero">
     <div>
-      <h1 data-t="h1"></h1>
+      <!-- 0.249.57 (the owner: «убери шапку … перенеси название с иконкой ниже и сделай крупнее, как на главной
+           программы, вместо надписи Квантовая химия — теория и расчёт»): the glyph, the wordmark and the motto as on
+           the home page of the program (hub/home.py); the words of h1 stay for search engines and screen readers -->
+      <h1 class="name"><img class="glyph lt" src="img/glyph-light.svg" width="88" height="88" alt=""><img class="glyph dk" src="img/glyph-dark.svg" width="88" height="88" alt=""><span><span class="brand" id="brand"></span><span class="motto" data-t="motto"></span></span><span class="vh" data-t="h1"></span></h1>
       <!-- Quill's greeting (hub/home.py GREETING, told for the site); the text of «lead» stays the description of
            the page for search engines -->
       <div class="hello" role="note" aria-label="Квил" data-label="qName"><p data-t="qHello1"></p><p data-t="qHello2"></p></div>
@@ -290,7 +307,6 @@ main,footer{position:relative;z-index:1}
         <a class="example" data-topic="sym" href="atlas/#sym"><span class="exPic"><img class="lt" src="img/topics/sym-ru-light.webp" width="720" height="720" loading="lazy" alt="" data-alt="ex3"><img class="dk" src="img/topics/sym-ru-dark.webp" width="720" height="720" loading="lazy" alt="" data-alt="ex3"></span><b data-t="ex3"></b><span class="exText" data-t="ex3t"></span><span class="exGo" data-t="exGo"></span></a>
       </div>
     </div>
-    <a class="btn primary" id="openAtlas2" href="atlas/" data-t="openAtlas"></a>
   </section>
 
   <section id="program">
@@ -311,10 +327,12 @@ main,footer{position:relative;z-index:1}
     <details class="first top"><summary data-t="firstT"></summary><p data-t="firstWhy"></p><ul class="firstList"><li data-t="firstMac"></li><li data-t="firstWin"></li><li data-t="firstLin"></li></ul></details>
     <!-- the user manual: the book in the language of the page, of the latest release (.github/workflows/release.yml) -->
     <div class="manual"><!--ICON manual--><p data-t="manualSub"></p><a class="btn" id="manualPdf" href="https://github.com/coulombrepulsion/Azimuth-chem/releases/latest/download/Azimuth-manual-ru.pdf" rel="noopener" data-t="manualBtn"></a></div>
+    <!-- 0.249.57 (the owner): the whole card downloads the program for its system — no button, the words of the
+         installation moved into «Первый запуск»; a line picture of a computer and the name of the system beside it -->
     <div class="dl">
-      <div class="card"><!--ICON laptop--><div class="os">macOS</div><p data-t="mac"></p><a class="btn primary small get" href="https://github.com/coulombrepulsion/Azimuth-chem/releases/latest/download/Azimuth-macOS-arm64.dmg" rel="noopener" data-t="getMac"></a></div>
-      <div class="card"><!--ICON desktop--><div class="os">Windows</div><p data-t="win"></p><a class="btn primary small get" href="https://github.com/coulombrepulsion/Azimuth-chem/releases/latest/download/Azimuth-Setup-Windows-x64.exe" rel="noopener" data-t="getWin"></a></div>
-      <div class="card"><!--ICON terminal--><div class="os">Linux</div><p data-t="lin"></p><a class="btn primary small get" href="https://github.com/coulombrepulsion/Azimuth-chem/releases/latest" rel="noopener" data-t="getLin"></a></div>
+      <a class="card osCard" href="https://github.com/coulombrepulsion/Azimuth-chem/releases/latest/download/Azimuth-macOS-arm64.dmg" rel="noopener" data-label="getMac"><!--ICON laptop--><span class="os">macOS</span><span class="osSub" data-t="macSub"></span></a>
+      <a class="card osCard" href="https://github.com/coulombrepulsion/Azimuth-chem/releases/latest/download/Azimuth-Setup-Windows-x64.exe" rel="noopener" data-label="getWin"><!--ICON desktop--><span class="os">Windows</span><span class="osSub" data-t="winSub"></span></a>
+      <a class="card osCard" href="https://github.com/coulombrepulsion/Azimuth-chem/releases/latest" rel="noopener" data-label="getLin"><!--ICON terminal--><span class="os">Linux</span><span class="osSub" data-t="linSub"></span></a>
     </div>
     <p class="note" data-t="dlNote"></p>
     <p class="ask"><span data-t="askT"></span> <a class="btn" id="askProgram" href="#download" data-t="reqBtn"></a></p>
@@ -421,14 +439,13 @@ function apply(lang) {
   document.title = u.title;
   document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = say(u[e.dataset.t]); });
   document.querySelectorAll('[data-alt]').forEach(e => { e.alt = u[e.dataset.alt]; });
-  const b = document.getElementById('brand'); b.innerHTML = WORD[lang] || WORD.ru; b.setAttribute('aria-label', lang === 'zh' ? '方位' : lang === 'en' ? 'Azimuth' : 'Азимут');
-  ['openAtlas', 'openAtlas2'].forEach(id => { document.getElementById(id).href = 'atlas/?lang=' + lang; });
+  const b = document.getElementById('brand'); b.innerHTML = WORD[lang] || WORD.ru;
+  document.getElementById('openAtlas').href = 'atlas/?lang=' + lang;
   document.getElementById('toValidation').href = 'atlas/?lang=' + lang + '#val';
   /* «Запросить программу»: a draft of a letter in the mail program of the visitor — nothing is sent by the page */
   document.getElementById('askProgram').href = 'mailto:' + ADDRESS + '?subject=' + encodeURIComponent(u.reqSubj) + '&body=' + encodeURIComponent(u.reqBody);
   document.getElementById('openAtlas3').href = 'atlas/?lang=' + lang;
   document.getElementById('manualPdf').href = 'https://github.com/coulombrepulsion/Azimuth-chem/releases/latest/download/Azimuth-manual-' + lang + '.pdf';  // the book in this language
-  document.getElementById('openAtlas4').href = 'atlas/?lang=' + lang;
   /* the pictures of the sections in this language where there are such (data-langs), else the Russian */
   document.querySelectorAll('a[data-shot]').forEach(a => {
     const own = (a.dataset.langs || '').split(' ').includes(lang) ? '-' + lang : '';
@@ -453,6 +470,8 @@ function apply(lang) {
     drawer.setAttribute('aria-labelledby', 'dh-' + name);
     const picture = document.querySelector('.card.part[data-part="' + name + '"] .cardArt');
     art.replaceChildren(...(picture ? [picture.cloneNode(true)] : []));
+    const copy = art.querySelector('svg');
+    if (copy && window.qcPlayArt) { delete copy.dataset.playing; delete copy.dataset.shown; window.qcPlayArt(copy); }
     body.scrollTop = 0;
     const gap = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = 'hidden';
@@ -576,43 +595,72 @@ function apply(lang) {
     }
   });
 })();
-/* the pictures of the background follow the scroll (tools/site_scales.py, the groups «move»): the dial of the corner
-   turns, the needle of the compass and the arm of the sextant swing as their card crosses the window, the star runs
-   along the spectrum, the leaves of the book turn over; at rest of the card in the middle — the picture of the
-   program. Nothing moves for a reader who asked the system for less motion */
+/* The pictures move as in the program (0.249.57, the owner: «новые анимации гироскопа и разделов — заменить»):
+   the gyroscope top right turns as on the home page of the program (rail.js SiteGyro); the picture of a section moves
+   when it comes into view, as when the section opens in the program (hub/chrome.py Ornament, INTRO s) — the needle of
+   the compass and the arm of the sextant swing and settle, the bands of the spectrum rise one after another and the
+   star with them, a leaf of the book turns over once. Nothing moves for a reader who asked the system for less motion. */
 (() => {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const groups = [...document.querySelectorAll('main .move, .scale .move')];
-  if (!groups.length) return;
-  const through = g => {  // 0 — the card comes in at the bottom of the window, 1 — it has gone at the top
-    const box = g.closest('.card, .scale').getBoundingClientRect(), h = window.innerHeight;
-    return Math.min(1, Math.max(0, (h - box.top) / (h + box.height)));
-  };
-  function draw() {
-    waiting = false;
-    for (const g of groups) {
+  const dark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+  const box = document.querySelector('.gyroBox canvas');
+  if (box && window.SiteGyro) {
+    const gyro = window.SiteGyro.mount(box);
+    const paint = () => gyro.colours(dark() ? '#6ea2f0' : '#2a62b8', dark() ? '#e3b341' : '#d4920a');
+    paint();
+    new MutationObserver(paint).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+    gyro.start();
+  }
+  const INTRO = 2.6;  // s, Ornament.INTRO
+  const swing = (t, amplitude, decay, rate) => amplitude * Math.exp(-t / decay) * Math.cos(t * rate);
+  const rise = (t, k) => 1 - (1 - Math.max(0, Math.min(1, (t - 0.12 * k) / 0.8))) ** 3;
+  function pose(svg, t) {  // the picture at the time t s of its motion (t ≥ INTRO: at rest, the picture of the program)
+    svg.querySelectorAll('.move').forEach(g => {
       const d = g.dataset;
-      if (still.matches) { g.removeAttribute('transform'); if (d.flip) g.style.opacity = 0; continue; }
-      if (d.turn) {
-        const deg = d.rate ? window.scrollY * d.rate : +d.from + through(g) * (d.to - d.from);
-        g.setAttribute('transform', `rotate(${deg.toFixed(2)} ${d.cx} ${d.cy})`);
-      } else if (d.ride) {
-        const line = g.ownerSVGElement.querySelector('.' + d.ride);
-        const at = line.getPointAtLength(line.getTotalLength() * (0.06 + 0.88 * through(g)));
-        g.setAttribute('transform', `translate(${(at.x - d.x).toFixed(1)} ${(at.y - d.lift - d.y).toFixed(1)})`);
-      } else if (d.flip) {  // three leaves while the card crosses the window
-        const phase = (through(g) * 3) % 1;
+      if (d.swing) {
+        const [a, decay, rate] = d.swing.split(' ').map(Number);
+        g.setAttribute('transform', `rotate(${swing(t, a, decay, rate).toFixed(2)} ${d.cx} ${d.cy})`);
+      } else if (d.bands) {
+        const bands = d.bands.split(' ').map((b, k) => { const [c, h, w] = b.split(',').map(Number); return [c, h * rise(t, k), w]; });
+        const x0 = +d.x0, y0 = +d.y0, width = +d.width, points = [[x0, y0]];
+        for (let x = 0; x <= 380; x += 2) {
+          points.push([x0 + x, y0 - bands.reduce((y, [c, h, w]) => y + h * w * w / ((x - c * width) ** 2 + w * w), 0)]);
+        }
+        g.setAttribute('points', points.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' '));
+      } else if (d.band) {
+        const k = +d.band, top = +d.y0 - (+d.h) * rise(t, k) - 12 * rise(t, 2);
+        g.setAttribute('d', g.getAttribute('d').replace(/L([-0-9.]+) [-0-9.]+$/, `L$1 ${top.toFixed(2)}`));
+      } else if (d.rise) {
+        const up = rise(t, 2);
+        g.setAttribute('transform', `translate(0 ${((1 - up) * d.rise).toFixed(2)})`);
+        g.style.opacity = up.toFixed(3);
+      } else if (d.flip) {
+        const u = Math.max(0, Math.min(1, (t - 0.2) / 1.6)), phase = u > 0 && u < 1 ? u : 0;
         g.setAttribute('transform', `translate(${d.spine} 0) scale(${Math.cos(phase * Math.PI).toFixed(3)} 1) translate(${-d.spine} 0)`);
         g.style.opacity = Math.sin(phase * Math.PI).toFixed(3);
       }
-    }
+    });
   }
-  let waiting = false;
-  const ask = () => { if (!waiting) { waiting = true; requestAnimationFrame(draw); } };
-  window.addEventListener('scroll', ask, {passive: true});
-  window.addEventListener('resize', ask);
-  still.addEventListener('change', ask);
-  draw();
+  function play(svg) {
+    if (still.matches || svg.dataset.playing) return;
+    svg.dataset.playing = '1';
+    const t0 = performance.now();
+    const step = now => {
+      const t = (now - t0) / 1000;
+      if (t >= INTRO) { pose(svg, INTRO * 4); delete svg.dataset.playing; return; }
+      pose(svg, t);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  window.qcPlayArt = play;  // the panel of a section plays its copy of the picture when it slides out
+  const seen = new IntersectionObserver(entries => entries.forEach(e => {
+    const svg = e.target;
+    if (e.intersectionRatio >= 0.5 && !svg.dataset.shown) { svg.dataset.shown = '1'; play(svg); }
+    else if (e.intersectionRatio === 0) delete svg.dataset.shown;  // out of view: it moves again when it comes back
+  }), {threshold: [0, 0.5]});
+  document.querySelectorAll('main .cardArt svg').forEach(svg => seen.observe(svg));
 })();
 /* the language and the theme are chosen in the side panel (rail.js), for the whole site */
 apply(window.SiteRail.lang());
