@@ -948,7 +948,7 @@ If there is a reliable fix, a button with it appears under the description of th
 - «Continue from the last geometry, cycles: 200» – for an optimization that did not converge or was stopped;
 - «Repeat: 4 processes, 2000 MB memory per process», «Repeat on one process»;
 - «Repeat with the def2-SVP basis set»;
-- «Shift along the imaginary mode and optimise again» – if an optimization with frequencies ended with an imaginary frequency: the molecule is shifted along the mode by 0.15 Å at the most mobile atom, and a new optimization runs with tight convergence.
+- «Shift along the imaginary mode and optimise again» – if an optimization with frequencies ended with an imaginary frequency: the molecule is shifted along the mode by 0.15 Å at the most mobile atom, and a new optimization runs with tight convergence. Above the button the card says what was found: a saddle, or a small imaginary frequency (under 30 cm⁻¹) – an almost free rotation of a group or noise of the Hessian, when the geometry is practically a minimum.
 
 A click puts these settings into Sextant and runs the calculation again; the previous calculation and its files stay. The doctor changes the method, the basis set and the multiplicity only when the button says so. There is no button if there is no reliable fix (for example the disk is full), if the input file was edited by hand or the calculation belongs to a queue – then only advice remains.
 
@@ -1037,7 +1037,7 @@ Spectrum reads the result of a calculation: energies and convergence, vibrations
 
 The file name, the program, the termination and the energy are in the status line at the bottom. The folder icon in this line opens the «Анализ» subfolder of the result – the CSV tables of all analyses and the outputs of Multiwfn.
 
-**MOPAC results.** If an `.aux` file with the same name lies next to the `.out` (the `AUX` keyword), the optimization steps, charges, dipole, vibrations and orbitals are read from it. MOPAC gives the heat of formation ΔHf (kcal/mol at 298 K), not the total energy: it can be compared only with MOPAC results by the same method, so a MOPAC result does not go into the reaction diagram. MOPAC does not print IR intensities – its vibrations have only frequencies and animation.
+**MOPAC results.** If an `.aux` file with the same name lies next to the `.out` (the `AUX` keyword), the optimization steps, charges, dipole, vibrations and orbitals are read from it. MOPAC gives the heat of formation ΔHf (kcal/mol at 298 K), not the total energy: it can be compared only with MOPAC results by the same method, so a MOPAC result does not go into the reaction diagram. MOPAC does not print IR intensities – its vibrations have only frequencies and animation; the empty IR plot says so. Its «TRANSITION DIPOLE» is not the derivative of the dipole along the mode and is not converted to km/mol.
 
 > **Note.** MOPAC computes frequencies at the geometry it was given, without optimizing it. If the gradient norm is greater than 1 kcal/(mol·Å), Spectrum warns that the point is not stationary.
 
@@ -1065,6 +1065,8 @@ Theory – in the Atlas: [«Thermochemistry from frequencies»](https://www.azim
 ### Vibrations, IR and Raman
 
 ![The «Vibrations and IR» tab](img/spectrum-vibrations-en.jpg)
+
+The vibrations are numbered from 1 for every program (0.249.48); the zero modes of translation and rotation that ORCA prints are not shown, and the number of the mode in the output of the program is in the tooltip of its number.
 
 The «Vibrations and IR» tab – the table of frequencies and intensities, imaginary frequencies, the IR spectrum and the animation of the chosen vibration.
 

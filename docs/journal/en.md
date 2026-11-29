@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.52 — 29 November 2026
+
+- ### 0.249.52 — The manual updated
+
+The manual now has the changes of the last versions: what the doctor says about an imaginary frequency, one numbering of the vibrations and why MOPAC has no IR spectrum.
+
 ## 0.249.51 — 29 November 2026
 
 - ### 0.249.51 — A thin line before the chains
