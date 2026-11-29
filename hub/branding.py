@@ -105,6 +105,7 @@ STAR_GOLD = {'light': '#b8893f', 'dark': '#d6a95c'}  # the star of 方位 on a l
 # the gold of the next step (the frame of the
 # button of the result, the ring of the sign of a work ended) — lighter than the star of the icons
 NEXT_GOLD = {'light': '#e2bf78', 'dark': '#f2d595'}  # a little lighter
+ZH_DOT = 0.15  # the dot on the top of 方: this part of the height of the letter, golden in 方位
 WORDMARK_MARGIN = 1  # logical px added above and below the wordmark's box
 
 
@@ -169,9 +170,20 @@ def zh_wordmark_pixmap(height, ratio, ink, accent, family='', with_cuts=False):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         painter.setFont(font)
-        painter.setPen(QColor(ink))
         baseline = height * 0.98
-        painter.drawText(QPointF(0, baseline), text)
+        gold = QColor(STAR_GOLD['dark' if QColor(ink).lightness() > 128 else 'light'])
+        # 方 in the blue of З / Z of the wordmarks, the dot on its top golden (as the north half of the needle in the
+        # A, 0.249.56: «какие-нибудь элементы названия азимута сделать золотым и голубым в китайском»); 位 in the ink
+        first = metrics.horizontalAdvance(text[0])
+        top = metrics.tightBoundingRect(text[0])  # from the baseline
+        dot = baseline + top.top() + top.height() * ZH_DOT
+        for colour, clip in ((ink, QRectF(first, 0, width, tall)), (accent or ink, QRectF(0, dot, first, tall)),
+                             (gold, QRectF(0, 0, first, dot))):
+            painter.save()
+            painter.setClipRect(clip)
+            painter.setPen(QColor(colour))
+            painter.drawText(QPointF(0, baseline), text)
+            painter.restore()
         cx, cy = advance + gap + radius, baseline - height * 0.86 + radius
         inner = radius * 0.21  # the four-point star of assets/wordmark (170 / 36)
         points = [
@@ -186,7 +198,7 @@ def zh_wordmark_pixmap(height, ratio, ink, accent, family='', with_cuts=False):
         ]
         painter.setPen(Qt.PenStyle.NoPen)
         # the guide star golden, as on the icon and in the wordmarks (assets/wordmark/compass_wordmark.py)
-        painter.setBrush(QColor(STAR_GOLD['dark' if QColor(ink).lightness() > 128 else 'light']))
+        painter.setBrush(gold)
         painter.drawPolygon(QPolygonF([QPointF(cx + x, cy + y) for x, y in points]))
     finally:
         painter.end()

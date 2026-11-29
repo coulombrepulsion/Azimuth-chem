@@ -246,7 +246,7 @@ def draw_compass(painter, width, height, angle, dark):
     painter.drawEllipse(QPointF(0, 0), glyph.RING_RADIUS, glyph.RING_RADIUS)
     for degrees, r0, r1, line, opacity in glyph.divisions(glyph.variant(min(width, height))):
         a = math.radians(degrees)
-        painter.setPen(pen('ink', line, opacity))
+        painter.setPen(pen('tick', line, opacity))
         painter.drawLine(QPointF(math.sin(a) * r0, -math.cos(a) * r0), QPointF(math.sin(a) * r1, -math.cos(a) * r1))
     if shape['meridian']:
         length, line, opacity, dash, gap = shape['meridian']

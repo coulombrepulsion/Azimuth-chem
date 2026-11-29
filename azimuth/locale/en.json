@@ -6734,5 +6734,6 @@
  "Расчёт на сервер не отправлен: ": "The calculation was not sent to the server: ",
  "подключение отменено": "the connection was cancelled",
  "Сервер не ответил — подключаю VPN в OpenVPN GUI…": "The server did not answer — connecting the VPN in OpenVPN GUI…",
- "Сервер не ответил — подключаю VPN в OpenVPN Connect…": "The server did not answer — connecting the VPN in OpenVPN Connect…"
+ "Сервер не ответил — подключаю VPN в OpenVPN Connect…": "The server did not answer — connecting the VPN in OpenVPN Connect…",
+  "Очистить поле, а пустое — закрыть": "Clear the field; an empty one — close"
 }

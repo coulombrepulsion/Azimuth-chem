@@ -2,9 +2,10 @@
 
 §1 PURPOSE
     «АЗИМУТ» / «AZIMUTH» as on the icon of the program: in the A, instead of the ruler, the needle of the
-    compass — blue point to the right, grey tail, the pivot under the apex; З / Z drawn anew so that the letter itself
-    ends in an arrow, as the golden arrow of the icon that shows how far the needle turned (the upper bowl of З is the
-    letter of the font); the guide star golden. The arrow is at the end of the letter only.
+    compass — golden point to the right (the north half, as on the gyroscope of the home page and on the icon), grey
+    tail, the pivot under the apex; З / Z drawn anew so that the letter itself ends in an arrow, as the blue arrow of
+    the icon that shows how far the needle turned (the upper bowl of З is the letter of the font), and blue as it;
+    the guide star golden. The arrow is at the end of the letter only.
 §2 ALGORITHM
     The letters of the font (Golos Text 600) are taken from font/wordmark-{ru,en}-font.svg — the wordmark of 0.64.6
     made by make_wordmark.py, kept as the source (fontTools and the font files are not needed here). З: the upper
@@ -14,8 +15,8 @@
 §3 OUTPUT
     python3 assets/wordmark/compass_wordmark.py — wordmark-{ru,en}-{light,dark}.svg (the program: hub/branding.py),
     and the wordmarks of the web page of the Atlas (const WORD of modules/atlas/atlas_v2/quas_atlas/web/index.html,
-    ru and en; zh is 方位 with the star) with classes: wI letters, wR ring, wZ gold (fill and stroke), wN tail, wP
-    point, wH pivot, wE its eye.
+    ru and en; zh is 方位 with the star) with classes: wI letters, wR ring, wL the blue З / Z (fill and stroke), wZ
+    the golden star, wN tail, wP the golden point, wH pivot, wE its eye.
 """
 import math
 import re
@@ -160,13 +161,13 @@ def asset(lang, theme):
     c = THEMES[theme]
     box, legs, letters, zed, star = parts(lang)
     tail, point, (cx, cy) = needle_parts()
-    gold = ''.join(f'<path fill="{c["gold"]}" d="{p[1]}"/>' if p[0] == 'fill' else
-                   f'<path d="{p[1]}" fill="none" stroke="{c["gold"]}" stroke-width="{STROKE}" stroke-linejoin="{p[2]}" stroke-miterlimit="8"/>'
+    gold = ''.join(f'<path fill="{c["acc"]}" d="{p[1]}"/>' if p[0] == 'fill' else
+                   f'<path d="{p[1]}" fill="none" stroke="{c["acc"]}" stroke-width="{STROKE}" stroke-linejoin="{p[2]}" stroke-miterlimit="8"/>'
                    for p in zed)
     body = (f'<path d="{legs}"/><circle class="wR" cx="344" cy="776" r="44" fill="none" stroke="{c["ink"]}" stroke-width="26"/>'
             f'<g transform="translate({SHIFT},0)">{gold}</g>'
             + ''.join(f'<path transform="translate({x},0)" d="{d}"/>' for x, d in letters))
-    needle = (f'<path fill="{c["tail"]}" d="{tail}"/><path fill="{c["acc"]}" d="{point}"/>'
+    needle = (f'<path fill="{c["tail"]}" d="{tail}"/><path fill="{c["gold"]}" d="{point}"/>'
               f'<circle cx="{cx}" cy="{cy}" r="{NEEDLE["pivot"]}" fill="{c["ink"]}"/><circle cx="{cx}" cy="{cy}" r="{NEEDLE["eye"]}" fill="{c["eye"]}"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}"><g transform="translate(0,700) scale(1,-1)">'
             f'<g fill="{c["ink"]}">{body}</g><g>{needle}</g>'
@@ -176,8 +177,8 @@ def asset(lang, theme):
 def web(lang):
     box, legs, letters, zed, star = parts(lang)
     tail, point, (cx, cy) = needle_parts()
-    gold = ''.join(f'<path class="wZ" d="{p[1]}"/>' if p[0] == 'fill' else
-                   f'<path class="wZ" style="fill:none" d="{p[1]}" stroke-width="{STROKE}" stroke-linejoin="{p[2]}" stroke-miterlimit="8"/>'
+    gold = ''.join(f'<path class="wL" d="{p[1]}"/>' if p[0] == 'fill' else
+                   f'<path class="wL" style="fill:none" d="{p[1]}" stroke-width="{STROKE}" stroke-linejoin="{p[2]}" stroke-miterlimit="8"/>'
                    for p in zed)
     body = (f'<path d="{legs}"/><circle class="wR" cx="344" cy="776" r="44" fill="none" stroke="currentColor" stroke-width="26"/>'
             f'<g transform="translate({SHIFT},0)">{gold}</g>'

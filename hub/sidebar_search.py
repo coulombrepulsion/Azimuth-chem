@@ -25,14 +25,17 @@ slides out of the square to the right, the results are listed over it.
 """
 
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPoint, QRect, QSize, Qt, QTimer, QVariantAnimation
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton
 
 from azimuth.i18n import tr
 
-WIDTH = 380  # px: the panel with the field slid out
+WIDTH = 280  # px: the panel with the field slid out (380 until 0.249.56: «не слишком ли длинное поле поиска?»)
 SLIDE = 170  # ms
 ROW = 28  # px: a row of the results
 TITLE = 'Поиск по меню и кнопкам'
+ICON, ICON_OPEN = 22, 26  # px: the magnifier, and grown while the field is out (0.249.57)
+CROSS = 'Очистить поле, а пустое — закрыть'
 
 
 class SidebarSearch(QObject):
@@ -45,7 +48,7 @@ class SidebarSearch(QObject):
         # отличается область выделения, от других иконок на панели»): QPushButton#nav, the whole width of the column
         self.button = QPushButton(parent)
         self.button.setObjectName('nav')
-        self.button.setIconSize(QSize(22, 22))
+        self.button.setIconSize(QSize(ICON, ICON))
         self.button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.button.setToolTip(tr(TITLE))
         self.button.setAccessibleName(tr(TITLE))
@@ -58,13 +61,17 @@ class SidebarSearch(QObject):
         self.field = QLineEdit(self.panel)
         self.field.setObjectName('sideSearchField')
         self.field.setPlaceholderText(tr(TITLE))
-        self.field.setClearButtonEnabled(True)
+        # the cross at the right always (0.249.57, the owner: «крестик в поле справа всегда пусть будет, если ничего не
+        # введено - крестик закрывает поле, а если введено - очищает поле»)
+        self.cross = self.field.addAction(QIcon(), QLineEdit.ActionPosition.TrailingPosition)
+        self.cross.setToolTip(tr(CROSS))
+        self.cross.triggered.connect(self.cross_pressed)
         row.addWidget(self.field)
         # the magnifier stays where it was: a button of the same style as that of the panel (its icon as far from the
         # left), 0.248.4 — it moved to the middle when the panel opened
         self.glass = QPushButton(self.panel)
         self.glass.setObjectName('nav')
-        self.glass.setIconSize(QSize(22, 22))
+        self.glass.setIconSize(QSize(ICON, ICON))
         self.glass.move(0, 0)
         self.glass.clicked.connect(lambda: self.close())
         self.results = QListWidget(hub)
@@ -97,8 +104,11 @@ class SidebarSearch(QObject):
         # as the other buttons of the panel: no frame, a light ground under the mouse (0.248.1, the owner: «Убери вокруг
         # лупы рамку, пусть будет как другие кнопки на панели»)
         self.glass.setStyleSheet('QPushButton#nav, QPushButton#nav:hover {background: transparent; border: none;}')
-        for button in (self.button, self.glass):
-            button.setIcon(icon('search', ink))
+        self.button.setIcon(icon('search', ink))
+        # the magnifier of the open field a little bigger, a small gold star in its glass (0.249.57, the owner: «при
+        # нажатии на лупу она увеличивается немного, а внутри появляется маленькая звезда»)
+        self.glass.setIcon(icon('search-star', ink))
+        self.cross.setIcon(icon('close', ink))
         self.panel.setStyleSheet(
             f'QFrame#sideSearchPanel {{background: {back}; border: 1px solid {accent}; border-radius: 10px;}}'
             f'QLineEdit#sideSearchField {{border: none; background: transparent; color: {text}; font-size: 13px;}}')
@@ -163,9 +173,21 @@ class SidebarSearch(QObject):
         else:
             self._moved()
 
+    def cross_pressed(self):
+        """The cross of the field: the words typed cleared (the field stays, with the cursor); an empty field closed."""
+        if self.field.text():
+            self.field.clear()
+            self.field.setFocus()
+        else:
+            self.close()
+
     def _grow(self, width):
         place = self._place()
         self.panel.setGeometry(place.left(), place.top(), round(width), place.height())
+        # the magnifier grows with the field: ICON when it is shut, ICON_OPEN when it is out
+        part = max(0.0, min(1.0, (width - place.width()) / max(1.0, WIDTH - place.width())))
+        side = round(ICON + (ICON_OPEN - ICON) * part)
+        self.glass.setIconSize(QSize(side, side))
         self._place_results()
 
     def _moved(self):

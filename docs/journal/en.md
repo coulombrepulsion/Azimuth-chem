@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.56 — 29 November 2026
+
+- ### 0.249.56 — The icon in the gold of the gyroscope
+
+The icon of the program now looks like the gyroscope of the home page: the north half of the needle and the ticks are gold, the turning arrow is blue. In the wordmark the letter Z is blue, and the needle in the A has a gold half. In the Chinese name 方位 the sign 方 is blue with a gold dot. The search field in the side panel is shorter. The search magnifier grows a little when opened, with a gold star in its glass; the cross in the field clears the text, and closes an empty field.
+
 ## 0.249.55 — 29 November 2026
 
 - ### 0.249.55 — Gold stars of the sections

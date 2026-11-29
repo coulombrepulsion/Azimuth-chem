@@ -551,7 +551,7 @@ def compass_dial(name):
     parts = [f'<circle class="r" r="{GLYPH.RING_RADIUS:g}" stroke-width="{shape["ring"]:g}"/>']
     for degrees, r0, r1, width, opacity in GLYPH.divisions(name):
         a = math.radians(degrees)
-        parts.append(f'<path class="d" d="M{math.sin(a) * r0:.1f} {-math.cos(a) * r0:.1f}L{math.sin(a) * r1:.1f} '
+        parts.append(f'<path class="k" d="M{math.sin(a) * r0:.1f} {-math.cos(a) * r0:.1f}L{math.sin(a) * r1:.1f} '
                      f'{-math.cos(a) * r1:.1f}" stroke-width="{width:g}" stroke-opacity="{opacity:g}"/>')
     if shape['meridian']:
         length, width, opacity, dash, gap = shape['meridian']
@@ -629,10 +629,10 @@ COMPASS_KEYS = _compass_keys()
 def compass_css(colours=None, layout=True, scope='.qcCompass'):
     """The style of COMPASS_SVG — the colours (the widths are the icon's, in the SVG), the windows of the halves of the
     arc and the motion: colours — the keys of azimuth.compass_glyph.COLOURS, or None for those of the page (--accent,
-    --ink, --panel, --qcArc, --qcTail); scope — the selector of the compass (the big one of the place of a topic has
+    --ink, --panel, --qcArc, --qcTail, --qcTick, --qcPoint); scope — the selector of the compass (the big one of the place of a topic has
     its own colours, before the styles of the page have come)."""
-    c = colours or {'ring': 'var(--accent,#2a62b8)', 'ink': 'var(--ink,#1b2230)', 'arc': 'var(--qcArc,#b8893f)',
-                    'point': 'var(--accent,#2a62b8)', 'tail': 'var(--qcTail,#9aa6b8)', 'axis': 'var(--ink,#1b2230)',
+    c = colours or {'ring': 'var(--accent,#2a62b8)', 'ink': 'var(--ink,#1b2230)', 'arc': 'var(--qcArc,#2a62b8)',
+                    'tick': 'var(--qcTick,#d4920a)', 'point': 'var(--qcPoint,#d4920a)', 'tail': 'var(--qcTail,#2a62b8)', 'axis': 'var(--ink,#1b2230)',
                     'eye': 'var(--panel,#fff)'}
     q = scope
     turn = f'{COMPASS_CYCLE:g}s linear infinite'
@@ -645,6 +645,7 @@ def compass_css(colours=None, layout=True, scope='.qcCompass'):
              f'{q} .qcN{{transform-origin:50% 50%;will-change:transform;animation:qcCmpN {turn}}}' if layout else '')
             + f'{q} .r{{fill:none;stroke:{c["ring"]};stroke-opacity:{GLYPH.RING_OPACITY:g}}}'
             f'{q} .d{{fill:none;stroke:{c["ink"]};stroke-linecap:round}}'
+            f'{q} .k{{fill:none;stroke:{c["tick"]};stroke-linecap:round}}'
             f'{q} .a{{fill:none;stroke:{c["arc"]};stroke-linecap:butt}}'
             f'{q} .p{{fill:{c["point"]}}}{q} .t{{fill:{c["tail"]}}}{q} .h{{fill:{c["axis"]}}}'
             f'{q} .e{{fill:{c["eye"]}}}'
@@ -654,10 +655,11 @@ def compass_css(colours=None, layout=True, scope='.qcCompass'):
 
 COMPASS_COLOURS = {'light': GLYPH.COLOURS[False], 'dark': GLYPH.COLOURS[True]}
 _LIGHT, _DARK = COMPASS_COLOURS['light'], COMPASS_COLOURS['dark']
-COMPASS_PAGE_CSS = (f':root{{--qcArc:{_LIGHT["arc"]};--qcTail:{_LIGHT["tail"]}}}'
-                    f':root[data-theme="dark"]{{--qcArc:{_DARK["arc"]};--qcTail:{_DARK["tail"]}}}'
+_VARS = lambda c: f'--qcArc:{c["arc"]};--qcTail:{c["tail"]};--qcTick:{c["tick"]};--qcPoint:{c["point"]}'
+COMPASS_PAGE_CSS = (f':root{{{_VARS(_LIGHT)}}}'
+                    f':root[data-theme="dark"]{{{_VARS(_DARK)}}}'
                     '@media (prefers-color-scheme: dark){:root:not([data-theme="light"])'
-                    f'{{--qcArc:{_DARK["arc"]};--qcTail:{_DARK["tail"]}}}}}' + compass_css())
+                    f'{{{_VARS(_DARK)}}}}}' + compass_css())
 
 
 # the frame of a topic opened

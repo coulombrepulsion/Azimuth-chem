@@ -188,6 +188,10 @@ class GlyphEngine(QIconEngine):
                 'M5.5 9A7 7 0 1 1 5 14M5 4.5V9h4.5' if direction == 'plus' else 'M18.5 9A7 7 0 1 0 19 14M19 4.5V9h-4.5'
             )
             glyph = f'<path d="{path}"/><text x="12" y="15" fill="{color}" stroke="none" text-anchor="middle" font-family="sans-serif" font-size="8.5" font-weight="600">{axis.upper()}</text>'
+        if self.name == 'search-star':  # the magnifier of the search open: a small gold star in its glass (0.249.57)
+            glyph = GLYPHS['search'] + (
+                f'<path fill="{SPARK["dark" if dark else "light"]}" stroke="none" d="M10.6 7.3L11.3 9.9L13.9 10.6L11.3 11.3'
+                'L10.6 13.9L9.9 11.3L7.3 10.6L9.9 9.9Z"/>')
         if self.name == 'label-custom':  # own labels — a tag
             glyph = '<path d="M3.5 12l5.5-6.5h11.5v13H9z"/><circle cx="9.6" cy="12" r="1.2"/><path d="M13 10h4.5M13 14h3"/>'
         elif self.name in ('label-number', 'label-element', 'label-both'):

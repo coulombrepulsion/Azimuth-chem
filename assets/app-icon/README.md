@@ -8,7 +8,9 @@
 
 `azimuth-{16…1024}.png`: 16–64 px из упрощённого `azimuth-small.svg`, 128–1024 из `azimuth.svg`;
 `Azimuth.icns` (macOS; светлый лежит и в `Azimuth.app/Contents/Resources`), `Azimuth.ico` (Windows).
-`azimuth*.svg` = `glyph*.svg` + плитка; PNG, ICNS и ICO сделаны из них (Chromium, 2026-10-25).
+`azimuth*.svg` = `glyph*.svg` + плитка; PNG, ICNS и ICO сделаны из них (Qt `QSvgRenderer`, `iconutil`,
+Pillow; 0.249.56, 2026-11-29). С 0.249.56 стрелка как у гироскопа главной — северная половина золотая,
+южная голубая; деления и звезда золотые (#d4920a / #e3b341), дуга поворота голубая.
 
 Пока программа открыта, Dock показывает значок окна; при смене темы `hub/dock_icon.py` ставит
 тот же вариант на `Azimuth.app`, поэтому после закрытия в Dock остаётся значок той же темы.

@@ -53,13 +53,14 @@ def test_the_needle_swings_and_turns():
 
 def test_it_is_the_compass_of_the_icon():
     app()
-    for dark, point in ((False, '#2a62b8'), (True, '#6ea2f0')):
+    # the point of the needle gold since 0.249.56, as on the icon and the gyroscope of the home page
+    for dark, point in ((False, '#d4920a'), (True, '#e3b341')):
         spinner = themed(48, dark)
         spinner.angle = 120  # the arc of the azimuth is drawn from the north to here
         seen = colors(spinner)
         assert near(seen, point, 6) and near(seen, Spinner.COLORS[dark]['arc'], 6)
     seen = colors(themed(16, False))
-    assert near(seen, '#2a62b8')  # 16 px: the small glyph, its needle
+    assert near(seen, '#d4920a')  # 16 px: the small glyph, its needle
 
 
 def test_the_sign_of_the_pill_is_the_compass_too():

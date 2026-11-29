@@ -996,9 +996,10 @@ def test_the_site_waits_with_the_compass_of_the_program(tmp_path):
     assert '.qcCompass .qcN{' in site.COMPASS_PAGE_CSS
     # 2026-11-16 «таким же, как на иконке»: the lines of the icon (azimuth.compass_glyph) — glyph-small.svg for the
     # small compass (the four divisions of the cardinal points), glyph.svg for the big one (72, the dotted meridian)
-    assert site.COMPASS_SVG.count('class="d"') == 4 and 'stroke-width="28"' in site.COMPASS_SVG  # the ring of the small
+    # the divisions gold since 0.249.56 (class k), the dotted meridian in the ink (class d)
+    assert site.COMPASS_SVG.count('class="k"') == 4 and 'stroke-width="28"' in site.COMPASS_SVG  # the ring of the small
     full = site.compass_svg('full')
-    assert full.count('class="d"') == 73 and 'stroke-dasharray="4 22"' in full and 'stroke-width="12"' in full
+    assert full.count('class="k"') == 72 and full.count('class="d"') == 1 and 'stroke-dasharray="4 22"' in full and 'stroke-width="12"' in full
     assert 'A215 215 0 0 0 0 215" stroke-width="22"' in full and 'A200 200 0 0 0 0 200" stroke-width="44"' in site.COMPASS_SVG
     assert 'M0 -300L58 0H-58Z' in site.COMPASS_SVG and 'M0 -300L36 0H-36Z' in site.compass_needle('full')  # the needles
     assert '#c9962e' not in full and 'star' not in site.COMPASS_SVG  # no star

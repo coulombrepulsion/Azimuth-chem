@@ -77,6 +77,8 @@ def test_the_search_finds_the_buttons_of_the_window(hub):
 def test_the_magnifier_stands_in_the_side_panel_over_the_languages(hub, app):
     # the owner, 2026-11-27: «Лупа пусть будет расположена в левой панели над языком, в виде иконки внутри квадратика со
     # скругленными краями, и при нажатии поле выдвигается из квадратика»
+    from PySide6.QtCore import QSize
+
     from hub.sidebar_search import WIDTH
 
     hub.show_section('compass', animate=False)
@@ -96,7 +98,26 @@ def test_the_magnifier_stands_in_the_side_panel_over_the_languages(hub, app):
     # the magnifier stays where it was: the button in the panel is as wide as the button is seen in the rail
     glass, seen = search.glass, search.button.mapTo(hub, search.button.rect().topLeft())
     assert glass.mapTo(hub, glass.rect().topLeft()) == seen and glass.width() <= hub.sidebar.width()
-    assert glass.objectName() == button.objectName() and glass.iconSize() == button.iconSize()
+    assert glass.objectName() == button.objectName()
+    # the magnifier of the open field a little bigger, with a gold star in its glass (0.249.57)
+    from hub.sidebar_search import ICON, ICON_OPEN
+
+    assert button.iconSize().width() == ICON and glass.iconSize().width() == ICON_OPEN > ICON
+    shown = glass.icon().pixmap(QSize(52, 52)).toImage()
+    golden = [(x, y) for x in range(52) for y in range(52) if (c := shown.pixelColor(x, y)).alpha() > 200
+              and c.red() > c.blue() + 60]
+    assert golden and all(abs(x - 23) < 9 and abs(y - 23) < 9 for x, y in golden)  # in the glass (10.6 of 24)
+    # the cross at the right always: words typed — cleared, the field stays; an empty field — closed
+    cross = search.cross
+    assert cross.isVisible() and not search.field.isClearButtonEnabled()
+    search.field.setText('сохр')
+    cross.trigger()
+    assert search.field.text() == '' and search.is_open()
+    cross.trigger()
+    app.processEvents()
+    assert not search._opening
+    search.close(animate=False)
+    search.open(animate=False)
     search.field.setText('хиршфельд')
     assert search.results.isVisible() and search.results.geometry().bottom() < search.panel.geometry().top()  # over it
     search.close(animate=False)
