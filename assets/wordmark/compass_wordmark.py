@@ -16,7 +16,8 @@
     python3 assets/wordmark/compass_wordmark.py — wordmark-{ru,en}-{light,dark}.svg (the program: hub/branding.py),
     and the wordmarks of the web page of the Atlas (const WORD of modules/atlas/atlas_v2/quas_atlas/web/index.html,
     ru and en; zh is 方位 with the star) with classes: wI letters, wR ring, wL the blue З / Z (fill and stroke), wZ
-    the golden star, wN tail, wP the golden point, wH pivot, wE its eye.
+    the golden star, wN tail, wP the golden point, wH pivot, wE its eye; zh — 方位 drawn (web_zh, 0.249.57): 方 wL,
+    its dot wZ, 位 wI (the star after it is the qStar of the page).
 """
 import math
 import re
@@ -190,6 +191,24 @@ def web(lang):
             f'<g class="wA" fill="none"><path class="wZ" d="{star}" stroke="none"/></g></g></svg>')
 
 
+ZH_CUT = 689  # 方 of the source: its dot above this line (the top of the bar), golden; the rest blue
+ZH_GAP = 120  # between 方 and 位 (the letter spacing of 112 % of the program, 0.12 em of the pages)
+
+
+def web_zh():
+    """方位 for the pages (0.249.57): 方 blue (class wL, as З / Z), the dot on it golden (wZ, as the star), 位 in the ink
+    (wI) — the letters of font/wordmark-zh-font.svg (Noto Sans CJK SC Bold), so they look alike in every browser and
+    the dot is cut where the font has it (the program draws the same with the font of the system: hub/branding.py)."""
+    source = (HERE / 'font' / 'wordmark-zh-font.svg').read_text(encoding='utf-8')
+    fang, wei = re.findall(r'<path data-char="[^"]+" d="([^"]+)"/>', source)
+    pts = flatten(fang)
+    dot = clip(pts, lambda p: p[1] >= ZH_CUT - 2, at_y(ZH_CUT - 2))
+    rest = clip(pts, lambda p: p[1] < ZH_CUT + 2, at_y(ZH_CUT + 2))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 -873 {1000 + ZH_GAP + 966} 977" class="qZhW" aria-hidden="true">'
+            f'<g transform="scale(1,-1)"><path class="wL" d="{outline(rest)}"/><path class="wZ" d="{outline(dot)}"/>'
+            f'<path class="wI" transform="translate({1000 + ZH_GAP},0)" d="{wei}"/></g></svg>')
+
+
 def main():
     for lang in ('ru', 'en'):
         for theme in ('light', 'dark'):
@@ -201,6 +220,8 @@ def main():
         words = text[start:end]
         for lang in ('ru', 'en'):
             words = re.sub(rf"{lang}:'(?:[^'\\]|\\.)*'", lambda m, lang=lang: f"{lang}:'{web(lang)}'", words, count=1)
+        zh = web_zh()
+        words = re.sub(r'<span class="qZh">方位</span>|<svg [^>]*class="qZhW".*?</svg>', lambda m: zh, words, count=1)
         ATLAS.write_text(text[:start] + words + text[end:], encoding='utf-8')
     print('wordmarks written')
 

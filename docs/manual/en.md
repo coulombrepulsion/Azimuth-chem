@@ -363,7 +363,7 @@ Basics of quantum mechanics · The molecule and the nuclei · Symmetry · Crysta
 ### How to find a topic
 
 1. The home page of the Atlas has all topics grouped by sections – click a topic.
-2. Or click the magnifier icon (or press `/`) and start typing: the search covers titles, key concepts, section headings and exercises.
+2. Or click the magnifier icon (or press `/`) and start typing: the search covers titles, key concepts, section headings and exercises. The cross in the field clears what was typed, and closes the search when the field is empty.
 3. The tabs under the header switch the topics of one section; the ‹ › arrows at the right of the topic row turn all topics in order. The `←` and `→` keys do the same, and `↑` and `↓` scroll the topic.
 4. The «Continue» line at the beginning of the Atlas overview returns to the last topic opened, and «Where to start» offers the first topics.
 

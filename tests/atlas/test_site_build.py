@@ -1160,3 +1160,19 @@ def test_the_home_page_of_each_language_gives_the_user_manual_in_its_language(tm
     assert all(f'docs/manual/Azimuth-manual-{lang}.pdf' in release for lang in site.HOME_PATHS)
     script = (ROOT / 'packaging' / 'release.sh').read_text(encoding='utf-8')  # published with both installers only
     assert '--draft' in script and 'Azimuth-Setup-Windows-x64.exe' in script and 'Azimuth-macOS-arm64.dmg' in script
+
+
+def test_the_pages_have_the_colours_of_the_new_icon():
+    # 0.249.56–57, the owner: «теперь все эти правки надо и к сайту применить по стилю» — the wordmarks (З / Z blue, the
+    # point of the needle golden, 方 blue with a golden dot), the magnifier with a star and the cross of the search
+    web = (ROOT / 'modules' / 'atlas' / 'atlas_v2' / 'quas_atlas' / 'web' / 'index.html').read_text(encoding='utf-8')
+    home = (ROOT / 'site' / 'index.html').read_text(encoding='utf-8')
+    zh = re.search(r"zh:'(<svg [^']*class=\"qZhW\"[^']*)'", web)
+    assert zh and 'class="wL"' in zh.group(1) and 'class="wZ"' in zh.group(1) and 'class="wI"' in zh.group(1)
+    for page in (web, home):
+        assert '.qZhW .wL{fill:var(--accent)}' in page and '.qWord .wL{fill:var(--accent);stroke:var(--accent)}' in page
+    assert '.qWord .wP{fill:var(--gold)}' in home and '.qWord .wP{fill:#b8893f}' in web
+    # the search of the Atlas as that of the program: the star in the magnifier, the cross always while it is open
+    assert 'class="srchS"' in web and '.srchW.open .srchB .srchS{opacity:1' in web and '.srchW.open .srchB svg{transform:scale(' in web
+    assert 'id="srchX"' in web and "X.onclick=()=>{if(I.value){I.value='';draw();I.focus()}else close()}" in web
+    assert web.count("srchX:'") == 3

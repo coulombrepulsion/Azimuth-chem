@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.57 — 29 November 2026
+
+- ### 0.249.57 — The site in the colours of the new icon
+
+The site and the Atlas got the same changes as the program: in the wordmark the letter Z is blue and the needle in the A has a gold half; in the Chinese 方位 the sign 方 is blue with a gold dot. The search magnifier of the Atlas grows a little when opened and shows a gold star, and the cross in the field clears the text or closes an empty search.
+
 ## 0.249.56 — 29 November 2026
 
 - ### 0.249.56 — The icon in the gold of the gyroscope

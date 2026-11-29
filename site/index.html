@@ -35,11 +35,15 @@ header.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
 .brand{display:flex;align-items:center;color:var(--ink);text-decoration:none;font-size:30px}
 .qWord{height:.74em;width:auto;display:block;overflow:visible}
 .qWord .wI{fill:currentColor}.qWord .wA{stroke:var(--accent)}.qWord .wS{fill:var(--accent)}.qWord .wZ{fill:var(--gold);stroke:var(--gold)}
+/* 0.249.56: З / Z blue as the turning arrow of the icon (wL), the point of the needle in the A golden (wP) */
+.qWord .wL{fill:var(--accent);stroke:var(--accent)}
 /* the needle of the compass in the A (assets/wordmark/compass_wordmark.py) */
-.qWord .wN{fill:#9aa4b5}.qWord .wP{fill:var(--accent)}.qWord .wH{fill:currentColor}.qWord .wE{fill:var(--bg)}
+.qWord .wN{fill:#9aa4b5}.qWord .wP{fill:var(--gold)}.qWord .wH{fill:currentColor}.qWord .wE{fill:var(--bg)}
 :root[data-theme="dark"] .qWord .wN{fill:#7d8aa3}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .qWord .wN{fill:#7d8aa3}}
 .qZh{font-family:var(--f-display);font-size:.8em;letter-spacing:.12em}
+/* 方位 drawn (compass_wordmark.py web_zh, 0.249.57): 方 blue, its dot golden, 位 in the ink */
+.qZhW{height:.74em;width:auto;display:inline-block;vertical-align:-.07em;overflow:visible}.qZhW .wI{fill:currentColor}.qZhW .wL{fill:var(--accent)}.qZhW .wZ{fill:var(--gold)}
 .qStar{height:.42em;width:.42em;fill:var(--gold);vertical-align:.5em;margin-left:.1em;display:inline-block}
 .tag{font:600 13px/1 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding-left:20px;border-left:1px solid var(--line);white-space:nowrap}
 .btn.small{font-size:14px;padding:8px 14px;border-radius:9px;white-space:nowrap}
