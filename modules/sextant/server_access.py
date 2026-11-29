@@ -127,8 +127,11 @@ def wait_reachable(profile, seconds, step, check=vpn.reachable, pause=time.sleep
     return False
 
 
-def open_server(parent, profile, ask=None, waiting=None, connect_app=None, ssh='ssh', scp='scp', search=False):
-    """Search — the programs are looked for outside PATH too (cluster.probe_command; «Узнать ресурсы»)."""
+def open_server(parent, profile, ask=None, waiting=None, connect_app=None, ssh='ssh', scp='scp', search=False, say=None):
+    """Search — the programs are looked for outside PATH too (cluster.probe_command; «Узнать ресурсы»). Say(text) —
+    what is being waited for, before each wait («Подключение к серверу …», «Подключаю VPN …»): the card of the
+    calculation shows it (a calculation sent waited up to a minute with a grey button and no word, EYE_CHECK §3)."""
+    say = say or (lambda text: None)
     ask = ask or (lambda p, wrong: ask_password(parent, p, wrong))
     service = keychain.service_for(profile)
     password = keychain.get(service, profile.user)
@@ -136,6 +139,7 @@ def open_server(parent, profile, ask=None, waiting=None, connect_app=None, ssh='
     asked = 0
     while True:
         connection = Connection(profile, password=password, ssh=ssh, scp=scp)
+        say(tr(f'Подключение к серверу {profile.title()}…'))
         wait = waiting or run_in_background(parent, tr(f'Подключение к серверу {profile.title()}…'))
 
         def probe(step=None, c=connection):
@@ -156,6 +160,8 @@ def open_server(parent, profile, ask=None, waiting=None, connect_app=None, ssh='
                 app = connect_app if connect_app is not None else vpn.find_connect()
                 if app is not None:
                     vpn_tried = True
+                    say(tr('Сервер не ответил — подключаю VPN в OpenVPN GUI…') if vpn.is_gui(app)
+                        else tr('Сервер не ответил — подключаю VPN в OpenVPN Connect…'))
                     try:
                         vpn.connect(app, profile.vpn_id)
                     except ValueError:

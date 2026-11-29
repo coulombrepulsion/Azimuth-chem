@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.53 — 29 November 2026
+
+- ### 0.249.53 — You see the calculation going to the server
+
+After «Run calculation» on a server the card of the calculation comes at once and says what is happening: connecting to the server, connecting the VPN; if it could not be sent — why. The marks of the gyroscope are gold, and the stars of the nitro group on the home page twinkle more visibly on the light background too.
+
 ## 0.249.52 — 29 November 2026
 
 - ### 0.249.52 — The manual updated

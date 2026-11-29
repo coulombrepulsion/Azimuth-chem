@@ -203,12 +203,20 @@ class RunTool:
 
             self.w.run_button.setEnabled(False)
             self.w.run_spinner.start()
+            card = self.connecting_card(kind, profile)  # what is waited for, at once (None: a calculation is shown there)
             try:
-                opened = server_access.open_server(self.w.widget, profile, waiting=run_quietly)  # the spinner only
+                opened = server_access.open_server(self.w.widget, profile, waiting=run_quietly,
+                                                   say=card or (lambda text: None))
+            except (ValueError, OSError) as exc:
+                if card is not None:
+                    card.failed(str(exc))
+                raise
             finally:
                 self.w.run_spinner.stop()
                 self.w.input_tool.refresh_input()  # the button as it should be
             if opened is None:
+                if card is not None:
+                    card.failed(tr('подключение отменено'))
                 return None
             connection, resources = opened
             self.show_server_state(profile, resources)  # the mark next to the button tells it too
@@ -223,6 +231,9 @@ class RunTool:
             )
             job = remote_job.RemoteJob(spec, profile, connection)
         except (ValueError, OSError) as exc:  # ssh.SshError is a ValueError: its message is for the user
+            card = getattr(self, '_connecting', None)
+            if card is not None and not card.done:
+                card.failed(str(exc))
             self.w.error(exc)
             return None
         calc = replace(calc, cores=chosen.processes, memory_mb=chosen.maxcore)
@@ -233,6 +244,38 @@ class RunTool:
         # the attempt is written into the project and the history before the job is sent
         self.job_started(job, calc, kind, edited, place=profile.title())
         return job.start()
+
+    def connecting_card(self, kind, profile):
+        """The card of the calculation while the server is opened (SSH, VPN, its free cores — up to a minute): the
+        title of the calculation and what is waited for, instead of a grey button and the input file (EYE_CHECK §3,
+        2026-11-29). None when a calculation of the server is shown there (it is not covered). The card is a callable:
+        card(text) — the line of what is waited for; card.failed(reason) — not sent, and why."""
+        if self.job_running('server'):
+            self._connecting = None
+            return None
+        jw = self.w.job_window
+        title = tr(f'Расчёт: {subscript(self.w.coordinate_tool.table_molecule().formula)} · {NAMES[kind]}') + \
+            ' · ' + profile.title()
+        jw.begin(title, tr('Отправка на сервер'))
+        for item in (jw.stop_button, jw.output_button, jw.folder_button):
+            item.setEnabled(False)
+        self.w.show_job_window()
+
+        class Card:
+            done = False
+
+            def __call__(self, text):
+                jw.status.setText(text)
+                jw.status.setWordWrap(True)
+
+            def failed(self, reason):
+                self.done = True
+                jw.finish()
+                jw.show_picture('calc-failed')
+                jw.status.setText(tr('Расчёт на сервер не отправлен: ') + reason)
+
+        self._connecting = Card()
+        return self._connecting
 
     def choose_program(self, kind=None, path=None):
         return self.w.program_tool.choose_program(kind, path)  # in ProgramTool

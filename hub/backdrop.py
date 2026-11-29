@@ -288,9 +288,15 @@ def draw_isolines(painter, height, ink, strength=1.0, nitro=True):
 # (N, then one O, then the other) — a twinkle, not a blink
 NITRO = 3  # the last atoms of nitrobenzene(): N and its two O
 PULSE_PERIOD = 2.8  # s
-PULSE_GROW = 0.35  # the star grows up to 1 + PULSE_GROW times
-PULSE_BRIGHT = 0.45  # and its alpha up to (1 + PULSE_BRIGHT) times
-HALO = 2.6  # the soft glow round a star, in radii of the star
+# 0.249.53 (the owner: «мерцание звезд усиль, а то в светлом фоне слабо видно»): the star grows more, goes from half
+# its alpha to full (it was 0.88 at rest on the light page, so the brightening was clipped away), its glow is three
+# times stronger, and on the light page the gold is deeper (STAR_LIGHT)
+PULSE_GROW = 0.6  # the star grows up to 1 + PULSE_GROW times
+PULSE_BRIGHT = 1.0  # and its alpha up to (1 + PULSE_BRIGHT) times the alpha at rest, PULSE_REST
+PULSE_REST = 0.5  # the alpha of a pulsing star at rest
+HALO = 3.0  # the soft glow round a star, in radii of the star
+GLOW = 0.55  # the alpha of the middle of the glow at the top of the pulse
+STAR_LIGHT = '#d4920a'  # the gold of the pulsing stars on the light page (STAR is pale there)
 
 
 def pulse(t, k):
@@ -308,26 +314,31 @@ def nitro_rect(height):
     return QRectF(min(xs) - reach, min(ys) - reach, max(xs) - min(xs) + 2 * reach, max(ys) - min(ys) + 2 * reach)
 
 
-def draw_nitro_stars(painter, height, strength=1.0, t=0.0):
-    """The stars of the nitro group as they are at the time t s, each with a faint glow while it grows."""
+def draw_nitro_stars(painter, height, strength=1.0, t=0.0, dark=False):
+    """The stars of the nitro group as they are at the time t s, each with a glow while it grows; on the light page
+    (dark=False) in the deeper gold STAR_LIGHT."""
     from PySide6.QtGui import QRadialGradient
 
     painter.save()
     painter.translate(0, height)
     painter.setPen(Qt.PenStyle.NoPen)
+    tone = STAR if dark else STAR_LIGHT
     for k, (ax, ay, weight) in enumerate(nitrobenzene()[-NITRO:]):
         size, bright = pulse(t, k)
         r = STAR_SIZE.get(weight, STAR_HEAVY) * size
         glow = QRadialGradient(QPointF(ax, ay), r * HALO)
-        inner, outer = QColor(STAR), QColor(STAR)
-        inner.setAlphaF(min(1.0, 0.22 * (bright - 1) / PULSE_BRIGHT * strength * STAR_ALPHA))
+        inner, middle, outer = QColor(tone), QColor(tone), QColor(tone)
+        rise = (bright - 1) / PULSE_BRIGHT  # 0 at rest … 1 at the top
+        inner.setAlphaF(min(1.0, GLOW * rise))
+        middle.setAlphaF(min(1.0, GLOW * rise * 0.35))
         outer.setAlphaF(0.0)
         glow.setColorAt(0.0, inner)
+        glow.setColorAt(0.45, middle)
         glow.setColorAt(1.0, outer)
         painter.setBrush(glow)
         painter.drawEllipse(QPointF(ax, ay), r * HALO, r * HALO)
-        gold = QColor(STAR)
-        gold.setAlphaF(min(1.0, STAR_ALPHA * strength * bright))
+        gold = QColor(tone)
+        gold.setAlphaF(min(1.0, PULSE_REST * bright))
         painter.setBrush(gold)
         painter.drawPolygon(star(ax, ay, r))
     painter.restore()
@@ -436,13 +447,10 @@ class Gyro:
         x, y = points[:, 0], points[:, 1]
         return np.stack([x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), points[:, 2]], axis=1)
 
-    def lines(self):
-        """[(points (n, 3) of a broken line in its frame, frame, strength)]."""
-        def ring(r, pieces=72):
-            t = np.linspace(0.0, 2 * math.pi, pieces + 1)
-            return np.stack([r * np.cos(t), r * np.sin(t), np.zeros_like(t)], axis=1)
-
-        found = [(ring(self.OUTER), 0, 0.6)]
+    def marks(self):
+        """The marks (divisions) of the two rings, [(points, frame, strength)] — drawn gold (MARK, 0.249.53, the owner:
+        «сделай деления у гироскопа золотыми»)."""
+        found = []
         for k in range(12):  # the marks, every third one longer — none where the axle of the inner ring is: drawn
             # over the axle, a mark made its outer end look thicker (0.249.3, the owner: «одна линия начинается более
             # толстой, а потом утончается»)
@@ -451,14 +459,27 @@ class Gyro:
             c, s = math.cos(math.radians(30 * k)), math.sin(math.radians(30 * k))
             r0 = self.OUTER - (13 if k % 3 == 0 else 7)
             found.append(([[r0 * c, r0 * s, 0], [self.OUTER * c, self.OUTER * s, 0]], 0, 0.6))
-        for sign in (1, -1):  # the axle of the inner ring in the outer one, of the needle in the inner one
-            found.append(([[sign * self.INNER, 0, 0], [sign * self.OUTER, 0, 0]], 0, 0.6))
-            found.append(([[0, sign * self.ROTOR, 0], [0, sign * self.INNER, 0]], 1, 0.6))
-        found.append((ring(self.INNER), 1, 0.6))
         for degrees in (0, 45, 135, 180, 225, 315):  # six marks of the middle ring (not where the needle's axle is)
             c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
             r0 = self.INNER - (10 if degrees % 180 == 0 else 6)
             found.append(([[r0 * c, r0 * s, 0], [self.INNER * c, self.INNER * s, 0]], 1, 0.6))
+        return found
+
+    def lines(self):
+        """[(points (n, 3) of a broken line in its frame, frame, strength)]: the frames, then the marks."""
+        return self.frames() + self.marks()
+
+    def frames(self):
+        """The rings, the axles and the needle — everything but the marks."""
+        def ring(r, pieces=72):
+            t = np.linspace(0.0, 2 * math.pi, pieces + 1)
+            return np.stack([r * np.cos(t), r * np.sin(t), np.zeros_like(t)], axis=1)
+
+        found = [(ring(self.OUTER), 0, 0.6)]
+        for sign in (1, -1):  # the axle of the inner ring in the outer one, of the needle in the inner one
+            found.append(([[sign * self.INNER, 0, 0], [sign * self.OUTER, 0, 0]], 0, 0.6))
+            found.append(([[0, sign * self.ROTOR, 0], [0, sign * self.INNER, 0]], 1, 0.6))
+        found.append((ring(self.INNER), 1, 0.6))
         found.append((ring(self.ROTOR, 60), 2, 0.5))
         found.append(([[0, 66, 0], [13, 0, 0], [0, -66, 0], [-13, 0, 0], [0, 66, 0]], 2, 0.7))
         # the needle has a ridge (0.248.1, the owner: «Можно ли стрелку объемной тоже сделать немного?»): its top
@@ -490,24 +511,29 @@ class Gyro:
         painter.end()
         return picture
 
+    MARK = STAR  # the gold of the marks — the yellow of the stars of the home page
+    MARK_STRENGTH = 1.4  # gold on the light page is fainter than the ink: drawn stronger (alpha ≤ 1)
+
     def paint(self, painter, ink):
         buckets = [[] for _ in range(self.SHADES)]
-        for points, frame, strength in self.lines():
-            x, y, z = self.project(self.placed(points, frame))
-            depth = np.clip((z[:-1] + z[1:]) / 120.0, -1.0, 1.0)  # of the middle of each piece
-            share = 0.7 + 0.3 * depth  # 0.4 far … 1.0 near; 0.7 in the plane of the screen
-            index = np.clip(np.rint((share - 0.4) / 0.6 * (self.SHADES - 1)).astype(int), 0, self.SHADES - 1)
-            for k in range(len(index)):
-                buckets[index[k]].append((QLineF(x[k], y[k], x[k + 1], y[k + 1]), strength))
+        for gold, group in ((False, self.frames()), (True, self.marks())):
+            for points, frame, strength in group:
+                x, y, z = self.project(self.placed(points, frame))
+                depth = np.clip((z[:-1] + z[1:]) / 120.0, -1.0, 1.0)  # of the middle of each piece
+                share = 0.7 + 0.3 * depth  # 0.4 far … 1.0 near; 0.7 in the plane of the screen
+                index = np.clip(np.rint((share - 0.4) / 0.6 * (self.SHADES - 1)).astype(int), 0, self.SHADES - 1)
+                for k in range(len(index)):
+                    buckets[index[k]].append((QLineF(x[k], y[k], x[k + 1], y[k + 1]), strength, gold))
         colour = QColor(ink)
         for number, bucket in enumerate(buckets):
             share = 0.4 + 0.6 * number / (self.SHADES - 1)
-            for strength in sorted({s for _, s in bucket}):
-                colour.setAlphaF(strength * share)
-                pen = QPen(colour, self.LINE)
+            for strength, gold in sorted({(s, g) for _, s, g in bucket}):
+                pencil = QColor(self.MARK) if gold else QColor(ink)
+                pencil.setAlphaF(min(1.0, strength * share * (self.MARK_STRENGTH if gold else 1.0)))
+                pen = QPen(pencil, self.LINE)
                 pen.setCapStyle(Qt.PenCapStyle.FlatCap)
                 painter.setPen(pen)
-                painter.drawLines([line for line, s in bucket if s == strength])
+                painter.drawLines([line for line, s, g in bucket if s == strength and g == gold])
         # the four faces of the needle, each as bright as it is turned to the light; the northern half the stronger
         light = np.array(self.LIGHT) / np.linalg.norm(self.LIGHT)
         n, south, east, west = [0, 66, 0], [0, -66, 0], [13, 0, 0], [-13, 0, 0]

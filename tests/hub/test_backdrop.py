@@ -306,7 +306,7 @@ def test_the_stars_of_the_nitro_group_pulse(app, tmp_path, monkeypatch):
         app.processEvents()
         ornament = window.ornament
         assert ornament.pulse_timer.isActive() and ornament.pulse_timer.interval() == ornament.PULSE_TICK
-        assert ornament.pulse_rect().width() < 400  # a frame repaints the stars only
+        assert ornament.pulse_rect().width() < ornament.width() / 2  # a frame repaints the stars only
         assert ornament.pulse_rect().contains(ornament._through_glass(backdrop.nitro_rect(ornament.height())).toAlignedRect())
         ornament._pulse_tick()
         ornament.grab()  # the stars on the page and under the cards (as through their glass)
@@ -322,3 +322,46 @@ def test_the_stars_of_the_nitro_group_pulse(app, tmp_path, monkeypatch):
             document.dirty = False
         window.close()
         window.deleteLater()
+
+
+def test_the_marks_of_the_gyroscope_are_gold(app):
+    # 0.249.53, the owner: «сделай деления у гироскопа золотыми» — the marks of both rings in the gold of the stars,
+    # the rings and the needle in the ink
+    gyro = backdrop.Gyro()
+    assert len(gyro.lines()) == len(gyro.frames()) + len(gyro.marks()) and len(gyro.marks()) == 10 + 6
+    image = gyro.picture(QColor('#2a62b8')).toImage()
+    half = gyro.size() / 2
+
+    def colour_at(radius, degrees):
+        found = []
+        for d in range(-2, 3):
+            x = round(half + radius * gyro.GROW * math.cos(math.radians(degrees)))
+            y = round(half - radius * gyro.GROW * math.sin(math.radians(degrees))) + d
+            found.append(image.pixelColor(x, y))
+        return max(found, key=lambda c: c.alpha())
+
+    mark = colour_at(gyro.OUTER - 4, 60)  # a long mark of the outer ring (k = 2)
+    ring = colour_at(gyro.OUTER, 15)  # the ring between two marks
+    assert mark.alpha() > 0 and mark.red() > mark.blue()  # gold
+    assert ring.alpha() > 0 and ring.blue() > ring.red()  # the ink
+
+
+def test_the_pulse_is_seen_on_the_light_page(app):
+    # «мерцание звезд усиль, а то в светлом фоне слабо видно»: at rest half the alpha, at the top full, with a glow; on
+    # the light page in the deeper gold
+    assert backdrop.PULSE_REST * (1 + backdrop.PULSE_BRIGHT) == pytest.approx(1.0)
+    nx, ny, _ = backdrop.nitrobenzene()[-backdrop.NITRO]  # the star of N: at rest at t = 0, at the top half a period later
+    reach = round(backdrop.STAR_HEAVY * (1 + backdrop.PULSE_GROW) * backdrop.HALO)
+    from PySide6.QtCore import QRect
+
+    rect = QRect(round(nx) - reach, round(ny) + 760 - reach, 2 * reach, 2 * reach)
+    sums = []
+    for t in (0.0, backdrop.PULSE_PERIOD / 2):
+        image = _image(1200, 760)
+        image.fill(QColor('#f4f6fa'))  # the light page
+        painter = QPainter(image)
+        backdrop.draw_nitro_stars(painter, 760, 1.6, t, dark=False)
+        painter.end()
+        sums.append(sum(0xfa - image.pixelColor(x, y).blue() for x in range(rect.left(), rect.right(), 2)  # off the page
+                        for y in range(rect.top(), rect.bottom(), 2)))
+    assert sums[1] > 2.5 * sums[0] > 0  # the top of the pulse stands out on the light page

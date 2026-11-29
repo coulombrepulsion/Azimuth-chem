@@ -3202,3 +3202,42 @@ def test_a_narrow_card_of_a_calculation_has_the_small_quill(window, app):
         card.resize(width, 500)
         card.resizeEvent(QResizeEvent(card.size(), card.size()))  # a hidden widget gets it only when shown
         assert card.picture_size == picture, width
+
+
+def test_the_card_says_what_is_waited_for_while_the_server_is_opened(window, app, monkeypatch):
+    # EYE_CHECK §3 (2026-11-29): «Запустить расчёт» on the server — about 40 s a grey button and «нет связи», no card
+    # (the server did not answer, VPN was being connected); now the card of the calculation comes at once with what
+    # is waited for, and says why when nothing was sent
+    from modules.sextant import keychain, remote, server_access
+
+    monkeypatch.setattr(keychain, '_lib', lambda: None)
+    saved = {key: window.preferences.value(key) for key in (remote.WHERE_KEY, remote.PROFILES_KEY, remote.CURRENT_KEY,
+                                                         'sextant_program')}
+    seen = []
+
+    def opening(parent, profile, say=None, **kw):
+        say('Подключение к серверу serv1…')
+        seen.append(window.job_window.status.text())
+        say('Сервер не ответил — подключаю VPN в OpenVPN Connect…')
+        seen.append(window.job_window.status.text())
+        raise ValueError('сервер не отвечает')
+
+    monkeypatch.setattr(server_access, 'open_server', opening)
+    monkeypatch.setattr(window, 'error', lambda exc: None)
+    try:
+        window.navigate(1)
+        window.program.setCurrentIndex(window.program.findData('orca'))
+        window.preferences.remove(remote.PROFILES_KEY)
+        remote.save(window.preferences, remote.ServerProfile('serv1', 'serv1.lab', 22, 'user', '~/azimuth/calculations'))
+        window.run_tool.set_where('server')
+        assert window.run_tool.run_calculation() is None
+        assert seen == ['Подключение к серверу serv1…', 'Сервер не ответил — подключаю VPN в OpenVPN Connect…']
+        card = window.job_window
+        assert card.heading.text().endswith('· serv1') and 'не отправлен: сервер не отвечает' in card.status.text()
+    finally:
+        window.run_tool.set_where('local')
+        for key, value in saved.items():
+            if value is None:
+                window.preferences.remove(key)
+            else:
+                window.preferences.setValue(key, value)

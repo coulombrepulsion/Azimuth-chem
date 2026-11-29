@@ -536,7 +536,7 @@ class Ornament(QWidget):
         strength, t = self.STRENGTH[self.dark], self.pulse_time()
         painter.save()
         painter.setClipRegion(base.subtracted(surfaces))
-        backdrop.draw_nitro_stars(painter, self.height(), strength, t)
+        backdrop.draw_nitro_stars(painter, self.height(), strength, t, self.dark)
         painter.restore()
         under = surfaces.intersected(base)
         if under.isEmpty():
@@ -553,7 +553,7 @@ class Ornament(QWidget):
             inner.setRenderHint(QPainter.RenderHint.Antialiasing)
             inner.scale(1 / backdrop.GLASS, 1 / backdrop.GLASS)
             inner.translate(-rect.left(), -rect.top())
-            backdrop.draw_nitro_stars(inner, self.height(), strength, t)
+            backdrop.draw_nitro_stars(inner, self.height(), strength, t, self.dark)
         finally:
             inner.end()
         painter.save()

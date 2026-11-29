@@ -6729,5 +6729,10 @@
   "Расчёт в отдельном окне": "Calculation in a separate window",
  "В выводе программы — мода {}": "Mode {} in the output of the program",
  "Молекула не записана в проект — расчёт пойдёт в папку расчётов: ": "The molecule was not written into a project — the calculation goes to the folder of calculations: ",
- "MOPAC не печатает ИК-интенсивности — частоты полос в таблице «Моды» ниже. Спектр с интенсивностями дают xtb, ORCA, Psi4, NWChem.": "MOPAC prints no IR intensities — the band frequencies are in the «Modes» table below. xtb, ORCA, Psi4 and NWChem give a spectrum with intensities."
+ "MOPAC не печатает ИК-интенсивности — частоты полос в таблице «Моды» ниже. Спектр с интенсивностями дают xtb, ORCA, Psi4, NWChem.": "MOPAC prints no IR intensities — the band frequencies are in the «Modes» table below. xtb, ORCA, Psi4 and NWChem give a spectrum with intensities.",
+ "Отправка на сервер": "Sending to the server",
+ "Расчёт на сервер не отправлен: ": "The calculation was not sent to the server: ",
+ "подключение отменено": "the connection was cancelled",
+ "Сервер не ответил — подключаю VPN в OpenVPN GUI…": "The server did not answer — connecting the VPN in OpenVPN GUI…",
+ "Сервер не ответил — подключаю VPN в OpenVPN Connect…": "The server did not answer — connecting the VPN in OpenVPN Connect…"
 }
