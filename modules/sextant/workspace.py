@@ -279,6 +279,24 @@ class SextantWorkspace:
             store = open_settings()
         return store
 
+    def job_tab_closed(self):
+        """The calculation is over and the tab it was started from is closed (its project closed): its card stayed in
+        Sextant over the next tab — «Расчёт: C₂H₄O · xtb» in an empty «Новый проект» (the eye check of 2026-11-29).
+        A running calculation stays shown wherever the user goes; its result is in its history."""
+        document = getattr(self, 'job_document', None)
+        if self.job is None or not getattr(self, '_job_done', False) or document is None:
+            return False
+        documents = self.all_documents() if hasattr(self, 'all_documents') else getattr(self, 'documents', [])
+        if all(document is not d for d in documents):
+            return True
+        own = getattr(document, 'research_project_path', '')  # a tab of a project closed stays among the documents
+        if not own:
+            return False
+        from pathlib import Path
+
+        opened = {Path(p).resolve() for p in getattr(self, 'project_sessions', ())}
+        return Path(own).resolve() not in opened
+
     def job_in_card(self):
         """The calculation is a card of Sextant now: Sextant is shown and its mode is the card."""
         return self.sextant_shown() and self.job_window_mode() == 'card'
@@ -359,6 +377,13 @@ class SextantWorkspace:
         if not getattr(self, '_job_shown', False) or not hasattr(self, 'job_window'):
             return None
         jw = self.job_window
+        if self.job_tab_closed():  # a finished calculation of a tab closed is not shown over the next tab
+            self._job_shown = False
+            if jw.docked:
+                jw.undock()
+            jw.hide()
+            self._show_job_card(False)
+            return 'closed'
         if self.job_in_card():
             jw.dock(self.job_slot)
             jw.show()

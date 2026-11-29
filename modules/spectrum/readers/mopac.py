@@ -21,6 +21,9 @@
       «MASS-WEIGHTED COORDINATE ANALYSIS» of the output): divided by sqrt(ISOTOPIC_MASSES) they give the Cartesian
       displacements, drawn on ORIENTATION_ATOM_X (the orientation of the FORCE calculation). IR intensities: none
       (MOPAC prints transition dipoles VIB._T_DIP in «electrons»; their conversion to km/mol is not established).
+      They are not the derivative of the dipole of MOPAC along the mode: the dipole (DIP_VEC) of PM7 1SCF at ±0.01
+      amu^½·Å along each normal mode of ch2o, c2h4 and h2o of tests/data/mopac (MOPAC 23.2.5, 2026-11-29) gives
+      |dμ/dQ| / T_DIP from 0.62 (C=O of formaldehyde) to 1.97 — no one factor; Spectrum says so under its empty plot.
       Normal end: «JOB ENDED NORMALLY». Converged: «GEOMETRY OPTIMISED» or «IS LESS THAN CUTOFF».
 §3 APPLICATIONS
     modules/spectrum/readers/outputs.py (read_any), Spectrum and Compass as for the other programs.

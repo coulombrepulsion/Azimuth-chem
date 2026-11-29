@@ -14,7 +14,7 @@ def test_vibration_animation_does_not_mutate_editor_or_equilibrium(window, app):
     assert window.documents[0].molecule == original  # the result has its own tab
     shown, dirty = window.molecule, window.dirty
     panel = window.vibrations
-    assert window.result_tabs.currentIndex() == 1 and panel.current == 6
+    assert window.result_tabs.currentIndex() == 1 and panel.current == 0  # the zero modes of ORCA not shown
     base = panel.base
     panel.phase = pi / 2
     panel.draw_frame()
@@ -73,9 +73,9 @@ def test_vibration_spectrum_selection_and_reload(window, app):
     panel = window.vibrations
     idx, pt = panel.spectrum.peaks()[-1]
     QTest.mouseClick(panel.spectrum, Qt.MouseButton.LeftButton, pos=pt.toPoint())
-    assert panel.current == idx == 8
+    assert panel.current == idx == 2  # the third vibration (the 6 zero modes of ORCA not shown)
     panel.table.setCurrentCell(0, 0)
-    assert not panel.play.isEnabled()
+    assert panel.play.isEnabled()  # the first row is a vibration (the zero modes of ORCA not shown, 0.249.48)
     window.display_output('ORCA\nFINAL SINGLE POINT ENERGY -1', 'new.out')
     assert not panel.modes and panel.viewer.molecule is None and not panel.timer.isActive()
     assert not panel.play.isEnabled()
@@ -84,8 +84,8 @@ def test_vibration_spectrum_selection_and_reload(window, app):
 def test_frequency_without_vectors_remains_visible(window):
     window.demo_output()
     panel = window.vibrations
-    assert panel.table.rowCount() == 9
-    panel.table.setCurrentCell(6, 0)
+    assert panel.table.rowCount() == 3  # the 6 zero modes of ORCA not shown (0.249.48)
+    panel.table.setCurrentCell(0, 0)
     assert not panel.play.isEnabled() and not panel.arrows.isEnabled()
 
 

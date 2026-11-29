@@ -429,9 +429,15 @@ class ProjectSaving:
             owner = next((Path(key) for key, d in getattr(self, 'project_empty_documents', {}).items()
                           if d is doc and Path(key).is_file()), None)
             if owner is None:
-                folder = new_project_folder(self.projects_root('molecule'), tr('Новый проект'))
+                # named after its molecule at once, as auto_name_project names a draft later: at the exit of the
+                # program that renaming never came, and «Проекты/Молекулы» filled with «Новый проект (2)» … «(28)»
+                # (the eye check of 2026-11-29)
+                title = doc.title or molecule.title
+                name = self.auto_name([{'name': title}]) if title and title != tr('Новая молекула') else ''
+                name = name or molecule.formula or tr('Новый проект')
+                folder = new_project_folder(self.projects_root('molecule'), name)
                 project = projects.Project.create(folder)
-                project.data.update(name=tr('Новый проект'), draft=True)
+                project.data.update(name=name, draft=True, **{self.AUTO_NAMED: True})
                 project.save()
                 owner = project.path
             calc = self.calculation() if here and hasattr(self, 'calculation') else doc.calculation

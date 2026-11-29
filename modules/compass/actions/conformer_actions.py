@@ -347,8 +347,12 @@ class ConformerWindow(QDialog):
             try:
                 if hasattr(owner, 'research_path') and owner.research_path() and hasattr(owner, 'attach_project_placeholder'):
                     owner.attach_project_placeholder()  # the empty project of the tab: the molecule joins it
+                elif hasattr(owner, 'adopt_loose_molecule'):
+                    # a molecule of no project: a draft «Новый проект» of its own, the project of this tab (it was
+                    # made beside the tab — a second «Новый проект», the eye check of 2026-11-29)
+                    owner.adopt_loose_molecule()
                 elif hasattr(owner, 'keep_loose_molecule'):
-                    owner.keep_loose_molecule()  # a molecule of no project: a draft «Новый проект» of its own
+                    owner.keep_loose_molecule()
             except (OSError, ValueError, KeyError, AttributeError):
                 pass
             found = place()

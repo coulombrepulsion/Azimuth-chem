@@ -723,8 +723,10 @@ class TrajectoryDrawer(QFrame):
 
     # -- vibrations on the model ---------------------------------------------------------
     def load_modes(self, modes, base):
+        from modules.spectrum.readers.vibration_data import shown_modes
+
         self.set_mode_playing(False)
-        self.modes = tuple(modes or ())
+        self.modes = shown_modes(modes or ())  # as the table of Spectrum: the same rows, numbered from 1
         self.tab_bar.refresh()
         self.modes_base = base
         self.mode_current = -1
@@ -736,9 +738,11 @@ class TrajectoryDrawer(QFrame):
         table.setRowCount(len(self.modes))
         for i, m in enumerate(self.modes):
             freq = f'{abs(m.frequency):.2f}i' if m.frequency < 0 else f'{m.frequency:.2f}'
-            for j, value in enumerate((m.index, freq, '—' if m.intensity is None else f'{m.intensity:.2f}')):
+            for j, value in enumerate((i + 1, freq, '—' if m.intensity is None else f'{m.intensity:.2f}')):
                 item = QTableWidgetItem(str(value))
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                if j == 0 and m.index != i + 1:
+                    item.setToolTip(tr('В выводе программы — мода {}').format(m.index))
                 if m.frequency < 0:
                     item.setForeground(QColor('#d66a35'))
                     item.setToolTip(tr('Мнимая частота: анимация показывает направление неустойчивости.'))
@@ -769,7 +773,7 @@ class TrajectoryDrawer(QFrame):
         self.mode_amplitude.setEnabled(enabled)
         if mode is not None:
             freq = f'{abs(mode.frequency):.2f}i' if mode.frequency < 0 else f'{mode.frequency:.2f}'
-            text = tr(f'Мода {mode.index} · {freq} см⁻¹')
+            text = tr(f'Мода {row + 1} · {freq} см⁻¹')
             if mode.frequency < 0:
                 text += tr(' · мнимая: направление неустойчивости')
             if not enabled:

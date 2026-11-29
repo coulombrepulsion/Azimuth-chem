@@ -110,7 +110,12 @@ class ProjectActions(ProjectNavigation):
                 continue
             document.adopted_from = marker
             dirty = self.dirty if document is shown else document.dirty
-            if dirty:
+            # the flag alone said «edits» also for a tab whose geometry is that the calculation started from (a
+            # change of the form of Sextant, a geometry taken and the project saved — the eye check of 2026-11-29):
+            # only an edit of the geometry after the start keeps the tab as it is; the flag stays as it was
+            geometry_edited = dirty and self._edited_since_start(document is shown and self.own_molecule()
+                                                                 or document.molecule, project, entry, marker)
+            if geometry_edited:
                 self.notify(tr('Оптимизированная геометрия «{}» не подставлена: во вкладке есть несохранённые правки. '
                                'Её можно взять в Спектре — «Взять геометрию из результата».').format(entry['name']), 12000)
                 continue
@@ -122,7 +127,7 @@ class ProjectActions(ProjectNavigation):
                 if own is not None and [a.symbol for a in own.atoms] == [a.symbol for a in molecule.atoms]:
                     molecule = _replace(molecule, title=own.title, bonds=own.bonds)
                 self.load_molecule(molecule, record=True)
-                self.dirty = document.dirty = False
+                self.dirty = document.dirty = dirty
             else:
                 if document.molecule is not None:
                     document.undo.append(document.molecule)
@@ -130,6 +135,22 @@ class ProjectActions(ProjectNavigation):
             session.discard(ident)
             taken.append(ident)
         return taken
+
+    @staticmethod
+    def _edited_since_start(molecule, project, entry, attempt_id):
+        """Whether the geometry of the tab is not the one the attempt started from (its input): an edit of the
+        user after the start. True when it cannot be told."""
+        attempt = next((a for a in entry.get('attempts', ()) if a.get('id') == attempt_id), None)
+        if molecule is None or attempt is None or not attempt.get('input'):
+            return True
+        try:
+            started, _ = project.read_structure(attempt['input'])
+        except (KeyError, ValueError):
+            return True
+        if [a.symbol for a in molecule.atoms] != [a.symbol for a in started.atoms]:
+            return True
+        return any(abs(p - q) > 1e-4 for a, b in zip(molecule.atoms, started.atoms)
+                   for p, q in zip(a.position, b.position))
 
     def research_path(self):
         path = getattr(self, '_research_path', None)

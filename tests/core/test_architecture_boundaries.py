@@ -263,7 +263,7 @@ def test_the_installation_of_the_programs_is_a_part_of_its_own():
     installing = port_of('modules/sextant/install_actions.py', 'InstallTool')
     running = port_of('modules/sextant/run_actions.py', 'RunTool')
     assert len(installing) <= 15 and not installing & {'job', 'batch_tool', 'program_kind'}
-    assert not running & {'install_timer', 'mpi_button', 'job_window_button'} and len(running) <= 73  # + doctor_tool
+    assert not running & {'install_timer', 'mpi_button', 'job_window_button'} and len(running) <= 74  # + doctor_tool; + adopt_loose_molecule (0.249.48)
 
 
 def test_the_history_of_the_calculations_is_a_part_of_its_own():

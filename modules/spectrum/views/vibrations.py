@@ -508,7 +508,9 @@ class VibrationPanel(ExtrasMixin, QWidget):
     def load(self, output):
         self.reset_animation()
         self.current = -1
-        self.modes = output.modes
+        from modules.spectrum.readers.vibration_data import shown_modes
+
+        self.modes = shown_modes(output.modes)  # numbered from 1 for every program
         self.base = (
             replace(output.vibration_geometry, bonds=connections(output.vibration_geometry))
             if output.vibration_geometry
@@ -536,6 +538,11 @@ class VibrationPanel(ExtrasMixin, QWidget):
             self.ir_kind.blockSignals(False)
         self.spectrum.kind = self.ir_kind.currentData() if self.ir_kind.currentData() in kinds else 'ir'
         self.spectrum.modes = self.spectrum_modes(self.modes)
+        # MOPAC prints no IR intensities — only «TRANSITION DIPOLE», which is not the derivative of its dipole (readers/
+        # mopac.py §2): said why the plot is empty and where the band positions are (the eye check of 2026-11-29)
+        mopac = str(getattr(output, 'program', '') or '').startswith('MOPAC')
+        self.spectrum.empty_note = tr('MOPAC не печатает ИК-интенсивности — частоты полос в таблице «Моды» ниже. '
+                                      'Спектр с интенсивностями дают xtb, ORCA, Psi4, NWChem.') if mopac else ''
         self._draw_reference()
         self.spectrum.current = -1
         self.spectrum.update()
@@ -547,7 +554,7 @@ class VibrationPanel(ExtrasMixin, QWidget):
             freq = f'{abs(m.frequency):.2f}i' if m.frequency < 0 else f'{m.frequency:.2f}'
             for j, value in enumerate(
                 (
-                    m.index,
+                    i + 1,
                     freq,
                     '—' if m.intensity is None else f'{m.intensity:.3f}',
                     tr('Есть') if m.vectors is not None else tr('Нет'),
@@ -557,6 +564,8 @@ class VibrationPanel(ExtrasMixin, QWidget):
                 )
             ):
                 item = QTableWidgetItem(str(value))
+                if j == 0 and m.index != i + 1:
+                    item.setToolTip(tr('В выводе программы — мода {}').format(m.index))
                 self.table.setItem(i, j, item)
                 if m.frequency < 0:
                     item.setForeground(QColor('#d66a35'))

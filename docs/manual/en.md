@@ -449,7 +449,7 @@ A project gathers the molecules of one piece of work and all their calculations 
 - **«Calculation folder»** in the right-click menu of the list opens the folder of the current result of the molecule or of its last attempt.
 - **«Save all structures»** writes all molecules of the project into one XYZ or SDF file.
 - **A project from calculations.** «File → Project from calculations…» gathers into a project the calculations made outside Azimuth from a chosen folder: the outputs of ORCA, Gaussian, Psi4, xtb, MOPAC, GAMESS, NWChem and Q-Chem together with their files. One molecule calculated in different ways becomes one molecule of the project with the history of these calculations.
-- **Draft.** A molecule drawn on an empty tab and not saved to a file becomes a «New project» draft in the «Проекты» folder when the program closes (or when you go to another tab). In «Continue» and in «Recent files» it is marked «· draft»; «Save» gives it a name.
+- **Draft.** A molecule drawn on an empty tab and not saved to a file becomes a draft in the «Проекты» folder when the program closes (or when you go to another tab); the draft is named after its molecule at once. The same happens before its first calculation, a search of conformers and «Save»: the calculation goes into the folder of the draft and stays in the project when it is saved. In «Continue» and in «Recent files» it is marked «· draft»; «Save» asks for the name of the project.
 - **A file opened just to look at it** gets a project tab, but its folder stays in «Проекты» only if the project changed (the molecule was edited, calculated, or the project was saved under a name).
 - **One project in two windows.** Only the first window writes into the project; the second shows it «read-only».
 

@@ -24,8 +24,10 @@
     find_multiplicity(text): the last multiplicity printed by ORCA, Gaussian, Psi4, GAMESS («SPIN MULTIPLICITY =»),
     NWChem («Spin multiplicity:») and Q-Chem (the second number of
     $molecule), MOPAC («DOUBLET STATE CALCULATION» and the other spin words; «RHF CALCULATION, NO. OF
-    DOUBLY OCCUPIED LEVELS» without «SINGLY OCCUPIED» — a singlet), else None; multiplicity(text) — the same, 1 when
-    nothing is printed (the callers say so).
+    DOUBLY OCCUPIED LEVELS» without «SINGLY OCCUPIED» — a singlet), xtb (its «program call» with «--uhf N» — N + 1, as
+    Sextant always writes it; without it the default of xtb, the parity of «# electrons» of its setup — ASSUMPTION:
+    no .UHF file next to the input), else None; multiplicity(text) — the same, 1 when nothing is printed (the
+    callers say so).
     The vibrational terms are written with q = exp(−x) (x = θ/T): 1/(eˣ − 1) = q/(1 − q),
     ln(1 − e⁻ˣ) = log1p(−q), Cv = R x² q/(1 − q)², 1 − q = −expm1(−x) — finite for every x (before, (eˣ − 1)²
     overflowed for x > 355, e.g. 3000 cm⁻¹ at 10 K).
@@ -137,6 +139,8 @@ SPIN_WORDS = {'SINGLET': 1, 'DOUBLET': 2, 'TRIPLET': 3, 'QUARTET': 4, 'QUINTET':
               'OCTET': 8, 'NONET': 9}
 MOPAC_STATE = r'\b(' + '|'.join(SPIN_WORDS) + r') STATE CALCULATION'  # MOPAC, e.g. «DOUBLET STATE CALCULATION»
 MOPAC_CLOSED = r'RHF CALCULATION, NO\. OF DOUBLY OCCUPIED LEVELS'  # MOPAC closed shell
+XTB_CALL = r'program call\s+:\s*\S*xtb\b[^\n]*'  # xtb 6: «program call : xtb mol.xyz --gfn 2 --chrg 0 --uhf 0 …»
+XTB_ELECTRONS = r':\s+# electrons\s+(\d+)\s+:'
 
 
 def find_multiplicity(text):
@@ -146,7 +150,21 @@ def find_multiplicity(text):
     found += [(m.start(), SPIN_WORDS[m[1]]) for m in re.finditer(MOPAC_STATE, text)]
     if not found and 'SINGLY OCCUPIED' not in text:
         found = [(m.start(), 1) for m in re.finditer(MOPAC_CLOSED, text)]
+    if not found:
+        found = _xtb_multiplicity(text)
     return max(found)[1] if found else None
+
+
+def _xtb_multiplicity(text):
+    calls = list(re.finditer(XTB_CALL, text))
+    if not calls:
+        return []
+    call = calls[-1]
+    unpaired = re.search(r'--uhf\s+(\d+)', call[0])
+    if unpaired:
+        return [(call.start(), int(unpaired[1]) + 1)]
+    electrons = re.findall(XTB_ELECTRONS, text)
+    return [(call.start(), 1 + int(electrons[-1]) % 2)] if electrons else []
 
 
 def multiplicity(text):

@@ -6726,5 +6726,8 @@
   "Квази-RRHO включён, как считает ORCA.": "Quasi-RRHO is on, as ORCA computes it.",
   "Программа взяла σ = {} (здесь σ = {}): RT·ln(σ) меняет G на {} ккал/моль. Поставьте σ = {}, чтобы сравнить с ней.": "The program took σ = {} (here σ = {}): RT·ln(σ) changes G by {} kcal/mol. Set σ = {} to compare with it.",
   "Что это: «{}»?": "What is «{}»?",
-  "Расчёт в отдельном окне": "Calculation in a separate window"
+  "Расчёт в отдельном окне": "Calculation in a separate window",
+ "В выводе программы — мода {}": "Mode {} in the output of the program",
+ "Молекула не записана в проект — расчёт пойдёт в папку расчётов: ": "The molecule was not written into a project — the calculation goes to the folder of calculations: ",
+ "MOPAC не печатает ИК-интенсивности — частоты полос в таблице «Моды» ниже. Спектр с интенсивностями дают xtb, ORCA, Psi4, NWChem.": "MOPAC prints no IR intensities — the band frequencies are in the «Modes» table below. xtb, ORCA, Psi4 and NWChem give a spectrum with intensities."
 }

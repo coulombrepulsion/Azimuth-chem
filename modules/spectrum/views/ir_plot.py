@@ -30,6 +30,7 @@ class IRSpectrum(QWidget):
         self.smooth = False
         self.width_cm = 20.0
         self.kind = 'ir'  # 'ir', or the Raman 'activity' / 'intensity' (raman.KINDS)
+        self.empty_note = ''  # why the IR intensities are missing, under «ИК-интенсивности недоступны»
         self.scale = 1.0  # the frequencies of the spectrum × scale (set_scale); the modes stay as read
         self._original = ()
         self._cache = None
@@ -229,9 +230,12 @@ class IRSpectrum(QWidget):
         frame_plot(p, self)
         p.setPen(self.palette().text().color())
         if not self._lines(self.modes):
-            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
-                       tr('ИК-интенсивности недоступны') if self.kind == 'ir' else
-                       tr('Вращательных сил ВКД нет') if self.signed else tr('Активности Рамана недоступны'))
+            text = (tr('ИК-интенсивности недоступны') if self.kind == 'ir' else
+                    tr('Вращательных сил ВКД нет') if self.signed else tr('Активности Рамана недоступны'))
+            if self.kind == 'ir' and self.empty_note:
+                text += '\n\n' + self.empty_note
+            p.drawText(self.rect().adjusted(16, 8, -16, -8),
+                       Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, text)
             return
         try:
             xmax, ymax = self.limits()

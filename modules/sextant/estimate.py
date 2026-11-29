@@ -8,6 +8,7 @@
 §2 ALGORITHM
     N = Σ over atoms of the functions of the basis on that atom (FUNCTIONS: H / He, the 2nd period, the 3rd one, heavier
     — for STO-3G, 6-31G*, def2-SVP, def2-TZVP(P), cc-pVDZ, cc-pVTZ, aug- adds ~60 %; an unknown name by its zeta);
+    MOPAC as xtb (no basis set: (0.01 + 0.0005·atoms²) s per energy); Psi4 frequencies of DFT numerical (FINDIF).
     t₁ = C·N^p (C, p of the method family; DFT and HF N^2.3, calibrated on 29 real ORCA runs and on
     benzene, 114 functions in def2-SVP: B3LYP energy ~15 s on one core); divided by cores^0.9; task: optimization
     (5 + 0.6·atoms, ≤ 60) gradients of 1.5·t₁, analytic frequencies 2·atoms·t₁, numerical 6·atoms gradients, TD-DFT
@@ -94,7 +95,7 @@ def _family(method):
 # with RIJCOSX grows as N^2.3, not N³ (the 40-process runs of 1000+ functions were overestimated tenfold); the
 # processes share the work as cores^0.9. The middle of the estimate is within a factor of 2 of most runs, 3.6 at
 # worst (an optimization ended after one cycle, or took 40): the number of cycles is not known in advance.
-START_S = {'orca': 1.5, 'gaussian': 2.0, 'psi4': 2.0, 'xtb': 0.5}
+START_S = {'orca': 1.5, 'gaussian': 2.0, 'psi4': 2.0, 'xtb': 0.5, 'mopac': 0.2}
 PARALLEL_START_S = {'orca': 6.0}  # the first mpirun and the modules of the start, with several processes
 STEP_S = {'orca': 5.0}  # each energy or gradient with several processes (mpirun of its modules); one process: STEP_1
 STEP_1 = 0.05
@@ -113,6 +114,10 @@ def seconds(molecule, calc, program='orca'):
     if program == 'xtb':
         energy = (0.02 + 0.002 * atoms ** 2) / cores ** SHARE
         step = 0.0
+    elif program == 'mopac':  # semiempirical, no basis set: was estimated as DFT in def2-SVP (16 s … 2 min for the
+        # 1 s of acetaldehyde «Оптимизация + частоты» PM7, the eye check of 2026-11-29)
+        energy = (0.01 + 0.0005 * atoms ** 2) / cores ** SHARE
+        step = 0.0
     else:
         c, p = METHODS[_family(calc.method)]
         energy = (EVALUATION_S + c * basis_functions(molecule, calc.basis) ** p) / cores ** SHARE
@@ -126,7 +131,10 @@ def seconds(molecule, calc, program='orca'):
         total = steps * gradient
     if 'NEB' in keys:
         total *= 8
-    if 'NumFreq' in keys:  # two displacements of every coordinate — 6·atoms gradients
+    # Psi4 1.11 computes the frequencies of DFT by finite differences of gradients (FINDIF,
+    # tests/data/psi4/water_optfreq_psi4-1.11.out): as NumFreq
+    numerical = 'NumFreq' in keys or (program == 'psi4' and 'Freq' in keys and _family(calc.method) == 'dft')
+    if numerical:  # two displacements of every coordinate — 6·atoms gradients
         total += step + 6 * atoms * GRADIENT * energy
     elif 'Freq' in keys:
         total += step + HESSIAN * atoms * energy

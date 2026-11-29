@@ -223,6 +223,7 @@ class ProjectNavigation(ProjectCrystals, ProjectRows, ProjectMoves, ProjectSavin
     ensure_project_tab = _tabs.ensure_project_tab
     loose_molecule_document = _tabs.loose_molecule_document
     keep_loose_molecule = _tabs.keep_loose_molecule
+    adopt_loose_molecule = _tabs.adopt_loose_molecule
     activate_loose_tab = _tabs.activate_loose_tab
     new_project_from_plus = _tabs.new_project_from_plus
     activate_project_tab = _tabs.activate_project_tab

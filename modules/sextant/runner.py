@@ -627,8 +627,11 @@ def progress(kind, text, folder=None):
         cycles = len(re.findall(r'Step number\s+\d+', text))
         energies = re.findall(r'SCF Done:\s+E\(\S+\)\s+=\s+(-?\d+\.\d+)', text)
     elif kind == 'psi4':
+        # an optimization step ends with the header of OPTKING; the energies of the displaced geometries of the
+        # frequencies (FINDIF, 13 for water) are not cycles (tests/data/psi4/water_optfreq_psi4-1.11.out: 3 steps,
+        # 16 energies)
         energies = re.findall(r'@\S+ Final Energy:\s+(-?\d+\.\d+)', text)
-        cycles = len(energies)
+        cycles = len(re.findall(r'OPTKING \d+(?:\.\d+)*: for geometry optimizations', text))
     elif kind == 'mopac':  # «CYCLE: 3 … HEAT: -57.79960» — a heat of formation, not a hartree energy: None
         return len(re.findall(r'^\s*CYCLE:\s+\d+', text, re.M)), None
     elif kind == 'gamess':  # GAMESS 2017 (tests/data/gamess)
@@ -666,14 +669,19 @@ MILESTONES = (
         'psi4': ('Generating guess',), 'xtb': ('SCC iterations',)}),
     ('scf', 'Самосогласованное поле сошлось', {
         'gamess': ('DENSITY CONVERGED',), 'nwchem': ('Total DFT energy =', 'Total SCF energy ='),
-        'mopac': ('SCF FIELD WAS ACHIEVED',),  # MOPAC 23.2.5
+        # MOPAC 23.2.5 prints «SCF FIELD WAS ACHIEVED» only at the end of an optimization, after «GEOMETRY OPTIMISED»;
+        # its first «CYCLE:» is the SCF of the first geometry done
+        'mopac': ('SCF FIELD WAS ACHIEVED', ' CYCLE:'),
         'orca': ('SCF CONVERGED AFTER',), 'gaussian': ('SCF Done:',),
         'psi4': ('Energy and wave function converged',), 'xtb': ('convergence criteria satisfied after',)}),
     ('opt', 'Геометрия оптимизирована', {
         'gamess': ('EQUILIBRIUM GEOMETRY LOCATED',), 'nwchem': ('Optimization converged',),
         'mopac': ('GEOMETRY OPTIMISED',),  # MOPAC 23.2.5
         'orca': ('THE OPTIMIZATION HAS CONVERGED',), 'gaussian': ('Optimization completed.', 'Stationary point found.'),
-        'psi4': ('Optimization is complete!',), 'xtb': ('GEOMETRY OPTIMIZATION CONVERGED',)}),
+        # Psi4 1.11 (OPTKING 3) prints «Final optimized geometry and variables» into the output, «Optimization is
+        # complete!» to the screen (tests/data/psi4/water_optfreq_psi4-1.11.out)
+        'psi4': ('Optimization is complete!', 'Final optimized geometry and variables'),
+        'xtb': ('GEOMETRY OPTIMIZATION CONVERGED',)}),
     ('gradient', 'Градиент посчитан (силы на атомах)', {
         'orca': ('CARTESIAN GRADIENT',), 'gaussian': ('Forces (Hartrees/Bohr)',), 'psi4': ('-Total Gradient:',)}),
     ('hessian', 'Гессиан посчитан', {
@@ -689,6 +697,7 @@ MILESTONES = (
         'psi4': ('Harmonic Vibrational Analysis',), 'xtb': ('vibrational frequencies',)}),
     ('thermo', 'Термохимия посчитана', {
         'gamess': ('THERMOCHEMISTRY AT T=',),
+        'nwchem': ('Zero-Point correction to Energy',),  # NWChem 7.3.0 (tests/data/nwchem/water_optfreq…)
         'mopac': ('CALCULATED THERMODYNAMIC PROPERTIES',),  # MOPAC 23.2.5
         'orca': ('THERMOCHEMISTRY AT',), 'gaussian': ('- Thermochemistry -',),
         'psi4': ('Thermochemistry Components',), 'xtb': ('THERMODYNAMIC',)}),

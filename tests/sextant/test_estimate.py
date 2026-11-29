@@ -61,3 +61,18 @@ def test_the_owners_runs_of_orca():
                                          ('Энергия', 'def2-TZVP', 7, 13.2)):
         guess = estimate.seconds(water, Calculation(method='B3LYP', basis=basis, task=task, cores=cores))
         assert measured / 2.5 <= guess <= measured * 2.5, (task, basis, guess)
+
+
+def test_mopac_and_psi4_of_the_eye_check():
+    # acetaldehyde «Оптимизация + частоты» on 2 processes (the eye check of 2026-11-29, Mac): MOPAC PM7 took 1 s (it
+    # was estimated as DFT in def2-SVP: «от 16 с до 2 мин»), Psi4 B3LYP/def2-SVP 1 min 14 s with numerical
+    # frequencies (FINDIF), NWChem 1 min with analytic ones
+    mol = Molecule('acetaldehyde', (Atom('C', 0, 0, 0), Atom('C', 1.5, 0, 0), Atom('O', 2.1, 1.0, 0),
+                                    Atom('H', -0.4, 1.0, 0), Atom('H', -0.4, -0.5, 0.9), Atom('H', -0.4, -0.5, -0.9),
+                                    Atom('H', 2.0, -1.0, 0)))
+    calc = Calculation(method='B3LYP', basis='def2-SVP', task='Оптимизация + частоты', cores=2)
+    assert estimate.text(estimate.seconds(mol, replace(calc, method='PM7'), 'mopac')) == 'меньше минуты'
+    for program, measured in (('psi4', 74), ('nwchem', 60)):
+        middle = estimate.seconds(mol, calc, program)
+        assert measured / 3 < middle < measured * 3, program
+    assert estimate.seconds(mol, calc, 'psi4') > estimate.seconds(mol, calc, 'nwchem')

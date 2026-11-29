@@ -84,7 +84,6 @@ def test_sextant_runs_a_program(window, app, tmp_path, monkeypatch):
     saved = window.preferences.value('sextant_program')
     configured = {'xtb': str(fake), 'orca': None}
     monkeypatch.setattr(window.run_tool, 'configured_program', lambda kind: configured[kind])
-    monkeypatch.setattr(window.run_tool, 'jobs_root', lambda: tmp_path / 'jobs')
     try:
         window.navigate(1)
         window.program.setCurrentIndex(window.program.findData('xtb'))
@@ -119,9 +118,10 @@ def test_sextant_runs_a_program(window, app, tmp_path, monkeypatch):
         monkeypatch.setattr('modules.sextant.runner.find_program', lambda kind, configured=None: None)
         errors = []
         monkeypatch.setattr(window, 'error', lambda exc: errors.append(str(exc)))
-        before = list((tmp_path / 'jobs').iterdir())
+        jobs = Path(window.run_tool.jobs_root())  # the calculations of the project of the molecule (0.249.48)
+        before = list(jobs.iterdir())
         assert window.run_tool.run_calculation() is None and errors and 'не найдена' in errors[0]
-        assert list((tmp_path / 'jobs').iterdir()) == before
+        assert list(jobs.iterdir()) == before
     finally:
         window.program.setCurrentIndex(0)
         if saved is None:
@@ -3029,3 +3029,91 @@ def test_the_server_is_offered_only_for_the_programs_it_runs(window):
                 window.preferences.remove(key)
             else:
                 window.preferences.setValue(key, value)
+
+
+def test_a_molecule_of_no_project_is_calculated_into_its_project(window, app, tmp_path, monkeypatch):
+    # the eye check of 2026-11-29 (docs/plans/EYE_CHECK.md): acetaldehyde from SMILES, calculated before the project
+    # was saved — the calculations went to «Расчёты», the project saved later had 0 attempts; «Сохранить» opened the
+    # dialog of the system in the folder of another project with «project.qcc»; after the tab of the project was
+    # closed, the card of the finished calculation stayed over the next tab
+    import sys
+    import time
+
+    from azimuth import projects
+
+    data = Path(__file__).parents[1] / 'data' / 'xtb' / 'dvb_sp'
+    fake = program_script(
+        tmp_path / 'bin' / 'xtb',
+        f'#!{sys.executable}\nimport shutil, sys\n'
+        f'for name in ("charges", "wbo", "dvb_sp.xyz"):\n    shutil.copy({str(data)!r} + "/" + name, name)\n'
+        f'sys.stdout.write(open({str(data / "dvb_sp.out")!r}).read())\n'
+    )
+    saved = window.preferences.value('sextant_program')
+    monkeypatch.setattr(window.run_tool, 'configured_program', lambda kind: str(fake) if kind == 'xtb' else None)
+    try:
+        assert window.research_document_path() is None and window.loose_molecule_document() is window.document()
+        window.navigate(1)
+        window.program.setCurrentIndex(window.program.findData('xtb'))
+        window.task.setCurrentIndex(window.task.findText('Энергия'))
+        job = window.run_tool.run_calculation()
+        assert job is not None
+        path = window.research_document_path()
+        assert path is not None and window.research_path() == path and len(window.project_sessions) == 1
+        assert job.spec.folder.parent == path.parent / 'calculations'  # in the folder of the project
+        end = time.monotonic() + 30
+        while window.run_tool.poll_job() is None:
+            assert time.monotonic() < end, 'the fake xtb did not finish'
+            app.processEvents()
+            time.sleep(0.05)
+        entry = projects.Project.view(path).entry(window.document().research_molecule_id)
+        assert [a['state'] for a in entry['attempts']] == ['done']  # an attempt of the project
+        # «Сохранить»: the name of the project, not a file dialog
+        monkeypatch.setattr('PySide6.QtWidgets.QFileDialog.getSaveFileName',
+                            lambda *a, **k: pytest.fail('the dialog of the system'))
+        monkeypatch.setattr('PySide6.QtWidgets.QInputDialog.getText', lambda *a, **k: ('Ацетальдегид', True))
+        assert Path(window.save_project()).resolve() == path.resolve()
+        assert projects.Project.view(path).data['name'] == 'Ацетальдегид'
+        # its tab closed: the finished calculation of it is not shown over the next tab
+        assert not window.job_tab_closed()
+        window.close_project_tab(0)
+        assert window.job_tab_closed() and not window._job_shown
+    finally:
+        window.program.setCurrentIndex(0)
+        if saved is None:
+            window.preferences.remove('sextant_program')
+        else:
+            window.preferences.setValue('sextant_program', saved)
+
+
+def test_save_of_a_molecule_of_no_project_names_its_project(window, monkeypatch):
+    from azimuth import projects
+
+    asked = []
+    monkeypatch.setattr('PySide6.QtWidgets.QFileDialog.getSaveFileName',
+                        lambda *a, **k: pytest.fail('the dialog of the system'))
+    monkeypatch.setattr('PySide6.QtWidgets.QInputDialog.getText', lambda *a, **k: asked.append(a) or ('Вода', True))
+    assert window.research_path() is None
+    path = Path(window.save_project())
+    assert asked and window.research_document_path() == path
+    data = projects.Project.view(path).data
+    assert data['name'] == 'Вода' and data['named'] and not data['draft'] and len(projects.Project.view(path).molecules) == 1
+
+
+def test_a_geometry_taken_is_not_an_edit_after_the_start():
+    # the tab marked as changed after a geometry was taken and the project saved: the optimization of the project
+    # said «не подставлена: во вкладке есть несохранённые правки» — only an edit of the geometry after the start keeps
+    # the tab as it is
+    from azimuth.project_actions import ProjectActions
+
+    water = Molecule('w', (Atom('O', 0, 0, 0), Atom('H', 0.96, 0, 0), Atom('H', -0.24, 0.93, 0)))
+    moved = Molecule('w', (Atom('O', 0, 0, 0.1), Atom('H', 0.96, 0, 0), Atom('H', -0.24, 0.93, 0)))
+
+    class Project:
+        @staticmethod
+        def read_structure(structure):
+            return structure, None
+
+    entry = {'attempts': [{'id': 'a1', 'input': water}]}
+    assert not ProjectActions._edited_since_start(water, Project, entry, 'a1')
+    assert ProjectActions._edited_since_start(moved, Project, entry, 'a1')
+    assert ProjectActions._edited_since_start(water, Project, entry, 'other')  # nothing to compare with

@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.48 — 29 November 2026
+
+- ### 0.249.48 — A calculation before saving stays in the project
+
+A molecule built from SMILES or drawn becomes the project of its tab before its first calculation: calculations are no longer lost when the project is saved later. «Save» only asks for the name. On the home page the stars of the nitro group now gently pulse. Also fixed what the eye check found: the progress of Psi4, NWChem and MOPAC, the multiplicity of xtb in the thermochemistry, the time of MOPAC, one numbering of the modes and the optimized geometry taken into the tab.
+
 ## 0.249.47 — 29 November 2026
 
 - ### 0.249.47 — The calculation in a separate window

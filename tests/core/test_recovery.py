@@ -272,6 +272,9 @@ def test_retains_recovery_when_save_dialog_is_cancelled_at_exit(windows, monkeyp
     path = window.recovery.session.path
     approve(monkeypatch, QMessageBox.StandardButton.Save)
     monkeypatch.setattr(QFileDialog, 'getSaveFileName', lambda *a, **k: ('', ''))
+    from PySide6.QtWidgets import QInputDialog  # a molecule of no project: the name of its project (0.249.48)
+
+    monkeypatch.setattr(QInputDialog, 'getText', lambda *a, **k: ('', False))
     # Act
     event = QCloseEvent()
     window.closeEvent(event)

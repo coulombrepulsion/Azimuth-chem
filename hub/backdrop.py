@@ -30,7 +30,9 @@
        is blurred) and shown under the panels moved by SHIFT and enlarged by GROW — as through thick glass.
 §4 SPECIFICATION
     shade(painter, rect, dark); shadows(painter, panels, dark); edge_shadow(painter, height, dark);
-    isolines() -> [(QPainterPath, alpha, width)] in (x, y − height of the page); draw_isolines(painter, height, ink);
+    isolines() -> [(QPainterPath, alpha, width)] in (x, y − height of the page); draw_isolines(painter, height, ink,
+    strength=1.0, nitro=True); pulse(t, k) -> (size, brightness); nitro_rect(height) -> QRectF;
+    draw_nitro_stars(painter, height, strength, t) — the stars of the nitro group pulsing (0.249.48);
     segments(field, xs, ys, level) -> array (n, 4) of x1, y1, x2, y2; chains(pieces) -> [[(x, y)]] (0.248.0);
     Gyro: angles, mode ('rest' | 'run' | 'settle'), moving, start(), leave(), advance(seconds) -> moving,
     size() -> px, picture(ink, ratio) -> QPixmap of size() × size() px;
@@ -260,7 +262,9 @@ def star(cx, cy, r):
     return QPolygonF(points)
 
 
-def draw_isolines(painter, height, ink, strength=1.0):
+def draw_isolines(painter, height, ink, strength=1.0, nitro=True):
+    """The isolines and the stars of the atoms; nitro=False leaves out the stars of the nitro group (the layer
+    draws them pulsing, draw_nitro_stars)."""
     painter.save()
     painter.translate(0, height)
     painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -273,8 +277,59 @@ def draw_isolines(painter, height, ink, strength=1.0):
     gold.setAlphaF(min(1.0, STAR_ALPHA * strength))
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(gold)
-    for ax, ay, weight in nitrobenzene():
+    atoms = nitrobenzene()
+    for ax, ay, weight in atoms if nitro else atoms[:-NITRO]:
         painter.drawPolygon(star(ax, ay, STAR_SIZE.get(weight, STAR_HEAVY)))
+    painter.restore()
+
+
+# the stars of the nitro group pulse on the home page (0.249.48, the owner: «можешь сделать, чтоб атомы нитрогруппы
+# в виде звезд на главной как бы пульсировали»): each grows and brightens and comes back, slowly, the three out of step
+# (N, then one O, then the other) — a twinkle, not a blink
+NITRO = 3  # the last atoms of nitrobenzene(): N and its two O
+PULSE_PERIOD = 2.8  # s
+PULSE_GROW = 0.35  # the star grows up to 1 + PULSE_GROW times
+PULSE_BRIGHT = 0.45  # and its alpha up to (1 + PULSE_BRIGHT) times
+HALO = 2.6  # the soft glow round a star, in radii of the star
+
+
+def pulse(t, k):
+    """(size, brightness) factors of the k-th star of the nitro group at the time t s: 1 at rest, at most
+    1 + PULSE_GROW and 1 + PULSE_BRIGHT; a smooth wave (½ − ½cos), the stars a third of a period apart."""
+    wave = 0.5 - 0.5 * math.cos(2 * math.pi * (t / PULSE_PERIOD - k / NITRO))
+    return 1 + PULSE_GROW * wave, 1 + PULSE_BRIGHT * wave
+
+
+def nitro_rect(height):
+    """The rectangle the pulsing stars and their glow cover at most, in the coordinates of the page."""
+    reach = STAR_HEAVY * (1 + PULSE_GROW) * HALO + 2
+    xs = [a[0] for a in nitrobenzene()[-NITRO:]]
+    ys = [a[1] + height for a in nitrobenzene()[-NITRO:]]
+    return QRectF(min(xs) - reach, min(ys) - reach, max(xs) - min(xs) + 2 * reach, max(ys) - min(ys) + 2 * reach)
+
+
+def draw_nitro_stars(painter, height, strength=1.0, t=0.0):
+    """The stars of the nitro group as they are at the time t s, each with a faint glow while it grows."""
+    from PySide6.QtGui import QRadialGradient
+
+    painter.save()
+    painter.translate(0, height)
+    painter.setPen(Qt.PenStyle.NoPen)
+    for k, (ax, ay, weight) in enumerate(nitrobenzene()[-NITRO:]):
+        size, bright = pulse(t, k)
+        r = STAR_SIZE.get(weight, STAR_HEAVY) * size
+        glow = QRadialGradient(QPointF(ax, ay), r * HALO)
+        inner, outer = QColor(STAR), QColor(STAR)
+        inner.setAlphaF(min(1.0, 0.22 * (bright - 1) / PULSE_BRIGHT * strength * STAR_ALPHA))
+        outer.setAlphaF(0.0)
+        glow.setColorAt(0.0, inner)
+        glow.setColorAt(1.0, outer)
+        painter.setBrush(glow)
+        painter.drawEllipse(QPointF(ax, ay), r * HALO, r * HALO)
+        gold = QColor(STAR)
+        gold.setAlphaF(min(1.0, STAR_ALPHA * strength * bright))
+        painter.setBrush(gold)
+        painter.drawPolygon(star(ax, ay, r))
     painter.restore()
 
 

@@ -280,7 +280,7 @@ def test_gaussian_and_psi4_jobs(tmp_path):
     assert spec.command == (str(psi4), f'{name}.dat', f'{name}.out', '-n', '1') and spec.env['PSI_SCRATCH'] == str(spec.folder)
     job = runner.Job(spec).start()
     assert wait(job) == 0 and runner.finished_normally('psi4', job.text(), job.code)
-    assert runner.progress('psi4', job.text()) == (1, -76.38)
+    assert runner.progress('psi4', job.text()) == (0, -76.38)  # an energy, no step of OPTKING
     assert job.stdout_text().strip() == 'psi4 says hello on stdout'
     with pytest.raises(ValueError):
         runner.prepare('psi4', psi4, WATER, Calculation(task='ЯМР (экранирование)'), (), tmp_path / 'jobs', NOW)
@@ -327,6 +327,23 @@ def test_milestones_in_the_order_they_appear():
     assert runner.milestones('gaussian', ' SCF Done:  E(RB3LYP) = -76.4\n Harmonic frequencies (cm**-1)')[1][0] == 'freq'
     assert runner.milestones('xtb', '*** convergence criteria satisfied after 9 iterations ***') == [('scf', 'Самосогласованное поле сошлось')]
     assert runner.milestones('psi4', '') == [] and runner.milestones('xtb', 'CHEMICAL SHIELDING SUMMARY') == []
+
+
+def test_the_stages_of_psi4_nwchem_and_mopac_optimizations_with_frequencies():
+    # the eye check of 2026-11-29 (docs/plans/EYE_CHECK.md): Psi4 showed «циклов оптимизации: 15» (the energies of the
+    # displaced geometries of its frequencies) and no «Геометрия оптимизирована», NWChem no «Термохимия посчитана»,
+    # MOPAC «Геометрия оптимизирована» before «Самосогласованное поле сошлось»
+    import gzip
+
+    data = Path(__file__).resolve().parents[1] / 'data'
+    psi4 = (data / 'psi4' / 'water_optfreq_psi4-1.11.out').read_text(encoding='utf-8')
+    assert psi4.count('Final Energy:') == 16 and runner.progress('psi4', psi4)[0] == 3  # 3 steps of OPTKING
+    assert [k for k, _ in runner.milestones('psi4', psi4)][-3:] == ['opt', 'freq', 'thermo']
+    with gzip.open(data / 'nwchem' / 'water_optfreq_b3lyp_d3bj_nwchem-7.3.out.gz', 'rt', encoding='utf-8') as f:
+        nwchem = f.read()
+    assert [k for k, _ in runner.milestones('nwchem', nwchem)][-2:] == ['freq', 'thermo']
+    mopac = (data / 'mopac' / 'ch2o_pm7_opt.out').read_text(encoding='utf-8')
+    assert [k for k, _ in runner.milestones('mopac', mopac)] == ['setup', 'scf', 'opt']
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='the fake ORCA tools are POSIX scripts')

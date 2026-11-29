@@ -410,6 +410,30 @@ def keep_loose_molecule(self):
     return path
 
 
+def adopt_loose_molecule(self):
+    """The molecule of no project shown (the tab «Новый проект» of a molecule built from SMILES, drawn, opened)
+    becomes a draft project — the project of this tab, shown — before a calculation, a search of conformers or
+    «Сохранить»: its calculations go into the folder of the project and are its attempts. Before, they went to
+    «Расчёты» and the project saved later had none of them; the search of conformers made the draft beside the tab
+    (a second «Новый проект»), and «Сохранить» wrote a .qcc of one molecule where the dialog of the system pointed
+    (the eye check of 2026-11-29, docs/plans/EYE_CHECK.md). An empty project of the tab takes the molecule
+    (attach_project_placeholder). → the path of the project, or None (nothing drawn, another tab)."""
+    if self.research_document_path() is not None:
+        return self.research_document_path()
+    if self.research_path() is not None:
+        if hasattr(self, 'attach_project_placeholder'):
+            self.attach_project_placeholder()
+        return self.research_document_path()
+    document = self.loose_molecule_document()
+    if document is None or not hasattr(self, 'document') or document is not self.document():
+        return None
+    kept = self.keep_drawn_as_drafts([document])
+    if not kept:
+        return None
+    self.register_project_tab(kept[0])  # the draft is the project of the tab shown
+    return self.research_document_path()
+
+
 def activate_loose_tab(self):
     """The tab «Новый проект» of a loose molecule chosen: «Компас · Молекула» with that molecule; Sextant
     shown stays Sextant (its page of a molecule)."""
@@ -542,4 +566,6 @@ def close_project_tab(self, index):
     else:
         self.new_document()
     self.refresh_project_navigation()
+    if hasattr(self, 'job_follow'):  # the card of a finished calculation of the tab closed goes too
+        self.job_follow()
     return True

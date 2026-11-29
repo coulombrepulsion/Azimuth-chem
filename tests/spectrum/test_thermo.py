@@ -184,3 +184,16 @@ def test_the_scheme_and_the_g_of_the_program():
     assert thermo.printed_gibbs('no thermochemistry') is None
     gaussian = 'Entering Gaussian System, Link 0=g16\n Gaussian, Inc.\n'
     assert not thermo.program_qrrho(gaussian)  # pure RRHO, as Gaussian
+
+
+def test_multiplicity_of_xtb():
+    # the eye check of 2026-11-29: the thermochemistry of an xtb result said «Мультиплетность в выводе не найдена —
+    # взята 1». xtb 6.7.1 prints no multiplicity — the «--uhf N» of its program call (written by Sextant) is N + 1:
+    # the methyl radical of Sextant, --uhf 1 (tests/data/xtb/ch3_uhf, 2026-11-29, Mac); without --uhf the default
+    # of xtb, the parity of its electrons (dvb: 50 electrons, no --uhf)
+    data = Path(__file__).parents[1] / 'data' / 'xtb'
+    radical = (data / 'ch3_uhf' / 'ch3_optfreq_uhf1_xtb-6.7.1.out').read_text(encoding='utf-8')
+    assert '--uhf 1' in radical and thermo.find_multiplicity(radical) == 2
+    dvb = (data / 'dvb_ir' / 'dvb_ir.out').read_text(encoding='utf-8')
+    assert '--uhf' not in dvb and thermo.find_multiplicity(dvb) == 1
+    assert thermo.find_multiplicity(dvb.replace(':  # electrons                        50', ':  # electrons                        51')) == 2

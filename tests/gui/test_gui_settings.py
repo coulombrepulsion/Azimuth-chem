@@ -1113,16 +1113,6 @@ def test_file_menu_tabs_clear_paste_and_name(window, app, tmp_path, monkeypatch)
     QApplication.clipboard().setText('CCO')
     assert window.file_tool.paste_structure() == 'smiles' and len(window.documents) == start + 1  # a new tab
     assert window.file_tool.paste_structure('not a structure at all') is None and len(errors) == 1
-    # «Сохранить»: the first time a name is asked (as «Сохранить как…»), then into the same file
-    target = tmp_path / 'ethanol.qcc'
-    asked = []
-    monkeypatch.setattr(window, 'save_text', lambda *a: (asked.append(a[0]),
-                                                          target.write_text(a[2], encoding='utf-8'), str(target))[2])
-    assert window.save_project() == str(target) and len(asked) == 1 and not window.dirty
-    window.dirty = True
-    assert window.save_project() == str(target) and len(asked) == 1 and not window.dirty  # no question
-    assert window.file_tool.tab_file() == target
-    assert window.save_project_as() == str(target) and len(asked) == 2
     # «Очистить»: the structure and what lies over it
     window.viewer.pinned = [(0, 1)]
     window.viewer.custom_labels = {0: 'X'}
@@ -1142,6 +1132,17 @@ def test_file_menu_tabs_clear_paste_and_name(window, app, tmp_path, monkeypatch)
     window.file_tool.close_other_tabs()
     assert len(window.documents) == 1
     assert window.file_tool.close_current_tab() and len(window.documents) == 1 and not window.molecule.atoms  # an empty one
+    window.load_molecule(read_xyz('3\nwater\nO 0 0 0\nH 0.96 0 0\nH -0.24 0.93 0\n'))
+    window.dirty = True
+    # «Сохранить» of a molecule of no project: the name of its draft project, then into it without a question (0.249.48;
+    # it was a .qcc of one molecule through the dialog of the system, in the folder that dialog showed last)
+    names = []
+    monkeypatch.setattr('PySide6.QtWidgets.QInputDialog.getText', lambda *a, **k: names.append(a) or ('Этанол', True))
+    monkeypatch.setattr(window, 'save_text', lambda *a: pytest.fail('the dialog of the system'))
+    path = window.save_project()
+    assert path and window.research_document_path() == Path(path) and len(names) == 1 and not window.dirty
+    window.dirty = True
+    assert window.save_project() == path and len(names) == 1 and not window.dirty  # no question
 
 
 def test_edit_menu_order_transform_planes(window, app, monkeypatch):

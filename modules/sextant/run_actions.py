@@ -29,6 +29,7 @@ class RunTool:
         '_job_seen',
         '_job_shown',
         '_show_job_card',
+        'adopt_loose_molecule',
         'apply_machine',
         'at_place',
         'attempt_of_job',
@@ -442,6 +443,11 @@ class RunTool:
             self.w.notify(tr('Поиск переходного состояния: начинайте со структуры, близкой к седлу (вершина скана, '
                              'середина пути NEB). Из минимума — как у воды — он может не сойтись и за сотни циклов.'),
                           12000)
+        if self.w.has('adopt_loose_molecule'):  # a molecule of no project: its draft project first, the
+            try:  # calculation is an attempt of it (the eye check of 2026-11-29)
+                self.w.adopt_loose_molecule()
+            except (OSError, ValueError, KeyError) as exc:
+                self.w.notify(tr('Молекула не записана в проект — расчёт пойдёт в папку расчётов: ') + str(exc), 12000)
         if getattr(self.w, 'where', 'local') == 'server':
             return self.run_on_server(beside)
         kind = self.w.program_kind()

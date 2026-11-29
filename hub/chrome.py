@@ -59,6 +59,7 @@ class Ornament(QWidget):
     # нижние картинки разделов пусть лучше немного просвечивают сквозь панели»)
     MARGIN = 240  # px left of the page the background is drawn for: what continues under the side panel (PanelGlass)
     TICK = 40  # ms between the frames of the gyroscope
+    PULSE_TICK = 50  # ms between the frames of the pulsing stars of the home page
     INTRO = 2.6  # s: the picture of a section moves this long after the section opens (0.246.0)
     CORNER = 340  # px: the square of the lower left corner a frame of that motion repaints
     PANEL = (120, 60)  # px: a surface at least this large throws a shadow
@@ -92,6 +93,12 @@ class Ornament(QWidget):
         self.timer = QTimer(self)
         self.timer.setInterval(self.TICK)
         self.timer.timeout.connect(self._tick)
+        # the stars of the nitro group pulse while the home page is seen (backdrop.draw_nitro_stars): their own slow
+        # timer, a frame repaints their rectangle only
+        self.pulse_timer = QTimer(self)
+        self.pulse_timer.setInterval(self.PULSE_TICK)
+        self.pulse_timer.timeout.connect(self._pulse_tick)
+        self._pulse_start = None
         # a panel moved or resized (the drawer of the structure slid out, a splitter dragged): the whole background
         # again, its glass under the panels where they are now — not the regions of the last frame of the gyroscope
         # (0.249.4, the owner: «При открытии панели структуры» the glass stayed in strips where the panels had stood)
@@ -161,7 +168,42 @@ class Ornament(QWidget):
         right, top = self.gyro.CENTRE
         return QRect(round(self.width() - right - side / 2), round(top - side / 2), side, side)
 
+    def pulse_time(self):
+        """s since the stars began to pulse (0 at rest: the stars as drawn still)."""
+        import time
+
+        return 0.0 if self._pulse_start is None else time.monotonic() - self._pulse_start
+
+    def pulse_rect(self):
+        from hub import backdrop
+
+        return backdrop.nitro_rect(self.height()).toAlignedRect()
+
+    def _pulse_tick(self):
+        if self.section != 'home' or not self.isVisible():
+            self.pulse_timer.stop()
+            return
+        self._frame = True
+        try:
+            self.repaint(self.pulse_rect())
+        finally:
+            self._frame = False
+
+    def _run_pulse(self):
+        from azimuth.polish import animations_allowed
+
+        if self.section == 'home' and self.isVisible() and animations_allowed():
+            if not self.pulse_timer.isActive():
+                import time
+
+                self._pulse_start = time.monotonic()
+                self.pulse_timer.start()
+        else:
+            self.pulse_timer.stop()
+            self._pulse_start = None
+
     def _run(self):
+        self._run_pulse()
         if (self.gyro.moving or self.intro is not None) and self.isVisible():
             if not self.timer.isActive():
                 import time
@@ -206,6 +248,8 @@ class Ornament(QWidget):
     def hideEvent(self, event):
         super().hideEvent(event)
         self.timer.stop()
+        self.pulse_timer.stop()
+        self._pulse_start = None
 
     @classmethod
     def is_surface(cls, widget):
@@ -422,6 +466,7 @@ class Ornament(QWidget):
             # (0.248.10: a whole painting took 12–15 ms — the change of theme, whose ink uncovers the window frame by
             # frame, stuttered); the gyroscope is drawn over it
             painter.drawPixmap(0, 0, self.still_picture(surfaces, opaque))
+            self.paint_pulse(painter, surfaces, opaque)
             self.paint_gyro(painter, surfaces, opaque)
         except Exception as exc:  # noqa: BLE001 — 0.91.52: the background ornament never stops the painting
             if not getattr(self, '_paint_error', False):  # written once; no window «Что-то пошло не так» in a paint
@@ -468,6 +513,19 @@ class Ornament(QWidget):
         self.paint_glass(painter)
         if gyro:
             self._azimuth(painter, glass=True)
+        painter.restore()
+
+    def paint_pulse(self, painter, surfaces, opaque=None):
+        """The stars of the nitro group on the home page, as they are now, on the bare page (under the panels the
+        glass shows them at rest)."""
+        if self.section != 'home':
+            return
+        from hub import backdrop
+
+        base = QRegion(self.rect()) if opaque is None or opaque.isEmpty() else QRegion(self.rect()).subtracted(opaque)
+        painter.save()
+        painter.setClipRegion(base.subtracted(surfaces))
+        backdrop.draw_nitro_stars(painter, self.height(), self.STRENGTH[self.dark], self.pulse_time())
         painter.restore()
 
     def paint_gyro(self, painter, surfaces, opaque=None):
@@ -536,7 +594,7 @@ class Ornament(QWidget):
                 backdrop.edge_shadow(painter, self.height(), self.dark)
                 backdrop.shadows(painter, self.panels, self.dark)
                 painter.setClipRegion(base)
-                self._art(painter)
+                self._art(painter, nitro=False)
                 painter.setClipping(False)
                 painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationOut)
                 painter.drawPixmap(0, 0, mask)
@@ -581,12 +639,15 @@ class Ornament(QWidget):
         self._art(painter)
         self._azimuth(painter)  # top right, in every section
 
-    def _art(self, painter):
+    STRENGTH = {False: 1.6, True: 1.5}  # of the isolines and the stars of the home page, by the theme (dark)
+
+    def _art(self, painter, nitro=True):
         """What lies still on the background: the isolines of the home page or the picture of the section."""
         if self.section == 'home':
             from hub import backdrop
 
-            backdrop.draw_isolines(painter, self.height(), self.ink, 1.5 if self.dark else 1.6)
+            # the still picture leaves the stars of the nitro group to paint_pulse; the glass keeps them at rest
+            backdrop.draw_isolines(painter, self.height(), self.ink, self.STRENGTH[self.dark], nitro=nitro)
         corner = {
             'sextant': self._sextant,
             'compass': self._compass,

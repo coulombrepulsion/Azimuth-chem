@@ -25,6 +25,18 @@ class Vibration:
         return self.frequency != 0 and self.vectors is not None and any(v != 0 for row in self.vectors for v in row)
 
 
+def shown_modes(modes):
+    """The modes the tables of Spectrum and Compass show and number from 1. ORCA prints the translations and
+    rotations as the first 6 (5) modes of exactly 0.00 cm⁻¹, Psi4 and NWChem leave them out but number the vibrations
+    from 7, xtb from 1 — the eye check of 2026-11-29 saw three numberings of one molecule. Left out: exactly 0 cm⁻¹
+    with no displacement (ORCA prints zero vectors for them); a computed low mode, an acoustic mode of a crystal
+    at Γ (0.0 with its translation, CP2K) stay. The number of the program is Vibration.index."""
+    def trivial(m):
+        return m.frequency == 0.0 and (m.vectors is None or not any(v for row in m.vectors for v in row))
+
+    return tuple(m for m in modes if not trivial(m))
+
+
 def _validate_mode(mode):
     """Reject invalid values before they reach normalization or the renderer."""
     if not isfinite(mode.frequency):

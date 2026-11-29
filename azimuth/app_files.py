@@ -29,6 +29,14 @@ def save_project(self):
     """Ctrl+S («Сохранить»): into the project file of the tab without a question; a tab without one is
     saved as «Сохранить как…». → the path, or None."""
     self.attach_project_placeholder()
+    if self.research_document_path() is None and hasattr(self, 'adopt_loose_molecule'):
+        # a molecule of no project (built from SMILES, drawn): its draft project, then the name of the project — not
+        # the dialog of the system in the folder it showed last with «project.qcc» (the eye check of 2026-11-29)
+        try:
+            self.adopt_loose_molecule()
+        except (OSError, ValueError, KeyError) as exc:
+            self.error(exc)
+            return None
     if self.research_document_path() and projects_is_draft(self.research_path()):
         try:
             return self.save_project_tab()

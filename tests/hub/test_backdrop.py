@@ -257,3 +257,66 @@ def test_round_corners_of_a_card_are_page(app):
     assert region.contains(QPoint(200, 150)) and not region.contains(QPoint(101, 101))  # the corner is not the card
     assert region.contains(QPoint(112, 101))
     host.close()
+
+
+def test_the_stars_of_the_nitro_group_pulse(app, tmp_path, monkeypatch):
+    # 0.249.48, the owner: «чтоб атомы нитрогруппы в виде звезд на главной как бы пульсировали» — at rest at t = 0,
+    # the largest and brightest half a period later, the three a third of a period apart; the still picture leaves
+    # them to the layer, which repaints only their rectangle while the home page is seen
+    assert backdrop.pulse(0.0, 0) == (1.0, 1.0)
+    size, bright = backdrop.pulse(backdrop.PULSE_PERIOD / 2, 0)
+    assert size == pytest.approx(1 + backdrop.PULSE_GROW) and bright == pytest.approx(1 + backdrop.PULSE_BRIGHT)
+    assert backdrop.pulse(backdrop.PULSE_PERIOD / 2 + backdrop.PULSE_PERIOD / 3, 1) == pytest.approx((size, bright))
+    assert backdrop.pulse(backdrop.PULSE_PERIOD, 2) != backdrop.pulse(backdrop.PULSE_PERIOD, 0)  # out of step
+    nitrogen = backdrop.nitrobenzene()[-backdrop.NITRO]
+    assert nitrogen[2] == 7.0
+
+    def alpha_at_n(**options):
+        image = _image(1200, 760)
+        painter = QPainter(image)
+        backdrop.draw_isolines(painter, 760, QColor('#2a62b8'), **options)
+        painter.end()
+        return image.pixelColor(round(nitrogen[0]), round(nitrogen[1] + 760)).alpha()
+
+    assert alpha_at_n() > alpha_at_n(nitro=False)  # the star of N left out
+    rect = backdrop.nitro_rect(760)
+    for x, y, _ in backdrop.nitrobenzene()[-backdrop.NITRO:]:
+        assert rect.contains(x, y + 760)
+    small, large = _image(1200, 760), _image(1200, 760)
+    for image, t in ((small, 0.0), (large, backdrop.PULSE_PERIOD / 2)):
+        painter = QPainter(image)
+        backdrop.draw_nitro_stars(painter, 760, 1.6, t)
+        painter.end()
+    lit = [sum(image.pixelColor(x, y).alpha() > 0 for x in range(rect.toAlignedRect().left(), rect.toAlignedRect().right(), 2)
+               for y in range(rect.toAlignedRect().top(), rect.toAlignedRect().bottom(), 2)) for image in (small, large)]
+    assert lit[1] > lit[0] > 0  # grown and glowing
+
+    from PySide6.QtCore import QSettings
+
+    from hub.window import HubWindow
+    import hub.window_sections as sections
+    import azimuth.polish as polish
+
+    monkeypatch.setattr(polish, 'animations_allowed', lambda *a, **k: True)
+    window = HubWindow(preferences=QSettings(str(tmp_path / 'h.ini'), QSettings.Format.IniFormat))
+    try:
+        window.resize(1200, 800)
+        window.show()
+        window.show_section(sections.HOME, animate=False)
+        app.processEvents()
+        ornament = window.ornament
+        assert ornament.pulse_timer.isActive() and ornament.pulse_timer.interval() == ornament.PULSE_TICK
+        assert ornament.pulse_rect().width() < 400  # a frame repaints the stars only
+        ornament._pulse_tick()
+        window.show_section('sextant', animate=False)
+        assert not ornament.pulse_timer.isActive()
+        window.show_section(sections.HOME, animate=False)
+        assert ornament.pulse_timer.isActive()
+        window.hide()
+        assert not ornament.pulse_timer.isActive()
+    finally:
+        window.studio.dirty = False
+        for document in window.studio.all_documents():
+            document.dirty = False
+        window.close()
+        window.deleteLater()

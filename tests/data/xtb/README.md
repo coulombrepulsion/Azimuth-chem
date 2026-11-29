@@ -7,6 +7,12 @@ Whole files of `data/XTB/basicXTB6.6.1/` (xtb 6.6.1): `dvb_sp/` (dvb_sp.out, dvb
 wbo), `dvb_opt/` (dvb_opt.out, dvb_opt.xyz, charges, wbo, xtbopt.log, xtbopt.xyz), `dvb_ir/` (dvb_ir.out,
 dvb_ir.xyz, charges, wbo, g98.out, vibspectrum). Used by `tests/spectrum/test_xtb.py` (Azimuth, 2026-10-23, Jane).
 
+## Azimuth's own
+
+`ch3_uhf/ch3_optfreq_uhf1_xtb-6.7.1.out` — the methyl radical from SMILES `[CH3]`, «Оптимизация + частоты», charge 0,
+multiplicity 2, the input of Sextant (`--gfn 2 --chrg 0 --uhf 1 --ohess`), xtb 6.7.1 of Azimuth on macOS, 2026-11-29
+(the MCP server, `azimuth_run`). The multiplicity of xtb — its «program call» (`tests/spectrum/test_thermo.py`).
+
 ## Licence of the data (cclib)
 
 BSD 3-Clause License
