@@ -97,10 +97,17 @@ class TableTools(QObject):
         self._pending = False
         header = table.horizontalHeader()
         header.setSectionsClickable(True)
-        try:  # a click on the header sorts; it no longer selects the whole column
-            header.sectionPressed.disconnect(table.selectColumn)
-        except (RuntimeError, TypeError, SystemError):
-            pass
+        # a click on the header sorts; it no longer selects the whole column. PySide6 warns (RuntimeWarning «Failed to
+        # disconnect») when Qt made that connection itself, not from Python — the usual case; the warning said nothing
+        # and filled the output of the tests (some 2300 per run)
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', RuntimeWarning)
+            try:
+                header.sectionPressed.disconnect(table.selectColumn)
+            except (RuntimeError, TypeError, SystemError):
+                pass
         header.sectionClicked.connect(self.clicked)
         if header.contextMenuPolicy() == Qt.ContextMenuPolicy.DefaultContextMenu:
             header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

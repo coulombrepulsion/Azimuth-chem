@@ -59,6 +59,22 @@ def test_the_panel_of_the_density_shows_no_window_of_its_own(hub, app):
     assert watch.seen == []
 
 
+def settled(app, read, ms=8000, still=1.0):
+    """The value once it has not changed for `still` s (the slide of a drawer done), at most ms: a fixed wait read
+    it in the middle of the slide on a loaded computer."""
+    import time
+
+    end, value, since = time.monotonic() + ms / 1000, read(), time.monotonic()
+    while time.monotonic() < end:
+        wait(app, 0.05)
+        now = read()
+        if abs(now - value) > 1e-6:
+            value, since = now, time.monotonic()
+        elif time.monotonic() - since >= still:
+            break
+    return value
+
+
 def test_crystal_and_back_keep_the_model_in_place_and_the_surface_lit(hub, app):
     # 0.249.19, the owner: going «Кристалл → Молекула» with the panel of the result open, the molecule «продолжает
     # сдвигать каждый раз вправо», and «сбрасывается выделение, какая функция построена». The shift of a tab is kept
@@ -85,13 +101,13 @@ def test_crystal_and_back_keep_the_model_in_place_and_the_surface_lit(hub, app):
     drawer.shown, drawer.shown_source = ('choice', key), source
     drawer.refresh_lights()
     assert item.font(0).bold()
-    before = studio.viewer.pan.x()
+    before = settled(app, lambda: studio.viewer.pan.x())  # the drawer slid in and the model moved with it
     for _ in range(3):
         studio.crystal_tool.set_compass_mode('crystal')
         wait(app, 0.5)
         studio.crystal_tool.set_compass_mode('molecule')
-        wait(app, 0.8)
-        assert abs(studio.viewer.pan.x() - before) < 1.0, (before, studio.viewer.pan.x())
+        now = settled(app, lambda: studio.viewer.pan.x())
+        assert abs(now - before) < 1.0, (before, now)
     if studio.surface_source is source:  # still on the model: still lit and chosen
         lit = next(i for i in drawer.surface_items() if drawer.current_choice(i) == key)
         assert drawer.shown == ('choice', key) and lit.font(0).bold() and drawer.current_choice() == key

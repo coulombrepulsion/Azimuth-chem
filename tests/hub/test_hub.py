@@ -1615,6 +1615,19 @@ def test_the_glass_follows_a_panel_that_moved(hub, app):
     app.processEvents()
 
 
+def _until(check, ms=5000):
+    """Wait for a state of the window (its layout and animations) rather than a fixed time: a loaded computer
+    lays the window out later, and a fixed wait failed there."""
+    import time
+
+    end = time.monotonic() + ms / 1000
+    while time.monotonic() < end:
+        if check():
+            return True
+        QTest.qWait(20)
+    return bool(check())
+
+
 def test_the_card_of_the_molecule_keeps_its_lines_whole_beside_the_panel_of_structures(hub, app):
     # 0.249.7, the owner: «В секстанте при разворачивании списка структур текст криво сворачивается» — on a window of
     # about 1130 px the lines of the molecule were wrapped into a column of 100 px beside the model and ran under
@@ -1628,31 +1641,51 @@ def test_the_card_of_the_molecule_keeps_its_lines_whole_beside_the_panel_of_stru
     try:
         st.project_menu_button.setChecked(True)
         st.toggle_project_molecules()
-        QTest.qWait(1000)
-        assert st.calc_card.width() < 480 and not st.calc_picture.isVisible()
-        assert st.state_info.geometry().bottom() < st.time_estimate.geometry().top()
+        assert _until(lambda: st.calc_card.width() < 480 and not st.calc_picture.isVisible())
+        assert _until(lambda: st.state_info.geometry().bottom() < st.time_estimate.geometry().top())
         assert st.state_info.width() > 180  # the room of the model given to the lines
         assert st.preview_card.geometry().top() > st.calc_card.geometry().bottom()
         st.project_menu_button.setChecked(False)
         st.toggle_project_molecules()
         hub.resize(1600, 900)
-        QTest.qWait(1000)
-        assert st.calc_card.width() >= 480 and st.calc_picture.isVisible()
-        # 0.249.8: the picture folds away in its time, not at once (the owner: «молекула в секстанте слишком резко
-        # пропадает»); what the file is — in «?» by its title, not under it
-        fold = st.calc_picture_fold
-        fold.set(False)
-        QTest.qWait(fold.MS // 2)
-        assert 0 < st.calc_picture.width() < fold.FULL
-        QTest.qWait(fold.MS + 150)
-        assert not st.calc_picture.isVisible()
-        fold.set(True)
-        QTest.qWait(fold.MS + 150)
-        assert st.calc_picture.isVisible() and st.calc_picture.width() == fold.FULL
+        assert _until(lambda: st.calc_card.width() >= 480 and st.calc_picture.isVisible()
+                      and st.calc_picture.width() == st.calc_picture_fold.FULL)
+        # the fold itself (its widths in between) — test_the_picture_of_the_card_folds_in_its_time: here the card
+        # sets it back by itself on every resize, and a test that folded a wide card raced with it
         assert 'Файл можно править прямо здесь' in st.input_help_button.toolTip()
     finally:
         st.project_menu_button.setChecked(False)
         st.slide_project_pane(False, animate=False)
+
+
+def test_the_picture_of_the_card_folds_in_its_time(app):
+    # 0.249.8, the owner: «молекула в секстанте слишком резко пропадает» — the picture goes through the widths between,
+    # in PictureFold.MS, and comes back whole; on its own widget, whatever the speed of the computer
+    from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
+
+    from modules.sextant.calculation_page import PictureFold
+
+    host = QWidget()
+    row = QHBoxLayout(host)
+    picture = QLabel('model')
+    row.addWidget(picture)
+    row.addWidget(QLabel('lines'), 1)
+    fold = PictureFold(picture)
+    fold.apply(1.0)
+    host.show()
+    try:
+        widths = []
+        fold.motion.valueChanged.connect(lambda *_: widths.append(picture.width()))
+        fold.set(False)
+        assert _until(lambda: not picture.isVisible())
+        assert any(0 < w < fold.FULL for w in widths)  # through the widths between, not at once
+        fold.set(True)
+        assert _until(lambda: picture.isVisible() and picture.width() == fold.FULL
+                      and fold.motion.state() != fold.motion.State.Running)
+        fold.set(True)  # the same again: nothing moves
+        assert fold.motion.state() != fold.motion.State.Running and picture.width() == fold.FULL
+    finally:
+        host.close()
 
 
 def test_the_card_of_the_molecule_does_not_jump_while_the_panel_of_structures_slides(hub, app):
