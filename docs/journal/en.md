@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.42 — 29 November 2026
+
+- ### 0.249.42 — Charges and DI of the bonds of a metal
+
+For molecules with a metal QTAIM now also computes the Bader charges of the atoms and the delocalization indices. Every bond of a metal shows how many electron pairs it shares, the charge of the metal and the kind of ligand — neutral, anion or cation. So an ion pair with a nitrate is told from the coordination to an ether. The pseudopotential of ORCA files is read correctly too: the charges of heavy atoms were wrong.
+
 ## 0.249.41 — 29 November 2026
 
 - ### 0.249.41 — Bonds of a metal

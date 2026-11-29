@@ -78,6 +78,7 @@ class Result:
     error: str = ''
     notes: tuple = ()
     artifact: object = None  # the copy analysed — attempt id, name, SHA-256
+    aim: dict | None = None  # {'charges', 'di'} of the AIM atoms (headless_qtaim: the bonds of a metal)
 
 
 def wavefunction_of(item):
@@ -132,6 +133,11 @@ def analyse(program, items, cores=1, step=None, run=None, ledger=None):
             cps, text, _number, warnings = run(program, copy, cores, inner)
             orbital_set = read_orbitals(copy.read_text(encoding='utf-8-sig', errors='replace'))
             topology = density.topology_from(cps, orbital_set, warnings)
+            if 'Core electrons' in text:  # Multiwfn put the core back (EDF): the note of a density without it is wrong
+                import dataclasses
+
+                topology = dataclasses.replace(topology, notes=tuple(
+                    n for n in topology.notes if not n.startswith(tr('В расчёте есть эффективный потенциал остова'))))
         except InterruptedError:
             if record is not None:
                 book.finish(record, tr('прервано'))
@@ -185,6 +191,22 @@ def _ratio(point):
     return abs(point.potential) / point.kinetic if point.kinetic and point.kinetic > 1e-12 else None
 
 
+def _metal_charges(result):
+    """«Cs1 +0.846; Sr2 +1.71» — the AIM charges of the metals of a molecule, '' without them."""
+    if not result.aim or result.aim.get('charges') is None:
+        return ''
+    q = result.aim['charges']
+    return '; '.join(f'{s}{k + 1} {q[k]:+.3f}' for k, s in enumerate(result.symbols)
+                     if s in contacts.METALS and k < len(q))
+
+
+def _di(result, point):
+    di = (result.aim or {}).get('di')
+    if di is None or len(point.atoms) != 2 or max(point.atoms) >= di.shape[0]:
+        return ''
+    return f'{di[point.atoms[0], point.atoms[1]]:.3f}'
+
+
 def _num(value, digits):
     return '' if value is None else f'{value:.{digits}f}'
 
@@ -193,9 +215,10 @@ def tables(results):
     summary_header = [tr('Молекула'), 'n', 'b', 'r', 'c', 'n − b + r − c', tr('химические связи'),
                       tr('координационные'), tr('ионные'), tr('металл–металл'), tr('водородные'),
                       tr('галогенные'), tr('халькогенные'), tr('пниктогенные'), tr('тетрельные'), tr('вдВ-контакты'),
-                      tr('связи без BCP'), tr('сильнейшая водородная'), tr('E ≈, ккал/моль'), tr('Примечание')]
+                      tr('связи без BCP'), tr('сильнейшая водородная'), tr('E ≈, ккал/моль'), tr('q(AIM) металлов'),
+                      tr('Примечание')]
     bond_header = [tr('Молекула'), '№', tr('Атомы'), tr('Взаимодействие'), 'ρ', '∇²ρ', 'ε', 'G', 'V', 'H', '|V|/G',
-                   tr('E ≈, ккал/моль')]
+                   tr('E ≈, ккал/моль'), 'DI']
     contact_header = None
     summary, bonds, weak = [], [], []
     for result in results:
@@ -215,7 +238,8 @@ def tables(results):
         summary.append([result.name, counts['n'], counts['b'], counts['r'], counts['c'], top.poincare_hopf,
                         tally['covalent'], *(tally[kind] for kind in NAMED), unseen,
                         contacts.chain(strongest, symbols) if strongest else '',
-                        _num(strongest.energy if strongest else None, 2), '; '.join(result.notes)])
+                        _num(strongest.energy if strongest else None, 2), _metal_charges(result),
+                        '; '.join(result.notes)])
         number = 0
         for point in top.points:
             if point.kind != 'bond':
@@ -227,7 +251,7 @@ def tables(results):
                           f'{point.rho:.6f}', f'{point.laplacian:+.6f}',
                           '' if point.ellipticity is None else f'{point.ellipticity:.4f}', f'{point.kinetic:.6f}',
                           f'{point.potential:+.6f}', f'{point.energy:+.6f}', _num(_ratio(point), 3),
-                          _num(contact.energy if contact else None, 2)])
+                          _num(contact.energy if contact else None, 2), _di(result, point)])
         header, rows = contacts.table(result.contacts, symbols)
         contact_header = contact_header or header
         weak += [[result.name] + row for row in rows]

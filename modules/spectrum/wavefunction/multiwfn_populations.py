@@ -23,7 +23,9 @@
     core_electrons(text, count) -> np.ndarray; parse_basins(text, count) -> ([np.ndarray of count values per
     integration], left_out: [float per integration]);
     run_hirshfeld(program, path, cores=1, step=None, timeout=600) -> (charges, text);
-    run_basins(program, path, nuclear, spin=False, cores=1, step=None, timeout=3600) -> (charges, spins | None, text).
+    run_basins(program, path, nuclear, spin=False, cores=1, step=None, timeout=3600) -> (charges, spins | None, text);
+    AIM_BONDS; run_aim_bonds(program, path, nuclear, cores=1, step=None, timeout=3600) -> (charges, di, li, text) —
+    the charges and the delocalization indices of the AIM atoms in one run (the bonds of a metal, contacts.py).
 §7 TESTS tests/spectrum/test_multiwfn_populations.py.
 """
 
@@ -44,6 +46,29 @@ _CORE = re.compile(r'^\s*[A-Za-z]{1,3}\(\s*(\d+)\)\s+Core electrons:\s*(\d+)', r
 _TOTAL_ROW = re.compile(r'^\s*(\d+)\s+(-?\d+\.\d+)\s+\d+\.\d+\s+\d+\.\d+\s*$')  # «basin integral volumes»
 # the same table by atom («atom (C ) basin integral volumes»), as Multiwfn printed it for the spin density
 _ATOM_ROW = re.compile(r'^\s*(\d+)\s*\(\s*[A-Za-z]{1,3}\s*\)\s+\d+\s+(-?\d+\.\d+)\s+\d+\.\d+\s+\d+\.\d+\s*$')
+
+
+# the charges and, in the same basins, LI and DI of the AIM atoms: 4 (LI and DI) → 2 (the mixed grid: exact for the core
+# orbitals) → n (no LIDI.txt) — recorded on CsF of ORCA with def2-ECP (tests/data/multiwfn/csf_ecp/basins_lidi_*.txt)
+AIM_BONDS = ('17', '1', '1', '2', '7', '2', '1', '4', '2', 'n', '-10', 'q')
+
+
+def run_aim_bonds(program, path, nuclear, cores=1, step=None, timeout=3600):
+    """The AIM charges (Z_eff + core − N) and the AIM delocalization indices of one run of the basins:
+    (charges tuple, di (n, n) ndarray, li ndarray, text)."""
+    from modules.spectrum.analysis import delocalization
+
+    nuclear = np.asarray(nuclear, dtype=float)
+    text, _ = multiwfn._run(program, path, AIM_BONDS, cores, step, timeout)
+    results, left_out = parse_basins(text, len(nuclear))
+    lidi = delocalization.parse_aim_lidi(text)
+    if not results or lidi is None:
+        raise ValueError(tr('Multiwfn не проинтегрировал бассейны AIM. Конец его вывода:') + '\n' + multiwfn._tail(text))
+    if abs(left_out[0]) > 0.01:
+        raise ValueError(tr(f'В бассейнах без ядра (ненуклеарные аттракторы) {left_out[0]:.3f} e — заряды атомов AIM '
+                            'не определены однозначно.'))
+    charges = tuple(float(v) for v in nuclear + core_electrons(text, len(nuclear)) - results[0])
+    return charges, lidi['di'], lidi['li'], text
 
 
 def basin_answers(spin=False):

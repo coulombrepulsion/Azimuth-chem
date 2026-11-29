@@ -20,6 +20,12 @@ MCP-инструмент azimuth_qtaim(paths, cores = 7)»).
     not assumed: the atoms with an ECP read from the Molden file ([Pseudo]), the output of Multiwfn for its lines
     about EDF; a molecule with an ECP and no such line gets the note «EDF не загружена» in its row (`edf` of the
     molecule: True, False, None — no ECP).
+§2a THE BONDS OF A METAL (the owner, 2026-11-29: «добавь» — the AIM charges and the delocalization indices)
+    A molecule with a metal (contacts.METALS) gets one more run of Multiwfn: the AIM basins integrated once for the
+    charges and for LI and DI (multiwfn_populations.run_aim_bonds: 17 → … → 7 → 4); its contacts are named again with
+    them (contacts.classify(…, aim)): DI of every bond, the AIM charge of the metal, the charge of the ligand as a
+    whole — neutral, anion, cation. CsF B3LYP/def2-SVP: q(Cs) +0.846, q(F) −0.845, DI 0.551. metals=False skips it
+    (minutes for a large complex).
 §3 THE JOB
     main(argv) — `python -m azimuth.headless_qtaim --out <folder> --cores 7 <output> …`: a process of its own, started
     by headless.Jobs.start_qtaim; its lines are the log azimuth_status shows; the result JSON at the end.
@@ -98,11 +104,15 @@ def edf_loaded(multiwfn_text):
     return any(marker in (multiwfn_text or '') for marker in EDF_MARKERS)
 
 
-def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=print, analyse=None, measure=None):
+def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=print, analyse=None, measure=None,
+        metals=True, basins=None):
     from modules.spectrum.wavefunction import batch_qtaim, field_tables, multiwfn
 
     analyse = analyse or batch_qtaim.analyse
     measure = measure or multiwfn.run_topology
+    from modules.spectrum.wavefunction import multiwfn_populations
+
+    basins = basins or multiwfn_populations.run_aim_bonds
     out = Path(out_folder)
     out.mkdir(parents=True, exist_ok=True)
     if program is None:
@@ -116,14 +126,14 @@ def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=prin
         molecules.append(entry)
         if not path.is_file():
             entry['error'] = 'нет такого файла'
-            log('  ' + entry['error'])
+            log('  ✗ ' + entry['error'])
             continue
         text = path.read_text(encoding='utf-8', errors='replace')
         try:
             molden = molden_of(path, orca)
         except ValueError as exc:
             entry['error'] = str(exc)
-            log('  ' + entry['error'])
+            log('  ✗ ' + entry['error'])
             results.append(batch_qtaim.Result(base_of(path).name, None, error=str(exc)))
             continue
         entry['molden'] = str(molden)
@@ -144,13 +154,15 @@ def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=prin
                 found[0].notes = tuple(found[0].notes) + (
                     'EDF не загружена: остовная плотность атомов с ECP ({}) не учтена.'.format(
                         ', '.join(entry['ecp_atoms'])),)
+        if metals and found and not found[0].error:
+            _metal_bonds(found[0], program, molden, cores, item.charge, basins, entry, log)
         results.extend(found)
         for result in found:
             if result.error:
                 entry['error'] = result.error
-                line = 'ошибка: ' + result.error
+                line = '✗ ошибка: ' + result.error
             else:
-                line = f'точек: {len(result.topology.points) + len(result.topology.nuclei)}'
+                line = f'✓ точек: {len(result.topology.points) + len(result.topology.nuclei)}'
             if entry['ecp_atoms']:
                 line += f'; ECP: {", ".join(entry["ecp_atoms"])}, EDF: {"да" if entry["edf"] else "нет"}'
             log('  ' + line)
@@ -166,6 +178,28 @@ def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=prin
     (out / RESULT).write_text(json.dumps(value, ensure_ascii=False, indent=1, default=str), encoding='utf-8')
     log(f'Готово: таблицы в {out}')
     return value
+
+
+def _metal_bonds(result, program, molden, cores, charge, basins, entry, log):
+    """The AIM charges and DI of a molecule with a metal; its contacts named again with them."""
+    from modules.spectrum.analysis import contacts
+    from modules.spectrum.readers.orbital_files import read_orbitals
+
+    if not any(s in contacts.METALS for s in result.symbols):
+        return
+    log('  заряды AIM и индексы делокализации (металл)…')
+    try:
+        orbital_set = read_orbitals(Path(molden).read_text(encoding='utf-8-sig', errors='replace'))
+        charges, di, _li, _text = basins(program, molden, orbital_set.charges, cores, None)
+    except (OSError, ValueError, KeyError, IndexError) as exc:
+        message = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+        entry['aim_error'] = message
+        result.notes = tuple(result.notes) + ('заряды AIM и DI не получены: ' + message,)
+        log('  ' + result.notes[-1])
+        return
+    result.aim = {'charges': tuple(charges), 'di': di}
+    result.contacts = contacts.classify(orbital_set.molecule, result.topology, charge, result.aim)
+    entry['aim_charges'] = [round(float(q), 4) for q in charges]
 
 
 def _configured():
@@ -188,6 +222,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog='azimuth.headless_qtaim')
     parser.add_argument('--out', required=True)
     parser.add_argument('--cores', type=int, default=7)
+    parser.add_argument('--no-metals', action='store_true')
     parser.add_argument('paths', nargs='+')
     args = parser.parse_args(argv)
     orca, program = _configured()
@@ -196,7 +231,7 @@ def main(argv=None):
         print(line, flush=True)
 
     try:
-        run(args.paths, args.out, max(1, args.cores), orca, program, log=say)
+        run(args.paths, args.out, max(1, args.cores), orca, program, log=say, metals=not args.no_metals)
     except ValueError as exc:
         say(f'Ошибка: {exc}')
         return 2

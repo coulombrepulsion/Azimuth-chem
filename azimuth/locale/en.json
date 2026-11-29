@@ -6688,5 +6688,14 @@
   "Характер связи: {}": "Character of the bond: {}",
   "координационные": "coordination",
   "ионные": "ionic",
-  "Критической точки связи нет: связь по расстоянию (d ≤ {} суммы ковалентных радиусов).": "No bond critical point: the bond is named by the distance (d ≤ {} of the sum of the covalent radii)."
+  "Критической точки связи нет: связь по расстоянию (d ≤ {} суммы ковалентных радиусов).": "No bond critical point: the bond is named by the distance (d ≤ {} of the sum of the covalent radii).",
+  "нейтральный лиганд": "neutral ligand",
+  "анион": "anion",
+  "катион": "cation",
+  "q(M), e": "q(M), e",
+  "q(лиганда), e": "q(ligand), e",
+  "q(AIM) металлов": "AIM q of the metals",
+  "Индекс делокализации AIM: {} (общих электронных пар)": "AIM delocalization index: {} (shared electron pairs)",
+  "Заряд AIM металла: {} e": "AIM charge of the metal: {} e",
+  "Заряд AIM лиганда: {} e — {}": "AIM charge of the ligand: {} e — {}"
 }

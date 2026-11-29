@@ -10,6 +10,7 @@ import json
 import shutil
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from azimuth import headless, headless_qtaim
@@ -19,6 +20,22 @@ from modules.spectrum.wavefunction import multiwfn
 DATA = Path(__file__).resolve().parents[1] / 'data' / 'multiwfn' / 'csf_ecp'
 NAME = 'CsF_B3LYP_def2-SVP'
 STDOUT = (DATA / 'topology_2026.7.15.txt').read_text(encoding='utf-8')
+BASINS = (DATA / 'basins_lidi_2026.7.15.txt').read_text(encoding='utf-8')
+
+
+def recorded_basins(calls=None):
+    """multiwfn_populations.run_aim_bonds on the recorded output of Multiwfn for CsF (17 → … → 7 → 4)."""
+    from modules.spectrum.analysis import delocalization
+    from modules.spectrum.wavefunction import multiwfn_populations as mp
+
+    def basins(program, path, nuclear, cores, step):
+        if calls is not None:
+            calls.append((tuple(nuclear), cores))
+        results, _ = mp.parse_basins(BASINS, len(nuclear))
+        lidi = delocalization.parse_aim_lidi(BASINS)
+        charges = tuple(float(v) for v in np.asarray(nuclear, float) + mp.core_electrons(BASINS, len(nuclear)) - results[0])
+        return charges, lidi['di'], lidi['li'], BASINS
+    return basins
 
 
 def recorded(text=STDOUT, calls=None):
@@ -51,9 +68,9 @@ def test_the_names_and_the_charge():
 
 def test_csf_with_the_core_of_caesium(tmp_path):
     output = copied(tmp_path)
-    calls, lines = [], []
+    calls, lines, aim = [], [], []
     value = headless_qtaim.run([output], tmp_path / 'tables', 7, program='Multiwfn', log=lines.append,
-                               measure=recorded(calls=calls))
+                               measure=recorded(calls=calls), basins=recorded_basins(aim))
     assert calls == [('.input', 7)]  # one file, on 7 cores
     molecule = value['molecules'][0]
     assert molecule['ecp_atoms'] == ['Cs1'] and molecule['edf'] is True and not molecule['error']
@@ -62,19 +79,27 @@ def test_csf_with_the_core_of_caesium(tmp_path):
     assert 'EDF' not in rows[0][-1]
     bonds = value['tables']['bonds']['rows']
     assert [(r[1], r[2]) for r in bonds] == [('b1', 'Cs1–F2')]
-    assert bonds[0][3] == 'ионная Cs1–F2 (частично ковалентная)'  # F⁻: a monoatomic ion; |V|/G 1.02
+    # F⁻: a monoatomic ion, an anion by its AIM charge; |V|/G 1.02; DI of the AIM basins 0.551 (Multiwfn 17 → 4)
+    assert bonds[0][3] == 'ионная Cs1–F2 (анион; частично ковалентная; DI 0.55)' and bonds[0][-1] == '0.551'
+    assert aim == [((9.0, 9.0), 7)]  # the charges of the valence ([Pseudo] of orca_2mkl): 46 core electrons by EDF
+    assert value['molecules'][0]['aim_charges'] == [0.8461, -0.8455]
+    assert value['tables']['summary']['rows'][0][-2] == 'Cs1 +0.846'
+    weak = value['tables']['contacts']
+    row = weak['rows'][0]
+    assert row[weak['header'].index('q(M), e')] == '+0.846' and row[weak['header'].index('Лиганд')] == 'анион'
     assert float(bonds[0][4]) == 0.056103 and float(bonds[0][5]) == 0.265989
     for name in ('summary', 'bonds', 'contacts'):
         assert (tmp_path / 'tables' / f'qtaim_{name}.csv').is_file()
     saved = json.loads((tmp_path / 'tables' / headless_qtaim.RESULT).read_text(encoding='utf-8'))
     assert saved['tables']['bonds']['rows'] == bonds
-    assert lines[0] == f'[1/1] {NAME}.out' and 'ECP: Cs1, EDF: да' in lines[1]
+    assert lines[0] == f'[1/1] {NAME}.out' and lines[1].startswith('  заряды AIM')
+    assert lines[2].startswith('  ✓ точек: 3') and 'ECP: Cs1, EDF: да' in lines[2]
 
 
 def test_without_the_core_it_is_said(tmp_path):
     output = copied(tmp_path)
     plain = '\n'.join(line for line in STDOUT.splitlines() if 'EDF' not in line and 'Core electrons' not in line)
-    value = headless_qtaim.run([output], tmp_path / 'tables', 7, program='Multiwfn', log=lambda line: None,
+    value = headless_qtaim.run([output], tmp_path / 'tables', 7, program='Multiwfn', metals=False, log=lambda line: None,
                                measure=recorded(plain))
     assert value['molecules'][0]['edf'] is False
     assert 'EDF не загружена' in value['tables']['summary']['rows'][0][-1]
@@ -92,11 +117,11 @@ def test_the_molden_file_made_from_the_gbw(tmp_path, monkeypatch):
         return target
 
     monkeypatch.setattr(runner, 'molden_from_gbw', orca_2mkl)
-    value = headless_qtaim.run([output], tmp_path / 'tables', 7, orca='/opt/orca/orca', program='Multiwfn',
+    value = headless_qtaim.run([output], tmp_path / 'tables', 7, orca='/opt/orca/orca', program='Multiwfn', metals=False,
                                log=lambda line: None, measure=recorded())
     assert made == [(f'{NAME}.gbw', '/opt/orca/orca')]
     assert value['molecules'][0]['molden'].endswith(f'{NAME}.molden.input')
-    headless_qtaim.run([output], tmp_path / 'again', 7, program='Multiwfn', log=lambda line: None,
+    headless_qtaim.run([output], tmp_path / 'again', 7, program='Multiwfn', metals=False, log=lambda line: None,
                        measure=recorded())
     assert len(made) == 1  # it is there now: not made again
 
@@ -107,7 +132,7 @@ def test_what_cannot_be_done(tmp_path, monkeypatch):
 
     monkeypatch.setattr(runner, 'molden_from_gbw', no_gbw)
     output = copied(tmp_path, molden=False)
-    value = headless_qtaim.run([output, tmp_path / 'none.out'], tmp_path / 'tables', program='Multiwfn',
+    value = headless_qtaim.run([output, tmp_path / 'none.out'], tmp_path / 'tables', program='Multiwfn', metals=False,
                                log=lambda line: None, measure=recorded())
     assert [m['error'] for m in value['molecules']] == [f'нет файла {NAME}.gbw', 'нет такого файла']
     assert value['tables']['summary']['rows'][0][0] == NAME
@@ -141,7 +166,7 @@ def test_the_state_of_the_job(tmp_path):
             return self.code
 
     log = tmp_path / 'q.log'
-    log.write_text('[1/2] a.out\n  точек: 5\n[2/2] b.out\n', encoding='utf-8')
+    log.write_text('[1/2] a.out\n  заряды AIM…\n  ✓ точек: 5\n[2/2] b.out\n  заряды AIM…\n', encoding='utf-8')
     jobs = headless.Jobs()
     jobs.jobs['q1'] = {'kind': 'qtaim', 'process': Done(None), 'log': log, 'out': tmp_path / 'out',
                        'paths': ['a.out', 'b.out'], 'started': 0}
@@ -152,3 +177,16 @@ def test_the_state_of_the_job(tmp_path):
     jobs.jobs['q1']['process'] = Done(0)
     state = jobs.status('q1')
     assert state['state'] == 'done' and state['result'] == {'files': {}}
+
+
+def test_the_valence_under_an_ecp_and_the_di_of_the_basins():
+    from modules.spectrum.analysis import delocalization
+    from modules.spectrum.readers.orbital_files import read_orbitals
+
+    # [Pseudo] «Cs 1 9» of orca_2mkl: the charge of the nucleus in the file is that of the valence (Z 55 − 46)
+    orbitals = read_orbitals((DATA / f'{NAME}.molden.input').read_text(encoding='utf-8'))
+    assert orbitals.charges == (9, 9) and [a.symbol for a in orbitals.molecule.atoms] == ['Cs', 'F']
+    lidi = delocalization.parse_aim_lidi(BASINS)
+    assert lidi['di'][0, 1] == pytest.approx(0.55122875) and list(lidi['li']) == [7.87857, 9.56903]
+    assert lidi['li'].sum() + lidi['di'][0, 1] == pytest.approx(18.0, abs=5e-3)  # the 18 electrons of the valence (integration ±0.002)
+    assert delocalization.parse_aim_lidi('no matrix') is None

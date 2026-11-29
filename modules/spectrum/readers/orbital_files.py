@@ -271,9 +271,23 @@ def _molden_candidates(shells):
         yield 'Psi4 <= 1.3.2 (Cartesian)', renormalized, 1 / _monomial_factors(shells, PSI4_CARTESIAN)
 
 
+def _pseudo(body):
+    """[Pseudo] of orca_2mkl: «Cs 1 9» — the atom (from 1) and the charge of its valence under an ECP."""
+    found = {}
+    for line in body:
+        f = line.split()
+        if len(f) >= 3:
+            try:
+                found[int(f[1])] = int(float(f[2]))
+            except ValueError:
+                break
+    return found
+
+
 def read_molden(text):
     flags = set()
     atoms = charges = gto = mo = None
+    pseudo = {}
     title = ''
     for name, rest, body in _sections(text):
         key = name.replace(' ', '')
@@ -289,6 +303,8 @@ def read_molden(text):
             title = next((line.strip() for line in body if line.strip()), '')
         elif key == 'atoms':
             atoms, charges = _atoms(rest, body)
+        elif key == 'pseudo':
+            pseudo = _pseudo(body)
         elif key == 'gto':
             gto = _gto(body)
         elif key == 'mo':
@@ -297,6 +313,8 @@ def read_molden(text):
             raise ValueError('Slater-type orbitals ([STO]) are not supported')
     if atoms is None or gto is None or mo is None:
         raise ValueError('a Molden file with orbitals needs the sections [Atoms], [GTO] and [MO]')
+    if pseudo:  # an ECP (orca_2mkl): [Atoms] keeps Z, the charge of the valence is that of [Pseudo]
+        charges = [pseudo.get(k + 1, z) for k, z in enumerate(charges)]
     shells = []
     for centre, letter, exponents, coefficients in gto:
         if not 0 <= centre < len(atoms):

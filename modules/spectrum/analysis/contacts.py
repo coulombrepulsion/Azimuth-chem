@@ -33,6 +33,15 @@ HEADER
     238, 383; Espinosa 2002): |V|/G < 1 electrostatic (closed shell, H > 0 — the bonds of the alkali and alkaline-earth
     ions), 1–2 partly covalent (dative, H < 0, ∇²ρ > 0 — most bonds of the d metals with their ligands), > 2 covalent.
     A metal bond without a BCP is named by the distance: d ≤ METAL_FACTOR (Rcov_M + Rcov_L).
+    With the AIM atoms (aim: the charges and the delocalization indices of one integration of the basins,
+    multiwfn_populations.run_aim_bonds — the owner, 2026-11-29, «добавь»): every bond gets DI(A, B) — the electron
+    pairs the two atoms share (Fradera, Austen, Bader 1999): a few hundredths to ~0.2 for an electrostatic bond of an
+    s-block ion, 0.3–0.6 dative, ~1 a single covalent bond —, a bond of a metal also the AIM charge of the metal and
+    the charge of its ligand as a whole (the sum over the atoms of the ligand: the component of the graph without the
+    bonds of the metals): |q| < LIGAND_CHARGE neutral (a crown ether, water), ≤ −LIGAND_CHARGE an anion (nitrate, a
+    halide, OH⁻ — the bond of a cation and an anion: an ion pair), ≥ LIGAND_CHARGE a cation. The DI depends on the
+    method (HF less than DFT) and is that of the basins of ρ, not of the fuzzy atoms of the tab «Делокализация» (for
+    CsF those give 1.13 against 0.55 of AIM: the fuzzy boundary of two atoms of very different sizes is wrong).
     |V|/G at the BCP (Espinosa 2002): < 1 pure closed shell (H > 0), 1–2 the transit region (H < 0, ∇²ρ > 0),
     > 2 shared shell (covalent).
     Hydrogen-bond energy (Emamian 2019, CCSD(T) binding energies of 42 complexes, ρ at B3LYP-D3(BJ)/ma-TZVPP):
@@ -55,7 +64,8 @@ HEADER
 §3 APPLICATIONS modules/spectrum/views/density_view.py: the column «Взаимодействие» of the detailed table of the points,
     the contacts without a BCP under it, the CSV table «<stem>_qtaim_contacts.csv» in «Анализ».
 §4 SPECIFICATION
-    classify(molecule, topology=None, charge=0) -> tuple of Contact, the BCP contacts first in the order of the
+    classify(molecule, topology=None, charge=0, aim=None) -> tuple of Contact (with aim: di, metal_charge,
+        ligand_charge, ligand), the BCP contacts first in the order of the
         topology, then those without a BCP by distance.
     Contact(kind 'covalent' | 'coordination' | 'ionic' | 'metal' | 'hydrogen' | 'halogen' | 'chalcogen' | 'pnictogen' |
         'tetrel' | 'vdw', atoms (i, j)
@@ -120,6 +130,8 @@ METALS = frozenset(
     'Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Ac Th Pa U Np Pu Am Cm'.split())
 METAL_FACTOR = 1.15  # a bond of a metal without a BCP: d ≤ 1.15 (Rcov_M + Rcov_L) — Cs–O of 18-crown-6 3.1 Å (3.57)
 METAL_KINDS = ('coordination', 'ionic', 'metal')
+LIGAND_CHARGE = 0.5  # e: the AIM charge of a ligand from which it is an anion (≤ −0.5) or a cation (≥ 0.5)
+LIGANDS = {'neutral': 'нейтральный лиганд', 'anion': 'анион', 'cation': 'катион'}
 ELECTRONEGATIVE = {'C', 'N', 'O', 'F', 'S', 'Se', 'Cl', 'Br', 'I'}  # Pauling χ > 2.20 (H)
 NUCLEOPHILES = {'N', 'O', 'F', 'P', 'S', 'Cl', 'As', 'Se', 'Br', 'Sb', 'Te', 'I'}
 HOLES = (('halogen', {'Cl', 'Br', 'I', 'At'}), ('chalcogen', {'S', 'Se', 'Te', 'Po'}),
@@ -153,6 +165,10 @@ class Contact:
     strength: str | None = None
     intra: bool = False
     by_bcp: bool = False  # a hydrogen bond at an angle under HB_ANGLE, named for its BCP
+    di: float | None = None  # the AIM delocalization index of the pair (with aim)
+    metal_charge: float | None = None  # the AIM charge of the metal, e (a bond of a metal, with aim)
+    ligand_charge: float | None = None  # the AIM charge of the ligand of the partner as a whole, e
+    ligand: str | None = None  # 'neutral' | 'anion' | 'cation' (LIGANDS)
 
 
 def _angle(a, b, c):
@@ -279,7 +295,36 @@ def strength(value, charged=False):
     return 'very weak' if size < 2.5 else 'weak-medium'
 
 
-def classify(molecule, topology=None, charge=0):
+def classify(molecule, topology=None, charge=0, aim=None):
+    """aim — {'charges': AIM charges by atom, 'di': (n, n) delocalization indices} of the same structure, or None."""
+    from dataclasses import replace
+
+    found = _classify(molecule, topology, charge)
+    if not aim or aim.get('charges') is None or aim.get('di') is None:
+        return found
+    q, di = list(aim['charges']), aim['di']
+    n = len(molecule.atoms)
+    if len(q) != n or getattr(di, 'shape', (0, 0))[0] != n:
+        return found
+    symbols = [a.symbol for a in molecule.atoms]
+    xyz = [tuple(float(c) for c in a.position) for a in molecule.atoms]
+    group = _components(_bonds(symbols, xyz))
+    out = []
+    for c in found:
+        i, j = c.atoms
+        extra = {'di': float(di[i, j])}
+        if c.kind in ('coordination', 'ionic') and c.site is not None and c.acceptor is not None:
+            ligand = sum(q[k] for k in range(n) if group[k] == group[c.acceptor] and symbols[k] not in METALS)
+            extra.update(metal_charge=float(q[c.site]), ligand_charge=float(ligand),
+                         ligand='anion' if ligand <= -LIGAND_CHARGE else 'cation' if ligand >= LIGAND_CHARGE
+                         else 'neutral')
+        elif c.kind == 'metal':
+            extra.update(metal_charge=float(q[c.site]))
+        out.append(replace(c, **extra))
+    return tuple(out)
+
+
+def _classify(molecule, topology=None, charge=0):
     atoms = [a for a in molecule.atoms]
     symbols = [a.symbol for a in atoms]
     xyz = [tuple(float(c) for c in a.position) for a in atoms]
@@ -370,7 +415,10 @@ def label(contact, symbols):
     text = tr(NAMES[contact.kind])
     if contact.kind in METAL_KINDS:
         text += ' ' + chain(contact, symbols)
-        return text + (f' ({character(contact)})' if character(contact) else '')
+        words = [w for w in (tr(LIGANDS[contact.ligand]) if contact.ligand in LIGANDS else '', character(contact)) if w]
+        if contact.di is not None:
+            words.append(f'DI {contact.di:.2f}')
+        return text + (f' ({"; ".join(words)})' if words else '')
     if contact.kind in ORDER:
         text += ' ' + chain(contact, symbols)
         if contact.acceptor is not None and symbols[contact.acceptor] == 'C':
@@ -390,6 +438,13 @@ def detail(contact, symbols):
         lines.append(tr(REGIONS[contact.region]))
         if contact.kind in METAL_KINDS:
             lines.append(tr('Характер связи: {}').format(character(contact)))
+    if contact.di is not None:
+        lines.append(tr('Индекс делокализации AIM: {} (общих электронных пар)').format(f'{contact.di:.3f}'))
+    if contact.metal_charge is not None:
+        lines.append(tr('Заряд AIM металла: {} e').format(f'{contact.metal_charge:+.3f}'))
+    if contact.ligand_charge is not None:
+        lines.append(tr('Заряд AIM лиганда: {} e — {}').format(f'{contact.ligand_charge:+.3f}',
+                                                               tr(LIGANDS[contact.ligand])))
     if contact.point is None and contact.kind in METAL_KINDS:
         lines.append(tr('Критической точки связи нет: связь по расстоянию (d ≤ {} суммы ковалентных радиусов).')
                      .format(f'{METAL_FACTOR:.2f}'))
@@ -408,7 +463,7 @@ def detail(contact, symbols):
 
 def table(contacts, symbols):
     header = [tr('Тип'), tr('Атомы'), 'd, Å', tr('Σ r(вдВ), Å'), tr('Угол, °'), 'BCP', 'ρ', '|V|/G',
-              tr('E ≈, ккал/моль'), tr('Характер')]
+              tr('E ≈, ккал/моль'), tr('Характер'), 'DI', tr('q(M), e'), tr('q(лиганда), e'), tr('Лиганд')]
     rows = []
     for c in contacts:
         if c.kind == 'covalent':
@@ -419,5 +474,9 @@ def table(contacts, symbols):
                      '' if c.angle is None else f'{c.angle:.1f}', tr('да') if p is not None else tr('нет'),
                      '' if p is None else f'{p.rho:.5f}', '' if ratio is None else f'{ratio:.3f}',
                      '' if c.energy is None else f'{c.energy:.2f}',
-                     character(c) if c.kind in METAL_KINDS else ''])
+                     character(c) if c.kind in METAL_KINDS else '',
+                     '' if c.di is None else f'{c.di:.3f}',
+                     '' if c.metal_charge is None else f'{c.metal_charge:+.3f}',
+                     '' if c.ligand_charge is None else f'{c.ligand_charge:+.3f}',
+                     tr(LIGANDS[c.ligand]) if c.ligand in LIGANDS else ''])
     return header, rows

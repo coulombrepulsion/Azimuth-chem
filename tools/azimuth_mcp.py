@@ -214,12 +214,16 @@ TOOLS = [
                                              'orca_2mkl when missing), the critical points by Multiwfn and the '
                                              'contacts named, as «QTAIM для очереди» does; the core density of atoms '
                                              'with an ECP from the EDF library of Multiwfn (checked; a molecule '
-                                             'without it is noted). The tables summary, bonds, contacts as CSV and '
+                                             'without it is noted). A molecule with a metal: the AIM charges and the '
+                                             'delocalization indices too (metals=false skips them) — the bonds of the '
+                                             'metal named coordination | ionic | metal–metal, with DI, q(M) and the '
+                                             'charge of the ligand. The tables summary, bonds, contacts as CSV and '
                                              'qtaim_result.json in out_folder. Returns a job id; follow it with '
                                              'azimuth_status (the tables are in its result when done).',
      'inputSchema': {'type': 'object', 'properties': {
          'paths': {'type': 'array', 'items': {'type': 'string'}}, 'cores': {'type': 'integer', 'default': 7},
-         'out_folder': {'type': 'string'}}, 'required': ['paths', 'out_folder']}},
+         'out_folder': {'type': 'string'}, 'metals': {'type': 'boolean', 'default': True}},
+         'required': ['paths', 'out_folder']}},
 ]
 
 
@@ -310,7 +314,8 @@ class Server:
         if name == 'azimuth_tests':
             return self.jobs.start_tests(args['profile'], args.get('area'), args.get('options') or ())
         if name == 'azimuth_qtaim':
-            return self.jobs.start_qtaim(args['paths'], args['out_folder'], args.get('cores') or 7)
+            return self.jobs.start_qtaim(args['paths'], args['out_folder'], args.get('cores') or 7,
+                                         args.get('metals', True) is not False)
         raise ValueError(f'unknown tool {name!r}')
 
     def handle(self, message):

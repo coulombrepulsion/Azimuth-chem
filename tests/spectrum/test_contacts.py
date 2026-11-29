@@ -62,8 +62,8 @@ def test_water_dimer_hydrogen_bond_with_its_bcp():
     assert contacts.label(hb, symbols) == 'водородная O1–H3···O4'
     assert 'Emamian' in contacts.detail(hb, symbols) and contacts.by_point(found)[id(hb.point)] is hb
     header, rows = contacts.table(found, symbols)
-    assert rows[0][:2] == ['водородная', 'O1–H3···O4'] and rows[0][5] == 'да' and rows[0][-2] == '-4.61'
-    assert rows[0][-1] == ''  # the character column is that of the bonds of a metal
+    assert rows[0][:2] == ['водородная', 'O1–H3···O4'] and rows[0][5] == 'да' and rows[0][8] == '-4.61'
+    assert rows[0][header.index('Характер')] == '' and rows[0][header.index('DI')] == ''  # a metal's; with aim
 
 
 def test_hydrogen_bond_without_a_bcp_and_charged_energy():
@@ -172,4 +172,27 @@ def test_the_bonds_of_a_metal():
     near = contacts.classify(molecule([('Cs', 0, 0, 0)] + methane), topology(bcp(0, 2, 0.004)))
     assert [(c.kind, c.atoms) for c in near] == [('vdw', (0, 2))]
     header, rows = contacts.table(found, ['Cs', 'O', 'C', 'C'])
-    assert header[-1] == 'Характер' and rows[0][0] == 'координационная' and rows[0][-1] == 'электростатическая'
+    assert rows[0][0] == 'координационная' and rows[0][header.index('Характер')] == 'электростатическая'
+
+
+def test_the_ligand_and_the_di_of_a_bond_of_a_metal():
+    # Cs at an ether (neutral: its atoms sum to 0) and at a fluoride (an anion); the AIM numbers given
+    rows = ether(3.10) + [('F', -2.35, 0.0, 0.0)]
+    q = (0.85, -1.1, 0.55, 0.55, -0.85)
+    di = np.zeros((5, 5))
+    di[0, 1] = di[1, 0] = 0.08
+    di[0, 4] = di[4, 0] = 0.55
+    found = contacts.classify(molecule(rows), topology(bcp(0, 1, 0.012), bcp(0, 4, 0.056, 0.066, -0.0674)), 0,
+                              {'charges': q, 'di': di})
+    ether_bond = next(c for c in found if c.atoms == (0, 1))
+    ion = next(c for c in found if c.atoms == (0, 4))
+    assert ether_bond.kind == 'coordination' and ether_bond.ligand == 'neutral' and ether_bond.di == 0.08
+    assert ether_bond.metal_charge == 0.85 and ether_bond.ligand_charge == pytest.approx(0.0)
+    assert ion.kind == 'ionic' and ion.ligand == 'anion' and ion.ligand_charge == -0.85
+    symbols = ['Cs', 'O', 'C', 'C', 'F']
+    assert contacts.label(ether_bond, symbols) == 'координационная Cs1–O2 (нейтральный лиганд; электростатическая; DI 0.08)'
+    assert 'Заряд AIM лиганда: −0.850 e — анион'.replace('−', '-') in contacts.detail(ion, symbols)
+    header, table_rows = contacts.table(found, symbols)
+    assert table_rows[0][header.index('DI')] == '0.080' and table_rows[0][header.index('Лиганд')] == 'нейтральный лиганд'
+    # without the AIM numbers, or with numbers of another structure, as before
+    assert contacts.classify(molecule(rows), None, 0, {'charges': q[:2], 'di': di})[0].di is None

@@ -26,6 +26,7 @@
     parse_lidi(text) -> {'di': (n, n) ndarray, 'li': (n) ndarray}; parse_rings(text) -> {'pdi': [float], 'flu':
     [float], 'mci': [(value, normalized)]}; HOMA_PARAMETERS {(element, element): (R_opt Å, α)}; homa(molecule, ring) ->
     float | None (a bond without parameters); rings(molecule, bonds, sizes=(5, 6, 7)) -> [tuple of atoms in order];
+    parse_aim_lidi(text) -> {'di', 'li'} | None (the AIM basins, multiwfn_populations.run_aim_bonds);
     LIDI, ring_answers(rings) -> tuple; run_lidi(program, path, cores=1, step=None) -> (result, text);
     run_rings(program, path, rings, cores=1, step=None) -> (result, text).
 §7 TESTS tests/spectrum/test_delocalization.py.
@@ -93,6 +94,28 @@ def parse_lidi(text):
         li = np.zeros(di.shape[0])
         for a, v in block:
             li[a - 1] = v
+    return {'di': di, 'li': li}
+
+
+def parse_aim_lidi(text):
+    """DI and LI of the AIM basins by atom (basin analysis 17 → 4 of Multiwfn: «Total delocalization index matrix
+    (atom index)», «Total localization index (atom index):» — «1:  7.87073    2:  9.57841»); None when not printed."""
+    heads = [m.start() for m in re.finditer(r'\*+ Total delocalization index matrix \(atom index\) \*+', text)]
+    if not heads:
+        return None
+    di = _matrix(text, heads[-1])
+    if di is None:
+        return None
+    li = np.zeros(di.shape[0])
+    found = [m.end() for m in re.finditer(r'Total localization index \(atom index\):', text)]
+    if found:
+        for line in text[found[-1]:].splitlines()[1:]:
+            pairs = re.findall(rf'(\d+):\s*({NUMBER})', line)
+            if not pairs:
+                break
+            for a, v in pairs:
+                if 1 <= int(a) <= len(li):
+                    li[int(a) - 1] = float(v)
     return {'di': di, 'li': li}
 
 

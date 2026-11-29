@@ -24,7 +24,7 @@ state and its result — the same code Sextant and Spectrum use; and the checks 
     programs(configured=None) -> {kind: path | None}; options(kind) -> {tasks, methods, bases, solvents, dispersions};
     molecule(spec) -> (Molecule, charge | None, multiplicity | None); calculation(settings, base=None) -> Calculation;
     preview(kind, spec, settings) -> text; Jobs: start_calculation(kind, spec, settings, root=None, program=None),
-    start_tests(profile, area=None, options=()), start_qtaim(paths, out_folder, cores=7),
+    start_tests(profile, area=None, options=()), start_qtaim(paths, out_folder, cores=7, metals=True),
     status(id, lines=40), stop(id), listing(); result(path, kind=None,
     settings=None) -> dict (energy, convergence, frequencies, thermochemistry, problems and the doctor's remedies).
 §7 TESTS tests/core/test_headless.py.
@@ -511,7 +511,7 @@ class Jobs:
                             'started': time.time()}
         return {'job': ident, 'log': str(log), 'command': ' '.join(args[1:])}
 
-    def start_qtaim(self, paths, out_folder, cores=7):
+    def start_qtaim(self, paths, out_folder, cores=7, metals=True):
         """QTAIM of ORCA outputs, one after another on `cores` processes (azimuth/headless_qtaim.py) — a process of
         its own, its log as that of the tests, the tables in out_folder."""
         paths = [str(Path(p).expanduser()) for p in (paths or [])]
@@ -528,7 +528,7 @@ class Jobs:
         ident = self._id('qtaim')
         log = folder / f'{ident}.log'
         handle = open(log, 'w', encoding='utf-8')
-        args = [self.python, '-m', 'azimuth.headless_qtaim', '--out', str(out), '--cores', str(max(1, int(cores)))] + paths
+        args = [self.python, '-m', 'azimuth.headless_qtaim', '--out', str(out), '--cores', str(max(1, int(cores)))] + ([] if metals else ['--no-metals']) + paths
         group = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else {'start_new_session': True}
         process = subprocess.Popen(args, cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT,
                                    env={**os.environ, 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8'}, **group)
@@ -542,7 +542,7 @@ class Jobs:
         code = entry['process'].poll()
         text = entry['log'].read_text(encoding='utf-8', errors='replace')
         state = 'running' if code is None else 'done' if code == 0 else 'stopped' if entry.get('stopped') else 'failed'
-        done = len(re.findall(r'^  \S', text, re.M))  # one indented line — its outcome — for every file finished
+        done = len(re.findall(r'^  [✓✗]', text, re.M))  # the line of its outcome for every file finished
         out = {'job': ident, 'state': state, 'exit_code': code, 'seconds': round(time.time() - entry['started']),
                'progress': f'{done}/{len(entry["paths"])}', 'out_folder': str(entry['out']),
                'tail': '\n'.join(text.splitlines()[-lines:])}
