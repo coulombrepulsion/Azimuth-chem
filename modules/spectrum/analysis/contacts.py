@@ -21,6 +21,18 @@ HEADER
     2.25 Å, 107°). The nucleophile: N, O, F, P, S, Cl, As, Se, Br, Sb, Te, I, or
     an unsaturated carbon (fewer than four neighbours: a π system). Everything else close enough — a van der Waals
     contact (H···H, C···C of stacked rings …). Two atoms bonded covalently are a chemical bond.
+    Bonds of a metal (METALS: the s, d and f blocks, Al, Ga, In, Tl; Sn, Pb, Bi stay σ-hole atoms) are named apart, by
+    the structure, and their character by the BCP (the owner, 2026-11-29: «нужно различать связи с металлами… есть же
+    еще ионные и другие. для комплексов координационные связи важны»):
+        coordination — the metal and a donor atom of a polyatomic ligand (a nucleophile above with a covalent
+            neighbour of its own: O of a crown ether, a cryptand, water, nitrate; N of an amine; an unsaturated C);
+        ionic — the metal and a monoatomic ion (an atom with no covalent neighbour: F⁻, Cl⁻, O²⁻, H⁻ — CsF, MgO);
+        metal–metal — two metals;
+        an H or a saturated C of a ligand near the metal (Cs···H–C of a cryptand) — a van der Waals contact.
+    Their character (CHARACTERS, Bianchi et al., Acta Cryst. B 2000, 56, 802; Macchi, Sironi, Coord. Chem. Rev. 2003,
+    238, 383; Espinosa 2002): |V|/G < 1 electrostatic (closed shell, H > 0 — the bonds of the alkali and alkaline-earth
+    ions), 1–2 partly covalent (dative, H < 0, ∇²ρ > 0 — most bonds of the d metals with their ligands), > 2 covalent.
+    A metal bond without a BCP is named by the distance: d ≤ METAL_FACTOR (Rcov_M + Rcov_L).
     |V|/G at the BCP (Espinosa 2002): < 1 pure closed shell (H > 0), 1–2 the transit region (H < 0, ∇²ρ > 0),
     > 2 shared shell (covalent).
     Hydrogen-bond energy (Emamian 2019, CCSD(T) binding energies of 42 complexes, ρ at B3LYP-D3(BJ)/ma-TZVPP):
@@ -31,7 +43,9 @@ HEADER
     σ-hole bonds there is no general relation (Kuznetsov, Int. J. Quantum Chem. 2019, 119, e25869: only per pair of
     atoms, method and basis): no energy is given.
 §2 ALGORITHM
-    Covalent bonds: d ≤ BOND_FACTOR (Rcov_i + Rcov_j) (Cordero 2008 radii). The pairs looked at: every BCP with its two
+    Covalent bonds: d ≤ BOND_FACTOR (Rcov_i + Rcov_j) (Cordero 2008 radii; the heavy metals in HEAVY), the bonds of
+    a metal left out of this graph (a ligand keeps only its own bonds: a monoatomic ion is one with none). The bonds of
+    a metal: every BCP with a metal, and every pair metal–atom with d ≤ METAL_FACTOR (Rcov_M + Rcov_L). The pairs looked at: every BCP with its two
     atoms, and every pair not bonded and more than three bonds apart (or in different molecules) with
     d ≤ Rvdw_i + Rvdw_j + TOLERANCE (Bondi; Mantina 2009 for the elements Bondi has not). A pair is tried in both
     directions (electrophilic site → nucleophile) for every kind, in the order hydrogen, halogen, chalcogen,
@@ -43,12 +57,15 @@ HEADER
 §4 SPECIFICATION
     classify(molecule, topology=None, charge=0) -> tuple of Contact, the BCP contacts first in the order of the
         topology, then those without a BCP by distance.
-    Contact(kind 'covalent' | 'hydrogen' | 'halogen' | 'chalcogen' | 'pnictogen' | 'tetrel' | 'vdw', atoms (i, j)
-        sorted, donor (R or D) | None, site (the H or the σ-hole atom) | None, acceptor | None, distance Å,
+    Contact(kind 'covalent' | 'coordination' | 'ionic' | 'metal' | 'hydrogen' | 'halogen' | 'chalcogen' | 'pnictogen' |
+        'tetrel' | 'vdw', atoms (i, j)
+        sorted, donor (R or D) | None, site (the H or the σ-hole atom; the metal) | None, acceptor (the donor atom of
+        the ligand, the ion) | None, distance Å,
         vdw_sum Å, angle ° | None, point CriticalPoint | None, region 'closed' | 'transit' | 'shared' | None,
         energy kcal/mol | None, strength 'very weak' | 'weak-medium' | 'medium' | 'strong' | None, intra bool,
         by_bcp bool — a hydrogen bond named at an angle under HB_ANGLE for its BCP).
-    by_point(contacts) -> {id(point): Contact}. label(contact, symbols) -> 'водородная O1–H3···O4' (translated).
+    by_point(contacts) -> {id(point): Contact}. label(contact, symbols) -> 'водородная O1–H3···O4',
+        'координационная Sr1–O5 (электростатическая)' (translated). character(contact) -> 'электростатическая' | ….
     detail(contact, symbols) -> the criteria in words (a tooltip). table(contacts, symbols) -> (header, rows).
 §5 PROCEDURES -- below.
 §6 IMPLEMENTATION NOTES
@@ -60,7 +77,8 @@ HEADER
 §7 TEST CASES (tests/spectrum/test_contacts.py)
     water dimer (S22): O–H···O, 174°, with a BCP of ρ 0.024 the energy −223.08·0.024 + 0.7423; the same contact found
     without a BCP; CF3Br···NH3 halogen; a type II Br···Br; (CH3)2S···O chalcogen; PF3···NH3 pnictogen; SiF4···NH3
-    tetrel; CH4 dimer van der Waals; a bent C–Br···N (120°) is van der Waals; the BCP of a covalent O–H; a C–H···O at
+    tetrel; Cs⁺·18-crown-6 coordination Cs–O, CsF ionic (closed shell), Cu–Cu metal–metal, Cs···H–C van der Waals,
+    the same Cs–O without a BCP by the distance; CH4 dimer van der Waals; a bent C–Br···N (120°) is van der Waals; the BCP of a covalent O–H; a C–H···O at
     107° (as the methyl of caffeine) a hydrogen bond with a BCP in the ranges — not without one, nor with ρ or ∇²ρ out
     of them, nor at 85°.
 §8 ERROR ANALYSIS
@@ -88,7 +106,20 @@ COVALENT = {'H': 0.31, 'Li': 1.28, 'Be': 0.96, 'B': 0.84, 'C': 0.76, 'N': 0.71, 
             'Co': 1.26, 'Ni': 1.24, 'Cu': 1.32, 'Zn': 1.22, 'Ga': 1.22, 'Ge': 1.20, 'As': 1.19, 'Se': 1.20, 'Br': 1.20,
             'Pd': 1.39, 'Ag': 1.45, 'Cd': 1.44, 'In': 1.42, 'Sn': 1.39, 'Sb': 1.39, 'Te': 1.38, 'I': 1.39, 'Xe': 1.40,
             'Pt': 1.36, 'Au': 1.36, 'Hg': 1.32, 'Tl': 1.45, 'Pb': 1.46, 'Bi': 1.48, 'Po': 1.40, 'At': 1.50}  # Cordero 2008
-VDW = {**BONDI, 'B': 1.92, 'Al': 1.84, 'Ge': 2.11, 'Sb': 2.06, 'Bi': 2.07, 'Po': 1.97, 'At': 2.02}  # + Mantina 2009
+# Cordero 2008, the metals COVALENT has not (as descriptors.EXTRA_RADII and coordination.MORE_RADII); Mn, Fe, Co low spin
+HEAVY = {'Rb': 2.20, 'Cs': 2.44, 'Fr': 2.60, 'Sr': 1.95, 'Ba': 2.15, 'Ra': 2.21, 'Sc': 1.70, 'Ti': 1.60, 'V': 1.53,
+         'Cr': 1.39, 'Mn': 1.39, 'Y': 1.90, 'Zr': 1.75, 'Nb': 1.64, 'Mo': 1.54, 'Tc': 1.47, 'Ru': 1.46, 'Rh': 1.42,
+         'La': 2.07, 'Ce': 2.04, 'Pr': 2.03, 'Nd': 2.01, 'Pm': 1.99, 'Sm': 1.98, 'Eu': 1.98, 'Gd': 1.96, 'Tb': 1.94,
+         'Dy': 1.92, 'Ho': 1.92, 'Er': 1.89, 'Tm': 1.90, 'Yb': 1.87, 'Lu': 1.87, 'Hf': 1.75, 'Ta': 1.70, 'W': 1.62,
+         'Re': 1.51, 'Os': 1.44, 'Ir': 1.41, 'Ac': 2.15, 'Th': 2.06, 'Pa': 2.00, 'U': 1.96, 'Np': 1.90, 'Pu': 1.87,
+         'Am': 1.80, 'Cm': 1.69}
+VDW = {**BONDI, 'B': 1.92, 'Al': 1.84, 'Ge': 2.11, 'Sb': 2.06, 'Bi': 2.07, 'Po': 1.97, 'At': 2.02,
+       'Be': 1.53, 'Ca': 2.31, 'Rb': 3.03, 'Sr': 2.49, 'Cs': 3.43, 'Ba': 2.68, 'Fr': 3.48, 'Ra': 2.83}  # + Mantina 2009
+METALS = frozenset(
+    'Li Na K Rb Cs Fr Be Mg Ca Sr Ba Ra Al Ga In Tl Sc Ti V Cr Mn Fe Co Ni Cu Zn Y Zr Nb Mo Tc Ru Rh Pd Ag Cd La Ce Pr '
+    'Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Ac Th Pa U Np Pu Am Cm'.split())
+METAL_FACTOR = 1.15  # a bond of a metal without a BCP: d ≤ 1.15 (Rcov_M + Rcov_L) — Cs–O of 18-crown-6 3.1 Å (3.57)
+METAL_KINDS = ('coordination', 'ionic', 'metal')
 ELECTRONEGATIVE = {'C', 'N', 'O', 'F', 'S', 'Se', 'Cl', 'Br', 'I'}  # Pauling χ > 2.20 (H)
 NUCLEOPHILES = {'N', 'O', 'F', 'P', 'S', 'Cl', 'As', 'Se', 'Br', 'Sb', 'Te', 'I'}
 HOLES = (('halogen', {'Cl', 'Br', 'I', 'At'}), ('chalcogen', {'S', 'Se', 'Te', 'Po'}),
@@ -97,10 +128,12 @@ ORDER = ('hydrogen', 'halogen', 'chalcogen', 'pnictogen', 'tetrel')
 NEUTRAL = (-223.08, 0.7423)  # Emamian 2019: BE = a ρ + b, kcal/mol
 CHARGED = (-332.34, -1.0661)
 # «ковалентная связь», not «химическая»
-NAMES = {'covalent': 'ковалентная связь', 'hydrogen': 'водородная', 'halogen': 'галогенная', 'chalcogen': 'халькогенная',
+NAMES = {'covalent': 'ковалентная связь', 'coordination': 'координационная', 'ionic': 'ионная',
+         'metal': 'металл–металл', 'hydrogen': 'водородная', 'halogen': 'галогенная', 'chalcogen': 'халькогенная',
          'pnictogen': 'пниктогенная', 'tetrel': 'тетрельная', 'vdw': 'ван-дер-ваальсов контакт'}
 REGIONS = {'closed': 'замкнутые оболочки (|V|/G < 1)', 'transit': 'переходная область (1 < |V|/G < 2)',
            'shared': 'общая оболочка (|V|/G > 2)'}
+CHARACTERS = {'closed': 'электростатическая', 'transit': 'частично ковалентная', 'shared': 'ковалентная'}
 STRENGTHS = {'very weak': 'очень слабая', 'weak-medium': 'слабая–средняя', 'medium': 'средняя', 'strong': 'сильная'}
 
 
@@ -132,12 +165,19 @@ def _angle(a, b, c):
     return degrees(acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(u, v)) / (nu * nv)))))
 
 
-def _bonds(symbols, xyz):
+def radius(symbol):
+    return COVALENT.get(symbol, HEAVY.get(symbol, 1.5))
+
+
+def _bonds(symbols, xyz, metals=False):
+    """The covalent neighbours; metals=False leaves out the bonds of the metals (a ligand keeps its own)."""
     n = len(symbols)
     neighbours = [[] for _ in range(n)]
     for i in range(n):
         for j in range(i + 1, n):
-            if dist(xyz[i], xyz[j]) <= BOND_FACTOR * (COVALENT.get(symbols[i], 1.5) + COVALENT.get(symbols[j], 1.5)):
+            if not metals and (symbols[i] in METALS or symbols[j] in METALS):
+                continue
+            if dist(xyz[i], xyz[j]) <= BOND_FACTOR * (radius(symbols[i]) + radius(symbols[j])):
                 neighbours[i].append(j)
                 neighbours[j].append(i)
     return neighbours
@@ -202,6 +242,23 @@ def _kind(e, n, symbols, xyz, neighbours, point=None):
     return None
 
 
+def _metal_near(i, j, symbols, xyz):
+    return dist(xyz[i], xyz[j]) <= METAL_FACTOR * (radius(symbols[i]) + radius(symbols[j]))
+
+
+def _metal_kind(i, j, symbols, neighbours):
+    """(kind, metal, partner) of a pair with a metal: 'metal' (both), 'ionic' (a monoatomic ion), 'coordination' (a
+    donor atom of a polyatomic ligand), 'vdw' (an H or a saturated C of a ligand)."""
+    if symbols[i] in METALS and symbols[j] in METALS:
+        return 'metal', i, j
+    metal, partner = (i, j) if symbols[i] in METALS else (j, i)
+    if not neighbours[partner]:
+        return 'ionic', metal, partner
+    if _nucleophile(partner, symbols, neighbours):
+        return 'coordination', metal, partner
+    return 'vdw', metal, partner
+
+
 def _region(point):
     if point is None or not point.kinetic or point.kinetic <= 1e-12:
         return None
@@ -227,7 +284,8 @@ def classify(molecule, topology=None, charge=0):
     symbols = [a.symbol for a in atoms]
     xyz = [tuple(float(c) for c in a.position) for a in atoms]
     neighbours = _bonds(symbols, xyz)
-    group = _components(neighbours)
+    group = _components(_bonds(symbols, xyz, metals=True))  # a complex is one: its ligands are not apart
+    metal = [s in METALS for s in symbols]
     charged = bool(round(charge))
     pairs = []  # (i, j, point)
     seen = set()
@@ -241,9 +299,15 @@ def classify(molecule, topology=None, charge=0):
     for i in range(len(atoms)):
         near = _separation(neighbours, i, 3)
         for j in range(i + 1, len(atoms)):
-            if (i, j) in seen or j in near:
+            if (i, j) in seen:
                 continue
             d = dist(xyz[i], xyz[j])
+            if metal[i] or metal[j]:  # the bonds of a metal by the distance; its long contacts are not listed
+                if _metal_near(i, j, symbols, xyz) and _metal_kind(i, j, symbols, neighbours)[0] != 'vdw':
+                    extra.append((d, i, j))
+                continue
+            if j in near:
+                continue
             if d <= VDW.get(symbols[i], 1.8) + VDW.get(symbols[j], 1.8) + TOLERANCE:
                 extra.append((d, i, j))
     pairs += [(i, j, None) for _, i, j in sorted(extra)]
@@ -253,6 +317,13 @@ def classify(molecule, topology=None, charge=0):
         vdw = VDW.get(symbols[i], 1.8) + VDW.get(symbols[j], 1.8)
         intra = group[i] == group[j]
         region = _region(point)
+        if metal[i] or metal[j]:
+            kind, m, partner = _metal_kind(i, j, symbols, neighbours)
+            if kind == 'vdw':
+                found.append(Contact('vdw', (i, j), None, None, None, d, vdw, None, point, region, intra=intra))
+            else:
+                found.append(Contact(kind, (i, j), None, m, partner, d, vdw, None, point, region, intra=intra))
+            continue
         if j in neighbours[i]:
             found.append(Contact('covalent', (i, j), None, None, None, d, vdw, None, point, region, intra=True))
             continue
@@ -281,6 +352,8 @@ def _name(k, symbols):
 
 def chain(contact, symbols):
     """'O1–H3···O4' (D–H···A, R–X···Y) or 'H5···H9'."""
+    if contact.kind in METAL_KINDS:  # the metal first: Sr1–O5
+        return _name(contact.site, symbols) + '–' + _name(contact.acceptor, symbols)
     if contact.site is None:
         i, j = contact.atoms
         joint = '–' if contact.kind == 'covalent' else '···'
@@ -288,8 +361,16 @@ def chain(contact, symbols):
     return f'{_name(contact.donor, symbols)}–{_name(contact.site, symbols)}···{_name(contact.acceptor, symbols)}'
 
 
+def character(contact):
+    """The character of a bond by its BCP (CHARACTERS), '' without one."""
+    return tr(CHARACTERS[contact.region]) if contact.region in CHARACTERS else ''
+
+
 def label(contact, symbols):
     text = tr(NAMES[contact.kind])
+    if contact.kind in METAL_KINDS:
+        text += ' ' + chain(contact, symbols)
+        return text + (f' ({character(contact)})' if character(contact) else '')
     if contact.kind in ORDER:
         text += ' ' + chain(contact, symbols)
         if contact.acceptor is not None and symbols[contact.acceptor] == 'C':
@@ -307,7 +388,12 @@ def detail(contact, symbols):
                         '(Koch, Popelier 1995).').format(f'{HB_ANGLE:.0f}'))
     if contact.region is not None:
         lines.append(tr(REGIONS[contact.region]))
-    if contact.point is None and contact.kind != 'covalent':
+        if contact.kind in METAL_KINDS:
+            lines.append(tr('Характер связи: {}').format(character(contact)))
+    if contact.point is None and contact.kind in METAL_KINDS:
+        lines.append(tr('Критической точки связи нет: связь по расстоянию (d ≤ {} суммы ковалентных радиусов).')
+                     .format(f'{METAL_FACTOR:.2f}'))
+    elif contact.point is None and contact.kind != 'covalent':
         lines.append(tr('Критической точки связи нет: по геометрии (её отсутствие не исключает взаимодействия).'))
     if contact.energy is not None:
         lines.append(tr(f'E ≈ {contact.energy:.1f} ккал/моль ({tr(STRENGTHS[contact.strength])}; по ρ, Emamian 2019, '
@@ -322,7 +408,7 @@ def detail(contact, symbols):
 
 def table(contacts, symbols):
     header = [tr('Тип'), tr('Атомы'), 'd, Å', tr('Σ r(вдВ), Å'), tr('Угол, °'), 'BCP', 'ρ', '|V|/G',
-              tr('E ≈, ккал/моль')]
+              tr('E ≈, ккал/моль'), tr('Характер')]
     rows = []
     for c in contacts:
         if c.kind == 'covalent':
@@ -332,5 +418,6 @@ def table(contacts, symbols):
         rows.append([tr(NAMES[c.kind]), chain(c, symbols), f'{c.distance:.3f}', f'{c.vdw_sum:.2f}',
                      '' if c.angle is None else f'{c.angle:.1f}', tr('да') if p is not None else tr('нет'),
                      '' if p is None else f'{p.rho:.5f}', '' if ratio is None else f'{ratio:.3f}',
-                     '' if c.energy is None else f'{c.energy:.2f}'])
+                     '' if c.energy is None else f'{c.energy:.2f}',
+                     character(c) if c.kind in METAL_KINDS else ''])
     return header, rows

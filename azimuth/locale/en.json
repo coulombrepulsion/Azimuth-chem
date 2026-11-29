@@ -6677,5 +6677,16 @@
   "Сохранено таблиц: {} — в папке {}.": "Tables saved: {} — in the folder {}.",
   "Сохранить график": "Save the plot",
   "Папка для таблиц результата": "Folder for the tables of the result",
-  "Результат расчёта: ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC": "A calculation result: ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC"
+  "Результат расчёта: ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC": "A calculation result: ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC",
+  "Ошибки расчётов": "Calculation errors",
+  "координационная": "coordination",
+  "ионная": "ionic",
+  "металл–металл": "metal–metal",
+  "электростатическая": "electrostatic",
+  "частично ковалентная": "partly covalent",
+  "ковалентная": "covalent",
+  "Характер связи: {}": "Character of the bond: {}",
+  "координационные": "coordination",
+  "ионные": "ionic",
+  "Критической точки связи нет: связь по расстоянию (d ≤ {} суммы ковалентных радиусов).": "No bond critical point: the bond is named by the distance (d ≤ {} of the sum of the covalent radii)."
 }

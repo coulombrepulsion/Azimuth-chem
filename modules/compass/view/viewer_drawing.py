@@ -372,7 +372,8 @@ class ViewerDrawing:
 
     # the lines of the weak interactions named after a QTAIM search (aim['contacts']); the hydrogen bonds
     # in the style of the hydrogen bonds («Стиль связей…»), the σ-hole bonds dashed in their colour, van der Waals thin
-    CONTACT_COLOURS = {'halogen': '#2fa58a', 'chalcogen': '#c9a227', 'pnictogen': '#d0702c', 'tetrel': '#8e6bd0'}
+    CONTACT_COLOURS = {'halogen': '#2fa58a', 'chalcogen': '#c9a227', 'pnictogen': '#d0702c', 'tetrel': '#8e6bd0',
+                       'coordination': '#c2477a', 'ionic': '#4f74c8', 'metal': '#8a8f98'}  # the bonds of a metal
 
     def aim_contacts(self):
         """(i, j, kind) of the weak interactions found by the last QTAIM search put on the model (found_contacts),

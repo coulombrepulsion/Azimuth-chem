@@ -62,7 +62,8 @@ def test_water_dimer_hydrogen_bond_with_its_bcp():
     assert contacts.label(hb, symbols) == 'водородная O1–H3···O4'
     assert 'Emamian' in contacts.detail(hb, symbols) and contacts.by_point(found)[id(hb.point)] is hb
     header, rows = contacts.table(found, symbols)
-    assert rows[0][:2] == ['водородная', 'O1–H3···O4'] and rows[0][5] == 'да' and rows[0][-1] == '-4.61'
+    assert rows[0][:2] == ['водородная', 'O1–H3···O4'] and rows[0][5] == 'да' and rows[0][-2] == '-4.61'
+    assert rows[0][-1] == ''  # the character column is that of the bonds of a metal
 
 
 def test_hydrogen_bond_without_a_bcp_and_charged_energy():
@@ -139,3 +140,36 @@ def test_a_bent_hydrogen_bond_named_for_its_bcp():
     assert contacts.classify(bent(85.0), topology(point()))[0].kind == 'vdw'  # beside the C–H, not at the O
     straight = contacts.classify(bent(170.0), topology(point(rho=0.05)))[0]  # at a usual angle: as before
     assert straight.kind == 'hydrogen' and not straight.by_bcp
+
+
+def ether(cs_o, extra=()):
+    """Cs at the origin and a dimethyl ether whose O points at it from cs_o Å (C–O 1.42 Å, C–O–C 112°)."""
+    rows = [('Cs', 0.0, 0.0, 0.0), ('O', cs_o, 0.0, 0.0)]
+    for sign in (1, -1):
+        a = np.radians(56.0)
+        rows.append(('C', cs_o + 1.42 * np.cos(a), sign * 1.42 * np.sin(a), 0.0))
+    return rows + list(extra)
+
+
+def test_the_bonds_of_a_metal():
+    # Cs–O of a ligand: coordination, with its BCP and without one (3.1 Å ≤ 1.15 (2.44 + 0.66)); closed shell
+    found = contacts.classify(molecule(ether(3.10)), topology(bcp(0, 1, 0.012)))
+    bond = find(found, 'coordination')
+    assert len(bond) == 1 and bond[0].site == 0 and bond[0].acceptor == 1 and bond[0].region == 'closed'
+    assert contacts.label(bond[0], ['Cs', 'O', 'C', 'C']) == 'координационная Cs1–O2 (электростатическая)'
+    assert not find(found, 'covalent') or all(0 not in c.atoms for c in find(found, 'covalent'))  # Cs bonds nothing
+    plain = contacts.classify(molecule(ether(3.10)))
+    assert [c.atoms for c in find(plain, 'coordination')] == [(0, 1)] and find(plain, 'coordination')[0].point is None
+    assert not find(contacts.classify(molecule(ether(4.2))), 'coordination')  # too far, no BCP
+    # a monoatomic ion: ionic; the region by |V|/G (CsF of ORCA: 1.02 — partly covalent)
+    ionic = contacts.classify(molecule([('Cs', 0, 0, 0), ('F', 0, 0, 2.35)]), topology(bcp(0, 1, 0.056, 0.066, -0.0674)))
+    assert [c.kind for c in ionic] == ['ionic'] and ionic[0].region == 'transit'
+    assert contacts.label(ionic[0], ['Cs', 'F']) == 'ионная Cs1–F2 (частично ковалентная)'
+    # two metals; an H of a ligand at the metal — van der Waals, not a bond
+    assert [c.kind for c in contacts.classify(molecule([('Cu', 0, 0, 0), ('Cu', 2.5, 0, 0)]))] == ['metal']
+    methane = [('C', 3.9, 0, 0), ('H', 2.8, 0, 0), ('H', 4.26, 1.03, 0), ('H', 4.26, -0.51, 0.89),
+               ('H', 4.26, -0.51, -0.89)]
+    near = contacts.classify(molecule([('Cs', 0, 0, 0)] + methane), topology(bcp(0, 2, 0.004)))
+    assert [(c.kind, c.atoms) for c in near] == [('vdw', (0, 2))]
+    header, rows = contacts.table(found, ['Cs', 'O', 'C', 'C'])
+    assert header[-1] == 'Характер' and rows[0][0] == 'координационная' and rows[0][-1] == 'электростатическая'

@@ -64,7 +64,7 @@ from modules.spectrum.wavefunction import field_tables
 
 KINDS = ('orca', 'gaussian', 'psi4', 'xtb')  # the programs whose queues leave a file of orbitals
 PATTERNS = ('*.molden.input', '*.molden', '*.fchk', '*.fch')
-NAMED = ('hydrogen', 'halogen', 'chalcogen', 'pnictogen', 'tetrel', 'vdw')
+NAMED = ('coordination', 'ionic', 'metal', 'hydrogen', 'halogen', 'chalcogen', 'pnictogen', 'tetrel', 'vdw')
 
 
 @dataclass
@@ -190,7 +190,8 @@ def _num(value, digits):
 
 
 def tables(results):
-    summary_header = [tr('Молекула'), 'n', 'b', 'r', 'c', 'n − b + r − c', tr('химические связи'), tr('водородные'),
+    summary_header = [tr('Молекула'), 'n', 'b', 'r', 'c', 'n − b + r − c', tr('химические связи'),
+                      tr('координационные'), tr('ионные'), tr('металл–металл'), tr('водородные'),
                       tr('галогенные'), tr('халькогенные'), tr('пниктогенные'), tr('тетрельные'), tr('вдВ-контакты'),
                       tr('связи без BCP'), tr('сильнейшая водородная'), tr('E ≈, ккал/моль'), tr('Примечание')]
     bond_header = [tr('Молекула'), '№', tr('Атомы'), tr('Взаимодействие'), 'ρ', '∇²ρ', 'ε', 'G', 'V', 'H', '|V|/G',
@@ -208,12 +209,11 @@ def tables(results):
         for c in result.contacts:
             if c.point is not None:
                 tally[c.kind] += 1
-        unseen = sum(1 for c in result.contacts if c.point is None and c.kind in contacts.ORDER)
+        unseen = sum(1 for c in result.contacts if c.point is None and c.kind in contacts.ORDER + contacts.METAL_KINDS)
         hbs = [c for c in result.contacts if c.kind == 'hydrogen' and c.energy is not None]
         strongest = min(hbs, key=lambda c: c.energy) if hbs else None
         summary.append([result.name, counts['n'], counts['b'], counts['r'], counts['c'], top.poincare_hopf,
-                        tally['covalent'], tally['hydrogen'], tally['halogen'], tally['chalcogen'], tally['pnictogen'],
-                        tally['tetrel'], tally['vdw'], unseen,
+                        tally['covalent'], *(tally[kind] for kind in NAMED), unseen,
                         contacts.chain(strongest, symbols) if strongest else '',
                         _num(strongest.energy if strongest else None, 2), '; '.join(result.notes)])
         number = 0

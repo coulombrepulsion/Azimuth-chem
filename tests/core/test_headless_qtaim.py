@@ -62,6 +62,7 @@ def test_csf_with_the_core_of_caesium(tmp_path):
     assert 'EDF' not in rows[0][-1]
     bonds = value['tables']['bonds']['rows']
     assert [(r[1], r[2]) for r in bonds] == [('b1', 'Cs1–F2')]
+    assert bonds[0][3] == 'ионная Cs1–F2 (частично ковалентная)'  # F⁻: a monoatomic ion; |V|/G 1.02
     assert float(bonds[0][4]) == 0.056103 and float(bonds[0][5]) == 0.265989
     for name in ('summary', 'bonds', 'contacts'):
         assert (tmp_path / 'tables' / f'qtaim_{name}.csv').is_file()

@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.41 — 29 November 2026
+
+- ### 0.249.41 — Bonds of a metal
+
+The QTAIM analysis now tells the bonds of a metal apart: coordination (to a donor atom of a ligand), ionic (to a monoatomic ion) and metal–metal, and shows their character by the critical point in brackets — electrostatic, partly covalent or covalent. Before, caesium, strontium and other heavy metals had no radius of their own, and their bonds got wrong names.
+
 ## 0.249.40 — 28 November 2026
 
 - ### 0.249.40 — QTAIM of ORCA calculations without the window
