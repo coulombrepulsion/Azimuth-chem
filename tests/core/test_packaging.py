@@ -35,3 +35,27 @@ def test_the_entitlements_and_the_build_script():
     versions = set(re.findall(r'pyinstaller==([\d.]+)', script + ''.join(
         p.read_text(encoding='utf-8') for p in (ROOT / '.github' / 'workflows').glob('build-*.yml')), re.I))
     assert len(versions) == 1
+
+
+def test_every_workflow_is_valid_yaml():
+    # build-linux.yml of 0.249.61 had «run: echo "Not checked by this build: …"» — a plain scalar with «: » inside:
+    # GitHub refused the file («.github/workflows/build-linux.yml» runs failed at once) and no AppImage was built.
+    # PyYAML is not among the libraries of the program: the rule of plain scalars is checked by hand, the whole
+    # file by PyYAML where it is installed
+    root = Path(__file__).resolve().parents[2] / '.github' / 'workflows'
+    files = sorted(root.glob('*.yml'))
+    assert len(files) >= 5
+    for path in files:
+        text = path.read_text(encoding='utf-8')
+        for number, line in enumerate(text.splitlines(), 1):
+            found = re.match(r'\s*(?:- )?[\w.-]+:\s+(.+)$', line)
+            value = found[1].split(' #')[0].strip() if found else ''
+            if value and value[0] not in '\'"|>[{&*!' and ': ' in value:
+                raise AssertionError(f'{path.name}:{number}: «: » inside a plain value — quote it or use «|»')
+    try:
+        import yaml
+    except ImportError:
+        return
+    for path in files:
+        data = yaml.safe_load(path.read_text(encoding='utf-8'))
+        assert isinstance(data, dict) and data.get('jobs'), path.name

@@ -57,7 +57,8 @@ jobs:
           cat "$AZIMUTH_LOG_DIR/startup.log" "$AZIMUTH_LOG_DIR/errors.log" "$AZIMUTH_LOG_DIR/crash.log" 2>/dev/null
           exit $code
       - name: What was not checked
-        run: echo "Not checked by this build: the VTK view of Compass (the start was checked with AZIMUTH_NO_VTK), a start on the screen of a desktop, calculations by external programs." >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "Not checked by this build: the VTK view of Compass (the start was checked with AZIMUTH_NO_VTK), a start on the screen of a desktop, calculations by external programs." >> "$GITHUB_STEP_SUMMARY"
       - name: AppImage and the archive
         run: |
           version='${{ steps.version.outputs.version }}'
