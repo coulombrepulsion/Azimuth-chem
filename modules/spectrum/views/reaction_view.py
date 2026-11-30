@@ -402,10 +402,15 @@ class ReactionWindow(QWidget):
                                         'каждого барьера — таблицей для отчёта'))
         self.rates_button.setEnabled(False)
         self.rates_button.clicked.connect(self.copy_rates)
+        self.kinetics_button = QPushButton(tr('Кинетика…'))
+        self.kinetics_button.setToolTip(tr('Концентрации минимумов от времени по константам барьеров, лимитирующее '
+                                           'переходное состояние'))
+        self.kinetics_button.setEnabled(False)
+        self.kinetics_button.clicked.connect(lambda: self.show_kinetics())
         for b in (self.open_button, self.save_button):
             files.addWidget(b)
         files.addStretch()
-        for b in (self.picture_button, self.copy_button, self.rates_button):
+        for b in (self.picture_button, self.copy_button, self.rates_button, self.kinetics_button):
             files.addWidget(b)
         side.addLayout(files)
         split.addWidget(right)
@@ -589,6 +594,7 @@ class ReactionWindow(QWidget):
     def refresh(self, *args):
         if hasattr(self, 'rates_button'):
             self.rates_button.setEnabled(False)  # enabled again for a G profile with barriers
+            self.kinetics_button.setEnabled(False)
         if not self.stages:
             self.result = None
             self.view.set_result(None, tr('Добавьте стадии: «Стадии из файлов…» или «Ввести вручную…»'))
@@ -644,6 +650,7 @@ class ReactionWindow(QWidget):
             lines.append(tr('k — по Эйрингу (теория переходного состояния, κ = 1, без туннелирования); с туннелированием '
                             'k умножается на κ — они в таблице «Копировать k(T)».'))
         self.rates_button.setEnabled(r.quantity == 'G' and bool(r.barriers))
+        self.kinetics_button.setEnabled(r.quantity == 'G' and bool(r.barriers))
         self.summary.setText('\n'.join(lines))
         self.notes.setText('\n'.join('⚠ ' + w for w in r.warnings))
         self.view.set_result(r)
@@ -691,6 +698,19 @@ class ReactionWindow(QWidget):
                  '' if eckart is None else f'{k * eckart:.4e}']
                 for t, ts, start, d, n, g, k, half, wigner, eckart in rows]
         return header, body
+
+    def show_kinetics(self):
+        """«Кинетика…»: the concentrations of the minima against time at the T of the diagram (kinetics_view)."""
+        from modules.spectrum.views.kinetics_view import KineticsWindow
+
+        if self.result is None or self.result.quantity != 'G':
+            return None
+        s = self.settings()
+        window = KineticsWindow(self, self.result, self.stages, s['temperature'], s['pressure_atm'] * reaction.ATM,
+                                s['molar'])
+        self.kinetics_window = window
+        window.show()
+        return window
 
     def copy_rates(self):
         try:

@@ -563,6 +563,12 @@ def test_reaction_diagram_window(window, app, tmp_path):
         header, body = w.rate_rows()
         assert header[0] == 'T, K' and [row[0] for row in body if row[3] == 'прямое'][:2] == ['200', '250']
         assert len({row[0] for row in body}) == 10  # 200–600 K and the chosen 298.15 K
+        # «Кинетика…»: the start falls by half in ln 2 / (k₊ + k₋), the TS determines
+        assert w.kinetics_button.isEnabled()
+        kinetic = w.show_kinetics()
+        assert kinetic.run is not None and kinetic.run.determining[0] == 'TS' and 'δG' in kinetic.note.text()
+        assert kinetic.save(str(tmp_path / 'kinetics.csv')) and (tmp_path / 'kinetics.csv').read_text().startswith('t, s')
+        kinetic.close()
         w.rename(1, 'Переходное')
         assert w.reference.itemText(1) == 'Переходное'
         w.move(1, 1)

@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.265.0 — 30 November 2026
+
+- ### 0.265.0 — Kinetics of a mechanism
+
+The reaction diagram has a «Kinetics…» button: from the rate constants of the barriers it shows how the concentrations of the reactant, the intermediates and the product change with time, and names the transition state that limits the reaction.
+
+
 ## 0.264.0 — 30 November 2026
 
 - ### 0.264.0 — Find a contact

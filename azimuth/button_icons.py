@@ -746,6 +746,7 @@ TEXT_ICONS = {
     'Оптимизация с ячейкой (GFN1-xTB)': 'xtb-opt',
     'Оптимизировать (UFF)': 'force-field',
     'Оптимизировать (MMFF94, RDKit)': 'force-field',
+    'Кинетика…': 'param-steps',
     'RDF и MSD траектории…': 'param-steps',
     'Выравнивать по UFF': 'force-field-live',
     'Ленты белка': 'ribbon',
