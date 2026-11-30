@@ -6735,5 +6735,19 @@
  "подключение отменено": "the connection was cancelled",
  "Сервер не ответил — подключаю VPN в OpenVPN GUI…": "The server did not answer — connecting the VPN in OpenVPN GUI…",
  "Сервер не ответил — подключаю VPN в OpenVPN Connect…": "The server did not answer — connecting the VPN in OpenVPN Connect…",
-  "Очистить поле, а пустое — закрыть": "Clear the field; an empty one — close"
+  "Очистить поле, а пустое — закрыть": "Clear the field; an empty one — close",
+  "\n⟨S²⟩ = {:.3f} (S = {}: S(S+1) = {:.3f})": "\n⟨S²⟩ = {:.3f} (S = {}: S(S+1) = {:.3f})",
+  "\nИтераций SCF: {}": "\nSCF iterations: {}",
+  "⟨S²⟩ = {:.3f}, у чистого состояния S(S+1) = {:.3f}: в неограниченное решение подмешаны состояния большей мультиплетности (спиновое загрязнение). Проверьте решение: устойчивость волновой функции, другое начальное приближение SCF, спиновые заселённости атомов. Для решения с нарушенной симметрией так и должно быть.": "⟨S²⟩ = {:.3f}, while the pure state has S(S+1) = {:.3f}: states of higher multiplicity are mixed into the unrestricted solution (spin contamination). Check the solution: the stability of the wavefunction, another SCF start, the spin populations of the atoms. For a broken-symmetry solution this is expected.",
+  "Обычное (PModel)": "Default (PModel)",
+  "Метод Хюккеля (Hueckel)": "Hückel method (Hueckel)",
+  "Атомы (PAtom)": "Atoms (PAtom)",
+  "Только остов (HCore)": "Core only (HCore)",
+  "Без орбиталей": "Without orbitals",
+  "С чего ORCA начинает SCF, если орбитали прошлого расчёта не выбраны. Обычное начало (PModel) почти всегда лучшее; HCore — самое грубое: сходится дольше и может прийти к другому решению.": "How ORCA starts the SCF when no orbitals of an earlier calculation are chosen. The default start (PModel) is almost always the best; HCore is the crudest: it converges longer and may arrive at another solution.",
+  "\nμ = {:.3f} Д": "\nμ = {:.3f} D",
+  "\nα = {:.3f} бор³ = {:.3f} Å³": "\nα = {:.3f} bohr³ = {:.3f} Å³",
+  "Поляризуемость (ORCA)": "Polarizability (ORCA)",
+  "Поляризуемость": "Polarizability",
+  "Статическая дипольная поляризуемость α — тензор и среднее, аналитически (уравнения связанных возмущений): ORCA %elprop Polar 1. Для неё нужны диффузные функции: def2-SVPD, aug-cc-pVDZ.": "The static dipole polarizability α — the tensor and its mean, analytically (coupled-perturbed equations): ORCA %elprop Polar 1. It needs diffuse functions: def2-SVPD, aug-cc-pVDZ."
 }

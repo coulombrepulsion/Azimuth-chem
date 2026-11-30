@@ -41,6 +41,8 @@ class InputTool:
         'confirm_replace',
         'cores',
         'couplings',
+        'scf_guess',
+        'polar',
         'dispersion',
         'error',
         'export_button',
@@ -247,6 +249,10 @@ class InputTool:
         set_combo_key(self.w.task, found['task'])
         if self.w.has('couplings'):
             self.w.couplings.setChecked(bool(found.get('couplings')))
+        if self.w.has('polar'):
+            self.w.polar.setChecked(bool(found.get('polar')))
+        if self.w.has('scf_guess'):  # ORCA «! HCore» and the like
+            self.w.scf_guess.setCurrentIndex(max(0, self.w.scf_guess.findData(found.get('scf_guess', ''))))
         self.w.dispersion.setCurrentIndex(max(0, self.w.dispersion.findData(found.get('dispersion', ''))))
         self.w.charge.setValue(charge)
         self.w.spin.setValue(multiplicity)

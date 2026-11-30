@@ -899,6 +899,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **Fukui functions.** The ions have a multiplicity one lower (doublets for a singlet). def2-SVPD is recommended: the anion needs diffuse functions, and the geometry must be optimized. At the end Compass opens the N result with the Fukui functions on the model.
 - **CDA.** In «Task settings» – the atoms of fragment 1 (the donor) by numbers or with the «From selection» button, its charge and multiplicity; fragment 2 is the remaining atoms. Sextant sets up a queue of three single-point calculations: the complex, fragment 1, fragment 2. Then Multiwfn computes the donation d, the back-donation b, d − b and the repulsion r; a window explains the numbers.
 - **Interaction energy with BSSE.** The structure must consist of exactly two molecules, the pair neutral and closed-shell. Five calculations give ΔE, the BSSE and ΔE(CP) – the interaction energy at frozen geometry; the table `interaction.csv` is in the queue folder.
+- **Polarizability** (0.250.0). The box «Polarizability (ORCA)» under the task «Energy» adds `%elprop Polar 1`: ORCA computes the static dipole polarizability analytically (coupled-perturbed equations). Spectrum gives in the line above the tabs the mean α in bohr³ and Å³ and the three principal values of the tensor, next to the dipole moment in debye. The polarizability needs diffuse functions: def2-SVPD, aug-cc-pVDZ – without them α is clearly smaller than experiment.
 - **Start from the orbitals of a previous calculation** (ORCA, MORead) – after a broken calculation, for another method or a close geometry: «Additional settings → Initial guess».
 
 **Chains of calculations.** «Calculation → Chain of calculations» (and chains in the «Task» list): «Optimization + frequencies → UV spectrum (TD-DFT)», «… → NMR», «… → energy in a bigger basis set», «… → UV spectrum → NMR». Each step is computed at the geometry of the previous one; the following steps can have their own method and basis set. A chain runs as a queue; if a step fails, the following ones are not computed.
@@ -912,7 +913,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **SCF and integration** – SCF convergence, difficult convergence (ORCA SlowConv / VerySlowConv, Gaussian SCF=XQC, damping in Psi4), the DFT grid, a calculation without RI, RIJCOSX and AutoAux (ORCA).
 - **Relativistic corrections** – DKH2, ZORA or X2C (ORCA; Gaussian – DKH2). Sextant substitutes the recontracted basis set itself: def2-TZVP becomes DKH-def2-TZVP, ZORA-def2-TZVP or x2c-TZVPall; heavy atoms (Rb–Rn, Ac–Lr) with DKH and ZORA get all-electron SARC.
 - **Basis sets by element** – a basis set of its own for some elements, for example `Fe=def2-TZVP; Cl=def2-SVP`; the other atoms take the basis set of the calculation.
-- **Initial guess** – the orbitals of a previous ORCA calculation (MORead).
+- **Initial guess** – the orbitals of a previous ORCA calculation (MORead) or, without them, how the SCF starts (0.250.0): the default start of ORCA (PModel), the Hückel method, atoms (PAtom) or the core only (HCore). The default is almost always the best; HCore is the crudest and may converge to another solution – this is how the ways to start the SCF are compared.
 - **Properties and output** – charges (Mulliken, Hirshfeld, NBO), orbitals in the output.
 
 Theory – in the Atlas: [«Solvent models»](https://www.azimuth-chem.com/atlas/?lang=en#solv), [«Intermolecular interactions»](https://www.azimuth-chem.com/atlas/?lang=en#disp), [«Heavy elements»](https://www.azimuth-chem.com/atlas/?lang=en#rel).
@@ -1059,7 +1060,7 @@ The tabs of the chosen group are a second row above the page; a group opens on t
 
 ### Energies, convergence and thermochemistry
 
-- **Energies and frequencies** – the program and its version, the final energy and the method, whether the termination was normal, whether the optimization converged, warnings.
+- **Energies and frequencies** – the program and its version, the final energy and the method, whether the termination was normal, whether the optimization converged, warnings. The line above the tabs gives, for ORCA, the iterations of the last SCF, the dipole moment, the polarizability (when computed) and, for open shells, ⟨S²⟩ next to S(S+1) of the pure state (0.250.0); when ⟨S²⟩ exceeds S(S+1) by more than 10 %, the warnings name the spin contamination. The spin populations of the atoms are on the model of Compass (section «Properties and electron density on the model»).
 - **Convergence** (for an optimization) – the energy of each step and the convergence criteria with their thresholds on a logarithmic scale: one sees which criterion holds the optimization back.
 - **Thermochemistry** (for a frequency calculation) – the zero-point vibrations, the corrections to E, H and G and the total H and G at the chosen temperature and pressure; the entropy by contributions; the symmetry number σ from the point group. Grimme's «quasi-RRHO» softens the contribution of modes below 100 cm⁻¹. Imaginary frequencies are not counted, and this is said. For MOPAC instead of the total energy – ΔHf(T) = ΔHf(298 K) + H(T) − H(298 K), as MOPAC itself computes it. For a result of ORCA (0.249.44) «quasi-RRHO» is on at once – ORCA computes the entropy so; the row «G printed by the program» (ORCA «Final Gibbs free energy», Gaussian «Sum of electronic and thermal Free Energies») stands next to our G, and how much they differ is said. When the program took another σ (ORCA takes 1 when it finds no symmetry), this is said: set the same σ to compare.
 - **Experiment** (0.249.25; for the 30 molecules of the course – water, ammonia, benzene, acetone and the others of the set) – the computed frequencies paired with the measured fundamentals of NIST CCCBDB (in order, a degenerate one as many times as its degeneracy), the differences, the factor for this molecule and the CCCBDB factor of the level; the bond lengths and the dipole moment next to experiment; the measured ionization energy and ΔfH°(298 K) of the gas; the link to the page of the molecule in CCCBDB. The molecule is told by its bonds. For another molecule (up to 40 atoms) «Find in CCCBDB» (0.249.27) looks for it on the network: the CAS number by the SMILES from PubChem, then the page of the molecule in CCCBDB (about two thousand molecules; some have the measured harmonic frequencies too – against them the error of the method itself shows, without the anharmonicity). What is found is kept on the computer: no network the second time.
@@ -1396,6 +1397,8 @@ Table: Task settings by program
 | Wavefunction stability check | ORCA, Gaussian |
 | Second scan coordinate | ORCA |
 | Start from the orbitals of a previous calculation | ORCA |
+| SCF start without orbitals (PModel, Hückel, PAtom, HCore) | ORCA |
+| Polarizability (with an energy) | ORCA |
 
 ## Appendix D. External programs and literature
 

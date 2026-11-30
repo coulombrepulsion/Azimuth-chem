@@ -519,6 +519,7 @@ TASK_OPTIONS = {  # key: (when — 'opt' | 'freq' | 'td' | 'spectrum' (TD-DFT sp
     'triplets': ('spectrum', ('orca', 'gaussian', 'psi4', 'nwchem')),  # the excited-state optimization follows a singlet
     'root': ('root', ('orca', 'gaussian')),
     'stability': ('energy', ('orca', 'gaussian')),
+    'polar': ('energy', ('orca',)),  # the polarizability tensor (%elprop Polar 1)
     # the relaxed scan — which coordinate, to what value, in how many points
     'scan_index': ('scan', ('orca', 'gaussian', 'xtb')),  # xtb too
     'scan_end': ('scan', ('orca', 'gaussian', 'xtb')),  # xtb too
@@ -764,6 +765,12 @@ def read_settings(kind, text):
     else:
         found['task'] = 'Энергия'
     if kind == 'orca':
+        from azimuth.core import SCF_GUESSES
+        if found['task'] == 'Энергия' and re.search(r'%elprop[^%]*?polar\s+1', blocks, re.S):
+            found['polar'] = True
+        for key in SCF_GUESSES:
+            if key and key.lower() in lower:
+                found['scf_guess'] = key
         for key, word in DISPERSIONS.items():
             if word and word.lower() in lower:
                 found['dispersion'] = key

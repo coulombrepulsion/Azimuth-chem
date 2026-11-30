@@ -39,12 +39,13 @@ from azimuth.i18n import tr
 KEY = 'sextant_setup_outside'
 FIXED = ('program', 'task', 'chain_steps', 'method', 'basis', 'task_box', 'scan_index', 'scan_end', 'cda_atoms',
          'task_note')
-MOVABLE = ('calc_title', 'solvent', 'dispersion', 'resources', 'stability', 'ts', 'opt_conv', 'calc_hessian',
+MOVABLE = ('calc_title', 'solvent', 'dispersion', 'resources', 'stability', 'polar', 'ts', 'opt_conv', 'calc_hessian',
            'temperature', 'num_freq', 'raman', 'couplings', 'states', 'tddft_mode', 'triplets', 'nto', 'scan2_index',
            'scan2_end', 'cda_charge', 'cda_mult2')
 DEFAULT_OUTSIDE = frozenset(('solvent', 'resources', 'ts', 'states'))
 TITLES = {'calc_title': 'Название', 'solvent': 'Растворитель', 'dispersion': 'Дисперсия',
-          'resources': 'Ресурсы (процессы и память)', 'opt_conv': 'Сходимость и предел циклов оптимизации',
+          'resources': 'Ресурсы (процессы и память)', 'polar': 'Поляризуемость',
+          'opt_conv': 'Сходимость и предел циклов оптимизации',
           'temperature': 'Температура и давление', 'states': 'Число возбуждённых состояний',
           'tddft_mode': 'Приближение TD-DFT', 'scan2_index': 'Вторая координата скана',
           'scan2_end': 'Конец и точки второй координаты', 'cda_charge': 'Заряд и мультиплетность фрагмента 1 (CDA)',

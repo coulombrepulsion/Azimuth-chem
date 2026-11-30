@@ -486,6 +486,7 @@ class SextantWorkspace:
             solvent_model=(self.solvent_model.currentData() or 'cpcm') if self.program_kind() in ('orca', 'gaussian')
             else 'cpcm',
             stability=self.stability.isChecked() and self.program_kind() in ('orca', 'gaussian'),
+            polar=self.polar.isChecked() and self.program_kind() == 'orca',
             scan_index=max(0, self.scan_index.currentData() if self.scan_index.currentData() is not None else 0),
             scan_end=self.scan_end.value(),
             scan_steps=self.scan_steps.value(),
@@ -493,6 +494,7 @@ class SextantWorkspace:
             scan2_end=self.scan2_end.value(),
             scan2_steps=self.scan2_steps.value(),
             guess=self.guess.path() if self.program_kind() == 'orca' else '',
+            scf_guess=(self.scf_guess.currentData() or '') if self.program_kind() == 'orca' else '',
             nto=self.nto.isChecked() and self.program_kind() == 'orca',
             cda_atoms=self.cda_atoms.text().strip(),
             element_basis=self.element_basis.text().strip(),
@@ -538,7 +540,7 @@ class SextantWorkspace:
 
     TASK_ROWS = (  # (caption, keys of inputs.TASK_OPTIONS in the row) — the settings shown under the task;
         # two short fields share a row, so that ORCA's «Оптимизация + частоты» fits the card of a laptop
-        ('', ('stability',)),  # under «Энергия»
+        ('', ('stability',)), ('', ('polar',)),  # under «Энергия»
         ('', ('ts',)), ('Сходимость', ('opt_conv', 'max_cycles')), ('', ('calc_hessian',)),
         ('T и P', ('temperature', 'pressure')), ('', ('num_freq',)), ('', ('raman',)), ('', ('couplings',)),
         ('Состояния', ('states', 'root')), ('Приближение', ('tddft_mode',)), ('', ('triplets',)), ('', ('nto',)),
@@ -690,7 +692,7 @@ class SextantWorkspace:
         calc = self.calculation()
         names = ('scf', 'grid', 'no_ri', 'rijcosx', 'ts', 'opt_conv', 'max_cycles', 'calc_hessian', 'population', 'orbitals',
                  'states', 'temperature', 'pressure', 'extra', 'relativistic', 'slow_conv', 'auto_aux', 'num_freq',
-                 'tddft_mode', 'triplets', 'root', 'raman', 'stability', 'element_basis', 'couplings')
+                 'tddft_mode', 'triplets', 'root', 'raman', 'stability', 'element_basis', 'couplings', 'scf_guess', 'polar')
         return sum(getattr(calc, n) != getattr(default, n) for n in names)
 
     def apply_calculation(self, calc, program=None, state_formula=None):
@@ -702,7 +704,7 @@ class SextantWorkspace:
                    self.pressure, self.calc_title, self.relativistic, self.slow_conv, self.auto_aux, self.num_freq,
                    self.tddft_mode, self.triplets, self.root, self.raman, self.couplings,
                    self.solvent_model, self.stability, self.scan_index, self.scan_end, self.scan_steps, self.nto,
-                   self.scan2_index, self.scan2_end, self.scan2_steps)
+                   self.scan2_index, self.scan2_end, self.scan2_steps, self.scf_guess, self.polar)
         blocked = [w.blockSignals(True) for w in widgets]
         switched = False
         try:
@@ -746,7 +748,8 @@ class SextantWorkspace:
         """Put the advanced settings of a project into the dialog."""
         for combo, value in ((self.scf_level, calc.scf), (self.grid, calc.grid), (self.opt_conv, calc.opt_conv),
                              (self.population, calc.population), (self.relativistic, calc.relativistic),
-                             (self.slow_conv, calc.slow_conv), (self.tddft_mode, calc.tddft_mode)):
+                             (self.slow_conv, calc.slow_conv), (self.tddft_mode, calc.tddft_mode),
+                             (self.scf_guess, getattr(calc, 'scf_guess', ''))):
             combo.setCurrentIndex(max(0, combo.findData(value)))
         for box, value in ((self.no_ri, calc.no_ri), (self.ts, calc.ts), (self.calc_hessian, calc.calc_hessian),
                            (self.orbitals, calc.orbitals), (self.rijcosx, calc.rijcosx), (self.auto_aux, calc.auto_aux),
@@ -754,6 +757,7 @@ class SextantWorkspace:
                            (self.raman, getattr(calc, 'raman', False)),
                            (self.couplings, getattr(calc, 'couplings', False)),
                            (self.stability, getattr(calc, 'stability', False)),
+                           (self.polar, getattr(calc, 'polar', False)),
                            (self.nto, getattr(calc, 'nto', False))):
             box.setChecked(value)
         self.solvent_model.setCurrentIndex(max(0, self.solvent_model.findData(getattr(calc, 'solvent_model', 'cpcm'))))
@@ -912,6 +916,7 @@ class SextantWorkspace:
         if hasattr(self, 'guess'):  # in «Дополнительные настройки…» — ORCA only (MORead)
             self.guess.setEnabled(kind == 'orca')
             self.guess.setToolTip('' if kind == 'orca' else tr('Начальные орбитали прошлого расчёта — только для ORCA'))
+            self.scf_guess.setEnabled(kind == 'orca')
         if kind != 'xtb':  # the methods and basis sets of this program; xtb keeps the last ones (off)
             default = DEFAULT_MOPAC_METHOD if kind == 'mopac' else DEFAULT_METHOD
             fill_grouped(self.method, methods_for(kind), METHOD_TABLE, self.method.currentData(), default)
@@ -939,6 +944,7 @@ class SextantWorkspace:
             self.auto_aux.setEnabled(kind == 'orca')
             self.raman.setEnabled(kind == 'orca')
             self.couplings.setEnabled(kind == 'orca')
+            self.polar.setEnabled(kind == 'orca')
             self.relativistic.setEnabled(kind in ('orca', 'gaussian'))
             self.slow_conv.setEnabled(kind not in ('xtb', 'mopac'))
             for item in (self.tddft_mode, self.triplets, self.root, self.num_freq):

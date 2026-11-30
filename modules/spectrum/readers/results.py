@@ -73,6 +73,11 @@ class Output:
     notes: tuple = ()  # what the reader of the program has to say about the result (first in the assessment)
     mopac_thermo: tuple = ()  # MOPAC THERMO, rows (T K, ΔHf kcal/mol, H cal/mol, Cp, S cal/(K·mol)) of «TOT.»
     couplings: tuple = ()  # NMR spin-spin couplings (i, j, J Hz) — orca_spectra.read_couplings
+    # (⟨S²⟩, S(S+1)) of an unrestricted open shell (ORCA «UHF SPIN CONTAMINATION») — orca.read_spin_squared
+    spin_squared: tuple | None = None
+    # (tensor rows, principal values, isotropic mean) in bohr³ — orca.read_polarizability (%elprop Polar 1)
+    polarizability: tuple | None = None
+    scf_cycles: int | None = None  # the iterations of the last SCF (ORCA «SCF CONVERGED AFTER 10 CYCLES»)
 
     @property
     def termination_status(self):
@@ -85,13 +90,23 @@ class Output:
         return tuple((i, f) for i, f in self.frequencies if f < 0)
 
     @property
+    def spin_contaminated(self):
+        """⟨S²⟩ more than 10 % above S(S+1): states of a higher multiplicity are mixed into the unrestricted solution (the
+        common rule of thumb; a broken-symmetry solution is contaminated on purpose)."""
+        if not self.spin_squared:
+            return False
+        value, ideal = self.spin_squared
+        return value - ideal > 0.1 * max(ideal, 0.75)
+
+    @property
     def facts(self):
         """The raw facts of the output as codes — what is, and is not, in the file. The
         assessment below says them in words; the comparison of results (reaction.species_from_output,
         modules/spectrum/analysis/quality.py) takes them from here.
           demo; error_termination; mpi_cpu_error; normal_exit_unconfirmed (no mark of a normal end, whatever else);
           scf_failed; optimization_unconverged (an optimization was run — more than one step — and did not converge);
-          optimization_unconfirmed (one point: no convergence to confirm); raman_skipped; no_frequencies;
+          optimization_unconfirmed (one point: no convergence to confirm); raman_skipped; spin_contaminated (⟨S²⟩
+          more than 10 % above S(S+1)); no_frequencies;
           imaginary_frequencies."""
         found = []
         if self.demo:
@@ -108,6 +123,8 @@ class Output:
             found.append('optimization_unconverged' if len(self.steps or ()) > 1 else 'optimization_unconfirmed')
         if self.raman_skipped:
             found.append('raman_skipped')
+        if self.spin_contaminated:
+            found.append('spin_contaminated')
         if not self.frequencies:
             found.append('no_frequencies')
         elif self.imaginary:
@@ -149,6 +166,12 @@ class Output:
         if 'raman_skipped' in facts:
             notes.append(tr('Раман не посчитан: ORCA считает активности Рамана только с численными частотами (NumFreq) — '
                             'в Секстанте галочка «Раман» ставит их сама.'))
+        if 'spin_contaminated' in facts:
+            value, ideal = self.spin_squared
+            notes.append(tr('⟨S²⟩ = {:.3f}, у чистого состояния S(S+1) = {:.3f}: в неограниченное решение подмешаны '
+                            'состояния большей мультиплетности (спиновое загрязнение). Проверьте решение: устойчивость '
+                            'волновой функции, другое начальное приближение SCF, спиновые заселённости атомов. Для '
+                            'решения с нарушенной симметрией так и должно быть.').format(value, ideal))
         if 'no_frequencies' in facts:
             notes.append(tr('Частоты не найдены: характер стационарной точки по этому файлу не установлен.'))
         elif 'imaginary_frequencies' in facts:

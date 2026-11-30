@@ -117,6 +117,37 @@ def read_cbs(text):
     return (found[1], number(found[2]), number(found[3]), number(found[4])) if found else None
 
 
+def read_spin_squared(text):
+    """The last «UHF SPIN CONTAMINATION» block of an open shell: (⟨S²⟩, S(S+1) of the pure state) or None
+    (tests/data/orca_open_shell, ORCA 6.0.1: «Expectation value of <S**2>     :     2.005309» and «Ideal value
+    S*(S+1) for S=1.0   :     2.000000»). After an optimization the block of the final geometry is the last one."""
+    found = re.findall(r'Expectation value of <S\*\*2>\s*:\s*(' + NUMBER + r')\s*\n\s*Ideal value S\*\(S\+1\)'
+                       r' for S=\s*' + NUMBER + r'\s*:\s*(' + NUMBER + ')', text)
+    if not found:
+        return None
+    value, ideal = number(found[-1][0]), number(found[-1][1])
+    return (value, ideal) if isfinite(value) and isfinite(ideal) else None
+
+
+def read_polarizability(text):
+    """The last «STATIC POLARIZABILITY TENSOR (Dipole/Dipole)» of ORCA (%elprop Polar 1): (the Cartesian tensor as
+    three rows, its principal values in increasing order, the isotropic mean) in atomic units (bohr³), or None
+    (tests/data/orca_polar, ORCA 6.0.1: water B3LYP/def2-SVP — 3.1199, 7.1817, 5.3224, mean 5.20800)."""
+    blocks = re.split(r'STATIC POLARIZABILITY TENSOR \(Dipole/Dipole\)', text)[1:]
+    for block in reversed(blocks):
+        raw = re.search(r'raw cartesian tensor[^\n]*\n((?:\s*(?:' + NUMBER + r'\s+){2}' + NUMBER + r'\s*\n){3})', block)
+        diagonal = re.search(r'diagonalized tensor:\s*\n\s*(' + NUMBER + r')\s+(' + NUMBER + r')\s+(' + NUMBER + ')', block)
+        mean = re.search(r'Isotropic polarizability\s*:\s*(' + NUMBER + ')', block)
+        if not (raw and mean):
+            continue
+        tensor = tuple(tuple(number(v) for v in row.split()) for row in raw[1].strip().splitlines())
+        principal = tuple(sorted(number(v) for v in diagonal.groups())) if diagonal else ()
+        values = [v for row in tensor for v in row] + list(principal) + [number(mean[1])]
+        if len(tensor) == 3 and all(len(r) == 3 for r in tensor) and all(isfinite(v) for v in values):
+            return tensor, principal, number(mean[1])
+    return None
+
+
 def read_output(text):
     if len(text) > MAX_BYTES:
         raise too_large()
@@ -194,4 +225,7 @@ def read_output(text):
         raman_skipped='Analytical Hessian not available for calculation of RAMAN' in text,  # 0.90.1 (ORCA 6.0.1)
         couplings=read_couplings(text),
         cbs=read_cbs(text),
+        spin_squared=read_spin_squared(text),
+        polarizability=read_polarizability(text),
+        scf_cycles=int(cycles[-1]) if (cycles := re.findall(r'SCF CONVERGED AFTER\s+(\d+)\s+CYCLES', text)) else None,
     )

@@ -231,6 +231,7 @@ def calculation_page(self):
         # of an earlier calculation of ORCA (MORead) — was a row under the task in the form
         (tr('Начальное приближение'), None),
         (tr('Орбитали'), self.guess),
+        (tr('Без орбиталей'), self.scf_guess),
         # the fields taken out of «Постановка задачи» (modules/sextant/setup_rows.py); «Поля…» chooses them
         (tr('Задача'), None),
         ('', self.task_form_note()),
@@ -265,7 +266,7 @@ def calculation_page(self):
     self.task.activated.connect(self.task_chosen)  # a task chosen by the user brings its method
     for widget in (self.task, self.method, self.basis, self.solvent, self.dispersion, self.scf_level, self.grid,
                    self.opt_conv, self.population, self.relativistic, self.slow_conv, self.tddft_mode,
-                   self.solvent_model):
+                   self.solvent_model, self.scf_guess):
         widget.currentTextChanged.connect(self.settings_changed)
     for widget in (self.charge, self.spin, self.cores, self.memory, self.max_cycles, self.states, self.temperature,
                    self.pressure, self.root, self.scan_end, self.scan_steps, self.cda_charge, self.cda_mult1,
@@ -279,7 +280,7 @@ def calculation_page(self):
     self.scan_index.activated.connect(self.scan_coordinate_chosen)
     self.scan2_index.activated.connect(self.scan2_coordinate_chosen)
     for widget in (self.no_ri, self.ts, self.calc_hessian, self.orbitals, self.rijcosx, self.auto_aux, self.num_freq,
-                   self.stability, self.nto,
+                   self.stability, self.nto, self.polar,
                    self.triplets, self.raman, self.couplings):
         widget.toggled.connect(self.settings_changed)
     self.calc_title.textChanged.connect(self.settings_changed)
@@ -855,7 +856,7 @@ def build_advanced(self):
     self._extra = ''
     self._isotopes = ''  # Calculation.isotopes («Изотопы выделенных атомов…» of Compass)
     # relativity, a hard SCF, AutoAux, numerical frequencies, TD-DFT
-    from azimuth.core import RELATIVISTIC, SLOW_CONV, TDDFT_MODES
+    from azimuth.core import RELATIVISTIC, SCF_GUESSES, SLOW_CONV, TDDFT_MODES
 
     self.relativistic = QComboBox()
     for key, name in RELATIVISTIC.items():
@@ -869,6 +870,12 @@ def build_advanced(self):
         self.slow_conv.addItem(tr(name), key)
     self.slow_conv.setToolTip(tr('Если SCF не сходится (переходные металлы, радикалы): ORCA SlowConv / VerySlowConv '
                                  '(демпфирование), Gaussian SCF=XQC, Psi4 damping_percentage.'))
+    self.scf_guess = QComboBox()
+    for key, name in SCF_GUESSES.items():
+        self.scf_guess.addItem(tr(name), key)
+    self.scf_guess.setToolTip(tr('С чего ORCA начинает SCF, если орбитали прошлого расчёта не выбраны. Обычное начало '
+                                 '(PModel) почти всегда лучшее; HCore — самое грубое: сходится дольше и может прийти '
+                                 'к другому решению.'))
     self.auto_aux = QCheckBox(tr('AutoAux — вспомогательные базисы из орбитального (ORCA)'))
     self.auto_aux.setToolTip(tr('ORCA строит вспомогательные базисы RI сам — для базиса, у которого нет своего /J или /C.'))
     self.num_freq = QCheckBox(tr('Численные частоты (если нет аналитических)'))
@@ -882,6 +889,10 @@ def build_advanced(self):
     self.stability = QCheckBox(tr('Проверить устойчивость волновой функции'))
     self.stability.setToolTip(tr('Ищет решение SCF ниже найденного (радикалы, бирадикалы, металлы) и переходит к '
                                  'нему: ORCA %scf STABPerform, Gaussian Stable=Opt'))
+    self.polar = QCheckBox(tr('Поляризуемость (ORCA)'))
+    self.polar.setToolTip(tr('Статическая дипольная поляризуемость α — тензор и среднее, аналитически (уравнения '
+                             'связанных возмущений): ORCA %elprop Polar 1. Для неё нужны диффузные функции: '
+                             'def2-SVPD, aug-cc-pVDZ.'))
     self.raman = QCheckBox(tr('Спектр комбинационного рассеяния (Раман, ORCA)'))
     self.raman.setToolTip(tr('Активности Рамана вместе с частотами: ORCA считает их только численно (NumFreq) — '
                              'расчёт частот станет в несколько раз дольше.'))

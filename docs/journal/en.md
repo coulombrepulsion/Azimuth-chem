@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.250.0 — 30 November 2026
+
+- ### 0.250.0 — ⟨S²⟩, polarizability and the start of the SCF
+
+For open shells Spectrum shows ⟨S²⟩ next to S(S+1) of the pure state and warns of spin contamination, and for ORCA calculations the number of SCF iterations. Next to them are the dipole moment and, when the box «Polarizability» of the task «Energy» is ticked, the polarizability in bohr³ and Å³. In the «Additional settings» of Sextant you can choose how ORCA starts the SCF: the default start, the Hückel method, atoms or the core only.
+
 ## 0.249.61 — 30 November 2026
 
 - ### 0.249.61 — A ready program for Linux

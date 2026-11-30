@@ -225,6 +225,9 @@ EXCITED_OPT_TASK = 'Оптимизация возбуждённого состо
 TDDFT_TASKS = (TDDFT_TASK, EXCITED_OPT_TASK)
 # scalar relativistic Hamiltonians (ORCA keywords; Gaussian knows DKH2 only) and help for a hard SCF
 RELATIVISTIC = {'': 'Нет', 'DKH': 'DKH2 (Дуглас — Кролл — Хесс)', 'ZORA': 'ZORA', 'X2C': 'X2C'}
+# the start of the SCF without orbitals of an earlier calculation (ORCA keywords; '' — its default PModel)
+SCF_GUESSES = {'': 'Обычное (PModel)', 'Hueckel': 'Метод Хюккеля (Hueckel)', 'PAtom': 'Атомы (PAtom)',
+               'HCore': 'Только остов (HCore)'}
 SLOW_CONV = {'': 'Обычная', 'SlowConv': 'Трудная (SlowConv)', 'VerySlowConv': 'Очень трудная (VerySlowConv)'}
 TDDFT_MODES = {'': 'Как в программе', 'tda': 'TDA (Тамм — Данков)', 'full': 'Полное TD-DFT (RPA)'}
 NEB_TASK = 'Путь реакции (NEB-CI)'
@@ -293,6 +296,7 @@ class Calculation:
     # frequencies, the TD-DFT approximation, triplets and the root followed by an excited-state optimization
     relativistic: str = ''  # a key of RELATIVISTIC
     slow_conv: str = ''  # a key of SLOW_CONV
+    scf_guess: str = ''  # a key of SCF_GUESSES (ORCA; MORead of guess wins)
     auto_aux: bool = False  # ORCA: auxiliary basis sets made from the orbital basis
     num_freq: bool = False  # numerical frequencies (ORCA NumFreq, Gaussian Freq=Numer)
     tddft_mode: str = ''  # a key of TDDFT_MODES
@@ -304,6 +308,7 @@ class Calculation:
     # the stability analysis of the wavefunction of an energy (ORCA %scf STABPerform, Gaussian Stable=Opt)
     solvent_model: str = 'cpcm'
     stability: bool = False
+    polar: bool = False  # the static dipole polarizability with an energy (ORCA %elprop Polar 1; practicum 5)
     # a relaxed scan (SCAN_TASK): the scan_index-th bond, angle or dihedral among the constraints (the atoms
     # frozen in Compass do not count), from its value in the geometry to scan_end (Å or °) in scan_steps points
     scan_index: int = 0
@@ -334,7 +339,7 @@ class Calculation:
     def validate_settings(self):
         if self.method not in METHODS or self.basis not in BASES or self.task not in TASKS:
             raise ValueError(tr('Метод, базис или задача не поддерживаются этой версией.'))
-        if self.solvent_model not in SOLVENT_MODELS or type(self.stability) is not bool:
+        if self.solvent_model not in SOLVENT_MODELS or type(self.stability) is not bool or type(getattr(self, 'polar', False)) is not bool:
             raise ValueError(tr('Модель растворителя или анализ устойчивости заданы неверно.'))
         if not (type(self.solvent) is str and self.solvent in SOLVENTS and type(self.dispersion) is str and self.dispersion in DISPERSIONS):
             raise ValueError(tr('Растворитель или дисперсионная поправка не поддерживаются этой версией.'))
@@ -386,7 +391,7 @@ class Calculation:
             raise ValueError(tr('Давление — от 0,001 до 1000 атм.'))
         if type(self.extra) is not str or len(self.extra) > 2000 or any(ord(ch) < 32 and ch not in '\n\t' for ch in self.extra):
             raise ValueError(tr('Строка ключевых слов — обычный текст не длиннее 2000 знаков.'))
-        if self.relativistic not in RELATIVISTIC or self.slow_conv not in SLOW_CONV or self.tddft_mode not in TDDFT_MODES:
+        if self.relativistic not in RELATIVISTIC or self.slow_conv not in SLOW_CONV or getattr(self, 'scf_guess', '') not in SCF_GUESSES or self.tddft_mode not in TDDFT_MODES:
             raise ValueError(tr('Релятивистская поправка, сходимость SCF или вариант TD-DFT не поддерживаются этой версией.'))
         if any(type(v) is not bool for v in (self.auto_aux, self.num_freq, self.triplets, self.raman)):
             raise ValueError(tr('Повреждены дополнительные настройки расчёта.'))
@@ -691,7 +696,8 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         c.relativistic,  # DKH, ZORA, X2C
         c.slow_conv,
     ]
-    more.append('MORead' if c.guess else '')  # the orbitals of an earlier calculation as the start
+    # the orbitals of an earlier calculation as the start, or another start of the SCF (practicum 9 of the course)
+    more.append('MORead' if c.guess else c.scf_guess)
     couplings = c.couplings and task == 'NMR'
     if couplings:  # the form verified on ORCA 6.0.1 (tests/data/nmr_j) — %eprnmr after the geometry, no «NMR»
         task = ''
@@ -730,7 +736,7 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         blocks += '%output\n' + output + 'end\n'
     if 'Freq' in task and c.thermo_changed():
         blocks += f'%freq\n  Temp {c.temperature:g}\n  Pressure {c.pressure:g}\nend\n'
-    if c.raman and 'Freq' in task:  # the polarizability and its derivatives along the modes
+    if c.raman and 'Freq' in task or c.polar and c.task == 'Энергия':  # the polarizability (and its derivatives)
         blocks += '%elprop\n  Polar 1\nend\n'
     if c.task == NEB_TASK:
         blocks += neb_block(molecule, neb_end, neb_images)

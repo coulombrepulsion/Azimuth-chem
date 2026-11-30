@@ -499,7 +499,7 @@ def test_the_tasks_of_each_program_are_the_tasks_it_writes():
 CHANGED = {'ts': True, 'opt_conv': 'tight', 'max_cycles': 37, 'calc_hessian': True, 'temperature': 350.0,
            'pressure': 2.0, 'num_freq': True, 'raman': True, 'states': 7, 'tddft_mode': 'tda', 'triplets': True,
            'root': 2, 'stability': True, 'scan_end': 1.3, 'scan_steps': 7, 'guess': '/earlier/water.gbw',
-           'nto': True}
+           'nto': True, 'polar': True}
 
 
 def test_the_settings_under_a_task_are_the_ones_its_program_writes():

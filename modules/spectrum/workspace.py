@@ -54,6 +54,9 @@ from modules.spectrum import result_analyses as _analyses
 from modules.spectrum import result_orbitals as _orbitals
 
 
+BOHR3_ANGSTROM3 = 0.529177210903 ** 3  # a polarizability volume: bohr³ → Å³ (CODATA 2018 bohr radius)
+
+
 class SpectrumWorkspace:
     # «Инструменты» of Spectrum (isotopes, energies of files, Boltzmann) — a part of its own with a PORT
     spectrum_tools = property(lambda self: part(self, 'spectrum_tools', 'modules.spectrum.views.tools_view',
@@ -243,8 +246,34 @@ class SpectrumWorkspace:
                 if getattr(output, 'excited_energy', None)
                 else ''
             )
+            + self.property_text(output)
             + self.scan_summary(output.scan)
         ).replace('\n', '   ·   ')  # one line
+
+    @staticmethod
+    def property_text(output):
+        """The properties of the result for the status line (0.250.0; ORCA): «\nИтераций SCF: 10», «\nμ = 2.032 Д»,
+        «\nα = 5.208 бор³ = 0.772 Å³ (3.12, 5.32, 7.18)» and «\n⟨S²⟩ = 2.005 (S = 1: S(S+1) = 2.000)», what of them is
+        in the output."""
+        text = ''
+        cycles = getattr(output, 'scf_cycles', None)
+        if cycles:
+            text += tr('\nИтераций SCF: {}').format(cycles)
+        properties = getattr(output, 'properties', None)
+        dipole = getattr(properties, 'dipole_debye', None) if properties is not None else None
+        if dipole is not None:
+            text += tr('\nμ = {:.3f} Д').format(dipole)
+        polar = getattr(output, 'polarizability', None)
+        if polar:
+            _, principal, mean = polar
+            text += tr('\nα = {:.3f} бор³ = {:.3f} Å³').format(mean, mean * BOHR3_ANGSTROM3) + (
+                ' (' + ', '.join(f'{v:.2f}' for v in principal) + ')' if principal else '')
+        found = getattr(output, 'spin_squared', None)
+        if found:
+            value, ideal = found
+            spin = ((1 + 4 * ideal) ** 0.5 - 1) / 2
+            text += tr('\n⟨S²⟩ = {:.3f} (S = {}: S(S+1) = {:.3f})').format(value, f'{spin:g}', ideal)
+        return text
 
     def _show_rest(self, output, text, source, path, record):
         """The rest of show_result: the tables, the tab shown, the orbitals, the panels."""
