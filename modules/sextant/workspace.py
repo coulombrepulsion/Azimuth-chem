@@ -36,6 +36,7 @@ from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QWidget
 from azimuth.core import (
     BASIS_TABLE,
     CDA_TASK,
+    FIELD_TASK,
     INTERACTION_TASK,
     IRC_TASK,
     DISPERSION_METHODS,
@@ -558,6 +559,8 @@ class SextantWorkspace:
 
     def update_task_box(self):
         """Show the rows of inputs.task_options(program, task); returns the keys shown."""
+        from modules.sextant import finite_field
+
         if not hasattr(self, 'task_rows'):
             return ()
         kind, task = self.program_kind(), combo_key(self.task)
@@ -588,7 +591,7 @@ class SextantWorkspace:
             if task == IRC_TASK else tr('Частоты считаются на этой геометрии, без оптимизации: она должна быть '
                                         'оптимизирована тем же методом и базисом — иначе это не минимум.') \
             if task == inputs.FREQ_TASK else self.cda_note() if task == CDA_TASK \
-            else self.interaction_note() if task == INTERACTION_TASK else ''
+            else self.interaction_note() if task == INTERACTION_TASK else finite_field.note() if task == FIELD_TASK else ''
         self.task_note.setText(note)
         self.show_row(self.task_note, bool(note))
         self.task_heading.setText(tr('Настройки задачи') + ' · ' + tr(task))

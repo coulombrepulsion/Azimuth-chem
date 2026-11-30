@@ -2400,6 +2400,44 @@ def test_interaction_energy_of_a_pair_with_bsse(window, app, tmp_path, monkeypat
     window.task.setCurrentIndex(window.task.findText('Энергия'))
 
 
+def test_the_finite_field_task(window, app, tmp_path, monkeypatch):
+    # practicum 5: «Конечное поле: диполь и поляризуемость» of ORCA — a queue of single points without a field (with
+    # the analytic tensor) and in ±F along x, y, z; each input has its field and VeryTight SCF; at the end the step
+    # nearest the analytic ᾱ is told (energies of the recorded ORCA 6.0.1 runs of water, tests/data/orca_finite_field)
+    from azimuth.core import FIELD_TASK
+    from modules.sextant import finite_field
+    from tests.sextant.test_finite_field import DATA, energy
+
+    started = []
+    monkeypatch.setattr(window.batch_tool, '_run_batch', lambda queue: started.append(queue) or queue)
+    monkeypatch.setattr(window.run_tool, 'jobs_root', lambda: tmp_path / 'jobs')
+    show_model(window, app)
+    window.navigate(1)
+    app.processEvents()
+    window.program.setCurrentIndex(window.program.findData('gaussian'))
+    assert window.task.findText(FIELD_TASK) < 0  # the field is written for ORCA only
+    window.program.setCurrentIndex(window.program.findData('orca'))
+    window.task.setCurrentIndex(window.task.findText(FIELD_TASK))
+    assert 'центральными разностями' in window.task_note.text()
+    queue = window.run_tool.run_calculation()
+    assert queue is started[0] and queue.purpose == 'field' and len(queue.items) == 1 + 6 * len(finite_field.STEPS)
+    zero, _ = window.batch_tool.batch_item_input(queue, queue.items[0])
+    assert zero.polar and zero.scf == 'verytight' and 'EField' not in zero.extra
+    calc, _ = window.batch_tool.batch_item_input(queue, queue.items[1])
+    assert calc.task == 'Энергия' and calc.scf == 'verytight' and 'EField 0.000500, 0.000000, 0.000000' in calc.extra
+    recorded = {(0.002, 'x', 1): 'px2', (0.002, 'x', -1): 'mx2', (0.002, 'z', 1): 'pz2', (0.002, 'z', -1): 'mz2'}
+    for item in queue.items:
+        key = (item.props.get('step'), item.props.get('axis'), item.props.get('sign'))
+        name = '0' if item.props['role'] == 'zero' else recorded.get(key)
+        if name is not None:
+            item.state, item.energy, item.output = 'done', energy(name), str(DATA / f'ff_water_{name}.out')
+    said = []
+    monkeypatch.setattr(window, 'notify', lambda text, *a, **k: said.append(text))
+    window.batch_tool.field_complete(queue)  # no ᾱ (no runs along y): the analytic one and the table are told
+    assert said and said[-1].startswith('Конечное поле') and 'finite_field_steps.csv' in said[-1]
+    window.task.setCurrentIndex(window.task.findText('Энергия'))
+
+
 def test_the_installation_is_shown_not_the_idle_card(window, app, tmp_path, monkeypatch):
     # the window of the calculation shows the installation — its title — while it runs and after it, not the line of an
     # empty window

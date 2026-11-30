@@ -215,10 +215,14 @@ TASKS = {
     # the interaction energy of two molecules with the counterpoise correction — five single points as a queue
     # (modules/sextant/interaction.py). ORCA only: the ghost atoms
     'Энергия взаимодействия с BSSE (две молекулы)': '',
+    # the dipole moment and the polarizability by the finite-field method — single points in a field ±F along x, y, z
+    # as a queue (modules/sextant/finite_field.py). ORCA only: its %scf EField
+    'Конечное поле: диполь и поляризуемость': '',
 }
 FUKUI_TASK = 'Функции Фукуи (N, N+1, N−1)'
 CDA_TASK = 'Донорно-акцепторная связь CDA (комплекс и фрагменты)'
 INTERACTION_TASK = 'Энергия взаимодействия с BSSE (две молекулы)'
+FIELD_TASK = 'Конечное поле: диполь и поляризуемость'
 FREQ_TASK = 'Частоты и термохимия'
 TS_TASK = 'Переходное состояние + частоты'
 TDDFT_TASK = 'Спектр UV-Vis (TD-DFT)'

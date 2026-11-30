@@ -30,7 +30,7 @@ def batch_complete(self):
     except OSError as exc:
         self.w.notify(tr('Таблица очереди не записана: ') + str(exc), 10000)
     # three charge states, not conformers (nor the complex and its fragments of CDA)
-    summary = queue.summary() if queue.purpose not in ('fukui', 'cda', 'binding', 'interaction', 'chain') else []
+    summary = queue.summary() if queue.purpose not in ('fukui', 'cda', 'binding', 'interaction', 'chain', 'field') else []
     if queue.purpose == 'binding':  # ΔE, ΔE(CP), ΔG of binding by ligand
         from modules.sextant import binding
 
@@ -45,6 +45,13 @@ def batch_complete(self):
             written += field_tables.write_tables(queue.folder, 'interaction', {'energies': interaction.table(queue)})
         except OSError as exc:
             self.w.notify(tr('Таблица энергии взаимодействия не записана: ') + str(exc), 10000)
+    if queue.purpose == 'field':  # μ and α of every step, the analytic tensor
+        from modules.sextant import finite_field
+
+        try:
+            written += field_tables.write_tables(queue.folder, 'finite_field', {'steps': finite_field.table(queue)})
+        except OSError as exc:
+            self.w.notify(tr('Таблица метода конечного поля не записана: ') + str(exc), 10000)
     counts = queue.counts()
     # the page «Конформеры» only for the structures of one substance (one formula); different molecules of a project
     # are its molecules — «Перейти в Компас» opens the project
@@ -92,7 +99,28 @@ def batch_complete(self):
         self.cda_complete(queue)
     elif queue.purpose == 'interaction':
         self.interaction_complete(queue)
+    elif queue.purpose == 'field':
+        self.field_complete(queue)
     return written
+
+
+def field_complete(self, queue):
+    """ᾱ of the step nearest the analytic value, told at the end of the queue (the table: finite_field_steps.csv)."""
+    from modules.sextant import finite_field
+
+    steps = tuple(sorted({i.props['step'] for i in queue.items if i.props.get('role') == 'field'}))
+    rows = finite_field.rows(finite_field.energies(queue), steps)
+    exact = finite_field.analytic(queue)
+    chosen = finite_field.best(rows, exact[1] if exact else None)
+    if chosen is None:
+        usable = [r for r in rows if r['mean'] is not None]
+        text = (tr('Конечное поле: ᾱ = {} а. е. при F = {} а. е.').format(f'{usable[0]["mean"]:.3f}', f'{usable[0]["step"]:g}')
+                if usable else tr('Конечное поле: не все расчёты закончились — см. очередь.'))
+    else:
+        text = tr('Конечное поле: ближе всего к аналитической ᾱ = {} а. е. шаг F = {} а. е. — ᾱ = {} а. е.').format(
+            f'{exact[1]:.3f}', f'{chosen["step"]:g}', f'{chosen["mean"]:.3f}')
+    self.w.notify(text + tr('; таблица всех шагов — finite_field_steps.csv в папке очереди.'), 20000)
+    return chosen
 
 
 def interaction_complete(self, queue):

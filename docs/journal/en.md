@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.252.0 — 30 November 2026
+
+- ### 0.252.0 — Polarizability by the finite-field method
+
+Sextant has a new ORCA task «Finite field: dipole and polarizability». The program itself computes the energies of the molecule in a weak electric field along x, y and z for several steps and without a field, then the dipole moment and the polarizability by finite differences. Beside them stands the analytic polarizability of the same method and basis, and it is seen at which step they are nearest. Too large a step is spoiled by the hyperpolarizabilities, too small a one by the noise of the SCF.
+
+
 ## 0.251.0 — 30 November 2026
 
 - ### 0.251.0 — CASSCF, NEVPT2 and broken symmetry

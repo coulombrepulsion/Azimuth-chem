@@ -58,7 +58,7 @@
 """
 
 from azimuth.core import (
-    BASIS_TABLE, CDA_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
+    BASIS_TABLE, CDA_TASK, FIELD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
     calculation_title, file_base,
     orca_input, program_names,
     validate_constraints,
@@ -134,6 +134,8 @@ def _no_neb(kind, calculation):
         raise ValueError(tr('CDA считается с ORCA: нужны файлы орбиталей комплекса и обоих фрагментов.'))
     if calculation.task == INTERACTION_TASK:  # the ghost atoms of the counterpoise correction
         raise ValueError(tr('Энергия взаимодействия с BSSE считается с ORCA: нужны атомы-призраки.'))
+    if calculation.task == FIELD_TASK:  # the homogeneous field of ORCA (%scf EField)
+        raise ValueError(tr('Метод конечного поля здесь считается с ORCA: поле задаётся блоком %scf EField.'))
 
 
 def _gaussian_td(c):
@@ -485,7 +487,8 @@ MOPAC_TASKS = ('Энергия', 'Оптимизация', 'Оптимизаци
 # task — with the programs whose inputs write them (gaussian_input, psi4_input, xtb_arguments, mopac_input, orca_input)
 PROGRAM_TASKS = {
     'orca': tuple(TASKS),
-    'gaussian': tuple(t for t in TASKS if t not in (NEB_TASK, IRC_TASK, FUKUI_TASK, CDA_TASK, INTERACTION_TASK)),  # no file of
+    'gaussian': tuple(t for t in TASKS if t not in (NEB_TASK, IRC_TASK, FUKUI_TASK, CDA_TASK, INTERACTION_TASK,
+                                                    FIELD_TASK)),  # no file of
     # orbitals for Fukui (nor for CDA)
     'psi4': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, TDDFT_TASK),  # no scan
     'xtb': tuple(XTB_TASK),

@@ -518,6 +518,7 @@ class BatchTool:
     start_fukui = _tasks.start_fukui
     start_cda = _tasks.start_cda
     start_interaction = _tasks.start_interaction
+    start_field = _tasks.start_field
     start_chain = _tasks.start_chain
     chain_complete = _tasks.chain_complete
 
@@ -624,6 +625,12 @@ class BatchTool:
             from modules.sextant import binding
 
             text = binding.input_text(queue.kind, item.molecule, calc, item.props['ghosts'])
+        elif queue.purpose == 'field':  # VeryTight SCF; the field of the item, or the analytic tensor at F = 0
+            from modules.sextant import finite_field
+
+            calc = replace(calc, scf='verytight', polar=bool(item.props.get('polar')))
+            if item.props.get('field'):
+                calc = replace(calc, extra=(calc.extra.strip() + '\n' + finite_field.block(item.props['field'])).strip())
         elif queue.purpose == 'chain':  # the geometry of the step before, the changes of this step
             from modules.sextant import chain
 
@@ -736,6 +743,7 @@ class BatchTool:
         return not (getattr(queue, 'extra', None) or {}).get('project')
 
     interaction_complete = _results.interaction_complete
+    field_complete = _results.field_complete
     cda_complete = _results.cda_complete
     fukui_complete = _results.fukui_complete
     batch_results_to_compass = _results.batch_results_to_compass

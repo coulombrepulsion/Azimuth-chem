@@ -108,6 +108,35 @@ def start_interaction(self, place=None):
     return self._run_batch(queue)
 
 
+def start_field(self, place=None):
+    """The task «Конечное поле: диполь и поляризуемость»: the single points without a field (with the analytic
+    polarizability) and in a field ±F along x, y, z for every step (modules/sextant/finite_field.plan) as a queue; at
+    its end μ and α by central differences against the analytic tensor (batch_complete)."""
+    from modules.sextant import finite_field
+
+    place = place or getattr(self.w, 'where', 'local')
+    if self.w.run_tool.job_running(place):
+        self.w.notify(tr('Здесь уже идёт расчёт: дождитесь его конца или остановите.'), 6000)
+        return None
+    kind = self.w.program_kind()
+    if kind != 'orca':
+        self.w.error(tr('Метод конечного поля здесь считается с ORCA: поле задаётся блоком %scf EField.'))
+        return None
+    try:
+        calc = replace(self.w.calculation(), task='Энергия')
+        molecule = self.w.calculation_molecule()
+        items = finite_field.plan(molecule, calc)
+        if self.w.input_tool.edited_input() is not None and not self.run_without_edit(tr('Входной файл, исправленный вручную, не используется: расчёты в поле собираются по настройкам.')):
+            return None
+        folder = batches.batch_folder(self.w.run_tool.jobs_root(), molecule, kind)
+    except (ValueError, OSError) as exc:
+        self.w.error(exc)
+        return None
+    queue = batches.Batch(kind, calc, items, folder, place, tr('Конечное поле'), purpose='field')
+    queue.save()
+    return self._run_batch(queue)
+
+
 def start_chain(self, key, place=None, custom=None):
     """«Расчёт → Цепочка расчётов»: the steps of a preset (modules/sextant/chain.py) on the molecule of
     the tab with the settings of Sextant, as a queue — each step on the geometry of the one before."""

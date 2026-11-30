@@ -1,0 +1,14 @@
+# ff_water_pz2
+! B3LYP def2-SVPD VeryTightSCF
+%pal nprocs 2 end
+%maxcore 1000
+
+%scf
+  EField 0.0, 0.0, 0.002
+end
+
+* xyz 0 1
+O   0.00000000  0.00000000  0.11700000
+H   0.00000000  0.75700000 -0.46800000
+H   0.00000000 -0.75700000 -0.46800000
+*

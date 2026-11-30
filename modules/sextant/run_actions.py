@@ -10,7 +10,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFileDialog
 
-from azimuth.core import CDA_TASK, FUKUI_TASK, INTERACTION_TASK, TASKS
+from azimuth.core import CDA_TASK, FIELD_TASK, FUKUI_TASK, INTERACTION_TASK, TASKS
 from azimuth.i18n import combo_key, tr
 from azimuth.runtime.places import PLACES  # defined with the run slots
 from modules.sextant import remote, runner
@@ -449,7 +449,7 @@ class RunTool:
         beside = False
         if self.job_running():
             single = not getattr(self.w, 'batch_plan', None) and combo_key(self.w.task) not in (
-                FUKUI_TASK, CDA_TASK, INTERACTION_TASK)
+                FUKUI_TASK, CDA_TASK, INTERACTION_TASK, FIELD_TASK)
             beside = getattr(self.w, 'where', 'local') == 'server' and single and self.can_park_server_job()
             if not beside:
                 self.w.notify(tr('Расчёт уже идёт: дождитесь его конца или остановите.') if getattr(
@@ -475,6 +475,8 @@ class RunTool:
             return self.w.batch_tool.start_cda()
         if combo_key(self.w.task) == INTERACTION_TASK:  # the pair, its parts and the ghosts as a queue
             return self.w.batch_tool.start_interaction()
+        if combo_key(self.w.task) == FIELD_TASK:  # the energies in a field ±F as a queue
+            return self.w.batch_tool.start_field()
         if not self.structure_ready():  # what ORCA would refuse is asked about before it is sent
             return None
         # a saddle is looked for from near a saddle — said at the start
