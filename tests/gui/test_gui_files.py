@@ -1751,7 +1751,8 @@ def test_crystal_tab_and_the_empty_field(window, app):
 
 def test_trajectories_of_gromacs_and_lammps(window, app, tmp_path, monkeypatch):
     # a .gro of two frames and a LAMMPS dump of two steps open in the steps drawer, their note said; a dump named
-    # .dump is told by its ITEM lines
+    # .dump is told by its ITEM lines; «RDF и MSD траектории…» finds the O–H bond of the water at 1 Å, and MSD of two
+    # frames is too short for a diffusion coefficient
     from tests.compass.test_formats_md import DUMP, GRO
 
     notes = []
@@ -1765,6 +1766,15 @@ def test_trajectories_of_gromacs_and_lammps(window, app, tmp_path, monkeypatch):
         window.opening_tool.open_path(str(path))
         assert window.browsing and window.drawer.table.rowCount() == 2 and window.drawer.page() == 'steps'
         assert any(said in text for text in notes)
+        shown = window.calculation_tool.md_analysis()
+        assert shown is not None and shown.a.findText('O') >= 0
+        shown.a.setCurrentText('O')
+        shown.b.setCurrentText('H')
+        peak, _ = shown.show_rdf()
+        assert 0.9 < peak < 1.1 and shown.plot.series  # the O–H bond of the water
+        assert shown.save(str(tmp_path / 'rdf.csv')) and (tmp_path / 'rdf.csv').read_text().startswith('r, Å')
+        assert shown.show_msd() is None and 'мало кадров' in shown.note.text()  # two frames: one lag
+        shown.close()
         window.trajectory_tool.set_trajectory_open(False)
 
 

@@ -155,4 +155,5 @@ def md_trajectory(text, kind):
     made = Trajectory(steps, frames[0][0], frames[-1][0], name, [note + '.'])
     made.boxes = tuple(box for _, _, box in frames)
     made.times = tuple(t for _, t, _ in frames)  # ps of GROMACS, the timestep number of LAMMPS
+    made.time_unit = tr('пс') if kind == 'gro' else tr('шаг')
     return made

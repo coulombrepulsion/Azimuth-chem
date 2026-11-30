@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.261.0 — 30 November 2026
+
+- ### 0.261.0 — RDF and MSD
+
+GROMACS and LAMMPS trajectories now have «RDF and MSD of the trajectory…»: the radial distribution function with the number of neighbours in the first shell and the mean square displacement with the diffusion coefficient — what is usually looked at for a liquid.
+
+
 ## 0.260.0 — 30 November 2026
 
 - ### 0.260.0 — GROMACS and LAMMPS trajectories

@@ -241,6 +241,10 @@ class TrajectoryTool:
         if initial is None or first is None or [a.symbol for a in initial.atoms] != [a.symbol for a in first.atoms]:
             initial = first
         self.w.trajectory_initial = initial
+        # the boxes and times of a trajectory of GROMACS or LAMMPS (formats_md) — for «RDF и MSD траектории…»
+        self.w.drawer.boxes = getattr(output, 'boxes', None)
+        self.w.drawer.times = getattr(output, 'times', None)
+        self.w.drawer.time_unit = getattr(output, 'time_unit', '')
         self.w.drawer.load(steps, source, scan)
         if self.w.drawer.isVisible() and steps:
             self.enter_trajectory()

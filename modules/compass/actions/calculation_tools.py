@@ -187,7 +187,10 @@ class CalculationTool:
                 ('steps_table', 'Координаты всех шагов (CSV)…', lambda: self.save_steps_table(), None),
                 ('steps_plot', 'График параметра по шагам…', lambda: self.parameter_plot(),
                  'Выделите 2–4 атома (длина, угол, двугранный угол) — или задайте два вектора или плоскости в «Правка → '
-                 'Векторы и плоскости»: будет угол между ними')):
+                 'Векторы и плоскости»: будет угол между ними'),
+                ('steps_md', 'RDF и MSD траектории…', lambda: self.md_analysis(),
+                 'Для траекторий GROMACS и LAMMPS: функция радиального распределения g(r) с числом соседей и '
+                 'среднеквадратичное смещение с коэффициентом диффузии')):
             steps.addAction(make(key, title, callback, tip))
         menus['steps_data'] = steps
         make('modes_of_atoms', 'Моды с участием выделенных атомов…', lambda: self.modes_of_selected(),
@@ -440,6 +443,26 @@ class CalculationTool:
         self.parameter_window = plot
         plot.show()
         return plot
+
+    def md_analysis(self):
+        """RDF and MSD of the frames of the tab (md_window.MdWindow); a result without the boxes of its frames is
+        said, not drawn."""
+        from modules.compass.actions.md_window import MdWindow
+
+        steps = self._result_steps()
+        if steps is None:
+            return None
+        frames = [s.geometry for s in steps if s.geometry is not None]
+        boxes = getattr(self.w.drawer, 'boxes', None)
+        if not boxes or any(b is None for b in boxes) or len(boxes) != len(frames):
+            self.w.notify(tr('RDF и MSD — для траекторий в прямоугольной ячейке (GROMACS, LAMMPS): у молекулы в '
+                             'вакууме нет плотности.'), 8000)
+            return None
+        window = MdWindow(self.w.widget, frames, boxes, getattr(self.w.drawer, 'times', None),
+                          getattr(self.w.drawer, 'time_unit', ''))
+        self.md_window = window
+        window.show()
+        return window
 
     def modes_of_selected(self):
         """The modes of the result ranked by the share of the selected atoms in their motion."""

@@ -159,6 +159,7 @@
 - `modules/compass/actions/file_actions.py` — Compass: «Файл → Недавние файлы», «Перечитать файл» and «Сохранить несколько файлов».
 - `modules/compass/actions/fragment_actions.py` — Compass: the user's own fragments — save a group of the model, reuse it, share it.
 - `modules/compass/actions/hirshfeld_window.py` — «Кристалл → Поверхность Хиршфельда…»: the Hirshfeld surface of a molecule of the crystal on the model, coloured by d_norm, d_i or d_e, and its fingerprint plot with the shares of the contacts (crystal_hirshfeld), as in CrystalExplorer.
+- `modules/compass/actions/md_window.py` — «Расчёт → Шаги расчёта → RDF и MSD траектории…»: the radial distribution function with the running coordination number and the mean square displacement with the diffusion coefficient of a trajectory of GROMACS or LAMMPS (md_analysis.py),…
 - `modules/compass/actions/menu_actions.py` — ModelMenuTool (window.model_menu_tool, a part of the window; was the mixin ModelMenuActions of CompassWorkspace, split from it on 2026-11-08): the menus of the model of Compass — the menu of an atom, of a bond, of the choice, the fragmen…
 - `modules/compass/actions/morphology_window.py` — «Кристалл → Форма кристалла (BFDH)…»: the shape of the crystal by the spacings of its planes (crystal_morphology), turned with the mouse, its forms {hkl} in a table.
 - `modules/compass/actions/naming_actions.py` — Compass: the «IUPAC» button next to the molecule summary.
@@ -252,6 +253,7 @@
 - `modules/compass/chemistry/lattice_planes.py` — The lattice planes (hkl) drawn in a block of cells — the planes of a reflection of the powder pattern seen in the crystal, as Mercury shows «hkl planes».
 - `modules/compass/chemistry/layer.py` — A layer with vacuum (graphene, a slab): its vacuum axis, the series of vacuum, the Dirac cone of graphene.
 - `modules/compass/chemistry/library.py` — Ready molecules and fragments of the Compass menus.
+- `modules/compass/chemistry/md_analysis.py` — Analysis of a trajectory of molecular dynamics in a periodic box: the radial distribution function g(r), the running coordination number and the mean square displacement with the diffusion coefficient.
 - `modules/compass/chemistry/measured_solids.py` — The measured lattice constants, bulk moduli and band gaps of simple solids, and their PBE values of the literature — next to a calculation of a crystal (the panel of Quantum ESPRESSO and CP2K, the result without the window).
 - `modules/compass/chemistry/mmff.py` — MMFF94 by RDKit for the structure of Compass: «Правка → Геометрия → Оптимизировать (MMFF94, RDKit)».
 - `modules/compass/chemistry/molecular_size.py` — The size of a molecule: the van der Waals volume, the surface areas, the effective diameter.
