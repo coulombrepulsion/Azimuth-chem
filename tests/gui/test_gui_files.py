@@ -2478,6 +2478,26 @@ def test_adsorption_on_a_slab(window, monkeypatch):
     shown.close()
 
 
+def test_a_contact_searched_in_a_crystal(window):
+    # benzoic acid of the examples: O···O up to 3.0 Å — the O1···O2 of the carboxylic dimers, 2.617 Å, four in the
+    # cell, one row; the row chosen is drawn on the model (or said to be in a neighbour)
+    from modules.compass.actions import motif_window
+
+    window.opening_tool.open_path(str(Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' /
+                                      'benzoic_acid.cif'))
+    shown = motif_window.show(window)
+    shown.a.setText('O')
+    shown.b.setText('O')
+    shown.d_max.setValue(3.0)
+    rows = shown.search()
+    assert len(rows) == 1 and rows[0][1] == 'O1···O2' and abs(rows[0][2] - 2.617) < 1e-3 and rows[0][5] == 4
+    assert '4 контактов' in shown.info.text()
+    shown.table.selectRow(0)
+    assert shown.mark_chosen() >= 0
+    shown.d_max.setValue(2.0)
+    assert shown.search() == [] and 'нет' in shown.info.text()
+    shown.close()
+
 def test_packing_similarity_window(window, tmp_path):
     # benzoic acid against itself in another setting (another CIF)
     from modules.compass.actions import packing_window

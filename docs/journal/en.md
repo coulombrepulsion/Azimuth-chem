@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.264.0 — 30 November 2026
+
+- ### 0.264.0 — Find a contact
+
+«Crystal → Intermolecular interactions → Find a contact…» searches the contacts of the pair of elements you need — Cl···Cl, S···O, C···C — up to a given distance, even longer than the sum of the van der Waals radii, and shows the one chosen on the model.
+
+
 ## 0.263.0 — 30 November 2026
 
 - ### 0.263.0 — Adsorption

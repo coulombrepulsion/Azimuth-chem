@@ -728,6 +728,8 @@ Contacts repeated by symmetry are gathered into one row with the «Count» colum
 
 **Molecular shell** («Crystal → Molecular shell…») – the neighbours of a molecule: molecules with an atom closer than R Å (4.0 by default) or touching it with their van der Waals spheres with a margin. The window gives the molecular coordination number (12–14 for most organic crystals) and for each neighbour – its formula, symmetry code and the shortest contact, and in the column «Touch» which atoms touch the central molecule: the pairs not farther apart than the sum of the van der Waals radii (Bondi), with their distances. Above the table – how many molecules touch the central one and the contacts by pairs of elements (O···H, H···H …) with their shares. A click on a row selects that neighbour on the model when the shell is shown.
 
+**Find a contact** («Crystal → Intermolecular interactions → Find a contact…») – the contacts of a given pair of elements at any distance up to the one set, not only shorter than the sum of the van der Waals radii: Cl···Cl and other halogens, S···O, C···C of stacks, O···O of hydrogen-bonded dimers. Atoms not joined by three bonds or fewer are taken; rows equal by symmetry are merged (the column «Number» – how many of them in the cell), the row chosen is drawn on the model. In frameworks (salts, metals) neighbouring atoms are bonded – there are no contacts between them. For benzoic acid O···O up to 3 Å is one row O1···O2, 2.617 Å: the carboxylic dimers.
+
 > **Note.** In X-ray structures the H atoms stand closer to their atoms than they really are (C–H about 0.95 Å instead of 1.09), so the H···A distances come out about 0.1 Å longer.
 
 ### Hirshfeld surface
@@ -951,6 +953,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **RDF and MSD** (0.261.0). «Calculation → Calculation steps → RDF and MSD of the trajectory…»: g(r) with the number of neighbours in the first shell and the mean square displacement with the diffusion coefficient for GROMACS and LAMMPS trajectories.
 - **Defects in a supercell** (0.262.0). «Crystal → Cell and lattice → Defect in a supercell…»: a vacancy, a substitution and an interstitial atom (with a search for the largest void), the formation energy from two calculations and the chemical potentials.
 - **Adsorption** (0.263.0). «Crystal → Cell and lattice → Adsorption on a surface…»: the top, bridge, fcc, hcp and four-fold hollow sites of the face of a slab, an atom or a molecule over the site chosen, the adsorption energy from three calculations.
+- **Find a contact** (0.264.0). «Crystal → Intermolecular interactions → Find a contact…»: the contacts of a pair of elements (Cl···Cl, S···O…) up to a given distance – as a list and on the model.
 - **Start from the orbitals of a previous calculation** (ORCA, MORead) – after a broken calculation, for another method or a close geometry: «Additional settings → Initial guess».
 
 **Chains of calculations.** «Calculation → Chain of calculations» (and chains in the «Task» list): «Optimization + frequencies → UV spectrum (TD-DFT)», «… → NMR», «… → energy in a bigger basis set», «… → UV spectrum → NMR». Each step is computed at the geometry of the previous one; the following steps can have their own method and basis set. A chain runs as a queue; if a step fails, the following ones are not computed.
