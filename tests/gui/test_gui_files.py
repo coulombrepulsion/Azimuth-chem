@@ -2371,6 +2371,34 @@ def test_lattice_planes_in_the_cell(window, tmp_path):
     shown.close()
 
 
+def test_a_slice_between_planes(window, monkeypatch):
+    # rock salt, 2 × 2 × 2 cells: (100) 0.9 a around the middle — the plane x = 1 alone, 5 × 5 atoms;
+    # (111) 0.9 d … 1.1 d — the six Na of x + y + z = 1, no Cl
+    from modules.compass.actions import planes_window
+
+    window.opening_tool.open_path(str(Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' /
+                                      'NaCl_rock_salt.cif'))
+    shown = planes_window.show(window, True)
+    assert abs(shown.thickness.value() - 5.08) < 0.01 and abs(shown.start.value() - 3.10) < 0.01
+    atoms = window.viewer.molecule.atoms
+    assert len(atoms) == 25 and all(abs(a.x - 5.64) < 1e-3 for a in atoms) and window.crystal[1] == (2, 2, 2)
+    assert window.viewer.lattice_planes[0] == '(1 0 0)' and len(window.viewer.lattice_planes[1]) == 2
+    for box in shown.boxes:
+        box.setValue(1)
+    d = 5.64 / 3 ** 0.5
+    shown.start.setValue(round(0.9 * d, 2))
+    shown.thickness.setValue(round(0.2 * d, 2))
+    found = shown.show_slice()
+    assert found is not None and [a.symbol for a in window.viewer.molecule.atoms] == ['Na'] * 6
+    errors = []
+    monkeypatch.setattr(window, 'error', lambda exc: errors.append(str(exc)))
+    shown.start.setValue(-50.0)
+    assert shown.show_slice() is None and 'В срезе нет атомов' in errors[0]  # nothing so deep: said why, model kept
+    assert len(window.viewer.molecule.atoms) == 6
+    window.viewer.grab()
+    shown.close()
+
+
 def test_packing_similarity_window(window, tmp_path):
     # benzoic acid against itself in another setting (another CIF)
     from modules.compass.actions import packing_window

@@ -244,6 +244,37 @@ def build_range(self, data, lo, hi, whole=False):
     return True
 
 
+
+def build_slice(self, data, hkl, start, thickness, n=(2, 2, 2), whole=False):
+    """The atoms (or whole molecules by their centroids) of the block n between two planes (hkl) start…start + thickness
+    Å deep (crystal_slice), the two planes drawn; returns the Slice or None (said why)."""
+    from modules.compass.chemistry import crystal_slice
+
+    self.set_compass_mode('crystal')
+    try:
+        found = crystal_slice.cut(data, hkl, start, thickness, tuple(n), whole)
+    except ValueError as exc:
+        self.w.error(exc)
+        return None
+    if not self.crystal_tab(getattr(self, 'crystal_name', '') or data.title):
+        return None
+    self.w.crystal = (data, tuple(n), False, bool(whole))
+    self.crystal_range = None
+    self.w.slab = None
+    self.w.viewer.symmetry_items = self.symmetry_marks(data) if getattr(self, 'symmetry_shown', False) else None
+    self.w.viewer.lattice_points = self.lattice_marks(data) if getattr(self, 'lattice_shown', False) else None
+    self.w.load_molecule(found.molecule)
+    self._update_ellipsoids(data)
+    self._update_polyhedra()
+    self.w.viewer.cell_lines = cr.cell_edges(data.cell, tuple(n)) if getattr(self, 'cell_shown', True) else None
+    self._built()
+    label = '(' + ' '.join(str(x) for x in found.hkl) + ')'
+    self.w.viewer.lattice_planes = (label, list(found.planes)) if found.planes else None
+    self.w.viewer.update()
+    self.w.notify(tr('Срез {}: {} атомов на глубине {}–{} Å (d = {} Å).').format(
+        label, len(found.molecule.atoms), f'{start:.2f}', f'{start + thickness:.2f}', f'{found.spacing:.4f}'), 10000)
+    return found
+
 def _update_polyhedra(self):
     molecule = self.w.viewer.molecule
     if getattr(self, 'polyhedra_shown', False) and molecule is not None and molecule.atoms:

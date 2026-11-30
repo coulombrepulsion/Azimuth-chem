@@ -388,6 +388,7 @@ class CrystalTool:
     set_tints_shown = _marks.set_tints_shown
     _update_tints = _marks._update_tints
     build_range = _marks.build_range
+    build_slice = _marks.build_slice
     _update_polyhedra = _marks._update_polyhedra
     _update_ellipsoids = _marks._update_ellipsoids
     build_network = _marks.build_network

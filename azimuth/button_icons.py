@@ -932,6 +932,7 @@ TEXT_ICONS = {
     'Форма кристалла (BFDH)…': 'morphology',
     'Установка ячейки…': 'cell-setting',
     'Плоскости (hkl) в ячейке…': 'cell-planes',
+    'Срез между плоскостями (hkl)…': 'cell-planes',
     'Сравнить упаковку…': 'packing-compare',
     'Частоты (точка Γ)': 'gamma-freq',
     'Критические точки на модели': 'critical-points',

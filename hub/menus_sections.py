@@ -394,6 +394,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     lattice = menu('Ячейка и решётка',
                    own('Установка ячейки…', lambda: setting_window.show(studio)),  # Mercury's cell transformation
                    own('Плоскости (hkl) в ячейке…', lambda: planes_window.show(studio)),  # Mercury's hkl planes
+                   own('Срез между плоскостями (hkl)…', lambda: planes_window.show(studio, True)),  # Mercury's slicing
                    own('Зона Бриллюэна…', lambda: brillouin_window.show(studio)),
                    None,
                    studio.chem_actions['planes'],  # the planes of groups of atoms, vectors and planes on the model

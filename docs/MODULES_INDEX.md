@@ -168,7 +168,7 @@
 - `modules/compass/actions/pairs_window.py` — «Кристалл → Энергии пар и каркас (xtb)…»: the interaction energies of a molecule with its neighbours, the lattice energy and the energy framework on the model (crystal_pairs), as CrystalExplorer.
 - `modules/compass/actions/path_actions.py` — Compass: «Путь между структурами…» — images between the structure and another one, the NEB task.
 - `modules/compass/actions/pictures.py` — Compass: PNG snapshots and GIF animations of the model (moved from workspace.py).
-- `modules/compass/actions/planes_window.py` — «Кристалл → Плоскости (hkl) в ячейке…»: the lattice planes of a reflection drawn in the block shown (lattice_planes), their spacing and the line of the powder pattern — as the hkl planes of Mercury.
+- `modules/compass/actions/planes_window.py` — «Кристалл → Плоскости (hkl) в ячейке…»: the lattice planes of a reflection drawn in the block shown (lattice_planes), their spacing and the line of the powder pattern — as the hkl planes of Mercury; below, the slice of the crystal betwee…
 - `modules/compass/actions/powder_window.py` — «Порошковая дифрактограмма» of the «Кристалл» window.
 - `modules/compass/actions/print3d_window.py` — «Файл → Модель для 3D-печати…»: the model on the screen as STL or VRML for a 3D printer (print3d).
 - `modules/compass/actions/property_actions.py` — Compass: properties of a calculation result on the model — charges, spin populations, Mayer valences and bond orders, the dipole moment, the forces.
@@ -230,6 +230,7 @@
 - `modules/compass/chemistry/crystal_rings.py` — Rings of the molecules of a crystal: centroids, planes and π–π stacking.
 - `modules/compass/chemistry/crystal_setting.py` — Another setting of the cell of a crystal: the axes changed by a matrix, the reduced cell, the name of the setting — as «Unit cell transformation» and «Reduced cell» of Mercury.
 - `modules/compass/chemistry/crystal_shell.py` — The molecular shell of a crystal: a molecule and all the molecules near it (as «Molecular Shell» of Mercury).
+- `modules/compass/chemistry/crystal_slice.py` — A slice of a crystal: the atoms or molecules between two parallel planes (hkl) a given thickness apart (as «Slicing» of Mercury).
 - `modules/compass/chemistry/crystal_steps.py` — The steps of the optimization of a crystal: each step a crystal of its own, the start as a ghost, the shift of the atoms and of the cell — as the steps of a molecule.
 - `modules/compass/chemistry/crystal_symmetry.py` — The symmetry of a crystal from its operations; whole molecules across the cell faces.
 - `modules/compass/chemistry/crystal_voids.py` — The voids of a crystal: where a probe sphere fits between the van der Waals spheres of the atoms — as «Display Voids» of Mercury (CCDC).

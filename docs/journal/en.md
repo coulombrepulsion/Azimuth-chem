@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.254.0 — 30 November 2026
+
+- ### 0.254.0 — A slice of a crystal
+
+The menu «Crystal → Cell and lattice» has a new «Slice between planes (hkl)…»: set the indices, the depth and the thickness, and only the atoms between two parallel planes stay on the model — one layer of a layered crystal or a sheet of hydrogen-bonded molecules. The box «whole molecules» does not cut molecules in half.
+
+
 ## 0.253.0 — 30 November 2026
 
 - ### 0.253.0 — Molecular dynamics
