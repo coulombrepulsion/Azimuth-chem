@@ -274,6 +274,37 @@ class CompassWorkspace(
         self.model_menu_tool.edit_structure(result.molecule, text)
         return result
 
+    def optimize_mmff(self, *args):
+        """«Оптимизировать (MMFF94, RDKit)» — the selected atoms (or all) to a minimum of MMFF94 (mmff.optimize) by the
+        Python with RDKit found or chosen once; the energy in the status (Undo returns the structure)."""
+        if self.browsing:
+            return None
+        from azimuth.tasks import run_waiting
+        from modules.compass.chemistry import mmff
+
+        molecule = self.coordinate_tool.table_molecule()
+        if len(molecule.atoms) < 2:
+            return None
+        python = self.opening_tool.rdkit_python()
+        if python is None:
+            return None
+        document = self.document()
+        formal = document.file_formal if len(getattr(document, 'file_formal', ())) == len(molecule.atoms) else ()
+        try:
+            result = run_waiting(self, tr('RDKit: MMFF94…'),
+                                 lambda step: mmff.optimize(python, molecule, self.viewer.selected or None, formal))
+        except InterruptedError:
+            return None
+        except ValueError as exc:
+            self.error(exc)
+            return None
+        text = tr('MMFF94 (RDKit): {:.2f} ккал/моль ({:.1f} кДж/моль), было {:.2f}.').format(
+            result.energy, result.energy * 4.184, result.start)
+        if not result.converged:
+            text += ' ' + tr('Минимум не достигнут за отведённые шаги — повторите оптимизацию.')
+        self.model_menu_tool.edit_structure(result.molecule, text)
+        return result
+
     def choose_move_kind(self, key):
         self.move_kind.setCurrentIndex(max(0, self.move_kind.findData(key)))
         self.build_mode.setCurrentIndex(3)

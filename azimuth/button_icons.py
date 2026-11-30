@@ -745,6 +745,7 @@ TEXT_ICONS = {
     'Оптимизация атомов (GFN1-xTB)': 'xtb-opt',
     'Оптимизация с ячейкой (GFN1-xTB)': 'xtb-opt',
     'Оптимизировать (UFF)': 'force-field',
+    'Оптимизировать (MMFF94, RDKit)': 'force-field',
     'Выравнивать по UFF': 'force-field-live',
     'Ленты белка': 'ribbon',
     'Построить пептид…': 'peptide',

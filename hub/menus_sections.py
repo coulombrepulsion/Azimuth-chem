@@ -95,6 +95,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
             None,
             studio.cleanup_action,  # tidy and optimize; the switches «при построении»
             studio.uff_action,
+            studio.mmff_action,
             studio.tidy_live_action,
             studio.tidy_uff_action,
             None,

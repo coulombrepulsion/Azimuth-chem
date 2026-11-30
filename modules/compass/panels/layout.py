@@ -173,6 +173,11 @@ class StructurePage:
         self.uff_action.setToolTip(tr('Силовое поле UFF (Rappé и др., 1992; параметры RDKit): выделенные атомы или вся '
                                       'молекула; энергия и её слагаемые — в строке состояния'))
         self.uff_action.triggered.connect(self.optimize_uff)
+        # MMFF94 of RDKit (mmff.py): the force field of organic molecules, by the Python with RDKit of «Сделать 3D»
+        self.mmff_action = QAction(tr('Оптимизировать (MMFF94, RDKit)'), self)
+        self.mmff_action.setToolTip(tr('Силовое поле MMFF94 (Halgren, 1996) через RDKit: органические молекулы точнее '
+                                       'UFF; выделенные атомы или вся молекула; металлов в нём нет'))
+        self.mmff_action.triggered.connect(self.optimize_mmff)
         # flat (2D) structures of a file — three-dimensional by RDKit (embed3d.py)
         self.make_3d_action = QAction(tr('Сделать 3D (RDKit)…'), self)
         self.make_3d_action.setToolTip(tr('Объёмные координаты из RDKit (ETKDG + MMFF94): для выбранной молекулы '

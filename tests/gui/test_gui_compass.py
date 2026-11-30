@@ -1732,6 +1732,29 @@ def test_uff_in_compass(window, app, monkeypatch):
     assert said and 'Не проверено: UFF для Zn' in said[-1]
 
 
+def test_mmff_in_compass(window, app, monkeypatch):
+    # «Правка → Геометрия → Оптимизировать (MMFF94, RDKit)» on the ethanol of the UFF test, with the RDKit of the
+    # computer: the energy goes down, Undo returns the start; without a Python with RDKit nothing changes
+    from azimuth.core import read_xyz
+    from modules.compass.chemistry import embed3d
+
+    python = embed3d.find_python(None)
+    if python is None:
+        pytest.skip('no Python with RDKit on this computer')
+    errors = []
+    monkeypatch.setattr(window, 'error', errors.append)
+    window.load_molecule(read_xyz('9\nethanol\nC 1.1879 -0.3829 0\nC 0 0.5526 0\nO -1.1867 -0.2472 0\n'
+                                  'H -1.9237 0.3668 0\nH 0.0471 1.195 0.8823\nH 0.0471 1.195 -0.8823\n'
+                                  'H 2.1138 0.1906 0\nH 1.1554 -1.0177 0.8809\nH 1.1554 -1.0177 -0.8809'))
+    monkeypatch.setattr(window.opening_tool, 'rdkit_python', lambda: python)
+    result = window.optimize_mmff()
+    assert not errors and result is not None and result.energy <= result.start
+    window.undo_geometry()
+    assert window.coordinate_tool.table_molecule().atoms[0].position == pytest.approx((1.1879, -0.3829, 0.0))
+    monkeypatch.setattr(window.opening_tool, 'rdkit_python', lambda: None)
+    assert window.optimize_mmff() is None
+
+
 def test_map_of_a_two_dimensional_scan(window, app):
     # the water scan of the two O–H bonds (ORCA 6.0.1, 5 × 5) in the panel of steps — «Карта скана», a click on
     # a point of the map selects it there and the model shows it

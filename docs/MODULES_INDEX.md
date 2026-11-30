@@ -252,6 +252,7 @@
 - `modules/compass/chemistry/layer.py` — A layer with vacuum (graphene, a slab): its vacuum axis, the series of vacuum, the Dirac cone of graphene.
 - `modules/compass/chemistry/library.py` — Ready molecules and fragments of the Compass menus.
 - `modules/compass/chemistry/measured_solids.py` — The measured lattice constants, bulk moduli and band gaps of simple solids, and their PBE values of the literature — next to a calculation of a crystal (the panel of Quantum ESPRESSO and CP2K, the result without the window).
+- `modules/compass/chemistry/mmff.py` — MMFF94 by RDKit for the structure of Compass: «Правка → Геометрия → Оптимизировать (MMFF94, RDKit)».
 - `modules/compass/chemistry/molecular_size.py` — The size of a molecule: the van der Waals volume, the surface areas, the effective diameter.
 - `modules/compass/chemistry/names.py` — Names of common molecules for the Compass status line.
 - `modules/compass/chemistry/nanotube.py` — Carbon nanotubes by their chiral indices (n, m): «Правка → Геометрия → Нанотрубка…».
@@ -266,6 +267,7 @@
 - `modules/compass/chemistry/pubchem.py` — SMILES of the built structure and its IUPAC name from PubChem, for what iupac.py cannot name.
 - `modules/compass/chemistry/rdkit_descriptors.py` — Run by a Python with RDKit (not imported by Azimuth): descriptors of the records of an SDF, one JSON line each.
 - `modules/compass/chemistry/rdkit_embed.py` — Run by a Python with RDKit (not imported by Azimuth): 3D coordinates for the records of an SDF.
+- `modules/compass/chemistry/rdkit_mmff.py` — Run by a Python with RDKit (not imported by Azimuth): MMFF94 (or MMFF94s) minimum of the first record of an SDF.
 - `modules/compass/chemistry/reaction_path.py` — A path between two structures of the same atoms: linear and IDPP interpolation.
 - `modules/compass/chemistry/space_group_symbol.py` — What the Hermann–Mauguin symbol of a space group says, part by part, and the Bravais lattice.
 - `modules/compass/chemistry/space_groups.py` — The 230 space groups in their 530 settings: operations from a symbol.

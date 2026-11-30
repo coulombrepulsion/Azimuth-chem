@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.259.0 — 30 November 2026
+
+- ### 0.259.0 — MMFF94
+
+Next to «Optimize (UFF)» there is now «Optimize (MMFF94, RDKit)»: for organic molecules this field gives better conformations and hydrogen bonds. It works on the selected atoms or the whole molecule and needs the same RDKit as «Make 3D».
+
+
 ## 0.258.0 — 30 November 2026
 
 - ### 0.258.0 — Properties in the periodic table
