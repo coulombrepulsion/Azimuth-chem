@@ -1,6 +1,7 @@
 """azimuth/window_control.py and azimuth/window_client.py — the open window answers a language model of this computer
 (ROADMAP 26(б)): a request without the token does nothing, a structure is shown, atoms chosen, a picture written."""
 
+import os
 import threading
 from pathlib import Path
 
@@ -39,7 +40,9 @@ def test_the_window_answers_this_computer_with_its_token(hub, app, tmp_path):
     with pytest.raises(ValueError, match='not open'):
         window_client.ask('state', state=state)
     control = window_control.Control(hub, state)
-    assert control.start() and state.is_file() and oct(state.stat().st_mode & 0o777) == '0o600'
+    assert control.start() and state.is_file()
+    if os.name != 'nt':  # on Windows the mode bits are not the rights of a file (its ACL is the user's folder)
+        assert oct(state.stat().st_mode & 0o777) == '0o600'
     hub.resize(1200, 760)
     hub.show()
     try:

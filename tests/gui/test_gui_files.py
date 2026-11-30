@@ -3265,6 +3265,7 @@ def test_the_fields_of_the_crystal_setup_move_into_the_dialog(window, app, tmp_p
         tool.program_combo.setCurrentIndex(tool.program_combo.findData('qe'))
 
 
+@pytest.mark.skipif(sys.platform == 'win32', reason='the fake pw.x is a POSIX script (Windows runs only .exe)')
 def test_crystal_series_shown_by_the_panel(window, tmp_path, monkeypatch):
     # the panel of Quantum ESPRESSO with a pw.x that prints, for the n-th input of a series, the n-th real run of
     # tests/data/qe: the elastic constants of MgO, the grids N × N × 1 of graphene and its Dirac cone — what the
