@@ -12,7 +12,10 @@
     molecule of the cell. Every copy (c, T) with T in a box around the centre (wide enough for the reach and the
     sizes of the molecules) whose centroids are near enough is tested atom against atom (numpy); the copies of the
     centre are not neighbours. The symmetry code of a neighbour is that of its first atom seen from the first atom of
-    the (first) centre put into the asymmetric unit (crystal_contacts.symmetry_code).
+    the (first) centre put into the asymmetric unit (crystal_contacts.symmetry_code). Its contacts are the pairs of
+    atoms (centre, neighbour) not farther than the sum of their van der Waals radii (Bondi, mc.VDW) — which atoms of
+    the two molecules touch; kinds() counts them over the shell by the pair of elements (O···H, H···H …), as the shares
+    of the contacts of a Hirshfeld surface but by distances.
 §3 APPLICATIONS
     modules/compass/actions/shell_window.py: «Кристалл → Молекулярная оболочка…».
 §4 SPECIFICATION
@@ -20,6 +23,10 @@
         centres): molecule — the atoms of the centre first (centre_atoms of them), then of the neighbours in the order
         of neighbours; neighbours — (Neighbour(component, translation, code, distance, pair, formula), …) by distance.
         radius: Å between atoms, or the margin over the sum of the van der Waals radii when vdw is True.
+        Neighbour.contacts — ((label of the centre, label of the neighbour, d Å, kind 'O···H'), …) by d; Neighbour.atoms
+        — its number of atoms (the atoms of the model: the centre, then each neighbour in turn).
+    kinds(found) -> [(kind, count)] — the contacts of all the neighbours by the pair of elements, the most first;
+    kind(a, b) -> 'O···H' (the heavier element first, H last; otherwise alphabetical).
     locate(crystal, points, factor=None) -> {(component, T)} — the molecules of the cell that the Cartesian points
         (atoms of the model: the cell at the origin) belong to; points of an infinite part are left out.
 §5 PROCEDURES - below.
@@ -48,6 +55,8 @@ class Neighbour:
     distance: float  # the shortest distance between an atom of it and an atom of the centre, Å
     pair: tuple  # (label of the atom of the centre, label of the atom of the neighbour) of that distance
     formula: str
+    contacts: tuple = ()  # the pairs within the sum of the van der Waals radii: (label, label, d, kind)
+    atoms: int = 0
 
 
 @dataclass(frozen=True)
@@ -78,6 +87,20 @@ def _formula(symbols):
     for s in symbols:
         count[s] = count.get(s, 0) + 1
     return cs._formula_text(count)
+
+
+def kind(a, b):
+    """'O···H' for the elements a and b: H last, otherwise alphabetical — one name for a pair whichever side it is on."""
+    first, second = sorted((a, b), key=lambda e: (e == 'H', e))
+    return f'{first}···{second}'
+
+
+def kinds(found):
+    count = {}
+    for n in found.neighbours:
+        for *_, name in n.contacts:
+            count[name] = count.get(name, 0) + 1
+    return sorted(count.items(), key=lambda x: (-x[1], x[0]))
 
 
 def locate(crystal, points, factor=None, w=None):
@@ -120,6 +143,7 @@ def shell(crystal, centre=None, radius=4.0, vdw=False, factor=None):
     centre_xyz = np.vstack([(whole[c] + np.array(t)) @ vectors for c, t in centres])
     centre_r = np.concatenate([radii[c] for c, _ in centres])
     centre_labels = [w.atoms[i][4] for c, _ in centres for i in groups[c]]
+    centre_symbols = [w.atoms[i][0] for c, _ in centres for i in groups[c]]
     middle = centre_xyz.mean(axis=0)
     size = {c: float(np.max(np.linalg.norm(whole[c] @ vectors - (whole[c] @ vectors).mean(axis=0), axis=1)))
             for c in groups}
@@ -150,12 +174,16 @@ def shell(crystal, centre=None, radius=4.0, vdw=False, factor=None):
                     if near.min() > radius + 1e-9:
                         continue
                     a, b = np.unravel_index(int(np.argmin(d)), d.shape)
+                    touch = np.argwhere(d <= centre_r[:, None] + radii[c][None, :] + 1e-9)
+                    contacts = tuple(sorted(((centre_labels[p], w.atoms[members[q]][4], float(d[p, q]),
+                                              kind(centre_symbols[p], w.atoms[members[q]][0])) for p, q in touch),
+                                            key=lambda x: x[2]))
                     atom = members[0]
                     node = (atom, tuple(int(w.shift[atom][q] - w.move[c][q] + t[q]) for q in range(3)))
                     code = cc.symmetry_code(crystal, w, donor, node)
                     found.append(Neighbour(c, t, '?' if code is None else (code or 'x, y, z'), float(d[a, b]),
                                            (centre_labels[a], w.atoms[members[b]][4]),
-                                           _formula(w.atoms[q][0] for q in members)))
+                                           _formula(w.atoms[q][0] for q in members), contacts, len(members)))
     found.sort(key=lambda n: (n.distance, n.component, n.translation))
     atoms = []
     for c, t in centres + [(n.component, n.translation) for n in found]:

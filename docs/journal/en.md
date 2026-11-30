@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.255.0 — 30 November 2026
+
+- ### 0.255.0 — Who touches whom in a crystal
+
+«Molecular shell» now shows not only the neighbours but which of their atoms touch your molecule: the pairs closer than the sum of the van der Waals radii, with their distances. Above the table you see how many molecules touch the central one and which contacts prevail — O···H, H···H. Click a row and the neighbour is selected on the model.
+
+
 ## 0.254.0 — 30 November 2026
 
 - ### 0.254.0 — A slice of a crystal

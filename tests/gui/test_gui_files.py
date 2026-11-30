@@ -2502,7 +2502,8 @@ def test_the_spectrum_of_a_crystal(window, tmp_path):
 
 def test_the_molecular_shell_of_a_crystal(window):
     # 0.163.0 (as «Molecular Shell» of Mercury): benzoic acid of the examples — 14 neighbours within 4 Å; on the model
-    # the centre is selected, and the window opened again takes the selected molecule as its centre
+    # the centre is selected, a row selects its neighbour, and the window opened again takes the selected molecule as its
+    # centre
     from pathlib import Path
 
     from modules.compass.actions import shell_window
@@ -2513,7 +2514,12 @@ def test_the_molecular_shell_of_a_crystal(window):
     shown = shell_window.show(window)
     assert shown.result is not None and shown.table.rowCount() == 14 and '14' in shown.summary.text()
     assert shown.table.item(0, 2).text() == '-x+1, -y, -z+1' and shown.table.item(0, 3).text() == 'H2A···O1'
+    # which atoms touch (within the sum of the van der Waals radii): the dimer by its seven pairs, the shell by elements
+    assert shown.table.item(0, 5).text().startswith('7: H2A···O1 1.83') and 'и ещё 4' in shown.table.item(0, 5).text()
+    assert 'O···H 6 (55 %)' in shown.summary.text() and 'Касаются центральной: 4' in shown.summary.text()
+    assert shown.pick(0) == []  # the shell is not on the model yet
     assert shown.show_on_model() and len(window.molecule.atoms) == 15 * 15 and window.viewer.selected == list(range(15))
+    assert shown.pick(1) == list(range(30, 45)) and window.viewer.selected == list(range(30, 45))
     shown.accept()
     again = shell_window.show(window)
     assert again.centre and len(again.centre) == 1 and again.table.rowCount() == 14

@@ -77,3 +77,31 @@ def test_van_der_waals_contacts_and_the_centre_from_the_model():
 def test_a_salt_has_no_shell():
     with pytest.raises(ValueError):
         sh.shell(rock_salt())
+
+
+def test_which_atoms_touch():
+    # argon, fcc a = 5.26 Å: each of the 12 neighbours at 3.72 Å is within 2 × 1.88 = 3.76 Å — one Ar···Ar contact;
+    # the primitive cell of 4 Å: the 6 neighbours at 4.0 Å do not touch. Benzoic acid: the contacts of each neighbour
+    # are exactly the pairs of the model within the sum of the radii, counted here atom against atom
+    from modules.spectrum.analysis import contacts as mc
+
+    near = sh.shell(argon(5.26, CENTRING), radius=3.8)
+    assert all(len(n.contacts) == 1 and n.contacts[0][3] == 'Ar···Ar' for n in near.neighbours)
+    assert sh.kinds(near) == [('Ar···Ar', 12)]
+    assert all(not n.contacts for n in sh.shell(argon(4.0), radius=4.0).neighbours)
+    found = sh.shell(benzoic(), radius=4.0)
+    atoms = found.molecule.atoms
+    centre = atoms[:found.centre_atoms]
+    start = found.centre_atoms
+    for n in found.neighbours:
+        other = atoms[start:start + n.atoms]
+        start += n.atoms
+        pairs = sorted(round(((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2) ** 0.5, 6)
+                       for a in centre for b in other
+                       if ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2) ** 0.5
+                       <= mc.VDW[a.symbol] + mc.VDW[b.symbol] + 1e-9)
+        assert [round(x[2], 6) for x in n.contacts] == pairs
+    dimer = found.neighbours[0]
+    assert dimer.contacts[0][:2] == ('H2A', 'O1') and ('O2', 'O1') in [x[:2] for x in dimer.contacts]
+    assert sh.kind('H', 'O') == 'O···H' and sh.kind('C', 'O') == 'C···O'
+    assert sum(k for _, k in sh.kinds(found)) == sum(len(n.contacts) for n in found.neighbours)

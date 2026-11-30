@@ -4,10 +4,13 @@
 §1 PURPOSE
     The molecular shell, as in Mercury: the neighbours of a molecule — by a distance between atoms or by the
     contact of the van der Waals spheres — on the model, with the molecular coordination number and a table: the
-    symmetry code of each neighbour, its shortest contact with the centre.
+    symmetry code of each neighbour, its shortest contact with the centre and which atoms touch (the pairs within the
+    sum of the van der Waals radii), the contacts of the shell by the pair of elements; a row chosen selects its
+    neighbour on the model.
 §4 SPECIFICATION
     show(studio) -> ShellWindow | None; ShellWindow(parent, crystal, studio, centre): radius (Å), mode ('distance' |
-    'vdw'), compute() -> crystal_shell.Shell | None, show_on_model() -> bool. The centre: the molecules of the atoms
+    'vdw'), compute() -> crystal_shell.Shell | None, show_on_model() -> bool, pick(row) -> [atom indices] of the
+    neighbour selected on the model (empty when the shell is not there). The centre: the molecules of the atoms
     selected on the model when the window opens, else the first molecule of the cell.
 §7 TESTS tests/gui/test_gui_files.py::test_the_molecular_shell_of_a_crystal.
 """
@@ -53,8 +56,13 @@ class ShellWindow(QDialog):
         self.summary = QLabel()
         self.summary.setWordWrap(True)
         layout.addWidget(self.summary)
-        self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(['№', tr('Молекула'), tr('Код симметрии'), tr('Кратчайший контакт'), 'd, Å'])
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(['№', tr('Молекула'), tr('Код симметрии'), tr('Кратчайший контакт'), 'd, Å',
+                                              tr('Касаются (≤ Σ r вдВ)')])
+        self.table.horizontalHeaderItem(5).setToolTip(tr('Пары атомов центральной и соседней молекулы не дальше суммы '
+                                                         'их ван-дер-ваальсовых радиусов (Бонди)'))
+        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.table.currentCellChanged.connect(lambda row, *_: self.pick(row))
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
@@ -72,6 +80,7 @@ class ShellWindow(QDialog):
         self.radius.setValue(4.0 if self.mode.currentData() == 'distance' else 0.5)
 
     def compute(self):
+        self.shown = False  # the model shows the shell computed before, if any
         try:
             self.result = crystal_shell.shell(self.crystal, self.centre, self.radius.value(),
                                               self.mode.currentData() == 'vdw')
@@ -87,9 +96,20 @@ class ShellWindow(QDialog):
             len(r.neighbours), len(r.molecule.atoms)) if len(r.centres) == 1 else
             tr('Соседних молекул у {} центральных: {}; в модели {} атомов.').format(
                 len(r.centres), len(r.neighbours), len(r.molecule.atoms)))
+        kinds = crystal_shell.kinds(r)
+        touching = sum(1 for n in r.neighbours if n.contacts)
+        total = sum(k for _, k in kinds)
+        self.summary.setText(self.summary.text() + ' ' + (
+            tr('Касаются центральной: {} молекул; контакты по элементам: {}.').format(
+                touching, ', '.join(f'{name} {count} ({100 * count / total:.0f} %)' for name, count in kinds))
+            if kinds else tr('Ни одна молекула не касается центральной ван-дер-ваальсовыми сферами.')))
         self.table.setRowCount(len(r.neighbours))
         for k, n in enumerate(r.neighbours):
-            values = (str(k + 1), n.formula, n.code, f'{n.pair[0]}···{n.pair[1]}', f'{n.distance:.3f}')
+            shown = ', '.join(f'{a}···{b} {d:.2f}' for a, b, d, _ in n.contacts[:3])
+            more = len(n.contacts) - 3
+            values = (str(k + 1), n.formula, n.code, f'{n.pair[0]}···{n.pair[1]}', f'{n.distance:.3f}',
+                      f'{len(n.contacts)}: {shown}' + (tr(' и ещё {}').format(more) if more > 0 else '')
+                      if n.contacts else '—')
             for c, text in enumerate(values):
                 self.table.setItem(k, c, QTableWidgetItem(text))
         return r
@@ -97,7 +117,22 @@ class ShellWindow(QDialog):
     def show_on_model(self):
         if self.result is None or self.studio is None:
             return False
-        return bool(self.studio.crystal_tool.build_shell(self.crystal, self.result))
+        self.shown = bool(self.studio.crystal_tool.build_shell(self.crystal, self.result))
+        return self.shown
+
+    def pick(self, row):
+        """The atoms of the neighbour of the row selected on the model, when the model is this shell."""
+        r = self.result
+        viewer = getattr(self.studio, 'viewer', None)
+        model = getattr(self.studio, 'molecule', None)
+        if r is None or viewer is None or not getattr(self, 'shown', False) or not 0 <= row < len(r.neighbours) \
+                or model is None or len(model.atoms) != len(r.molecule.atoms):
+            return []
+        start = r.centre_atoms + sum(n.atoms for n in r.neighbours[:row])
+        picked = list(range(start, start + r.neighbours[row].atoms))
+        viewer.set_selection(picked)
+        viewer.update()
+        return picked
 
 
 def show(studio):
