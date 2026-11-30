@@ -424,10 +424,27 @@ class OpeningTool:
             return
         if getattr(self.w, 'compass_mode', 'molecule') == 'crystal':
             self.w.crystal_tool.set_compass_mode('molecule')  # molecules and results open among the molecule tabs
-        if kind not in ('output', 'gaussian_log', 'xyz_frames'):  # a result goes to its own tab
+        if kind not in ('output', 'gaussian_log', 'xyz_frames', 'gro', 'lammps'):  # a result goes to its own tab
             self.w.crystal_tool.clear_crystal()
         if kind == 'project':
             self.w.open_project_path(path)
+            return
+        if kind in ('gro', 'lammps'):  # a trajectory of GROMACS or LAMMPS (formats_md) — its tab, the steps drawer
+            from modules.compass.chemistry import formats_md
+
+            try:
+                traj = formats_md.md_trajectory(formats.read_text(path), kind)
+            except (OSError, ValueError, UnicodeError) as exc:
+                self.w.error(exc)
+                return
+            if len(traj.steps) == 1:  # one frame — a structure
+                if self.w.confirm_replace():
+                    self.w.load_molecule(traj.geometry)
+                    self.w.remember_recent('molecule', path)
+            else:
+                self.w.open_result_steps(traj, Path(path).name)
+                self.show_trajectory_drawer()
+            self.w.notify(traj.notes[0], 10000)
             return
         if kind in ('output', 'gaussian_log'):  # Gaussian logs are read in full (Spectrum)
             self.w.open_output_path(path, show=False, done=self.show_trajectory_drawer)
@@ -503,6 +520,8 @@ class OpeningTool:
             '.fchk': 'fchk',
             '.fch': 'fchk',
             '.cif': 'cif',
+            '.gro': 'gro',  # GROMACS (formats_md.py)
+            '.lammpstrj': 'lammps',
             '.nwout': 'output',  # NWChem, Q-Chem, GAMESS outputs (modules/spectrum/readers/outputs.py)
             '.qcout': 'output',
             '.gamout': 'output',
@@ -514,6 +533,8 @@ class OpeningTool:
         except OSError:
             return 'xyz'
         head = text[:20000]
+        if suffix in ('.dump', '.txt', '') and 'ITEM: TIMESTEP' in head[:2000]:  # a dump of LAMMPS
+            return 'lammps'
         if head.lstrip().lower().startswith('[molden format]'):  # also orca_2mkl's <name>.molden.input
             return 'molden'
         if suffix in ('.out', '.outp', '.log', '.txt') or not suffix:  # CRYSTAL and TOPOND

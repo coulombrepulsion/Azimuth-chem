@@ -1749,6 +1749,25 @@ def test_crystal_tab_and_the_empty_field(window, app):
     assert window.drawer.initial.isCheckable() and window.drawer.initial.property('quail_icon') == 'initial-geometry'
 
 
+def test_trajectories_of_gromacs_and_lammps(window, app, tmp_path, monkeypatch):
+    # a .gro of two frames and a LAMMPS dump of two steps open in the steps drawer, their note said; a dump named
+    # .dump is told by its ITEM lines
+    from tests.compass.test_formats_md import DUMP, GRO
+
+    notes = []
+    monkeypatch.setattr(window, 'notify', lambda text, ms=0: notes.append(text))
+    window.confirm_replace = lambda: True
+    gro, dump = tmp_path / 'water.gro', tmp_path / 'run.dump'
+    gro.write_text(GRO, encoding='utf-8')
+    dump.write_text(DUMP, encoding='utf-8')
+    assert window.opening_tool.file_kind(str(gro)) == 'gro' and window.opening_tool.file_kind(str(dump)) == 'lammps'
+    for path, said in ((gro, 'GROMACS: 2 кадров'), (dump, 'LAMMPS: 2 кадров')):
+        window.opening_tool.open_path(str(path))
+        assert window.browsing and window.drawer.table.rowCount() == 2 and window.drawer.page() == 'steps'
+        assert any(said in text for text in notes)
+        window.trajectory_tool.set_trajectory_open(False)
+
+
 def test_sdf_tabs_pdb_frames_and_line_formats(window, app, tmp_path, monkeypatch):
     # an SDF file with several molecules (listed on «Структуры» of the drawer); a PDB file with
     # several MODEL frames opens in the steps drawer; the coordinates tab shows SMILES and InChI (from PubChem)

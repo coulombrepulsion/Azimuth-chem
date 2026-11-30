@@ -242,6 +242,7 @@
 - `modules/compass/chemistry/equation_of_state.py` — The equation of state of a crystal from a series of volumes: the Birch–Murnaghan fit, V₀, B₀ and B₀′.
 - `modules/compass/chemistry/formats.py` — Molecule files of other programs: reading and writing for Compass.
 - `modules/compass/chemistry/formats_common.py` — What the readers of structure files share: the numbers of their text, the element of a symbol or a number, the molecule made of atoms, whether a file can be read.
+- `modules/compass/chemistry/formats_md.py` — Trajectories of molecular dynamics programs: GROMACS .gro and LAMMPS dump — frames for the steps drawer of Compass.
 - `modules/compass/chemistry/formats_outputs.py` — Structures read from the inputs and outputs of calculation programs and from trajectories: Gaussian and ORCA inputs, the orientations of a Gaussian log, Molden, XYZ with many frames (Trajectory, Step).
 - `modules/compass/chemistry/formats_smiles.py` — A structure from SMILES (from_smiles): the graph made into coordinates, the hydrogens put in, the bonds written as double kept so, the chalcogens turned.
 - `modules/compass/chemistry/geometry_tools.py` — Coordinate blocks and ordered geometric measurements. Internal lengths are Å.

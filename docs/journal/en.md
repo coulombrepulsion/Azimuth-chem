@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.260.0 — 30 November 2026
+
+- ### 0.260.0 — GROMACS and LAMMPS trajectories
+
+`.gro` files and LAMMPS dumps now open in Compass as steps: play the trajectory, measure in any frame and take a frame for a calculation. For LAMMPS to write the elements, add `dump_modify … element …` to the script.
+
+
 ## 0.259.0 — 30 November 2026
 
 - ### 0.259.0 — MMFF94

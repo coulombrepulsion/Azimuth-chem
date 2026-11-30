@@ -427,6 +427,7 @@ A ready molecule can be taken from the library – «File → Examples» (106 mo
 **Open** – «File → Open…» (`Ctrl+O`) or drag a file onto the window. Compass reads XYZ, Azimuth projects (`.qcc`), Molfile and SDF, MOL2, PDB, ChemDraw XML (`.cdxml`), ORCA and Gaussian input files, the outputs of calculations, Molden and fchk files (the full list is in Appendix A). A CIF opens in «Compass · Crystal», the result of a calculation – as steps in Compass or in Spectrum.
 
 - An SDF with several molecules opens as a set of structures (the «Structures» panel), a PDB with several models (MODEL … ENDMDL, for example molecular dynamics frames) – as steps in the result panel.
+- Molecular dynamics trajectories of GROMACS (`.gro`, frames with the time «t=») and LAMMPS (a text dump `.lammpstrj` or `.dump`: coordinates x y z, xu or scaled xs) open as steps in the result panel, like an optimization: play, measure, take a frame. The element in `.gro` comes from the atom name (OW – O, HW1 – H, the ions NA, CL, K, CA… – by the residue name); in a LAMMPS dump from the column element (`dump_modify … element …`), without it the atoms are shown as X: LAMMPS types are not elements. The message after opening says how many frames and atoms there are and what time they cover.
 - If the name line of an SDF record is empty (as RDKit and many databases write it), the name is taken from its data fields – `<Name>`, `<Title>`, `<PUBCHEM_IUPAC_NAME>`, `<chembl_id>`.
 - From ChemDraw XML the atoms and bonds of the fragments of the first page are taken, with bond orders, formal charges and the caption of the drawing. The flat drawing is converted into ångströms, hydrogens are added, «Make 3D» gives the volume. Expand abbreviations (Ph, OMe…) in ChemDraw; save a binary `.cdx` there as `.cdxml`.
 
@@ -928,6 +929,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **Molecular descriptors** (0.257.0). «Tools → Descriptors (RDKit)…»: Crippen logP, TPSA, hydrogen-bond donors and acceptors, rotatable bonds and Lipinski's rule of five.
 - **Properties of the elements** (0.258.0). The «Periodic table» gives the Pauling electronegativity, the covalent and van der Waals radii of an element and colours the table by any of these properties.
 - **MMFF94** (0.259.0). «Edit → Geometry → Optimize (MMFF94, RDKit)»: the MMFF94 force field by RDKit for the selected atoms or the whole molecule, next to UFF.
+- **GROMACS and LAMMPS trajectories** (0.260.0). `.gro` files and LAMMPS dumps open as steps in the result panel; the elements come from the atom names or the column element.
 - **Start from the orbitals of a previous calculation** (ORCA, MORead) – after a broken calculation, for another method or a close geometry: «Additional settings → Initial guess».
 
 **Chains of calculations.** «Calculation → Chain of calculations» (and chains in the «Task» list): «Optimization + frequencies → UV spectrum (TD-DFT)», «… → NMR», «… → energy in a bigger basis set», «… → UV spectrum → NMR». Each step is computed at the geometry of the previous one; the following steps can have their own method and basis set. A chain runs as a queue; if a step fails, the following ones are not computed.
@@ -1289,6 +1291,7 @@ Table: What Azimuth opens
 | Molfile, SDF | `.mol`, `.sdf`, `.sd` | Compass; an SDF with several molecules as a set of structures |
 | MOL2 | `.mol2` | Compass |
 | PDB | `.pdb`, `.ent` | Compass; several models as steps; proteins with ribbons |
+| GROMACS, LAMMPS | `.gro`, `.lammpstrj`, `.dump` | Compass; trajectory frames as steps |
 | ChemDraw XML | `.cdxml` | Compass |
 | ORCA input file | `.inp` | Compass, Sextant |
 | Gaussian input file | `.gjf`, `.com`, `.gjc` | Compass, Sextant |
