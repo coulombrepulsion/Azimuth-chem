@@ -791,6 +791,15 @@ If the CIF has no list of symmetry operations but has the symbol or the number o
 - The atom of the cell is its place in the first cell of the supercell. Take the supercell large enough for 8–12 Å between the copies of the defect, and check that the energy does not change with the size.
 - **Formation energy**: E_f = E(with the defect) − E(without the defect) − Σ Δnᵢ μᵢ, Δnᵢ – how many atoms of the element were added (+1) or removed (−1), μᵢ – its chemical potential (the energy of an atom in its elementary substance by the same method). Enter the two energies in eV – of the same supercell with and without the defect – and μ («Na -1.30, K -1.03»): the window computes E_f of the neutral defect.
 
+### Adsorption on a surface
+
+«Crystal → Cell and lattice → Adsorption on a surface…» works with a slab built by «Surface (hkl)» (or a crystal whose cell is a slab): it finds the sites on the upper face and puts an atom or a small molecule on the one chosen.
+
+- **Sites**: over an atom (top), a bridge between two nearest atoms, a hollow of three atoms – fcc (no atom of the second layer under it) or hcp (there is one), a four-fold hollow (the (100) and (110) faces). One site of each kind with the same elements.
+- **Adsorbate**: an atom (an element symbol) or CO, NO, OH, H₂O, NH₃ – with the bonding atom down, upright. The height makes the bonding atom stand at the sum of the covalent radii (Cordero, 2008) from the atoms of the site; it can be set by hand.
+- The slab with the adsorbate opens as a crystal of its own (P 1). Optimize it with the lower layers fixed; for the copies of the adsorbate not to see each other, build a 2 × 2 slab or larger.
+- **Adsorption energy** E_ads = E(slab + adsorbate) − E(slab) − E(adsorbate) – from three energies in eV (the molecule in the same cell); negative means the adsorbate is bound. Compare the sites by E_ads.
+
 ### Crystal calculations
 
 A periodic calculation of a crystal is set up in Sextant: the «To the crystal calculation» arrow at the bottom of «Compass · Crystal» opens Sextant with this crystal and the Quantum ESPRESSO program; CP2K can be chosen in the «Program» line. The calculation page is arranged as for a molecule (chapter 8): «Calculation setup» – the task, the method, the basis set (CP2K) or the cutoffs (Quantum ESPRESSO), dispersion, resources, the k grid, the cell, the supercell and the optimization thresholds; the cell charge, spin, DFT+U, occupations and convergence are in «Additional settings…».
@@ -941,6 +950,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **GROMACS and LAMMPS trajectories** (0.260.0). `.gro` files and LAMMPS dumps open as steps in the result panel; the elements come from the atom names or the column element.
 - **RDF and MSD** (0.261.0). «Calculation → Calculation steps → RDF and MSD of the trajectory…»: g(r) with the number of neighbours in the first shell and the mean square displacement with the diffusion coefficient for GROMACS and LAMMPS trajectories.
 - **Defects in a supercell** (0.262.0). «Crystal → Cell and lattice → Defect in a supercell…»: a vacancy, a substitution and an interstitial atom (with a search for the largest void), the formation energy from two calculations and the chemical potentials.
+- **Adsorption** (0.263.0). «Crystal → Cell and lattice → Adsorption on a surface…»: the top, bridge, fcc, hcp and four-fold hollow sites of the face of a slab, an atom or a molecule over the site chosen, the adsorption energy from three calculations.
 - **Start from the orbitals of a previous calculation** (ORCA, MORead) – after a broken calculation, for another method or a close geometry: «Additional settings → Initial guess».
 
 **Chains of calculations.** «Calculation → Chain of calculations» (and chains in the «Task» list): «Optimization + frequencies → UV spectrum (TD-DFT)», «… → NMR», «… → energy in a bigger basis set», «… → UV spectrum → NMR». Each step is computed at the geometry of the previous one; the following steps can have their own method and basis set. A chain runs as a queue; if a step fails, the following ones are not computed.

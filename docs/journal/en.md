@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.263.0 — 30 November 2026
+
+- ### 0.263.0 — Adsorption
+
+On a slab built by «Surface (hkl)», «Adsorption on a surface…» finds the sites — over an atom, bridges, fcc and hcp hollows — and puts an atom or CO, H₂O, NH₃ on the one chosen. The window computes the adsorption energy from three calculations — practicum 15 is done without placing atoms by hand.
+
+
 ## 0.262.0 — 30 November 2026
 
 - ### 0.262.0 — Defects in a crystal

@@ -134,6 +134,7 @@
 
 ## modules/compass/actions
 
+- `modules/compass/actions/adsorption_window.py` — «Кристалл → Ячейка и решётка → Адсорбция на поверхности…»: the adsorption sites of the slab shown (crystal_adsorption) — top, bridge, the hollows fcc, hcp and four-fold — an atom or a small molecule put over the one chosen and opened as …
 - `modules/compass/actions/brillouin_window.py` — «Кристалл → Зона Бриллюэна…»: the first Brillouin zone of the crystal shown, its points of high symmetry and the path of its band structure (modules/compass/chemistry/brillouin.py), turned with the mouse.
 - `modules/compass/actions/calculation_tools.py` — «Расчёт» of Compass: a quick xtb, the charge and the multiplicity, the steps as data, the modes of atoms.
 - `modules/compass/actions/cod_window.py` — «Файл → Найти кристалл в COD…»: a search of the Crystallography Open Database and its CIF opened in «Компас · Кристалл» (cod.py).
@@ -217,6 +218,7 @@
 - `modules/compass/chemistry/coordination.py` — Coordination centres from a template: «Правка → Геометрия → Координационный центр…».
 - `modules/compass/chemistry/crystal.py` — Crystals for Compass: CIF files, the unit cell, supercells.
 - `modules/compass/chemistry/crystal_adp.py` — Atomic displacement ellipsoids of a crystal.
+- `modules/compass/chemistry/crystal_adsorption.py` — An adsorbate on a slab — an atom or a small molecule over a top, bridge or hollow site of the upper face — and the adsorption energy from three calculations: «Кристалл → Ячейка и решётка → Адсорбция на поверхности…».
 - `modules/compass/chemistry/crystal_contacts.py` — Short contacts and hydrogen bonds of a crystal; the molecules they join.
 - `modules/compass/chemistry/crystal_defects.py` — Point defects in a supercell — a vacancy, a substituted atom, an interstitial atom — and the formation energy of a defect from the energies of two calculations: «Кристалл → Ячейка и решётка → Дефект в суперячейке…».
 - `modules/compass/chemistry/crystal_energetics.py` — The ionic picture of a crystal: oxidation states, the Madelung energy, bond valence sums, Shannon radii and Pauling's rules, the packing of the ions, the cell computed against the cell of the file.

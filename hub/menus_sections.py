@@ -328,7 +328,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
                   own('Блок 2 × 2 × 2', lambda: block((2, 2, 2))),
                   own('Блок 3 × 3 × 3', lambda: block((3, 3, 3))))
     from modules.compass.actions import (brillouin_window, crystal_code_window, crystal_dynamics, crystal_structure,
-                                        defects_window,
+                                        adsorption_window, defects_window,
                                         morphology_window,
                                         packing_window,
                                         hirshfeld_window, pairs_window, planes_window, setting_window,
@@ -400,6 +400,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
                    own('Плоскости (hkl) в ячейке…', lambda: planes_window.show(studio)),  # Mercury's hkl planes
                    own('Срез между плоскостями (hkl)…', lambda: planes_window.show(studio, True)),  # Mercury's slicing
                    own('Дефект в суперячейке…', lambda: defects_window.show(studio)),  # vacancy, substitution, interstitial
+                   own('Адсорбция на поверхности…', lambda: adsorption_window.show(studio)),  # top, bridge, hollow
                    own('Зона Бриллюэна…', lambda: brillouin_window.show(studio)),
                    None,
                    studio.chem_actions['planes'],  # the planes of groups of atoms, vectors and planes on the model

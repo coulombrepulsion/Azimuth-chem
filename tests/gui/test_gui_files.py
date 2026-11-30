@@ -2455,6 +2455,29 @@ def test_a_defect_in_a_supercell(window, monkeypatch):
     shown.close()
 
 
+def test_adsorption_on_a_slab(window, monkeypatch):
+    # NaCl (100) of the examples, 3 layers: four sites (top of Na and of Cl, the Na–Cl bridge, the hollow of 2 Na and
+    # 2 Cl); CO over Na opens as a crystal with two more atoms; E_ads −106.5 − (−100) − (−5) = −1.5 eV, bound
+    from modules.compass.actions import adsorption_window
+
+    opened = []
+    window.opening_tool.open_path(str(Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' /
+                                      'NaCl_rock_salt.cif'))
+    window.crystal_tool.build_surface(window.crystal[0], (1, 0, 0), 3, 15.0, (1, 1))
+    shown = adsorption_window.show(window)
+    assert shown is not None and sorted(s.kind for s in shown.sites) == ['bridge', 'hollow-4', 'top', 'top']
+    monkeypatch.setattr(window.crystal_tool, 'open_crystal_text', lambda text, name: opened.append((text, name)))
+    shown.site.setCurrentIndex(next(k for k, s in enumerate(shown.sites) if s.kind == 'top' and 'Na' in s.label))
+    shown.adsorbate.setCurrentText('CO')
+    made = shown.build()
+    assert made is not None and len(made.sites) == len(shown.slab.sites) + 2 and opened[0][1].endswith('.cif')
+    shown.e_total.setText('-106.5')
+    shown.e_slab.setText('-100')
+    shown.e_adsorbate.setText('-5')
+    assert abs(shown.energy() + 1.5) < 1e-9 and 'связывается' in shown.result.text()
+    shown.close()
+
+
 def test_packing_similarity_window(window, tmp_path):
     # benzoic acid against itself in another setting (another CIF)
     from modules.compass.actions import packing_window
