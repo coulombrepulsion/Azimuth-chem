@@ -360,6 +360,8 @@ BUTTON_GLYPHS = {
     'show-all-atoms': '<path d="M3 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="10" r="2.3"/><circle cx="6" cy="20" r="1"/><circle cx="10" cy="20" r="1"/><circle cx="14" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
     'crystal-view': '<path d="M3.5 6.5l3-3h7v7l-3 3h-7zM3.5 6.5h7v7M10.5 6.5l3-3"/><path d="M13.5 17.5s1.6-3 4-3 4 3 4 3-1.6 3-4 3-4-3-4-3z"/><circle cx="17.5" cy="17.5" r="1"/>',
     'framework': '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>',
+    # «Нанотрубка…»: a cylinder with a hexagon of its wall
+    'nanotube': '<ellipse cx="6" cy="12" rx="2.5" ry="6"/><path d="M6 6h12M6 18h12"/><path d="M18 6a2.5 6 0 010 12"/><path d="M10.5 9l1.5-1 1.5 1v2l-1.5 1-1.5-1z"/><path d="M10.5 13.5l1.5-1 1.5 1v2"/>',
     'coord-center': '<circle cx="12" cy="12" r="2.2"/><circle cx="19.5" cy="12.0" r="1.4"/><circle cx="4.5" cy="12.0" r="1.4"/><circle cx="12.0" cy="19.5" r="1.4"/><circle cx="12.0" cy="4.5" r="1.4"/><circle cx="16.5" cy="16.5" r="1.4"/><circle cx="7.5" cy="7.5" r="1.4"/><path d="M14.2 12h3.9M9.8 12H5.9M12 14.2v3.9M12 9.8V5.9M13.6 13.6l2.4 2.4M10.4 10.4L8 8"/>',
     'symmetrize-orient': '<path d="M12 3.5v11" stroke-dasharray="1.6 1.6"/><path d="M10 6L4.5 13h5.5zM14 6l5.5 7H14z"/><path d="M4 18c4 3 12 3 16 0"/><path d="M18 21l2-3-3.5-.6"/>',
     'point-group': '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" stroke-dasharray="1.6 1.6"/><circle cx="12" cy="7.5" r="1"/><circle cx="8.1" cy="14.3" r="1"/><circle cx="15.9" cy="14.3" r="1"/>',
@@ -745,6 +747,7 @@ TEXT_ICONS = {
     'Ленты белка': 'ribbon',
     'Построить пептид…': 'peptide',
     'Координационный центр…': 'coord-center',
+    'Нанотрубка…': 'nanotube',
     'Скан по выделенным атомам (xtb)…': 'scan',
     'Заряд и мультиплетность…': 'charge-spin',
     'Координаты всех шагов (CSV)…': 'steps-csv',

@@ -91,6 +91,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
             studio.make_3d_action,  # build
             studio.peptide_action,
             studio.coordination_action,
+            studio.nanotube_action,
             None,
             studio.cleanup_action,  # tidy and optimize; the switches «при построении»
             studio.uff_action,

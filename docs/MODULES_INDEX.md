@@ -162,6 +162,7 @@
 - `modules/compass/actions/menu_actions.py` — ModelMenuTool (window.model_menu_tool, a part of the window; was the mixin ModelMenuActions of CompassWorkspace, split from it on 2026-11-08): the menus of the model of Compass — the menu of an atom, of a bond, of the choice, the fragmen…
 - `modules/compass/actions/morphology_window.py` — «Кристалл → Форма кристалла (BFDH)…»: the shape of the crystal by the spacings of its planes (crystal_morphology), turned with the mouse, its forms {hkl} in a table.
 - `modules/compass/actions/naming_actions.py` — Compass: the «IUPAC» button next to the molecule summary.
+- `modules/compass/actions/nanotube_actions.py` — Compass: «Правка → Геометрия → Нанотрубка…» — a single-walled carbon nanotube by (n, m) (modules/compass/chemistry/nanotube.py): an open tube with hydrogens on its ends as the structure shown (after confirm_replace, as the peptide), or t…
 - `modules/compass/actions/opening_actions.py` — OpeningTool (window.opening_tool, a part of the window; was the mixin OpeningActions of CompassWorkspace, split from it on 2026-11-08): opening structures in Compass — files of every format (open_path, file_kind, read_structures), a file…
 - `modules/compass/actions/overlay_actions.py` — Compass: overlay of another structure for comparison, atoms in any order.
 - `modules/compass/actions/packing_window.py` — «Кристалл → Сравнить упаковку…»: the packing of the crystal shown against another CIF or the last optimization of the project (packing_similarity) — as «Crystal Packing Similarity» of Mercury.
@@ -252,6 +253,7 @@
 - `modules/compass/chemistry/measured_solids.py` — The measured lattice constants, bulk moduli and band gaps of simple solids, and their PBE values of the literature — next to a calculation of a crystal (the panel of Quantum ESPRESSO and CP2K, the result without the window).
 - `modules/compass/chemistry/molecular_size.py` — The size of a molecule: the van der Waals volume, the surface areas, the effective diameter.
 - `modules/compass/chemistry/names.py` — Names of common molecules for the Compass status line.
+- `modules/compass/chemistry/nanotube.py` — Carbon nanotubes by their chiral indices (n, m): «Правка → Геометрия → Нанотрубка…».
 - `modules/compass/chemistry/overlay.py` — Overlay of two structures with the atoms in any order: matching, alignment, deviations.
 - `modules/compass/chemistry/packing_similarity.py` — How alike two crystals of one compound are packed — a cluster of molecules compared, as «Crystal Packing Similarity» (COMPACK, Chisholm & Motherwell 2005) of Mercury.
 - `modules/compass/chemistry/peptide.py` — Peptides built from a sequence: «Правка → Построить пептид…».

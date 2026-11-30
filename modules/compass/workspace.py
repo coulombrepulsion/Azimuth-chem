@@ -137,6 +137,20 @@ class CompassWorkspace(
         return tool
 
     @property
+    def nanotube_tool(self):
+        """«Нанотрубка…» (actions/nanotube_actions.NanotubeTool) with its port; made once."""
+        tool = self.__dict__.get('_nanotube_tool')
+        if tool is None:
+            from modules.compass.actions.nanotube_actions import NanotubePort, NanotubeTool
+
+            tool = self.__dict__['_nanotube_tool'] = NanotubeTool(NanotubePort(
+                parent=self, error=lambda exc: self.error(exc),
+                confirm_replace=lambda: self.confirm_replace() if hasattr(self, 'confirm_replace') else True,
+                edit_structure=lambda molecule, note: self.model_menu_tool.edit_structure(molecule, note),
+                open_crystal=lambda text, name: self.crystal_tool.open_crystal_text(text, name)))
+        return tool
+
+    @property
     def coordination_tool(self):
         """«Координационный центр…» (actions/coordination_actions.CoordinationTool) with its port; made once."""
         tool = self.__dict__.get('_coordination_tool')

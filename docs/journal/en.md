@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.256.0 — 30 November 2026
+
+- ### 0.256.0 — Nanotubes
+
+«Edit → Geometry → Nanotube…» builds a carbon nanotube by its indices (n, m): open, with hydrogens on its ends, or periodic — right away as a crystal for Quantum ESPRESSO and CP2K. The window tells the diameter, the chiral angle and whether it is a metal or a semiconductor.
+
+
 ## 0.255.1 — 30 November 2026
 
 - ### 0.255.1 — A column of the Voids window

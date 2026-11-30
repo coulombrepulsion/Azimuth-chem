@@ -1828,6 +1828,25 @@ def test_coordination_builder(window, app, monkeypatch):
     assert window.coordination_tool.dialog(('Fe', 'octahedral', 'Xy', 2)) is None and errors  # an unknown ligand: said
 
 
+def test_nanotube_builder(window, app, monkeypatch):
+    # «Правка → Геометрия → Нанотрубка…» — (5, 5) × 2: 40 C and 20 H on the model, said as a metallic armchair tube;
+    # the periodic (10, 0) opens as a crystal of 40 atoms; (2, 0) is refused
+    errors, opened = [], []
+    monkeypatch.setattr(window, 'error', errors.append)
+    monkeypatch.setattr(window, 'confirm_replace', lambda *a, **k: True)
+    tube = window.nanotube_tool.dialog((5, 5, 2, False))
+    assert not errors and tube is not None
+    shown = window.coordinate_tool.table_molecule().atoms
+    assert sorted(a.symbol for a in shown) == ['C'] * 40 + ['H'] * 20
+    from modules.compass.actions import nanotube_actions
+    assert 'кресло' in nanotube_actions.describe(5, 5) and 'металл' in nanotube_actions.describe(5, 5)
+    monkeypatch.setattr(window.crystal_tool, 'open_crystal_text', lambda text, name: opened.append((text, name)))
+    crystal = window.nanotube_tool.dialog((10, 0, 1, True))
+    assert crystal is not None and len(crystal.sites) == 40
+    assert opened[0][1] == 'CNT_10_0.cif' and '_cell_length_c' in opened[0][0]
+    assert window.nanotube_tool.dialog((2, 0, 1, False)) is None and errors
+
+
 def test_the_model_stays_when_the_drawer_closes_and_opens_at_once(window, app):
     # the drawer closed and opened again at once — the model ends where it was with the drawer open
     show_model(window, app)
