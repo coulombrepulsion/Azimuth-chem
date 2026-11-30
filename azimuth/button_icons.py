@@ -360,6 +360,8 @@ BUTTON_GLYPHS = {
     'show-all-atoms': '<path d="M3 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="10" r="2.3"/><circle cx="6" cy="20" r="1"/><circle cx="10" cy="20" r="1"/><circle cx="14" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
     'crystal-view': '<path d="M3.5 6.5l3-3h7v7l-3 3h-7zM3.5 6.5h7v7M10.5 6.5l3-3"/><path d="M13.5 17.5s1.6-3 4-3 4 3 4 3-1.6 3-4 3-4-3-4-3z"/><circle cx="17.5" cy="17.5" r="1"/>',
     'framework': '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>',
+    # «Дескрипторы (RDKit)…»: a ring and the bars of its numbers
+    'descriptors': '<path d="M7.5 4l4.3 2.5v5l-4.3 2.5-4.3-2.5v-5z"/><path d="M15 21v-5M18 21v-8M21 21v-11"/>',
     # «Нанотрубка…»: a cylinder with a hexagon of its wall
     'nanotube': '<ellipse cx="6" cy="12" rx="2.5" ry="6"/><path d="M6 6h12M6 18h12"/><path d="M18 6a2.5 6 0 010 12"/><path d="M10.5 9l1.5-1 1.5 1v2l-1.5 1-1.5-1z"/><path d="M10.5 13.5l1.5-1 1.5 1v2"/>',
     'coord-center': '<circle cx="12" cy="12" r="2.2"/><circle cx="19.5" cy="12.0" r="1.4"/><circle cx="4.5" cy="12.0" r="1.4"/><circle cx="12.0" cy="19.5" r="1.4"/><circle cx="12.0" cy="4.5" r="1.4"/><circle cx="16.5" cy="16.5" r="1.4"/><circle cx="7.5" cy="7.5" r="1.4"/><path d="M14.2 12h3.9M9.8 12H5.9M12 14.2v3.9M12 9.8V5.9M13.6 13.6l2.4 2.4M10.4 10.4L8 8"/>',
@@ -754,6 +756,7 @@ TEXT_ICONS = {
     'График параметра по шагам…': 'param-steps',
     'Моды с участием выделенных атомов…': 'modes-atoms',
     'Объём и площадь поверхности…': 'volume',
+    'Дескрипторы (RDKit)…': 'descriptors',
     'Изотопный пик молекулярного иона…': 'isotopes',
     'Энергии из нескольких файлов…': 'energies',
     'Доли по Больцману…': 'boltzmann',

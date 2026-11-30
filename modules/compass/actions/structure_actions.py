@@ -73,12 +73,14 @@ class StructureTool:
         'coordinate_tool',
         'current_document',
         'document_title',
+        'document',  # the formal charges of the file for RDKit (show_descriptors)
         'documents',
         'error',
         'label_mode',
         'model_menu_tool',
         'molecule',
         'notify',
+        'opening_tool',  # the Python with RDKit (show_descriptors)
         'overlay_tool',
         'preferences',
         'projection',
@@ -261,6 +263,8 @@ class StructureTool:
              tip='Все длины связей, валентные и двугранные углы; сохранить CSV')
         make('size', 'Объём и площадь поверхности…', self.show_molecular_size,
              tip='Ван-дер-ваальсов объём, площадь поверхности, доступная растворителю площадь, эффективный диаметр')
+        make('descriptors', 'Дескрипторы (RDKit)…', self.show_descriptors,
+             tip='logP по Криппену, полярная площадь TPSA, доноры и акцепторы водородной связи, правило пяти Липински')
         # the check of the structure, the explicit solvation, the protons
         make('check_structure', 'Проверить структуру…', self.check_structure,
              tip='Заряд и мультиплетность, слишком близкие атомы, валентности, несвязанные части — до расчёта')
@@ -665,6 +669,7 @@ class StructureTool:
     show_internal_coordinates = _measures.show_internal_coordinates
     molecular_size_text = _measures.molecular_size_text
     show_molecular_size = _measures.show_molecular_size
+    show_descriptors = _measures.show_descriptors
 
     def fill_compare_tabs(self, menu):
         """«Сравнить с вкладкой»: the other tabs with a structure; one of them overlaid on the model with its RMSD."""

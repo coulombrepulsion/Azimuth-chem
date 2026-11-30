@@ -235,6 +235,7 @@
 - `modules/compass/chemistry/crystal_steps.py` — The steps of the optimization of a crystal: each step a crystal of its own, the start as a ghost, the shift of the atoms and of the cell — as the steps of a molecule.
 - `modules/compass/chemistry/crystal_symmetry.py` — The symmetry of a crystal from its operations; whole molecules across the cell faces.
 - `modules/compass/chemistry/crystal_voids.py` — The voids of a crystal: where a probe sphere fits between the van der Waals spheres of the atoms — as «Display Voids» of Mercury (CCDC).
+- `modules/compass/chemistry/descriptors.py` — Descriptors of a molecule by RDKit, as Spartan gives them: logP by Crippen, the polar surface area (TPSA), the donors and acceptors of hydrogen bonds, the rotatable bonds and the rule of five of Lipinski.
 - `modules/compass/chemistry/editing.py` — Quick structure edits of Compass: hydrogens by valence, H → group, element change.
 - `modules/compass/chemistry/elastic.py` — The elastic constants of a cubic crystal from the energies of strained cells.
 - `modules/compass/chemistry/embed3d.py` — Flat (2D) structures of a file and their 3D coordinates by RDKit.
@@ -263,6 +264,7 @@
 - `modules/compass/chemistry/print3d.py` — A model of balls and sticks for 3D printing: STL and VRML (as Mercury's «Print 3D» / «Save as VRML»).
 - `modules/compass/chemistry/protein.py` — Proteins in Compass: the backbone found in the bonds, the secondary structure, the ribbon.
 - `modules/compass/chemistry/pubchem.py` — SMILES of the built structure and its IUPAC name from PubChem, for what iupac.py cannot name.
+- `modules/compass/chemistry/rdkit_descriptors.py` — Run by a Python with RDKit (not imported by Azimuth): descriptors of the records of an SDF, one JSON line each.
 - `modules/compass/chemistry/rdkit_embed.py` — Run by a Python with RDKit (not imported by Azimuth): 3D coordinates for the records of an SDF.
 - `modules/compass/chemistry/reaction_path.py` — A path between two structures of the same atoms: linear and IDPP interpolation.
 - `modules/compass/chemistry/space_group_symbol.py` — What the Hermann–Mauguin symbol of a space group says, part by part, and the Bravais lattice.

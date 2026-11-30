@@ -161,6 +161,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         more['fragments'],
         acts['internal'],
         acts['size'],
+        acts['descriptors'],
         None,
         acts['check_structure'],  # before a calculation
         acts['solvate'],

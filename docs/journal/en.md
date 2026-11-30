@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.257.0 — 30 November 2026
+
+- ### 0.257.0 — Molecular descriptors
+
+«Tools → Descriptors (RDKit)…» computes what is usually asked about a drug-like molecule: logP, the polar surface area, the hydrogen-bond donors and acceptors — and checks Lipinski's rule of five. It needs the same RDKit as «Make 3D».
+
+
 ## 0.256.0 — 30 November 2026
 
 - ### 0.256.0 — Nanotubes

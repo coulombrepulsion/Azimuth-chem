@@ -582,6 +582,8 @@ The «Calculation» menu of Compass:
 
 The «Tools» menu of Compass: «Table of internal coordinates…» (all lengths, angles and dihedrals; «Save CSV…»), «Volume and surface area…» (van der Waals volume, solvent-accessible area with a 1.4 Å probe, effective diameter; Bondi radii), the moments of inertia and the rotational constants, the mass of the molecule, the statistics of atoms and bonds.
 
+**Descriptors (RDKit)…** («Tools») – as in Spartan: logP (octanol/water) and molar refractivity by Crippen (Wildman, Crippen, 1999), the topological polar surface area TPSA by Ertl (2000, contributions of N and O), hydrogen-bond donors (NH and OH) and acceptors (N and O), rotatable bonds, molecular weight, rings – and Lipinski's rule of five (M ≤ 500, logP ≤ 5, donors ≤ 5, acceptors ≤ 10): whether it holds or which points are broken. RDKit computes them – the same Python with RDKit as for «Make 3D (RDKit)…» (found in conda on the computer or chosen once). The descriptors are two-dimensional: they depend on the bonds, their orders and the formal charges, not on the geometry – for a structure from XYZ the bond orders are guessed, check them first.
+
 ### The result of a calculation on the model
 
 ![The result of an optimization in Compass: the steps panel with the energy plot to the left of the model](img/compass-optimization-en.jpg)
@@ -922,6 +924,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **Slice between planes (hkl)** (0.254.0). The atoms or whole molecules of the block between two planes (hkl) at a given depth and thickness, the planes on the model (section «Slice between planes (hkl)»).
 - **Surroundings of a molecule** (0.255.0). «Molecular shell» gives which atoms of each neighbour touch the central molecule, how many molecules touch it and the contacts by elements; a row of the table selects the neighbour on the model.
 - **Nanotube** (0.256.0). «Edit → Geometry → Nanotube…»: a carbon nanotube by (n, m) – open with hydrogens on its ends or periodic as a crystal; the diameter, the period, the chiral angle and metal/semiconductor are in the window.
+- **Molecular descriptors** (0.257.0). «Tools → Descriptors (RDKit)…»: Crippen logP, TPSA, hydrogen-bond donors and acceptors, rotatable bonds and Lipinski's rule of five.
 - **Start from the orbitals of a previous calculation** (ORCA, MORead) – after a broken calculation, for another method or a close geometry: «Additional settings → Initial guess».
 
 **Chains of calculations.** «Calculation → Chain of calculations» (and chains in the «Task» list): «Optimization + frequencies → UV spectrum (TD-DFT)», «… → NMR», «… → energy in a bigger basis set», «… → UV spectrum → NMR». Each step is computed at the geometry of the previous one; the following steps can have their own method and basis set. A chain runs as a queue; if a step fails, the following ones are not computed.

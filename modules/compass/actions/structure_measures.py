@@ -374,6 +374,37 @@ def show_molecular_size(self):
     return text
 
 
+def show_descriptors(self):
+    """«Инструменты → Дескрипторы (RDKit)…»: logP, TPSA, donors and acceptors, the rule of five (descriptors.py) of
+    the structure shown, by the Python with RDKit found or chosen once (opening_tool.rdkit_python)."""
+    from azimuth.tasks import run_waiting
+    from modules.compass.chemistry import descriptors
+
+    molecule = self.w.molecule
+    if not molecule.atoms:
+        return None
+    python = self.w.opening_tool.rdkit_python()
+    if python is None:
+        return None
+    document = self.w.document() if self.w.has('document') else None
+    formal = getattr(document, 'file_formal', ()) or ()
+    formal = [formal if len(formal) == len(molecule.atoms) else ()]
+    try:
+        found = run_waiting(self.w.widget, tr('RDKit: дескрипторы…'),
+                            lambda step: descriptors.run(python, [molecule], formal))[0]
+    except InterruptedError:
+        return None
+    except ValueError as exc:
+        self.w.error(exc)
+        return None
+    if isinstance(found, str):
+        self.w.error(ValueError(tr('RDKit не разобрал структуру: ') + found))
+        return None
+    text = descriptors.text(found)
+    self._report(tr('Дескрипторы молекулы'), text)
+    return text
+
+
 def show_statistics(self):
     if not self.w.molecule.atoms:
         return

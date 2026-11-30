@@ -1847,6 +1847,28 @@ def test_nanotube_builder(window, app, monkeypatch):
     assert window.nanotube_tool.dialog((2, 0, 1, False)) is None and errors
 
 
+def test_descriptors_of_the_structure(window, app, monkeypatch, tmp_path):
+    # «Инструменты → Дескрипторы (RDKit)…» with a fake «Python» of RDKit: the report shows its numbers and the rule of
+    # five; without a Python nothing is computed
+    import os
+
+    from PySide6.QtWidgets import QTextBrowser
+
+    if os.name == 'nt':
+        pytest.skip('the fake Python is a POSIX script')
+    from tests.compass.test_rdkit_descriptors import fake_python
+
+    show_model(window, app)
+    python = fake_python(tmp_path)
+    monkeypatch.setattr(window.opening_tool, 'rdkit_python', lambda: python)
+    text = window.structure_tool.show_descriptors()
+    assert 'logP (Криппен): 6.20' in text and 'нарушено 3 из 4' in text
+    assert 'TPSA' in window._report_box.findChild(QTextBrowser).toPlainText()
+    window._report_box.close()
+    monkeypatch.setattr(window.opening_tool, 'rdkit_python', lambda: None)
+    assert window.structure_tool.show_descriptors() is None
+
+
 def test_the_model_stays_when_the_drawer_closes_and_opens_at_once(window, app):
     # the drawer closed and opened again at once — the model ends where it was with the drawer open
     show_model(window, app)
