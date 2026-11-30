@@ -887,14 +887,16 @@ def test_the_download_part_names_linux(tmp_path):
     texts = json.loads((Path(__file__).resolve().parents[2] / 'site' / 'texts.json').read_text(encoding='utf-8'))
     for lang in ('ru', 'en', 'zh'):
         assert 'x86_64' in texts[lang]['firstLin'] and 'Ubuntu 22.04' in texts[lang]['firstLin'] and 'lin' not in texts[lang]
+        assert 'AppImage' in texts[lang]['firstLin'] and 'libfuse2' in texts[lang]['firstLin']
         assert 'Linux x86_64' in texts[lang]['reqBody']
     # the files of the latest release under the names without the version, the same names the builds give them
     latest = 'https://github.com/coulombrepulsion/Azimuth-chem/releases/latest'
     assert f'href="{latest}/download/Azimuth-macOS-arm64.dmg"' in part and f'href="{latest}/download/Azimuth-Setup-Windows-x64.exe"' in part
-    assert f'href="{latest}"' in part and 'class="soon"' not in part
+    assert f'href="{latest}/download/Azimuth-Linux-x86_64.AppImage"' in part and 'class="soon"' not in part  # 0.249.61
     root = Path(__file__).resolve().parents[2] / '.github' / 'workflows'
     assert 'Azimuth-macOS-arm64.dmg' in (root / 'build-macos.yml').read_text(encoding='utf-8')
     assert 'Azimuth-Setup-Windows-x64.exe' in (root / 'build-windows.yml').read_text(encoding='utf-8')
+    assert 'Azimuth-Linux-x86_64.AppImage' in (root / 'build-linux.yml').read_text(encoding='utf-8')
 
 
 def test_every_page_says_it_has_both_themes_at_its_first_line(tmp_path):

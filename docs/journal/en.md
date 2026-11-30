@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.61 — 30 November 2026
+
+- ### 0.249.61 — A ready program for Linux
+
+Linux now has a ready program in one file — an AppImage: no installing through the terminal, just allow it to run and open it with a double click. The Linux button of the site downloads it. The pictures of the program on the site and in the manual are new, and the site's texts about the sections are rewritten for the program as it is now.
+
 ## 0.249.60 — 30 November 2026
 
 - ### 0.249.60 — Sections change at once

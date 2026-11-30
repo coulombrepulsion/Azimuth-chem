@@ -1,6 +1,12 @@
 # Сборка «Азимута» для установки
 
-Готовая программа без Python и без папки с исходниками: образ диска для macOS и установщик для Windows. Обе сборки делает PyInstaller по одному файлу `packaging/azimuth.spec`.
+Готовая программа без Python и без папки с исходниками: образ диска для macOS, установщик для Windows и AppImage для Linux (с 0.249.61). Все три сборки делает PyInstaller по одному файлу `packaging/azimuth.spec`.
+
+## Linux (x86_64) — `Azimuth-<версия>-Linux-x86_64.AppImage` и `.tar.gz`
+
+Только на GitHub: Actions → «Linux AppImage» (`.github/workflows/build-linux.yml`), сама — по метке `v*`. Собирается на Ubuntu 22.04 (подходит и для новее), проверяется запуск без VTK, затем `appimagetool` делает один файл; рядом — та же программа папкой в `.tar.gz`. Выпуск не ждёт AppImage: его публикуют установщики macOS и Windows, AppImage добавляется, когда сборка закончится. Программы для расчёта ставятся в `~/.local/share/Azimuth` (AppImage только для чтения).
+
+> 2026-11-30: репозиторий открытый — минуты GitHub Actions для него бесплатные.
 
 ## macOS (Apple silicon) — `Azimuth-<версия>-macOS-arm64.dmg`
 
@@ -21,7 +27,7 @@ zsh packaging/build_macos.sh
 
 Тот же образ можно собрать на GitHub: Actions → «macOS disk image» → Run workflow. Сборка запускается и сама, по метке `v*`.
 
-> 2026-11-24: GitHub Actions закрытого репозитория сейчас без минут (бесплатный запас кончился; минута macOS стоит как десять минут Linux). Пока их нет, образ macOS собирается на Mac — `packaging/build_macos.sh`.
+> 2026-11-24 (пока репозиторий был закрытым; с 2026-11-30 он открытый — см. выше): GitHub Actions закрытого репозитория сейчас без минут (бесплатный запас кончился; минута macOS стоит как десять минут Linux). Пока их нет, образ macOS собирается на Mac — `packaging/build_macos.sh`.
 
 **Без подписи.** На Apple silicon PyInstaller подписывает приложение «ad hoc» — без такой подписи оно не запустится вовсе. При первом запуске скачанного образа macOS предупредит, что разработчика проверить нельзя. Тогда:
 

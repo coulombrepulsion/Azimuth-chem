@@ -110,6 +110,10 @@
 
 ### 在 Linux 上安装
 
+**现成程序（自 0.249.61 起）。** 发布页面上有文件 `Azimuth-Linux-x86_64.AppImage`——整个程序就是一个文件，无需 Python。允许其运行（在文件属性中勾选“允许执行”，或执行 `chmod +x Azimuth-Linux-x86_64.AppImage`），然后双击打开。如果无法启动，说明缺少 FUSE：Ubuntu 22.04 执行 `sudo apt install libfuse2`，24.04 安装 `libfuse2t64`；或加参数 `--appimage-extract-and-run` 运行。文件夹形式的同一程序是压缩包 `Azimuth-…-Linux-x86_64.tar.gz`：解压后运行 `Azimuth/Azimuth`。计算程序会安装到 `~/.local/share/Azimuth`。
+
+**从源代码安装**（发布页面上的程序文件夹）：
+
 1. 安装带 venv 模块的 Python 3.13（3.12 也可以）。Ubuntu 24.04：`sudo apt install python3 python3-venv`；Fedora：`sudo dnf install python3.13`。
 2. 安装最小系统中缺少的 Qt 系统库。Ubuntu 和 Debian：`sudo apt install libxcb-cursor0 libegl1 libxkbcommon-x11-0`；Fedora：`sudo dnf install xcb-util-cursor`。
 3. 解压程序文件夹，在终端中运行 `./Launch-Linux.sh`。首次启动会安装依赖，然后打开窗口。

@@ -118,10 +118,12 @@ def default_root():
     """The folder whose .tools holds the programs installed: the folder of the program; a frozen program
     (the .exe of the installer, in Program Files) — %LOCALAPPDATA%\\Azimuth, which the user can write; the
     Azimuth.app of the disk image (in /Applications, signed: nothing may be added inside it) —
-    ~/Library/Application Support/Azimuth."""
+    ~/Library/Application Support/Azimuth; the AppImage of Linux (read only) — ~/.local/share/Azimuth."""
     if getattr(sys, 'frozen', False):
         if sys.platform == 'darwin':
             return Path.home() / 'Library' / 'Application Support' / 'Azimuth'
+        if sys.platform.startswith('linux'):  # 0.249.61: the AppImage — its own files cannot be written
+            return Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share') / 'Azimuth'
         base = os.environ.get('LOCALAPPDATA') or str(Path.home() / 'AppData' / 'Local')
         return Path(base) / 'Azimuth'
     return Path(__file__).resolve().parents[2]

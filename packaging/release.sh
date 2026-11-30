@@ -2,8 +2,9 @@
 # packaging/release.sh TAG FILE… — the files into the release of GitHub of TAG; the release is published once both
 # installers are in it.
 #
-# Used by .github/workflows/release.yml (the user manual in PDF, seconds after the tag) and by build-windows.yml and
-# build-macos.yml (each its installer, 15–30 minutes after). The release is made as a draft by the first of them
+# Used by .github/workflows/release.yml (the user manual in PDF, seconds after the tag) and by build-windows.yml,
+# build-macos.yml and build-linux.yml (0.249.61; each its installer, 15–30 minutes after). The AppImage of Linux does not
+# hold the release back: it is published with the two installers, and the AppImage comes when its build is done. The release is made as a draft by the first of them
 # (the words: packaging/release_notes.md) and stays a draft — not «latest» — while one installer is missing: the
 # buttons of the site lead to releases/latest/download/… and give the files of the previous release till then, never
 # a release with a hole. The one that finds both installers publishes it and makes it «latest».

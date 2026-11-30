@@ -307,6 +307,12 @@ def test_the_root_of_a_built_program(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, 'platform', 'win32')
     monkeypatch.setenv('LOCALAPPDATA', str(tmp_path / 'Local'))
     assert install_tools.default_root() == tmp_path / 'Local' / 'Azimuth'
+    # 0.249.61: the AppImage of Linux cannot be written — the programs go to ~/.local/share/Azimuth (XDG_DATA_HOME)
+    monkeypatch.setattr(sys, 'platform', 'linux')
+    monkeypatch.delenv('XDG_DATA_HOME', raising=False)
+    assert install_tools.default_root() == tmp_path / '.local' / 'share' / 'Azimuth'
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path / 'data'))
+    assert install_tools.default_root() == tmp_path / 'data' / 'Azimuth'
 
 
 @POSIX

@@ -110,6 +110,10 @@ If a blue window «Windows protected your PC» (SmartScreen) appears, click «Mo
 
 ### Installing on Linux
 
+**The ready program (since 0.249.61).** The release page has the file `Azimuth-Linux-x86_64.AppImage` – the whole program in one file, without Python. Allow it to run (“Allow executing” in the properties of the file, or `chmod +x Azimuth-Linux-x86_64.AppImage`) and open it with a double click. If it does not start, FUSE is missing: on Ubuntu 22.04 `sudo apt install libfuse2`, on 24.04 `libfuse2t64`; or run it with `--appimage-extract-and-run`. The same program as a folder is the archive `Azimuth-…-Linux-x86_64.tar.gz`: unpack it and run `Azimuth/Azimuth`. It installs the calculation programs into `~/.local/share/Azimuth`.
+
+**From the source code** (the folder of the program from the release page):
+
 1. Install Python 3.13 (3.12 also works) with the venv module. Ubuntu 24.04: `sudo apt install python3 python3-venv`; Fedora: `sudo dnf install python3.13`.
 2. Install the Qt system libraries missing from a minimal installation. Ubuntu and Debian: `sudo apt install libxcb-cursor0 libegl1 libxkbcommon-x11-0`; Fedora: `sudo dnf install xcb-util-cursor`.
 3. Unpack the program folder and run `./Launch-Linux.sh` in a terminal. The first start installs the dependencies, then the window opens.

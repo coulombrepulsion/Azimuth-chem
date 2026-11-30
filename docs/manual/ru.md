@@ -110,6 +110,10 @@
 
 ### Установка на Linux
 
+**Готовая программа (с 0.249.61).** На странице выпуска есть файл `Azimuth-Linux-x86_64.AppImage` – вся программа одним файлом, без Python. Разрешите его запуск (в свойствах файла «Разрешить выполнение» или `chmod +x Azimuth-Linux-x86_64.AppImage`) и откройте двойным щелчком. Если он не запускается, не хватает FUSE: в Ubuntu 22.04 `sudo apt install libfuse2`, в 24.04 – `libfuse2t64`; или запустите его с ключом `--appimage-extract-and-run`. Та же программа папкой – архив `Azimuth-…-Linux-x86_64.tar.gz`: распакуйте и запустите `Azimuth/Azimuth`. Программы для расчёта она ставит в `~/.local/share/Azimuth`.
+
+**Из исходного кода** (папка программы со страницы выпуска):
+
 1. Поставьте Python 3.13 (подходит и 3.12) с модулем venv. Ubuntu 24.04: `sudo apt install python3 python3-venv`; Fedora: `sudo dnf install python3.13`.
 2. Поставьте системные библиотеки Qt, которых нет в минимальной установке. Ubuntu и Debian: `sudo apt install libxcb-cursor0 libegl1 libxkbcommon-x11-0`; Fedora: `sudo dnf install xcb-util-cursor`.
 3. Распакуйте папку программы и выполните в терминале `./Launch-Linux.sh`. Первый запуск ставит зависимости, затем открывается окно.
