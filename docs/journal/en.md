@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.262.0 — 30 November 2026
+
+- ### 0.262.0 — Defects in a crystal
+
+«Crystal → Cell and lattice → Defect in a supercell…» makes a vacancy, substitutes an atom or puts an atom into an interstitial site — the program finds the emptiest place itself. The crystal with the defect opens for a calculation, and from two energies and the chemical potentials the window computes the formation energy of the defect.
+
+
 ## 0.261.0 — 30 November 2026
 
 - ### 0.261.0 — RDF and MSD

@@ -109,7 +109,7 @@ torsion.py); scheme_actions.py («Вид → Схема отображения»
 сетка; данные и проверка — schemes.py); crystal_actions.py (файлы CIF: окно «Кристалл», ячейка и блок ячеек,
 рёбра ячейки на модели; чтение CIF, симметрия и построение — crystal.py; с 0.110–0.117: разбор операций,
 группа, Z, целые молекулы, элементы симметрии, коэффициент упаковки, полиэдры — crystal_symmetry.py; контакты и
-сеть водородных связей — crystal_contacts.py, графы-наборы — crystal_graphsets.py, кольца и π–π-стопки — crystal_rings.py, диапазон и окраска по симметрии — crystal_packing.py; срез между плоскостями (hkl) — crystal_slice.py; эллипсоиды смещений — crystal_adp.py; с 0.118.0: группа по символу
+сеть водородных связей — crystal_contacts.py, графы-наборы — crystal_graphsets.py, кольца и π–π-стопки — crystal_rings.py, диапазон и окраска по симметрии — crystal_packing.py; срез между плоскостями (hkl) — crystal_slice.py; точечные дефекты в суперячейке — crystal_defects.py и defects_window.py; эллипсоиды смещений — crystal_adp.py; с 0.118.0: группа по символу
 или номеру — space_groups.py, порошковая дифрактограмма — powder.py и окно powder_window.py; таблицы — chemistry/data,
 генератор tools/make_crystal_tables.py);
 trajectory_actions.py и trajectory_drawer.py показывают и точки сканов ППЭ и путь IRC (чтение — modules/spectrum/readers/orca_scan.py);

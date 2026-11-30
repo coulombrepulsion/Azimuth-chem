@@ -155,6 +155,7 @@
 - `modules/compass/actions/crystal_window.py` — Compass: the «Кристалл» window — the cell, the group, the block of cells to build, the surface (hkl), the contacts. What it does with the model is CrystalTool (crystal_actions.py); theory: modules/compass/chemistry/crystal.py.
 - `modules/compass/actions/custom_bar.py` — The user's own buttons in Compass. The row above the field (top) and the column at its right edge (rail) are groups of buttons parted by thin lines. Any item of the menus of the window — a command or a submenu — becomes a button: a right…
 - `modules/compass/actions/custom_bar_carry.py` — Carrying an item of the menus onto the panels of Compass: the picture that follows the mouse, the gap that opens where it would drop, the drop, the place and the slot of a point. Methods of CustomBar (self is the bar), kept here to make …
+- `modules/compass/actions/defects_window.py` — «Кристалл → Ячейка и решётка → Дефект в суперячейке…»: a vacancy, a substituted atom or an interstitial atom in a supercell of the crystal shown (crystal_defects), opened as a crystal of its own for a calculation, and the formation energ…
 - `modules/compass/actions/dialog_openers.py` — Compass: the openers of three windows of Compass — the reaction path, the rotation about a bond, the search of conformers (were the mixins PathActions, TorsionActions, ConformerActions of the window — the roadmap of 2026-11-09, stage 5).
 - `modules/compass/actions/file_actions.py` — Compass: «Файл → Недавние файлы», «Перечитать файл» and «Сохранить несколько файлов».
 - `modules/compass/actions/fragment_actions.py` — Compass: the user's own fragments — save a group of the model, reuse it, share it.
@@ -217,6 +218,7 @@
 - `modules/compass/chemistry/crystal.py` — Crystals for Compass: CIF files, the unit cell, supercells.
 - `modules/compass/chemistry/crystal_adp.py` — Atomic displacement ellipsoids of a crystal.
 - `modules/compass/chemistry/crystal_contacts.py` — Short contacts and hydrogen bonds of a crystal; the molecules they join.
+- `modules/compass/chemistry/crystal_defects.py` — Point defects in a supercell — a vacancy, a substituted atom, an interstitial atom — and the formation energy of a defect from the energies of two calculations: «Кристалл → Ячейка и решётка → Дефект в суперячейке…».
 - `modules/compass/chemistry/crystal_energetics.py` — The ionic picture of a crystal: oxidation states, the Madelung energy, bond valence sums, Shannon radii and Pauling's rules, the packing of the ions, the cell computed against the cell of the file.
 - `modules/compass/chemistry/crystal_export.py` — The crystal to other programs: POSCAR of VASP, the extended XYZ of ASE and OVITO, the block as CIF in P 1.
 - `modules/compass/chemistry/crystal_field.py` — The electron density and the ELF of a crystal on its model: from the orbitals of CP2K (its Molden file, the Γ point of the cell computed), periodic.

@@ -2430,6 +2430,31 @@ def test_a_slice_between_planes(window, monkeypatch):
     shown.close()
 
 
+def test_a_defect_in_a_supercell(window, monkeypatch):
+    # rock salt of the examples, 2 × 2 × 2: a vacancy of a Na opens a crystal of 63 atoms, E_f of the numbers of
+    # tests/compass/test_crystal_defects.py (−100, −105, μ(Na) −1.3) is 3.7 eV; Li at the largest hole — 65 atoms
+    from modules.compass.actions import defects_window
+
+    opened = []
+    window.opening_tool.open_path(str(Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' /
+                                      'NaCl_rock_salt.cif'))
+    shown = defects_window.show(window)
+    monkeypatch.setattr(window.crystal_tool, 'open_crystal_text', lambda text, name: opened.append((text, name)))
+    shown.atom.setCurrentIndex(next(k for k, atom in enumerate(shown.cell) if atom[0] == 'Na'))
+    made = shown.build()
+    assert made is not None and len(made.crystal.sites) == 63 and opened[0][1].endswith('.cif')
+    shown.e_defect.setText('-100')
+    shown.e_host.setText('-105')
+    shown.potentials.setText('Na -1.3')
+    assert abs(shown.energy() - 3.7) < 1e-9 and '3.700' in shown.result.text()
+    shown.kind.setCurrentIndex(shown.kind.findData('interstitial'))
+    shown.element.setText('Li')
+    shown.find_free()
+    made = shown.build()
+    assert made is not None and len(made.crystal.sites) == 65 and '2.44' in made.note
+    shown.close()
+
+
 def test_packing_similarity_window(window, tmp_path):
     # benzoic acid against itself in another setting (another CIF)
     from modules.compass.actions import packing_window

@@ -783,6 +783,14 @@ If the CIF has no list of symmetry operations but has the symbol or the number o
 
 «Crystal → Cell and lattice → Slice between planes (hkl)…» leaves on the model the atoms of the block of cells between two parallel planes (hkl): a layer of a layered crystal, a sheet of hydrogen-bonded molecules, a face from the inside. The depth is measured along the normal from the plane (hkl) through the origin of the cell; the window offers a layer 0.9 d thick in the middle of the block (at least 2 × 2 × 2 cells). «Whole molecules» takes a molecule whole when its centre is in the slice. Both planes are drawn on the model. It is the same window as «Planes (hkl) in the cell…».
 
+### Defect in a supercell
+
+«Crystal → Cell and lattice → Defect in a supercell…» builds a point defect in a supercell n₁ × n₂ × n₃ of the crystal and opens it as a crystal of its own (group P 1) – for a calculation in Quantum ESPRESSO or CP2K.
+
+- **Vacancy** – the atom of the chosen site is removed; **substitution** – its element is changed to the one entered; **interstitial atom** – a new atom is put at the given position (fractions of the supercell). «The emptiest place» finds the point of the cell farthest from the atoms – the centre of the largest void (for rock salt the tetrahedral hole (¼, ¼, ¼), 2.44 Å from the atoms). An interstitial is not put closer than 1 Å to an atom.
+- The atom of the cell is its place in the first cell of the supercell. Take the supercell large enough for 8–12 Å between the copies of the defect, and check that the energy does not change with the size.
+- **Formation energy**: E_f = E(with the defect) − E(without the defect) − Σ Δnᵢ μᵢ, Δnᵢ – how many atoms of the element were added (+1) or removed (−1), μᵢ – its chemical potential (the energy of an atom in its elementary substance by the same method). Enter the two energies in eV – of the same supercell with and without the defect – and μ («Na -1.30, K -1.03»): the window computes E_f of the neutral defect.
+
 ### Crystal calculations
 
 A periodic calculation of a crystal is set up in Sextant: the «To the crystal calculation» arrow at the bottom of «Compass · Crystal» opens Sextant with this crystal and the Quantum ESPRESSO program; CP2K can be chosen in the «Program» line. The calculation page is arranged as for a molecule (chapter 8): «Calculation setup» – the task, the method, the basis set (CP2K) or the cutoffs (Quantum ESPRESSO), dispersion, resources, the k grid, the cell, the supercell and the optimization thresholds; the cell charge, spin, DFT+U, occupations and convergence are in «Additional settings…».
@@ -932,6 +940,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **MMFF94** (0.259.0). «Edit → Geometry → Optimize (MMFF94, RDKit)»: the MMFF94 force field by RDKit for the selected atoms or the whole molecule, next to UFF.
 - **GROMACS and LAMMPS trajectories** (0.260.0). `.gro` files and LAMMPS dumps open as steps in the result panel; the elements come from the atom names or the column element.
 - **RDF and MSD** (0.261.0). «Calculation → Calculation steps → RDF and MSD of the trajectory…»: g(r) with the number of neighbours in the first shell and the mean square displacement with the diffusion coefficient for GROMACS and LAMMPS trajectories.
+- **Defects in a supercell** (0.262.0). «Crystal → Cell and lattice → Defect in a supercell…»: a vacancy, a substitution and an interstitial atom (with a search for the largest void), the formation energy from two calculations and the chemical potentials.
 - **Start from the orbitals of a previous calculation** (ORCA, MORead) – after a broken calculation, for another method or a close geometry: «Additional settings → Initial guess».
 
 **Chains of calculations.** «Calculation → Chain of calculations» (and chains in the «Task» list): «Optimization + frequencies → UV spectrum (TD-DFT)», «… → NMR», «… → energy in a bigger basis set», «… → UV spectrum → NMR». Each step is computed at the geometry of the previous one; the following steps can have their own method and basis set. A chain runs as a queue; if a step fails, the following ones are not computed.
