@@ -487,6 +487,9 @@ class SextantWorkspace:
             else 'cpcm',
             stability=self.stability.isChecked() and self.program_kind() in ('orca', 'gaussian'),
             polar=self.polar.isChecked() and self.program_kind() == 'orca',
+            cas_electrons=self.cas_electrons.value(),
+            cas_orbitals=self.cas_orbitals.value(),
+            broken_sym=self.broken_sym.text().strip().replace(' ', '') if self.program_kind() == 'orca' else '',
             scan_index=max(0, self.scan_index.currentData() if self.scan_index.currentData() is not None else 0),
             scan_end=self.scan_end.value(),
             scan_steps=self.scan_steps.value(),
@@ -692,7 +695,7 @@ class SextantWorkspace:
         calc = self.calculation()
         names = ('scf', 'grid', 'no_ri', 'rijcosx', 'ts', 'opt_conv', 'max_cycles', 'calc_hessian', 'population', 'orbitals',
                  'states', 'temperature', 'pressure', 'extra', 'relativistic', 'slow_conv', 'auto_aux', 'num_freq',
-                 'tddft_mode', 'triplets', 'root', 'raman', 'stability', 'element_basis', 'couplings', 'scf_guess', 'polar')
+                 'tddft_mode', 'triplets', 'root', 'raman', 'stability', 'element_basis', 'couplings', 'scf_guess', 'polar', 'broken_sym')
         return sum(getattr(calc, n) != getattr(default, n) for n in names)
 
     def apply_calculation(self, calc, program=None, state_formula=None):
@@ -704,7 +707,8 @@ class SextantWorkspace:
                    self.pressure, self.calc_title, self.relativistic, self.slow_conv, self.auto_aux, self.num_freq,
                    self.tddft_mode, self.triplets, self.root, self.raman, self.couplings,
                    self.solvent_model, self.stability, self.scan_index, self.scan_end, self.scan_steps, self.nto,
-                   self.scan2_index, self.scan2_end, self.scan2_steps, self.scf_guess, self.polar)
+                   self.scan2_index, self.scan2_end, self.scan2_steps, self.scf_guess, self.polar,
+                   self.cas_electrons, self.cas_orbitals, self.broken_sym)
         blocked = [w.blockSignals(True) for w in widgets]
         switched = False
         try:
@@ -762,6 +766,9 @@ class SextantWorkspace:
             box.setChecked(value)
         self.solvent_model.setCurrentIndex(max(0, self.solvent_model.findData(getattr(calc, 'solvent_model', 'cpcm'))))
         self.root.setValue(calc.root)
+        self.cas_electrons.setValue(getattr(calc, 'cas_electrons', 2))
+        self.cas_orbitals.setValue(getattr(calc, 'cas_orbitals', 2))
+        self.broken_sym.setText(getattr(calc, 'broken_sym', ''))
         self.max_cycles.setValue(calc.max_cycles)
         self.states.setValue(calc.states)
         self.temperature.setValue(calc.temperature)
@@ -972,6 +979,11 @@ class SextantWorkspace:
             self.basis.setToolTip(tr('У GFN2-xTB нет базиса: это полуэмпирический метод со своим набором функций')
                                   if method == XTB_ORCA else '')
         self.dispersion.setEnabled(fits)
+        if hasattr(self, 'cas_row'):  # the active space — only for CASSCF and NEVPT2; broken symmetry — HF and DFT
+            from azimuth.core import CAS_METHODS, CC_METHODS
+            self.cas_row.setEnabled(self.program_kind() == 'orca' and method in CAS_METHODS)
+            self.broken_sym.setEnabled(self.program_kind() == 'orca' and method not in CAS_METHODS | CC_METHODS
+                                       and method not in ('MP2', XTB_ORCA))
         self.dispersion.setToolTip(
             '' if fits else tr('Для этого метода поправка не добавляется: HF, MP2, своя дисперсия (ωB97X-D…) или нет параметров (M06-2X)')
         )

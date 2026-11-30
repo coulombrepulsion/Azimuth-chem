@@ -77,6 +77,9 @@ class Output:
     spin_squared: tuple | None = None
     # (tensor rows, principal values, isotropic mean) in bohr³ — orca.read_polarizability (%elprop Polar 1)
     polarizability: tuple | None = None
+    # (active occupations, E(CASSCF), NEVPT2 correction | None) — orca.read_cas; broken symmetry — orca.read_broken_symmetry
+    cas: tuple | None = None
+    broken_symmetry: dict | None = None
     scf_cycles: int | None = None  # the iterations of the last SCF (ORCA «SCF CONVERGED AFTER 10 CYCLES»)
 
     @property
@@ -93,7 +96,7 @@ class Output:
     def spin_contaminated(self):
         """⟨S²⟩ more than 10 % above S(S+1): states of a higher multiplicity are mixed into the unrestricted solution (the
         common rule of thumb; a broken-symmetry solution is contaminated on purpose)."""
-        if not self.spin_squared:
+        if not self.spin_squared or self.broken_symmetry:  # contaminated on purpose
             return False
         value, ideal = self.spin_squared
         return value - ideal > 0.1 * max(ideal, 0.75)

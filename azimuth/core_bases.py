@@ -42,6 +42,11 @@ METHOD_TABLE = {
     # ORCA's local approximation of it (with an auxiliary basis, AutoAux), for molecules of tens of atoms
     'CCSD(T)': ('Связанные кластеры', 'CCSD(T)', 'CCSD(T)', 'ccsd(t)'),
     'DLPNO-CCSD(T)': ('Связанные кластеры', 'DLPNO-CCSD(T)', None, None),
+    # multiconfigurational (ORCA, practicum 7 of the course): CASSCF(n,m) — the %casscf block, no keyword of its own
+    # (ORCA 6.0.1 refuses «! CASSCF(2,2)»: «UNRECOGNIZED … KEYWORD(S)»); NEVPT2 — «! NEVPT2» with that block, the
+    # strongly contracted NEVPT2 on the CASSCF reference (tests/data/orca_casscf, ethylene, ORCA 6.0.1)
+    'CASSCF': ('Многоконфигурационные', 'CASSCF', None, None),
+    'NEVPT2': ('Многоконфигурационные', 'NEVPT2', None, None),
     # GFN2-xTB through ORCA («! XTB2»): ORCA drives the optimizer and NEB, the program xtb computes energies and
     # gradients (ORCA finds it by XTBEXE — modules/sextant/runner.py). No basis set; core.XTB_ORCA_TASKS
     'GFN2-xTB': ('Полуэмпирические (xtb через ORCA)', 'XTB2', None, None),

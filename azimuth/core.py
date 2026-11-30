@@ -151,9 +151,10 @@ def read_xyz(text):
 
 
 CC_METHODS = frozenset(('CCSD(T)', 'DLPNO-CCSD(T)'))  # the energy only
+CAS_METHODS = frozenset(('CASSCF', 'NEVPT2'))  # the active space cas_electrons in cas_orbitals (ORCA %casscf)
 XTB_ORCA = 'GFN2-xTB'  # the method «! XTB2» of ORCA: no basis set, the program xtb behind it
 CBS_METHODS = frozenset(('MP2', 'CCSD(T)', 'DLPNO-CCSD(T)'))  # a basis of CBS_BASES: the correlation energy extrapolated
-WAVEFUNCTION = ('HF', 'MP2', 'CCSD(T)', 'DLPNO-CCSD(T)')  # no grid of DFT, the reference of the SCF is HF
+WAVEFUNCTION = ('HF', 'MP2', 'CCSD(T)', 'DLPNO-CCSD(T)', 'CASSCF', 'NEVPT2')  # no grid of DFT, the reference of the SCF is HF
 # a D3(BJ) / D4 correction is added only to functionals without their own dispersion and with parameters for it
 DISPERSION_METHODS = frozenset(('BLYP', 'BP86', 'PBE', 'TPSS', 'r2SCAN', 'B3LYP', 'PBE0', 'TPSSh', 'CAM-B3LYP', 'B2PLYP'))
 # the dispersion of a new calculation: D3(BJ) — the owner, 2026-11-22 (the defaults of teaching: B3LYP-D3(BJ)/def2-SVP).
@@ -308,6 +309,12 @@ class Calculation:
     # the stability analysis of the wavefunction of an energy (ORCA %scf STABPerform, Gaussian Stable=Opt)
     solvent_model: str = 'cpcm'
     stability: bool = False
+    # the active space of CASSCF and NEVPT2: electrons in orbitals, CAS(2,2) for a broken π bond (practicum 7)
+    cas_electrons: int = 2
+    cas_orbitals: int = 2
+    # broken symmetry «M,N» (ORCA %scf BrokenSym): M unpaired electrons up on one centre, N down on the other; the
+    # multiplicity is that of the high-spin state, M + N + 1; ORCA prints J of the pair (Ginsberg, Bencini, Yamaguchi)
+    broken_sym: str = ''
     polar: bool = False  # the static dipole polarizability with an energy (ORCA %elprop Polar 1; practicum 5)
     # a relaxed scan (SCAN_TASK): the scan_index-th bond, angle or dihedral among the constraints (the atoms
     # frozen in Compass do not count), from its value in the geometry to scan_end (Å or °) in scan_steps points
@@ -349,6 +356,18 @@ class Calculation:
             )
         if self.task in TDDFT_TASKS and self.method == 'MP2':
             raise ValueError(tr('TD-DFT для MP2 не считается — выберите HF или функционал DFT.'))
+        if self.method in CAS_METHODS:
+            n, m = self.cas_electrons, self.cas_orbitals
+            if type(n) is not int or type(m) is not int or not (1 <= m <= 14 and 1 <= n <= 2 * m):
+                raise ValueError(tr('Активное пространство CAS(n,m): от 1 до 14 орбиталей m и не больше 2m электронов n.'))
+            if self.method == 'NEVPT2' and self.task != 'Энергия':
+                raise ValueError(tr('NEVPT2 здесь считает только энергию: геометрию найдите методом CASSCF или DFT.'))
+            if self.method == 'CASSCF' and self.task not in ('Энергия', 'Оптимизация', SCAN_TASK):
+                raise ValueError(tr('CASSCF здесь — для «Энергии», «Оптимизации» и «Скана ППЭ с релаксацией».'))
+        if type(getattr(self, 'broken_sym', '')) is not str or self.broken_sym and (
+                not re.fullmatch(r'\d{1,2},\d{1,2}', self.broken_sym) or self.method in CAS_METHODS
+                or self.method in CC_METHODS or self.method in ('MP2', XTB_ORCA)):
+            raise ValueError(tr('Нарушенная симметрия — «M,N» (например, 1,1) и только для HF или DFT.'))
         if self.method in CC_METHODS and self.task != 'Энергия':
             raise ValueError(tr('CCSD(T) здесь считает только энергию (без градиентов): оптимизируйте геометрию '
                                 'функционалом DFT, затем посчитайте на ней «Энергию» этим методом.'))
@@ -431,6 +450,19 @@ class Calculation:
         if not molecule.atoms:
             raise ValueError(tr('Добавьте атомы перед созданием входного файла.'))
         molecule.validate_state(self.charge, self.multiplicity)
+        if self.method in CAS_METHODS:
+            n = self.cas_electrons
+            if n > molecule.electrons(self.charge):
+                raise ValueError(tr(f'В активном пространстве {n} электронов — больше, чем во всей молекуле.'))
+            if (n + self.multiplicity) % 2 == 0:
+                raise ValueError(tr(f'Активных электронов {n}, мультиплетность {self.multiplicity}: у чётного числа '
+                                    'электронов мультиплетность нечётная (1, 3…), у нечётного — чётная.'))
+        if self.broken_sym:
+            up, down = (int(v) for v in self.broken_sym.split(','))
+            if self.multiplicity != up + down + 1:
+                raise ValueError(tr(f'Для нарушенной симметрии {up},{down} мультиплетность — высокоспиновая: '
+                                    f'{up + down + 1}. ORCA сначала находит это состояние, затем переворачивает '
+                                    f'спины {down} электронов.'))
         if self.method == XTB_ORCA:  # no basis set to check the elements against (orca_xtb_input, the program xtb)
             return
         # heavier than Kr — def2 with its ECP up to Rn; with DKH, ZORA, X2C — the all-electron bases of
@@ -664,6 +696,8 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
                             'для «Оптимизации возбуждённого состояния» возьмите CAM-B3LYP, PBE0 или B3LYP.'))
     solvent = f'CPCM({SOLVENTS[c.solvent][1]})' if c.solvent else ''
     method, _ = program_names('orca', c)
+    if c.method == 'CASSCF':  # the %casscf block alone; «NEVPT2» stays a keyword
+        method = ''
     if c.task == EXCITED_OPT_TASK and method == 'B3LYP' and c.dispersion in ('', 'D3BJ'):
         # ORCA 6.1.1 has no native third derivative of B88 exchange for the TD-DFT gradient (code 55);
         # its LibXC B3LYP is the same functional (VWN5) — formaldehyde S1, 7 cycles each: ORCA 6.0.1 native −114.218015,
@@ -744,6 +778,10 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         blocks += irc_block(c)
     if c.solvent and c.solvent_model == 'smd':  # SMD on the CPCM cavity, the same solvent name
         blocks += f'%cpcm\n  smd true\n  SMDsolvent "{SOLVENTS[c.solvent][1]}"\nend\n'
+    if c.method in CAS_METHODS:  # the active space; the multiplicity of the state is that of the calculation
+        blocks += f'%casscf\n  nel {c.cas_electrons}\n  norb {c.cas_orbitals}\n  mult {c.multiplicity}\nend\n'
+    if c.broken_sym:  # the high-spin state first, then the spins of N electrons turned (ORCA switches to UHF/UKS)
+        blocks += f'%scf\n  BrokenSym {c.broken_sym}\nend\n'
     if c.stability and c.task == 'Энергия':  # the SCF solution checked (and followed) for instabilities
         blocks += '%scf\n  STABPerform true\nend\n'
     if c.guess:  # the copy in the job folder (runner.prepare)

@@ -766,6 +766,13 @@ def read_settings(kind, text):
         found['task'] = 'Энергия'
     if kind == 'orca':
         from azimuth.core import SCF_GUESSES
+        cas = re.search(r'%casscf[^%]*?nel\s+(\d+)[^%]*?norb\s+(\d+)', blocks, re.S)
+        if cas:  # CASSCF has no keyword; NEVPT2 is found among the methods above
+            found['method'] = found.get('method') if found.get('method') == 'NEVPT2' else 'CASSCF'
+            found['cas_electrons'], found['cas_orbitals'] = int(cas[1]), int(cas[2])
+        broken = re.search(r'brokensym\s+(\d+)\s*,\s*(\d+)', blocks)
+        if broken:
+            found['broken_sym'] = f'{broken[1]},{broken[2]}'
         if found['task'] == 'Энергия' and re.search(r'%elprop[^%]*?polar\s+1', blocks, re.S):
             found['polar'] = True
         for key in SCF_GUESSES:

@@ -899,6 +899,8 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **Fukui functions.** The ions have a multiplicity one lower (doublets for a singlet). def2-SVPD is recommended: the anion needs diffuse functions, and the geometry must be optimized. At the end Compass opens the N result with the Fukui functions on the model.
 - **CDA.** In «Task settings» – the atoms of fragment 1 (the donor) by numbers or with the «From selection» button, its charge and multiplicity; fragment 2 is the remaining atoms. Sextant sets up a queue of three single-point calculations: the complex, fragment 1, fragment 2. Then Multiwfn computes the donation d, the back-donation b, d − b and the repulsion r; a window explains the numbers.
 - **Interaction energy with BSSE.** The structure must consist of exactly two molecules, the pair neutral and closed-shell. Five calculations give ΔE, the BSSE and ΔE(CP) – the interaction energy at frozen geometry; the table `interaction.csv` is in the queue folder.
+- **CASSCF and NEVPT2** (0.251.0, ORCA). Methods of the group «Multiconfigurational». The active space is in «Additional settings → Electronic state → Active space»: n electrons in m orbitals around the border of the occupied and vacant ones (a broken π bond, a diradical – CAS(2,2)); the multiplicity is the one of «Electronic state». CASSCF computes «Energy», «Optimization» and «Relaxed PES scan», NEVPT2 «Energy» only (the dynamic correlation correction to CASSCF). Spectrum gives in the line above the tabs the occupation numbers of the active natural orbitals (1.91 and 0.09 – nearly one determinant, 1.00 and 1.00 – a pure diradical), for NEVPT2 also the CASSCF energy and the correction.
+- **Broken symmetry** (0.251.0, ORCA, HF and DFT). «Electronic state → Broken symmetry» – «M,N», for example 1,1 for two unpaired electrons on two centres; the multiplicity is set to the high-spin one, M + N + 1 (3 for 1,1). ORCA finds the high-spin state, flips the spins and computes the broken-symmetry solution; Spectrum gives E(HS) − E(BS) and the exchange constant J by Yamaguchi (H = −2J·S_A·S_B), ⟨S²⟩ of both states. There is no spin-contamination warning for such a solution: it is contaminated on purpose.
 - **Polarizability** (0.250.0). The box «Polarizability (ORCA)» under the task «Energy» adds `%elprop Polar 1`: ORCA computes the static dipole polarizability analytically (coupled-perturbed equations). Spectrum gives in the line above the tabs the mean α in bohr³ and Å³ and the three principal values of the tensor, next to the dipole moment in debye. The polarizability needs diffuse functions: def2-SVPD, aug-cc-pVDZ – without them α is clearly smaller than experiment.
 - **Start from the orbitals of a previous calculation** (ORCA, MORead) – after a broken calculation, for another method or a close geometry: «Additional settings → Initial guess».
 
@@ -1399,6 +1401,8 @@ Table: Task settings by program
 | Start from the orbitals of a previous calculation | ORCA |
 | SCF start without orbitals (PModel, Hückel, PAtom, HCore) | ORCA |
 | Polarizability (with an energy) | ORCA |
+| Active space of CASSCF and NEVPT2 | ORCA |
+| Broken symmetry | ORCA |
 
 ## Appendix D. External programs and literature
 

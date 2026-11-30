@@ -43,6 +43,9 @@ class InputTool:
         'couplings',
         'scf_guess',
         'polar',
+        'cas_electrons',
+        'cas_orbitals',
+        'broken_sym',
         'dispersion',
         'error',
         'export_button',
@@ -249,6 +252,11 @@ class InputTool:
         set_combo_key(self.w.task, found['task'])
         if self.w.has('couplings'):
             self.w.couplings.setChecked(bool(found.get('couplings')))
+        if self.w.has('cas_electrons') and 'cas_electrons' in found:
+            self.w.cas_electrons.setValue(found['cas_electrons'])
+            self.w.cas_orbitals.setValue(found['cas_orbitals'])
+        if self.w.has('broken_sym'):
+            self.w.broken_sym.setText(found.get('broken_sym', ''))
         if self.w.has('polar'):
             self.w.polar.setChecked(bool(found.get('polar')))
         if self.w.has('scf_guess'):  # ORCA «! HCore» and the like

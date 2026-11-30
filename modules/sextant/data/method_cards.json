@@ -574,6 +574,52 @@
     "zh": "无。"
    },
    "source": "Dewar, Thiel, J. Am. Chem. Soc. 99, 4899 (1977)"
+  },
+  "CASSCF": {
+   "type": {
+    "ru": "Многоконфигурационный метод: полное КВ в активном пространстве CAS(n,m), орбитали оптимизируются вместе с ним.",
+    "en": "A multiconfigurational method: full CI in the active space CAS(n,m), the orbitals optimized with it.",
+    "zh": "多组态方法：活性空间 CAS(n,m) 内的全组态相互作用，轨道与之一同优化。"
+   },
+   "use": {
+    "ru": "Разрыв связей, бирадикалы, скручивание π-связи, вырожденные состояния — где один определитель не годится.",
+    "en": "Bond breaking, diradicals, twisted π bonds, degenerate states — where one determinant fails.",
+    "zh": "键断裂、双自由基、扭转的 π 键、简并态——单行列式失效的情形。"
+   },
+   "pitfall": {
+    "ru": "Активное пространство выбирают сами: проверьте числа заполнения (между 0,02 и 1,98 — активные); без динамической корреляции энергии грубые — уточняйте NEVPT2.",
+    "en": "The active space is chosen by hand: check the occupation numbers (between 0.02 and 1.98 — active); without dynamic correlation the energies are rough — refine with NEVPT2.",
+    "zh": "活性空间需手动选择：检查占据数（介于 0.02 与 1.98 之间为活性）；缺少动态相关，能量较粗糙——用 NEVPT2 修正。"
+   },
+   "dispersion": {
+    "ru": "Почти не учтена.",
+    "en": "Hardly included.",
+    "zh": "几乎未包含。"
+   },
+   "source": "Roos, Taylor, Siegbahn, Chem. Phys. 48, 157 (1980); ORCA 6 manual, «CASSCF»"
+  },
+  "NEVPT2": {
+   "type": {
+    "ru": "Теория возмущений второго порядка на CASSCF (сильно сжатая NEVPT2): добавляет динамическую корреляцию.",
+    "en": "Second-order perturbation theory on CASSCF (strongly contracted NEVPT2): adds the dynamic correlation.",
+    "zh": "基于 CASSCF 的二阶微扰理论（强收缩 NEVPT2）：加入动态相关。"
+   },
+   "use": {
+    "ru": "Энергии многоконфигурационных состояний: расщепление синглет – триплет бирадикалов, барьеры вращения.",
+    "en": "Energies of multiconfigurational states: singlet–triplet splittings of diradicals, rotation barriers.",
+    "zh": "多组态态的能量：双自由基的单重态–三重态分裂、旋转势垒。"
+   },
+   "pitfall": {
+    "ru": "Только энергия; качество зависит от активного пространства CASSCF.",
+    "en": "An energy only; the quality depends on the active space of CASSCF.",
+    "zh": "仅限能量；质量取决于 CASSCF 的活性空间。"
+   },
+   "dispersion": {
+    "ru": "Учтена частично.",
+    "en": "Partly included.",
+    "zh": "部分包含。"
+   },
+   "source": "Angeli, Cimiraglia, Evangelisti, Leininger, Malrieu, J. Chem. Phys. 114, 10252 (2001)"
   }
  },
  "bases": {

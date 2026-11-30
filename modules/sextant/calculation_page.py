@@ -155,6 +155,31 @@ def calculation_page(self):
     self.charge.setToolTip(tr('Заряд · по умолчанию — по структуре молекулы'))
     self.spin.setToolTip(tr('Мультиплетность 2S + 1 · по умолчанию — по числу электронов'))
     self.state_note = label('', 'subtitle')  # «по структуре: 0 и 1» when changed by hand
+    # the active space of CASSCF and NEVPT2 (ORCA %casscf) and broken symmetry (ORCA %scf BrokenSym) — 0.251.0
+    self.cas_electrons = QSpinBox()
+    self.cas_electrons.setRange(1, 28)
+    self.cas_electrons.setValue(2)
+    self.cas_electrons.setSuffix(tr(' эл.'))
+    self.cas_orbitals = QSpinBox()
+    self.cas_orbitals.setRange(1, 14)
+    self.cas_orbitals.setValue(2)
+    self.cas_orbitals.setSuffix(tr(' орб.'))
+    self.cas_row = QWidget()
+    cas = QHBoxLayout(self.cas_row)
+    cas.setContentsMargins(0, 0, 0, 0)
+    cas.addWidget(self.cas_electrons)
+    cas.addWidget(QLabel(tr('в')))
+    cas.addWidget(self.cas_orbitals)
+    cas.addStretch(1)
+    self.cas_row.setToolTip(tr('CAS(n,m) для CASSCF и NEVPT2: n электронов на m активных орбиталях вокруг границы '
+                               'занятых и вакантных. Разрыв π-связи и бирадикал — CAS(2,2).'))
+    self.broken_sym = QLineEdit()
+    self.broken_sym.setPlaceholderText(tr('нет; например 1,1'))
+    self.broken_sym.setMaxLength(5)
+    self.broken_sym.setToolTip(tr('Нарушенная симметрия (ORCA BrokenSym M,N) для HF и DFT: M неспаренных электронов '
+                                  'на одном центре, N — на другом с противоположным спином. Мультиплетность — '
+                                  'высокоспинового состояния, M + N + 1 (для 1,1 — триплет). ORCA считает оба '
+                                  'состояния и константу обмена J.'))
     self.state_note.hide()
     self._state_formula = None
     self.cores = QSpinBox()
@@ -210,6 +235,8 @@ def calculation_page(self):
         (tr('Заряд'), self.charge),
         (tr('Мультиплетность'), self.spin),
         ('', self.state_note),
+        (tr('Активное пространство'), self.cas_row),
+        (tr('Нарушенная симметрия'), self.broken_sym),
         (tr('SCF и интегрирование'), None),
         (tr('Сходимость SCF'), self.scf_level),
         (tr('Трудная сходимость'), self.slow_conv),
@@ -270,7 +297,7 @@ def calculation_page(self):
         widget.currentTextChanged.connect(self.settings_changed)
     for widget in (self.charge, self.spin, self.cores, self.memory, self.max_cycles, self.states, self.temperature,
                    self.pressure, self.root, self.scan_end, self.scan_steps, self.cda_charge, self.cda_mult1,
-                   self.cda_mult2, self.scan2_end, self.scan2_steps):
+                   self.cda_mult2, self.scan2_end, self.scan2_steps, self.cas_electrons, self.cas_orbitals):
         widget.valueChanged.connect(self.settings_changed)
     self.cda_atoms.textChanged.connect(self.settings_changed)
     self.element_basis.textChanged.connect(self.settings_changed)
@@ -284,6 +311,7 @@ def calculation_page(self):
                    self.triplets, self.raman, self.couplings):
         widget.toggled.connect(self.settings_changed)
     self.calc_title.textChanged.connect(self.settings_changed)
+    self.broken_sym.textChanged.connect(self.settings_changed)
     self.build_task_box()  # the settings of the chosen task, rows of the form under the main ones
     self.build_setup_rows()  # what stands in the card and what in the dialog (the owner's choice)
     form_layout.addLayout(form)

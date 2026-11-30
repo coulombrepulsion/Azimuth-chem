@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.251.0 — 30 November 2026
+
+- ### 0.251.0 — CASSCF, NEVPT2 and broken symmetry
+
+Sextant now offers the multiconfigurational methods CASSCF and NEVPT2 for ORCA: the active space is set in «Additional settings → Electronic state». Broken symmetry for HF and DFT is there too. Spectrum shows the occupation numbers of the active orbitals, the NEVPT2 correction and the exchange constant J by Yamaguchi.
+
 ## 0.250.0 — 30 November 2026
 
 - ### 0.250.0 — ⟨S²⟩, polarizability and the start of the SCF

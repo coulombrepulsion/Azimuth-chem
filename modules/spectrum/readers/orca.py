@@ -148,6 +148,37 @@ def read_polarizability(text):
     return None
 
 
+def read_cas(text):
+    """CASSCF and NEVPT2 of ORCA (tests/data/orca_casscf, ORCA 6.0.1): (the occupation numbers of the active natural
+    orbitals at the last CASSCF iteration — «N(occ)=  1.91171 0.08829», E(CASSCF) of «Final CASSCF energy», the NEVPT2
+    correction of «Total Energy Correction : dE = …» or None) in hartree, or None without CASSCF."""
+    final = re.findall(r'Final CASSCF energy\s*:\s*(' + NUMBER + r')\s*Eh', text)
+    if not final:
+        return None
+    occupations = re.findall(r'^\s*N\(occ\)=((?:\s+' + NUMBER + r')+)\s*$', text, re.M)
+    correction = re.findall(r'Total Energy Correction\s*:\s*dE\s*=\s*(' + NUMBER + ')', text)
+    values = tuple(number(v) for v in occupations[-1].split()) if occupations else ()
+    return values, number(final[-1]), number(correction[-1]) if correction else None
+
+
+def read_broken_symmetry(text):
+    """«BROKEN SYMMETRY MAGNETIC COUPLING ANALYSIS» of ORCA (%scf BrokenSym; tests/data/orca_casscf, twisted ethylene
+    B3LYP): {'e_hs', 'e_bs' (hartree), 's2_hs', 's2_bs', 'j1', 'j2', 'j3' (cm⁻¹, H = −2J·SA·SB; J(3) — Yamaguchi)} or
+    None."""
+    block = text.rsplit('BROKEN SYMMETRY MAGNETIC COUPLING ANALYSIS', 1)
+    if len(block) < 2:
+        return None
+    found = {}
+    for key, pattern in (('s2_hs', r'<S\*\*2>\(High-Spin\)\s*='), ('s2_bs', r'<S\*\*2>\(BrokenSym\)\s*='),
+                         ('e_hs', r'E\(High-Spin\)\s*='), ('e_bs', r'E\(BrokenSym\)\s*='),
+                         ('j1', r'J\(1\)\s*='), ('j2', r'J\(2\)\s*='), ('j3', r'J\(3\)\s*=')):
+        match = re.search(pattern + r'\s*(' + NUMBER + ')', block[1])
+        if not match or not isfinite(number(match[1])):
+            return None
+        found[key] = number(match[1])
+    return found
+
+
 def read_output(text):
     if len(text) > MAX_BYTES:
         raise too_large()
@@ -227,5 +258,7 @@ def read_output(text):
         cbs=read_cbs(text),
         spin_squared=read_spin_squared(text),
         polarizability=read_polarizability(text),
+        cas=read_cas(text),
+        broken_symmetry=read_broken_symmetry(text),
         scf_cycles=int(cycles[-1]) if (cycles := re.findall(r'SCF CONVERGED AFTER\s+(\d+)\s+CYCLES', text)) else None,
     )

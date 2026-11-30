@@ -54,6 +54,7 @@ from modules.spectrum import result_analyses as _analyses
 from modules.spectrum import result_orbitals as _orbitals
 
 
+HARTREE_KJ = 2625.4996394799  # kJ/mol per hartree (CODATA 2018)
 BOHR3_ANGSTROM3 = 0.529177210903 ** 3  # a polarizability volume: bohr³ → Å³ (CODATA 2018 bohr radius)
 
 
@@ -268,6 +269,18 @@ class SpectrumWorkspace:
             _, principal, mean = polar
             text += tr('\nα = {:.3f} бор³ = {:.3f} Å³').format(mean, mean * BOHR3_ANGSTROM3) + (
                 ' (' + ', '.join(f'{v:.2f}' for v in principal) + ')' if principal else '')
+        cas = getattr(output, 'cas', None)
+        if cas:
+            occupations, reference, correction = cas
+            if occupations:
+                text += tr('\nЗаселённости активных орбиталей: {}').format(', '.join(f'{v:.3f}' for v in occupations))
+            if correction is not None:
+                text += tr('\nE(CASSCF) = {:.7f} хартри, поправка NEVPT2 {:.7f} хартри').format(reference, correction)
+        broken = getattr(output, 'broken_symmetry', None)
+        if broken:
+            gap = broken['e_hs'] - broken['e_bs']
+            text += tr('\nНарушенная симметрия: E(HS) − E(BS) = {:.2f} кДж/моль; J (Ямагучи) = {:.1f} см⁻¹, '
+                       '⟨S²⟩ HS {:.3f}, BS {:.3f}').format(gap * HARTREE_KJ, broken['j3'], broken['s2_hs'], broken['s2_bs'])
         found = getattr(output, 'spin_squared', None)
         if found:
             value, ideal = found
