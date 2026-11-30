@@ -126,6 +126,15 @@ def test_light_and_shadows_darken_only_round_the_panels(app):
     below, above = image.pixelColor(200, 100 + 100 + 3).alpha(), image.pixelColor(200, 100 - 3).alpha()
     assert below > above > 0  # moved down
     assert image.pixelColor(200, 290).alpha() == 0
+    # drawn SHADOW_SCALE times smaller and enlarged (0.249.60): the same shadow, a little softer
+    small = _image(400, 300)
+    painter = QPainter(small)
+    painter.setClipRegion(QRegion(small.rect()).subtracted(QRegion(panel)))
+    backdrop.shadows(painter, [panel], size=(400, 300))
+    painter.end()
+    assert small.pixelColor(200, 150).alpha() == 0 and small.pixelColor(200, 290).alpha() == 0
+    for x, y in ((200, 203), (200, 212), (305, 150), (95, 150), (200, 97)):
+        assert abs(small.pixelColor(x, y).alpha() - image.pixelColor(x, y).alpha()) <= 6, (x, y)
 
 
 def test_the_glass_shows_the_background_moved(app):
@@ -219,12 +228,36 @@ def test_the_picture_of_a_section_moves_when_the_section_opens(app):
     ornament.show()
     assert ornament.timer.isActive()
     ornament._clock -= 0.0
+    pictures = set()
+    region = QRegion()
     for _ in range(80):
         ornament._clock -= 0.05
         ornament._tick()
         if ornament.intro is None:
             break
+        # 0.249.60: while the picture of the section moves, the still picture of the window is the same one (built
+        # without that picture, drawn apart each frame) — not built again at every frame
+        assert ornament.corner_moving()
+        pictures.add(ornament.still_picture(region, region, corner=False).cacheKey())
     assert ornament.intro is None and not ornament.timer.isActive()  # no timer once it has settled
+    assert len(pictures) == 1
+    # under a surface the moving picture is seen as through the glass — blurred, moved — not sharp and in place
+    ornament.set_section('home')
+    ornament.set_section('sextant')
+    corner = QRegion(ornament.corner_rect())
+    sharp, through = _image(900, 700), _image(900, 700)
+    painter = QPainter(sharp)
+    painter.setOpacity(Ornament.THROUGH)
+    ornament._art(painter, nitro=False)
+    painter.end()
+    painter = QPainter(through)
+    ornament.paint_corner(painter, corner)
+    painter.end()
+    box = ornament.corner_rect()
+    seen = lambda image: sum(image.pixelColor(x, y).alpha() > 0 for x in range(box.left(), box.right(), 3)
+                             for y in range(box.top(), box.bottom(), 3))
+    assert seen(through) > seen(sharp)  # the lines spread by the blur of the glass
+    ornament.intro = None
     ornament.hide()
 
 

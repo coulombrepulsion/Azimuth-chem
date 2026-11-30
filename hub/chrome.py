@@ -242,10 +242,10 @@ class Ornament(QWidget):
                 self._gyro_picture = (None, None, None)
                 self.repaint(self.gyro_rect())
             if corner:
-                self._glass = (None, None)
                 self.repaint(self.corner_rect())
-                for listener in self.listeners:  # the side panel shows the corner through its glass
-                    listener()
+                if self.intro is None:  # at rest: the glass shows the picture again (0.249.60: not every frame)
+                    for listener in self.listeners:  # the side panel shows the corner through its glass
+                        listener()
         finally:
             self._frame = False
         if not (moving or self.intro is not None) or not self.isVisible():
@@ -442,7 +442,7 @@ class Ornament(QWidget):
         outside = QRegion(self.rect()).subtracted(surfaces)
         painter.save()
         painter.setClipRegion(outside)
-        backdrop.shadows(painter, self.panels, self.dark)
+        backdrop.shadows(painter, self.panels, self.dark, (self.width(), self.height()))
         painter.setClipRegion(outside.subtracted(opaque))
         painter.drawPixmap(0, 0, frozen[1])
         painter.restore()
@@ -475,7 +475,10 @@ class Ornament(QWidget):
             # what stands still is one picture, drawn again only when the window, the theme or the section changed
             # (0.248.10: a whole painting took 12–15 ms — the change of theme, whose ink uncovers the window frame by
             # frame, stuttered); the gyroscope is drawn over it
-            painter.drawPixmap(0, 0, self.still_picture(surfaces, opaque))
+            moving = self.corner_moving()
+            painter.drawPixmap(0, 0, self.still_picture(surfaces, opaque, corner=not moving))
+            if moving:  # the still picture without it, built once; the picture of the section drawn over it
+                self.paint_corner(painter, surfaces, opaque)
             self.paint_pulse(painter, surfaces, opaque)
             self.paint_gyro(painter, surfaces, opaque)
         except Exception as exc:  # noqa: BLE001 — 0.91.52: the background ornament never stops the painting
@@ -495,7 +498,7 @@ class Ornament(QWidget):
         painter.setClipRegion(QRegion(self.rect()).subtracted(surfaces))
         backdrop.shade(painter, QRectF(self.rect()), self.dark)
         backdrop.edge_shadow(painter, self.height(), self.dark)
-        backdrop.shadows(painter, self.panels, self.dark)
+        backdrop.shadows(painter, self.panels, self.dark, (self.width(), self.height()))
         painter.restore()
 
     def paint_layers(self, painter, surfaces, opaque=None, gyro=True):
@@ -607,11 +610,11 @@ class Ornament(QWidget):
             painter.end()
         return mask
 
-    def still_picture(self, surfaces, opaque):
+    def still_picture(self, surfaces, opaque, corner=True):
         """The light, the shadows and the background without the gyroscope, kept as one picture (0.248.10). The page
         and what lies under the surfaces are drawn apart and cut by surface_mask (0.249.32): smoothed corners."""
         ratio = self.devicePixelRatioF() or 1.0
-        key = (self.width(), self.height(), ratio, self.ink.rgba(), self.dark, self.section, self.intro,
+        key = (self.width(), self.height(), ratio, self.ink.rgba(), self.dark, self.section, corner,
                tuple(r.getRect() for r in surfaces), tuple(r.getRect() for r in opaque))
         cached = getattr(self, '_still', (None, None))
         if cached[0] != key:
@@ -627,9 +630,9 @@ class Ornament(QWidget):
             try:
                 backdrop.shade(painter, QRectF(self.rect()), self.dark)
                 backdrop.edge_shadow(painter, self.height(), self.dark)
-                backdrop.shadows(painter, self.panels, self.dark)
+                backdrop.shadows(painter, self.panels, self.dark, (self.width(), self.height()))
                 painter.setClipRegion(base)
-                self._art(painter, nitro=False)
+                self._art(painter, nitro=False, corner=corner)
                 painter.setClipping(False)
                 painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationOut)
                 painter.drawPixmap(0, 0, mask)
@@ -659,11 +662,12 @@ class Ornament(QWidget):
         """The picture of the background seen under the panels (kept until the size, the section or the ink changes)."""
         from hub import backdrop
 
-        key = (self.width(), self.height(), self.ink.rgba(), self.section, self.intro)
+        moving = self.corner_moving()  # the moving picture of the section is drawn apart (paint_corner), not here
+        key = (self.width(), self.height(), self.ink.rgba(), self.section, moving)
         if self._glass[0] != key:
             # the stars of the nitro group pulse under the panels too (paint_pulse draws them as through the glass)
-            self._glass = (key, backdrop.glass_picture(lambda painter: self._art(painter, nitro=False), self.width(),
-                                                       self.height(), self.MARGIN))
+            self._glass = (key, backdrop.glass_picture(lambda painter: self._art(painter, nitro=False, corner=not moving),
+                                                       self.width(), self.height(), self.MARGIN))
         return self._glass[1]
 
     def paint_glass(self, painter):
@@ -678,21 +682,62 @@ class Ornament(QWidget):
 
     STRENGTH = {False: 1.6, True: 1.5}  # of the isolines and the stars of the home page, by the theme (dark)
 
-    def _art(self, painter, nitro=True):
-        """What lies still on the background: the isolines of the home page or the picture of the section."""
+    def corner_moving(self):
+        """The picture of the section is moving (INTRO s after the section opened)."""
+        return self.intro is not None and self.section in ('sextant', 'compass', 'crystal', 'spectrum')
+
+    def paint_corner(self, painter, surfaces, opaque=None):
+        """The moving picture of the section, a frame of its motion: on the bare page and at THROUGH under the
+        surfaces (0.249.60: each frame built the still picture of the whole window again — up to 2.6 s of frames
+        that were each as costly as a change of a section, on a Retina screen the motion «не такая плавная»)."""
+        base = QRegion(self.corner_rect())
+        if opaque is not None and not opaque.isEmpty():
+            base = base.subtracted(opaque)
+        under = surfaces.intersected(base)
+        painter.save()
+        painter.setClipRegion(base.subtracted(surfaces))
+        self._art(painter, nitro=False)
+        if not under.isEmpty():
+            # under a surface as through its glass, as the still picture shows it at rest: drawn GLASS times smaller
+            # (blurred when enlarged), moved by SHIFT and enlarged by GROW (0.249.60, the owner: «анимации слева снизу
+            # накрываются стеклом только после окончания анимации, а до этого прозрачны и хорошо видны, и не смещены»)
+            import math
+
+            from hub import backdrop
+
+            rect = QRectF(self.corner_rect())
+            small = QPixmap(max(1, math.ceil(rect.width() / backdrop.GLASS)), max(1, math.ceil(rect.height() / backdrop.GLASS)))
+            small.fill(Qt.GlobalColor.transparent)
+            inner = QPainter(small)
+            try:
+                inner.setRenderHint(QPainter.RenderHint.Antialiasing)
+                inner.scale(1 / backdrop.GLASS, 1 / backdrop.GLASS)
+                inner.translate(-rect.left(), -rect.top())
+                self._art(inner, nitro=False)
+            finally:
+                inner.end()
+            painter.setClipRegion(under)
+            painter.setOpacity(self.THROUGH)
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            painter.drawPixmap(self._through_glass(rect), small, QRectF(small.rect()))
+        painter.restore()
+
+    def _art(self, painter, nitro=True, corner=True):
+        """What lies still on the background: the isolines of the home page or the picture of the section (corner —
+        False: without the picture of the section, drawn apart while it moves)."""
         if self.section == 'home':
             from hub import backdrop
 
             # the still picture leaves the stars of the nitro group to paint_pulse; the glass keeps them at rest
             backdrop.draw_isolines(painter, self.height(), self.ink, self.STRENGTH[self.dark], nitro=nitro)
-        corner = {
+        picture = {
             'sextant': self._sextant,
             'compass': self._compass,
             'crystal': self._compass,  # both Compasses have the compass card
             'spectrum': self._spectrum,
-        }.get(self.section)  # the book of the Atlas went with the Atlas (it is drawn on the site)
-        if corner is not None:
-            corner(painter)
+        }.get(self.section) if corner else None  # the book of the Atlas went with the Atlas (it is drawn on the site)
+        if picture is not None:
+            picture(painter)
 
     def _pen(self, alpha, width=1.0, style=Qt.PenStyle.SolidLine):
         color = QColor(self.ink)

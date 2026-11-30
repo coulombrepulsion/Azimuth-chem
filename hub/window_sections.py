@@ -9,7 +9,9 @@ from PySide6.QtCore import QEasingCurve, QPropertyAnimation
 from hub.texts import TEXT
 
 
-FADE_MS = 180
+FADE_MS = 0  # ms of the fade of the old section over the new one; 0 — none (0.249.60, the owner: «при переходе будто
+# промежуточные кадры с прошлого раздела» — the fade of 180 ms showed the old section through the new one, and the grab
+# of the whole window before it took up to 130 ms on his Retina screen, slow.log)
 
 
 HOME = 'home'  # the program's start page; opened by the application icon in the top-left corner

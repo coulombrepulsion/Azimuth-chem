@@ -66,9 +66,35 @@ def shade(painter, rect, dark=False):
     painter.fillRect(rect, gradient)
 
 
-def shadows(painter, panels, dark=False):
+SHADOW_SCALE = 2  # the shadows drawn this many times smaller and enlarged (0.249.60: soft, they lose nothing — and the
+# rings of a page of panels took 70 ms on the Retina screen of the owner at every change of a section, slow.log)
+
+
+def shadows(painter, panels, dark=False, size=None):
     """Soft shadows round the panels (QRect); the caller clips them to the bare page. Filled frames from the farthest
-    in: each adds what the strength grows by at its distance, so at a distance d it is strength·(1 − d/REACH)²."""
+    in: each adds what the strength grows by at its distance, so at a distance d it is strength·(1 − d/REACH)².
+    size — (width, height) of the page: drawn SHADOW_SCALE times smaller, then enlarged."""
+    if size is not None and panels:
+        import math
+
+        from PySide6.QtGui import QPixmap
+
+        width, height = size
+        small = QPixmap(max(1, math.ceil(width / SHADOW_SCALE)), max(1, math.ceil(height / SHADOW_SCALE)))
+        small.fill(Qt.GlobalColor.transparent)
+        inner = QPainter(small)
+        try:
+            inner.setRenderHint(QPainter.RenderHint.Antialiasing)
+            inner.scale(1 / SHADOW_SCALE, 1 / SHADOW_SCALE)
+            shadows(inner, panels, dark)
+        finally:
+            inner.end()
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        painter.drawPixmap(QRectF(0, 0, small.width() * SHADOW_SCALE, small.height() * SHADOW_SCALE), small,
+                           QRectF(small.rect()))
+        painter.restore()
+        return
     ink, strength = SHADOW[bool(dark)]
 
     def at(d):

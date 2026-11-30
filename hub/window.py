@@ -10,8 +10,8 @@
     application icon opens the home page HOME (HomePage: Quill's greeting, the
     program, the section blocks). Right: a stacked area with the home page and the shared Studio window, whose pages
     0..2 are Compass, Sextant and Spectrum (one molecule and undo history for all three).
-    Switching grabs the current picture, changes the section and fades the
-    picture out over the new one (FADE_MS).
+    Switching changes the section at once (FADE_MS = 0 since 0.249.60; with FADE_MS > 0 it grabs the current picture
+    and fades it out over the new one).
 §3 SCENARIOS
     Theory in the Atlas (the site) -> build in Compass -> prepare in Sextant -> results in Spectrum; Ctrl+1 opens the
     Atlas on the site, Ctrl+2..5 switch sections; the program opens on the home page unless --module names one.

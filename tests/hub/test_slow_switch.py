@@ -46,3 +46,18 @@ def test_every_change_of_a_section_is_watched():
     from hub import window_sections
 
     assert 'watch_switch(' in open(window_sections.__file__, encoding='utf-8').read()
+
+
+def test_a_file_in_the_folder_of_the_logs_asks_for_the_profile(tmp_path, monkeypatch):
+    monkeypatch.setenv('AZIMUTH_LOG_DIR', str(tmp_path))
+    monkeypatch.delenv(slow_switch.PROFILE, raising=False)
+    assert not slow_switch.profiling()
+    (tmp_path / slow_switch.FLAG).write_text('', encoding='utf-8')
+    assert slow_switch.profiling()
+
+
+def test_the_sections_change_at_once():
+    # 0.249.60, the owner: «при переходе будто промежуточные кадры с прошлого раздела»
+    from hub import window_sections
+
+    assert window_sections.FADE_MS == 0

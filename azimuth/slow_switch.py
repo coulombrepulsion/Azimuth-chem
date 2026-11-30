@@ -9,7 +9,8 @@
 §1 PURPOSE
     Every change of a section of the hub is timed; one that takes longer than LIMIT (until the event loop is idle
     again, the painting of the new section included) is written to slow.log in the folder of the logs
-    (crash_report.log_dir), with its points (change, changed). With AZIMUTH_PROFILE=1 in the environment the change is
+    (crash_report.log_dir), with its points (change, changed). With AZIMUTH_PROFILE=1 in the environment (or a file
+    profile.on in the folder of the logs) the change is
     also profiled (cProfile in the main thread) and the functions that took the time are written with it.
 §2 ALGORITHM
     The change ends at the second idle turn of the event loop after it (the first lets the posted paint events run).
@@ -31,6 +32,7 @@ LOG = 'slow.log'
 LOG_LIMIT = 400_000  # bytes of slow.log kept
 TOP = 30  # functions written for one slow change (profiled)
 PROFILE = 'AZIMUTH_PROFILE'  # =1: the changes are profiled too
+FLAG = 'profile.on'  # this file in the folder of the logs: the same
 
 
 class SwitchWatch:
@@ -88,6 +90,19 @@ class SwitchWatch:
             return None
 
 
+def profiling():
+    """AZIMUTH_PROFILE=1, or a file profile.on in the folder of the logs (no setting of the environment needed for a
+    program started from the Dock)."""
+    if os.environ.get(PROFILE) == '1':
+        return True
+    try:
+        from azimuth.crash_report import log_dir
+
+        return (log_dir() / FLAG).is_file()
+    except Exception:  # noqa: BLE001
+        return False
+
+
 class _Quiet:
     """No watch: offscreen (the tests) — the painting there is not that of a screen."""
 
@@ -110,6 +125,6 @@ def watch_switch(what):
         return _Quiet()
     if _current is not None:
         _current.finish()
-    watch = _current = SwitchWatch(what, profile=os.environ.get(PROFILE) == '1')
+    watch = _current = SwitchWatch(what, profile=profiling())
     QTimer.singleShot(0, lambda: QTimer.singleShot(0, watch.finish))
     return watch

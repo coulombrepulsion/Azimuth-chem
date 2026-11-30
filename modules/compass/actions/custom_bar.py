@@ -361,10 +361,13 @@ class CustomBar:
             self.watch(menu)
         self.rebuild()
 
-    def find(self, key):
+    def find(self, key, found=None):
         """The action of the key; when no key is the same (a key kept by a version that read the sources back from
-        the translation), the item whose path as shown is that of the key translated."""
-        found = list(self.items_shown())
+        the translation), the item whose path as shown is that of the key translated. found — the items_shown of a
+        rebuild, walked once for all its keys (0.249.60: each key walked all the menus again — 80 ms a change of a
+        section on the Mac of the owner, slow.log)."""
+        if found is None:
+            found = list(self.items_shown())
         hit = next(((a, sub) for k, _shown, a, sub in found if k == key), None)
         if hit is None:
             shown = '/'.join(tr(part) for part in key.split('/'))
@@ -429,6 +432,7 @@ class CustomBar:
                     widget.deleteLater()
         self.buttons, self.rules = {}, []
         placed = set()
+        found = None  # the items of the menus, walked once when a key of the user is laid
         for place, area in self.areas.items():
             first = True
             for group in groups[place]:
@@ -439,7 +443,9 @@ class CustomBar:
                     if key in self.defaults:
                         widget = self.defaults[key]
                     else:
-                        action, sub = self.find(key)
+                        if found is None:
+                            found = list(self.items_shown())
+                        action, sub = self.find(key, found)
                         if action is None:
                             continue  # an item gone from the menus (renamed, removed): its button quietly not shown
                         widget = self.buttons[key] = self.make_button(key, action, sub)

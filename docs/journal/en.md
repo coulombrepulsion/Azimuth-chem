@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.60 — 30 November 2026
+
+- ### 0.249.60 — Sections change at once
+
+Sections now change instantly, without the fade in which the previous section flickered. The background is drawn faster, and the motion of the picture of a section in its corner after it opens is smooth.
+
 ## 0.249.59 — 30 November 2026
 
 - ### 0.249.59 — Faster changes of sections
