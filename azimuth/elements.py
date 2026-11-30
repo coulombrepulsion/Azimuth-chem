@@ -10,9 +10,16 @@
     n and l («[Ar] 3d⁶ 4s²»). shells(Z) — the electrons of each n. mean_mass(symbol) — Σ mass × abundance of
     azimuth/isotope_table.STABLE; an element without a natural composition — None, and LONGEST its mass number in
     brackets as the tables give it (the most stable isotope).
+    The properties of the window: PROPERTIES — the electronegativity of Pauling (as the CRC Handbook gives it; none for
+    He, Ne, Ar and most of the f-elements), the covalent radius of Cordero et al. (Dalton Trans. 2008, 2832; Mn, Fe,
+    Co low spin) and the van der Waals radius of Bondi (J. Phys. Chem. 1964, 68, 441) completed by Mantina et al.
+    (J. Phys. Chem. A 2009, 113, 5806) — the same tables the program uses for bonds, contacts and formulas
+    (spectrum/analysis/contacts.py, compass/chemistry/crystal_symmetry.py), so what the table shows is what the
+    program counts with.
 §4 SPECIFICATION
     NAMES {symbol: Russian name} (tr gives the English and Chinese); configuration(Z) -> {(n, l): electrons};
-    text(Z) -> str; shells(Z) -> [electrons of n = 1, 2, …]; mean_mass(symbol) -> float | None; LONGEST {symbol: A}.
+    text(Z) -> str; shells(Z) -> [electrons of n = 1, 2, …]; mean_mass(symbol) -> float | None; LONGEST {symbol: A};
+    PROPERTIES {key: (Russian title, unit)}; value(key, symbol) -> float | None; span(key) -> (least, greatest).
 §7 TESTS tests/core/test_elements.py.
 """
 
@@ -121,3 +128,31 @@ def mean_mass(symbol):
     if not rows:
         return None
     return sum(mass * share for _, mass, share in rows) / sum(share for *_, share in rows)
+
+
+PROPERTIES = {
+    'electronegativity': ('Электроотрицательность (Полинг)', ''),
+    'covalent': ('Ковалентный радиус', 'Å'),
+    'vdw': ('Ван-дер-ваальсов радиус', 'Å'),
+}
+
+
+def _table(key):
+    if key == 'electronegativity':
+        from modules.compass.chemistry.crystal_symmetry import PAULING
+
+        return PAULING
+    from modules.spectrum.analysis import contacts
+
+    return {**contacts.HEAVY, **contacts.COVALENT} if key == 'covalent' else contacts.VDW
+
+
+def value(key, symbol):
+    """The property of the element, or None when the table has no value for it."""
+    found = _table(key).get(symbol)
+    return None if found is None else float(found)
+
+
+def span(key):
+    numbers = [float(v) for s, v in _table(key).items() if s in NAMES]
+    return min(numbers), max(numbers)

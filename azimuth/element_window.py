@@ -1,14 +1,16 @@
 """«Справка → Таблица Менделеева»: the periodic table and the isotopes; a click on an element shows a
 small animation of its atom — the nucleus of protons and neutrons, the electrons going round it by shells — its mass,
-how many protons, neutrons and electrons, its electron configuration and its isotopes (azimuth/elements.py,
-azimuth/isotope_table.py)."""
+how many protons, neutrons and electrons, its electron configuration, its electronegativity and radii, and its isotopes
+(azimuth/elements.py, azimuth/isotope_table.py). «Окраска» colours the table by the families or by a property
+(elements.PROPERTIES): lighter — smaller, darker — larger, grey — no value; the trends along a period and down a group
+seen at once. colour_by(key) -> {symbol: colour} of the buttons."""
 
 from math import cos, pi, sin, sqrt
 
 from PySide6.QtCore import QPointF, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import (QAbstractItemView, QDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-                               QLayout, QPushButton, QTableWidget, QTableWidgetItem, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout, QGroupBox, QHBoxLayout, QHeaderView,
+                               QLabel, QLayout, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from azimuth import elements
 from azimuth.core import SYMBOLS
@@ -18,6 +20,13 @@ from azimuth.isotope_table import STABLE, SUPERSCRIPT
 SHELLS = 'KLMNOPQ'
 PROTON, NEUTRON, ELECTRON = '#d65454', '#8a9bb0', '#2a62b8'
 GOLDEN = pi * (3 - sqrt(5))
+LIGHT, DARK, NONE = QColor('#fbf1dc'), QColor('#b4521f'), '#e3e5ea'  # the scale of a property; no value
+
+
+def _mix(t):
+    """The colour of the share t (0 — the least, 1 — the greatest) of the scale LIGHT → DARK."""
+    t = min(1.0, max(0.0, t))
+    return QColor.fromRgbF(*(a + (b - a) * t for a, b in zip(LIGHT.getRgbF()[:3], DARK.getRgbF()[:3]))).name()
 
 
 class AtomView(QWidget):
@@ -102,7 +111,7 @@ class ElementsDialog(QDialog):
     # side, the configuration and the shells in full lines under them; the mass and the share of the isotope are in its
     # table (its row chosen) — not repeated
     FACTS = ('Атомная масса', 'Изотоп', 'Протонов', 'Нейтронов', 'Электронов', 'Всего частиц')
-    WIDE = ('Электронная конфигурация', 'Электроны по оболочкам')
+    WIDE = ('Электронная конфигурация', 'Электроны по оболочкам', 'Электроотрицательность (Полинг)', 'Радиусы, Å')
 
     def __init__(self, parent=None, symbol=None):
         super().__init__(parent)
@@ -147,16 +156,33 @@ class ElementsDialog(QDialog):
                 button.setFixedSize(40, 43)
                 button.setCheckable(True)
                 button.setProperty('azimuthNoIcon', True)
-                family, colour = elements.CATEGORY[item]
-                button.setToolTip(f'{tr(elements.NAMES[item])} — {tr(family).lower()}')
-                button.setStyleSheet(f'QPushButton {{padding: 0; background: {colour}; color: #1b2230; '
-                                     f'border: 1px solid {QColor(colour).darker(118).name()};}} '
-                                     f'QPushButton:hover {{border: 2px solid #e2bf78;}} '
-                                     'QPushButton:checked {background: #2a62b8; color: white; border-color: #2a62b8;}')
                 button.clicked.connect(lambda checked=False, s=item: self.click(s))
                 grid.addWidget(button, place, col + 1)
                 self.buttons[item] = button
-        grid.addWidget(self._legend(), 1, 3, 3, 10)  # in the gap above the transition metals, as tables have it
+        # in the gap above the transition metals, as tables have it: the switch of the colouring and its legend
+        above = QWidget()
+        stack = QVBoxLayout(above)
+        stack.setContentsMargins(6, 0, 6, 0)
+        stack.setSpacing(4)
+        line = QHBoxLayout()
+        line.addWidget(QLabel(tr('Окраска:')))
+        self.colouring = QComboBox()
+        self.colouring.addItem(tr('Семейства элементов'), 'family')
+        for key, (title, _) in elements.PROPERTIES.items():
+            self.colouring.addItem(tr(title), key)
+        self.colouring.currentIndexChanged.connect(lambda _: self.colour_by(self.colouring.currentData()))
+        line.addWidget(self.colouring)
+        line.addStretch(1)
+        stack.addLayout(line)
+        self.legend = self._legend()
+        stack.addWidget(self.legend)
+        self.scale = QLabel()
+        self.scale.setWordWrap(True)
+        self.scale.setStyleSheet('font-size: 12px;')
+        self.scale.hide()
+        stack.addWidget(self.scale)
+        grid.addWidget(above, 1, 3, 3, 10)
+        self.colour_by('family')
         outer.addWidget(table, 0, Qt.AlignmentFlag.AlignTop)
 
         self.card = QGroupBox()
@@ -207,6 +233,36 @@ class ElementsDialog(QDialog):
         self.symbol, self.rows = None, []
         if symbol in self.buttons:
             self.show_element(symbol)
+
+    def colour_by(self, key):
+        """The buttons coloured by the families or by a property of elements.PROPERTIES; returns {symbol: colour}."""
+        colours = {}
+        if key != 'family':
+            least, greatest = elements.span(key)
+            title, unit = elements.PROPERTIES[key]
+        for symbol, button in self.buttons.items():
+            name = tr(elements.NAMES[symbol])
+            if key == 'family':
+                family, colour = elements.CATEGORY[symbol]
+                tip = f'{name} — {tr(family).lower()}'
+            else:
+                found = elements.value(key, symbol)
+                colour = NONE if found is None else _mix((found - least) / (greatest - least))
+                tip = f'{name} — {tr(title).lower()}: ' + ('—' if found is None else f'{found:.2f} {unit}'.strip())
+            dark = key != 'family' and colour != NONE and QColor(colour).lightnessF() < 0.55
+            button.setToolTip(tip)
+            ink = 'white' if dark else '#1b2230'
+            button.setStyleSheet(f'QPushButton {{padding: 0; background: {colour}; color: {ink}; '
+                                 f'border: 1px solid {QColor(colour).darker(118).name()};}} '
+                                 f'QPushButton:hover {{border: 2px solid #e2bf78;}} '
+                                 'QPushButton:checked {background: #2a62b8; color: white; border-color: #2a62b8;}')
+            colours[symbol] = colour
+        self.legend.setVisible(key == 'family')
+        self.scale.setVisible(key != 'family')
+        if key != 'family':
+            self.scale.setText(tr('{}: светлее — меньше ({}), темнее — больше ({}); серые — нет значения.').format(
+                tr(title), f'{least:.2f} {unit}'.strip(), f'{greatest:.2f} {unit}'.strip()))
+        return colours
 
     def click(self, symbol):
         """A click on an element — its card; a second click on the same one hides the card again."""
@@ -293,6 +349,11 @@ class ElementsDialog(QDialog):
         self._widen()
         return z
 
+    @staticmethod
+    def _number(key, symbol):
+        found = elements.value(key, symbol)
+        return '—' if found is None else f'{found:.2f}'
+
     def show_isotope(self, row):
         """The atom and the numbers of the isotope of that row."""
         symbol = self.symbol
@@ -309,6 +370,9 @@ class ElementsDialog(QDialog):
             'Протонов': str(z), 'Нейтронов': str(number - z), 'Электронов': str(z), 'Всего частиц': str(number + z),
             'Электронная конфигурация': elements.text(z),
             'Электроны по оболочкам': ' '.join(f'{SHELLS[k]}{c}' for k, c in enumerate(elements.shells(z))),
+            'Электроотрицательность (Полинг)': self._number('electronegativity', symbol),
+            'Радиусы, Å': tr('ковалентный {}, ван-дер-ваальсов {}').format(self._number('covalent', symbol),
+                                                                          self._number('vdw', symbol)),
         }
         for key, value in values.items():
             self.facts[key].setText(value)

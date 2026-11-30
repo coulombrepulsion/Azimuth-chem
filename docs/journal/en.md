@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.258.0 — 30 November 2026
+
+- ### 0.258.0 — Properties in the periodic table
+
+The card of an element now has its electronegativity and radii, and the table itself can be coloured by any of these properties — you see at once how they change along a period and down a group.
+
+
 ## 0.257.0 — 30 November 2026
 
 - ### 0.257.0 — Molecular descriptors

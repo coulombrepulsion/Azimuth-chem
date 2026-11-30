@@ -29,3 +29,13 @@ def test_every_element_is_of_one_family():
     assert sorted(names) == sorted(SYMBOLS[:118]) and len(names) == 118
     assert elements.CATEGORY['Fe'][0] == 'Переходные металлы' and elements.CATEGORY['Xe'][0] == 'Благородные газы'
     assert len({colour for _, colour, _ in elements.CATEGORIES}) == len(elements.CATEGORIES)
+
+
+def test_the_properties_of_the_card():
+    # Pauling: F 3.98 the largest, Cs 0.79 the smallest; Cordero: C 0.76, H 0.31; Bondi: C 1.70, He 1.40, no iron
+    from azimuth import elements
+
+    assert elements.value('electronegativity', 'F') == 3.98 and elements.span('electronegativity') == (0.79, 3.98)
+    assert elements.value('covalent', 'C') == 0.76 and elements.value('covalent', 'H') == 0.31
+    assert elements.value('vdw', 'C') == 1.70 and elements.value('vdw', 'He') == 1.40
+    assert elements.value('vdw', 'Fe') is None and elements.value('electronegativity', 'He') is None

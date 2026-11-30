@@ -2130,12 +2130,23 @@ def test_the_periodic_table_of_help_shows_an_atom(window):
         assert dialog.atom.z == 26 and dialog.atom.a == 56  # the most abundant isotope first
         assert dialog.fact('Электронная конфигурация') == '[Ar] 3d⁶ 4s²'
         assert dialog.fact('Электроны по оболочкам') == 'K2 L8 M14 N2'
+        # Pauling 1.83, Cordero 1.32 (low spin); Bondi has no radius of iron
+        assert dialog.fact('Электроотрицательность (Полинг)') == '1.83'
+        assert dialog.fact('Радиусы, Å') == 'ковалентный 1.32, ван-дер-ваальсов —'
         assert dialog.isotopes.rowCount() == 4
         dialog.isotopes.setCurrentCell(0, 0)  # ⁵⁴Fe
         assert dialog.atom.a == 54 and dialog.fact('Нейтронов') == '28'
         assert dialog.show_element('Tc') == 43 and dialog.atom.a == 98  # no natural Tc: its most stable isotope
         assert dialog.isotopes.item(0, 2).text() == 'нет в природе'
         dialog.atom.grab()  # drawn without an error
+        # coloured by a property: F the most electronegative (the darkest), Cs the least, He without a value grey
+        colours = dialog.colour_by('electronegativity')
+        assert colours['F'] == '#b4521f' and colours['Cs'] == '#fbf1dc' and colours['He'] == '#e3e5ea'
+        assert dialog.legend.isHidden() and '3.98' in dialog.scale.text() and '0.79' in dialog.scale.text()
+        dialog.colouring.setCurrentIndex(dialog.colouring.findData('covalent'))
+        assert '0.76 Å' in dialog.buttons['C'].toolTip()
+        dialog.colouring.setCurrentIndex(0)
+        assert '#f5e9b8' in dialog.buttons['Fe'].styleSheet() and not dialog.legend.isHidden()
         dialog.click('Tc')  # the second click on the same element hides its card
         assert dialog.card.isHidden() and not dialog.buttons['Tc'].isChecked()
     finally:
