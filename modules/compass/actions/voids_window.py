@@ -52,7 +52,8 @@ class VoidsWindow(QDialog):
         self.summary.setWordWrap(True)
         layout.addWidget(self.summary)
         self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels([tr('Пустота'), tr('Объём, Å³'), tr('Доля ячейки'), tr('Вид')])
+        # «Тип», not «Вид»: «Вид» is the menu View, and one key has one translation
+        self.table.setHorizontalHeaderLabels([tr('Пустота'), tr('Объём, Å³'), tr('Доля ячейки'), tr('Тип')])
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)

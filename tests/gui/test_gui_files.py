@@ -2271,6 +2271,8 @@ def test_the_voids_of_a_crystal(window, tmp_path):
     shown = voids_window.show(window)
     assert shown.result is not None and shown.table.rowCount() == 4
     assert shown.table.item(0, 3).text() == 'канал вдоль c' and '%' in shown.summary.text()
+    from azimuth.i18n import tr
+    assert shown.table.horizontalHeaderItem(3).text() == 'Тип' and tr('Тип', 'en') == 'Type'  # a cavity or a channel
     shown.probe.setValue(3.0)  # too large a probe: no voids
     assert shown.compute().volume == 0 and 'нет' in shown.summary.text() and not shown.model_button.isEnabled()
     shown.probe.setValue(1.0)

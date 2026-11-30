@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.255.1 — 30 November 2026
+
+- ### 0.255.1 — A column of the Voids window
+
+In the Voids window the column with the cavities and channels is called «Type»: in English and Chinese it used to read as the View menu.
+
+
 ## 0.255.0 — 30 November 2026
 
 - ### 0.255.0 — Who touches whom in a crystal
