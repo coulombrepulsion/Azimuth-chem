@@ -472,6 +472,8 @@ class SextantWorkspace:
             states=self.states.value(),
             temperature=self.temperature.value(),
             pressure=self.pressure.value(),
+            md_time=self.md_time.value(),
+            md_step=self.md_step.value(),
             extra=self._extra,  # from a project of an older version; not edited here any more
             title=self.calc_title.text().strip() if hasattr(self, 'calc_title') else '',
             relativistic=self.relativistic.currentData() or '',
@@ -546,7 +548,7 @@ class SextantWorkspace:
         # two short fields share a row, so that ORCA's «Оптимизация + частоты» fits the card of a laptop
         ('', ('stability',)), ('', ('polar',)),  # under «Энергия»
         ('', ('ts',)), ('Сходимость', ('opt_conv', 'max_cycles')), ('', ('calc_hessian',)),
-        ('T и P', ('temperature', 'pressure')), ('', ('num_freq',)), ('', ('raman',)), ('', ('couplings',)),
+        ('T и P', ('temperature', 'pressure')), ('Время и шаг', ('md_time', 'md_step')), ('', ('num_freq',)), ('', ('raman',)), ('', ('couplings',)),
         ('Состояния', ('states', 'root')), ('Приближение', ('tddft_mode',)), ('', ('triplets',)), ('', ('nto',)),
         ('Координата', ('scan_index',)), ('Конец', ('scan_end', 'scan_steps')),
         ('Вторая координата', ('scan2_index',)), ('Конец 2', ('scan2_end', 'scan2_steps')),
@@ -573,7 +575,7 @@ class SextantWorkspace:
                 for key in keys:
                     getattr(self, key).setVisible(key in shown)
                 present = [k for k in keys if k in shown]
-                captions = {'temperature': 'Температура', 'pressure': 'Давление', 'opt_conv': 'Сходимость',
+                captions = {'temperature': 'Температура', 'pressure': 'Давление', 'md_time': 'Время', 'md_step': 'Шаг', 'opt_conv': 'Сходимость',
                             'max_cycles': 'Предел циклов', 'states': 'Состояний', 'root': 'Оптимизируемое состояние',
                             'scan_end': 'Конец', 'scan_steps': 'Точек', 'scan2_end': 'Конец 2', 'scan2_steps': 'Точек',
                             'cda_atoms': 'Фрагмент 1', 'cda_pick': 'Фрагмент 1',
@@ -711,7 +713,7 @@ class SextantWorkspace:
                    self.tddft_mode, self.triplets, self.root, self.raman, self.couplings,
                    self.solvent_model, self.stability, self.scan_index, self.scan_end, self.scan_steps, self.nto,
                    self.scan2_index, self.scan2_end, self.scan2_steps, self.scf_guess, self.polar,
-                   self.cas_electrons, self.cas_orbitals, self.broken_sym)
+                   self.cas_electrons, self.cas_orbitals, self.broken_sym, self.md_time, self.md_step)
         blocked = [w.blockSignals(True) for w in widgets]
         switched = False
         try:
@@ -776,6 +778,8 @@ class SextantWorkspace:
         self.states.setValue(calc.states)
         self.temperature.setValue(calc.temperature)
         self.pressure.setValue(calc.pressure)
+        self.md_time.setValue(getattr(calc, 'md_time', 5.0))
+        self.md_step.setValue(getattr(calc, 'md_step', 1.0))
         self.scan_end.setValue(getattr(calc, 'scan_end', 0.0))
         self.scan_steps.setValue(getattr(calc, 'scan_steps', 10))
         self._scan_wanted = getattr(calc, 'scan_index', 0)  # chosen again when the list is filled (update_scan_list)

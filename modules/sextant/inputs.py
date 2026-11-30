@@ -58,7 +58,7 @@
 """
 
 from azimuth.core import (
-    BASIS_TABLE, CDA_TASK, FIELD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
+    BASIS_TABLE, CDA_TASK, FIELD_TASK, MD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
     calculation_title, file_base,
     orca_input, program_names,
     validate_constraints,
@@ -85,7 +85,7 @@ GAUSSIAN_TASK = {'Энергия': '', 'Оптимизация': 'Opt', 'Опт�
                  TDDFT_TASK: '{td}', NMR_TASK: 'NMR', EXCITED_OPT_TASK: '{td} Opt', SCAN_TASK: 'Opt'}  # 0.91.20 # {td}
                  # — see _gaussian_td
 XTB_TASK = {'Энергия': [], 'Оптимизация': ['--opt'], 'Оптимизация + частоты': ['--ohess'], FREQ_TASK: ['--hess'],
-            SCAN_TASK: ['--opt']}  # the relaxed scan of xtb ($scan of xcontrol; «Быстрый расчёт xtb» of Compass)
+            SCAN_TASK: ['--opt'], MD_TASK: ['--md']}  # the relaxed scan of xtb ($scan of xcontrol; «Быстрый расчёт xtb» of Compass)
 FORCE_CONSTANT = 0.5  # Eh/bohr², the example value of the xtb documentation
 PSI4_MIN_MEMORY = 264  # MB for the whole calculation: Psi4 refuses less than 250 MiB (263 MB)
 SOLVENT_COLUMN = {'orca': 1, 'gaussian': 2, 'xtb': 3, 'psi4': 4, 'crest': 3}  # CREST: the ALPB names of xtb
@@ -134,6 +134,8 @@ def _no_neb(kind, calculation):
         raise ValueError(tr('CDA считается с ORCA: нужны файлы орбиталей комплекса и обоих фрагментов.'))
     if calculation.task == INTERACTION_TASK:  # the ghost atoms of the counterpoise correction
         raise ValueError(tr('Энергия взаимодействия с BSSE считается с ORCA: нужны атомы-призраки.'))
+    if calculation.task == MD_TASK and kind != 'xtb':  # the %md of ORCA or the $md of xtb
+        raise ValueError(tr(f'Молекулярная динамика здесь пишется для ORCA и xtb, не для {NAMES[kind]}.'))
     if calculation.task == FIELD_TASK:  # the homogeneous field of ORCA (%scf EField)
         raise ValueError(tr('Метод конечного поля здесь считается с ORCA: поле задаётся блоком %scf EField.'))
 
@@ -406,9 +408,24 @@ def xcontrol(constraints, scan=None):
     return text + '$end\n'
 
 
+def xtb_md(calculation):
+    """The $md block of xcontrol (the xtb documentation, «Molecular Dynamics»): the temperature of its thermostat (K),
+    the time (ps), the step (fs) and the interval of the frames of xtb.trj (fs, at most core.MD_FRAMES frames); xtb
+    keeps its own SHAKE of the bonds to hydrogen and the heavier hydrogen mass."""
+    from azimuth.core import md_steps
+
+    c = calculation
+    _, stride = md_steps(c)
+    return (f'$md\n   temp={c.temperature:g}\n   time={c.md_time:g}\n   step={c.md_step:g}\n'
+            f'   dump={stride * c.md_step:g}\n$end\n')
+
+
 def xtb_control(molecule, calculation, fixed):
     """The text of the file xcontrol of a job ('' — none): the constraints, and for a relaxed scan its
-    coordinate (core.scan_plan: the start in the geometry, the end, the points) with the other constraints held."""
+    coordinate (core.scan_plan: the start in the geometry, the end, the points) with the other constraints held;
+    the $md block of molecular dynamics."""
+    if calculation.task == MD_TASK:
+        return xtb_md(calculation)
     if calculation.task == SCAN_TASK:
         from azimuth.core import scan_plan
 
@@ -432,7 +449,7 @@ def xtb_arguments(calculation, constraints=(), xyz='molecule.xyz'):
     args += task
     if c.solvent:
         args += ['--alpb', solvent_name('xtb', c)]
-    if (constraints and 'Opt' in TASKS[c.task]) or c.task == SCAN_TASK:  # a scan always has xcontrol
+    if (constraints and 'Opt' in TASKS[c.task]) or c.task in (SCAN_TASK, MD_TASK):  # a scan and MD — xcontrol
         args += ['--input', 'xcontrol']
     if c.max_cycles and optimizing:
         args += ['--cycles', str(c.max_cycles)]
@@ -488,7 +505,7 @@ MOPAC_TASKS = ('Энергия', 'Оптимизация', 'Оптимизаци
 PROGRAM_TASKS = {
     'orca': tuple(TASKS),
     'gaussian': tuple(t for t in TASKS if t not in (NEB_TASK, IRC_TASK, FUKUI_TASK, CDA_TASK, INTERACTION_TASK,
-                                                    FIELD_TASK)),  # no file of
+                                                    FIELD_TASK, MD_TASK)),  # no file of
     # orbitals for Fukui (nor for CDA)
     'psi4': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, TDDFT_TASK),  # no scan
     'xtb': tuple(XTB_TASK),
@@ -523,6 +540,8 @@ TASK_OPTIONS = {  # key: (when — 'opt' | 'freq' | 'td' | 'spectrum' (TD-DFT sp
     'root': ('root', ('orca', 'gaussian')),
     'stability': ('energy', ('orca', 'gaussian')),
     'polar': ('energy', ('orca',)),  # the polarizability tensor (%elprop Polar 1)
+    'md_time': ('md', ('orca', 'xtb')),  # molecular dynamics: its length and step (the temperature — task_options)
+    'md_step': ('md', ('orca', 'xtb')),
     # the relaxed scan — which coordinate, to what value, in how many points
     'scan_index': ('scan', ('orca', 'gaussian', 'xtb')),  # xtb too
     'scan_end': ('scan', ('orca', 'gaussian', 'xtb')),  # xtb too
@@ -570,7 +589,11 @@ def task_options(kind, task):
         when.add('nmr')
     if task == CDA_TASK:
         when.add('cda')
+    if task == MD_TASK:
+        when.add('md')
     shown = tuple(key for key, (need, programs) in TASK_OPTIONS.items() if need in when and kind in programs)
+    if task == MD_TASK and kind in ('orca', 'xtb'):  # the temperature of the thermostat, before the time
+        shown = ('temperature',) + shown
     # the task is the transition state: the switch and the exact Hessian (computed for a TS anyway) are not choices
     # a scan is a series of minima — no switch of the transition state
     return tuple(k for k in shown if not (task == TS_TASK and k in ('ts', 'calc_hessian') or task == SCAN_TASK and k == 'ts'))

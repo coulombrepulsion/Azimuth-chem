@@ -1698,8 +1698,8 @@ def test_sextant_tasks_and_their_settings_follow_the_program(window, app):
         assert 'def2' not in window.state_info.text() and 'PM7 · ' in window.state_info.text()
         window.program.setCurrentIndex(window.program.findData('xtb'))
         app.processEvents()
-        assert len(plain()) == 5 and not window.method_picker.isVisibleTo(window)  # + «Частоты и термохимия» (--hess),
-        # скан
+        assert len(plain()) == 6 and not window.method_picker.isVisibleTo(window)  # + «Частоты и термохимия» (--hess),
+        # скан, молекулярная динамика
         window.program.setCurrentIndex(window.program.findData('orca'))
         app.processEvents()
         assert window.basis_picker.isVisibleTo(window) and window.memory.isVisibleTo(window)
@@ -2436,6 +2436,39 @@ def test_the_finite_field_task(window, app, tmp_path, monkeypatch):
     window.batch_tool.field_complete(queue)  # no ᾱ (no runs along y): the analytic one and the table are told
     assert said and said[-1].startswith('Конечное поле') and 'finite_field_steps.csv' in said[-1]
     window.task.setCurrentIndex(window.task.findText('Энергия'))
+
+
+def test_molecular_dynamics_of_orca_and_xtb(window, app):
+    # the task «Молекулярная динамика»: the time and the step under it, the temperature in its row of thermochemistry
+    # (in «Дополнительные настройки…» unless moved to the card); the input of ORCA gets «MD» and its %md block, that of
+    # xtb «--md» and $md of xcontrol; Gaussian has no such task
+    from azimuth.core import MD_TASK
+
+    show_model(window, app)
+    window.navigate(1)
+    app.processEvents()
+    try:
+        window.program.setCurrentIndex(window.program.findData('gaussian'))
+        assert window.task.findText(MD_TASK) < 0
+        window.program.setCurrentIndex(window.program.findData('orca'))
+        window.task.setCurrentIndex(window.task.findText(MD_TASK))
+        app.processEvents()
+        assert window.md_time.isVisibleTo(window) and window.md_step.isVisibleTo(window)
+        assert not window.temperature.isHidden() and window.pressure.isHidden()
+        window.md_time.setValue(0.5)
+        window.md_step.setValue(0.5)
+        calc = window.calculation()
+        assert calc.task == MD_TASK and calc.md_time == 0.5 and calc.md_step == 0.5
+        text = window.preview.toPlainText()
+        assert 'run 1000' in text and 'timestep 0.5_fs' in text and ' MD ' in text
+        window.program.setCurrentIndex(window.program.findData('xtb'))
+        window.task.setCurrentIndex(window.task.findText(MD_TASK))
+        app.processEvents()
+        text = window.preview.toPlainText()
+        assert '--md' in text and '$md' in text and 'time=0.5' in text
+    finally:
+        window.program.setCurrentIndex(window.program.findData('orca'))
+        window.task.setCurrentIndex(window.task.findText('Оптимизация + частоты'))
 
 
 def test_the_installation_is_shown_not_the_idle_card(window, app, tmp_path, monkeypatch):

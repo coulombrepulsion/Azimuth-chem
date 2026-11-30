@@ -297,7 +297,8 @@ def calculation_page(self):
         widget.currentTextChanged.connect(self.settings_changed)
     for widget in (self.charge, self.spin, self.cores, self.memory, self.max_cycles, self.states, self.temperature,
                    self.pressure, self.root, self.scan_end, self.scan_steps, self.cda_charge, self.cda_mult1,
-                   self.cda_mult2, self.scan2_end, self.scan2_steps, self.cas_electrons, self.cas_orbitals):
+                   self.cda_mult2, self.scan2_end, self.scan2_steps, self.cas_electrons, self.cas_orbitals,
+                   self.md_time, self.md_step):
         widget.valueChanged.connect(self.settings_changed)
     self.cda_atoms.textChanged.connect(self.settings_changed)
     self.element_basis.textChanged.connect(self.settings_changed)
@@ -881,6 +882,20 @@ def build_advanced(self):
     self.pressure.setDecimals(3)
     self.pressure.setValue(1.0)
     self.pressure.setSuffix(tr(' атм'))
+    # molecular dynamics: the length of the run and its step (the thermostat — the temperature above)
+    self.md_time = QDoubleSpinBox()
+    self.md_time.setRange(0.01, 1000.0)
+    self.md_time.setDecimals(2)
+    self.md_time.setValue(Calculation().md_time)
+    self.md_time.setSuffix(tr(' пс'))
+    self.md_time.setToolTip(tr('Длительность динамики'))
+    self.md_step = QDoubleSpinBox()
+    self.md_step.setRange(0.1, 5.0)
+    self.md_step.setDecimals(2)
+    self.md_step.setSingleStep(0.25)
+    self.md_step.setValue(Calculation().md_step)
+    self.md_step.setSuffix(tr(' фс'))
+    self.md_step.setToolTip(tr('Шаг по времени: 0,5–1 фс с атомами водорода, до 2–4 фс в xtb (он держит связи с H)'))
     self._extra = ''
     self._isotopes = ''  # Calculation.isotopes («Изотопы выделенных атомов…» of Compass)
     # relativity, a hard SCF, AutoAux, numerical frequencies, TD-DFT
@@ -1032,7 +1047,7 @@ def build_task_box(self):
     self.max_cycles.setSuffix(tr(' циклов'))
     self.root.setPrefix(tr('корень '))  # next to the number of states: which one is optimized
     self.states.setToolTip(tr('Сколько возбуждённых состояний считать'))
-    for field in (self.max_cycles, self.temperature, self.pressure, self.states, self.root, self.scan_end,
+    for field in (self.max_cycles, self.temperature, self.pressure, self.md_time, self.md_step, self.states, self.root, self.scan_end,
                   self.scan_steps, self.cda_charge, self.cda_mult1, self.cda_mult2, self.scan2_end, self.scan2_steps):
         field.setAlignment(Qt.AlignmentFlag.AlignCenter)  # as the fields of the form above
     self.task_rows = []

@@ -45,6 +45,12 @@ FILTER = 'ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC (*.out *.log 
 
 
 def read_any(text, path=None):
+    from modules.spectrum.readers import dynamics
+
+    return dynamics.attach(_read_any(text, path), text, path)
+
+
+def _read_any(text, path=None):
     if len(text) > MAX_BYTES:
         return read_output(text)  # raises the size message
     found = program(text)

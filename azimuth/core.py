@@ -218,11 +218,16 @@ TASKS = {
     # the dipole moment and the polarizability by the finite-field method — single points in a field ±F along x, y, z
     # as a queue (modules/sextant/finite_field.py). ORCA only: its %scf EField
     'Конечное поле: диполь и поляризуемость': '',
+    # ab initio molecular dynamics: ORCA «! MD» with its %md block (md_block), xtb «--md» with $md of xcontrol; the
+    # trajectory opens in Compass as steps
+    'Молекулярная динамика': 'MD',
 }
 FUKUI_TASK = 'Функции Фукуи (N, N+1, N−1)'
 CDA_TASK = 'Донорно-акцепторная связь CDA (комплекс и фрагменты)'
 INTERACTION_TASK = 'Энергия взаимодействия с BSSE (две молекулы)'
 FIELD_TASK = 'Конечное поле: диполь и поляризуемость'
+MD_TASK = 'Молекулярная динамика'
+MD_FRAMES = 2000  # at most so many frames of a trajectory are written (the stride grows with the run)
 FREQ_TASK = 'Частоты и термохимия'
 TS_TASK = 'Переходное состояние + частоты'
 TDDFT_TASK = 'Спектр UV-Vis (TD-DFT)'
@@ -238,7 +243,7 @@ TDDFT_MODES = {'': 'Как в программе', 'tda': 'TDA (Тамм — Д�
 NEB_TASK = 'Путь реакции (NEB-CI)'
 # what GFN2-xTB through ORCA is offered for: a quick path and its ends (the frequencies and the rest — the program
 # xtb itself, or DFT)
-XTB_ORCA_TASKS = ('Энергия', 'Оптимизация', NEB_TASK)
+XTB_ORCA_TASKS = ('Энергия', 'Оптимизация', NEB_TASK, 'Молекулярная динамика')
 IRC_TASK = 'Путь от переходного состояния (IRC)'
 SCAN_TASK = 'Скан ППЭ с релаксацией'
 SCAN_LIMITS = {'B': (0.3, 10.0), 'A': (1.0, 179.0), 'D': (-360.0, 360.0)}  # Å, °, °: the end value of a scan
@@ -292,7 +297,9 @@ class Calculation:
     population: str = 'mulliken'  # a key of POPULATIONS
     orbitals: bool = False  # print the orbitals and the basis into the output (Spectrum reads them)
     states: int = TDDFT_STATES  # TD-DFT excited states
-    temperature: float = 298.15  # K, thermochemistry
+    temperature: float = 298.15  # K, thermochemistry; the thermostat of molecular dynamics
+    md_time: float = 5.0  # ps, the length of a molecular dynamics run
+    md_step: float = 1.0  # fs, its time step
     pressure: float = 1.0  # atm, thermochemistry
     extra: str = ''  # keywords added to the input as they are
     rijcosx: bool = False  # ORCA RIJCOSX (RI for Coulomb, COSX for exchange); def2/J for a basis outside def2
@@ -410,6 +417,12 @@ class Calculation:
             raise ValueError(tr('Число возбуждённых состояний — от 1 до 100.'))
         if not number(self.temperature) or not 1 <= self.temperature <= 5000:
             raise ValueError(tr('Температура — от 1 до 5000 K.'))
+        if not number(getattr(self, 'md_time', 5.0)) or not 0.01 <= self.md_time <= 1000:
+            raise ValueError(tr('Время динамики — от 0,01 до 1000 пс.'))
+        if not number(getattr(self, 'md_step', 1.0)) or not 0.1 <= self.md_step <= 5:
+            raise ValueError(tr('Шаг динамики — от 0,1 до 5 фс.'))
+        if self.task == MD_TASK and self.md_time * 1000 / self.md_step > 1_000_000:
+            raise ValueError(tr('Динамика больше миллиона шагов — увеличьте шаг или уменьшите время.'))
         if not number(self.pressure) or not 0.001 <= self.pressure <= 1000:
             raise ValueError(tr('Давление — от 0,001 до 1000 атм.'))
         if type(self.extra) is not str or len(self.extra) > 2000 or any(ord(ch) < 32 and ch not in '\n\t' for ch in self.extra):
@@ -657,8 +670,8 @@ def orca_xtb_input(molecule, c, constraints, neb_end, neb_images):
     """«! XTB2 …»: GFN2-xTB of the program xtb driven by ORCA — no basis set, no RI, no grid; the solvent is ALPB
     of xtb. ORCA 6.0.1 ran «! XTB2 NEB-CI» with XTBEXE set (tests/data/orca601/xtb_neb_hcn)."""
     if c.task not in XTB_ORCA_TASKS:
-        raise ValueError(tr('GFN2-xTB в ORCA здесь — для «Энергии», «Оптимизации» и «Пути реакции (NEB-CI)»: '
-                            'частоты и остальное считайте программой xtb или функционалом DFT.'))
+        raise ValueError(tr('GFN2-xTB в ORCA здесь — для «Энергии», «Оптимизации», «Пути реакции (NEB-CI)» и '
+                            '«Молекулярной динамики»: частоты и остальное считайте программой xtb или функционалом DFT.'))
     if c.element_basis.strip() or c.relativistic or c.ts:
         raise ValueError(tr('С GFN2-xTB свои базисы элементов, релятивистский гамильтониан и поиск переходного '
                             'состояния здесь не сочетаются — уберите их.'))
@@ -679,6 +692,8 @@ def orca_xtb_input(molecule, c, constraints, neb_end, neb_images):
     blocks = '%geom\n' + rows + 'end\n' if rows else ''
     if c.task == NEB_TASK:
         blocks += neb_block(molecule, neb_end, neb_images)
+    if c.task == MD_TASK:
+        blocks += md_block(c)
     if c.extra.strip():
         blocks += c.extra.strip() + '\n'
     return (
@@ -686,6 +701,22 @@ def orca_xtb_input(molecule, c, constraints, neb_end, neb_images):
         f'%pal nprocs {c.cores} end\n%maxcore {c.memory_mb}\n' + (blocks and '\n' + blocks) + '\n'
         f'* xyz {c.charge} {c.multiplicity}\n' + coordinate_lines(molecule, c) + '\n*\n'
     )
+
+
+def md_steps(c):
+    """(the number of steps, the stride of the frames written) of a molecular dynamics run of c."""
+    steps = max(1, round(c.md_time * 1000 / c.md_step))
+    return steps, max(1, -(-steps // MD_FRAMES))
+
+
+def md_block(c):
+    """The %md block of ORCA (its manual, «Ab initio Molecular Dynamics»; ORCA 6.0.1 ran it on water,
+    tests/data/orca_md): velocities of the temperature, the step, the CSVR thermostat of that temperature (10 fs), the
+    positions every stride steps into trajectory.xyz (E_Pot on its comment lines), the steps."""
+    steps, stride = md_steps(c)
+    return (f'%md\n  initvel {c.temperature:g}_K\n  timestep {c.md_step:g}_fs\n'
+            f'  thermostat CSVR {c.temperature:g}_K timecon 10.0_fs\n'
+            f'  dump position stride {stride} filename "trajectory.xyz"\n  run {steps}\nend\n')
 
 
 def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8):
@@ -780,6 +811,8 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         blocks += neb_block(molecule, neb_end, neb_images)
     if c.task == IRC_TASK:
         blocks += irc_block(c)
+    if c.task == MD_TASK:
+        blocks += md_block(c)
     if c.solvent and c.solvent_model == 'smd':  # SMD on the CPCM cavity, the same solvent name
         blocks += f'%cpcm\n  smd true\n  SMDsolvent "{SOLVENTS[c.solvent][1]}"\nend\n'
     if c.method in CAS_METHODS:  # the active space; the multiplicity of the state is that of the calculation

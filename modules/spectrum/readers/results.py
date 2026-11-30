@@ -81,6 +81,7 @@ class Output:
     cas: tuple | None = None
     broken_symmetry: dict | None = None
     scf_cycles: int | None = None  # the iterations of the last SCF (ORCA «SCF CONVERGED AFTER 10 CYCLES»)
+    dynamics: bool = False  # the steps are the frames of molecular dynamics (readers/dynamics.py), not an optimization
 
     @property
     def termination_status(self):
@@ -122,7 +123,7 @@ class Output:
             found.append('normal_exit_unconfirmed')
         if self.scf_failed:
             found.append('scf_failed')
-        if not self.optimization_converged:
+        if not self.optimization_converged and not self.dynamics:
             found.append('optimization_unconverged' if len(self.steps or ()) > 1 else 'optimization_unconfirmed')
         if self.raman_skipped:
             found.append('raman_skipped')

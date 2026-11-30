@@ -24,7 +24,7 @@
     tests/sextant/test_estimate.py.
 """
 
-from azimuth.core import TASKS, Z
+from azimuth.core import MD_TASK, TASKS, Z
 from azimuth.i18n import tr
 
 # functions per atom: (H–He, Li–Ne, Na–Ar, K and heavier)
@@ -148,6 +148,12 @@ def seconds(molecule, calc, program='orca'):
         total = calc.scan_steps * 0.5 * steps * gradient
     if calc.task.startswith('Функции Фукуи'):  # three single points (the ions open-shell: a slower SCF)
         total = 3 * step + 3.5 * energy
+    if calc.task == MD_TASK:  # a gradient every step: ORCA restarts its modules each time (water B3LYP/def2-SVP on
+        # 2 cores, ORCA 6.0.1: ~6 s a step), xtb keeps them (water, xtb 6.7.1: 12 500 steps in 17 s — ~1.3 ms a step)
+        from azimuth.core import md_steps
+
+        count, _ = md_steps(calc)
+        total = count * (0.001 + 0.0001 * atoms ** 2) if program == 'xtb' else count * gradient
     start = START_S.get(program, 1.5) + (PARALLEL_START_S.get(program, 0.0) if parallel else 0.0)
     return start + total
 

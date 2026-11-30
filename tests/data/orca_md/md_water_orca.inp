@@ -1,0 +1,19 @@
+# md_water_orca
+! B3LYP def2-SVP TightSCF
+%pal nprocs 2 end
+%maxcore 1000
+
+! MD
+%md
+  initvel 300_K
+  timestep 0.5_fs
+  thermostat CSVR 300_K timecon 10.0_fs
+  dump position stride 1 filename "trajectory.xyz"
+  run 20
+end
+
+* xyz 0 1
+O   0.00000000  0.00000000  0.11700000
+H   0.00000000  0.75700000 -0.46800000
+H   0.00000000 -0.75700000 -0.46800000
+*

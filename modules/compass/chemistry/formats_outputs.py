@@ -241,7 +241,7 @@ def xyz_trajectory(text):
     frames = read_xyz_frames(text)
     steps = []
     for n, f in enumerate(frames):
-        m = re.search(r'(?:E(?:nergy)?\s*[=:]?\s*)(' + NUMBER + ')', f.title) or re.fullmatch(
+        m = re.search(r'(?:E(?:nergy|_Pot)?\s*[=:]?\s*)(' + NUMBER + ')', f.title) or re.fullmatch(
             r'\s*(' + NUMBER + r')\s*', f.title
         )
         steps.append(Step(n + 1, _f(m.group(1)) if m else None, f))

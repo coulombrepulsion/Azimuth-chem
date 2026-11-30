@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.253.0 — 30 November 2026
+
+- ### 0.253.0 — Molecular dynamics
+
+Sextant has a new task «Molecular dynamics» for xtb and ORCA: set the temperature, the time and the step. When the run ends, Compass plays the trajectory as the steps of an optimization, with the energy of every frame, and the assessment of the result gives the mean temperature. xtb does thousands of steps in seconds; DFT dynamics in ORCA is better kept short.
+
+
 ## 0.252.0 — 30 November 2026
 
 - ### 0.252.0 — Polarizability by the finite-field method

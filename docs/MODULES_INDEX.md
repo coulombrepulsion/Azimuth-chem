@@ -403,6 +403,7 @@
 - `modules/spectrum/readers/cp2k.py` — The output of CP2K (Quickstep) for a crystal: the energy, the optimisation, the final cell.
 - `modules/spectrum/readers/crystal_out.py` — The output of CRYSTAL (CRYSTAL14, CRYSTAL17, CRYSTAL23; Dovesi et al.) and of its program properties with TOPOND: the energy, the optimization with its steps, the external pressure, the band gap, the elastic constants, the critical point…
 - `modules/spectrum/readers/cube.py` — Bounded Gaussian CUBE reader. Grid basis and geometry returned in angstrom.
+- `modules/spectrum/readers/dynamics.py` — The trajectory of a molecular dynamics run of xtb or ORCA as the steps of its result.
 - `modules/spectrum/readers/gamess.py` — Read a GAMESS (US) or Firefly output into an Output.
 - `modules/spectrum/readers/gaussian.py` — Read a Gaussian log file (Gaussian 09/16) into the same Output as an ORCA output.
 - `modules/spectrum/readers/mopac.py` — MOPAC results: the output (.out) and its auxiliary file (.aux) — semiempirical PM7, PM6, AM1, RM1, MNDO.
