@@ -1644,7 +1644,10 @@ def test_the_card_of_the_molecule_keeps_its_lines_whole_beside_the_panel_of_stru
         assert _until(lambda: st.calc_card.width() < 480 and not st.calc_picture.isVisible())
         assert _until(lambda: st.state_info.geometry().bottom() < st.time_estimate.geometry().top())
         assert st.state_info.width() > 180  # the room of the model given to the lines
-        assert st.preview_card.geometry().top() > st.calc_card.geometry().bottom()
+        # the card goes to its new height in frames (CardGlide) and the input file follows: on a loaded machine of
+        # GitHub it was still on the way here — 435 > 450 (Ubuntu), 434 > 445 (Windows); waited for, not read at once
+        assert _until(lambda: st.preview_card.geometry().top() > st.calc_card.geometry().bottom()), (
+            st.preview_card.geometry().top(), st.calc_card.geometry().bottom())
         st.project_menu_button.setChecked(False)
         st.toggle_project_molecules()
         hub.resize(1600, 900)
@@ -1710,14 +1713,18 @@ def test_the_card_of_the_molecule_does_not_jump_while_the_panel_of_structures_sl
             while time.monotonic() < end:
                 QTest.qWait(10)
                 heights.append(st.calc_card.height())
-                if st.project_motion is not None:  # the frames of the slide itself (a loaded run has few of them)
+                # the frames while the card is held (the slide itself; a loaded run has few of them) — by the hold
+                # itself, not by the motion: on a slow machine of GitHub (macOS) the card had started its glide while
+                # the motion was still counted as running (397 → 409)
+                if st.calc_card_glide.held:
                     sliding.append(heights[-1])
             sliding = sliding or [before]
             assert set(sliding) == {before}, (opened, str(heights), st.calc_card_glide.held)  # held while the panel slides
             # afterwards one way only — up or down, no jump back
             steps = [b - a for a, b in zip(heights, heights[1:]) if b != a]
             assert all(x > 0 for x in steps) or all(x < 0 for x in steps), (opened, str(heights))
-            assert st.preview_card.geometry().top() > st.calc_card.geometry().bottom()
+            assert _until(lambda: st.preview_card.geometry().top() > st.calc_card.geometry().bottom()), (
+                opened, st.preview_card.geometry().top(), st.calc_card.geometry().bottom())
     finally:
         st.project_menu_button.setChecked(False)
         st.slide_project_pane(False, animate=False)
