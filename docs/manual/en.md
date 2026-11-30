@@ -743,6 +743,16 @@ Contacts repeated by symmetry are gathered into one row with the «Count» colum
 
 > **Note.** The accuracy of GFN2-xTB for pair energies is about 10–20 %. The lattice energy of a salt from the nearest neighbours is only a rough estimate: the long-range electrostatics is not in it. The xtb program is needed.
 
+### Voids, crystal shape and packing comparison
+
+Three windows of the submenu «Crystal → Structure and packing» – like «Display Voids», «BFDH Morphology» and «Crystal Packing Similarity» in Mercury.
+
+**Voids** («Voids…») – where a solvent molecule fits in the crystal. A void is the space a probe sphere enters without touching the van der Waals spheres of the atoms (Bondi radii). «Probe radius»: 1.2 Å is the usual value, as in Mercury; 1.4 Å – a water molecule; smaller – any gaps. The grid is coarse (0.3 Å, fast), medium (0.2 Å) or fine (0.12 Å). «Compute the voids» gives the void volume per cell and its share of the cell, and the table lists each separate void: its volume, share of the cell and kind (a cavity or a channel along a, b, c). «Show on the model» draws the surface of the voids. Densely packed crystals (a salt, benzoic acid) have no voids; in solvates, zeolites and metal–organic frameworks they show at once.
+
+**Crystal shape (BFDH)** («Crystal shape (BFDH)…») – the faces of a crystal from the cell and the space group alone. By the law of Bravais, Friedel, Donnay and Harker the faces of a crystal are the planes with the largest interplanar spacing d, and a face stands from the centre at a distance proportional to 1/d. Systematic absences of the group (centring, screw axes, glide planes) are taken into account: the {100} faces of an fcc lattice grow as {200}, marked «(as 200)» in the table. The shape turns with the mouse and can be viewed along a, b, c; the table gives the forms {hkl}, d, the number of faces and the share of the surface. «Save the picture…» writes an image. The model ignores the solvent and the bond energies, but it explains why salt grows as cubes and octahedra and benzoic acid as plates.
+
+**Packing comparison** («Compare the packing…») – whether two crystals of one compound are packed alike: two polymorphs, two files of one form, the experimental structure and a calculation. The second crystal comes from «Compare with another CIF…» or «Compare with the last optimization of the project». A cluster is a molecule and its 14 nearest neighbours by centroid. The clusters are laid on each other by the central molecule; a neighbour «matched» when the other cluster has a molecule at its place within 20 % of its distance from the centre and turned by at most 20° (the tolerances of COMPACK). H atoms are left out. The result is «n of 15 molecules matched» and the RMSD of the atoms of the matched molecules: 15 of 15 with an RMSD below 0.5 Å – the same packing, at least two thirds – similar packings, otherwise different. The table gives each molecule's distance from the central one, its shift, its rotation and whether it matched.
+
 ### Powder pattern
 
 ![Powder pattern: the curve, the line marks and the table of reflections](img/crystal-powder-en.jpg)
