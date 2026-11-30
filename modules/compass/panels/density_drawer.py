@@ -30,7 +30,8 @@ HEADER
 §2 ALGORITHM
     update_density_button() — after a result is shown or cleared (Spectrum show_result / clear_result, also when the
     tab changes): the three pages are enabled when result_orbitals() is not None or orbitals were given for this
-    tab; the content of another tab or another result is dropped. The orbitals are read when one of the pages is
+    tab; the content of another tab or another result is dropped — but for a tab without orbitals it waits as it is
+    (parked, 0.249.59): coming back to its tab builds nothing. The orbitals are read when one of the pages is
     opened (ensure_density_content) or open_density_drawer(orbital_set=None, source='', tab=0, state=None) is called —
     once per result (an ORCA .gbw is turned into Molden by orca_2mkl first).
 §3 APPLICATIONS
@@ -610,7 +611,12 @@ class DensityDrawerTool:
 
     def density_available(self):
         path = self.w.result_orbitals() if self.w.has('result_orbitals') else None
-        return path is not None or self.w.density_drawer.panel is not None
+        return path is not None or (self.w.density_drawer.panel is not None and not self.parked())
+
+    def parked(self):
+        """The panel held is that of another tab that waits (a tab without orbitals is shown)."""
+        owner = self.w.document() if self.w.has('document') else None
+        return self.w.density_drawer.panel is not None and owner is not self.density_owner
 
     def update_density_button(self):
         if not self.w.has('density_drawer'):
@@ -619,13 +625,23 @@ class DensityDrawerTool:
         owner = self.w.document() if self.w.has('document') else None
         held = self.w.density_drawer.panel is not None
         stale = self.w.density_key is not None and self.w.density_key[0] == 'path' and self.w.density_key != ('path', str(path))
+        stash = getattr(self, '_stashed', None) or {}
+        if held and owner is not self.density_owner and path is None and id(owner) not in stash:
+            # a tab without orbitals (an empty «Компас · Кристалл», a molecule not computed): the panel of the tab
+            # left waits as it is — not stashed and built again when that tab comes back (0.249.59, the owner: «Окна
+            # медленно переключаются между разделами, когда молекула рассчитанная одна»: «Кристалл ↔ Молекула» built
+            # the whole panel of the orbitals anew, 0.2 s and more each time; slow.log)
+            held = False
+            parked = True
+        else:
+            parked = False
         if held and (owner is not self.density_owner or stale):
             if owner is not self.density_owner:  # another tab — what this one had waits for it
                 self.stash_density()
             self.w.density_drawer.clear()  # another tab or another result: its own orbitals, read when asked
             self.w.density_key = None
             held = False
-        if not held and owner is not None:
+        if not held and not parked and owner is not None:
             held = self.restore_density(owner, path)
         available = path is not None or held
         bar = self.w.drawer.tab_bar
@@ -698,6 +714,8 @@ class DensityDrawerTool:
         """A page of the orbitals was opened: read the orbitals of the result once."""
         drawer = self.w.density_drawer
         path = self.w.result_orbitals() if self.w.has('result_orbitals') else None
+        if path is None and self.parked():
+            return None  # the panel held waits for its own tab
         if path is None or (drawer.panel is not None and self.w.density_key and self.w.density_key[0] == 'given'):
             return drawer if drawer.panel is not None else None  # orbitals given by Spectrum stay
         key = ('path', str(path))

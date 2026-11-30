@@ -41,7 +41,11 @@ def show_section(self, ident, animate=True):
             if self.current in self.buttons:
                 self._mark_buttons(self.current)
             return
-    self._transition(lambda: self._switch(ident), animate and previous is not None)
+    # 0.249.59: a slow change is written to slow.log with where the time went (azimuth/slow_switch.py)
+    from azimuth.slow_switch import watch_switch
+
+    watch = watch_switch(f'{previous} → {ident}')
+    self._transition(lambda: (watch.mark('change'), self._switch(ident), watch.mark('changed')), animate and previous is not None)
 
 
 def _switch(self, ident):

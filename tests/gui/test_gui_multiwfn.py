@@ -189,8 +189,14 @@ def test_density_panel_in_compass(window, app):
         assert drawer.isHidden() and not window.trajectory_button.isChecked() and window.viewer.inset == 0
         window.trajectory_button.click()
         assert drawer.isVisible() and drawer.panel is not None and window.drawer.page() == 'aim'
+        held = drawer.panel
         window.new_document()
-        assert drawer.panel is None and not window.drawer.tab_bar.isTabEnabled(2)
+        # a tab without orbitals: the panel of the tab left waits for it as it is (0.249.59), its pages are off here
+        assert window.density_tool.parked() and not window.density_tool.density_available()
+        assert not window.drawer.tab_bar.isTabEnabled(2)
+        window.switch_document(window.current_document - 1)
+        assert drawer.panel is held and not window.density_tool.parked()  # back: the same panel, nothing built
+        window.switch_document(window.current_document + 1)
         assert window.trajectory_button.isHidden()  # an empty tab — nothing for the drawer, no ☰
         window.close_document(window.current_document)
     finally:

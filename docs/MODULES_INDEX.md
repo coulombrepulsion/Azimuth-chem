@@ -69,6 +69,7 @@
 - `azimuth/settings.py` — The settings of Azimuth (named Azimuth): one place that opens them.
 - `azimuth/settings_dialog.py` — «Файл → Настройки…»: one window for the preferences of the whole program.
 - `azimuth/site.py` — The site of Azimuth: the Atlas lives there, the program opens it in the browser.
+- `azimuth/slow_switch.py` — A slow change of a section written down: how long it took and, asked for, where the time went.
 - `azimuth/state_icons.py` — Small pictures of states in thin lines: the windows of the program show them where Quill stood until 0.247.0.
 - `azimuth/table_tools.py` — Sorting and filtering of every table of the program by its column headers (the owner, 2026-11-28: «добавь возможность фильтра и сортировки во всех таблицах по заголовкам»).
 - `azimuth/tasks.py` — Background tasks of the program: long work off the window's thread.

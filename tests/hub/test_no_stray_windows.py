@@ -111,3 +111,31 @@ def test_crystal_and_back_keep_the_model_in_place_and_the_surface_lit(hub, app):
     if studio.surface_source is source:  # still on the model: still lit and chosen
         lit = next(i for i in drawer.surface_items() if drawer.current_choice(i) == key)
         assert drawer.shown == ('choice', key) and lit.font(0).bold() and drawer.current_choice() == key
+
+
+def test_the_panel_of_the_orbitals_waits_for_its_tab(hub, app):
+    # 0.249.59, the owner: «Окна медленно переключаются между разделами, когда молекула рассчитанная одна» — slow.log:
+    # «Кристалл ↔ Молекула» stashed the panel of the orbitals and built it anew (DensityPanel, its pages), 0.2 s and
+    # more each time. A tab without orbitals leaves it as it is; its own tab finds the very same panel
+    hub.resize(1300, 800)
+    hub.show()
+    hub.show_section('compass', animate=False)
+    wait(app, 0.3)
+    studio = hub.studio
+    text = (ROOT / 'tests' / 'data' / 'orbitals' / 'molden5.7_water_mp2.molden').read_text(encoding='utf-8')
+    dialog = studio.open_orbitals_text(text, 'water.molden')
+    homo, _ = dialog.orbital_set.frontier()
+    dialog.select(homo)
+    dialog.show_orbital()  # on the model of Compass: the panel of the orbitals goes into the drawer
+    wait(app, 0.8)
+    drawer, tool = studio.density_drawer, studio.density_tool
+    panel = drawer.panel
+    assert panel is not None and tool.density_available() and not tool.parked()
+    for _ in range(2):
+        studio.crystal_tool.set_compass_mode('crystal')
+        wait(app, 0.2)
+        assert drawer.panel is panel and tool.parked() and not tool.density_available()
+        assert tool.ensure_density_content() is None  # not the orbitals of the molecule in the crystal tab
+        studio.crystal_tool.set_compass_mode('molecule')
+        wait(app, 0.2)
+        assert drawer.panel is panel and not tool.parked() and tool.density_available()

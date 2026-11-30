@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.249.59 — 30 November 2026
+
+- ### 0.249.59 — Faster changes of sections
+
+Going between «Compass · Crystal» and the sections of a molecule no longer builds the panel of the orbitals of a computed molecule again — the change is noticeably faster. The program now writes slow changes into its log, so they can be found and fixed.
+
 ## 0.249.58 — 29 November 2026
 
 - ### 0.249.58 — The gyroscope on the site
