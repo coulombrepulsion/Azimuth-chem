@@ -1,5 +1,6 @@
-"""«Справка → Справочник»: units and constants, solvents, scaling factors of frequencies and where to find measured
-data (azimuth/handbook.py — the data and their sources).
+"""«Справка → Справочник»: units and constants, solvents, scaling factors of frequencies, where to find measured
+data (azimuth/handbook.py — the data and their sources) and the character tables of the point groups
+(azimuth/character_tables.py).
 
 §1 PURPOSE
     A window to look a fact up during the preparation of a calculation or the reading of its result, each table with
@@ -10,6 +11,8 @@ data (azimuth/handbook.py — the data and their sources).
     1. The field «Найти» hides the rows of the table of the tab shown that do not contain its text.
     2. Numbers are written with the decimal comma in Russian; a number typed is read with either.
     3. Links open in the browser of the system; nothing is fetched by the program.
+    4. «Таблицы характеров»: the table of the group chosen, the classes with their numbers of operations, and the
+       reduction of the characters typed into the irreducible representations.
 §3 INTERFACE
     HandbookDialog(parent=None, tab='units', formula='', apply_factor=None, level=None); show_tab(key); TABS;
     open_handbook(owner, tab='units', **options) — the window of owner (a new one each time it is asked, the last kept
@@ -25,9 +28,9 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGroupBox,
 from azimuth import handbook
 from azimuth.i18n import tr
 
-TABS = ('units', 'solvents', 'factors', 'experiment', 'errors')
-TITLES = {'errors': 'Ошибки расчётов', 'units': 'Единицы и константы', 'solvents': 'Растворители', 'factors': 'Множители частот',
-          'experiment': 'Опытные данные'}
+TABS = ('units', 'solvents', 'factors', 'experiment', 'errors', 'characters')
+TITLES = {'errors': 'Ошибки расчётов', 'units': 'Единицы и константы', 'solvents': 'Растворители',
+          'factors': 'Множители частот', 'experiment': 'Опытные данные', 'characters': 'Таблицы характеров'}
 QUANTITIES = {'energy': 'Энергия', 'length': 'Длина', 'dipole': 'Дипольный момент'}
 
 
@@ -105,7 +108,8 @@ class HandbookDialog(QDialog):
         self.tabs = QTabWidget()
         self.tables = {}
         builders = {'units': self._units, 'solvents': self._solvents, 'factors': self._factors,
-                    'experiment': self._experiment, 'errors': self._errors}
+                    'experiment': self._experiment, 'errors': self._errors,
+                    'characters': self._characters}
         for key in TABS:
             self.tabs.addTab(builders[key](), tr(TITLES[key]))
         self.tabs.currentChanged.connect(lambda *_: self.filter_rows(self.search.text()))
@@ -226,6 +230,79 @@ class HandbookDialog(QDialog):
         layout.addWidget(self.errors, 1)
         self.tables['errors'] = self.errors
         return page
+
+    # -- the character tables ------------------------------------------------------------------------------------
+    def _characters(self):
+        """«Таблицы характеров»: a group chosen, its table, and the characters of a representation reduced."""
+        from azimuth import character_tables
+
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        intro = QLabel(tr('Характеры неприводимых представлений точечных групп (оси как у Коттона: у C2v плоскость '
+                          'σv(xz)) и координаты x, y, z и вращения Rx, Ry, Rz, по которым они преобразуются. Группы с '
+                          'комплексными характерами (C3, C4, S4, T…) и линейные не даны.'))
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+        row = QHBoxLayout()
+        row.addWidget(QLabel(tr('Группа')))
+        self.group = QComboBox()
+        self.group.addItems(character_tables.ORDER)
+        row.addWidget(self.group)
+        row.addStretch(1)
+        layout.addLayout(row)
+        self.characters = table(('Γ',))
+        layout.addWidget(self.characters, 1)
+        reduce_row = QHBoxLayout()
+        reduce_row.addWidget(QLabel(tr('Характеры представления')))
+        self.chi = QLineEdit()
+        self.chi.setPlaceholderText(tr('по одному на класс, через пробел: 9 -1 3 1'))
+        reduce_row.addWidget(self.chi, 1)
+        count = QPushButton(tr('Посчитать'))
+        reduce_row.addWidget(count)
+        layout.addLayout(reduce_row)
+        self.reduced = QLabel('')
+        self.reduced.setWordWrap(True)
+        self.reduced.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(self.reduced)
+        layout.addWidget(source('F. A. Cotton, Chemical Applications of Group Theory, 3rd ed. (1990), appendix IIA',
+                                'https://doi.org/10.1002/9780470100516'))
+        self.group.currentTextChanged.connect(self.show_group)
+        count.clicked.connect(self.reduce_characters)
+        self.chi.returnPressed.connect(self.reduce_characters)
+        self.tables['characters'] = self.characters
+        self.show_group(self.group.currentText())
+        return page
+
+    def show_group(self, name):
+        from azimuth import character_tables
+
+        group = character_tables.GROUPS.get(name)
+        if group is None:
+            return
+        headers = [name] + [f'{n if n > 1 else ""}{label}' for n, label, *_ in group.classes] + [tr('Функции')]
+        self.characters.setColumnCount(len(headers))
+        self.characters.setHorizontalHeaderLabels(headers)
+        fill(self.characters, [(irrep,) + tuple(characters) + (functions,)
+                               for irrep, characters, functions in group.irreps])
+        self.reduced.setText(tr('Порядок группы h = {}; x, y, z: Γ = {}.').format(
+            character_tables.order(group), character_tables.text(character_tables.reduce(group,
+                                                                                         character_tables.vector(group)))))
+        if self.tabs.currentIndex() == TABS.index('characters'):
+            self.filter_rows(self.search.text())
+
+    def reduce_characters(self):
+        from azimuth import character_tables
+
+        group = character_tables.GROUPS[self.group.currentText()]
+        try:
+            chi = [read_number(part) for part in self.chi.text().replace(';', ' ').split()]
+        except ValueError:
+            self.reduced.setText(tr('Характеры — числа через пробел.'))
+            return
+        try:
+            self.reduced.setText('Γ = ' + character_tables.text(character_tables.reduce(group, chi)))
+        except ValueError as error:
+            self.reduced.setText(str(error))
 
     # -- the solvents ---------------------------------------------------------------------------------------------
     def _solvents(self):

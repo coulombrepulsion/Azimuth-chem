@@ -9,7 +9,8 @@ def test_the_tabs_the_search_and_the_conversion(app):
 
     dialog = HandbookDialog(None, 'units')
     assert [dialog.tabs.tabText(i) for i in range(dialog.tabs.count())] == [
-        'Единицы и константы', 'Растворители', 'Множители частот', 'Опытные данные', 'Ошибки расчётов']
+        'Единицы и константы', 'Растворители', 'Множители частот', 'Опытные данные', 'Ошибки расчётов',
+        'Таблицы характеров']
     dialog.value.setText('1')
     rows = {dialog.converted.item(r, 0).text(): dialog.converted.item(r, 1).text()
             for r in range(dialog.converted.rowCount())}
@@ -22,7 +23,7 @@ def test_the_tabs_the_search_and_the_conversion(app):
     assert [dialog.solvents.item(r, 0).text() for r in shown] == ['Вода']
     dialog.search.clear()
     assert not any(dialog.solvents.isRowHidden(r) for r in range(dialog.solvents.rowCount()))
-    assert len(TABS) == 5
+    assert len(TABS) == 6
     # «Ошибки расчётов» (0.249.40): the problems the window of a calculation knows, the repeat of its doctor
     dialog.show_tab('errors')
     rows = [[dialog.errors.item(r, c).text() for c in range(4)] for r in range(dialog.errors.rowCount())]
@@ -65,3 +66,29 @@ def test_the_solvent_of_sextant_and_the_measured_data(window, app):
     dialog = open_handbook(window, 'experiment', formula='CH2O')
     assert dialog.formula_url('NIST Chemistry WebBook').endswith('Formula=CH2O&NoIon=on&Units=SI')
     dialog.close()
+
+
+def test_the_character_tables(app):
+    from azimuth.handbook_window import HandbookDialog
+
+    dialog = HandbookDialog(None, 'characters')
+    assert dialog.tabs.tabText(dialog.tabs.currentIndex()) == 'Таблицы характеров'
+    dialog.group.setCurrentText('C2v')
+    headers = [dialog.characters.horizontalHeaderItem(c).text() for c in range(dialog.characters.columnCount())]
+    assert headers == ['C2v', 'E', 'C₂', 'σv(xz)', "σv'(yz)", 'Функции']
+    assert [dialog.characters.item(3, c).text() for c in range(6)] == ['B2', '1', '-1', '-1', '1', 'y, Rx']
+    assert 'h = 4' in dialog.reduced.text() and 'A1 + B1 + B2' in dialog.reduced.text()
+    dialog.chi.setText('9 -1 3 1')  # the coordinates of the atoms of water in the plane xz
+    dialog.reduce_characters()
+    assert dialog.reduced.text() == 'Γ = 3A1 + A2 + 3B1 + 2B2'
+    dialog.chi.setText('1 1')
+    dialog.reduce_characters()
+    assert 'по одному на класс' in dialog.reduced.text()
+    dialog.chi.setText('a b c d')
+    dialog.reduce_characters()
+    assert dialog.reduced.text() == 'Характеры — числа через пробел.'
+    dialog.group.setCurrentText('Oh')
+    assert dialog.characters.rowCount() == 10 and dialog.characters.columnCount() == 12
+    dialog.search.setText('T1u')
+    shown = [r for r in range(dialog.characters.rowCount()) if not dialog.characters.isRowHidden(r)]
+    assert [dialog.characters.item(r, 0).text() for r in shown] == ['T1u']

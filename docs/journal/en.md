@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.267.0 — 1 December 2026
+
+- ### 0.267.0 — Character tables
+
+The Handbook now has the character tables of 18 point groups, from C1 to Oh, with the functions x, y, z and the rotations. Type the characters of a representation and Azimuth reduces it into irreducible ones.
+
+
 ## 0.266.0 — 1 December 2026
 
 - ### 0.266.0 — Two layers in ORCA

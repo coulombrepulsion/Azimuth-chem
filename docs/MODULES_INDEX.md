@@ -14,6 +14,7 @@
 - `azimuth/app_theme.py` — The theme of Azimuth applied to the window: the light and dark sheets, following the theme of the system, the look of the combo boxes made after the start. Methods of Studio (self is the window), kept here to make app.py shorter; the col…
 - `azimuth/atom_labels.py` — Atoms named by their element and number — «H1», «C3–C8» — wherever the user types or reads atom numbers.
 - `azimuth/button_icons.py` — Icons of the text buttons of the program.
+- `azimuth/character_tables.py` — Character tables of the point groups with real characters, the coordinates x, y, z and the rotations Rx, Ry, Rz of their irreducible representations, and the reduction of a representation — «Справочник → Таблицы характеров».
 - `azimuth/compass_glyph.py` — The compass of the icon of the program, for the signs of waiting. Oracle: assets/app-icon/glyph.svg (from SMALL_BELOW px up) and glyph-small.svg (smaller) — read off their lines and paths: the ring, the divisions, the meridian, the arc o…
 - `azimuth/consoles.py` — No console windows on Windows for the programs Azimuth starts.
 - `azimuth/controls.py` — Press for a discrete step; hold for smaller timed increments.
@@ -30,7 +31,7 @@
 - `azimuth/files.py` — Writing a text file whole or not at all.
 - `azimuth/fonts.py` — Inter (SIL Open Font License 1.1), carried in assets/fonts — not the typeface of the windows since 0.244.0.
 - `azimuth/handbook.py` — The handbook of «Справка → Справочник» (azimuth/handbook_window.py): units and constants, solvents, scaling factors of frequencies and where to find experimental data — what one looks up while preparing a calculation or reading it.
-- `azimuth/handbook_window.py` — «Справка → Справочник»: units and constants, solvents, scaling factors of frequencies and where to find measured data (azimuth/handbook.py — the data and their sources).
+- `azimuth/handbook_window.py` — «Справка → Справочник»: units and constants, solvents, scaling factors of frequencies, where to find measured data (azimuth/handbook.py — the data and their sources) and the character tables of the point groups (azimuth/character_tables.…
 - `azimuth/headless.py` — Azimuth without its window: a molecule, the settings of a calculation, its input file, the run on this computer, its state and its result — the same code Sextant and Spectrum use; and the checks of the program (tools/test.py) as jobs.
 - `azimuth/headless_crystal.py` — Azimuth without its window: a calculation of a crystal in Quantum ESPRESSO or CP2K on this computer.
 - `azimuth/headless_qtaim.py` — QTAIM of ORCA results without the window — the MCP tool azimuth_qtaim (the owner, 2026-11-28: «Нужен MCP-инструмент azimuth_qtaim(paths, cores = 7)»).
