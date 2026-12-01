@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.266.0 — 1 December 2026
+
+- ### 0.266.0 — Two layers in ORCA
+
+A large system can now be computed in two layers: select the atoms that matter in Compass — they go with the chosen method and basis set, and the rest with cheap GFN2-xTB or HF-3c. The fields are in «Additional settings…» of Sextant.
+
+
 ## 0.265.0 — 30 November 2026
 
 - ### 0.265.0 — Kinetics of a mechanism

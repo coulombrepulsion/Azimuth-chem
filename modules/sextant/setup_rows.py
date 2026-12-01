@@ -41,9 +41,10 @@ FIXED = ('program', 'task', 'chain_steps', 'method', 'basis', 'task_box', 'scan_
          'task_note')
 MOVABLE = ('calc_title', 'solvent', 'dispersion', 'resources', 'stability', 'polar', 'ts', 'opt_conv', 'calc_hessian',
            'temperature', 'num_freq', 'raman', 'couplings', 'states', 'tddft_mode', 'triplets', 'nto', 'scan2_index',
-           'scan2_end', 'cda_charge', 'cda_mult2')
+           'scan2_end', 'cda_charge', 'cda_mult2', 'qm_atoms', 'qm_charge', 'qm2_method')
 DEFAULT_OUTSIDE = frozenset(('solvent', 'resources', 'ts', 'states'))
-TITLES = {'calc_title': 'Название', 'solvent': 'Растворитель', 'dispersion': 'Дисперсия',
+TITLES = {'qm_atoms': 'Атомы высокого уровня (QM/QM2)', 'qm_charge': 'Заряд и мультиплетность высокого уровня',
+          'qm2_method': 'Низкий уровень (QM/QM2)', 'calc_title': 'Название', 'solvent': 'Растворитель', 'dispersion': 'Дисперсия',
           'resources': 'Ресурсы (процессы и память)', 'polar': 'Поляризуемость',
           'opt_conv': 'Сходимость и предел циклов оптимизации',
           'temperature': 'Температура и давление', 'states': 'Число возбуждённых состояний',

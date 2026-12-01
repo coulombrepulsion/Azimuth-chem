@@ -301,6 +301,11 @@ def calculation_page(self):
                    self.md_time, self.md_step):
         widget.valueChanged.connect(self.settings_changed)
     self.cda_atoms.textChanged.connect(self.settings_changed)
+    self.qm_atoms.textChanged.connect(self.settings_changed)
+    self.qm_atoms.textChanged.connect(lambda *_: self.update_task_box())
+    for widget in (self.qm_charge, self.qm_mult):
+        widget.valueChanged.connect(self.settings_changed)
+    self.qm2_method.currentIndexChanged.connect(self.settings_changed)
     self.element_basis.textChanged.connect(self.settings_changed)
     for widget in (self.cda_charge, self.cda_mult1, self.cda_mult2):  # the note under the task tells the fragments
         widget.valueChanged.connect(lambda *_: self.update_task_box())
@@ -1007,6 +1012,27 @@ def build_advanced(self):
     self.cda_mult2.setRange(1, 11)
     self.cda_mult2.setPrefix('2S+1 = ')
     self.cda_mult2.setToolTip(tr('Мультиплетность фрагмента 2'))
+    # ORCA QM/QM2 — the atoms of the high level, its charge and multiplicity, the low level of the rest
+    self.qm_atoms = QLineEdit()
+    self.qm_atoms.setPlaceholderText(tr('атомы высокого уровня: 1-5 или N1, H2–H5'))
+    self.qm_atoms.setToolTip(tr('Атомы, которые считаются выбранным методом и базисом; остальные — низким уровнем '
+                                '(QM/QM2, двухслойный ONIOM ORCA). Пусто — без слоёв. Номера — как в Компасе.'))
+    self.qm_pick = QPushButton(tr('Из выделения'))
+    self.qm_pick.setToolTip(tr('Атомы, выделенные в Компасе, — высокий уровень'))
+    self.qm_pick.clicked.connect(lambda: self.qm_from_selection())
+    self.qm_charge = QSpinBox()
+    self.qm_charge.setRange(-10, 10)
+    self.qm_charge.setPrefix(tr('заряд '))
+    self.qm_charge.setToolTip(tr('Заряд высокого уровня; заряд и мультиплетность вкладки — всей системы'))
+    self.qm_mult = QSpinBox()
+    self.qm_mult.setRange(1, 11)
+    self.qm_mult.setPrefix('2S+1 = ')
+    self.qm_mult.setToolTip(tr('Мультиплетность высокого уровня'))
+    self.qm2_method = QComboBox()
+    for key, title in (('XTB', 'GFN2-xTB'), ('HF-3c', 'HF-3c'), ('PBEh-3c', 'PBEh-3c')):
+        self.qm2_method.addItem(title, key)
+    self.qm2_method.setToolTip(tr('Метод остальных атомов: GFN2-xTB — быстрее всего (нужна xtb), HF-3c и PBEh-3c — '
+                                  'составные методы ORCA'))
     # own basis sets of some elements (Calculation.element_basis)
     self.element_basis = QLineEdit()
     self.element_basis.setPlaceholderText('Fe=def2-TZVP; Cl=def2-SVP')
@@ -1048,7 +1074,8 @@ def build_task_box(self):
     self.root.setPrefix(tr('корень '))  # next to the number of states: which one is optimized
     self.states.setToolTip(tr('Сколько возбуждённых состояний считать'))
     for field in (self.max_cycles, self.temperature, self.pressure, self.md_time, self.md_step, self.states, self.root, self.scan_end,
-                  self.scan_steps, self.cda_charge, self.cda_mult1, self.cda_mult2, self.scan2_end, self.scan2_steps):
+                  self.scan_steps, self.cda_charge, self.cda_mult1, self.cda_mult2, self.scan2_end, self.scan2_steps,
+                  self.qm_charge, self.qm_mult):
         field.setAlignment(Qt.AlignmentFlag.AlignCenter)  # as the fields of the form above
     self.task_rows = []
     for caption, keys in self.TASK_ROWS:

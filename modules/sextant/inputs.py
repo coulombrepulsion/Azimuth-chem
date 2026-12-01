@@ -58,7 +58,7 @@
 """
 
 from azimuth.core import (
-    BASIS_TABLE, CDA_TASK, FIELD_TASK, MD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
+    QM_TASKS, BASIS_TABLE, CDA_TASK, FIELD_TASK, MD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
     calculation_title, file_base,
     orca_input, program_names,
     validate_constraints,
@@ -550,6 +550,12 @@ TASK_OPTIONS = {  # key: (when — 'opt' | 'freq' | 'td' | 'spectrum' (TD-DFT sp
     'scan2_end': ('scan', ('orca',)),
     'scan2_steps': ('scan', ('orca',)),
     'nto': ('spectrum', ('orca',)),  # the natural transition orbitals of the states
+    # ORCA QM/QM2 — the atoms of the high level, its charge and multiplicity, the low level (core.QM_TASKS)
+    'qm_atoms': ('qm', ('orca',)),
+    'qm_pick': ('qm', ('orca',)),
+    'qm_charge': ('qm', ('orca',)),
+    'qm_mult': ('qm', ('orca',)),
+    'qm2_method': ('qm', ('orca',)),
     'guess': ('any', ('orca',)),  # MORead — the orbitals of an earlier calculation of ORCA
     # CDA — the atoms of fragment 1 (with «Из выделения» of Compass), its charge and multiplicity, the
     # multiplicity of fragment 2
@@ -591,6 +597,8 @@ def task_options(kind, task):
         when.add('cda')
     if task == MD_TASK:
         when.add('md')
+    if task in QM_TASKS:
+        when.add('qm')
     shown = tuple(key for key, (need, programs) in TASK_OPTIONS.items() if need in when and kind in programs)
     if task == MD_TASK and kind in ('orca', 'xtb'):  # the temperature of the thermostat, before the time
         shown = ('temperature',) + shown

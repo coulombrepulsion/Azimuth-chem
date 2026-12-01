@@ -42,7 +42,7 @@ def optimization_steps(text):
                     geometry = read_xyz(tr(f'{len(rows)}\nЦикл {header[1]} ORCA\n') + '\n'.join(rows))
                 except ValueError:
                     pass
-        values = re.findall(r'FINAL SINGLE POINT ENERGY\s+(' + NUMBER + ')', block)
+        values = final_energies(block)
         energy = number(values[0]) if len(values) == 1 else None
         gradient = _cycle_gradient(block, len(geometry.atoms) if geometry else 0)
         if energy is not None and not isfinite(energy):
@@ -179,12 +179,21 @@ def read_broken_symmetry(text):
     return found
 
 
+def final_energies(text):
+    """The «FINAL SINGLE POINT ENERGY» values; of a QM/QM2 run (ONIOM) those of the whole system — «FINAL SINGLE POINT
+    ENERGY (QM/QM2)», not the plain line before it, which is the high level alone (ORCA 6.0.1, NH₄⁺·H₂O with NH₄⁺ by
+    B3LYP and the water by HF-3c: −56.8317 and −132.3610, tests/data/orca_qmqm2)."""
+    if 'FINAL SINGLE POINT ENERGY (QM/QM2)' in text:
+        return re.findall(r'FINAL SINGLE POINT ENERGY \(QM/QM2\)\s+(' + NUMBER + ')', text)
+    return re.findall(r'FINAL SINGLE POINT ENERGY\s+(' + NUMBER + ')', text)
+
+
 def read_output(text):
     if len(text) > MAX_BYTES:
         raise too_large()
     if text.count('ORCA TERMINATED NORMALLY') > 1 or len(re.findall(r'JOB NUMBER\s+\d+', text)) > 1:
         raise ValueError(tr('Обнаружено несколько заданий. Откройте выходной файл одного задания.'))
-    energies = tuple(number(v) for v in re.findall(r'FINAL SINGLE POINT ENERGY\s+(' + NUMBER + ')', text))
+    energies = tuple(number(v) for v in final_energies(text))
     if not energies:  # the total energies of the SCF of each geometry
         energies = tuple(number(v) for v in re.findall(r'^Total Energy\s*:\s*(' + NUMBER + r')\s*Eh', text, re.M))
     # after TD-DFT the «FINAL SINGLE POINT ENERGY» is E(tot) of the root

@@ -458,7 +458,10 @@ def prepare(kind, program, molecule, calculation, constraints, root, now=None, m
             tr('Для нескольких процессов ORCA нужен Open MPI (программа mpirun), он не найден. Поставьте 1 процесс или установите Open MPI.')
         )
     guess = start_orbitals(kind, calculation)  # checked before the folder is made
-    xtb = xtb_for_orca(program) if kind == 'orca' and getattr(calculation, 'method', '') == XTB_ORCA else None
+    # GFN2-xTB of ORCA, and xtb as the low level of QM/QM2 — ORCA starts the program xtb for both
+    xtb = xtb_for_orca(program) if kind == 'orca' and (
+        getattr(calculation, 'method', '') == XTB_ORCA
+        or getattr(calculation, 'qm_atoms', '').strip() and getattr(calculation, 'qm2_method', '') == 'XTB') else None
     folder = job_folder(root, molecule, kind, now or datetime.now())
     for name, text in files.items():
         (folder / name).write_text(text, encoding='utf-8')

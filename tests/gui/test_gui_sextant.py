@@ -2471,6 +2471,36 @@ def test_molecular_dynamics_of_orca_and_xtb(window, app):
         window.task.setCurrentIndex(window.task.findText('Оптимизация + частоты'))
 
 
+def test_two_layers_of_orca(window, app):
+    # QM/QM2: the O of the water as the high level (8 electrons, a singlet), the rest by GFN2-xTB — «QM/XTB» and %qmmm
+    # in the input; the rows of the layers belong to the energy, optimization and frequencies only
+    from azimuth.core import TDDFT_TASK
+
+    show_model(window, app)
+    window.navigate(1)
+    app.processEvents()
+    try:
+        window.program.setCurrentIndex(window.program.findData('orca'))
+        window.task.setCurrentIndex(window.task.findText('Энергия'))
+        app.processEvents()
+        assert not window.qm_atoms.isHidden() and not window.qm2_method.isHidden()
+        window.qm_atoms.setText('1')
+        app.processEvents()
+        calc = window.calculation()
+        assert calc.qm_atoms == '1' and calc.qm2_method == 'XTB'
+        text = window.preview.toPlainText()
+        assert 'QM/XTB' in text.splitlines()[1] and 'QMAtoms {0} end' in text and 'Charge_Total 0' in text
+        window.qm2_method.setCurrentIndex(window.qm2_method.findData('HF-3c'))
+        app.processEvents()
+        assert 'QM/HF-3c' in window.preview.toPlainText()
+        window.task.setCurrentIndex(window.task.findText(TDDFT_TASK))
+        app.processEvents()
+        assert window.qm_atoms.isHidden()
+    finally:
+        window.qm_atoms.setText('')
+        window.task.setCurrentIndex(window.task.findText('Оптимизация + частоты'))
+
+
 def test_the_installation_is_shown_not_the_idle_card(window, app, tmp_path, monkeypatch):
     # the window of the calculation shows the installation — its title — while it runs and after it, not the line of an
     # empty window

@@ -229,6 +229,8 @@ FIELD_TASK = 'Конечное поле: диполь и поляризуемо�
 MD_TASK = 'Молекулярная динамика'
 MD_FRAMES = 2000  # at most so many frames of a trajectory are written (the stride grows with the run)
 FREQ_TASK = 'Частоты и термохимия'
+QM2_METHODS = ('XTB', 'HF-3c', 'PBEh-3c')  # the low level of ORCA QM/QM2 (! QM/XTB …)
+QM_TASKS = ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK)  # the tasks with two layers
 TS_TASK = 'Переходное состояние + частоты'
 TDDFT_TASK = 'Спектр UV-Vis (TD-DFT)'
 EXCITED_OPT_TASK = 'Оптимизация возбуждённого состояния (TD-DFT)'
@@ -348,6 +350,13 @@ class Calculation:
     cda_charge: int = 0
     cda_mult1: int = 1
     cda_mult2: int = 1
+    # ORCA QM/QM2 (two-layer ONIOM): the atoms of the high level («1-5, 9», 1-based; '' — no layers), its charge and
+    # multiplicity (the * xyz line of ORCA), the low level of the rest (QM2_METHODS); charge and multiplicity of the
+    # calculation are those of the whole system (Charge_Total, Mult_Total)
+    qm_atoms: str = ''
+    qm2_method: str = 'XTB'
+    qm_charge: int = 0
+    qm_mult: int = 1
     # own basis sets of some elements, «Fe=def2-TZVP; Cl=def2-SVP» (element_bases); the others take basis
     element_basis: str = ''
     # isotopes of some atoms, «3 H 2.014102; 7 C 13.003355» (1-based numbers, the element they were set on,
@@ -443,6 +452,10 @@ class Calculation:
         if type(self.cda_atoms) is not str or len(self.cda_atoms) > 2000 or type(self.cda_charge) is not int or any(
                 type(m) is not int or not 1 <= m <= 11 for m in (self.cda_mult1, self.cda_mult2)):
             raise ValueError(tr('CDA: фрагмент — номера атомов, заряд — целое число, мультиплетность — от 1 до 11.'))
+        if type(self.qm_atoms) is not str or len(self.qm_atoms) > 2000 or self.qm2_method not in QM2_METHODS \
+                or type(self.qm_charge) is not int or type(self.qm_mult) is not int or not 1 <= self.qm_mult <= 11:
+            raise ValueError(tr('QM/QM2: атомы высокого уровня — номера, низкий уровень — XTB, HF-3c или PBEh-3c, '
+                                'мультиплетность — от 1 до 11.'))
         if type(self.guess) is not str or len(self.guess) > 4096 or self.guess and (
                 not self.guess.lower().endswith('.gbw') or any(ord(ch) < 32 for ch in self.guess)):
             raise ValueError(tr('Начальные орбитали — файл .gbw прошлого расчёта ORCA.'))
@@ -719,6 +732,41 @@ def md_block(c):
             f'  dump position stride {stride} filename "trajectory.xyz"\n  run {steps}\nend\n')
 
 
+def qm_layers(molecule, c):
+    """The 0-based atoms of the high level of ORCA QM/QM2 (c.qm_atoms), checked: some atoms but not all, a task of
+    QM_TASKS, an electron count of the high level that its multiplicity allows; () when there are no layers."""
+    from azimuth import atom_labels
+
+    if not c.qm_atoms.strip():
+        return ()
+    if c.task not in QM_TASKS:
+        raise ValueError(tr('QM/QM2 — для энергии, оптимизации и частот; задача «{}» — без слоёв.').format(tr(c.task)))
+    if c.method == XTB_ORCA:
+        raise ValueError(tr('QM/QM2: высокий уровень — метод с базисом (DFT, HF), не GFN2-xTB.'))
+    symbols = [a.symbol for a in molecule.atoms]
+    chosen = [n - 1 for n in atom_labels.parse(c.qm_atoms, len(symbols), symbols)]
+    if not chosen or len(chosen) == len(symbols):
+        raise ValueError(tr('QM/QM2: в высоком уровне должны быть одни атомы, а в низком — другие.'))
+    electrons = sum(Z[symbols[i]] for i in chosen) - c.qm_charge
+    if electrons < 0 or (electrons + c.qm_mult - 1) % 2:
+        raise ValueError(tr('QM/QM2: у высокого уровня {} электронов — мультиплетность {} невозможна; проверьте его '
+                            'заряд.').format(electrons, c.qm_mult))
+    return tuple(chosen)
+
+
+def qm_block(chosen, c):
+    """%qmmm of ORCA: QMAtoms {0:4 7} (0-based ranges), the charge and multiplicity of the whole system."""
+    parts, start = [], None
+    for k, i in enumerate(chosen):
+        if start is None:
+            start = i
+        if k + 1 == len(chosen) or chosen[k + 1] != i + 1:
+            parts.append(f'{start}:{i}' if i > start else str(i))
+            start = None
+    return (f'%qmmm\n  QMAtoms {{{" ".join(parts)}}} end\n  Charge_Total {c.charge}\n  Mult_Total {c.multiplicity}\n'
+            'end\n')
+
+
 def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8):
     calculation.validate(molecule)
     c = calculation
@@ -770,6 +818,9 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
     couplings = c.couplings and task == 'NMR'
     if couplings:  # the form verified on ORCA 6.0.1 (tests/data/nmr_j) — %eprnmr after the geometry, no «NMR»
         task = ''
+    layers = qm_layers(molecule, c)
+    if layers:
+        more.append(f'QM/{c.qm2_method}')
     keywords = ' '.join(filter(None, (method, DISPERSIONS[c.dispersion], basis, aux, task, scf, solvent, *more)))
     # frozen atoms and internal coordinates, only for an optimization; MaxIter, Calc_Hess
     rows = ''
@@ -823,12 +874,15 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         blocks += '%scf\n  STABPerform true\nend\n'
     if c.guess:  # the copy in the job folder (runner.prepare)
         blocks += f'%moinp "{GUESS_FILE}"\n'
+    if layers:  # verified on ORCA 6.0.1: * xyz is the high level, Charge_Total the whole (tests/data/orca_qmqm2)
+        blocks += qm_block(layers, c)
     if c.extra.strip():  # as written by the user
         blocks += c.extra.strip() + '\n'
+    charge, mult = (c.qm_charge, c.qm_mult) if layers else (c.charge, c.multiplicity)
     return (
         f'# {calculation_title(molecule, c)}\n! {keywords}\n'
         f'%pal nprocs {c.cores} end\n%maxcore {c.memory_mb}\n' + (blocks and '\n' + blocks) + '\n'
-        f'* xyz {c.charge} {c.multiplicity}\n' + coordinate_lines(molecule, c) + '\n*\n'
+        f'* xyz {charge} {mult}\n' + coordinate_lines(molecule, c) + '\n*\n'
     ) + (nmr_couplings_block(molecule) if couplings else '')
 
 

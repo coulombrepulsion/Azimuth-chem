@@ -508,6 +508,10 @@ class SextantWorkspace:
             cda_charge=self.cda_charge.value(),
             cda_mult1=self.cda_mult1.value(),
             cda_mult2=self.cda_mult2.value(),
+            qm_atoms=self.qm_atoms.text().strip() if self.program_kind() == 'orca' else '',
+            qm2_method=self.qm2_method.currentData() or 'XTB',
+            qm_charge=self.qm_charge.value(),
+            qm_mult=self.qm_mult.value(),
         )
 
     build_advanced = _page.build_advanced
@@ -554,6 +558,8 @@ class SextantWorkspace:
         ('Вторая координата', ('scan2_index',)), ('Конец 2', ('scan2_end', 'scan2_steps')),
         ('Фрагмент 1', ('cda_atoms', 'cda_pick')), ('Фрагмент 1:', ('cda_charge', 'cda_mult1')),
         ('Фрагмент 2:', ('cda_mult2',)),
+        ('Высокий уровень', ('qm_atoms', 'qm_pick')), ('Высокий уровень:', ('qm_charge', 'qm_mult')),
+        ('Низкий уровень', ('qm2_method',)),
     )  # the number of states and the state to optimize share a row — the excited-state optimization had
     # 8 rows and squeezed the whole form
 
@@ -579,7 +585,9 @@ class SextantWorkspace:
                             'max_cycles': 'Предел циклов', 'states': 'Состояний', 'root': 'Оптимизируемое состояние',
                             'scan_end': 'Конец', 'scan_steps': 'Точек', 'scan2_end': 'Конец 2', 'scan2_steps': 'Точек',
                             'cda_atoms': 'Фрагмент 1', 'cda_pick': 'Фрагмент 1',
-                            'cda_charge': 'Фрагмент 1:', 'cda_mult1': 'Фрагмент 1:'}
+                            'cda_charge': 'Фрагмент 1:', 'cda_mult1': 'Фрагмент 1:',
+                            'qm_atoms': 'Высокий уровень', 'qm_pick': 'Высокий уровень',
+                            'qm_charge': 'Высокий уровень:', 'qm_mult': 'Высокий уровень:'}
                 text = caption if len(present) != 1 else captions[present[0]]  # «T и P» with T alone: «Температура»
                 if task == IRC_TASK and present == ['max_cycles']:  # MaxIter of %irc
                     text = 'Шагов в каждую сторону'
@@ -713,7 +721,8 @@ class SextantWorkspace:
                    self.tddft_mode, self.triplets, self.root, self.raman, self.couplings,
                    self.solvent_model, self.stability, self.scan_index, self.scan_end, self.scan_steps, self.nto,
                    self.scan2_index, self.scan2_end, self.scan2_steps, self.scf_guess, self.polar,
-                   self.cas_electrons, self.cas_orbitals, self.broken_sym, self.md_time, self.md_step)
+                   self.cas_electrons, self.cas_orbitals, self.broken_sym, self.md_time, self.md_step,
+                   self.qm_charge, self.qm_mult, self.qm2_method)
         blocked = [w.blockSignals(True) for w in widgets]
         switched = False
         try:
@@ -792,6 +801,10 @@ class SextantWorkspace:
         self.cda_charge.setValue(getattr(calc, 'cda_charge', 0))
         self.cda_mult1.setValue(getattr(calc, 'cda_mult1', 1))
         self.cda_mult2.setValue(getattr(calc, 'cda_mult2', 1))
+        self.qm_atoms.setText(getattr(calc, 'qm_atoms', ''))
+        self.qm2_method.setCurrentIndex(max(0, self.qm2_method.findData(getattr(calc, 'qm2_method', 'XTB'))))
+        self.qm_charge.setValue(getattr(calc, 'qm_charge', 0))
+        self.qm_mult.setValue(getattr(calc, 'qm_mult', 1))
         self._extra = calc.extra  # the next refresh_input writes it (a project of an older version)
         self._isotopes = getattr(calc, 'isotopes', '')
 
@@ -817,6 +830,7 @@ class SextantWorkspace:
     molecule_state_changed = _molecule.molecule_state_changed
     add_element_basis = _molecule.add_element_basis
     cda_from_selection = _molecule.cda_from_selection
+    qm_from_selection = _molecule.qm_from_selection
     cda_note = _molecule.cda_note
     interaction_note = _molecule.interaction_note
     calculation_molecule = _molecule.calculation_molecule

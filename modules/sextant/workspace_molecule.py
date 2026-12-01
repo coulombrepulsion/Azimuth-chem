@@ -100,6 +100,27 @@ def cda_from_selection(self):
     return text
 
 
+def qm_from_selection(self):
+    """The atoms selected in Compass as the high level of QM/QM2 (in the numbering of the calculation: without the
+    dummy atoms); the text written, or None when nothing is selected."""
+    from azimuth import atom_labels
+
+    selected = sorted(getattr(getattr(self, 'viewer', None), 'selected', ()) or ())
+    if not selected:
+        self.notify(tr('Выделите в Компасе атомы высокого уровня и нажмите снова.'), 8000)
+        return None
+    atoms = self.coordinate_tool.table_molecule().atoms
+    numbering, k = {}, 0
+    for i, atom in enumerate(atoms):
+        if atom.symbol != 'X':
+            k += 1
+            numbering[i] = k
+    symbols = [a.symbol for a in atoms if a.symbol != 'X']
+    text = atom_labels.text([numbering[i] for i in selected if i in numbering], symbols)  # «N1–H4»
+    self.qm_atoms.setText(text)
+    return text
+
+
 def cda_note(self):
     """What the queue of CDA will be — or what is wrong with the fragments."""
     from modules.spectrum.wavefunction import multiwfn_cda
