@@ -2,7 +2,9 @@
 .fchk or an ORCA output (print[p_mos]).
 
 A table of the orbitals (number, spin, symmetry, energy in hartree and eV, occupation, ВЗМО/НСМО), an
-energy-level diagram (occupied levels dark, empty light; a click selects), and the buttons that build a
+energy-level diagram (occupied levels dark, empty light, the irreducible representation above a level where the
+labels do not overlap; a click selects), the point group of the labels with «Таблица характеров…» (the handbook on
+that group), and the buttons that build a
 CUBE field on a grid — the selected orbital, the electron density or the spin density — and show it in
 the 3D window of CUBE files, or save it as a .cube file. The numbers come from orbitals.py and
 orbital_files.py.
@@ -31,6 +33,7 @@ from azimuth.i18n import tr
 from azimuth import quill  # the messages with Quill
 
 HARTREE_EV = 27.211386245988  # CODATA 2018
+LABEL_GAP = 12  # px: a symmetry label is not written closer than this to the one above in its column
 STEPS = ((0.25, 'Грубая сетка · 0,25 Å'), (0.15, 'Обычная сетка · 0,15 Å'), (0.10, 'Точная сетка · 0,10 Å'))
 
 
@@ -113,6 +116,7 @@ class LevelDiagram(QWidget):
         if columns == 2:
             p.drawText(QPointF(50 + width / 2 - 4, bottom + 16), 'α')
             p.drawText(QPointF(50 + 1.5 * width - 4, bottom + 16), 'β')
+        labelled = set()
         for k, o in enumerate(self.orbitals):
             e = o.energy * HARTREE_EV
             if not low <= e <= high:
@@ -123,6 +127,12 @@ class LevelDiagram(QWidget):
             color = QColor('#2a62b8') if occupied else QColor('#9aa8b8')
             p.setPen(QPen(QColor('#e0503c') if k == self.current else color, 3 if k == self.current else 2))
             p.drawLine(QPointF(x0, y), QPointF(x1, y))
+            if o.symmetry:  # the irreducible representation above the line, where the labels do not overlap
+                key = (x0, int(y // LABEL_GAP))
+                if key not in labelled:
+                    labelled.add(key)
+                    p.setPen(QPen(text, 1))
+                    p.drawText(QPointF(x1 - 34, y - 3), o.symmetry)
 
     def mousePressEvent(self, event):
         best = None
@@ -177,6 +187,22 @@ class OrbitalsDialog(QDialog):
         self.info = QLabel(text)
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
+        self.group_row = None
+        if orbital_set.point_group:  # the labels of the orbitals and the table of their group
+            from azimuth import character_tables
+
+            self.group_row = QHBoxLayout()
+            group = orbital_set.point_group
+            self.group_label = QLabel(tr('Симметрия орбиталей — в точечной группе {}.').format(group))
+            self.group_row.addWidget(self.group_label)
+            self.characters_button = QPushButton(tr('Таблица характеров…'))
+            self.characters_button.setToolTip(tr('Справочник: таблица характеров группы, в которой подписаны '
+                                                 'орбитали'))
+            self.characters_button.setVisible(group in character_tables.GROUPS)
+            self.characters_button.clicked.connect(self.show_characters)
+            self.group_row.addWidget(self.characters_button)
+            self.group_row.addStretch(1)
+            layout.addLayout(self.group_row)
         row = QHBoxLayout()
         self.table = QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(
@@ -284,6 +310,11 @@ class OrbitalsDialog(QDialog):
         self.hide()
         self.to_compass(self.orbital_set, self.source, tab, state)
         return True
+
+    def show_characters(self):
+        from azimuth.handbook_window import open_handbook
+
+        return open_handbook(self, 'characters', group=self.orbital_set.point_group)
 
     def fill(self):
         labels = frontier_labels(self.orbital_set)

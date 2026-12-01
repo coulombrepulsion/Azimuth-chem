@@ -963,6 +963,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **QM/QM2** (0.266.0). Two layers of ORCA: the atoms of the high level by the chosen method, the rest by GFN2-xTB, HF-3c or PBEh-3c; the energy of the result is that of the whole system.
 - **Bond lengths against the CSD** (0.269.0). «Tools → Bond lengths against the CSD…»: every bond against the mean length of bonds of the same kind in crystals, z = (r − d)/σ, unusual ones selected on the model.
 - **Bonds of metals against the CSD** (0.270.0). «Tools → Bond lengths against the CSD…» also checks the bonds of metals to common ligands (halides, oxo, water, amines, pyridine, bipyridyl, phosphines, CO, Cp, Cp*) after the tables of Orpen et al. 1989.
+- **Symmetry of the orbitals** (0.271.0). The irreducible representations of the orbitals of ORCA with `UseSym` – in the table and on the level diagram of the orbitals window; «Character table…» opens the group in the Handbook.
 - **Start from the orbitals of a previous calculation** (ORCA, MORead) – after a broken calculation, for another method or a close geometry: «Additional settings → Initial guess».
 
 **Chains of calculations.** «Calculation → Chain of calculations» (and chains in the «Task» list): «Optimization + frequencies → UV spectrum (TD-DFT)», «… → NMR», «… → energy in a bigger basis set», «… → UV spectrum → NMR». Each step is computed at the geometry of the previous one; the following steps can have their own method and basis set. A chain runs as a queue; if a step fails, the following ones are not computed.
@@ -1200,6 +1201,8 @@ Theory – in the Atlas: [«Geometry optimization»](https://www.azimuth-chem.co
 3. «Show: on the Compass model» moves the orbital, density or ESP onto the model. «ESP on the surface» colours the ρ = 0.001 surface by the electrostatic potential and marks its minima and maxima.
 
 The «Density analysis…» button in the orbitals window opens a detailed QTAIM table and the density difference Δρ. ORCA orbitals are taken from the `.gbw` file next to the output (by the `orca_2mkl` program of ORCA). Orbitals also open right from the outputs of GAMESS (US) and Firefly, NWChem and Q-Chem if they are printed in the output.
+
+**Symmetry of the orbitals** (0.271.0). When the ORCA calculation uses symmetry (`UseSym` in the keyword line – add it to the input file on the right in Sextant), the orbitals in the table and above the levels of the diagram carry their irreducible representations as chemists write them: 1a₁, 2a₁, 1b₂, 3a₁, 1b₁ for water. ORCA labels the orbitals in an abelian subgroup (C2v for linear OH), its name stands above the table, and «Character table…» opens the Handbook on that group. ORCA prints the labels of all occupied orbitals and the first ten virtual ones; the others stay unlabelled (`%output print[P_OrbEn] 2 end` prints all). The `Sym=` labels of Molden files are written the same way.
 
 Theory – in the Atlas: [«MOs of diatomic molecules»](https://www.azimuth-chem.com/atlas/?lang=en#mo).
 

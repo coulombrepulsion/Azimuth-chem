@@ -20,13 +20,17 @@
     (per element), the last «CARTESIAN COORDINATES (ANGSTROEM)» before the last «MOLECULAR ORBITALS»
     block, whose columns give number, energy, occupation and the coefficients; rows «0C 1s», «0C 1pz»...;
     for UHF the beta orbitals follow when the column numbers start again at 0. ORCA orders p as z, x, y
-    and spherical functions as m = 0, +1, -1, +2, -2, ...
+    and spherical functions as m = 0, +1, -1, +2, -2, ... With UseSym the irreducible representations come from
+    the column «Irrep» of the last «ORBITAL ENERGIES» (orca_irreps; ORCA prints there all the occupied orbitals and
+    some virtual ones — the others stay unlabelled), the group from «Symmetry-adapted orbitals»; the labels are
+    written as chemists write them (mulliken: «3-A1» -> «3a₁»), the Molden «Sym=» too.
     read_orbitals(text) recognizes the format from its first lines; the orbitals printed in GAMESS, NWChem
     and Q-Chem outputs are read by output_orbitals.py.
 §3 APPLICATIONS
     The orbital window (modules/spectrum/views/orbitals_view.py); the Spectrum workspace opens them.
 §4 SPECIFICATION
     read_molden(text), read_fchk(text), read_orca(text), read_orbitals(text) -> orbitals.OrbitalSet;
+    mulliken(label) -> str; orca_irreps(text) -> ({(spin, index from 0): label}, point group);
     ValueError for files without orbitals or with inconsistent data. kind(text) -> 'molden' | 'fchk' |
     'orca' | 'gamess' | 'nwchem' | 'qchem' | None.
 §5 PROCEDURES - below.
@@ -344,7 +348,7 @@ def read_molden(text):
                 spin,
                 _number(info.get('ene', '0')),
                 _number(info.get('occup', '0')),
-                info.get('sym', '').strip(),
+                mulliken(info.get('sym', '')),
             )
         )
     centres = np.array([a.position for a in atoms]) / BOHR
@@ -633,6 +637,41 @@ def _orca_order(labels):
     return groups
 
 
+SUBSCRIPT = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
+
+
+def mulliken(label):
+    """The irreducible representation of an orbital as chemists write it: ORCA «3-A1» -> «3a₁», «1-B2g» -> «1b₂g»,
+    a Molden «Sym= A'» -> «a'»; anything else is returned as it is."""
+    m = re.fullmatch(r'\s*(?:(\d+)-)?([ABETGH])(\d*)([gu]?)([\'"]*)\s*', label or '', re.IGNORECASE)
+    if not m:
+        return (label or '').strip()
+    number, letter, digits, parity, primes = m.groups()
+    return f'{number or ""}{letter.lower()}{digits.translate(SUBSCRIPT)}{parity.lower()}{primes}'
+
+
+def orca_irreps(text):
+    """({(spin, index from 0): label}, point group) of the last «ORBITAL ENERGIES» of an ORCA output with UseSym:
+    the column «Irrep» (SPIN UP / SPIN DOWN tables for UHF) and the group of «Symmetry-adapted orbitals» (the
+    abelian subgroup ORCA labels in: C(inf)v -> C2v); ({}, '') without symmetry."""
+    groups = re.findall(r'Symmetry-adapted orbitals\s*\.+\s*(\S+)', text)
+    starts = [m.end() for m in re.finditer(r'ORBITAL ENERGIES\s*\n\s*-+', text)]
+    if not starts or not groups:
+        return {}, ''
+    found, spin = {}, 'alpha'
+    for line in text[starts[-1]:].splitlines()[1:]:
+        words = line.split()
+        if 'SPIN DOWN' in line:
+            spin = 'beta'
+            continue
+        if not words or words[0] == 'NO' or 'SPIN UP' in line:
+            continue
+        if len(words) < 5 or not words[0].isdigit():
+            break
+        found[(spin, int(words[0]))] = mulliken(words[4])
+    return found, groups[-1]
+
+
 def read_orca(text):
     blocks, labels = _orca_orbitals(text)
     start = [m.start() for m in re.finditer(r'MOLECULAR ORBITALS', text)][-1]
@@ -661,6 +700,7 @@ def read_orca(text):
     if nbasis != len(labels):
         raise ValueError('the ORCA basis and the orbital rows differ in size')
     permutation = np.array(permutation)
+    irreps, group = orca_irreps(text)
     orbitals, columns, units = [], [], []
     for b, block in enumerate(blocks):
         spin = 'alpha' if b == 0 else 'beta'
@@ -668,7 +708,7 @@ def read_orca(text):
             energy, occupation, tokens = block[index]
             if len(tokens) != nbasis:
                 raise ValueError(f'ORCA orbital {index} has {len(tokens)} coefficients for {nbasis} functions')
-            orbitals.append(Orbital(index + 1, spin, energy, occupation))
+            orbitals.append(Orbital(index + 1, spin, energy, occupation, irreps.get((spin, index), '')))
             columns.append(np.array([_number(t) for t in tokens])[permutation])
             units.append(np.array([half_unit(t) for t in tokens])[permutation])
     coefficients = np.array(columns).T
@@ -696,6 +736,7 @@ def read_orca(text):
         name,
         found,
         'ORCA',
+        point_group=group,
     )
 
 

@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.271.0 — 1 December 2026
+
+- ### 0.271.0 — Symmetry of the orbitals
+
+When an ORCA calculation used symmetry (UseSym), the orbitals window labels the orbitals with their irreducible representations — 1a₁, 1b₂, 3a₁, 1b₁ — in the table and on the level diagram, and «Character table…» opens the table of that group in the Handbook.
+
+
 ## 0.270.0 — 1 December 2026
 
 - ### 0.270.0 — Bonds of metals against the CSD

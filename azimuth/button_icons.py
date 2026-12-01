@@ -765,6 +765,7 @@ TEXT_ICONS = {
     'Доли по Больцману…': 'boltzmann',
     'Таблица внутренних координат…': 'internal-table',
     'Длины связей по CSD…': 'check-structure',
+    'Таблица характеров…': 'internal-table',
     'Выбрать файлы…': 'choose-files',
     'Выбрать расчёты ЯМР…': 'choose-files',
     'Свой цвет…': 'palette',

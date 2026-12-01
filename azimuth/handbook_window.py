@@ -16,7 +16,8 @@ data (azimuth/handbook.py — the data and their sources) and the character tabl
     5. «Частоты групп (ИК)» and «Сдвиги ЯМР» (azimuth/group_frequencies.py): a number typed into «Найти» shows the rows
        whose range holds it — the groups a band or a signal may belong to.
 §3 INTERFACE
-    HandbookDialog(parent=None, tab='units', formula='', apply_factor=None, level=None); show_tab(key); TABS;
+    HandbookDialog(parent=None, tab='units', formula='', apply_factor=None, level=None, group=''); show_tab(key);
+    TABS;
     open_handbook(owner, tab='units', **options) — the window of owner (a new one each time it is asked, the last kept
     as owner.handbook_dialog).
 §7 TESTS tests/gui/test_handbook_window.py; tests/core/test_handbook.py.
@@ -95,7 +96,7 @@ class HandbookDialog(QDialog):
     """The tabs of the handbook with a search field above them; apply_factor(factor) — the scaling of Spectrum (the
     tab of the factors gets «Применить»); level — (method, basis) of the result shown, its row chosen."""
 
-    def __init__(self, parent=None, tab='units', formula='', apply_factor=None, level=None):
+    def __init__(self, parent=None, tab='units', formula='', apply_factor=None, level=None, group=''):
         super().__init__(parent)
         self.setWindowTitle(tr('Справочник'))
         self.resize(1000, 660)
@@ -122,6 +123,8 @@ class HandbookDialog(QDialog):
             self.formula.setText(formula)
         if level:
             self.choose_level(*level)
+        if group and self.group.findText(group) >= 0:  # the table of the group of the orbitals of a result
+            self.group.setCurrentText(group)
         self.show_tab(tab)
 
     def show_tab(self, key):

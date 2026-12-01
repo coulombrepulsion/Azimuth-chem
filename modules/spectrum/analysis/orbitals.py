@@ -27,6 +27,7 @@
         centres (bohr), orbitals (tuple of Orbital), coefficients (nbasis, norbitals) in the same order,
         convention str, deviation float, source str = program/format, zdo bool = False: 0.91.6, orbitals
         orthonormal with the unit metric (MOPAC, NDDO) — mulliken() gives the Coulson charges Z_A - sum P_mu,mu).
+        point_group = '' — the group of the symmetry labels (ORCA UseSym: the abelian subgroup it labels in).
         unlisted = None | (coefficients (nbasis, k), occupations (k), spins): occupied orbitals the file does
         not list (MOPAC writes only some), as a basis of their space; .occupied(spin=False) -> (coefficients, weights)
         of all occupied orbitals — every density (here, density.py) goes through it.
@@ -92,6 +93,7 @@ class OrbitalSet:
     source: str = ''
     zdo: bool = False  # MOPAC (NDDO): C^T C = 1, Coulson charges (mopac_orbitals.py)
     unlisted: object = None  # (coefficients (nbasis, k), occupations (k,), spins) of occupied orbitals not in the file
+    point_group: str = ''  # the group the symmetry labels of the orbitals are in (ORCA UseSym: an abelian subgroup)
 
     @property
     def unrestricted(self):

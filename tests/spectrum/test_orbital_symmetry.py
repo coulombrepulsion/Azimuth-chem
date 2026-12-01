@@ -1,0 +1,57 @@
+"""The irreducible representations of the orbitals of an ORCA output with UseSym
+(modules/spectrum/readers/orbital_files.py: mulliken, orca_irreps, read_orca).
+
+Data: ORCA 6.0.1, HF/def2-SVP with «! UseSym», print[p_mos] 1 print[p_basis] 2 — water (C2v, the molecule in the
+plane yz) and the OH radical (UHF, C∞v, labelled by ORCA in its subgroup C2v), tests/data/orca_usesym.
+Oracles: the column «Irrep» of «ORBITAL ENERGIES» as printed; the textbook configuration of water
+1a₁² 2a₁² 1b₂² 3a₁² 1b₁² (the HOMO 1b₁ — the p orbital of O perpendicular to the molecule); and, independently of
+ORCA's labels, the orbitals themselves: ψ(R r) = χ(R) ψ(r) at random points for C₂(z), σv(xz), σv′(yz) with the
+characters χ of the irreducible representation in the table of C2v (azimuth/character_tables.py, Cotton).
+"""
+
+from pathlib import Path
+
+import numpy as np
+
+from azimuth import character_tables
+from modules.spectrum.analysis import gto
+from modules.spectrum.readers import orbital_files as of
+
+DATA = Path(__file__).resolve().parents[1] / 'data' / 'orca_usesym'
+
+
+def test_the_labels_as_chemists_write_them():
+    assert of.mulliken('3-A1') == '3a₁' and of.mulliken('1-B2g') == '1b₂g' and of.mulliken("A'") == "a'"
+    assert of.mulliken('2-E') == '2e' and of.mulliken('') == '' and of.mulliken('X1') == 'X1'
+
+
+def test_water_closed_shell():
+    found = of.read_orca((DATA / 'H2O_HF_def2-SVP.out').read_text())
+    assert found.point_group == 'C2v'
+    labels = [o.symmetry for o in found.orbitals]
+    assert labels[:5] == ['1a₁', '2a₁', '1b₂', '3a₁', '1b₁'] and labels[5:7] == ['4a₁', '2b₂']
+    assert labels[15] == '3b₁' and labels[16:] == [''] * 8  # ORCA printed 10 virtual orbitals only
+    # the labels against the orbitals: the characters of C2v under C2(z), σ(xz), σ(yz)
+    rows = {name.lower(): chars for name, chars, _ in character_tables.GROUPS['C2v'].irreps}
+    operations = (np.diag([-1, -1, 1]), np.diag([1, -1, 1]), np.diag([-1, 1, 1]))
+    points = np.random.default_rng(7).normal(scale=1.5, size=(12, 3)) + found.centres.mean(axis=0) * [0, 0, 1]
+    for k, o in enumerate(found.orbitals[:16]):
+        name = o.symmetry.lstrip('0123456789').translate(str.maketrans('₀₁₂₃₄₅₆₇₈₉', '0123456789'))
+        psi = gto.values_at(found.shells, found.centres, found.coefficients[:, k], points)
+        for R, chi in zip(operations, rows[name][1:]):
+            moved = gto.values_at(found.shells, found.centres, found.coefficients[:, k], points @ R.T)
+            assert np.allclose(moved, chi * psi, atol=1e-6 * np.abs(psi).max()), (o.symmetry, chi)
+
+
+def test_the_open_shell_tables():
+    text = (DATA / 'HO_HF_def2-SVP.out').read_text()
+    irreps, group = of.orca_irreps(text)
+    assert group == 'C2v'  # «Point group .... C(inf)v», the orbitals in C2v
+    assert irreps[('alpha', 3)] == '1b₁' and irreps[('beta', 3)] == '1b₂' and irreps[('beta', 4)] == '1b₁'
+    found = of.read_orca(text)
+    beta = [o for o in found.orbitals if o.spin == 'beta']
+    assert [o.symmetry for o in beta[:5]] == ['1a₁', '2a₁', '3a₁', '1b₂', '1b₁'] and beta[4].occupation == 0
+
+
+def test_no_symmetry_no_labels():
+    assert of.orca_irreps('ORBITAL ENERGIES\n----------------\n\n  NO   OCC  E(Eh)  E(eV)\n') == ({}, '')
