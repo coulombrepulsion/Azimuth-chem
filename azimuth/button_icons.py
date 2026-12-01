@@ -764,7 +764,7 @@ TEXT_ICONS = {
     'Энергии из нескольких файлов…': 'energies',
     'Доли по Больцману…': 'boltzmann',
     'Таблица внутренних координат…': 'internal-table',
-    'Длины связей по CSD (Аллен, 1987)…': 'check-structure',
+    'Длины связей по CSD…': 'check-structure',
     'Выбрать файлы…': 'choose-files',
     'Выбрать расчёты ЯМР…': 'choose-files',
     'Свой цвет…': 'palette',

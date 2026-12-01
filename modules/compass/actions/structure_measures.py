@@ -375,7 +375,7 @@ def show_molecular_size(self):
 
 
 def show_bond_lengths(self):
-    """«Инструменты → Длины связей по CSD (Аллен, 1987)…»: every bond against the mean of its kind in crystal
+    """«Инструменты → Длины связей по CSD…»: every bond against the mean of its kind in crystal
     structures (bond_lengths.py); the atoms of the unusual bonds are selected on the model. -> (found, missing)."""
     from modules.compass.chemistry import bond_lengths as bl
 

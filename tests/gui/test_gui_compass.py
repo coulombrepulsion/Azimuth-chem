@@ -1893,7 +1893,7 @@ def test_descriptors_of_the_structure(window, app, monkeypatch, tmp_path):
 
 
 def test_bond_lengths_against_the_csd(window, app):
-    # «Инструменты → Длины связей по CSD (Аллен, 1987)…»: the report of the bonds of the model, the atoms of an
+    # «Инструменты → Длины связей по CSD…»: the report of the bonds of the model, the atoms of an
     # unusual bond selected; the action is in the menu «Инструменты»
     from PySide6.QtWidgets import QTextBrowser
 
@@ -1907,7 +1907,7 @@ def test_bond_lengths_against_the_csd(window, app):
     text = window._report_box.findChild(QTextBrowser).toPlainText()
     assert 'Csp³–Csp³: C*–C*' in text and '+3.3' in text and 'Allen et al.' in text
     window._report_box.close()
-    assert window.chem_actions['bond_lengths'].text() == 'Длины связей по CSD (Аллен, 1987)…'
+    assert window.chem_actions['bond_lengths'].text() == 'Длины связей по CSD…'
 
 
 def test_the_model_stays_when_the_drawer_closes_and_opens_at_once(window, app):

@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.270.0 — 1 December 2026
+
+- ### 0.270.0 — Bonds of metals against the CSD
+
+«Tools → Bond lengths against the CSD…» now also checks the bonds of metals to common ligands — halides, water, amines, pyridine, phosphines, CO and cyclopentadienyl — after the tables of Orpen et al. (1989).
+
+
 ## 0.269.0 — 1 December 2026
 
 - ### 0.269.0 — Bond lengths against the CSD

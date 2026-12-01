@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from math import cos, pi, sin, sqrt
+
 from azimuth.core import Atom, Molecule
 from modules.compass.chemistry import bond_lengths as bl
 
@@ -23,8 +25,17 @@ def test_the_rows_as_in_the_paper():
     assert bl.TABLE['C3-C=O ketone'][1:] == (1.210, 0.008, 474, 'S13')
     assert bl.TABLE['Car-Cl o'][1:] == (1.720, 0.010, 364, 'S9')
     for key, row in bl.TABLE.items():
+        if '/1989' in row.page:  # Orpen et al. 1989
+            assert 1.1 < row.d < 3.0 and 0 < row.sigma < 0.25 and row.n >= 4, key
+            continue
         assert 0.9 < row.d < 2.2 and 0 < row.sigma < 0.05 and row.n >= 4, key
         assert row.page in {f'S{k}' for k in range(5, 18)}, key
+    # Orpen et al. 1989, Table 3 (the first line of each metal): read off the pages
+    assert bl.TABLE['CO:Cr'][1:] == (1.866, 0.037, 925, 'S11/1989')
+    assert bl.TABLE['Cp:Fe'][1:] == (2.080, 0.035, 1309, 'S19–S20/1989')
+    assert bl.TABLE['Cl:Pt'][1:] == (2.324, 0.038, 354, 'S65–S67/1989')
+    assert bl.TABLE['PPh3:Rh'][1:] == (2.314, 0.050, 85, 'S55–S56/1989')
+    assert bl.TABLE['CO C-O'][1:] == (1.145, 0.020, 10022, 'S11/1989')
 
 
 def _kinds(smiles):
@@ -68,3 +79,128 @@ def test_a_crystal_structure():
     found, missing = bl.check(molecule)
     assert len(found) == 24 and not missing and not bl.unusual(found)
     assert {f.key for f in found} == {'Car~Car', 'Car-Cl o'}
+
+
+# -- complexes of ideal geometry (the metal rows of Orpen et al. 1989) ------------------------------------------------
+def _chromium_hexacarbonyl(mc=1.91, co=1.14):
+    atoms = [Atom('Cr', 0, 0, 0)]
+    for axis in range(3):
+        for sign in (1, -1):
+            v = [0, 0, 0]
+            v[axis] = sign
+            atoms.append(Atom('C', *[mc * x for x in v]))
+            atoms.append(Atom('O', *[(mc + co) * x for x in v]))
+    return Molecule('Cr(CO)6', tuple(atoms))
+
+
+def _ferrocene(fe_c=2.05, height=1.66, ch=1.08):
+    r = sqrt(fe_c ** 2 - height ** 2)
+    atoms = [Atom('Fe', 0, 0, 0)]
+    for z in (height, -height):
+        for k in range(5):
+            a = 2 * pi * k / 5 + (0 if z > 0 else pi / 5)
+            atoms.append(Atom('C', r * cos(a), r * sin(a), z))
+            atoms.append(Atom('H', (r + ch) * cos(a), (r + ch) * sin(a), z))
+    return Molecule('ferrocene', tuple(atoms))
+
+
+def _ammine(n_pos, direction):
+    """N at n_pos, its three H pointing away along direction (unit vector)."""
+    dx, dy, dz = direction
+    # two vectors perpendicular to direction
+    p = (-dy, dx, 0) if abs(dz) < 0.9 else (0, -dz, dy)
+    norm = sqrt(sum(x * x for x in p))
+    p = [x / norm for x in p]
+    q = (dy * p[2] - dz * p[1], dz * p[0] - dx * p[2], dx * p[1] - dy * p[0])
+    out = []
+    for k in range(3):
+        a = 2 * pi * k / 3
+        v = [0.34 * d + 0.95 * (cos(a) * pp + sin(a) * qq) for d, pp, qq in zip(direction, p, q)]
+        out.append(Atom('H', *[n + x for n, x in zip(n_pos, v)]))
+    return out
+
+
+def _cisplatin(pt_cl=2.31, pt_n=2.05):
+    atoms = [Atom('Pt', 0, 0, 0), Atom('Cl', pt_cl, 0, 0), Atom('Cl', 0, pt_cl, 0),
+             Atom('N', -pt_n, 0, 0), Atom('N', 0, -pt_n, 0)]
+    atoms += _ammine((-pt_n, 0, 0), (-1, 0, 0)) + _ammine((0, -pt_n, 0), (0, -1, 0))
+    return Molecule('cisplatin', tuple(atoms))
+
+
+def _pyridine_on(metal_pos, axis, mn=2.03, cc=1.39, cn=1.34):
+    """A pyridine (regular hexagon, side cc) whose N is mn from metal_pos along axis (unit, in the xy plane)."""
+    ax, ay = axis
+    px, py = -ay, ax
+    n = [metal_pos[0] + mn * ax, metal_pos[1] + mn * ay, 0]
+    centre = [n[0] + cc * ax, n[1] + cc * ay, 0]
+    atoms = [Atom('N', *n)]
+    for k in range(1, 6):
+        a = pi + 2 * pi * k / 6  # from the N side
+        x, y = cc * cos(a), cc * sin(a)
+        pos = [centre[0] + x * ax + y * px, centre[1] + x * ay + y * py, 0]
+        atoms.append(Atom('C', *pos))
+        h = [centre[0] + 2.47 * (cos(a) * ax + sin(a) * px), centre[1] + 2.47 * (cos(a) * ay + sin(a) * py), 0]
+        atoms.append(Atom('H', *h))
+    return atoms
+
+
+def _pd_pyridine_chloride():
+    atoms = [Atom('Pd', 0, 0, 0), Atom('Cl', 0, 2.30, 0), Atom('Cl', 0, -2.30, 0)]
+    atoms += _pyridine_on((0, 0, 0), (1, 0)) + _pyridine_on((0, 0, 0), (-1, 0))
+    return Molecule('trans-PdCl2(py)2', tuple(atoms))
+
+
+def _nickel_hexaaqua(ni_o=2.06, oh=0.96):
+    atoms = [Atom('Ni', 0, 0, 0)]
+    for axis in range(3):
+        for sign in (1, -1):
+            v = [0, 0, 0]
+            v[axis] = sign * ni_o
+            atoms.append(Atom('O', *v))
+            other = (axis + 1) % 3
+            for s2 in (1, -1):
+                h = list(v)
+                h[axis] += sign * oh * cos(0.91)
+                h[other] += s2 * oh * sin(0.91)
+                atoms.append(Atom('H', *h))
+    return Molecule('[Ni(H2O)6]2+', tuple(atoms))
+
+
+def _pt_trimethylphosphine(pt_p=2.30, pc=1.82, ch=1.09):
+    atoms = [Atom('Pt', 0, 0, 0), Atom('P', pt_p, 0, 0)]
+    for k in range(3):
+        a = 2 * pi * k / 3
+        c = (pt_p + pc / 3, pc * 0.943 * cos(a), pc * 0.943 * sin(a))
+        atoms.append(Atom('C', *c))
+        for j in range(3):
+            b = a + 2 * pi * j / 3
+            atoms.append(Atom('H', c[0] + ch / 3, c[1] + ch * 0.943 * cos(b), c[2] + ch * 0.943 * sin(b)))
+    return Molecule('Pt(PMe3)', tuple(atoms))
+
+
+@pytest.mark.parametrize('build, expected', [
+    (_chromium_hexacarbonyl, {'CO:Cr': 6, 'CO C-O': 6}),
+    (_ferrocene, {'Cp:Fe': 10, 'Cp C-C': 10}),
+    (_cisplatin, {'Cl:Pt': 2, 'NH3:Pt': 2, 'N3-H': 6}),
+    (_pd_pyridine_chloride, {'Cl:Pd': 2, 'py:Pd': 2, 'py N-C2': 4, 'py C2-C3': 4, 'py C3-C4': 4, 'Car-H': 10}),
+    (_nickel_hexaaqua, {'aqua:Ni': 6}),
+    (_pt_trimethylphosphine, {'PMe3:Pt': 1, 'PMe3 P-C': 3, 'C3-H 3': 9}),
+])
+def test_the_bonds_of_metal_complexes(build, expected):
+    molecule = build()
+    found, missing = bl.check(molecule)
+    counts = {}
+    for f in found:
+        counts[f.key] = counts.get(f.key, 0) + 1
+    assert counts == expected, (counts, missing)
+    assert not bl.unusual(found)
+    # the C–H of Cp and the O–H of water have no row: listed, not guessed
+    assert len(missing) == {'ferrocene': 10, '[Ni(H2O)6]2+': 12}.get(molecule.title, 0)
+
+
+def test_z_of_a_metal_bond_and_the_note():
+    molecule = _chromium_hexacarbonyl(mc=1.866 + 0.037 * 4)  # Cr–C four σ long
+    found, missing = bl.check(molecule)
+    assert all(f.z == pytest.approx(4.0) for f in found if f.key == 'CO:Cr')
+    text = bl.text(molecule, found, missing)
+    assert 'Orpen et al.' in text and 'S11/1989' in text
