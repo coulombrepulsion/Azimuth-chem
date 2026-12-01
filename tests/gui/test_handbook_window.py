@@ -112,4 +112,5 @@ def test_the_group_frequencies_and_the_nmr_shifts(app):
     dialog.search.setText('217,5')  # the decimal comma read too
     assert [dialog.nmr.item(r, 1).text() for r in range(dialog.nmr.rowCount())
             if not dialog.nmr.isRowHidden(r)] == ['C=O кетонов']
-    assert [dialog.nmr_solvents.item(0, c).text() for c in range(3)] == ['CDCl₃', '7,26', '77,16']
+    assert [dialog.nmr_solvents.item(0, c).text() for c in range(4)] == ['CDCl₃', '7,26', '77,16', '1,56']
+    assert dialog.nmr_solvents.item(6, 2).text() == '29,84; 206,26'  # acetone-d₆: two signals, the comma decimal

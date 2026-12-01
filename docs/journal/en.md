@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.268.2 — 1 December 2026
+
+- ### 0.268.2 — Checked against Cotton and Fulmer
+
+The character tables have been checked against the book of Cotton and the residual solvent signals against the paper of Fulmer et al.; there are now twelve solvents, each with the signal of the water dissolved in it.
+
+
 ## 0.268.1 — 1 December 2026
 
 - ### 0.268.1 — Group frequencies and NMR shifts after Lange's Handbook

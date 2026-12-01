@@ -48,3 +48,12 @@ def test_reduction():
         ct.reduce(ct.GROUPS['C3v'], (1, 0, 0))
     with pytest.raises(ValueError):
         ct.reduce(water, (1, 1))
+
+
+def test_the_classes_as_in_cotton():
+    # Cotton (3rd ed., 1990), appendix IIA, pp. 428–434: the classes in his order and with his labels
+    labels = lambda name: [label for _, label, *_ in ct.GROUPS[name].classes]  # noqa: E731
+    assert labels('D3') == ['E', 'C₃', 'C₂'] and labels('D3h') == ['E', 'C₃', 'C₂', 'σh', 'S₃', 'σv']
+    assert labels('D4h') == ['E', 'C₄', 'C₂', "C₂'", "C₂''", 'i', 'S₄', 'σh', 'σv', 'σd']
+    assert labels('C2v') == ['E', 'C₂', 'σv(xz)', "σv'(yz)"] and ct.GROUPS['C2v'].irreps[2][2] == 'x, Ry'
+    assert [count for count, *_ in ct.GROUPS['Oh'].classes] == [1, 8, 6, 6, 3, 1, 6, 8, 3, 6]

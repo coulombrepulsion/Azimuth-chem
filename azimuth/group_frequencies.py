@@ -10,13 +10,14 @@
        secondary, tertiary; aliphatic, aromatic) is given the span of them. A band or a shift outside a range is not
        forbidden — conjugation, ring strain, hydrogen bonds and the solvent move them.
     2. The residual signals of the solvents are those of Fulmer et al., Organometallics 29, 2176 (2010), the shifts
-       from TMS at 298 K: the tables 7.48 and 7.60 of Lange are older (C₆D₆ 6.78 ppm there, the carbonyl of
+       from TMS at 298 K, compared with the paper (tables 1 and 2) digit by digit: the tables 7.48 and 7.60 of Lange are older (C₆D₆ 6.78 ppm there, the carbonyl of
        acetone-d₆ 178.4) and agree with Fulmer only to some 0.05 ppm where they are right.
     3. A number typed into «Найти» shows the rows whose range holds it (matching).
 §3 INTERFACE
     IR [(group, vibration, low, high, intensity, table)] in cm⁻¹; NMR [(nucleus, environment, low, high, table)] in
     ppm;
-    SOLVENTS [(solvent, ¹H, ¹³C)] — ¹³C possibly two signals; matching(rows, value, low=2, high=3) -> rows whose
+    SOLVENTS [(solvent, ¹H, ¹³C, water)] — the residual signals (several where the solvent has several) and the
+    signal of the water dissolved in it; matching(rows, value, low=2, high=3) -> rows whose
     [low, high] holds value.
 §7 TESTS tests/core/test_group_frequencies.py.
 """
@@ -108,14 +109,19 @@ NMR = (  # (nucleus, environment, low, high, table of Lange), ppm from TMS
     ('¹³C', 'C=O кетонов', 192.0, 220.0, '7.49, 7.55'),
 )
 
-SOLVENTS = (  # Fulmer et al. 2010, residual ¹H of the solvent and its ¹³C, ppm
-    ('CDCl₃', '7.26', '77.16'),
-    ('(CD₃)₂SO', '2.50', '39.52'),
-    ('(CD₃)₂CO', '2.05', '206.26, 29.84'),
-    ('CD₃OD', '3.31', '49.00'),
-    ('C₆D₆', '7.16', '128.06'),
-    ('CD₃CN', '1.94', '118.26, 1.32'),
-    ('D₂O', '4.79', '—'),
+SOLVENTS = (  # Fulmer et al. 2010, tables 1 and 2: residual ¹H, ¹³C of the solvent and the ¹H of water in it, ppm
+    ('CDCl₃', '7.26', '77.16', '1.56'),
+    ('CD₂Cl₂', '5.32', '53.84', '1.52'),
+    ('C₆D₆', '7.16', '128.06', '0.40'),
+    ('толуол-d₈', '2.08, 6.97, 7.01, 7.09', '137.48, 128.87, 127.96, 125.13, 20.43', '0.43'),
+    ('C₆D₅Cl', '6.96, 6.99, 7.14', '134.19, 129.26, 128.25, 125.96', '1.03'),
+    ('ТГФ-d₈', '1.72, 3.58', '67.21, 25.31', '2.46'),
+    ('(CD₃)₂CO', '2.05', '29.84, 206.26', '2.84'),
+    ('(CD₃)₂SO', '2.50', '39.52', '3.33'),
+    ('CD₃CN', '1.94', '1.32, 118.26', '2.13'),
+    ('CF₃CD₂OD', '5.02, 3.88', '61.50, 126.28', '3.66'),
+    ('CD₃OD', '3.31', '49.00', '4.87'),
+    ('D₂O', '4.79', '—', '—'),
 )
 SOURCE = "J. A. Dean, Lange's Handbook of Chemistry, 15th ed. (McGraw-Hill, 1999; ISBN 0-07-016384-7), §7.5–7.6"
 SOURCE_URL = 'https://www.worldcat.org/isbn/0070163847'

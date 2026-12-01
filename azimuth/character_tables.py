@@ -8,7 +8,8 @@ of their irreducible representations, and the reduction of a representation — 
     rotation by θ has the character 1 + 2 cos θ on the coordinates x, y, z and on the rotations; an improper one (Sₙ by
     θ: σ — θ = 0, i — θ = 180°) has −1 + 2 cos θ on x, y, z and 1 − 2 cos θ on the rotations (an axial vector) — that
     fixes which irreducible representations carry x, y, z and Rx, Ry, Rz. Cotton, «Chemical Applications of Group
-    Theory» (1990), appendix IIA; the axes as there (C₂v: σv(xz), B1 — x).
+    Theory» (3rd ed., 1990), appendix IIA, pp. 426–434; the axes, the classes, their order and labels as there
+    (C₂v: σv(xz), B1 — x), every table of GROUPS compared with it line by line.
 §2 ALGORITHM
     GROUPS {name: Group(classes ((count, label, kind 'E' | 'C' | 'S', θ°), …), irreps ((name, characters, functions),
     …))} — written out by hand from the tables, checked by the tests by the relations of §1. reduce(group, chi) — the
@@ -60,7 +61,7 @@ GROUPS = {
     'D2': _g([(1, 'E', 'E', 0), (1, 'C₂(z)', 'C', 180), (1, 'C₂(y)', 'C', 180), (1, 'C₂(x)', 'C', 180)],
              [('A', (1, 1, 1, 1), ''), ('B1', (1, 1, -1, -1), 'z, Rz'), ('B2', (1, -1, 1, -1), 'y, Ry'),
               ('B3', (1, -1, -1, 1), 'x, Rx')]),
-    'D3': _g([(1, 'E', 'E', 0), (2, 'C₃', 'C', 120), (3, "C₂'", 'C', 180)],
+    'D3': _g([(1, 'E', 'E', 0), (2, 'C₃', 'C', 120), (3, 'C₂', 'C', 180)],
              [('A1', (1, 1, 1), ''), ('A2', (1, 1, -1), 'z, Rz'), ('E', (2, -1, 0), '(x, y), (Rx, Ry)')]),
     'D2h': _g([(1, 'E', 'E', 0), (1, 'C₂(z)', 'C', 180), (1, 'C₂(y)', 'C', 180), (1, 'C₂(x)', 'C', 180),
                (1, 'i', 'S', 180), (1, 'σ(xy)', 'S', 0), (1, 'σ(xz)', 'S', 0), (1, 'σ(yz)', 'S', 0)],
@@ -68,7 +69,7 @@ GROUPS = {
                ('B2g', (1, -1, 1, -1, 1, -1, 1, -1), 'Ry'), ('B3g', (1, -1, -1, 1, 1, -1, -1, 1), 'Rx'),
                ('Au', (1, 1, 1, 1, -1, -1, -1, -1), ''), ('B1u', (1, 1, -1, -1, -1, -1, 1, 1), 'z'),
                ('B2u', (1, -1, 1, -1, -1, 1, -1, 1), 'y'), ('B3u', (1, -1, -1, 1, -1, 1, 1, -1), 'x')]),
-    'D3h': _g([(1, 'E', 'E', 0), (2, 'C₃', 'C', 120), (3, "C₂'", 'C', 180), (1, 'σh', 'S', 0), (2, 'S₃', 'S', 120),
+    'D3h': _g([(1, 'E', 'E', 0), (2, 'C₃', 'C', 120), (3, 'C₂', 'C', 180), (1, 'σh', 'S', 0), (2, 'S₃', 'S', 120),
                (3, 'σv', 'S', 0)],
               [("A1'", (1, 1, 1, 1, 1, 1), ''), ("A2'", (1, 1, -1, 1, 1, -1), 'Rz'),
                ("E'", (2, -1, 0, 2, -1, 0), '(x, y)'), ("A1''", (1, 1, 1, -1, -1, -1), ''),

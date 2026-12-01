@@ -6,7 +6,7 @@ low to high and name a table of Lange's Handbook (15th ed., 1999) of the section
 an acid dimer (1725–1700), not of a saturated ester (1750–1735); 2230 cm⁻¹ — C≡N (2260–2200), an internal C≡C
 (2260–2150) and Si–H (2250–2100); 3310 cm⁻¹ — ≡C–H (ca 3300); 7.26 ppm of ¹H — monosubstituted benzenes (7.27 + Δ,
 7.45); 200 ppm of ¹³C — aldehydes (182–208) and ketones (192–220, 7.49); acetone 205.8 and cyclohexanone 211.4 (7.55) among the ketones; the
-residual signal of CDCl₃ 7.26 / 77.16 ppm (Fulmer et al. 2010).
+residual signal of CDCl₃ 7.26 / 77.16 ppm and its water 1.56 (Fulmer et al. 2010, tables 1 and 2).
 """
 
 from azimuth import group_frequencies as gf
@@ -30,4 +30,5 @@ def test_matching():
     assert 'H монозамещённых бензолов' in {row[1] for row in gf.matching(gf.NMR, 7.26)}
     assert {'C=O альдегидов', 'C=O кетонов'} <= {row[1] for row in gf.matching(gf.NMR, 200)}
     assert all('C=O кетонов' in {row[1] for row in gf.matching(gf.NMR, d)} for d in (205.8, 211.4))
-    assert gf.SOLVENTS[0] == ('CDCl₃', '7.26', '77.16')
+    assert gf.SOLVENTS[0] == ('CDCl₃', '7.26', '77.16', '1.56')
+    assert len(gf.SOLVENTS) == 12 and all(len(row) == 4 for row in gf.SOLVENTS)
