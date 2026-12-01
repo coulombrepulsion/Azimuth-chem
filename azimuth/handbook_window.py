@@ -325,17 +325,20 @@ class HandbookDialog(QDialog):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        intro = QLabel(tr('Характеристические частоты функциональных групп, см⁻¹. Введите в «Найти» число — останутся '
-                          'группы, в чей диапазон оно попадает. Сравнивайте с масштабированными частотами расчёта: '
-                          'сопряжение, напряжение цикла и водородные связи сдвигают полосы.'))
+        intro = QLabel(tr('Характеристические частоты функциональных групп, см⁻¹ («≈» — около этого значения), с '
+                          'номером таблицы справочника Ланге. Введите в «Найти» число — останутся группы, в чей '
+                          'диапазон оно попадает. Сравнивайте с масштабированными частотами расчёта: сопряжение, '
+                          'напряжение цикла и водородные связи сдвигают полосы.'))
         intro.setWordWrap(True)
         layout.addWidget(intro)
-        self.ir = table(('Группа', 'Колебание', 'см⁻¹', 'Интенсивность'))
-        fill(self.ir, [(tr(g), tr(v), f'{low}–{high}', tr(i)) for g, v, low, high, i in gf.IR])
+        self.ir = table(('Группа', 'Колебание', 'см⁻¹', 'Интенсивность', 'Табл.'))
+        fill(self.ir, [(tr(g), tr(v), f'≈{low}' if low == high else f'{low}–{high}', tr(i), t)
+                       for g, v, low, high, i, t in gf.IR])
         layout.addWidget(self.ir, 1)
-        layout.addWidget(source(gf.SOURCE_IR, gf.SOURCE_IR_URL))
+        layout.addWidget(source(gf.SOURCE, gf.SOURCE_URL))
         self.tables['ir'] = self.ir
-        self.ranges['ir'] = [(low, high) for _, _, low, high, _ in gf.IR]
+        self.ranges['ir'] = [(low - gf.NEAR, high + gf.NEAR) if low == high else (low, high)
+                             for _, _, low, high, _, _ in gf.IR]
         return page
 
     def _nmr(self):
@@ -344,22 +347,22 @@ class HandbookDialog(QDialog):
 
         page = QWidget()
         layout = QVBoxLayout(page)
-        intro = QLabel(tr('Химические сдвиги ¹H и ¹³C относительно ТМС, м. д. Введите в «Найти» число — останутся '
-                          'окружения, в чей диапазон оно попадает.'))
+        intro = QLabel(tr('Химические сдвиги ¹H и ¹³C относительно ТМС, м. д., с номером таблицы справочника Ланге. '
+                          'Введите в «Найти» число — останутся окружения, в чей диапазон оно попадает.'))
         intro.setWordWrap(True)
         layout.addWidget(intro)
-        self.nmr = table(('Ядро', 'Окружение', 'δ, м. д.'))
-        fill(self.nmr, [(n, tr(e), f'{num(low, 3)}–{num(high, 3)}') for n, e, low, high in gf.NMR])
+        self.nmr = table(('Ядро', 'Окружение', 'δ, м. д.', 'Табл.'))
+        fill(self.nmr, [(n, tr(e), f'{num(low, 3)}–{num(high, 3)}', t) for n, e, low, high, t in gf.NMR])
         layout.addWidget(self.nmr, 2)
         layout.addWidget(QLabel(tr('Остаточные сигналы дейтерированных растворителей, м. д.')))
         self.nmr_solvents = table(('Растворитель', '¹H', '¹³C'))
         fill(self.nmr_solvents, [(name, h.replace('.', ',') if self._comma() else h,
                                   c.replace('.', ',') if self._comma() else c) for name, h, c in gf.SOLVENTS])
         layout.addWidget(self.nmr_solvents, 1)
-        layout.addWidget(source(gf.SOURCE_IR, gf.SOURCE_IR_URL))
+        layout.addWidget(source(gf.SOURCE, gf.SOURCE_URL))
         layout.addWidget(source(gf.SOURCE_SOLVENTS, gf.SOURCE_SOLVENTS_URL))
         self.tables['nmr'] = self.nmr
-        self.ranges['nmr'] = [(low, high) for _, _, low, high in gf.NMR]
+        self.ranges['nmr'] = [(low, high) for _, _, low, high, _ in gf.NMR]
         return page
 
     @staticmethod

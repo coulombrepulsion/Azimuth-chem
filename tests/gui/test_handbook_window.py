@@ -99,10 +99,14 @@ def test_the_group_frequencies_and_the_nmr_shifts(app):
 
     dialog = HandbookDialog(None, 'ir')
     shown = lambda t: [t.item(r, 0).text() for r in range(t.rowCount()) if not t.isRowHidden(r)]  # noqa: E731
+    shown_rows = lambda t, name: next(r for r in range(t.rowCount()) if t.item(r, 0).text() == name)  # noqa: E731
     dialog.search.setText('2230')  # a number: the groups whose range holds it
-    assert shown(dialog.ir) == ['C≡N', 'C≡C']
-    dialog.search.setText('C=O кетона')  # a text: as in the other tabs
-    assert shown(dialog.ir) == ['C=O кетона']
+    assert shown(dialog.ir) == ['Si–H', 'C≡N', 'C≡C внутренняя']
+    dialog.search.setText('C=O кетонов')  # a text: as in the other tabs
+    assert shown(dialog.ir) == ['C=O кетонов']
+    dialog.search.setText('3290')  # «≈3300»: within 20 cm⁻¹
+    assert '≡C–H' in shown(dialog.ir)
+    assert dialog.ir.item(shown_rows(dialog.ir, '≡C–H'), 2).text() == '≈3300'
     dialog.search.clear()
     dialog.show_tab('nmr')
     dialog.search.setText('217,5')  # the decimal comma read too

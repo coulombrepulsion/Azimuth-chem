@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.268.1 — 1 December 2026
+
+- ### 0.268.1 — Group frequencies and NMR shifts after Lange's Handbook
+
+The tables of IR frequencies and NMR shifts in the Handbook have been checked against Lange's Handbook of Chemistry and corrected after it; every row now gives the number of the table to check it by.
+
+
 ## 0.268.0 — 1 December 2026
 
 - ### 0.268.0 — Group frequencies and NMR shifts
