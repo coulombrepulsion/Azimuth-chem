@@ -67,7 +67,7 @@ def _pass(sf, at, tol):
     if near < MIN_SEPARATION:
         return {'err': 'collapse', 'name': name}
     return {'name': name, 'Q': Q, 'atoms': sym, 'rmsd': math.sqrt(sum(dev) / len(dev)), 'order': len(G), 'tol': tol,
-            'max_shift': math.sqrt(max(dev))}
+            'max_shift': math.sqrt(max(dev)), 'G': G}
 
 
 def _symmetrize(sf, at, G, tol):
@@ -100,16 +100,20 @@ _CACHE = {}  # (tol, symbols and coordinates) -> the result with the atoms only 
 CACHE_SIZE = 256
 
 
-def analyze(molecule, tol=0.1):
-    """{'name', 'rmsd', 'tol', 'order', 'standard': Molecule, 'in_place': Molecule} or {'err', ...}.
+def analyze(molecule, tol=0.1, whole=False):
+    """{'name', 'rmsd', 'tol', 'order', 'standard': Molecule, 'in_place': Molecule, 'operations': the 3×3 matrices of
+    the group in the frame of the input, 'centre': the centre of mass they act about} or {'err', ...}.
 
-    Remembered for the same atoms and tolerance: Spectrum asked again at every choice of a molecule with frequencies
+    whole: the group of all the atoms even when Compass sees several fragments (the orbitals of XeF₄, whose Xe–F
+    the bond lengths of Compass do not join — orbital_symmetry.from_geometry). Remembered for the same atoms and
+    tolerance: Spectrum asked again at every choice of a molecule with frequencies
     (σ of the thermochemistry) — a macrocycle of a project of 44 molecules took up to 1.7 s each time.
     """
-    key = (round(float(tol), 9), tuple((a.symbol, *(round(float(x), 6) for x in a.position)) for a in molecule.atoms))
+    key = (round(float(tol), 9), bool(whole),
+           tuple((a.symbol, *(round(float(x), 6) for x in a.position)) for a in molecule.atoms))
     found = _CACHE.get(key)
     if found is None:
-        found = _analyze(molecule, tol)
+        found = _analyze(molecule, tol, whole)
         found = {k: (v.atoms if k in ('standard', 'in_place') else v) for k, v in found.items()}
         if len(_CACHE) >= CACHE_SIZE:
             _CACHE.pop(next(iter(_CACHE)))
@@ -117,7 +121,7 @@ def analyze(molecule, tol=0.1):
     return {k: (replace(molecule, atoms=v) if k in ('standard', 'in_place') else v) for k, v in found.items()}
 
 
-def _analyze(molecule, tol=0.1):
+def _analyze(molecule, tol=0.1, whole=False):
     atoms = molecule.atoms
     if len(atoms) < 2:
         return {'err': 'one_atom' if atoms else 'empty'}
@@ -129,7 +133,7 @@ def _analyze(molecule, tol=0.1):
     from modules.compass.chemistry.structure_tools import fragments
 
     parts = fragments(without_dummies(molecule))
-    if len(parts) > 1:
+    if len(parts) > 1 and not whole:
         return {'err': 'several', 'count': len(parts)}
     sf = _symfind()
     raw = [{'t': a.symbol, 'p': list(a.position)} for a in atoms]
@@ -153,6 +157,9 @@ def _analyze(molecule, tol=0.1):
     in_place = tuple(
         Atom(a.symbol, *[sf.mv(Qt, s['p'])[k] + centre[k] for k in range(3)]) for a, s in zip(atoms, best['atoms'])
     )
+    # the operations in the frame of the input, about its centre of mass: Q^T g Q (Q turns the input into the standard
+    # orientation) — for the representations of the orbitals (modules/spectrum/analysis/orbital_symmetry.py)
+    operations = tuple(tuple(tuple(x) for x in sf.mm(sf.mm(Qt, g), best['Q'])) for g in best['G'])
     return {
         'name': best['name'],
         'rmsd': best['rmsd'],
@@ -160,6 +167,8 @@ def _analyze(molecule, tol=0.1):
         'order': best['order'],
         'standard': replace(molecule, atoms=standard),
         'in_place': replace(molecule, atoms=in_place),
+        'operations': operations,
+        'centre': tuple(centre),
     }
 
 

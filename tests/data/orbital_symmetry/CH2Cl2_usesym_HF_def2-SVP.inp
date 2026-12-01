@@ -1,0 +1,15 @@
+# CH2Cl2_HF_def2-SVP
+! HF def2-SVP TightSCF
+%pal nprocs 1 end
+%maxcore 1000
+
+! UseSym
+%output print[p_mos] 1 print[p_basis] 2 print[P_OrbEn] 2 end
+
+* xyz 0 1
+C   0.00000000  0.00000000  0.00000000
+Cl  0.00000000  1.47000000 -0.89000000
+Cl  0.00000000 -1.47000000 -0.89000000
+H   0.89000000  0.00000000  0.63000000
+H  -0.89000000  0.00000000  0.63000000
+*

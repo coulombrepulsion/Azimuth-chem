@@ -1,5 +1,7 @@
-"""The irreducible representation of every orbital of an ORCA calculation with UseSym, from the orbitals themselves:
-ORCA labels in «ORBITAL ENERGIES» the occupied orbitals and the first ten virtual ones only.
+"""The irreducible representations of the orbitals, from the orbitals themselves: those ORCA with UseSym did not label
+(it labels in «ORBITAL ENERGIES» the occupied orbitals and the first ten virtual ones only) — complete; and, for any
+program (Gaussian, Molden, ORCA without UseSym, GAMESS …), from the point group of the molecule — from_geometry,
+degenerate representations (e, t) of the non-abelian groups too; label() — what the orbital window shows.
 
 §1 THEORY
     An orbital ψ of a non-degenerate irreducible representation Γ of an abelian group (ORCA labels in D2h and its
@@ -14,10 +16,29 @@ ORCA labels in «ORBITAL ENERGIES» the occupied orbitals and the first ten virt
     check: when the representation found for any of them differs, or a group's classes are not along the axes as
     named, nothing is added (the frame is not the one assumed). The others get the representation and the number of
     their kind in the order of energy within the spin — as ORCA numbers them (3a₁ is the third a₁).
+    from_geometry: the group and its operations (3×3, about the centre of mass) of Compass (symmetry.analyze, whole —
+    all the atoms); the conjugacy classes of the operations matched to the classes of the table by size, kind and
+    angle; classes alike in these by the rule of Mulliken (J. Chem. Phys. 23, 1997 (1955)) — C2v: the plane with more
+    atoms (ties: the heavier) is σv′(yz), so a planar molecule lies in yz; D2, D2h: z through the most atoms, a planar
+    molecule perpendicular to x; C4v: σv through more atoms; D4h, D6h: C₂′ through more atoms — and then by the
+    products of the operations (χ(ab) = χ(a) χ(b) for the one-dimensional representations: σv and σd of D4h, D6h, the
+    planes of D2h); a tie that no rule breaks — no labels. The orbitals within DEGENERATE in energy are one set;
+    χ(R) = tr D, ψ(R⁻¹ r) = ψ(r) D fitted over the points (one orbital: ⟨ψ|Rψ⟩/⟨ψ|ψ⟩); the set must be closed under
+    every R (residual within FIT) and reduce to one irreducible representation, otherwise it is cut at its largest
+    gap in energy and tried again; what stays mixed is not labelled. Numbers by kind in the order of energy, a
+    degenerate set one number (1e).
 §4 SPECIFICATION
-    complete(orbital_set) -> OrbitalSet (all the orbitals labelled, or the same set); characters(orbital_set, operations)
-    -> (norbitals, noperations) array of ±1 or 0 (not an eigenfunction); OPERATIONS {class label: 3×3 matrix}.
-§7 TESTS tests/spectrum/test_orbital_symmetry.py.
+    complete(orbital_set) -> OrbitalSet (all the orbitals labelled, or the same set);
+    characters(orbital_set, operations) -> (norbitals, noperations) array of ±1 or 0 (not an eigenfunction); OPERATIONS {class label: 3×3 matrix};
+    from_geometry(orbital_set, tol=0.1) -> (OrbitalSet with point_group, symmetry_source 'azimuth' | the same set,
+    group | ''); assign_classes(name, operations, positions, atomic numbers) -> {class of the table: [operations]} |
+    None; label(orbital_set) -> OrbitalSet (the labels of the file kept, «a» of C1 or none — from the geometry).
+§6 NOTES
+    Not labelled: the groups outside azimuth/character_tables.py (complex characters: C₃, S₄, C₃h …; the linear C∞v,
+    D∞h), more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å), sets of
+    accidentally degenerate orbitals of different kinds. Non-planar C2v and D2h have no single convention in the
+    books: B₁ and B₂ (B₂ and B₃) may be swapped against another book — the window says the axes are Mulliken's.
+§7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py.
 """
 
 from dataclasses import replace
@@ -86,3 +107,295 @@ def complete(orbital_set):
             return orbital_set  # ORCA numbers otherwise: keep its labels
         done.append(replace(o, symmetry=label))
     return replace(orbital_set, orbitals=tuple(done))
+
+
+# -- the representations without the program's help: the group of the molecule found by Compass --------------------
+DEGENERATE = 1e-4  # Eh: orbitals closer in energy are one degenerate set
+FIT = 1e-3  # the largest residual of R ψ = ψ D over the set, relative — above it the set is not closed under R
+ON_ELEMENT = 0.1  # Å: an atom on an axis or in a plane
+
+
+def _kind_angle(R):
+    det = np.linalg.det(R)
+    trace = np.trace(R)
+    if det > 0:
+        if abs(trace - 3) < 1e-6:
+            return 'E', 0
+        return 'C', int(round(np.degrees(np.arccos(np.clip((trace - 1) / 2, -1, 1)))))
+    return 'S', int(round(np.degrees(np.arccos(np.clip((trace + 1) / 2, -1, 1)))))
+
+
+def _same(a, b):
+    return np.allclose(a, b, atol=1e-6)
+
+
+def _conjugacy(ops):
+    classes, seen = [], set()
+    for k, a in enumerate(ops):
+        if k in seen:
+            continue
+        members = set()
+        for b in ops:
+            c = b @ a @ b.T
+            members |= {j for j, x in enumerate(ops) if _same(x, c)}
+        seen |= members
+        classes.append(sorted(members))
+    return classes
+
+
+def _axis(R):
+    """The axis of a rotation, the normal of a reflection (unit)."""
+    w, v = np.linalg.eig(R if np.linalg.det(R) > 0 else -R)
+    k = int(np.argmin(np.abs(w - 1)))
+    return np.real(v[:, k]) / np.linalg.norm(np.real(v[:, k]))
+
+
+def _on_axis(u, positions):
+    return [k for k, p in enumerate(positions) if np.linalg.norm(p - (p @ u) * u) < ON_ELEMENT]
+
+
+def _in_plane(n, positions):
+    return [k for k, p in enumerate(positions) if abs(p @ n) < ON_ELEMENT]
+
+
+def _weight(indices, numbers):
+    return (len(indices), sum(numbers[k] for k in indices))
+
+
+def _rank_elements(class_ops, ops, positions, numbers, plane):
+    """The classes of one kind ordered by the atoms on their elements (most first; ties by the atomic numbers): the
+    rule of Mulliken (J. Chem. Phys. 23, 1997 (1955)) — z, C₂′, σv through the most atoms; None when it cannot
+    decide."""
+    weights = []
+    for members in class_ops:
+        u = _axis(ops[members[0]])
+        on = _in_plane(u, positions) if plane else _on_axis(u, positions)
+        weights.append(_weight(on, numbers))
+    order = sorted(range(len(class_ops)), key=lambda k: weights[k], reverse=True)
+    if len(set(weights)) != len(weights):
+        return None
+    return order
+
+
+def _consistent(mapping, group, ops, classes):
+    """Whether the classes of the table given to the classes of the operations keep χ(ab) = χ(a) χ(b) for every
+    one-dimensional representation — what fixes σv against σd once C₂′ against C₂″ is chosen."""
+    where = {}
+    for table_index, members in mapping.items():
+        for j in classes[members]:
+            where[j] = table_index
+    product = _products(ops)
+    for _, chars, _ in group.irreps:
+        if chars[0] != 1:
+            continue
+        for a in range(len(ops)):
+            for b in range(len(ops)):
+                if chars[where[product[a][b]]] != chars[where[a]] * chars[where[b]]:
+                    return False
+    return True
+
+
+def _products(ops):
+    """The table of multiplication: product[a][b] — the index of ops[a] @ ops[b]."""
+    index = {tuple(np.round(x, 4).ravel() + 0.0): j for j, x in enumerate(ops)}
+    return [[index[tuple(np.round(a @ b, 4).ravel() + 0.0)] for b in ops] for a in ops]
+
+
+def assign_classes(name, ops, positions, numbers):
+    """{index of a class of the table: index of a class of the operations} for the group `name` of the table, or
+    None. Classes told apart by their kind, angle and size need nothing more; the rest by the rule of Mulliken and by
+    the products of the operations (_consistent)."""
+    from itertools import permutations
+
+    from azimuth import character_tables
+
+    group = character_tables.GROUPS.get(name)
+    if group is None or len(ops) != character_tables.order(group):
+        return None
+    classes = _conjugacy(ops)
+    signature = [(len(m), *_kind_angle(ops[m[0]])) for m in classes]
+    wanted = [(count, kind, angle) for count, _, kind, angle in group.classes]
+    if sorted(signature) != sorted(wanted):
+        return None
+    mapping, open_ = {}, {}
+    for t, w in enumerate(wanted):
+        same_table = [k for k, x in enumerate(wanted) if x == w]
+        same_ops = [k for k, x in enumerate(signature) if x == w]
+        if len(same_ops) == 1:
+            mapping[t] = same_ops[0]
+        else:
+            open_.setdefault(w, (same_table, same_ops))
+    rules = {'C2v': 'S', 'C4v': 'S', 'D2': 'C', 'D2h': 'C', 'D4h': 'C', 'D6h': 'C'}
+    choices = [{}]
+    for w, (tables, members) in open_.items():
+        if w[1] == rules.get(name) and name in ('C2v',) and _planar(positions):
+            # a planar C2v molecule lies in yz (Mulliken): the plane of the molecule is σv′(yz)
+            normals = [_axis(ops[classes[m][0]]) for m in members]
+            inside = [len(_in_plane(n, positions)) == len(positions) for n in normals]
+            if inside.count(True) != 1:
+                return None
+            order = [members[inside.index(False)], members[inside.index(True)]]
+            choices = [{**c, **dict(zip(tables, order))} for c in choices]
+        elif w[1] == rules.get(name):
+            if name in ('D2', 'D2h'):
+                order = _d2_axes(classes, members, ops, positions, numbers)
+            else:
+                ranked = _rank_elements([classes[m] for m in members], ops, positions, numbers, w[1] == 'S')
+                order = None if ranked is None else [members[k] for k in ranked]
+                if name == 'C2v' and order:  # the plane with more atoms is σv′(yz), as the plane of a planar one
+                    order = order[::-1]
+            if order is None:
+                return None
+            choices = [{**c, **dict(zip(tables, order))} for c in choices]
+        else:  # decided by the products (σv, σd of D4h, D6h; the planes of D2h)
+            choices = [{**c, **dict(zip(tables, perm))} for c in choices for perm in permutations(members)]
+    good = [c for c in choices if _consistent({**mapping, **c}, group, ops, classes)]
+    if len(good) != 1:
+        return None
+    return {t: classes[m] for t, m in {**mapping, **good[0]}.items()}
+
+
+def _planar(positions):
+    if len(positions) < 3:
+        return True
+    centred = positions - positions.mean(axis=0)
+    return np.linalg.svd(centred, compute_uv=False)[-1] < ON_ELEMENT * np.sqrt(len(positions))
+
+
+def _d2_axes(classes, members, ops, positions, numbers):
+    """The C₂ classes of D2, D2h as (z, y, x), the order of the table: z through the most atoms; for a planar molecule x
+    perpendicular to it (Mulliken 1955), otherwise y through more atoms than x."""
+    axes = {m: _axis(ops[classes[m][0]]) for m in members}
+    weights = {m: _weight(_on_axis(axes[m], positions), numbers) for m in members}
+    if _planar(positions) and len(positions) > 2:
+        normal = np.linalg.svd(positions - positions.mean(axis=0))[2][-1]
+        x = max(members, key=lambda m: abs(axes[m] @ normal))
+        rest = sorted((m for m in members if m != x), key=lambda m: weights[m], reverse=True)
+        if weights[rest[0]] == weights[rest[1]]:
+            return None
+        return [rest[0], rest[1], x]
+    ranked = sorted(members, key=lambda m: weights[m], reverse=True)
+    if len({weights[m] for m in members}) != 3:
+        return None
+    return ranked
+
+
+def from_geometry(orbital_set, tol=0.1):
+    """The representations of the orbitals from the point group of the molecule (Compass, symmetry.analyze) and the
+    orbitals: -> (OrbitalSet labelled, group) or (orbital_set, '') when the group or its axes are not found."""
+    from azimuth import character_tables
+    from modules.compass.chemistry import symmetry
+    from modules.spectrum.readers.orbital_files import mulliken
+
+    molecule = orbital_set.molecule
+    found = symmetry.analyze(molecule, tol, whole=True)  # all the atoms the orbitals are on
+    name = found.get('name', '')
+    group = character_tables.GROUPS.get(name)
+    if 'err' in found or group is None or name == 'C1':
+        return orbital_set, ''
+    ops = [np.array(g, dtype=float) for g in found['operations']]
+    centre = np.array(found['centre'])
+    positions = np.array([a.position for a in molecule.atoms]) - centre
+    from azimuth.core import Z as ATOMIC
+
+    numbers = [ATOMIC.get(a.symbol, 0) for a in molecule.atoms]
+    classes = assign_classes(name, ops, positions, numbers)
+    if classes is None:
+        return orbital_set, ''
+    from modules.compass.chemistry.geometry_tools import BOHR
+
+    rng = np.random.default_rng(20261201)
+    centres = np.asarray(orbital_set.centres, dtype=float)
+    points = centres[rng.integers(len(centres), size=SAMPLE * 2)] + rng.normal(scale=1.2, size=(SAMPLE * 2, 3))
+    c = centre / BOHR
+    psi = gto.basis_at(orbital_set.shells, centres, points) @ orbital_set.coefficients
+    moved = [gto.basis_at(orbital_set.shells, centres, (points - c) @ R + c) @ orbital_set.coefficients
+             for R in ops]  # ψ(R⁻¹ r): (R⁻¹ (r − c))ᵀ = (r − c)ᵀ R for an orthogonal R
+    # one orbital at a time all at once (most sets have one): χ = ⟨ψ|Rψ⟩/⟨ψ|ψ⟩ over the points, its residual
+    norm = np.einsum('pn,pn->n', psi, psi)
+    single = np.array([np.einsum('pn,pn->n', psi, m) for m in moved]) / np.where(norm > 0, norm, 1)
+    residual = np.array([np.abs(m - psi * x).max(axis=0) for m, x in zip(moved, single)])
+    fast = (single, residual <= FIT * np.abs(psi).max(axis=0))
+    names = [mulliken(n) for n, _, _ in group.irreps]
+    labels = [''] * len(orbital_set.orbitals)
+    counts = {}
+    orbitals = orbital_set.orbitals
+    start = 0
+    while start < len(orbitals):
+        end = start + 1
+        while end < len(orbitals) and orbitals[end].spin == orbitals[start].spin and \
+                abs(orbitals[end].energy - orbitals[start].energy) < DEGENERATE:
+            end += 1
+        for members, kind in _split(list(range(start, end)), orbitals, psi, moved, classes, group, fast):
+            if kind is None:
+                continue
+            key = (orbitals[start].spin, kind)
+            counts[key] = counts.get(key, 0) + 1
+            for k in members:
+                labels[k] = f'{counts[key]}{names[kind]}'
+        start = end
+    from dataclasses import replace as _replace
+
+    done = tuple(_replace(o, symmetry=label) for o, label in zip(orbitals, labels))
+    return _replace(orbital_set, orbitals=done, point_group=name, symmetry_source='azimuth'), name
+
+
+def _split(members, orbitals, psi, moved, classes, group, fast=None):
+    """[(orbitals, representation index or None)] of a set of orbitals close in energy: the whole set when it is one
+    irreducible representation, otherwise cut at its largest gap in energy, again and again (the 1s orbitals of the
+    three F of BF₃ are a₁′ and e′ within 10⁻⁵ Eh)."""
+    if len(members) == 1 and fast is not None:
+        n = members[0]
+        chi = None if not fast[1][:, n].all() else [float(np.mean(fast[0][classes[t], n]))
+                                                    for t in range(len(group.classes))]
+        return [(members, None if chi is None else _reduced(chi, group))]
+    kind = _representation(psi[:, members], [m[:, members] for m in moved], classes, group)
+    if kind is not None or len(members) == 1:
+        return [(members, kind)]
+    gaps = [orbitals[members[k + 1]].energy - orbitals[members[k]].energy for k in range(len(members) - 1)]
+    cut = int(np.argmax(gaps)) + 1
+    return _split(members[:cut], orbitals, psi, moved, classes, group, fast) + \
+        _split(members[cut:], orbitals, psi, moved, classes, group, fast)
+
+
+def _representation(psi, moved, classes, group):
+    """The index of the irreducible representation of a set of orbitals, or None: χ(R) = tr D with ψ(R⁻¹ r) = ψ(r) D
+    fitted over the points; a set not closed under R (a residual above FIT) or a reducible one is not labelled."""
+    scale = np.abs(psi).max()
+    if scale == 0:
+        return None
+    chi = []
+    for t in range(len(group.classes)):
+        values = []
+        for j in classes[t]:
+            D, *_ = np.linalg.lstsq(psi, moved[j], rcond=None)
+            if np.abs(psi @ D - moved[j]).max() > FIT * scale:
+                return None
+            values.append(np.trace(D))
+        chi.append(float(np.mean(values)))
+    return _reduced(chi, group)
+
+
+def _reduced(chi, group):
+    from azimuth import character_tables
+
+    try:
+        counts = character_tables.reduce(group, chi)
+    except ValueError:
+        return None
+    if len(counts) != 1 or next(iter(counts.values())) != 1:
+        return None
+    name = next(iter(counts))
+    return next(k for k, (n, _, _) in enumerate(group.irreps) if n == name)
+
+
+def label(orbital_set):
+    """The orbitals as the window shows them: the labels of the file (ORCA UseSym, a Molden «Sym=» of a real group)
+    kept; without them — or with the «a» of a calculation in C1 — those from the geometry (from_geometry)."""
+    kinds = {_kind(o.symmetry).lower() for o in orbital_set.orbitals}
+    if kinds - {'', 'a'}:
+        return orbital_set
+    try:
+        return from_geometry(orbital_set)[0]
+    except (ValueError, np.linalg.LinAlgError):  # a structure the analysis of symmetry does not take
+        return orbital_set

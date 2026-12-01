@@ -1265,6 +1265,7 @@
  "Установка уже идёт.": "The installation is already running.",
  "Ставлю программы для расчёта… (лог — .tools/install.log)": "Installing the calculation programs… (log: .tools/install.log)",
  "Программы для расчёта установлены.": "The calculation programs are installed.",
+  "Симметрия орбиталей — в точечной группе {} (определена Азимутом по геометрии, оси по Малликену).": "Symmetry of the orbitals — in the point group {} (found by Azimuth from the geometry, axes after Mulliken).",
   "Симметрия молекулы — UseSym (ORCA)": "Symmetry of the molecule — UseSym (ORCA)",
   "ORCA находит точечную группу (её абелеву подгруппу) и подписывает орбитали неприводимыми представлениями — они видны в окне орбиталей. Геометрия должна быть симметричной (Компас: «Инструменты → Симметризовать»).": "ORCA finds the point group (its abelian subgroup) and labels the orbitals with irreducible representations — they are shown in the orbitals window. The geometry must be symmetric (Compass: «Tools → Symmetrize»).",
   "Симметрия орбиталей — в точечной группе {}.": "Symmetry of the orbitals — in the point group {}.",

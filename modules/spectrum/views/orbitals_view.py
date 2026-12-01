@@ -167,6 +167,9 @@ class OrbitalsDialog(QDialog):
         self.density_dialog = None
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle(tr('Азимут · Орбитали · ') + source)
+        from modules.spectrum.analysis.orbital_symmetry import label
+
+        orbital_set = label(orbital_set)  # the representations of the orbitals: of the file or from the geometry
         self.resize(900, 620)
         self.orbital_set = orbital_set
         self.show_cube = show_cube
@@ -193,9 +196,13 @@ class OrbitalsDialog(QDialog):
 
             self.group_row = QHBoxLayout()
             group = orbital_set.point_group
-            self.group_label = QLabel(tr('Симметрия орбиталей — в точечной группе {}.').format(group))
+            text = (tr('Симметрия орбиталей — в точечной группе {} (определена Азимутом по геометрии, оси по '
+                       'Малликену).') if orbital_set.symmetry_source == 'azimuth' else
+                    tr('Симметрия орбиталей — в точечной группе {}.'))
+            self.group_label = QLabel(text.format(group), self)
+            self.group_label.setWordWrap(True)
             self.group_row.addWidget(self.group_label)
-            self.characters_button = QPushButton(tr('Таблица характеров…'))
+            self.characters_button = QPushButton(tr('Таблица характеров…'), self)  # a parent: no window of its own
             self.characters_button.setToolTip(tr('Справочник: таблица характеров группы, в которой подписаны '
                                                  'орбитали'))
             self.characters_button.setVisible(group in character_tables.GROUPS)

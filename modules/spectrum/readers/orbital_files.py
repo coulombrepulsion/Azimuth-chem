@@ -740,6 +740,7 @@ def read_orca(text):
         found,
         'ORCA',
         point_group=group,
+        symmetry_source='program' if group else '',
     ))  # the orbitals ORCA did not label get their representation from the orbitals (orbital_symmetry.py)
 
 

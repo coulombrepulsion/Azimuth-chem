@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.273.0 — 1 December 2026
+
+- ### 0.273.0 — Symmetry of the orbitals of any program
+
+The orbitals window labels the orbitals with irreducible representations without the program's help too — for Gaussian, Molden, ORCA without symmetry: Azimuth finds the point group of the molecule itself and checks how each orbital changes. Degenerate orbitals are labelled as well — 1e of ammonia, 1t₂ of methane, 1e₁g of benzene.
+
+
 ## 0.272.0 — 1 December 2026
 
 - ### 0.272.0 — Symmetry of all orbitals

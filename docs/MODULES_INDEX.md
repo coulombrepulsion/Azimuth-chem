@@ -485,7 +485,7 @@
 - `modules/spectrum/analysis/nmr_multiplets.py` — NMR multiplets from computed spin-spin couplings: the first-order splitting of every signal.
 - `modules/spectrum/analysis/nmr_reference.py` — The NMR reference «TMS at the level of the result» in one click.
 - `modules/spectrum/analysis/nto.py` — Natural transition orbitals of an ORCA TD-DFT calculation.
-- `modules/spectrum/analysis/orbital_symmetry.py` — The irreducible representation of every orbital of an ORCA calculation with UseSym, from the orbitals themselves: ORCA labels in «ORBITAL ENERGIES» the occupied orbitals and the first ten virtual ones only.
+- `modules/spectrum/analysis/orbital_symmetry.py` — The irreducible representations of the orbitals, from the orbitals themselves: those ORCA with UseSym did not label (it labels in «ORBITAL ENERGIES» the occupied orbitals and the first ten virtual ones only) — complete; and, for any prog…
 - `modules/spectrum/analysis/orbitals.py` — Molecular orbitals of a calculation: the common part of all readers, fields on a grid.
 - `modules/spectrum/analysis/quality.py` — What is known of a result and whether it is fit for an operation — codes, not texts (the roadmap of 2026-11-09, «A. Единая модель качества результата»).
 - `modules/spectrum/analysis/raman.py` — Raman spectra from the activities of a frequency calculation.

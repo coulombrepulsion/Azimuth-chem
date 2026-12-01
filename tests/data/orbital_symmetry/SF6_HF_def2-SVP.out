@@ -1,0 +1,2842 @@
+
+                                 *****************
+                                 * O   R   C   A *
+                                 *****************
+
+                                            #,                                       
+                                            ###                                      
+                                            ####                                     
+                                            #####                                    
+                                            ######                                   
+                                           ########,                                 
+                                     ,,################,,,,,                         
+                               ,,#################################,,                 
+                          ,,##########################################,,             
+                       ,#########################################, ''#####,          
+                    ,#############################################,,   '####,        
+                  ,##################################################,,,,####,       
+                ,###########''''           ''''###############################       
+              ,#####''   ,,,,##########,,,,          '''####'''          '####       
+            ,##' ,,,,###########################,,,                        '##       
+           ' ,,###''''                  '''############,,,                           
+         ,,##''                                '''############,,,,        ,,,,,,###''
+      ,#''                                            '''#######################'''  
+     '                                                          ''''####''''         
+             ,#######,   #######,   ,#######,      ##                                
+            ,#'     '#,  ##    ##  ,#'     '#,    #''#        ,####,   ,####,        
+            ##       ##  ##   ,#'  ##            #'  '#       #'       #'  '#        
+            ##       ##  #######   ##           ,######,      #####,   #    #        
+            '#,     ,#'  ##    ##  '#,     ,#' ,#      #,     #,   #   #,  ,#        
+             '#######'   ##     ##  '#######'  #'      '#     '####' # '####'        
+
+
+
+                #########################################################
+                #                        -***-                          #
+                #          Department of theory and spectroscopy        #
+                #                                                       #
+                #                      Frank Neese                      #
+                #                                                       #
+                #     Directorship, Architecture, Infrastructure        #
+                #                    SHARK, DRIVERS                     #
+                #        Core code/Algorithms in most modules           #
+                #                                                       #
+                #        Max Planck Institute fuer Kohlenforschung      #
+                #                Kaiser Wilhelm Platz 1                 #
+                #                 D-45470 Muelheim/Ruhr                 #
+                #                      Germany                          #
+                #                                                       #
+                #                  All rights reserved                  #
+                #                        -***-                          #
+                #########################################################
+
+
+                         Program Version 6.0.1  -  RELEASE   -
+
+
+ With contributions from (in alphabetic order):
+[Max-Planck-Institut fuer Kohlenforschung]                               
+  Daniel Aravena         : Magnetic Suceptibility                        
+  Michael Atanasov       : Ab Initio Ligand Field Theory (pilot matlab implementation)
+  Alexander A. Auer      : GIAO ZORA, VPT2 properties, NMR spectrum      
+  Ute Becker             : All parallelization in ORCA, NUMFREQ, NUMCALC 
+  Giovanni Bistoni       : ED, misc. LED, open-shell LED, HFLD           
+  Martin Brehm           : Molecular dynamics                            
+  Dmytro Bykov           : pre 5.0 version of the SCF Hessian            
+  Marcos Casanova-Páez   : Triplet and SCS-CIS(D). UHF-(DLPNO)-IP/EA/STEOM-CCSD. UHF-CVS-IP/STEOM-CCSD   
+  Vijay G. Chilkuri      : MRCI spin determinant printing, contributions to CSF-ICE 
+  Pauline Colinet        : FMM embedding                                 
+  Dipayan Datta          : RHF DLPNO-CCSD density                        
+  Achintya Kumar Dutta   : EOM-CC, STEOM-CC                              
+  Nicolas Foglia         : Exact transition moments, OPA infrastructure, MCD improvements    
+  Dmitry Ganyushin       : Spin-Orbit,Spin-Spin,Magnetic field MRCI      
+  Miquel Garcia-Rates    : C-PCM and meta-GGA Hessian, CCSD/C-PCM, Gaussian charge scheme 
+  Tiago L. C. Gouveia    : GS-ROHF, GS-ROCIS                             
+  Yang Guo               : DLPNO-NEVPT2, F12-NEVPT2, CIM, IAO-localization        
+  Andreas Hansen         : Spin unrestricted coupled pair/coupled cluster methods 
+  Ingolf Harden          : AUTO-CI MPn and infrastructure                
+  Benjamin Helmich-Paris : MC-RPA, TRAH-(SCF,CASSCF), AVAS, COSX integrals, SCF dyn. polar. 
+  Lee Huntington         : MR-EOM, pCC                                   
+  Robert Izsak           : Overlap fitted RIJCOSX, COSX-SCS-MP3, EOM     
+  Riya Kayal             : Wick's Theorem for AUTO-CI, AUTO-CI UHF-CCSDT 
+  Emily Kempfer          : AUTO-CI, RHF CISDT and CCSDT                  
+  Christian Kollmar      : KDIIS, OOCD, Brueckner-CCSD(T), CCSD density, CASPT2, CASPT2-K, improved NEVPT2 
+  Axel Koslowski         : Symmetry handling                             
+  Simone Kossmann        : meta-GGA functionals, TD-DFT gradient, OOMP2, (MP2 Hessian; deprecated post 5.0) 
+  Lucas Lang             : DCDCAS                                        
+  Marvin Lechner         : AUTO-CI (C++ implementation), FIC-MRCC        
+  Spencer Leger          : CASSCF response                               
+  Dagmar Lenk            : GEPOL surface, SMD, ORCA-2-JSON               
+  Dimitrios Liakos       : Extrapolation schemes; Compound Job, initial MDCI parallelization 
+  Dimitrios Manganas     : Further ROCIS development; embedding schemes. LFT, Crystal Embedding 
+  Dimitrios Pantazis     : SARC Basis sets                               
+  Anastasios Papadopoulos: AUTO-CI, single reference methods and gradients 
+  Taras Petrenko         : pre 6.0 DFT Hessian and TD-DFT gradient, (ASA, deprecated), ECA, 1-Electron XAS/XES, NRVS 
+  Peter Pinski           : DLPNO-MP2, DLPNO-MP2 Gradient                 
+  Christoph Reimann      : Effective Core Potentials                     
+  Marius Retegan         : Local ZFS, SOC                                
+  Christoph Riplinger    : Optimizer, TS searches, QM/MM, DLPNO-CCSD(T), (RO)-DLPNO pert. Triples 
+  Michael Roemelt        : Original ROCIS implementation                 
+  Masaaki Saitow         : Open-shell DLPNO-CCSD energy and density      
+  Barbara Sandhoefer     : DKH picture change effects                    
+  Kantharuban Sivalingam : CASSCF convergence/infrastructure, NEVPT2 and variants, FIC-MRCI 
+  Bernardo de Souza      : ESD, SOC TD-DFT                               
+  Georgi L. Stoychev     : AutoAux, RI-MP2 NMR, DLPNO-MP2 response, X2C  
+  Van Anh Tran           : RI-MP2 g-tensors                              
+  Willem Van den Heuvel  : Paramagnetic NMR                              
+  Zikuan Wang            : NOTCH, Electric field optimization            
+  Frank Wennmohs         : Technical directorship and infrastructure     
+  Hang Xu                : AUTO-CI-Response properties                   
+                                                                         
+[FACCTs GmbH]                                                            
+  Markus Bursch, Miquel Garcia-Rates, Christoph Riplinger, Bernardo de Souza, Georgi L. Stoychev 
+                                                                 
+  APM, Basis sets (HGBS, AHGBS, def-TZVP (Ac-Lr), def2-XVPD (La-Lu)), CI-OPT, improved COSX, DLPNO-Multilevel,           
+  DOCKER, DRACO, updates on ESD, GOAT, IRC, LR-CPCM, MBIS, meta-GGA TD-DFT gradient, ML-optimized integration grids, 
+  MM, NACMEs, nearIR, NEB, NEB-TS, NL-DFT gradient (VV10), 2- and 3-layer-ONIOM, interface openCOSMO-RS, QMMM,   
+  Crystal-QMMM, SF, symmetry and pop. for TD-DFT, r2SCAN hybrids, SOLVATOR                                   
+                                                                         
+[Other institutions]                                                     
+  V. Asgeirsson          : NEB                                           
+  Christoph Bannwarth    : sTDA-DFT, sTD-DFT, PBEh-3c, B97-3c, D3        
+  Sebastian Ehlert       : rSCAN, r2SCAN, r2SCAN-3c, D4, dhf basis sets  
+  Marvin Friede          : D4 for Fr, Ra, Ac-Lr                          
+  Lars Goerigk           : TD-DFT with DH, B97 family of functionals     
+  Stefan Grimme          : VdW corrections, initial TS optimization, DFT functionals, gCP, sTDA/sTD-DF 
+  Waldemar Hujo          : DFT-NL                                        
+  H. Jonsson             : NEB                                           
+  Holger Kruse           : gCP                                           
+  Marcel Mueller         : wB97X-3c, vDZP basis set                      
+  Hagen Neugebauer       : wr2SCAN                                       
+  Tobias Risthaus        : range-separated hybrid DFT                    
+  Lukas Wittmann         : regularized MP2, r2SCAN double-hybrids, wr2SCAN        
+                                                                         
+We gratefully acknowledge several colleagues who have allowed us to      
+interface, adapt or use parts of their codes:                            
+  Ed Valeev, F. Pavosevic, A. Kumar             : LibInt (2-el integral package), F12 methods 
+  Garnet Chan, S. Sharma, J. Yang, R. Olivares  : DMRG                   
+  Ulf Ekstrom                                   : XCFun DFT Library      
+  Mihaly Kallay                                 : mrcc  (arbitrary order and MRCC methods)
+  Frank Weinhold                                : gennbo (NPA and NBO analysis)           
+  Simon Mueller                                 : openCOSMO-RS                            
+  Christopher J. Cramer and Donald G. Truhlar   : smd solvation model                     
+  S Lehtola, MJT Oliveira, MAL Marques          : LibXC Library                           
+  Liviu Ungur et al                             : ANISO software                          
+
+
+ Your calculation uses the libint2 library for the computation of 2-el integrals
+ For citations please refer to: http://libint.valeyev.net
+
+ Your ORCA version has been built with support for libXC version: 6.2.2
+ For citations please refer to: https://libxc.gitlab.io
+
+ This ORCA versions uses:
+   CBLAS   interface :  Fast vector & matrix operations
+   LAPACKE interface :  Fast linear algebra routines
+   SCALAPACK package :  Parallel linear algebra routines
+   Shared memory     :  Shared parallel matrices
+
+
+NOTE: MaxCore=1000 MB was set to SCF,MP2,MDCI,CIPSI,MRCI and CIS
+      => If you want to overwrite this, your respective input block should be placed after the MaxCore statement
+================================================================================
+
+----- Orbital basis set information -----
+Your calculation utilizes the basis: def2-SVP
+   F. Weigend and R. Ahlrichs, Phys. Chem. Chem. Phys. 7, 3297 (2005).
+
+================================================================================
+                                        WARNINGS
+                       Please study these warnings very carefully!
+================================================================================
+
+
+================================================================================
+                                       INPUT FILE
+================================================================================
+NAME = F6S_HF_def2-SVP.inp
+|  1> # F6S_HF_def2-SVP
+|  2> ! HF def2-SVP TightSCF
+|  3> %pal nprocs 1 end
+|  4> %maxcore 1000
+|  5> 
+|  6> %output print[p_mos] 1 print[p_basis] 2 end
+|  7> 
+|  8> * xyz 0 1
+|  9> S   0.00000000  0.00000000  0.00000000
+| 10> F   1.56000000  0.00000000  0.00000000
+| 11> F  -1.56000000  0.00000000  0.00000000
+| 12> F   0.00000000  1.56000000  0.00000000
+| 13> F   0.00000000 -1.56000000  0.00000000
+| 14> F   0.00000000  0.00000000  1.56000000
+| 15> F   0.00000000  0.00000000 -1.56000000
+| 16> *
+| 17> 
+| 18>                          ****END OF INPUT****
+================================================================================
+
+                       ****************************
+                       * Single Point Calculation *
+                       ****************************
+
+---------------------------------
+CARTESIAN COORDINATES (ANGSTROEM)
+---------------------------------
+  S      0.000000    0.000000    0.000000
+  F      1.560000    0.000000    0.000000
+  F     -1.560000    0.000000    0.000000
+  F      0.000000    1.560000    0.000000
+  F      0.000000   -1.560000    0.000000
+  F      0.000000    0.000000    1.560000
+  F      0.000000    0.000000   -1.560000
+
+----------------------------
+CARTESIAN COORDINATES (A.U.)
+----------------------------
+  NO LB      ZA    FRAG     MASS         X           Y           Z
+   0 S    16.0000    0    32.060    0.000000    0.000000    0.000000
+   1 F     9.0000    0    18.998    2.947973    0.000000    0.000000
+   2 F     9.0000    0    18.998   -2.947973    0.000000    0.000000
+   3 F     9.0000    0    18.998    0.000000    2.947973    0.000000
+   4 F     9.0000    0    18.998    0.000000   -2.947973    0.000000
+   5 F     9.0000    0    18.998    0.000000    0.000000    2.947973
+   6 F     9.0000    0    18.998    0.000000    0.000000   -2.947973
+
+--------------------------------
+INTERNAL COORDINATES (ANGSTROEM)
+--------------------------------
+ S      0   0   0     0.000000000000     0.00000000     0.00000000
+ F      1   0   0     1.560000000000     0.00000000     0.00000000
+ F      1   2   0     1.560000000000   180.00000000     0.00000000
+ F      1   2   3     1.560000000000    90.00000000     0.00000000
+ F      1   2   4     1.560000000000    90.00000000   180.00000000
+ F      1   2   4     1.560000000000    90.00000000   270.00000000
+ F      1   2   4     1.560000000000    90.00000000    90.00000000
+
+---------------------------
+INTERNAL COORDINATES (A.U.)
+---------------------------
+ S      0   0   0     0.000000000000     0.00000000     0.00000000
+ F      1   0   0     2.947972768917     0.00000000     0.00000000
+ F      1   2   0     2.947972768917   180.00000000     0.00000000
+ F      1   2   3     2.947972768917    90.00000000     0.00000000
+ F      1   2   4     2.947972768917    90.00000000   180.00000000
+ F      1   2   4     2.947972768917    90.00000000   270.00000000
+ F      1   2   4     2.947972768917    90.00000000    90.00000000
+
+---------------------
+BASIS SET INFORMATION
+---------------------
+There are 2 groups of distinct atoms
+
+ Group   1 Type S   : 10s7p1d contracted to 4s3p1d pattern {5311/511/1}
+ Group   2 Type F   : 7s4p1d contracted to 3s2p1d pattern {511/31/1}
+
+Atom   0S    basis set group =>   1
+Atom   1F    basis set group =>   2
+Atom   2F    basis set group =>   2
+Atom   3F    basis set group =>   2
+Atom   4F    basis set group =>   2
+Atom   5F    basis set group =>   2
+Atom   6F    basis set group =>   2
+
+-------------------------
+BASIS SET IN INPUT FORMAT
+-------------------------
+
+ # Basis set for element : F 
+ NewGTO F 
+ S 5 
+   1    2894.8325990000     -0.0053493212
+   2     435.4193912000     -0.0399677344
+   3      98.8433288660     -0.1794126179
+   4      27.4851980010     -0.4683246868
+   5       8.5405498171     -0.4472416053
+ S 1 
+   1       1.0654578038      1.0000000000
+ S 1 
+   1       0.3324734675      1.0000000000
+ P 3 
+   1      22.6966339240     -0.0647821482
+   2       4.9872339257     -0.3403578536
+   3       1.3491613954     -0.7348581537
+ P 1 
+   1       0.3482988198      1.0000000000
+ D 1 
+   1       1.4000000000      1.0000000000
+  end;
+
+ # Basis set for element : S 
+ NewGTO S 
+ S 5 
+   1    9184.9303010000     -0.0054729467
+   2    1381.5105503000     -0.0409544021
+   3     313.8714758000     -0.1847582895
+   4      88.0538706230     -0.4756728065
+   5      27.0399149050     -0.4349515358
+ S 3 
+   1      45.6487313030     -0.0919040458
+   2       4.9664522326      0.5569877722
+   3       2.0116242047      0.5111546830
+ S 1 
+   1       0.3566107701      1.0000000000
+ S 1 
+   1       0.1350722148      1.0000000000
+ P 5 
+   1     261.9823343900     -0.0091830547
+   2      61.3068947360     -0.0659022265
+   3      19.1037298870     -0.2458778452
+   4       6.6567720378     -0.4823147108
+   5       2.3959635161     -0.3895631435
+ P 1 
+   1       0.6177616168      1.0000000000
+ P 1 
+   1       0.1699337687      1.0000000000
+ D 1 
+   1       0.5500000000      1.0000000000
+  end;
+
+------------------------------------------------------------------------------
+                             ORCA STARTUP CALCULATIONS
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+                   ___                                                        
+                  /   \      - P O W E R E D   B Y -                         
+                 /     \                                                     
+                 |  |  |   _    _      __       _____    __    __             
+                 |  |  |  | |  | |    /  \     |  _  \  |  |  /  |          
+                  \  \/   | |  | |   /    \    | | | |  |  | /  /          
+                 / \  \   | |__| |  /  /\  \   | |_| |  |  |/  /          
+                |  |  |   |  __  | /  /__\  \  |    /   |      \           
+                |  |  |   | |  | | |   __   |  |    \   |  |\   \          
+                \     /   | |  | | |  |  |  |  | |\  \  |  | \   \       
+                 \___/    |_|  |_| |__|  |__|  |_| \__\ |__|  \__/        
+                                                                              
+                      - O R C A' S   B I G   F R I E N D -                    
+                                      &                                       
+                       - I N T E G R A L  F E E D E R -                       
+                                                                              
+ v1 FN, 2020, v2 2021, v3 2022-2024                                           
+------------------------------------------------------------------------------
+
+
+----------------------
+SHARK INTEGRAL PACKAGE
+----------------------
+
+Number of atoms                             ...      7
+Number of basis functions                   ...    102
+Number of shells                            ...     44
+Maximum angular momentum                    ...      2
+Integral batch strategy                     ... SHARK/LIBINT Hybrid
+RI-J (if used) integral strategy            ... SPLIT-RIJ (Revised 2003 algorithm where possible)
+Printlevel                                  ...      1
+Contraction scheme used                     ... SEGMENTED contraction
+Prescreening option                         ... SCHWARTZ
+   Thresh                                   ... 2.500e-11
+   Tcut                                     ... 2.500e-12
+   Tpresel                                  ... 2.500e-12 
+Coulomb Range Separation                    ... NOT USED
+Exchange Range Separation                   ... NOT USED
+Multipole approximations                    ... NOT USED
+Finite Nucleus Model                        ... NOT USED
+CABS basis                                  ... NOT available
+Auxiliary Coulomb fitting basis             ... NOT available
+Auxiliary J/K fitting basis                 ... NOT available
+Auxiliary Correlation fitting basis         ... NOT available
+Auxiliary 'external' fitting basis          ... NOT available
+
+Checking pre-screening integrals            ... done (  0.0 sec) Dimension = 44
+Check shell pair data                       ... done (  0.0 sec)
+Shell pair information
+Shell pair cut-off parameter TPreSel        ...   2.5e-12
+Total number of shell pairs                 ...       990
+Shell pairs after pre-screening             ...       951
+Total number of primitive shell pairs       ...      4196
+Primitive shell pairs kept                  ...      2891
+          la=0 lb=0:    226 shell pairs
+          la=1 lb=0:    324 shell pairs
+          la=1 lb=1:    120 shell pairs
+          la=2 lb=0:    148 shell pairs
+          la=2 lb=1:    105 shell pairs
+          la=2 lb=2:     28 shell pairs
+
+Calculating one electron integrals          ... done (  0.0 sec)
+Calculating Nuclear repulsion               ... done (  0.0 sec) ENN=    567.443433993381 Eh
+
+Diagonalization of the overlap matrix:
+Smallest eigenvalue                        ... 6.699e-03
+Time for diagonalization                   ...    0.001 sec
+Threshold for overlap eigenvalues          ... 1.000e-07
+Number of eigenvalues below threshold      ... 0
+Time for construction of square roots      ...    0.000 sec
+Total time needed                          ...    0.001 sec
+
+-------------------
+DFT GRID GENERATION
+-------------------
+
+General Integration Accuracy     IntAcc      ... 4.388
+Radial Grid Type                 RadialGrid  ... OptM3 with GC (2021)
+Angular Grid (max. ang.)         AngularGrid ... 4 (Lebedev-302)
+Angular grid pruning method      GridPruning ... 4 (adaptive)
+Weight generation scheme         WeightScheme... mBecke (2022)
+Basis function cutoff            BFCut       ... 1.0000e-11
+Integration weight cutoff        WCut        ... 1.0000e-14
+Partially contracted basis set               ... off
+Rotationally invariant grid construction     ... off
+Angular grids for H and He will be reduced by one unit
+
+Total number of grid points                  ...    43968
+Total number of batches                      ...      691
+Average number of points per batch           ...       63
+Average number of grid points per atom       ...     6281
+Initializing property integral containers    ... done (  0.0 sec)
+
+SHARK setup successfully completed in   0.2 seconds
+
+Maximum memory used throughout the entire STARTUP-calculation: 16.4 MB
+-------------------------------------------------------------------------------
+                                 ORCA GUESS
+                   Start orbitals & Density for SCF / CASSCF
+-------------------------------------------------------------------------------
+
+------------
+SCF SETTINGS
+------------
+Hamiltonian:
+ Ab initio Hamiltonian  Method          .... Hartree-Fock(GTOs)
+
+
+General Settings:
+ Integral files         IntName         .... F6S_HF_def2-SVP
+ Hartree-Fock type      HFTyp           .... RHF
+ Total Charge           Charge          ....    0
+ Multiplicity           Mult            ....    1
+ Number of Electrons    NEL             ....   70
+ Basis Dimension        Dim             ....  102
+ Nuclear Repulsion      ENuc            ....    567.4434339934 Eh
+
+Convergence Acceleration:
+ AO-DIIS                CNVDIIS         .... on
+   Start iteration      DIISMaxIt       ....    12
+   Startup error        DIISStart       ....  0.200000
+   # of expansion vecs  DIISMaxEq       ....     5
+   Bias factor          DIISBfac        ....   1.050
+   Max. coefficient     DIISMaxC        ....  10.000
+ MO-DIIS                CNVKDIIS        .... off
+ Trust-Rad. Augm. Hess. CNVTRAH         .... auto
+   Auto Start mean grad. ratio tolernc. ....  1.125000
+   Auto Start start iteration           ....    50
+   Auto Start num. interpolation iter.  ....    10
+   Max. Number of Micro iterations      ....    24
+   Max. Number of Macro iterations      .... Maxiter - #DIIS iter
+   Number of Davidson start vectors     ....     2
+   Converg. threshold    (grad. norm)   ....   1.000e-05
+   Grad. Scal. Fac. for Micro threshold ....   0.100
+   Minimum threshold for Micro iter.    ....   1.000e-02
+   NR start threshold (gradient norm)   ....   1.000e-04
+   Initial trust radius                 ....   0.400
+   Minimum AH scaling param. (alpha)    ....   1.000
+   Maximum AH scaling param. (alpha)    .... 1000.000
+   Quad. conv. algorithm                .... NR
+   White noise on init. David. guess    .... on
+   Maximum white noise                  ....   0.010
+   Pseudo random numbers                .... off
+   Inactive MOs                         .... canonical
+   Orbital update algorithm             .... Taylor
+   Preconditioner                       .... Diag
+   Full preconditioner red. dimension   ....   250
+ SOSCF                  CNVSOSCF        .... on
+   Start iteration      SOSCFMaxIt      ....   150
+   Startup grad/error   SOSCFStart      ....  0.003300
+   Hessian update       SOSCFHessUp     .... L-BFGS
+ Level Shifting         CNVShift        .... on
+   Level shift para.    LevelShift      ....    0.2500
+   Turn off err/grad.   ShiftErr        ....    0.0010
+ Zerner damping         CNVZerner       .... off
+ Static damping         CNVDamp         .... on
+   Fraction old density DampFac         ....    0.7000
+   Max. Damping (<1)    DampMax         ....    0.9800
+   Min. Damping (>=0)   DampMin         ....    0.0000
+   Turn off err/grad.   DampErr         ....    0.1000
+
+SCF Procedure:
+ Maximum # iterations   MaxIter         ....   125
+ SCF integral mode      SCFMode         .... Direct
+   Integral package                     .... SHARK and LIBINT hybrid scheme
+ Reset frequency        DirectResetFreq ....    20
+ Integral Threshold     Thresh          ....  2.500e-11 Eh
+ Primitive CutOff       TCut            ....  2.500e-12 Eh
+
+Convergence Tolerance:
+ Convergence Check Mode ConvCheckMode   .... Total+1el-Energy
+ Convergence forced     ConvForced      .... 0
+ Energy Change          TolE            ....  1.000e-08 Eh
+ 1-El. energy change                    ....  1.000e-05 Eh
+ Orbital Gradient       TolG            ....  1.000e-05
+ Orbital Rotation angle TolX            ....  1.000e-05
+ DIIS Error             TolErr          ....  5.000e-07
+
+------------------------------
+INITIAL GUESS: MODEL POTENTIAL
+------------------------------
+Loading Hartree-Fock densities                     ... done
+Calculating cut-offs                               ... done
+Initializing the effective Hamiltonian             ... done
+Setting up the integral package (SHARK)            ... done
+Starting the Coulomb interaction                   ... done (   0.0 sec)
+Making the grid                                    ... done (   0.1 sec)
+Mapping shells                                     ... done
+Starting the XC term evaluation                    ... done (   0.0 sec)
+Transforming the Hamiltonian                       ... done (   0.0 sec)
+Diagonalizing the Hamiltonian                      ... done (   0.0 sec)
+Back transforming the eigenvectors                 ... done (   0.0 sec)
+Now organizing SCF variables                       ... done
+                      ------------------
+                      INITIAL GUESS DONE (   0.1 sec)
+                      ------------------
+             **** ENERGY FILE WAS UPDATED (F6S_HF_def2-SVP.en.tmp) ****
+Finished Guess after   0.1 sec
+Maximum memory used throughout the entire GUESS-calculation: 8.2 MB
+
+-------------------------------------------------------------------------------------------
+                                      ORCA LEAN-SCF
+                              memory conserving SCF solver
+-------------------------------------------------------------------------------------------
+
+----------------------------------------D-I-I-S--------------------------------------------
+Iteration    Energy (Eh)           Delta-E    RMSDP     MaxDP     DIISErr   Damp  Time(sec)
+-------------------------------------------------------------------------------------------
+               ***  Starting incremental Fock matrix formation  ***
+    1    -993.1890875799891774     0.00e+00  3.31e-03  1.02e-01  1.56e-01  0.700   0.3
+    2    -993.2562641001969723    -6.72e-02  2.23e-03  6.88e-02  1.03e-01  0.700   0.3
+                               ***Turning on AO-DIIS***
+    3    -993.2945379126321086    -3.83e-02  1.09e-03  2.02e-02  6.67e-02  0.700   0.3
+    4    -993.3191475138963824    -2.46e-02  2.71e-03  3.43e-02  4.81e-02  0.000   0.3
+    5    -993.3764648371769681    -5.73e-02  3.75e-04  4.72e-03  6.55e-03  0.000   0.3
+                              *** Initializing SOSCF ***
+---------------------------------------S-O-S-C-F--------------------------------------
+Iteration    Energy (Eh)           Delta-E    RMSDP     MaxDP     MaxGrad    Time(sec)
+--------------------------------------------------------------------------------------
+    6    -993.3767937761498388    -3.29e-04  1.61e-04  1.79e-03  1.41e-03     0.3
+               *** Restarting incremental Fock matrix formation ***
+    7    -993.3768354435247829    -4.17e-05  5.38e-05  5.33e-04  6.42e-04     0.3
+    8    -993.3768395309369907    -4.09e-06  3.46e-05  3.76e-04  2.10e-04     0.2
+    9    -993.3768401308674356    -6.00e-07  7.04e-06  1.86e-04  6.35e-05     0.2
+   10    -993.3768401829505592    -5.21e-08  8.98e-07  2.13e-05  9.26e-06     0.2
+   11    -993.3768401869177751    -3.97e-09  1.84e-07  6.61e-06  2.53e-06     0.2
+                 **** Energy Check signals convergence ****
+
+               *****************************************************
+               *                     SUCCESS                       *
+               *           SCF CONVERGED AFTER  11 CYCLES          *
+               *****************************************************
+
+             **** ENERGY FILE WAS UPDATED (F6S_HF_def2-SVP.en.tmp) ****
+
+----------------
+TOTAL SCF ENERGY
+----------------
+
+Total Energy       :       -993.37684018691778 Eh          -27031.15806 eV
+
+Components:
+Nuclear Repulsion  :        567.44343399338061 Eh           15440.92084 eV
+Electronic Energy  :      -1560.82027418029838 Eh          -42472.07890 eV
+One Electron Energy:      -2509.60464621481196 Eh          -68289.81421 eV
+Two Electron Energy:        948.78437203451358 Eh           25817.73531 eV
+
+Virial components:
+Potential Energy   :      -1985.90421576030712 Eh          -54039.20101 eV
+Kinetic Energy     :        992.52737557338946 Eh           27008.04295 eV
+Virial Ratio       :          2.00085586013488
+
+---------------
+SCF CONVERGENCE
+---------------
+
+  Last Energy change         ...    3.9672e-09  Tolerance :   1.0000e-08
+  Last MAX-Density change    ...    6.6117e-06  Tolerance :   1.0000e-07
+  Last RMS-Density change    ...    1.8378e-07  Tolerance :   5.0000e-09
+  Last DIIS Error            ...    1.4072e-03  Tolerance :   5.0000e-07
+  Last Orbital Gradient      ...    2.5338e-06  Tolerance :   1.0000e-05
+  Last Orbital Rotation      ...    1.8998e-06  Tolerance :   1.0000e-05
+
+
+----------------
+ORBITAL ENERGIES
+----------------
+
+  NO   OCC          E(Eh)            E(eV) 
+   0   2.0000     -92.444379     -2515.5394 
+   1   2.0000     -26.382194      -717.8960 
+   2   2.0000     -26.382176      -717.8955 
+   3   2.0000     -26.382176      -717.8955 
+   4   2.0000     -26.382176      -717.8955 
+   5   2.0000     -26.382005      -717.8908 
+   6   2.0000     -26.382005      -717.8908 
+   7   2.0000      -9.413764      -256.1615 
+   8   2.0000      -7.107927      -193.4165 
+   9   2.0000      -7.107927      -193.4165 
+  10   2.0000      -7.107927      -193.4165 
+  11   2.0000      -1.839444       -50.0538 
+  12   2.0000      -1.698062       -46.2066 
+  13   2.0000      -1.698062       -46.2066 
+  14   2.0000      -1.698062       -46.2066 
+  15   2.0000      -1.637854       -44.5683 
+  16   2.0000      -1.637854       -44.5683 
+  17   2.0000      -1.098974       -29.9046 
+  18   2.0000      -0.930626       -25.3236 
+  19   2.0000      -0.930626       -25.3236 
+  20   2.0000      -0.930626       -25.3236 
+  21   2.0000      -0.841106       -22.8877 
+  22   2.0000      -0.841106       -22.8877 
+  23   2.0000      -0.841106       -22.8877 
+  24   2.0000      -0.744419       -20.2567 
+  25   2.0000      -0.744419       -20.2567 
+  26   2.0000      -0.734622       -19.9901 
+  27   2.0000      -0.734622       -19.9901 
+  28   2.0000      -0.734622       -19.9901 
+  29   2.0000      -0.721576       -19.6351 
+  30   2.0000      -0.721576       -19.6351 
+  31   2.0000      -0.721576       -19.6351 
+  32   2.0000      -0.687451       -18.7065 
+  33   2.0000      -0.687451       -18.7065 
+  34   2.0000      -0.687451       -18.7065 
+  35   0.0000       0.155460         4.2303 
+  36   0.0000       0.356862         9.7107 
+  37   0.0000       0.356862         9.7107 
+  38   0.0000       0.356862         9.7107 
+  39   0.0000       0.489656        13.3242 
+  40   0.0000       0.715606        19.4726 
+  41   0.0000       0.715606        19.4726 
+  42   0.0000       0.715606        19.4726 
+  43   0.0000       0.829080        22.5604 
+  44   0.0000       0.829080        22.5604 
+  45   0.0000       0.829080        22.5604 
+*Only the first 10 virtual orbitals were printed.
+------------------
+MOLECULAR ORBITALS (RHF, ROHF)
+------------------
+                      0         1         2         3         4         5   
+                 -92.44438 -26.38219 -26.38218 -26.38218 -26.38218 -26.38200
+                   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.994261 -0.000060  0.000000  0.000000  0.000000 -0.000000
+  0S   2s         0.021882 -0.000598  0.000000  0.000000  0.000000 -0.000000
+  0S   3s        -0.008297 -0.008719  0.000000  0.000000  0.000000 -0.000000
+  0S   4s        -0.003731  0.038886 -0.000000 -0.000000 -0.000000  0.000000
+  0S   1pz       -0.000000 -0.000000 -0.000033 -0.000000 -0.000000 -0.000000
+  0S   1px        0.000000  0.000000 -0.000000  0.000020  0.000027  0.000000
+  0S   1py       -0.000000  0.000000 -0.000000  0.000027 -0.000020 -0.000000
+  0S   2pz       -0.000000  0.000000  0.000188  0.000000  0.000000  0.000000
+  0S   2px        0.000000 -0.000000  0.000000 -0.000112 -0.000151 -0.000000
+  0S   2py       -0.000000 -0.000000  0.000000 -0.000151  0.000112  0.000000
+  0S   3pz        0.000000 -0.000000 -0.018391 -0.000020 -0.000013 -0.000000
+  0S   3px       -0.000000  0.000000 -0.000022  0.010999  0.014740  0.000000
+  0S   3py        0.000000  0.000000 -0.000008  0.014740 -0.010999 -0.000000
+  0S   1dz2      -0.000000  0.000000  0.000000 -0.000000  0.000000 -0.001066
+  0S   1dxz       0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   1dyz       0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1dx2y2     0.000000  0.000000  0.000000 -0.000000  0.000000  0.000001
+  0S   1dxy      -0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  1F   1s        -0.000058 -0.404020  0.000855 -0.418579 -0.560921 -0.286145
+  1F   2s        -0.000814  0.015900 -0.000032  0.015593  0.020895  0.009551
+  1F   3s         0.002360 -0.014565  0.000024 -0.011554 -0.015483 -0.003675
+  1F   1pz       -0.000000  0.000000  0.000110  0.000000  0.000000  0.000000
+  1F   1px       -0.000112  0.000634 -0.000002  0.000852  0.001141  0.000501
+  1F   1py       -0.000000 -0.000000  0.000000 -0.000088  0.000066 -0.000000
+  1F   2pz       -0.000000  0.000000  0.001888  0.000002  0.000001  0.000000
+  1F   2px       -0.001581  0.003916 -0.000007  0.003436  0.004604  0.000908
+  1F   2py       -0.000000 -0.000000  0.000001 -0.001513  0.001129  0.000000
+  1F   1dz2      -0.000248  0.000122 -0.000000  0.000124  0.000166 -0.000040
+  1F   1dxz       0.000000 -0.000000 -0.000357 -0.000000 -0.000000 -0.000000
+  1F   1dyz       0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  1F   1dx2y2     0.000429 -0.000211  0.000000 -0.000215 -0.000288 -0.000190
+  1F   1dxy       0.000000  0.000000 -0.000000  0.000286 -0.000214 -0.000000
+  2F   1s        -0.000058 -0.404020 -0.000855  0.418579  0.560921 -0.286145
+  2F   2s        -0.000814  0.015900  0.000032 -0.015593 -0.020895  0.009551
+  2F   3s         0.002360 -0.014565 -0.000024  0.011554  0.015483 -0.003675
+  2F   1pz        0.000000  0.000000  0.000110  0.000000  0.000000 -0.000000
+  2F   1px        0.000112 -0.000634 -0.000002  0.000852  0.001141 -0.000501
+  2F   1py       -0.000000 -0.000000  0.000000 -0.000088  0.000066  0.000000
+  2F   2pz        0.000000  0.000000  0.001888  0.000002  0.000001  0.000000
+  2F   2px        0.001581 -0.003916 -0.000007  0.003436  0.004604 -0.000908
+  2F   2py       -0.000000 -0.000000  0.000001 -0.001513  0.001129  0.000000
+  2F   1dz2      -0.000248  0.000122  0.000000 -0.000124 -0.000166 -0.000040
+  2F   1dxz       0.000000  0.000000  0.000357  0.000000  0.000000  0.000000
+  2F   1dyz      -0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  2F   1dx2y2     0.000429 -0.000211 -0.000000  0.000215  0.000288 -0.000190
+  2F   1dxy      -0.000000 -0.000000  0.000000 -0.000286  0.000214  0.000000
+  3F   1s        -0.000058 -0.404020  0.000295 -0.560921  0.418579 -0.285514
+  3F   2s        -0.000814  0.015900 -0.000011  0.020895 -0.015593  0.009530
+  3F   3s         0.002360 -0.014565  0.000008 -0.015483  0.011554 -0.003667
+  3F   1pz        0.000000  0.000000  0.000110  0.000000  0.000000  0.000000
+  3F   1px        0.000000 -0.000000  0.000000 -0.000066 -0.000088 -0.000000
+  3F   1py       -0.000112  0.000634 -0.000001  0.001141 -0.000852  0.000500
+  3F   2pz       -0.000000  0.000000  0.001888  0.000002  0.000001  0.000000
+  3F   2px        0.000000 -0.000000  0.000002 -0.001129 -0.001513 -0.000000
+  3F   2py       -0.001581  0.003916 -0.000002  0.004604 -0.003436  0.000906
+  3F   1dz2      -0.000248  0.000122 -0.000000  0.000166 -0.000124 -0.000040
+  3F   1dxz       0.000000 -0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  3F   1dyz       0.000000 -0.000000 -0.000357 -0.000000 -0.000000 -0.000000
+  3F   1dx2y2    -0.000429  0.000211 -0.000000  0.000288 -0.000215  0.000190
+  3F   1dxy      -0.000000  0.000000 -0.000000  0.000214  0.000286  0.000000
+  4F   1s        -0.000058 -0.404020 -0.000295  0.560921 -0.418579 -0.285514
+  4F   2s        -0.000814  0.015900  0.000011 -0.020895  0.015593  0.009530
+  4F   3s         0.002360 -0.014565 -0.000008  0.015483 -0.011554 -0.003667
+  4F   1pz       -0.000000  0.000000  0.000110  0.000000  0.000000  0.000000
+  4F   1px        0.000000 -0.000000  0.000000 -0.000066 -0.000088 -0.000000
+  4F   1py        0.000112 -0.000634 -0.000001  0.001141 -0.000852 -0.000500
+  4F   2pz       -0.000000  0.000000  0.001888  0.000002  0.000001  0.000000
+  4F   2px        0.000000 -0.000000  0.000002 -0.001129 -0.001513 -0.000000
+  4F   2py        0.001581 -0.003916 -0.000002  0.004604 -0.003436 -0.000906
+  4F   1dz2      -0.000248  0.000122  0.000000 -0.000166  0.000124 -0.000040
+  4F   1dxz      -0.000000 -0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  4F   1dyz       0.000000  0.000000  0.000357  0.000000  0.000000  0.000000
+  4F   1dx2y2    -0.000429  0.000211  0.000000 -0.000288  0.000215  0.000190
+  4F   1dxy       0.000000 -0.000000  0.000000 -0.000214 -0.000286 -0.000000
+  5F   1s        -0.000058 -0.404020  0.699886  0.000748  0.000509  0.571659
+  5F   2s        -0.000814  0.015900 -0.026072 -0.000028 -0.000019 -0.019081
+  5F   3s         0.002360 -0.014565  0.019319  0.000021  0.000014  0.007343
+  5F   1pz       -0.000112  0.000634 -0.001424 -0.000002 -0.000001 -0.001000
+  5F   1px        0.000000 -0.000000  0.000000 -0.000066 -0.000088 -0.000000
+  5F   1py       -0.000000 -0.000000  0.000000 -0.000088  0.000066 -0.000000
+  5F   2pz       -0.001581  0.003916 -0.005745 -0.000006 -0.000004 -0.001815
+  5F   2px        0.000000 -0.000000  0.000002 -0.001129 -0.001513 -0.000000
+  5F   2py       -0.000000 -0.000000  0.000001 -0.001513  0.001129  0.000000
+  5F   1dz2       0.000495 -0.000243  0.000415  0.000000  0.000000  0.000289
+  5F   1dxz       0.000000  0.000000 -0.000000  0.000214  0.000286  0.000000
+  5F   1dyz       0.000000  0.000000 -0.000000  0.000286 -0.000214 -0.000000
+  5F   1dx2y2     0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+  5F   1dxy      -0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  6F   1s        -0.000058 -0.404020 -0.699886 -0.000748 -0.000509  0.571659
+  6F   2s        -0.000814  0.015900  0.026072  0.000028  0.000019 -0.019081
+  6F   3s         0.002360 -0.014565 -0.019319 -0.000021 -0.000014  0.007343
+  6F   1pz        0.000112 -0.000634 -0.001424 -0.000002 -0.000001  0.001000
+  6F   1px        0.000000 -0.000000  0.000000 -0.000066 -0.000088  0.000000
+  6F   1py        0.000000 -0.000000  0.000000 -0.000088  0.000066  0.000000
+  6F   2pz        0.001581 -0.003916 -0.005745 -0.000006 -0.000004  0.001815
+  6F   2px        0.000000 -0.000000  0.000002 -0.001129 -0.001513 -0.000000
+  6F   2py       -0.000000 -0.000000  0.000001 -0.001513  0.001129  0.000000
+  6F   1dz2       0.000495 -0.000243 -0.000415 -0.000000 -0.000000  0.000289
+  6F   1dxz       0.000000 -0.000000  0.000000 -0.000214 -0.000286 -0.000000
+  6F   1dyz       0.000000 -0.000000  0.000000 -0.000286  0.000214  0.000000
+  6F   1dx2y2    -0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+  6F   1dxy       0.000000  0.000000 -0.000000  0.000000  0.000000  0.000000
+                      6         7         8         9        10        11   
+                 -26.38200  -9.41376  -7.10793  -7.10793  -7.10793  -1.83944
+                   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.000000 -0.307572  0.000000 -0.000000 -0.000000  0.041156
+  0S   2s        -0.000000 -1.029036  0.000000 -0.000000 -0.000000  0.252838
+  0S   3s        -0.000000 -0.026617 -0.000000 -0.000000  0.000000 -0.387836
+  0S   4s         0.000000  0.000818  0.000000  0.000000 -0.000000  0.063316
+  0S   1pz       -0.000000 -0.000000  0.405551 -0.180378  0.880032 -0.000000
+  0S   1px        0.000000 -0.000000  0.055331  0.968738  0.173061 -0.000000
+  0S   1py       -0.000000 -0.000000 -0.896622 -0.021805  0.408727  0.000000
+  0S   2pz        0.000000  0.000000 -0.016580  0.007374 -0.035978 -0.000000
+  0S   2px       -0.000000 -0.000000 -0.002262 -0.039604 -0.007075 -0.000000
+  0S   2py        0.000000  0.000000  0.036656  0.000891 -0.016710  0.000000
+  0S   3pz       -0.000000  0.000000  0.002518 -0.001120  0.005464 -0.000000
+  0S   3px        0.000000 -0.000000  0.000344  0.006014  0.001074  0.000000
+  0S   3py       -0.000000  0.000000 -0.005567 -0.000135  0.002538  0.000000
+  0S   1dz2      -0.000001  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  0S   1dxz       0.000000  0.000000  0.000000  0.000000  0.000000 -0.000000
+  0S   1dyz      -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   1dx2y2    -0.001066  0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1dxy      -0.000000  0.000000 -0.000000  0.000000  0.000000  0.000000
+  1F   1s         0.494889 -0.000132 -0.000018 -0.000309 -0.000055 -0.102819
+  1F   2s        -0.016519 -0.000512 -0.000033 -0.000576 -0.000103 -0.199477
+  1F   3s         0.006357  0.001620 -0.000044 -0.000777 -0.000139 -0.152407
+  1F   1pz       -0.000000  0.000000  0.000011 -0.000005  0.000023 -0.000000
+  1F   1px       -0.000866 -0.000223 -0.000037 -0.000654 -0.000117 -0.050028
+  1F   1py        0.000000 -0.000000 -0.000024 -0.000001  0.000011 -0.000000
+  1F   2pz        0.000000 -0.000000 -0.000221  0.000099 -0.000481  0.000000
+  1F   2px       -0.001571 -0.001231 -0.000062 -0.001077 -0.000192  0.029995
+  1F   2py        0.000000 -0.000000  0.000490  0.000012 -0.000223  0.000000
+  1F   1dz2      -0.000190 -0.000065 -0.000015 -0.000270 -0.000048  0.003455
+  1F   1dxz      -0.000000  0.000000 -0.000060  0.000027 -0.000131 -0.000000
+  1F   1dyz      -0.000000 -0.000000  0.000000 -0.000000 -0.000000  0.000000
+  1F   1dx2y2     0.000180  0.000113  0.000027  0.000467  0.000083 -0.005983
+  1F   1dxy      -0.000000  0.000000  0.000134  0.000003 -0.000061 -0.000000
+  2F   1s         0.494889 -0.000132  0.000018  0.000309  0.000055 -0.102819
+  2F   2s        -0.016519 -0.000512  0.000033  0.000576  0.000103 -0.199477
+  2F   3s         0.006357  0.001620  0.000044  0.000777  0.000139 -0.152407
+  2F   1pz        0.000000 -0.000000  0.000011 -0.000005  0.000023  0.000000
+  2F   1px        0.000866  0.000223 -0.000037 -0.000654 -0.000117  0.050028
+  2F   1py       -0.000000 -0.000000 -0.000024 -0.000001  0.000011  0.000000
+  2F   2pz        0.000000  0.000000 -0.000221  0.000099 -0.000481 -0.000000
+  2F   2px        0.001571  0.001231 -0.000062 -0.001077 -0.000192 -0.029995
+  2F   2py        0.000000 -0.000000  0.000490  0.000012 -0.000223 -0.000000
+  2F   1dz2      -0.000190 -0.000065  0.000015  0.000270  0.000048  0.003455
+  2F   1dxz       0.000000 -0.000000  0.000060 -0.000027  0.000131 -0.000000
+  2F   1dyz      -0.000000 -0.000000 -0.000000  0.000000  0.000000  0.000000
+  2F   1dx2y2     0.000180  0.000113 -0.000027 -0.000467 -0.000083 -0.005983
+  2F   1dxy       0.000000 -0.000000 -0.000134 -0.000003  0.000061 -0.000000
+  3F   1s        -0.495254 -0.000132  0.000286  0.000007 -0.000130 -0.102819
+  3F   2s         0.016531 -0.000512  0.000533  0.000013 -0.000243 -0.199477
+  3F   3s        -0.006361  0.001620  0.000719  0.000017 -0.000328 -0.152407
+  3F   1pz        0.000000  0.000000  0.000011 -0.000005  0.000023 -0.000000
+  3F   1px       -0.000000  0.000000  0.000001  0.000026  0.000005 -0.000000
+  3F   1py        0.000867 -0.000223  0.000606  0.000015 -0.000276 -0.050028
+  3F   2pz        0.000000 -0.000000 -0.000221  0.000099 -0.000481  0.000000
+  3F   2px       -0.000000  0.000000 -0.000030 -0.000529 -0.000095 -0.000000
+  3F   2py        0.001572 -0.001231  0.000997  0.000024 -0.000455  0.029995
+  3F   1dz2       0.000190 -0.000065  0.000250  0.000006 -0.000114  0.003455
+  3F   1dxz       0.000000  0.000000 -0.000000  0.000000 -0.000000  0.000000
+  3F   1dyz      -0.000000  0.000000 -0.000060  0.000027 -0.000131 -0.000000
+  3F   1dx2y2     0.000180 -0.000113  0.000432  0.000011 -0.000197  0.005983
+  3F   1dxy       0.000000  0.000000 -0.000008 -0.000144 -0.000026  0.000000
+  4F   1s        -0.495254 -0.000132 -0.000286 -0.000007  0.000130 -0.102819
+  4F   2s         0.016531 -0.000512 -0.000533 -0.000013  0.000243 -0.199477
+  4F   3s        -0.006361  0.001620 -0.000719 -0.000017  0.000328 -0.152407
+  4F   1pz        0.000000 -0.000000  0.000011 -0.000005  0.000023  0.000000
+  4F   1px       -0.000000  0.000000  0.000001  0.000026  0.000005 -0.000000
+  4F   1py       -0.000867  0.000223  0.000606  0.000015 -0.000276  0.050028
+  4F   2pz        0.000000  0.000000 -0.000221  0.000099 -0.000481 -0.000000
+  4F   2px       -0.000000  0.000000 -0.000030 -0.000529 -0.000095 -0.000000
+  4F   2py       -0.001572  0.001231  0.000997  0.000024 -0.000455 -0.029995
+  4F   1dz2       0.000190 -0.000065 -0.000250 -0.000006  0.000114  0.003455
+  4F   1dxz       0.000000  0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  4F   1dyz       0.000000 -0.000000  0.000060 -0.000027  0.000131 -0.000000
+  4F   1dx2y2     0.000180 -0.000113 -0.000432 -0.000011  0.000197  0.005983
+  4F   1dxy      -0.000000 -0.000000  0.000008  0.000144  0.000026 -0.000000
+  5F   1s         0.000364 -0.000132 -0.000129  0.000057 -0.000280 -0.102819
+  5F   2s        -0.000012 -0.000512 -0.000241  0.000107 -0.000523 -0.199477
+  5F   3s         0.000005  0.001620 -0.000325  0.000145 -0.000706 -0.152407
+  5F   1pz       -0.000001 -0.000223 -0.000274  0.000122 -0.000594 -0.050028
+  5F   1px       -0.000000 -0.000000  0.000001  0.000026  0.000005  0.000000
+  5F   1py        0.000000 -0.000000 -0.000024 -0.000001  0.000011  0.000000
+  5F   2pz       -0.000001 -0.001231 -0.000451  0.000201 -0.000979  0.029995
+  5F   2px       -0.000000  0.000000 -0.000030 -0.000529 -0.000095 -0.000000
+  5F   2py        0.000000  0.000000  0.000490  0.000012 -0.000223 -0.000000
+  5F   1dz2       0.000000  0.000131  0.000226 -0.000100  0.000490 -0.006909
+  5F   1dxz       0.000000 -0.000000 -0.000008 -0.000144 -0.000026  0.000000
+  5F   1dyz      -0.000000  0.000000  0.000134  0.000003 -0.000061 -0.000000
+  5F   1dx2y2    -0.000150  0.000000  0.000000  0.000000  0.000000  0.000000
+  5F   1dxy      -0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  6F   1s         0.000364 -0.000132  0.000129 -0.000057  0.000280 -0.102819
+  6F   2s        -0.000012 -0.000512  0.000241 -0.000107  0.000523 -0.199477
+  6F   3s         0.000005  0.001620  0.000325 -0.000145  0.000706 -0.152407
+  6F   1pz        0.000001  0.000223 -0.000274  0.000122 -0.000594  0.050028
+  6F   1px       -0.000000  0.000000  0.000001  0.000026  0.000005 -0.000000
+  6F   1py        0.000000  0.000000 -0.000024 -0.000001  0.000011 -0.000000
+  6F   2pz        0.000001  0.001231 -0.000451  0.000201 -0.000979 -0.029995
+  6F   2px       -0.000000 -0.000000 -0.000030 -0.000529 -0.000095  0.000000
+  6F   2py        0.000000 -0.000000  0.000490  0.000012 -0.000223  0.000000
+  6F   1dz2       0.000000  0.000131 -0.000226  0.000100 -0.000490 -0.006909
+  6F   1dxz      -0.000000 -0.000000  0.000008  0.000144  0.000026  0.000000
+  6F   1dyz       0.000000 -0.000000 -0.000134 -0.000003  0.000061 -0.000000
+  6F   1dx2y2    -0.000150  0.000000 -0.000000  0.000000  0.000000  0.000000
+  6F   1dxy      -0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+                     12        13        14        15        16        17   
+                  -1.69806  -1.69806  -1.69806  -1.63785  -1.63785  -1.09897
+                   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.000000  0.000000 -0.000000 -0.000000 -0.000000  0.056465
+  0S   2s        -0.000000  0.000000 -0.000000 -0.000000 -0.000000  0.366897
+  0S   3s         0.000000 -0.000000  0.000000  0.000000  0.000000 -0.659032
+  0S   4s        -0.000000  0.000000 -0.000000  0.000000 -0.000000  0.089417
+  0S   1pz       -0.079751  0.001900  0.043884  0.000000  0.000000 -0.000000
+  0S   1px       -0.015788 -0.086123 -0.024962  0.000000 -0.000000 -0.000000
+  0S   1py        0.040989 -0.029475  0.075768  0.000000 -0.000000  0.000000
+  0S   2pz       -0.129417  0.003084  0.071213  0.000000  0.000000 -0.000000
+  0S   2px       -0.025620 -0.139758 -0.040508  0.000000 -0.000000 -0.000000
+  0S   2py        0.066516 -0.047831  0.122953  0.000000 -0.000000  0.000000
+  0S   3pz        0.021751 -0.000518 -0.011969 -0.000000 -0.000000  0.000000
+  0S   3px        0.004306  0.023489  0.006808  0.000000 -0.000000 -0.000000
+  0S   3py       -0.011179  0.008039 -0.020665 -0.000000  0.000000  0.000000
+  0S   1dz2      -0.000000 -0.000000  0.000000 -0.101377 -0.000043 -0.000000
+  0S   1dxz       0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  0S   1dyz       0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   1dx2y2     0.000000 -0.000000  0.000000 -0.000043  0.101377  0.000000
+  0S   1dxy       0.000000 -0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  1F   1s        -0.036012 -0.196448 -0.056939  0.090273  0.156512  0.072948
+  1F   2s        -0.070053 -0.382142 -0.110762  0.181302  0.314335  0.156627
+  1F   3s        -0.058282 -0.317929 -0.092150  0.126683  0.219639  0.110403
+  1F   1pz        0.013538 -0.000323 -0.007449  0.000000  0.000000  0.000000
+  1F   1px       -0.010191 -0.055593 -0.016113  0.016730  0.029006 -0.159149
+  1F   1py       -0.006958  0.005003 -0.012862  0.000000  0.000000  0.000000
+  1F   2pz       -0.009456  0.000225  0.005203 -0.000000 -0.000000 -0.000000
+  1F   2px        0.010796  0.058894  0.017070 -0.008427 -0.014611  0.096509
+  1F   2py        0.004860 -0.003495  0.008984 -0.000000 -0.000000 -0.000000
+  1F   1dz2       0.001057  0.005767  0.001672 -0.001030 -0.001036  0.005057
+  1F   1dxz       0.001989 -0.000047 -0.001094  0.000000  0.000000  0.000000
+  1F   1dyz       0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  1F   1dx2y2    -0.001831 -0.009989 -0.002895  0.001034  0.002226 -0.008759
+  1F   1dxy      -0.001022  0.000735 -0.001889  0.000000  0.000000  0.000000
+  2F   1s         0.036012  0.196448  0.056939  0.090273  0.156512  0.072948
+  2F   2s         0.070053  0.382142  0.110762  0.181302  0.314335  0.156627
+  2F   3s         0.058282  0.317929  0.092150  0.126683  0.219639  0.110403
+  2F   1pz        0.013538 -0.000323 -0.007449 -0.000000 -0.000000 -0.000000
+  2F   1px       -0.010191 -0.055593 -0.016113 -0.016730 -0.029006  0.159149
+  2F   1py       -0.006958  0.005003 -0.012862 -0.000000 -0.000000 -0.000000
+  2F   2pz       -0.009456  0.000225  0.005203  0.000000  0.000000  0.000000
+  2F   2px        0.010796  0.058894  0.017070  0.008427  0.014611 -0.096509
+  2F   2py        0.004860 -0.003495  0.008984  0.000000  0.000000  0.000000
+  2F   1dz2      -0.001057 -0.005767 -0.001672 -0.001030 -0.001036  0.005057
+  2F   1dxz      -0.001989  0.000047  0.001094  0.000000  0.000000  0.000000
+  2F   1dyz      -0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+  2F   1dx2y2     0.001831  0.009989  0.002895  0.001034  0.002226 -0.008759
+  2F   1dxy       0.001022 -0.000735  0.001889  0.000000  0.000000  0.000000
+  3F   1s         0.093497 -0.067232  0.172827  0.090407 -0.156434  0.072948
+  3F   2s         0.181876 -0.130784  0.336192  0.181571 -0.314179  0.156627
+  3F   3s         0.151314 -0.108808  0.279700  0.126871 -0.219530  0.110403
+  3F   1pz        0.013538 -0.000323 -0.007449  0.000000 -0.000000  0.000000
+  3F   1px        0.002680  0.014619  0.004237  0.000000 -0.000000 -0.000000
+  3F   1py        0.026459 -0.019026  0.048909  0.016755 -0.028991 -0.159149
+  3F   2pz       -0.009456  0.000225  0.005203 -0.000000  0.000000 -0.000000
+  3F   2px       -0.001872 -0.010211 -0.002960 -0.000000  0.000000 -0.000000
+  3F   2py       -0.028030  0.020156 -0.051812 -0.008440  0.014604  0.096509
+  3F   1dz2      -0.002745  0.001974 -0.005074 -0.001030  0.001035  0.005057
+  3F   1dxz      -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  3F   1dyz       0.001989 -0.000047 -0.001094  0.000000 -0.000000  0.000000
+  3F   1dx2y2    -0.004754  0.003419 -0.008788 -0.001036  0.002225  0.008759
+  3F   1dxy       0.000394  0.002148  0.000622  0.000000 -0.000000  0.000000
+  4F   1s        -0.093497  0.067232 -0.172827  0.090407 -0.156434  0.072948
+  4F   2s        -0.181876  0.130784 -0.336192  0.181571 -0.314179  0.156627
+  4F   3s        -0.151314  0.108808 -0.279700  0.126871 -0.219530  0.110403
+  4F   1pz        0.013538 -0.000323 -0.007449 -0.000000  0.000000 -0.000000
+  4F   1px        0.002680  0.014619  0.004237  0.000000  0.000000 -0.000000
+  4F   1py        0.026459 -0.019026  0.048909 -0.016755  0.028991  0.159149
+  4F   2pz       -0.009456  0.000225  0.005203  0.000000 -0.000000  0.000000
+  4F   2px       -0.001872 -0.010211 -0.002960 -0.000000  0.000000  0.000000
+  4F   2py       -0.028030  0.020156 -0.051812  0.008440 -0.014604 -0.096509
+  4F   1dz2       0.002745 -0.001974  0.005074 -0.001030  0.001035  0.005057
+  4F   1dxz      -0.000000  0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  4F   1dyz      -0.001989  0.000047  0.001094  0.000000 -0.000000  0.000000
+  4F   1dx2y2     0.004754 -0.003419  0.008788 -0.001036  0.002225  0.008759
+  4F   1dxy      -0.000394 -0.002148 -0.000622  0.000000  0.000000  0.000000
+  5F   1s        -0.181913  0.004335  0.100099 -0.180680 -0.000078  0.072948
+  5F   2s        -0.353867  0.008432  0.194718 -0.362873 -0.000156  0.156627
+  5F   3s        -0.294405  0.007015  0.161999 -0.253554 -0.000109  0.110403
+  5F   1pz       -0.051480  0.001227  0.028327 -0.033485 -0.000014 -0.159149
+  5F   1px        0.002680  0.014619  0.004237  0.000000  0.000000 -0.000000
+  5F   1py       -0.006958  0.005003 -0.012862 -0.000000  0.000000  0.000000
+  5F   2pz        0.054536 -0.001300 -0.030009  0.016867  0.000007  0.096509
+  5F   2px       -0.001872 -0.010211 -0.002960 -0.000000 -0.000000  0.000000
+  5F   2py        0.004860 -0.003495  0.008984  0.000000 -0.000000 -0.000000
+  5F   1dz2      -0.010681  0.000255  0.005877 -0.002823 -0.000001 -0.010114
+  5F   1dxz       0.000394  0.002148  0.000622  0.000000  0.000000 -0.000000
+  5F   1dyz      -0.001022  0.000735 -0.001889 -0.000000 -0.000000  0.000000
+  5F   1dx2y2     0.000000  0.000000  0.000000 -0.000000  0.000432  0.000000
+  5F   1dxy       0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  6F   1s         0.181913 -0.004335 -0.100099 -0.180680 -0.000078  0.072948
+  6F   2s         0.353867 -0.008432 -0.194718 -0.362873 -0.000156  0.156627
+  6F   3s         0.294405 -0.007015 -0.161999 -0.253554 -0.000109  0.110403
+  6F   1pz       -0.051480  0.001227  0.028327  0.033485  0.000014  0.159149
+  6F   1px        0.002680  0.014619  0.004237 -0.000000 -0.000000  0.000000
+  6F   1py       -0.006958  0.005003 -0.012862  0.000000 -0.000000 -0.000000
+  6F   2pz        0.054536 -0.001300 -0.030009 -0.016867 -0.000007 -0.096509
+  6F   2px       -0.001872 -0.010211 -0.002960  0.000000  0.000000 -0.000000
+  6F   2py        0.004860 -0.003495  0.008984 -0.000000  0.000000  0.000000
+  6F   1dz2       0.010681 -0.000255 -0.005877 -0.002823 -0.000001 -0.010114
+  6F   1dxz      -0.000394 -0.002148 -0.000622  0.000000  0.000000 -0.000000
+  6F   1dyz       0.001022 -0.000735  0.001889 -0.000000 -0.000000  0.000000
+  6F   1dx2y2    -0.000000 -0.000000 -0.000000 -0.000000  0.000432 -0.000000
+  6F   1dxy      -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+                     18        19        20        21        22        23   
+                  -0.93063  -0.93063  -0.93063  -0.84111  -0.84111  -0.84111
+                   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s         0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+  0S   2s         0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+  0S   3s        -0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  0S   4s         0.000000 -0.000000  0.000000 -0.000000  0.000000 -0.000000
+  0S   1pz       -0.142532  0.000308  0.076076 -0.000000 -0.000000 -0.000000
+  0S   1px       -0.056576  0.107582 -0.106434  0.000000 -0.000000 -0.000000
+  0S   1py       -0.050860 -0.120536 -0.094802  0.000000  0.000000 -0.000000
+  0S   2pz       -0.269057  0.000581  0.143607 -0.000000 -0.000000 -0.000000
+  0S   2px       -0.106799  0.203082 -0.200914  0.000000 -0.000000 -0.000000
+  0S   2py       -0.096008 -0.227535 -0.178956  0.000000  0.000000 -0.000000
+  0S   3pz       -0.090963  0.000196  0.048551  0.000000 -0.000000  0.000000
+  0S   3px       -0.036107  0.068659 -0.067926 -0.000000  0.000000 -0.000000
+  0S   3py       -0.032459 -0.076926 -0.060502  0.000000  0.000000 -0.000000
+  0S   1dz2      -0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  0S   1dxz       0.000000 -0.000000 -0.000000 -0.064674  0.099867 -0.007798
+  0S   1dyz       0.000000 -0.000000 -0.000000 -0.099018 -0.065140 -0.013006
+  0S   1dx2y2    -0.000000 -0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   1dxy       0.000000 -0.000000  0.000000  0.015154  0.000579 -0.118266
+  1F   1s         0.026406 -0.050211  0.049675 -0.000000  0.000000 -0.000000
+  1F   2s         0.057117 -0.108611  0.107451 -0.000000  0.000000 -0.000000
+  1F   3s         0.049678 -0.094465  0.093457 -0.000000 -0.000000 -0.000000
+  1F   1pz        0.128834 -0.000278 -0.068764  0.168247 -0.259799  0.020286
+  1F   1px       -0.107858  0.205096 -0.202907 -0.000000  0.000000 -0.000000
+  1F   1py        0.045972  0.108952  0.085691 -0.039422 -0.001507  0.307665
+  1F   2pz       -0.078739  0.000170  0.042027 -0.117682  0.181719 -0.014189
+  1F   2px        0.072496 -0.137854  0.136383  0.000000 -0.000000  0.000000
+  1F   2py       -0.028097 -0.066588 -0.052371  0.027574  0.001054 -0.215200
+  1F   1dz2       0.003263 -0.006205  0.006139  0.000000 -0.000000  0.000000
+  1F   1dxz       0.007732 -0.000017 -0.004127  0.006520 -0.010068  0.000786
+  1F   1dyz       0.000000 -0.000000 -0.000000 -0.001617 -0.001064 -0.000212
+  1F   1dx2y2    -0.005652  0.010747 -0.010633 -0.000000  0.000000 -0.000000
+  1F   1dxy       0.002759  0.006539  0.005143 -0.001528 -0.000058  0.011923
+  2F   1s        -0.026406  0.050211 -0.049675 -0.000000  0.000000 -0.000000
+  2F   2s        -0.057117  0.108611 -0.107451 -0.000000  0.000000 -0.000000
+  2F   3s        -0.049678  0.094465 -0.093457 -0.000000 -0.000000 -0.000000
+  2F   1pz        0.128834 -0.000278 -0.068764 -0.168247  0.259799 -0.020286
+  2F   1px       -0.107858  0.205096 -0.202907  0.000000 -0.000000  0.000000
+  2F   1py        0.045972  0.108952  0.085691  0.039422  0.001507 -0.307665
+  2F   2pz       -0.078739  0.000170  0.042027  0.117682 -0.181719  0.014189
+  2F   2px        0.072496 -0.137854  0.136383 -0.000000  0.000000 -0.000000
+  2F   2py       -0.028097 -0.066588 -0.052371 -0.027574 -0.001054  0.215200
+  2F   1dz2      -0.003263  0.006205 -0.006139  0.000000 -0.000000  0.000000
+  2F   1dxz      -0.007732  0.000017  0.004127  0.006520 -0.010068  0.000786
+  2F   1dyz      -0.000000 -0.000000  0.000000 -0.001617 -0.001064 -0.000212
+  2F   1dx2y2     0.005652 -0.010747  0.010633 -0.000000  0.000000 -0.000000
+  2F   1dxy      -0.002759 -0.006539 -0.005143 -0.001528 -0.000058  0.011923
+  3F   1s         0.023738  0.056257  0.044246 -0.000000 -0.000000 -0.000000
+  3F   2s         0.051346  0.121688  0.095708 -0.000000 -0.000000 -0.000000
+  3F   3s         0.044659  0.105840  0.083243 -0.000000 -0.000000 -0.000000
+  3F   1pz        0.128834 -0.000278 -0.068764  0.257591  0.169459  0.033836
+  3F   1px        0.051139 -0.097243  0.096205 -0.039422 -0.001507  0.307665
+  3F   1py       -0.096960 -0.229792 -0.180731  0.000000 -0.000000  0.000000
+  3F   2pz       -0.078739  0.000170  0.042027 -0.180175 -0.118530 -0.023667
+  3F   2px       -0.031255  0.059432 -0.058797  0.027574  0.001054 -0.215200
+  3F   2py        0.065171  0.154453  0.121477 -0.000000  0.000000 -0.000000
+  3F   1dz2       0.002933  0.006952  0.005468 -0.000000  0.000000 -0.000000
+  3F   1dxz      -0.000000  0.000000  0.000000 -0.001056  0.001631 -0.000127
+  3F   1dyz       0.007732 -0.000017 -0.004127  0.009983  0.006567  0.001311
+  3F   1dx2y2     0.005081  0.012041  0.009471 -0.000000  0.000000 -0.000000
+  3F   1dxy       0.003069 -0.005836  0.005774 -0.001528 -0.000058  0.011923
+  4F   1s        -0.023738 -0.056257 -0.044246 -0.000000 -0.000000 -0.000000
+  4F   2s        -0.051346 -0.121688 -0.095708 -0.000000 -0.000000 -0.000000
+  4F   3s        -0.044659 -0.105840 -0.083243 -0.000000 -0.000000 -0.000000
+  4F   1pz        0.128834 -0.000278 -0.068764 -0.257591 -0.169459 -0.033836
+  4F   1px        0.051139 -0.097243  0.096205  0.039422  0.001507 -0.307665
+  4F   1py       -0.096960 -0.229792 -0.180731 -0.000000  0.000000 -0.000000
+  4F   2pz       -0.078739  0.000170  0.042027  0.180175  0.118530  0.023667
+  4F   2px       -0.031255  0.059432 -0.058797 -0.027574 -0.001054  0.215200
+  4F   2py        0.065171  0.154453  0.121477  0.000000 -0.000000  0.000000
+  4F   1dz2      -0.002933 -0.006952 -0.005468 -0.000000  0.000000 -0.000000
+  4F   1dxz      -0.000000 -0.000000  0.000000 -0.001056  0.001631 -0.000127
+  4F   1dyz      -0.007732  0.000017  0.004127  0.009983  0.006567  0.001311
+  4F   1dx2y2    -0.005081 -0.012041 -0.009471 -0.000000  0.000000 -0.000000
+  4F   1dxy      -0.003069  0.005836 -0.005774 -0.001528 -0.000058  0.011923
+  5F   1s         0.066523 -0.000144 -0.035506 -0.000000 -0.000000 -0.000000
+  5F   2s         0.143894 -0.000311 -0.076803 -0.000000 -0.000000 -0.000000
+  5F   3s         0.125154 -0.000270 -0.066800 -0.000000 -0.000000 -0.000000
+  5F   1pz       -0.271725  0.000586  0.145032  0.000000 -0.000000  0.000000
+  5F   1px        0.051139 -0.097243  0.096205  0.168247 -0.259799  0.020286
+  5F   1py        0.045972  0.108952  0.085691  0.257591  0.169459  0.033836
+  5F   2pz        0.182638 -0.000394 -0.097482 -0.000000  0.000000 -0.000000
+  5F   2px       -0.031255  0.059432 -0.058797 -0.117682  0.181719 -0.014189
+  5F   2py       -0.028097 -0.066588 -0.052371 -0.180175 -0.118530 -0.023667
+  5F   1dz2      -0.016442  0.000035  0.008776  0.000000 -0.000000  0.000000
+  5F   1dxz       0.003069 -0.005836  0.005774  0.006520 -0.010068  0.000786
+  5F   1dyz       0.002759  0.006539  0.005143  0.009983  0.006567  0.001311
+  5F   1dx2y2     0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  5F   1dxy       0.000000  0.000000  0.000000  0.000248  0.000009 -0.001932
+  6F   1s        -0.066523  0.000144  0.035506 -0.000000 -0.000000 -0.000000
+  6F   2s        -0.143894  0.000311  0.076803 -0.000000 -0.000000 -0.000000
+  6F   3s        -0.125154  0.000270  0.066800 -0.000000 -0.000000 -0.000000
+  6F   1pz       -0.271725  0.000586  0.145032 -0.000000  0.000000 -0.000000
+  6F   1px        0.051139 -0.097243  0.096205 -0.168247  0.259799 -0.020286
+  6F   1py        0.045972  0.108952  0.085691 -0.257591 -0.169459 -0.033836
+  6F   2pz        0.182638 -0.000394 -0.097482  0.000000 -0.000000  0.000000
+  6F   2px       -0.031255  0.059432 -0.058797  0.117682 -0.181719  0.014189
+  6F   2py       -0.028097 -0.066588 -0.052371  0.180175  0.118530  0.023667
+  6F   1dz2       0.016442 -0.000035 -0.008776  0.000000 -0.000000  0.000000
+  6F   1dxz      -0.003069  0.005836 -0.005774  0.006520 -0.010068  0.000786
+  6F   1dyz      -0.002759 -0.006539 -0.005143  0.009983  0.006567  0.001311
+  6F   1dx2y2    -0.000000 -0.000000  0.000000 -0.000000  0.000000 -0.000000
+  6F   1dxy      -0.000000  0.000000 -0.000000  0.000248  0.000009 -0.001932
+                     24        25        26        27        28        29   
+                  -0.74442  -0.74442  -0.73462  -0.73462  -0.73462  -0.72158
+                   2.00000   2.00000   2.00000   2.00000   2.00000   2.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s         0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  0S   2s         0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  0S   3s        -0.000000  0.000000  0.000000  0.000000  0.000000 -0.000000
+  0S   4s        -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  0S   1pz       -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.016962
+  0S   1px        0.000000  0.000000  0.000000  0.000000  0.000000  0.053033
+  0S   1py        0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.021030
+  0S   2pz       -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.039028
+  0S   2px        0.000000  0.000000  0.000000  0.000000 -0.000000  0.122025
+  0S   2py        0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.048389
+  0S   3pz       -0.000000  0.000000 -0.000000 -0.000000 -0.000000  0.052227
+  0S   3px       -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.163292
+  0S   3py        0.000000  0.000000  0.000000 -0.000000  0.000000 -0.064754
+  0S   1dz2      -0.234501 -0.000102  0.000000 -0.000000  0.000000  0.000000
+  0S   1dxz      -0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1dyz      -0.000000  0.000000 -0.000000  0.000000  0.000000  0.000000
+  0S   1dx2y2     0.000102 -0.234501 -0.000000 -0.000000 -0.000000  0.000000
+  0S   1dxy      -0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  1F   1s        -0.011913  0.020613 -0.000000 -0.000000 -0.000000 -0.002924
+  1F   2s        -0.023225  0.040187 -0.000000 -0.000000 -0.000000 -0.024293
+  1F   3s        -0.036138  0.062530 -0.000000 -0.000000 -0.000000  0.092484
+  1F   1pz        0.000000  0.000000 -0.122224  0.001586  0.318794 -0.084094
+  1F   1px        0.184292 -0.318883  0.000000  0.000000 -0.000000  0.208917
+  1F   1py        0.000000 -0.000000  0.211568 -0.254995  0.082382  0.104265
+  1F   2pz       -0.000000 -0.000000  0.086802 -0.001126 -0.226404  0.054289
+  1F   2px       -0.113813  0.196931 -0.000000 -0.000000  0.000000 -0.195219
+  1F   2py       -0.000000  0.000000 -0.150254  0.181095 -0.058507 -0.067310
+  1F   1dz2      -0.003160  0.003636 -0.001696 -0.001615 -0.000642 -0.008008
+  1F   1dxz       0.000000  0.000000 -0.004035  0.000052  0.010523 -0.001926
+  1F   1dyz      -0.000000  0.000000 -0.000000  0.000000  0.000000 -0.000000
+  1F   1dx2y2     0.003641 -0.007356 -0.000979 -0.000932 -0.000371  0.013870
+  1F   1dxy       0.000000 -0.000000  0.006984 -0.008417  0.002719  0.002388
+  2F   1s        -0.011913  0.020613  0.000000  0.000000  0.000000  0.002924
+  2F   2s        -0.023225  0.040187  0.000000  0.000000  0.000000  0.024293
+  2F   3s        -0.036138  0.062530  0.000000  0.000000  0.000000 -0.092484
+  2F   1pz       -0.000000 -0.000000 -0.122224  0.001586  0.318794 -0.084094
+  2F   1px       -0.184292  0.318883  0.000000  0.000000 -0.000000  0.208917
+  2F   1py        0.000000 -0.000000  0.211568 -0.254995  0.082382  0.104265
+  2F   2pz        0.000000  0.000000  0.086802 -0.001126 -0.226404  0.054289
+  2F   2px        0.113813 -0.196931 -0.000000 -0.000000  0.000000 -0.195219
+  2F   2py       -0.000000  0.000000 -0.150254  0.181095 -0.058507 -0.067310
+  2F   1dz2      -0.003160  0.003636  0.001696  0.001615  0.000642  0.008008
+  2F   1dxz       0.000000  0.000000  0.004035 -0.000052 -0.010523  0.001926
+  2F   1dyz      -0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  2F   1dx2y2     0.003641 -0.007356  0.000979  0.000932  0.000371 -0.013870
+  2F   1dxy      -0.000000  0.000000 -0.006984  0.008417 -0.002719 -0.002388
+  3F   1s        -0.011895 -0.020623 -0.000000 -0.000000  0.000000 -0.001160
+  3F   2s        -0.023190 -0.040207 -0.000000 -0.000000  0.000000 -0.009634
+  3F   3s        -0.036084 -0.062562 -0.000000  0.000000  0.000000  0.036675
+  3F   1pz       -0.000000 -0.000000  0.122224 -0.001586 -0.318794 -0.084094
+  3F   1px        0.000000  0.000000 -0.238476 -0.227036 -0.090301  0.262929
+  3F   1py        0.184014  0.319043 -0.000000  0.000000 -0.000000  0.082847
+  3F   2pz        0.000000  0.000000 -0.086802  0.001126  0.226404  0.054289
+  3F   2px       -0.000000 -0.000000  0.169363  0.161239  0.064131 -0.169739
+  3F   2py       -0.113641 -0.197030  0.000000 -0.000000  0.000000 -0.077414
+  3F   1dz2      -0.003156 -0.003639  0.001505 -0.001813  0.000586 -0.003175
+  3F   1dxz      -0.000000  0.000000 -0.000000  0.000000  0.000000  0.000000
+  3F   1dyz      -0.000000 -0.000000  0.004035 -0.000052 -0.010523 -0.001926
+  3F   1dx2y2    -0.003634 -0.007360 -0.000869  0.001047 -0.000338 -0.005500
+  3F   1dxy       0.000000  0.000000 -0.007872 -0.007494 -0.002981  0.006021
+  4F   1s        -0.011895 -0.020623  0.000000  0.000000 -0.000000  0.001160
+  4F   2s        -0.023190 -0.040207  0.000000  0.000000 -0.000000  0.009634
+  4F   3s        -0.036084 -0.062562  0.000000 -0.000000 -0.000000 -0.036675
+  4F   1pz        0.000000  0.000000  0.122224 -0.001586 -0.318794 -0.084094
+  4F   1px       -0.000000  0.000000 -0.238476 -0.227036 -0.090301  0.262929
+  4F   1py       -0.184014 -0.319043 -0.000000  0.000000 -0.000000  0.082847
+  4F   2pz       -0.000000 -0.000000 -0.086802  0.001126  0.226404  0.054289
+  4F   2px        0.000000 -0.000000  0.169363  0.161239  0.064131 -0.169739
+  4F   2py        0.113641  0.197030  0.000000 -0.000000  0.000000 -0.077414
+  4F   1dz2      -0.003156 -0.003639 -0.001505  0.001813 -0.000586  0.003175
+  4F   1dxz      -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  4F   1dyz      -0.000000 -0.000000 -0.004035  0.000052  0.010523  0.001926
+  4F   1dx2y2    -0.003634 -0.007360  0.000869 -0.001047  0.000338  0.005500
+  4F   1dxy       0.000000 -0.000000  0.007872  0.007494  0.002981 -0.006021
+  5F   1s         0.023808  0.000010  0.000000  0.000000  0.000000  0.000935
+  5F   2s         0.046416  0.000020  0.000000 -0.000000  0.000000  0.007770
+  5F   3s         0.072222  0.000031  0.000000  0.000000  0.000000 -0.029580
+  5F   1pz       -0.368307 -0.000161  0.000000  0.000000  0.000000 -0.066819
+  5F   1px        0.000000 -0.000000  0.238476  0.227036  0.090301  0.262929
+  5F   1py        0.000000  0.000000 -0.211568  0.254995 -0.082382  0.104265
+  5F   2pz        0.227454  0.000099 -0.000000 -0.000000 -0.000000  0.062438
+  5F   2px       -0.000000  0.000000 -0.169363 -0.161239 -0.064131 -0.169739
+  5F   2py       -0.000000 -0.000000  0.150254 -0.181095  0.058507 -0.067310
+  5F   1dz2      -0.009458 -0.000004  0.000000  0.000000  0.000000 -0.005122
+  5F   1dxz       0.000000 -0.000000  0.007872  0.007494  0.002981  0.006021
+  5F   1dyz       0.000000  0.000000 -0.006984  0.008417 -0.002719  0.002388
+  5F   1dx2y2     0.000000 -0.001058  0.001004 -0.000013 -0.002618 -0.000000
+  5F   1dxy       0.000000  0.000000 -0.000000  0.000000 -0.000000  0.000000
+  6F   1s         0.023808  0.000010 -0.000000 -0.000000 -0.000000 -0.000935
+  6F   2s         0.046416  0.000020 -0.000000  0.000000 -0.000000 -0.007770
+  6F   3s         0.072222  0.000031 -0.000000 -0.000000 -0.000000  0.029580
+  6F   1pz        0.368307  0.000161 -0.000000  0.000000  0.000000 -0.066819
+  6F   1px       -0.000000  0.000000  0.238476  0.227036  0.090301  0.262929
+  6F   1py       -0.000000 -0.000000 -0.211568  0.254995 -0.082382  0.104265
+  6F   2pz       -0.227454 -0.000099 -0.000000 -0.000000 -0.000000  0.062438
+  6F   2px        0.000000 -0.000000 -0.169363 -0.161239 -0.064131 -0.169739
+  6F   2py        0.000000  0.000000  0.150254 -0.181095  0.058507 -0.067310
+  6F   1dz2      -0.009458 -0.000004 -0.000000 -0.000000 -0.000000  0.005122
+  6F   1dxz       0.000000 -0.000000 -0.007872 -0.007494 -0.002981 -0.006021
+  6F   1dyz       0.000000  0.000000  0.006984 -0.008417  0.002719 -0.002388
+  6F   1dx2y2     0.000000 -0.001058 -0.001004  0.000013  0.002618  0.000000
+  6F   1dxy      -0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+                     30        31        32        33        34        35   
+                  -0.72158  -0.72158  -0.68745  -0.68745  -0.68745   0.15546
+                   2.00000   2.00000   2.00000   2.00000   2.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.000000 -0.000000  0.000000  0.000000  0.000000  0.078649
+  0S   2s        -0.000000 -0.000000  0.000000  0.000000  0.000000  0.553854
+  0S   3s        -0.000000  0.000000 -0.000000 -0.000000 -0.000000 -1.103964
+  0S   4s         0.000000 -0.000000  0.000000  0.000000  0.000000 -0.740577
+  0S   1pz        0.000488  0.057049  0.000000  0.000000  0.000000  0.000000
+  0S   1px        0.022074  0.015579 -0.000000  0.000000  0.000000 -0.000000
+  0S   1py       -0.055272  0.006726  0.000000 -0.000000 -0.000000  0.000000
+  0S   2pz        0.001124  0.131264  0.000000  0.000000  0.000000 -0.000000
+  0S   2px        0.050791  0.035846 -0.000000  0.000000  0.000000  0.000000
+  0S   2py       -0.127176  0.015476  0.000000 -0.000000 -0.000000  0.000000
+  0S   3pz       -0.001504 -0.175656 -0.000000  0.000000  0.000000  0.000000
+  0S   3px       -0.067968 -0.047969 -0.000000  0.000000  0.000000 -0.000000
+  0S   3py        0.170186 -0.020710  0.000000 -0.000000  0.000000  0.000000
+  0S   1dz2       0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1dxz       0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1dyz       0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  0S   1dx2y2     0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  0S   1dxy      -0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  1F   1s        -0.001217 -0.000859  0.000000  0.000000  0.000000  0.045190
+  1F   2s        -0.010112 -0.007136  0.000000  0.000000  0.000000  0.090743
+  1F   3s         0.038495  0.027168  0.000000  0.000000  0.000000  0.233591
+  1F   1pz        0.002421  0.282838 -0.078548 -0.226801 -0.263444 -0.000000
+  1F   1px        0.086959  0.061372 -0.000000 -0.000000 -0.000000  0.235304
+  1F   1py       -0.274029  0.033346  0.341941 -0.001781 -0.100419  0.000000
+  1F   2pz       -0.001563 -0.182591  0.054462  0.157256  0.182663 -0.000000
+  1F   2px       -0.081257 -0.057348  0.000000  0.000000  0.000000 -0.275679
+  1F   2py        0.176904 -0.021527 -0.237091  0.001235  0.069627 -0.000000
+  1F   1dz2      -0.003333 -0.002352  0.000000  0.000000  0.000000  0.001770
+  1F   1dxz       0.000055  0.006477 -0.002215 -0.006395 -0.007429 -0.000000
+  1F   1dyz       0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  1F   1dx2y2     0.005773  0.004074 -0.000000 -0.000000 -0.000000 -0.003065
+  1F   1dxy      -0.006275  0.000764  0.009642 -0.000050 -0.002832  0.000000
+  2F   1s         0.001217  0.000859  0.000000  0.000000  0.000000  0.045190
+  2F   2s         0.010112  0.007136  0.000000  0.000000  0.000000  0.090743
+  2F   3s        -0.038495 -0.027168  0.000000  0.000000  0.000000  0.233591
+  2F   1pz        0.002421  0.282838  0.078548  0.226801  0.263444  0.000000
+  2F   1px        0.086959  0.061372  0.000000  0.000000  0.000000 -0.235304
+  2F   1py       -0.274029  0.033346 -0.341941  0.001781  0.100419 -0.000000
+  2F   2pz       -0.001563 -0.182591 -0.054462 -0.157256 -0.182663  0.000000
+  2F   2px       -0.081257 -0.057348 -0.000000 -0.000000 -0.000000  0.275679
+  2F   2py        0.176904 -0.021527  0.237091 -0.001235 -0.069627  0.000000
+  2F   1dz2       0.003333  0.002352  0.000000  0.000000  0.000000  0.001770
+  2F   1dxz      -0.000055 -0.006477 -0.002215 -0.006395 -0.007429 -0.000000
+  2F   1dyz       0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  2F   1dx2y2    -0.005773 -0.004074 -0.000000 -0.000000 -0.000000 -0.003065
+  2F   1dxy       0.006275 -0.000764  0.009642 -0.000050 -0.002832  0.000000
+  3F   1s         0.003048 -0.000371 -0.000000  0.000000 -0.000000  0.045190
+  3F   2s         0.025319 -0.003081 -0.000000  0.000000 -0.000000  0.090743
+  3F   3s        -0.096388  0.011729 -0.000000  0.000000 -0.000000  0.233591
+  3F   1pz        0.002421  0.282838  0.062589 -0.274899  0.218001  0.000000
+  3F   1px        0.109441  0.077238 -0.341941  0.001781  0.100419 -0.000000
+  3F   1py       -0.217737  0.026496  0.000000  0.000000  0.000000  0.235304
+  3F   2pz       -0.001563 -0.182591 -0.043397  0.190605 -0.151154  0.000000
+  3F   2px       -0.070652 -0.049862  0.237091 -0.001235 -0.069627  0.000000
+  3F   2py        0.203460 -0.024759 -0.000000 -0.000000 -0.000000 -0.275679
+  3F   1dz2       0.008346 -0.001016 -0.000000  0.000000 -0.000000  0.001770
+  3F   1dxz      -0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  3F   1dyz       0.000055  0.006477  0.001765 -0.007752  0.006147 -0.000000
+  3F   1dx2y2     0.014455 -0.001759 -0.000000 -0.000000 -0.000000  0.003065
+  3F   1dxy       0.002506  0.001769 -0.009642  0.000050  0.002832 -0.000000
+  4F   1s        -0.003048  0.000371 -0.000000  0.000000 -0.000000  0.045190
+  4F   2s        -0.025319  0.003081 -0.000000  0.000000 -0.000000  0.090743
+  4F   3s         0.096388 -0.011729 -0.000000  0.000000 -0.000000  0.233591
+  4F   1pz        0.002421  0.282838 -0.062589  0.274899 -0.218001 -0.000000
+  4F   1px        0.109441  0.077238  0.341941 -0.001781 -0.100419 -0.000000
+  4F   1py       -0.217737  0.026496 -0.000000 -0.000000 -0.000000 -0.235304
+  4F   2pz       -0.001563 -0.182591  0.043397 -0.190605  0.151154 -0.000000
+  4F   2px       -0.070652 -0.049862 -0.237091  0.001235  0.069627  0.000000
+  4F   2py        0.203460 -0.024759  0.000000  0.000000  0.000000  0.275679
+  4F   1dz2      -0.008346  0.001016 -0.000000  0.000000 -0.000000  0.001770
+  4F   1dxz       0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  4F   1dyz      -0.000055 -0.006477  0.001765 -0.007752  0.006147 -0.000000
+  4F   1dx2y2    -0.014455  0.001759 -0.000000 -0.000000 -0.000000  0.003065
+  4F   1dxy      -0.002506 -0.001769 -0.009642  0.000050  0.002832  0.000000
+  5F   1s        -0.000027 -0.003146  0.000000  0.000000  0.000000  0.045190
+  5F   2s        -0.000224 -0.026133  0.000000  0.000000  0.000000  0.090743
+  5F   3s         0.000852  0.099487  0.000000  0.000000  0.000000  0.233591
+  5F   1pz        0.001924  0.224736 -0.000000  0.000000  0.000000  0.235304
+  5F   1px        0.109441  0.077238  0.078548  0.226801  0.263444  0.000000
+  5F   1py       -0.274029  0.033346 -0.062589  0.274899 -0.218001  0.000000
+  5F   2pz       -0.001798 -0.210001  0.000000 -0.000000 -0.000000 -0.275679
+  5F   2px       -0.070652 -0.049862 -0.054462 -0.157256 -0.182663  0.000000
+  5F   2py        0.176904 -0.021527  0.043397 -0.190605  0.151154 -0.000000
+  5F   1dz2       0.000147  0.017228 -0.000000  0.000000  0.000000 -0.003540
+  5F   1dxz       0.002506  0.001769  0.002215  0.006395  0.007429 -0.000000
+  5F   1dyz      -0.006275  0.000764 -0.001765  0.007752 -0.006147  0.000000
+  5F   1dx2y2     0.000000  0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  5F   1dxy      -0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  6F   1s         0.000027  0.003146  0.000000  0.000000  0.000000  0.045190
+  6F   2s         0.000224  0.026133  0.000000  0.000000  0.000000  0.090743
+  6F   3s        -0.000852 -0.099487  0.000000  0.000000  0.000000  0.233591
+  6F   1pz        0.001924  0.224736  0.000000 -0.000000 -0.000000 -0.235304
+  6F   1px        0.109441  0.077238 -0.078548 -0.226801 -0.263444 -0.000000
+  6F   1py       -0.274029  0.033346  0.062589 -0.274899  0.218001 -0.000000
+  6F   2pz       -0.001798 -0.210001 -0.000000  0.000000  0.000000  0.275679
+  6F   2px       -0.070652 -0.049862  0.054462  0.157256  0.182663 -0.000000
+  6F   2py        0.176904 -0.021527 -0.043397  0.190605 -0.151154  0.000000
+  6F   1dz2      -0.000147 -0.017228 -0.000000  0.000000 -0.000000 -0.003540
+  6F   1dxz      -0.002506 -0.001769  0.002215  0.006395  0.007429 -0.000000
+  6F   1dyz       0.006275 -0.000764 -0.001765  0.007752 -0.006147  0.000000
+  6F   1dx2y2    -0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  6F   1dxy      -0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+                     36        37        38        39        40        41   
+                   0.35686   0.35686   0.35686   0.48966   0.71561   0.71561
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.000000  0.000000 -0.000000  0.030464 -0.000000  0.000000
+  0S   2s        -0.000000  0.000000 -0.000000  0.246624 -0.000000  0.000000
+  0S   3s         0.000000 -0.000000 -0.000000 -2.338884  0.000000  0.000000
+  0S   4s        -0.000000  0.000000  0.000000  5.011266  0.000000 -0.000000
+  0S   1pz       -0.076561 -0.001720  0.281267 -0.000000  0.000000 -0.000000
+  0S   1px        0.098587  0.272844  0.028503 -0.000000 -0.000000 -0.000000
+  0S   1py        0.263429 -0.102611  0.071078  0.000000  0.000000  0.000000
+  0S   2pz       -0.170411 -0.003828  0.626055  0.000000  0.000000 -0.000000
+  0S   2px        0.219439  0.607306  0.063444 -0.000000 -0.000000 -0.000000
+  0S   2py        0.586349 -0.228394  0.158207  0.000000  0.000000  0.000000
+  0S   3pz       -0.388254 -0.008721  1.426362 -0.000000 -0.000000 -0.000000
+  0S   3px        0.499956  1.383646  0.144547  0.000000  0.000000  0.000000
+  0S   3py        1.335900 -0.520359  0.360449 -0.000000 -0.000000 -0.000000
+  0S   1dz2       0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+  0S   1dxz      -0.000000  0.000000  0.000000  0.000000  0.931733  0.114747
+  0S   1dyz       0.000000 -0.000000 -0.000000 -0.000000  0.113152 -0.936582
+  0S   1dx2y2     0.000000 -0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  0S   1dxy      -0.000000 -0.000000 -0.000000 -0.000000 -0.097552  0.009616
+  1F   1s        -0.029343 -0.081207 -0.008484 -0.051540  0.000000  0.000000
+  1F   2s        -0.054940 -0.152047 -0.015884 -0.044355  0.000000  0.000000
+  1F   3s        -0.233251 -0.645530 -0.067437 -0.880646 -0.000000  0.000000
+  1F   1pz       -0.031122 -0.000699  0.114334 -0.000000  0.209765  0.025834
+  1F   1px       -0.096727 -0.267697 -0.027966  0.053797 -0.000000  0.000000
+  1F   1py        0.107083 -0.041711  0.028893 -0.000000 -0.021962  0.002165
+  1F   2pz        0.047254  0.001061 -0.173601 -0.000000 -0.019887 -0.002449
+  1F   2px        0.166960  0.462068  0.048271  0.365564 -0.000000 -0.000000
+  1F   2py       -0.162591  0.063332 -0.043870 -0.000000  0.002082 -0.000205
+  1F   1dz2      -0.001075 -0.002974 -0.000311  0.012629  0.000000 -0.000000
+  1F   1dxz       0.003396  0.000076 -0.012478  0.000000 -0.042485 -0.005232
+  1F   1dyz       0.000000 -0.000000  0.000000 -0.000000  0.001657 -0.013712
+  1F   1dx2y2     0.001861  0.005151  0.000538 -0.021874 -0.000000  0.000000
+  1F   1dxy      -0.011687  0.004552 -0.003153 -0.000000  0.004448 -0.000438
+  2F   1s         0.029343  0.081207  0.008484 -0.051540  0.000000  0.000000
+  2F   2s         0.054940  0.152047  0.015884 -0.044355  0.000000  0.000000
+  2F   3s         0.233251  0.645530  0.067437 -0.880646 -0.000000  0.000000
+  2F   1pz       -0.031122 -0.000699  0.114334  0.000000 -0.209765 -0.025834
+  2F   1px       -0.096727 -0.267697 -0.027966 -0.053797  0.000000 -0.000000
+  2F   1py        0.107083 -0.041711  0.028893  0.000000  0.021962 -0.002165
+  2F   2pz        0.047254  0.001061 -0.173601  0.000000  0.019887  0.002449
+  2F   2px        0.166960  0.462068  0.048271 -0.365564  0.000000  0.000000
+  2F   2py       -0.162591  0.063332 -0.043870  0.000000 -0.002082  0.000205
+  2F   1dz2       0.001075  0.002974  0.000311  0.012629  0.000000 -0.000000
+  2F   1dxz      -0.003396 -0.000076  0.012478  0.000000 -0.042485 -0.005232
+  2F   1dyz      -0.000000  0.000000 -0.000000 -0.000000  0.001657 -0.013712
+  2F   1dx2y2    -0.001861 -0.005151 -0.000538 -0.021874 -0.000000  0.000000
+  2F   1dxy       0.011687 -0.004552  0.003153  0.000000  0.004448 -0.000438
+  3F   1s        -0.078405  0.030540 -0.021155 -0.051540  0.000000 -0.000000
+  3F   2s        -0.146800  0.057182 -0.039609 -0.044355  0.000000 -0.000000
+  3F   3s        -0.623254  0.242770 -0.168165 -0.880646 -0.000000  0.000000
+  3F   1pz       -0.031122 -0.000699  0.114334 -0.000000  0.025474 -0.210856
+  3F   1px        0.040075  0.110910  0.011587 -0.000000 -0.021962  0.002165
+  3F   1py       -0.258459  0.100675 -0.069737  0.053797 -0.000000 -0.000000
+  3F   2pz        0.047254  0.001061 -0.173601 -0.000000 -0.002415  0.019991
+  3F   2px       -0.060849 -0.168402 -0.017593 -0.000000  0.002082 -0.000205
+  3F   2py        0.446123 -0.173774  0.120372  0.365564  0.000000 -0.000000
+  3F   1dz2      -0.002871  0.001118 -0.000775  0.012629  0.000000 -0.000000
+  3F   1dxz       0.000000  0.000000  0.000000  0.000000  0.013641  0.001680
+  3F   1dyz       0.003396  0.000076 -0.012478  0.000000 -0.005160  0.042706
+  3F   1dx2y2    -0.004973  0.001937 -0.001342  0.021874 -0.000000 -0.000000
+  3F   1dxy      -0.004374 -0.012104 -0.001265  0.000000  0.004448 -0.000438
+  4F   1s         0.078405 -0.030540  0.021155 -0.051540  0.000000 -0.000000
+  4F   2s         0.146800 -0.057182  0.039609 -0.044355  0.000000 -0.000000
+  4F   3s         0.623254 -0.242770  0.168165 -0.880646 -0.000000  0.000000
+  4F   1pz       -0.031122 -0.000699  0.114334  0.000000 -0.025474  0.210856
+  4F   1px        0.040075  0.110910  0.011587  0.000000  0.021962 -0.002165
+  4F   1py       -0.258459  0.100675 -0.069737 -0.053797  0.000000  0.000000
+  4F   2pz        0.047254  0.001061 -0.173601  0.000000  0.002415 -0.019991
+  4F   2px       -0.060849 -0.168402 -0.017593 -0.000000 -0.002082  0.000205
+  4F   2py        0.446123 -0.173774  0.120372 -0.365564 -0.000000  0.000000
+  4F   1dz2       0.002871 -0.001118  0.000775  0.012629  0.000000 -0.000000
+  4F   1dxz      -0.000000 -0.000000 -0.000000  0.000000  0.013641  0.001680
+  4F   1dyz      -0.003396 -0.000076  0.012478  0.000000 -0.005160  0.042706
+  4F   1dx2y2     0.004973 -0.001937  0.001342  0.021874 -0.000000 -0.000000
+  4F   1dxy       0.004374  0.012104  0.001265 -0.000000  0.004448 -0.000438
+  5F   1s         0.022787  0.000512 -0.083714 -0.051540 -0.000000  0.000000
+  5F   2s         0.042665  0.000958 -0.156741 -0.044355 -0.000000 -0.000000
+  5F   3s         0.181137  0.004069 -0.665459 -0.880646  0.000000  0.000000
+  5F   1pz        0.075116  0.001687 -0.275961  0.053797 -0.000000  0.000000
+  5F   1px        0.040075  0.110910  0.011587  0.000000  0.209765  0.025834
+  5F   1py        0.107083 -0.041711  0.028893 -0.000000  0.025474 -0.210856
+  5F   2pz       -0.129657 -0.002912  0.476333  0.365564  0.000000 -0.000000
+  5F   2px       -0.060849 -0.168402 -0.017593  0.000000 -0.019887 -0.002449
+  5F   2py       -0.162591  0.063332 -0.043870 -0.000000 -0.002415  0.019991
+  5F   1dz2      -0.001669 -0.000037  0.006132 -0.025258  0.000000  0.000000
+  5F   1dxz      -0.004374 -0.012104 -0.001265 -0.000000 -0.042485 -0.005232
+  5F   1dyz      -0.011687  0.004552 -0.003153  0.000000 -0.005160  0.042706
+  5F   1dx2y2    -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  5F   1dxy       0.000000  0.000000  0.000000 -0.000000 -0.001428  0.000141
+  6F   1s        -0.022787 -0.000512  0.083714 -0.051540 -0.000000  0.000000
+  6F   2s        -0.042665 -0.000958  0.156741 -0.044355 -0.000000 -0.000000
+  6F   3s        -0.181137 -0.004069  0.665459 -0.880646  0.000000  0.000000
+  6F   1pz        0.075116  0.001687 -0.275961 -0.053797  0.000000 -0.000000
+  6F   1px        0.040075  0.110910  0.011587 -0.000000 -0.209765 -0.025834
+  6F   1py        0.107083 -0.041711  0.028893  0.000000 -0.025474  0.210856
+  6F   2pz       -0.129657 -0.002912  0.476333 -0.365564 -0.000000  0.000000
+  6F   2px       -0.060849 -0.168402 -0.017593 -0.000000  0.019887  0.002449
+  6F   2py       -0.162591  0.063332 -0.043870  0.000000  0.002415 -0.019991
+  6F   1dz2       0.001669  0.000037 -0.006132 -0.025258  0.000000  0.000000
+  6F   1dxz       0.004374  0.012104  0.001265 -0.000000 -0.042485 -0.005232
+  6F   1dyz       0.011687 -0.004552  0.003153  0.000000 -0.005160  0.042706
+  6F   1dx2y2     0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  6F   1dxy      -0.000000 -0.000000 -0.000000 -0.000000 -0.001428  0.000141
+                     42        43        44        45        46        47   
+                   0.71561   0.82908   0.82908   0.82908   1.16497   1.16497
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s         0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   2s         0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   3s         0.000000 -0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   4s        -0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1pz       -0.000000  0.027291 -0.003268 -0.273800  0.000000 -0.000000
+  0S   1px       -0.000000 -0.015703  0.274685 -0.004843 -0.000000  0.000000
+  0S   1py        0.000000 -0.273369 -0.016105 -0.027055 -0.000000  0.000000
+  0S   2pz       -0.000000  0.112522 -0.013473 -1.128912 -0.000000 -0.000000
+  0S   2px       -0.000000 -0.064747  1.132561 -0.019970 -0.000000  0.000000
+  0S   2py        0.000000 -1.127134 -0.066403 -0.111553 -0.000000  0.000000
+  0S   3pz        0.000000 -0.261767  0.031342  2.626251  0.000000  0.000000
+  0S   3px       -0.000000  0.150624 -2.634740  0.046457  0.000000 -0.000000
+  0S   3py       -0.000000  2.622116  0.154478  0.259511  0.000000  0.000000
+  0S   1dz2      -0.000000  0.000000  0.000000 -0.000000 -1.194546 -0.000108
+  0S   1dxz      -0.095670 -0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1dyz      -0.021357 -0.000000  0.000000 -0.000000  0.000000 -0.000000
+  0S   1dx2y2     0.000000  0.000000 -0.000000 -0.000000 -0.000108  1.194546
+  0S   1dxy      -0.938529 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  1F   1s        -0.000000 -0.003081  0.053893 -0.000950 -0.053998 -0.093548
+  1F   2s        -0.000000 -0.006407  0.112069 -0.001976 -0.180762 -0.313155
+  1F   3s         0.000000 -0.053313  0.932560 -0.016443 -0.024134 -0.041811
+  1F   1pz       -0.021539 -0.014921  0.001787  0.149703 -0.000000 -0.000000
+  1F   1px        0.000000  0.011144 -0.194940  0.003437  0.014535  0.025181
+  1F   1py       -0.211295  0.149467  0.008806  0.014793 -0.000000 -0.000000
+  1F   2pz        0.002042  0.018961 -0.002270 -0.190235 -0.000000 -0.000000
+  1F   2px       -0.000000  0.025751 -0.450439  0.007942  0.313188  0.542572
+  1F   2py        0.020032 -0.189935 -0.011190 -0.018798 -0.000000 -0.000000
+  1F   1dz2      -0.000000  0.001723 -0.030143  0.000531 -0.013397 -0.008605
+  1F   1dxz       0.004362 -0.000719  0.000086  0.007216 -0.000000 -0.000000
+  1F   1dyz      -0.000313  0.000000  0.000000  0.000000 -0.000000  0.000000
+  1F   1dx2y2     0.000000 -0.002985  0.052209 -0.000921  0.008601  0.023333
+  1F   1dxy       0.042795  0.007205  0.000424  0.000713 -0.000000 -0.000000
+  2F   1s        -0.000000  0.003081 -0.053893  0.000950 -0.053998 -0.093548
+  2F   2s        -0.000000  0.006407 -0.112069  0.001976 -0.180762 -0.313155
+  2F   3s         0.000000  0.053313 -0.932560  0.016443 -0.024134 -0.041811
+  2F   1pz        0.021539 -0.014921  0.001787  0.149703  0.000000  0.000000
+  2F   1px       -0.000000  0.011144 -0.194940  0.003437 -0.014535 -0.025181
+  2F   1py        0.211295  0.149467  0.008806  0.014793  0.000000  0.000000
+  2F   2pz       -0.002042  0.018961 -0.002270 -0.190235  0.000000  0.000000
+  2F   2px        0.000000  0.025751 -0.450439  0.007942 -0.313188 -0.542572
+  2F   2py       -0.020032 -0.189935 -0.011190 -0.018798  0.000000  0.000000
+  2F   1dz2      -0.000000 -0.001723  0.030143 -0.000531 -0.013397 -0.008605
+  2F   1dxz       0.004362  0.000719 -0.000086 -0.007216 -0.000000 -0.000000
+  2F   1dyz      -0.000313 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  2F   1dx2y2     0.000000  0.002985 -0.052209  0.000921  0.008601  0.023333
+  2F   1dxy       0.042795 -0.007205 -0.000424 -0.000713 -0.000000 -0.000000
+  3F   1s         0.000000 -0.053635 -0.003160 -0.005308 -0.054015  0.093538
+  3F   2s        -0.000000 -0.111532 -0.006571 -0.011038 -0.180819  0.313122
+  3F   3s         0.000000 -0.928092 -0.054677 -0.091853 -0.024142  0.041806
+  3F   1pz       -0.004808 -0.014921  0.001787  0.149703 -0.000000  0.000000
+  3F   1px       -0.211295  0.008586 -0.150187  0.002648 -0.000000 -0.000000
+  3F   1py        0.000000  0.194006  0.011430  0.019201  0.014540 -0.025178
+  3F   2pz        0.000456  0.018961 -0.002270 -0.190235 -0.000000  0.000000
+  3F   2px        0.020032 -0.010911  0.190850 -0.003365 -0.000000 -0.000000
+  3F   2py       -0.000000  0.448281  0.026410  0.044366  0.313287 -0.542515
+  3F   1dz2      -0.000000  0.029998  0.001767  0.002969 -0.013398  0.008602
+  3F   1dxz      -0.001401  0.000000 -0.000000  0.000000  0.000000 -0.000000
+  3F   1dyz       0.000974 -0.000719  0.000086  0.007216 -0.000000  0.000000
+  3F   1dx2y2    -0.000000  0.051959  0.003061  0.005142 -0.008606  0.023331
+  3F   1dxy       0.042795  0.000414 -0.007239  0.000128 -0.000000 -0.000000
+  4F   1s         0.000000  0.053635  0.003160  0.005308 -0.054015  0.093538
+  4F   2s        -0.000000  0.111532  0.006571  0.011038 -0.180819  0.313122
+  4F   3s         0.000000  0.928092  0.054677  0.091853 -0.024142  0.041806
+  4F   1pz        0.004808 -0.014921  0.001787  0.149703  0.000000 -0.000000
+  4F   1px        0.211295  0.008586 -0.150187  0.002648  0.000000  0.000000
+  4F   1py       -0.000000  0.194006  0.011430  0.019201 -0.014540  0.025178
+  4F   2pz       -0.000456  0.018961 -0.002270 -0.190235  0.000000 -0.000000
+  4F   2px       -0.020032 -0.010911  0.190850 -0.003365  0.000000  0.000000
+  4F   2py        0.000000  0.448281  0.026410  0.044366 -0.313287  0.542515
+  4F   1dz2      -0.000000 -0.029998 -0.001767 -0.002969 -0.013398  0.008602
+  4F   1dxz      -0.001401 -0.000000  0.000000 -0.000000  0.000000 -0.000000
+  4F   1dyz       0.000974  0.000719 -0.000086 -0.007216 -0.000000  0.000000
+  4F   1dx2y2     0.000000 -0.051959 -0.003061 -0.005142 -0.008606  0.023331
+  4F   1dxy       0.042795 -0.000414  0.007239 -0.000128 -0.000000 -0.000000
+  5F   1s         0.000000  0.005354 -0.000641 -0.053719  0.108014  0.000010
+  5F   2s         0.000000  0.011134 -0.001333 -0.111708  0.361581  0.000033
+  5F   3s         0.000000  0.092652 -0.011094 -0.929556  0.048276  0.000004
+  5F   1pz        0.000000 -0.019368  0.002319  0.194312 -0.029075 -0.000003
+  5F   1px       -0.021539  0.008586 -0.150187  0.002648 -0.000000 -0.000000
+  5F   1py       -0.004808  0.149467  0.008806  0.014793 -0.000000  0.000000
+  5F   2pz       -0.000000 -0.044752  0.005358  0.448988 -0.626475 -0.000057
+  5F   2px        0.002042 -0.010911  0.190850 -0.003365 -0.000000 -0.000000
+  5F   2py        0.000456 -0.189935 -0.011190 -0.018798 -0.000000  0.000000
+  5F   1dz2      -0.000000  0.005990 -0.000717 -0.060091 -0.028299 -0.000003
+  5F   1dxz       0.004362  0.000414 -0.007239  0.000128 -0.000000 -0.000000
+  5F   1dyz       0.000974  0.007205  0.000424  0.000713  0.000000  0.000000
+  5F   1dx2y2    -0.000000 -0.000000  0.000000 -0.000000 -0.000001  0.008430
+  5F   1dxy      -0.013741  0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  6F   1s         0.000000 -0.005354  0.000641  0.053719  0.108014  0.000010
+  6F   2s         0.000000 -0.011134  0.001333  0.111708  0.361581  0.000033
+  6F   3s         0.000000 -0.092652  0.011094  0.929556  0.048276  0.000004
+  6F   1pz       -0.000000 -0.019368  0.002319  0.194312  0.029075  0.000003
+  6F   1px        0.021539  0.008586 -0.150187  0.002648  0.000000  0.000000
+  6F   1py        0.004808  0.149467  0.008806  0.014793  0.000000 -0.000000
+  6F   2pz        0.000000 -0.044752  0.005358  0.448988  0.626475  0.000057
+  6F   2px       -0.002042 -0.010911  0.190850 -0.003365  0.000000  0.000000
+  6F   2py       -0.000456 -0.189935 -0.011190 -0.018798  0.000000 -0.000000
+  6F   1dz2      -0.000000 -0.005990  0.000717  0.060091 -0.028299 -0.000003
+  6F   1dxz       0.004362 -0.000414  0.007239 -0.000128 -0.000000 -0.000000
+  6F   1dyz       0.000974 -0.007205 -0.000424 -0.000713  0.000000  0.000000
+  6F   1dx2y2    -0.000000  0.000000 -0.000000  0.000000 -0.000001  0.008430
+  6F   1dxy      -0.013741 -0.000000  0.000000 -0.000000 -0.000000 -0.000000
+                     48        49        50        51        52        53   
+                   1.27467   1.27467   1.27467   1.40993   1.40993   1.40993
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   2s        -0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   3s         0.000000 -0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   4s        -0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+  0S   1pz        0.000000  0.000000 -0.000000 -0.062868 -0.000998 -0.008252
+  0S   1px       -0.000000 -0.000000  0.000000 -0.002887  0.061658  0.014538
+  0S   1py        0.000000  0.000000  0.000000 -0.007794 -0.014789  0.061172
+  0S   2pz        0.000000  0.000000 -0.000000 -0.331658 -0.005266 -0.043531
+  0S   2px       -0.000000 -0.000000  0.000000 -0.015232  0.325278  0.076697
+  0S   2py        0.000000  0.000000  0.000000 -0.041118 -0.078018  0.322711
+  0S   3pz       -0.000000  0.000000  0.000000 -0.273366 -0.004341 -0.035880
+  0S   3px        0.000000  0.000000  0.000000 -0.012555  0.268106  0.063217
+  0S   3py        0.000000 -0.000000 -0.000000 -0.033891 -0.064305  0.265991
+  0S   1dz2       0.000000 -0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  0S   1dxz       0.440050  0.264875 -0.051428  0.000000 -0.000000 -0.000000
+  0S   1dyz       0.262731 -0.443038 -0.033737 -0.000000  0.000000 -0.000000
+  0S   1dx2y2     0.000000 -0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   1dxy      -0.061452  0.002584 -0.512509 -0.000000  0.000000  0.000000
+  1F   1s        -0.000000 -0.000000  0.000000  0.004134 -0.088293 -0.020819
+  1F   2s        -0.000000 -0.000000  0.000000  0.019156 -0.409083 -0.096458
+  1F   3s         0.000000  0.000000 -0.000000 -0.012438  0.265615  0.062629
+  1F   1pz       -0.361430 -0.217552  0.042240  0.221444  0.003516  0.029065
+  1F   1px        0.000000  0.000000 -0.000000 -0.023010  0.491392  0.115866
+  1F   1py        0.050473 -0.002123  0.420943  0.027454  0.052091 -0.215470
+  1F   2pz       -0.429247 -0.258372  0.050166  0.263749  0.004188  0.034618
+  1F   2px        0.000000 -0.000000 -0.000000 -0.031596  0.674751  0.159100
+  1F   2py        0.059943 -0.002521  0.499926  0.032699  0.062043 -0.256634
+  1F   1dz2      -0.000000  0.000000  0.000000  0.000892 -0.019052 -0.004492
+  1F   1dxz      -0.018255 -0.010988  0.002133 -0.003932 -0.000062 -0.000516
+  1F   1dyz      -0.002546  0.004293  0.000327  0.000000  0.000000 -0.000000
+  1F   1dx2y2    -0.000000 -0.000000  0.000000 -0.001545  0.032999  0.007781
+  1F   1dxy       0.002549 -0.000107  0.021260 -0.000487 -0.000925  0.003826
+  2F   1s        -0.000000 -0.000000  0.000000 -0.004134  0.088293  0.020819
+  2F   2s        -0.000000 -0.000000  0.000000 -0.019156  0.409083  0.096458
+  2F   3s         0.000000  0.000000 -0.000000  0.012438 -0.265615 -0.062629
+  2F   1pz        0.361430  0.217552 -0.042240  0.221444  0.003516  0.029065
+  2F   1px       -0.000000 -0.000000  0.000000 -0.023010  0.491392  0.115866
+  2F   1py       -0.050473  0.002123 -0.420943  0.027454  0.052091 -0.215470
+  2F   2pz        0.429247  0.258372 -0.050166  0.263749  0.004188  0.034618
+  2F   2px       -0.000000  0.000000  0.000000 -0.031596  0.674751  0.159100
+  2F   2py       -0.059943  0.002521 -0.499926  0.032699  0.062043 -0.256634
+  2F   1dz2      -0.000000  0.000000 -0.000000 -0.000892  0.019052  0.004492
+  2F   1dxz      -0.018255 -0.010988  0.002133  0.003932  0.000062  0.000516
+  2F   1dyz      -0.002546  0.004293  0.000327 -0.000000 -0.000000  0.000000
+  2F   1dx2y2    -0.000000 -0.000000  0.000000  0.001545 -0.032999 -0.007781
+  2F   1dxy       0.002549 -0.000107  0.021260  0.000487  0.000925 -0.003826
+  3F   1s        -0.000000  0.000000  0.000000  0.011161  0.021177 -0.087597
+  3F   2s        -0.000000  0.000000  0.000000  0.051712  0.098118 -0.405856
+  3F   3s         0.000000 -0.000000 -0.000000 -0.033576 -0.063708  0.263519
+  3F   1pz       -0.215791  0.363884  0.027709  0.221444  0.003516  0.029065
+  3F   1px        0.050473 -0.002123  0.420943  0.010170 -0.217183 -0.051210
+  3F   1py        0.000000 -0.000000 -0.000000 -0.062116 -0.117860  0.487515
+  3F   2pz       -0.256280  0.432161  0.032908  0.263749  0.004188  0.034618
+  3F   2px        0.059943 -0.002521  0.499926  0.012113 -0.258675 -0.060993
+  3F   2py       -0.000000  0.000000  0.000000 -0.085294 -0.161839  0.669427
+  3F   1dz2       0.000000 -0.000000 -0.000000  0.002408  0.004570 -0.018902
+  3F   1dxz      -0.004264 -0.002567  0.000498 -0.000000 -0.000000  0.000000
+  3F   1dyz      -0.010899  0.018379  0.001399 -0.003932 -0.000062 -0.000516
+  3F   1dx2y2     0.000000 -0.000000 -0.000000  0.004171  0.007915 -0.032739
+  3F   1dxy       0.002549 -0.000107  0.021260 -0.000181  0.003856  0.000909
+  4F   1s        -0.000000  0.000000  0.000000 -0.011161 -0.021177  0.087597
+  4F   2s        -0.000000  0.000000  0.000000 -0.051712 -0.098118  0.405856
+  4F   3s         0.000000 -0.000000 -0.000000  0.033576  0.063708 -0.263519
+  4F   1pz        0.215791 -0.363884 -0.027709  0.221444  0.003516  0.029065
+  4F   1px       -0.050473  0.002123 -0.420943  0.010170 -0.217183 -0.051210
+  4F   1py       -0.000000  0.000000  0.000000 -0.062116 -0.117860  0.487515
+  4F   2pz        0.256280 -0.432161 -0.032908  0.263749  0.004188  0.034618
+  4F   2px       -0.059943  0.002521 -0.499926  0.012113 -0.258675 -0.060993
+  4F   2py        0.000000 -0.000000 -0.000000 -0.085294 -0.161839  0.669427
+  4F   1dz2       0.000000 -0.000000 -0.000000 -0.002408 -0.004570  0.018902
+  4F   1dxz      -0.004264 -0.002567  0.000498  0.000000  0.000000 -0.000000
+  4F   1dyz      -0.010899  0.018379  0.001399  0.003932  0.000062  0.000516
+  4F   1dx2y2     0.000000 -0.000000 -0.000000 -0.004171 -0.007915  0.032739
+  4F   1dxy       0.002549 -0.000107  0.021260  0.000181 -0.003856 -0.000909
+  5F   1s         0.000000  0.000000 -0.000000  0.090025  0.001429  0.011816
+  5F   2s         0.000000  0.000000 -0.000000  0.417108  0.006623  0.054746
+  5F   3s        -0.000000 -0.000000  0.000000 -0.270826 -0.004300 -0.035546
+  5F   1pz       -0.000000 -0.000000  0.000000 -0.501032 -0.007956 -0.065762
+  5F   1px       -0.361430 -0.217552  0.042240  0.010170 -0.217183 -0.051210
+  5F   1py       -0.215791  0.363884  0.027709  0.027454  0.052091 -0.215470
+  5F   2pz        0.000000  0.000000 -0.000000 -0.687987 -0.010924 -0.090300
+  5F   2px       -0.429247 -0.258372  0.050166  0.012113 -0.258675 -0.060993
+  5F   2py       -0.256280  0.432161  0.032908  0.032699  0.062043 -0.256634
+  5F   1dz2       0.000000 -0.000000 -0.000000 -0.038852 -0.000617 -0.005099
+  5F   1dxz      -0.018255 -0.010988  0.002133 -0.000181  0.003856  0.000909
+  5F   1dyz      -0.010899  0.018379  0.001399 -0.000487 -0.000925  0.003826
+  5F   1dx2y2    -0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  5F   1dxy       0.000596 -0.000025  0.004967  0.000000 -0.000000 -0.000000
+  6F   1s         0.000000  0.000000 -0.000000 -0.090025 -0.001429 -0.011816
+  6F   2s         0.000000  0.000000 -0.000000 -0.417108 -0.006623 -0.054746
+  6F   3s        -0.000000 -0.000000  0.000000  0.270826  0.004300  0.035546
+  6F   1pz        0.000000  0.000000 -0.000000 -0.501032 -0.007956 -0.065762
+  6F   1px        0.361430  0.217552 -0.042240  0.010170 -0.217183 -0.051210
+  6F   1py        0.215791 -0.363884 -0.027709  0.027454  0.052091 -0.215470
+  6F   2pz       -0.000000 -0.000000  0.000000 -0.687987 -0.010924 -0.090300
+  6F   2px        0.429247  0.258372 -0.050166  0.012113 -0.258675 -0.060993
+  6F   2py        0.256280 -0.432161 -0.032908  0.032699  0.062043 -0.256634
+  6F   1dz2       0.000000 -0.000000 -0.000000  0.038852  0.000617  0.005099
+  6F   1dxz      -0.018255 -0.010988  0.002133  0.000181 -0.003856 -0.000909
+  6F   1dyz      -0.010899  0.018379  0.001399  0.000487  0.000925 -0.003826
+  6F   1dx2y2    -0.000000 -0.000000  0.000000 -0.000000  0.000000 -0.000000
+  6F   1dxy       0.000596 -0.000025  0.004967 -0.000000  0.000000  0.000000
+                     54        55        56        57        58        59   
+                   1.41165   1.45668   1.45668   1.45883   1.45883   1.45883
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s         0.025227  0.000000 -0.000000  0.000000  0.000000 -0.000000
+  0S   2s         0.232664  0.000000 -0.000000  0.000000  0.000000 -0.000000
+  0S   3s        -0.913571 -0.000000  0.000000 -0.000000 -0.000000  0.000000
+  0S   4s        -0.571481  0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  0S   1pz        0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   1px        0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   1py       -0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   2pz        0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   2px        0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   2py       -0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   3pz        0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  0S   3px        0.000000  0.000000 -0.000000  0.000000 -0.000000  0.000000
+  0S   3py       -0.000000 -0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  0S   1dz2       0.000000 -0.000072  0.718289  0.000000  0.000000 -0.000000
+  0S   1dxz       0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  0S   1dyz       0.000000  0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  0S   1dx2y2     0.000000 -0.718289 -0.000072 -0.000000 -0.000000  0.000000
+  0S   1dxy      -0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  1F   1s         0.006370 -0.073794 -0.042615 -0.000000  0.000000 -0.000000
+  1F   2s        -0.008245 -0.454028 -0.262194 -0.000000  0.000000 -0.000000
+  1F   3s         0.173780  0.640700  0.369995 -0.000000 -0.000000  0.000000
+  1F   1pz       -0.000000  0.000000  0.000000  0.281590 -0.003700  0.373200
+  1F   1px       -0.368208  0.378779  0.218739  0.000000 -0.000000  0.000000
+  1F   1py        0.000000  0.000000  0.000000 -0.337401  0.197322  0.256535
+  1F   2pz       -0.000000  0.000000  0.000000  0.335304 -0.004405  0.444387
+  1F   2px       -0.558695  0.143480  0.082858  0.000000 -0.000000  0.000000
+  1F   2py        0.000000  0.000000  0.000000 -0.401759  0.234961  0.305469
+  1F   1dz2       0.016099  0.011463  0.010158 -0.013063 -0.034703  0.009512
+  1F   1dxz       0.000000  0.000000  0.000000  0.004448 -0.000058  0.005896
+  1F   1dyz      -0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+  1F   1dx2y2    -0.027884 -0.023393 -0.011467 -0.007542 -0.020036  0.005492
+  1F   1dxy      -0.000000  0.000000  0.000000 -0.005330  0.003117  0.004053
+  2F   1s         0.006370 -0.073794 -0.042615  0.000000 -0.000000  0.000000
+  2F   2s        -0.008245 -0.454028 -0.262194 -0.000000 -0.000000  0.000000
+  2F   3s         0.173780  0.640700  0.369995  0.000000  0.000000 -0.000000
+  2F   1pz        0.000000 -0.000000 -0.000000  0.281590 -0.003700  0.373200
+  2F   1px        0.368208 -0.378779 -0.218739  0.000000 -0.000000  0.000000
+  2F   1py        0.000000  0.000000  0.000000 -0.337401  0.197322  0.256535
+  2F   2pz        0.000000  0.000000 -0.000000  0.335304 -0.004405  0.444387
+  2F   2px        0.558695 -0.143480 -0.082858  0.000000 -0.000000  0.000000
+  2F   2py        0.000000  0.000000  0.000000 -0.401759  0.234961  0.305469
+  2F   1dz2       0.016099  0.011463  0.010158  0.013063  0.034703 -0.009512
+  2F   1dxz       0.000000  0.000000  0.000000 -0.004448  0.000058 -0.005896
+  2F   1dyz      -0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  2F   1dx2y2    -0.027884 -0.023393 -0.011467  0.007542  0.020036 -0.005492
+  2F   1dxy       0.000000  0.000000 -0.000000  0.005330 -0.003117 -0.004053
+  3F   1s         0.006370  0.073802 -0.042600 -0.000000  0.000000  0.000000
+  3F   2s        -0.008245  0.454081 -0.262103 -0.000000  0.000000  0.000000
+  3F   3s         0.173780 -0.640775  0.369866  0.000000 -0.000000 -0.000000
+  3F   1pz       -0.000000 -0.000000 -0.000000 -0.281590  0.003700 -0.373200
+  3F   1px       -0.000000 -0.000000 -0.000000  0.159539  0.423834 -0.116175
+  3F   1py       -0.368208 -0.378823  0.218663  0.000000 -0.000000 -0.000000
+  3F   2pz       -0.000000 -0.000000 -0.000000 -0.335304  0.004405 -0.444387
+  3F   2px       -0.000000 -0.000000 -0.000000  0.189971  0.504680 -0.138336
+  3F   2py       -0.558695 -0.143497  0.082829  0.000000 -0.000000 -0.000000
+  3F   1dz2       0.016099 -0.011465  0.010155  0.027626 -0.016156 -0.021005
+  3F   1dxz      -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  3F   1dyz       0.000000  0.000000 -0.000000 -0.004448  0.000058 -0.005896
+  3F   1dx2y2     0.027884 -0.023396  0.011462 -0.015950  0.009328  0.012127
+  3F   1dxy       0.000000 -0.000000  0.000000  0.002520  0.006695 -0.001835
+  4F   1s         0.006370  0.073802 -0.042600  0.000000 -0.000000 -0.000000
+  4F   2s        -0.008245  0.454081 -0.262103  0.000000 -0.000000 -0.000000
+  4F   3s         0.173780 -0.640775  0.369866 -0.000000  0.000000  0.000000
+  4F   1pz       -0.000000  0.000000  0.000000 -0.281590  0.003700 -0.373200
+  4F   1px       -0.000000 -0.000000 -0.000000  0.159539  0.423834 -0.116175
+  4F   1py        0.368208  0.378823 -0.218663  0.000000 -0.000000 -0.000000
+  4F   2pz       -0.000000  0.000000  0.000000 -0.335304  0.004405 -0.444387
+  4F   2px       -0.000000 -0.000000 -0.000000  0.189971  0.504680 -0.138336
+  4F   2py        0.558695  0.143497 -0.082829  0.000000 -0.000000 -0.000000
+  4F   1dz2       0.016099 -0.011465  0.010155 -0.027626  0.016156  0.021005
+  4F   1dxz      -0.000000 -0.000000  0.000000 -0.000000 -0.000000  0.000000
+  4F   1dyz       0.000000  0.000000 -0.000000  0.004448 -0.000058  0.005896
+  4F   1dx2y2     0.027884 -0.023396  0.011462  0.015950 -0.009328 -0.012127
+  4F   1dxy      -0.000000  0.000000  0.000000 -0.002520 -0.006695  0.001835
+  5F   1s         0.006370 -0.000009  0.085215 -0.000000 -0.000000 -0.000000
+  5F   2s        -0.008245 -0.000053  0.524297 -0.000000 -0.000000 -0.000000
+  5F   3s         0.173780  0.000075 -0.739860 -0.000000 -0.000000  0.000000
+  5F   1pz       -0.368208  0.000044 -0.437402  0.000000  0.000000  0.000000
+  5F   1px       -0.000000  0.000000  0.000000 -0.159539 -0.423834  0.116175
+  5F   1py        0.000000 -0.000000  0.000000  0.337401 -0.197322 -0.256535
+  5F   2pz       -0.558695  0.000017 -0.165686  0.000000  0.000000  0.000000
+  5F   2px       -0.000000  0.000000  0.000000 -0.189971 -0.504680  0.138336
+  5F   2py        0.000000 -0.000000  0.000000  0.401759 -0.234961 -0.305469
+  5F   1dz2      -0.032198 -0.000003  0.030014  0.000000  0.000000  0.000000
+  5F   1dxz      -0.000000  0.000000  0.000000 -0.002520 -0.006695  0.001835
+  5F   1dyz      -0.000000 -0.000000  0.000000  0.005330 -0.003117 -0.004053
+  5F   1dx2y2    -0.000000 -0.003538 -0.000000  0.026623 -0.000350  0.035284
+  5F   1dxy      -0.000000  0.000000  0.000000 -0.000000 -0.000000  0.000000
+  6F   1s         0.006370 -0.000009  0.085215  0.000000  0.000000  0.000000
+  6F   2s        -0.008245 -0.000053  0.524297  0.000000  0.000000  0.000000
+  6F   3s         0.173780  0.000075 -0.739860 -0.000000  0.000000 -0.000000
+  6F   1pz        0.368208 -0.000044  0.437402  0.000000  0.000000  0.000000
+  6F   1px        0.000000 -0.000000 -0.000000 -0.159539 -0.423834  0.116175
+  6F   1py        0.000000  0.000000 -0.000000  0.337401 -0.197322 -0.256535
+  6F   2pz        0.558695 -0.000017  0.165686  0.000000  0.000000  0.000000
+  6F   2px        0.000000 -0.000000 -0.000000 -0.189971 -0.504680  0.138336
+  6F   2py        0.000000  0.000000 -0.000000  0.401759 -0.234961 -0.305469
+  6F   1dz2      -0.032198 -0.000003  0.030014 -0.000000 -0.000000 -0.000000
+  6F   1dxz      -0.000000  0.000000  0.000000  0.002520  0.006695 -0.001835
+  6F   1dyz      -0.000000 -0.000000  0.000000 -0.005330  0.003117  0.004053
+  6F   1dx2y2    -0.000000 -0.003538 -0.000000 -0.026623  0.000350 -0.035284
+  6F   1dxy       0.000000  0.000000  0.000000  0.000000  0.000000 -0.000000
+                     60        61        62        63        64        65   
+                   1.71011   1.71011   1.71011   1.77167   1.77167   1.77167
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s         0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  0S   2s         0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  0S   3s        -0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   4s        -0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  0S   1pz        0.000000  0.000000 -0.000000 -0.003435 -0.000235  0.099390
+  0S   1px       -0.000000  0.000000  0.000000  0.073851 -0.066562  0.002395
+  0S   1py        0.000000  0.000000 -0.000000  0.066516  0.073889  0.002474
+  0S   2pz        0.000000  0.000000 -0.000000 -0.023325 -0.001598  0.674820
+  0S   2px       -0.000000  0.000000  0.000000  0.501420 -0.451931  0.016262
+  0S   2py        0.000000  0.000000 -0.000000  0.451622  0.501681  0.016798
+  0S   3pz       -0.000000 -0.000000  0.000000  0.086429  0.005920 -2.500493
+  0S   3px       -0.000000 -0.000000 -0.000000 -1.857974  1.674596 -0.060256
+  0S   3py       -0.000000 -0.000000  0.000000 -1.673449 -1.858941 -0.062243
+  0S   1dz2       0.000000  0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  0S   1dxz      -0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   1dyz      -0.000000  0.000000 -0.000000  0.000000  0.000000 -0.000000
+  0S   1dx2y2     0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   1dxy       0.000000 -0.000000  0.000000 -0.000000  0.000000 -0.000000
+  1F   1s        -0.000000  0.000000 -0.000000 -0.010492  0.009456 -0.000340
+  1F   2s        -0.000000 -0.000000 -0.000000 -0.136710  0.123217 -0.004434
+  1F   3s         0.000000  0.000000  0.000000  0.830964 -0.748950  0.026949
+  1F   1pz        0.031596 -0.405371 -0.238938 -0.013329 -0.000913  0.385610
+  1F   1px        0.000000 -0.000000 -0.000000  0.197890 -0.178359  0.006418
+  1F   1py       -0.469661 -0.012454 -0.040977  0.258069  0.286674  0.009599
+  1F   2pz        0.044104 -0.565846 -0.333526 -0.028147 -0.001928  0.814327
+  1F   2px        0.000000 -0.000000 -0.000000  0.015080 -0.013592  0.000489
+  1F   2py       -0.655585 -0.017384 -0.057199  0.544986  0.605395  0.020271
+  1F   1dz2      -0.000000 -0.000000  0.000000 -0.026094  0.023518 -0.000846
+  1F   1dxz       0.003051 -0.039140 -0.023071 -0.002412 -0.000165  0.069791
+  1F   1dyz      -0.000000  0.000000 -0.000000  0.000000 -0.000000  0.000000
+  1F   1dx2y2    -0.000000 -0.000000  0.000000  0.045196 -0.040735  0.001466
+  1F   1dxy      -0.045348 -0.001202 -0.003957  0.046708  0.051885  0.001737
+  2F   1s        -0.000000  0.000000 -0.000000  0.010492 -0.009456  0.000340
+  2F   2s        -0.000000 -0.000000 -0.000000  0.136710 -0.123217  0.004434
+  2F   3s         0.000000  0.000000  0.000000 -0.830964  0.748950 -0.026949
+  2F   1pz       -0.031596  0.405371  0.238938 -0.013329 -0.000913  0.385610
+  2F   1px       -0.000000  0.000000  0.000000  0.197890 -0.178359  0.006418
+  2F   1py        0.469661  0.012454  0.040977  0.258069  0.286674  0.009599
+  2F   2pz       -0.044104  0.565846  0.333526 -0.028147 -0.001928  0.814327
+  2F   2px       -0.000000  0.000000  0.000000  0.015080 -0.013592  0.000489
+  2F   2py        0.655585  0.017384  0.057199  0.544986  0.605395  0.020271
+  2F   1dz2      -0.000000 -0.000000  0.000000  0.026094 -0.023518  0.000846
+  2F   1dxz       0.003051 -0.039140 -0.023071  0.002412  0.000165 -0.069791
+  2F   1dyz      -0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  2F   1dx2y2    -0.000000 -0.000000  0.000000 -0.045196  0.040735 -0.001466
+  2F   1dxy      -0.045348 -0.001202 -0.003957 -0.046708 -0.051885 -0.001737
+  3F   1s        -0.000000 -0.000000  0.000000 -0.009450 -0.010497 -0.000351
+  3F   2s        -0.000000 -0.000000  0.000000 -0.123133 -0.136781 -0.004580
+  3F   3s         0.000000  0.000000 -0.000000  0.748437  0.831397  0.027838
+  3F   1pz       -0.028912 -0.240696  0.404531 -0.013329 -0.000913  0.385610
+  3F   1px        0.469661  0.012454  0.040977  0.286525 -0.258246  0.009292
+  3F   1py       -0.000000 -0.000000  0.000000  0.178236  0.197993  0.006629
+  3F   2pz       -0.040358 -0.335980  0.564672 -0.028147 -0.001928  0.814327
+  3F   2px        0.655585  0.017384  0.057199  0.605080 -0.545360  0.019623
+  3F   2py       -0.000000 -0.000000  0.000000  0.013582  0.015088  0.000505
+  3F   1dz2      -0.000000  0.000000 -0.000000 -0.023502 -0.026107 -0.000874
+  3F   1dxz      -0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+  3F   1dyz      -0.002792 -0.023240  0.039059 -0.002412 -0.000165  0.069791
+  3F   1dx2y2     0.000000  0.000000 -0.000000 -0.040707 -0.045219 -0.001514
+  3F   1dxy       0.045348  0.001202  0.003957  0.051858 -0.046740  0.001682
+  4F   1s        -0.000000 -0.000000  0.000000  0.009450  0.010497  0.000351
+  4F   2s        -0.000000 -0.000000  0.000000  0.123133  0.136781  0.004580
+  4F   3s         0.000000  0.000000 -0.000000 -0.748437 -0.831397 -0.027838
+  4F   1pz        0.028912  0.240696 -0.404531 -0.013329 -0.000913  0.385610
+  4F   1px       -0.469661 -0.012454 -0.040977  0.286525 -0.258246  0.009292
+  4F   1py        0.000000  0.000000 -0.000000  0.178236  0.197993  0.006629
+  4F   2pz        0.040358  0.335980 -0.564672 -0.028147 -0.001928  0.814327
+  4F   2px       -0.655585 -0.017384 -0.057199  0.605080 -0.545360  0.019623
+  4F   2py        0.000000  0.000000 -0.000000  0.013582  0.015088  0.000505
+  4F   1dz2      -0.000000  0.000000 -0.000000  0.023502  0.026107  0.000874
+  4F   1dxz      -0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  4F   1dyz      -0.002792 -0.023240  0.039059  0.002412  0.000165 -0.069791
+  4F   1dx2y2     0.000000  0.000000 -0.000000  0.040707  0.045219  0.001514
+  4F   1dxy       0.045348  0.001202  0.003957 -0.051858  0.046740 -0.001682
+  5F   1s         0.000000 -0.000000 -0.000000  0.000488  0.000033 -0.014120
+  5F   2s         0.000000 -0.000000 -0.000000  0.006359  0.000436 -0.183987
+  5F   3s        -0.000000  0.000000  0.000000 -0.038655 -0.002648  1.118325
+  5F   1pz        0.000000  0.000000 -0.000000 -0.009205 -0.000631  0.266323
+  5F   1px       -0.031596  0.405371  0.238938  0.286525 -0.258246  0.009292
+  5F   1py        0.028912  0.240696 -0.404531  0.258069  0.286674  0.009599
+  5F   2pz        0.000000 -0.000000 -0.000000 -0.000701 -0.000048  0.020295
+  5F   2px       -0.044104  0.565846  0.333526  0.605080 -0.545360  0.019623
+  5F   2py        0.040358  0.335980 -0.564672  0.544986  0.605395  0.020271
+  5F   1dz2       0.000000 -0.000000 -0.000000 -0.002428 -0.000166  0.070235
+  5F   1dxz      -0.003051  0.039140  0.023071  0.051858 -0.046740  0.001682
+  5F   1dyz       0.002792  0.023240 -0.039059  0.046708  0.051885  0.001737
+  5F   1dx2y2    -0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  5F   1dxy      -0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  6F   1s         0.000000 -0.000000 -0.000000 -0.000488 -0.000033  0.014120
+  6F   2s         0.000000 -0.000000 -0.000000 -0.006359 -0.000436  0.183987
+  6F   3s        -0.000000  0.000000  0.000000  0.038655  0.002648 -1.118325
+  6F   1pz       -0.000000 -0.000000  0.000000 -0.009205 -0.000631  0.266323
+  6F   1px        0.031596 -0.405371 -0.238938  0.286525 -0.258246  0.009292
+  6F   1py       -0.028912 -0.240696  0.404531  0.258069  0.286674  0.009599
+  6F   2pz       -0.000000  0.000000  0.000000 -0.000701 -0.000048  0.020295
+  6F   2px        0.044104 -0.565846 -0.333526  0.605080 -0.545360  0.019623
+  6F   2py       -0.040358 -0.335980  0.564672  0.544986  0.605395  0.020271
+  6F   1dz2       0.000000 -0.000000 -0.000000  0.002428  0.000166 -0.070235
+  6F   1dxz      -0.003051  0.039140  0.023071 -0.051858  0.046740 -0.001682
+  6F   1dyz       0.002792  0.023240 -0.039059 -0.046708 -0.051885 -0.001737
+  6F   1dx2y2    -0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  6F   1dxy      -0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+                     66        67        68        69        70        71   
+                   1.84303   1.84303   2.35967   2.35967   2.35967   2.51761
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.018858
+  0S   2s        -0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.151786
+  0S   3s        -0.000000  0.000000 -0.000000 -0.000000  0.000000 -1.851465
+  0S   4s         0.000000 -0.000000  0.000000  0.000000 -0.000000  7.778219
+  0S   1pz        0.000000 -0.000000  0.000038  0.000226 -0.028227 -0.000000
+  0S   1px       -0.000000 -0.000000 -0.001481  0.028188  0.000224 -0.000000
+  0S   1py       -0.000000  0.000000 -0.028189 -0.001481 -0.000050 -0.000000
+  0S   2pz        0.000000 -0.000000  0.000032  0.000191 -0.023836 -0.000000
+  0S   2px       -0.000000 -0.000000 -0.001251  0.023803  0.000189  0.000000
+  0S   2py       -0.000000  0.000000 -0.023804 -0.001251 -0.000042 -0.000000
+  0S   3pz       -0.000000  0.000000  0.004705  0.028009 -3.497251 -0.000000
+  0S   3px        0.000000  0.000000 -0.183549  3.492436  0.027724 -0.000000
+  0S   3py        0.000000 -0.000000 -3.492543 -0.183505 -0.006169  0.000000
+  0S   1dz2      -0.000025  0.497653  0.000000  0.000000 -0.000000  0.000000
+  0S   1dxz      -0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1dyz       0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  0S   1dx2y2    -0.497653 -0.000025  0.000000 -0.000000 -0.000000  0.000000
+  0S   1dxy      -0.000000 -0.000000 -0.000000  0.000000  0.000000  0.000000
+  1F   1s        -0.120164 -0.069385 -0.011174  0.212616  0.001688  0.142684
+  1F   2s        -0.723929 -0.418010 -0.076412  1.453918  0.011541  1.068265
+  1F   3s         0.942575  0.544260  0.162082 -3.083983 -0.024481 -2.579832
+  1F   1pz        0.000000 -0.000000 -0.000015 -0.000088  0.010933 -0.000000
+  1F   1px       -0.326856 -0.188732 -0.016561  0.315119  0.002501  0.037881
+  1F   1py        0.000000  0.000000  0.010919  0.000574  0.000019 -0.000000
+  1F   2pz        0.000000 -0.000000 -0.000486 -0.002895  0.361482 -0.000000
+  1F   2px       -0.694135 -0.400806 -0.066333  1.262142  0.010019  0.751297
+  1F   2py        0.000000  0.000000  0.360996  0.018967  0.000638 -0.000000
+  1F   1dz2       0.059538 -0.033870  0.002626 -0.049964 -0.000397 -0.019121
+  1F   1dxz       0.000000 -0.000000 -0.000119 -0.000710  0.088650 -0.000000
+  1F   1dyz      -0.000000 -0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  1F   1dx2y2    -0.034871 -0.059538 -0.004548  0.086541  0.000687  0.033119
+  1F   1dxy      -0.000000  0.000000  0.088530  0.004652  0.000156 -0.000000
+  2F   1s        -0.120164 -0.069385  0.011174 -0.212616 -0.001688  0.142684
+  2F   2s        -0.723929 -0.418010  0.076412 -1.453918 -0.011541  1.068265
+  2F   3s         0.942575  0.544260 -0.162082  3.083983  0.024481 -2.579832
+  2F   1pz       -0.000000  0.000000 -0.000015 -0.000088  0.010933  0.000000
+  2F   1px        0.326856  0.188732 -0.016561  0.315119  0.002501 -0.037881
+  2F   1py       -0.000000 -0.000000  0.010919  0.000574  0.000019  0.000000
+  2F   2pz       -0.000000  0.000000 -0.000486 -0.002895  0.361482  0.000000
+  2F   2px        0.694135  0.400806 -0.066333  1.262142  0.010019 -0.751297
+  2F   2py       -0.000000 -0.000000  0.360996  0.018967  0.000638 -0.000000
+  2F   1dz2       0.059538 -0.033870 -0.002626  0.049964  0.000397 -0.019121
+  2F   1dxz       0.000000 -0.000000  0.000119  0.000710 -0.088650 -0.000000
+  2F   1dyz      -0.000000 -0.000000 -0.000000  0.000000  0.000000 -0.000000
+  2F   1dx2y2    -0.034871 -0.059538  0.004548 -0.086541 -0.000687  0.033119
+  2F   1dxy       0.000000 -0.000000 -0.088530 -0.004652 -0.000156  0.000000
+  3F   1s         0.120171 -0.069373 -0.212623 -0.011172 -0.000376  0.142684
+  3F   2s         0.723972 -0.417936 -1.453963 -0.076394 -0.002568  1.068265
+  3F   3s        -0.942630  0.544164  3.084077  0.162044  0.005447 -2.579832
+  3F   1pz       -0.000000  0.000000 -0.000015 -0.000088  0.010933 -0.000000
+  3F   1px       -0.000000 -0.000000  0.000574 -0.010918 -0.000087  0.000000
+  3F   1py        0.326875 -0.188699 -0.315128 -0.016557 -0.000557  0.037881
+  3F   2pz       -0.000000  0.000000 -0.000486 -0.002895  0.361482 -0.000000
+  3F   2px       -0.000000 -0.000000  0.018972 -0.360985 -0.002866  0.000000
+  3F   2py        0.694176 -0.400736 -1.262181 -0.066318 -0.002229  0.751297
+  3F   1dz2      -0.059535 -0.033876  0.049966  0.002625  0.000088 -0.019121
+  3F   1dxz       0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  3F   1dyz      -0.000000  0.000000 -0.000119 -0.000710  0.088650 -0.000000
+  3F   1dx2y2    -0.034877  0.059535  0.086543  0.004547  0.000153 -0.033119
+  3F   1dxy      -0.000000 -0.000000  0.004653 -0.088528 -0.000703  0.000000
+  4F   1s         0.120171 -0.069373  0.212623  0.011172  0.000376  0.142684
+  4F   2s         0.723972 -0.417936  1.453963  0.076394  0.002568  1.068265
+  4F   3s        -0.942630  0.544164 -3.084077 -0.162044 -0.005447 -2.579832
+  4F   1pz        0.000000 -0.000000 -0.000015 -0.000088  0.010933  0.000000
+  4F   1px        0.000000  0.000000  0.000574 -0.010918 -0.000087  0.000000
+  4F   1py       -0.326875  0.188699 -0.315128 -0.016557 -0.000557 -0.037881
+  4F   2pz        0.000000 -0.000000 -0.000486 -0.002895  0.361482  0.000000
+  4F   2px        0.000000  0.000000  0.018972 -0.360985 -0.002866  0.000000
+  4F   2py       -0.694176  0.400736 -1.262181 -0.066318 -0.002229 -0.751297
+  4F   1dz2      -0.059535 -0.033876 -0.049966 -0.002625 -0.000088 -0.019121
+  4F   1dxz       0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  4F   1dyz      -0.000000  0.000000  0.000119  0.000710 -0.088650 -0.000000
+  4F   1dx2y2    -0.034877  0.059535 -0.086543 -0.004547 -0.000153 -0.033119
+  4F   1dxy      -0.000000 -0.000000 -0.004653  0.088528  0.000703 -0.000000
+  5F   1s        -0.000007  0.138758  0.000286  0.001705 -0.212909  0.142684
+  5F   2s        -0.000042  0.835946  0.001959  0.011660 -1.455923  1.068265
+  5F   3s         0.000055 -1.088423 -0.004155 -0.024733  3.088234 -2.579832
+  5F   1pz       -0.000019  0.377431  0.000425  0.002527 -0.315553  0.037881
+  5F   1px       -0.000000  0.000000  0.000574 -0.010918 -0.000087  0.000000
+  5F   1py        0.000000 -0.000000  0.010919  0.000574  0.000019 -0.000000
+  5F   2pz       -0.000041  0.801542  0.001700  0.010122 -1.263882  0.751297
+  5F   2px       -0.000000  0.000000  0.018972 -0.360985 -0.002866  0.000000
+  5F   2py        0.000000 -0.000000  0.360996  0.018967  0.000638 -0.000000
+  5F   1dz2      -0.000004  0.069247  0.000135  0.000801 -0.100066  0.038242
+  5F   1dxz      -0.000000  0.000000  0.004653 -0.088528 -0.000703  0.000000
+  5F   1dyz       0.000000 -0.000000  0.088530  0.004652  0.000156  0.000000
+  5F   1dx2y2     0.068247  0.000003 -0.000000 -0.000000 -0.000000  0.000000
+  5F   1dxy       0.000000  0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  6F   1s        -0.000007  0.138758 -0.000286 -0.001705  0.212909  0.142684
+  6F   2s        -0.000042  0.835946 -0.001959 -0.011660  1.455923  1.068265
+  6F   3s         0.000055 -1.088423  0.004155  0.024733 -3.088234 -2.579832
+  6F   1pz        0.000019 -0.377431  0.000425  0.002527 -0.315553 -0.037881
+  6F   1px        0.000000 -0.000000  0.000574 -0.010918 -0.000087 -0.000000
+  6F   1py       -0.000000  0.000000  0.010919  0.000574  0.000019  0.000000
+  6F   2pz        0.000041 -0.801542  0.001700  0.010122 -1.263882 -0.751297
+  6F   2px        0.000000 -0.000000  0.018972 -0.360985 -0.002866 -0.000000
+  6F   2py       -0.000000  0.000000  0.360996  0.018967  0.000638 -0.000000
+  6F   1dz2      -0.000004  0.069247 -0.000135 -0.000801  0.100066  0.038242
+  6F   1dxz      -0.000000  0.000000 -0.004653  0.088528  0.000703  0.000000
+  6F   1dyz       0.000000 -0.000000 -0.088530 -0.004652 -0.000156  0.000000
+  6F   1dx2y2     0.068247  0.000003  0.000000  0.000000  0.000000  0.000000
+  6F   1dxy       0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+                     72        73        74        75        76        77   
+                   3.29054   3.29054   3.29054   3.34504   3.35001   3.35001
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.000000 -0.000000  0.000000 -0.000000 -0.000000  0.000000
+  0S   2s        -0.000000 -0.000000  0.000000 -0.000000 -0.000000  0.000000
+  0S   3s         0.000000  0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  0S   4s        -0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   1pz        0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   1px       -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  0S   1py        0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   2pz        0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   2px       -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  0S   2py       -0.000000  0.000000  0.000000 -0.000000 -0.000000  0.000000
+  0S   3pz       -0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  0S   3px       -0.000000 -0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  0S   3py        0.000000 -0.000000 -0.000000  0.000000  0.000000 -0.000000
+  0S   1dz2       0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  0S   1dxz      -0.000000 -0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  0S   1dyz       0.000000 -0.000000 -0.000000  0.000000  0.000000 -0.000000
+  0S   1dx2y2    -0.000000 -0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  0S   1dxy      -0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  1F   1s        -0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  1F   2s        -0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  1F   3s         0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  1F   1pz        0.001832  0.000015  0.009027  0.000000 -0.069736 -0.017584
+  1F   1px       -0.000000 -0.000000 -0.000000  0.000000  0.000000  0.000000
+  1F   1py        0.008100 -0.004069 -0.001637 -0.000000  0.004254 -0.000233
+  1F   2pz       -0.000597 -0.000005 -0.002944  0.000000 -0.100177 -0.025259
+  1F   2px       -0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  1F   2py       -0.002642  0.001327  0.000534 -0.000000  0.006110 -0.000334
+  1F   1dz2       0.057443  0.119118 -0.011848 -0.000000  0.000000  0.000000
+  1F   1dxz      -0.097020 -0.000774 -0.478163 -0.000000  0.483380  0.121883
+  1F   1dyz      -0.000000  0.000000  0.000000  0.408197  0.000000 -0.000000
+  1F   1dx2y2     0.033165  0.068773 -0.006841 -0.000000  0.000000  0.000000
+  1F   1dxy      -0.429049  0.215528  0.086705 -0.000000 -0.029484  0.001612
+  2F   1s         0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  2F   2s         0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  2F   3s        -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  2F   1pz        0.001832  0.000015  0.009027 -0.000000  0.069736  0.017584
+  2F   1px       -0.000000 -0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  2F   1py        0.008100 -0.004069 -0.001637 -0.000000 -0.004254  0.000233
+  2F   2pz       -0.000597 -0.000005 -0.002944 -0.000000  0.100177  0.025259
+  2F   2px       -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  2F   2py       -0.002642  0.001327  0.000534 -0.000000 -0.006110  0.000334
+  2F   1dz2      -0.057443 -0.119118  0.011848  0.000000  0.000000  0.000000
+  2F   1dxz       0.097020  0.000774  0.478163 -0.000000  0.483380  0.121883
+  2F   1dyz       0.000000 -0.000000 -0.000000 -0.408197  0.000000 -0.000000
+  2F   1dx2y2    -0.033165 -0.068773  0.006841  0.000000  0.000000  0.000000
+  2F   1dxy       0.429049 -0.215528 -0.086705  0.000000 -0.029484  0.001612
+  3F   1s         0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  3F   2s         0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  3F   3s        -0.000000  0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  3F   1pz       -0.001832 -0.000015 -0.009027  0.000000  0.017540 -0.069854
+  3F   1px       -0.003985 -0.008264  0.000822  0.000000 -0.004254  0.000233
+  3F   1py        0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  3F   2pz        0.000597  0.000005  0.002944  0.000000  0.025196 -0.100347
+  3F   2px        0.001300  0.002695 -0.000268  0.000000 -0.006110  0.000334
+  3F   2py        0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  3F   1dz2      -0.116758  0.058652  0.023595 -0.000000  0.000000 -0.000000
+  3F   1dxz      -0.000000 -0.000000  0.000000  0.408197 -0.000000 -0.000000
+  3F   1dyz       0.097020  0.000774  0.478163 -0.000000 -0.121578  0.484199
+  3F   1dx2y2     0.067410 -0.033863 -0.013623  0.000000 -0.000000  0.000000
+  3F   1dxy       0.211086  0.437722 -0.043538 -0.000000  0.029484 -0.001612
+  4F   1s        -0.000000  0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  4F   2s        -0.000000  0.000000  0.000000 -0.000000 -0.000000  0.000000
+  4F   3s         0.000000 -0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  4F   1pz       -0.001832 -0.000015 -0.009027 -0.000000 -0.017540  0.069854
+  4F   1px       -0.003985 -0.008264  0.000822  0.000000  0.004254 -0.000233
+  4F   1py        0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  4F   2pz        0.000597  0.000005  0.002944 -0.000000 -0.025196  0.100347
+  4F   2px        0.001300  0.002695 -0.000268  0.000000  0.006110 -0.000334
+  4F   2py        0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  4F   1dz2       0.116758 -0.058652 -0.023595  0.000000  0.000000 -0.000000
+  4F   1dxz       0.000000  0.000000 -0.000000 -0.408197 -0.000000 -0.000000
+  4F   1dyz      -0.097020 -0.000774 -0.478163 -0.000000 -0.121578  0.484199
+  4F   1dx2y2    -0.067410  0.033863  0.013623 -0.000000 -0.000000  0.000000
+  4F   1dxy      -0.211086 -0.437722  0.043538  0.000000  0.029484 -0.001612
+  5F   1s        -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  5F   2s        -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  5F   3s         0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  5F   1pz       -0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  5F   1px        0.003985  0.008264 -0.000822 -0.000000  0.069736  0.017584
+  5F   1py       -0.008100  0.004069  0.001637 -0.000000 -0.017540  0.069854
+  5F   2pz       -0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  5F   2px       -0.001300 -0.002695  0.000268  0.000000  0.100177  0.025259
+  5F   2py        0.002642 -0.001327 -0.000534  0.000000 -0.025196  0.100347
+  5F   1dz2       0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+  5F   1dxz      -0.211086 -0.437722  0.043538 -0.000000 -0.483380 -0.121883
+  5F   1dyz       0.429049 -0.215528 -0.086705  0.000000  0.121578 -0.484199
+  5F   1dx2y2     0.030486  0.000243  0.150253 -0.000000  0.000000 -0.000000
+  5F   1dxy      -0.000000  0.000000  0.000000  0.408197  0.000000  0.000000
+  6F   1s         0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  6F   2s         0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  6F   3s        -0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  6F   1pz       -0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  6F   1px        0.003985  0.008264 -0.000822 -0.000000 -0.069736 -0.017584
+  6F   1py       -0.008100  0.004069  0.001637  0.000000  0.017540 -0.069854
+  6F   2pz       -0.000000  0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  6F   2px       -0.001300 -0.002695  0.000268  0.000000 -0.100177 -0.025259
+  6F   2py        0.002642 -0.001327 -0.000534  0.000000  0.025196 -0.100347
+  6F   1dz2      -0.000000 -0.000000 -0.000000  0.000000  0.000000  0.000000
+  6F   1dxz       0.211086  0.437722 -0.043538 -0.000000 -0.483380 -0.121883
+  6F   1dyz      -0.429049  0.215528  0.086705 -0.000000  0.121578 -0.484199
+  6F   1dx2y2    -0.030486 -0.000243 -0.150253  0.000000  0.000000 -0.000000
+  6F   1dxy       0.000000 -0.000000 -0.000000 -0.408197  0.000000  0.000000
+                     78        79        80        81        82        83   
+                   3.35001   3.35046   3.35046   3.35046   3.35204   3.35204
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s        -0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  0S   2s        -0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  0S   3s        -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   4s         0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   1pz       -0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  0S   1px       -0.000000  0.000000 -0.000000  0.000000 -0.000000  0.000000
+  0S   1py       -0.000000  0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  0S   2pz       -0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+  0S   2px       -0.000000  0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  0S   2py       -0.000000  0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  0S   3pz       -0.000000  0.000000 -0.000000  0.000000  0.000000 -0.000000
+  0S   3px        0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  0S   3py        0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+  0S   1dz2      -0.000000  0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  0S   1dxz       0.000000 -0.000837  0.011649 -0.012592  0.000000 -0.000000
+  0S   1dyz       0.000000  0.000057  0.012609  0.011660 -0.000000 -0.000000
+  0S   1dx2y2    -0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  0S   1dxy      -0.000000  0.017154  0.000527 -0.000653  0.000000  0.000000
+  1F   1s         0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  1F   2s         0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  1F   3s        -0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  1F   1pz       -0.004068  0.000522 -0.007265  0.007853 -0.000000  0.000000
+  1F   1px       -0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  1F   1py       -0.071907 -0.010698 -0.000328  0.000407 -0.000000 -0.000000
+  1F   2pz       -0.005844  0.000724 -0.010078  0.010894 -0.000000  0.000000
+  1F   2px        0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  1F   2py       -0.103297 -0.014840 -0.000456  0.000565 -0.000000 -0.000000
+  1F   1dz2       0.000000 -0.000000  0.000000 -0.000000  0.000000 -0.000000
+  1F   1dxz       0.028200 -0.003719  0.051743 -0.055934  0.000000 -0.000000
+  1F   1dyz       0.000000  0.002317  0.513093  0.474495  0.289102  0.499796
+  1F   1dx2y2     0.000000 -0.000000  0.000000 -0.000000  0.000000 -0.000000
+  1F   1dxy       0.498433  0.076197  0.002340 -0.002902  0.000000 -0.000000
+  2F   1s         0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  2F   2s         0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  2F   3s        -0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  2F   1pz        0.004068 -0.000522  0.007265 -0.007853  0.000000 -0.000000
+  2F   1px        0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  2F   1py        0.071907  0.010698  0.000328 -0.000407 -0.000000 -0.000000
+  2F   2pz        0.005844 -0.000724  0.010078 -0.010894  0.000000 -0.000000
+  2F   2px       -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  2F   2py        0.103297  0.014840  0.000456 -0.000565 -0.000000 -0.000000
+  2F   1dz2       0.000000 -0.000000  0.000000 -0.000000 -0.000000  0.000000
+  2F   1dxz       0.028200 -0.003719  0.051743 -0.055934  0.000000 -0.000000
+  2F   1dyz       0.000000  0.002317  0.513093  0.474495 -0.289102 -0.499796
+  2F   1dx2y2     0.000000 -0.000000  0.000000 -0.000000 -0.000000  0.000000
+  2F   1dxy       0.498433  0.076197  0.002340 -0.002902 -0.000000  0.000000
+  3F   1s        -0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  3F   2s        -0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  3F   3s        -0.000000  0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  3F   1pz        0.001263 -0.000036 -0.007863 -0.007272 -0.000000  0.000000
+  3F   1px        0.071907 -0.010698 -0.000328  0.000407 -0.000000  0.000000
+  3F   1py       -0.000000  0.000000 -0.000000  0.000000  0.000000  0.000000
+  3F   2pz        0.001815 -0.000049 -0.010908 -0.010088 -0.000000  0.000000
+  3F   2px        0.103297 -0.014840 -0.000456  0.000565 -0.000000 -0.000000
+  3F   2py       -0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  3F   1dz2       0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  3F   1dxz       0.000000 -0.034072  0.474016 -0.512409  0.288285 -0.500267
+  3F   1dyz      -0.008758  0.000253  0.056009  0.051796  0.000000 -0.000000
+  3F   1dx2y2    -0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  3F   1dxy      -0.498433  0.076197  0.002340 -0.002902  0.000000 -0.000000
+  4F   1s        -0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  4F   2s        -0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  4F   3s        -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  4F   1pz       -0.001263  0.000036  0.007863  0.007272  0.000000 -0.000000
+  4F   1px       -0.071907  0.010698  0.000328 -0.000407  0.000000  0.000000
+  4F   1py        0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  4F   2pz       -0.001815  0.000049  0.010908  0.010088  0.000000 -0.000000
+  4F   2px       -0.103297  0.014840  0.000456 -0.000565  0.000000 -0.000000
+  4F   2py        0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  4F   1dz2       0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  4F   1dxz       0.000000 -0.034072  0.474016 -0.512409 -0.288285  0.500267
+  4F   1dyz      -0.008758  0.000253  0.056009  0.051796  0.000000 -0.000000
+  4F   1dx2y2    -0.000000  0.000000  0.000000  0.000000  0.000000 -0.000000
+  4F   1dxy      -0.498433  0.076197  0.002340 -0.002902 -0.000000  0.000000
+  5F   1s         0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  5F   2s         0.000000  0.000000  0.000000  0.000000  0.000000 -0.000000
+  5F   3s        -0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  5F   1pz        0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  5F   1px        0.004068  0.000522 -0.007265  0.007853  0.000000 -0.000000
+  5F   1py       -0.001263 -0.000036 -0.007863 -0.007272 -0.000000 -0.000000
+  5F   2pz        0.000000  0.000000  0.000000  0.000000  0.000000 -0.000000
+  5F   2px        0.005844  0.000724 -0.010078  0.010894 -0.000000 -0.000000
+  5F   2py       -0.001815 -0.000049 -0.010908 -0.010088 -0.000000 -0.000000
+  5F   1dz2       0.000000 -0.000000  0.000000 -0.000000 -0.000000 -0.000000
+  5F   1dxz      -0.028200 -0.003719  0.051743 -0.055934 -0.000000  0.000000
+  5F   1dyz       0.008758  0.000253  0.056009  0.051796 -0.000000  0.000000
+  5F   1dx2y2     0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  5F   1dxy      -0.000000  0.698032  0.021434 -0.026587 -0.577387  0.000471
+  6F   1s         0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  6F   2s         0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  6F   3s        -0.000000  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  6F   1pz       -0.000000  0.000000 -0.000000  0.000000  0.000000  0.000000
+  6F   1px       -0.004068 -0.000522  0.007265 -0.007853  0.000000 -0.000000
+  6F   1py        0.001263  0.000036  0.007863  0.007272 -0.000000  0.000000
+  6F   2pz       -0.000000 -0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  6F   2px       -0.005844 -0.000724  0.010078 -0.010894 -0.000000 -0.000000
+  6F   2py        0.001815  0.000049  0.010908  0.010088 -0.000000 -0.000000
+  6F   1dz2       0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  6F   1dxz      -0.028200 -0.003719  0.051743 -0.055934  0.000000 -0.000000
+  6F   1dyz       0.008758  0.000253  0.056009  0.051796  0.000000 -0.000000
+  6F   1dx2y2     0.000000  0.000000  0.000000  0.000000  0.000000  0.000000
+  6F   1dxy      -0.000000  0.698032  0.021434 -0.026587  0.577387 -0.000471
+                     84        85        86        87        88        89   
+                   3.36229   3.37971   3.37971   3.37971   3.39422   3.39422
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s         0.000000 -0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   2s         0.000000 -0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   3s         0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+  0S   4s        -0.000000  0.000000 -0.000000  0.000000 -0.000000  0.000000
+  0S   1pz        0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   1px        0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   1py       -0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  0S   2pz       -0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   2px        0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   2py       -0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+  0S   3pz        0.000000 -0.000000  0.000000  0.000000  0.000000  0.000000
+  0S   3px        0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   3py        0.000000 -0.000000 -0.000000  0.000000 -0.000000 -0.000000
+  0S   1dz2       0.000000 -0.000000 -0.000000  0.000000 -0.000036  0.034612
+  0S   1dxz      -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  0S   1dyz       0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  0S   1dx2y2    -0.000000  0.000000  0.000000 -0.000000  0.034612  0.000036
+  0S   1dxy       0.000000 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  1F   1s         0.000000 -0.000000  0.000000  0.000000 -0.019265  0.011095
+  1F   2s         0.000000 -0.000000  0.000000  0.000000 -0.108922  0.062734
+  1F   3s         0.000000 -0.000000 -0.000000 -0.000000  0.119661 -0.068919
+  1F   1pz       -0.000000  0.046165 -0.002002  0.000992 -0.000000 -0.000000
+  1F   1px        0.000000 -0.000000  0.000000  0.000000 -0.054727  0.031520
+  1F   1py       -0.000000 -0.002192 -0.044565  0.012057  0.000000 -0.000000
+  1F   2pz       -0.000000  0.068457 -0.002969  0.001471 -0.000000 -0.000000
+  1F   2px       -0.000000  0.000000  0.000000  0.000000 -0.084668  0.048765
+  1F   2py       -0.000000 -0.003250 -0.066084  0.017878  0.000000 -0.000000
+  1F   1dz2      -0.353691 -0.005615  0.156268  0.576594 -0.222718 -0.443959
+  1F   1dxz       0.000000 -0.108750  0.004716 -0.002337  0.000000  0.000000
+  1F   1dyz       0.000000 -0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  1F   1dx2y2    -0.204204 -0.003242  0.090221  0.332897 -0.185778 -0.223380
+  1F   1dxy       0.000000  0.005163  0.104980 -0.028401 -0.000000  0.000000
+  2F   1s         0.000000  0.000000 -0.000000 -0.000000 -0.019265  0.011095
+  2F   2s         0.000000 -0.000000 -0.000000 -0.000000 -0.108922  0.062734
+  2F   3s         0.000000  0.000000  0.000000  0.000000  0.119661 -0.068919
+  2F   1pz       -0.000000  0.046165 -0.002002  0.000992  0.000000  0.000000
+  2F   1px       -0.000000 -0.000000  0.000000  0.000000  0.054727 -0.031520
+  2F   1py       -0.000000 -0.002192 -0.044565  0.012057  0.000000 -0.000000
+  2F   2pz       -0.000000  0.068457 -0.002969  0.001471  0.000000  0.000000
+  2F   2px        0.000000  0.000000  0.000000  0.000000  0.084668 -0.048765
+  2F   2py       -0.000000 -0.003250 -0.066084  0.017878  0.000000 -0.000000
+  2F   1dz2      -0.353691  0.005615 -0.156268 -0.576594 -0.222718 -0.443959
+  2F   1dxz       0.000000  0.108750 -0.004716  0.002337  0.000000  0.000000
+  2F   1dyz       0.000000  0.000000  0.000000  0.000000  0.000000 -0.000000
+  2F   1dx2y2    -0.204204  0.003242 -0.090221 -0.332897 -0.185778 -0.223380
+  2F   1dxy      -0.000000 -0.005163 -0.104980  0.028401  0.000000 -0.000000
+  3F   1s        -0.000000  0.000000  0.000000 -0.000000  0.019241  0.011136
+  3F   2s        -0.000000  0.000000  0.000000 -0.000000  0.108790  0.062963
+  3F   3s         0.000000  0.000000  0.000000 -0.000000 -0.119516 -0.069170
+  3F   1pz       -0.000000 -0.046165  0.002002 -0.000992 -0.000000  0.000000
+  3F   1px        0.000000 -0.000434  0.012089  0.044608  0.000000  0.000000
+  3F   1py       -0.000000  0.000000  0.000000 -0.000000  0.054661  0.031635
+  3F   2pz       -0.000000 -0.068457  0.002969 -0.001471  0.000000  0.000000
+  3F   2px        0.000000 -0.000644  0.017927  0.066148  0.000000  0.000000
+  3F   2py       -0.000000 -0.000000  0.000000 -0.000000  0.084566  0.048943
+  3F   1dz2       0.353691 -0.028332 -0.576041  0.155842  0.223651 -0.443490
+  3F   1dxz       0.000000  0.000000  0.000000 -0.000000 -0.000000  0.000000
+  3F   1dyz       0.000000  0.108750 -0.004716  0.002337 -0.000000 -0.000000
+  3F   1dx2y2    -0.204204  0.016357  0.332577 -0.089975 -0.186248  0.222989
+  3F   1dxy      -0.000000  0.001023 -0.028479 -0.105081 -0.000000 -0.000000
+  4F   1s        -0.000000 -0.000000 -0.000000  0.000000  0.019241  0.011136
+  4F   2s        -0.000000  0.000000 -0.000000  0.000000  0.108790  0.062963
+  4F   3s         0.000000 -0.000000 -0.000000  0.000000 -0.119516 -0.069170
+  4F   1pz        0.000000 -0.046165  0.002002 -0.000992  0.000000 -0.000000
+  4F   1px       -0.000000 -0.000434  0.012089  0.044608  0.000000  0.000000
+  4F   1py        0.000000  0.000000  0.000000 -0.000000 -0.054661 -0.031635
+  4F   2pz        0.000000 -0.068457  0.002969 -0.001471 -0.000000 -0.000000
+  4F   2px       -0.000000 -0.000644  0.017927  0.066148  0.000000 -0.000000
+  4F   2py        0.000000 -0.000000  0.000000 -0.000000 -0.084566 -0.048943
+  4F   1dz2       0.353691  0.028332  0.576041 -0.155842  0.223651 -0.443490
+  4F   1dxz       0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  4F   1dyz       0.000000 -0.108750  0.004716 -0.002337 -0.000000 -0.000000
+  4F   1dx2y2    -0.204204 -0.016357 -0.332577  0.089975 -0.186248  0.222989
+  4F   1dxy      -0.000000 -0.001023  0.028479  0.105081 -0.000000 -0.000000
+  5F   1s        -0.000000  0.000000  0.000000  0.000000  0.000023 -0.022231
+  5F   2s        -0.000000  0.000000  0.000000  0.000000  0.000132 -0.125697
+  5F   3s         0.000000 -0.000000 -0.000000 -0.000000 -0.000145  0.138089
+  5F   1pz       -0.000000  0.000000 -0.000000  0.000000  0.000066 -0.063155
+  5F   1px        0.000000  0.000434 -0.012089 -0.044608  0.000000  0.000000
+  5F   1py        0.000000  0.002192  0.044565 -0.012057 -0.000000  0.000000
+  5F   2pz       -0.000000  0.000000  0.000000  0.000000  0.000103 -0.097707
+  5F   2px        0.000000  0.000644 -0.017927 -0.066148  0.000000  0.000000
+  5F   2py        0.000000  0.003250  0.066084 -0.017878 -0.000000 -0.000000
+  5F   1dz2       0.000000 -0.000000  0.000000 -0.000000  0.000060 -0.057157
+  5F   1dxz      -0.000000 -0.001023  0.028479  0.105081 -0.000000 -0.000000
+  5F   1dyz      -0.000000 -0.005163 -0.104980  0.028401  0.000000  0.000000
+  5F   1dx2y2     0.408408 -0.689036  0.029883 -0.014808 -0.572580 -0.000602
+  5F   1dxy       0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+  6F   1s        -0.000000 -0.000000  0.000000 -0.000000  0.000023 -0.022231
+  6F   2s        -0.000000 -0.000000 -0.000000 -0.000000  0.000132 -0.125697
+  6F   3s         0.000000  0.000000  0.000000  0.000000 -0.000145  0.138089
+  6F   1pz        0.000000  0.000000 -0.000000  0.000000 -0.000066  0.063155
+  6F   1px       -0.000000  0.000434 -0.012089 -0.044608 -0.000000 -0.000000
+  6F   1py       -0.000000  0.002192  0.044565 -0.012057  0.000000  0.000000
+  6F   2pz        0.000000  0.000000  0.000000  0.000000 -0.000103  0.097707
+  6F   2px       -0.000000  0.000644 -0.017927 -0.066148 -0.000000 -0.000000
+  6F   2py       -0.000000  0.003250  0.066084 -0.017878  0.000000  0.000000
+  6F   1dz2       0.000000  0.000000 -0.000000  0.000000  0.000060 -0.057157
+  6F   1dxz      -0.000000  0.001023 -0.028479 -0.105081 -0.000000 -0.000000
+  6F   1dyz      -0.000000  0.005163  0.104980 -0.028401  0.000000  0.000000
+  6F   1dx2y2     0.408408  0.689036 -0.029883  0.014808 -0.572580 -0.000602
+  6F   1dxy      -0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+                     90        91        92        93        94        95   
+                   3.64116   3.64116   3.64116   3.66405   3.66405   3.66405
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s         0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  0S   2s         0.000000 -0.000000  0.000000 -0.000000  0.000000  0.000000
+  0S   3s        -0.000000 -0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   4s        -0.000000  0.000000 -0.000000  0.000000  0.000000 -0.000000
+  0S   1pz       -0.142178 -0.000648  0.000254 -0.000000  0.000000  0.000000
+  0S   1px       -0.000232 -0.004943 -0.142093 -0.000000  0.000000 -0.000000
+  0S   1py        0.000656 -0.142092  0.004942 -0.000000 -0.000000 -0.000000
+  0S   2pz       -0.636150 -0.002897  0.001139 -0.000000  0.000000  0.000000
+  0S   2px       -0.001037 -0.022117 -0.635772 -0.000000  0.000000 -0.000000
+  0S   2py        0.002935 -0.635767  0.022112 -0.000000 -0.000000 -0.000000
+  0S   3pz        0.892255  0.004064 -0.001597  0.000000  0.000000 -0.000000
+  0S   3px        0.001455  0.031022  0.891725  0.000000  0.000000  0.000000
+  0S   3py       -0.004117  0.891717 -0.031015  0.000000  0.000000  0.000000
+  0S   1dz2      -0.000000 -0.000000 -0.000000  0.000000  0.000000 -0.000000
+  0S   1dxz      -0.000000  0.000000  0.000000  0.012690  0.291706 -0.302443
+  0S   1dyz      -0.000000  0.000000  0.000000  0.008756 -0.302699 -0.291586
+  0S   1dx2y2     0.000000 -0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   1dxy      -0.000000 -0.000000 -0.000000  0.420105 -0.002503  0.015213
+  1F   1s        -0.000024 -0.000511 -0.014702  0.000000  0.000000 -0.000000
+  1F   2s        -0.000104 -0.002225 -0.063950  0.000000  0.000000 -0.000000
+  1F   3s        -0.000362 -0.007715 -0.221762 -0.000000 -0.000000  0.000000
+  1F   1pz       -0.059648 -0.000272  0.000107 -0.000227 -0.005229  0.005421
+  1F   1px       -0.000206 -0.004386 -0.126072 -0.000000  0.000000 -0.000000
+  1F   1py        0.000275 -0.059612  0.002073 -0.007530  0.000045 -0.000273
+  1F   2pz       -0.197546 -0.000900  0.000354 -0.001758 -0.040420  0.041907
+  1F   2px       -0.000219 -0.004677 -0.134434 -0.000000  0.000000 -0.000000
+  1F   2py        0.000911 -0.197427  0.006867 -0.058211  0.000347 -0.002108
+  1F   1dz2      -0.000532 -0.011348 -0.326210 -0.000000 -0.000000 -0.000000
+  1F   1dxz       0.214539  0.000977 -0.000384  0.015444  0.355002 -0.368068
+  1F   1dyz       0.000000 -0.000000  0.000000 -0.002274  0.078603  0.075717
+  1F   1dx2y2     0.000922  0.019656  0.565012  0.000000  0.000000  0.000000
+  1F   1dxy      -0.000990  0.214409 -0.007457  0.511260 -0.003046  0.018514
+  2F   1s         0.000024  0.000511  0.014702  0.000000  0.000000 -0.000000
+  2F   2s         0.000104  0.002225  0.063950  0.000000  0.000000 -0.000000
+  2F   3s         0.000362  0.007715  0.221762 -0.000000 -0.000000  0.000000
+  2F   1pz       -0.059648 -0.000272  0.000107  0.000227  0.005229 -0.005421
+  2F   1px       -0.000206 -0.004386 -0.126072 -0.000000 -0.000000  0.000000
+  2F   1py        0.000275 -0.059612  0.002073  0.007530 -0.000045  0.000273
+  2F   2pz       -0.197546 -0.000900  0.000354  0.001758  0.040420 -0.041907
+  2F   2px       -0.000219 -0.004677 -0.134434 -0.000000 -0.000000  0.000000
+  2F   2py        0.000911 -0.197427  0.006867  0.058211 -0.000347  0.002108
+  2F   1dz2       0.000532  0.011348  0.326210  0.000000 -0.000000 -0.000000
+  2F   1dxz      -0.214539 -0.000977  0.000384  0.015444  0.355002 -0.368068
+  2F   1dyz       0.000000  0.000000 -0.000000 -0.002274  0.078603  0.075717
+  2F   1dx2y2    -0.000922 -0.019656 -0.565012 -0.000000  0.000000  0.000000
+  2F   1dxy       0.000990 -0.214409  0.007457  0.511260 -0.003046  0.018514
+  3F   1s         0.000068 -0.014702  0.000511  0.000000 -0.000000 -0.000000
+  3F   2s         0.000295 -0.063950  0.002224  0.000000 -0.000000 -0.000000
+  3F   3s         0.001024 -0.221760  0.007713 -0.000000  0.000000  0.000000
+  3F   1pz       -0.059648 -0.000272  0.000107 -0.000157  0.005426  0.005226
+  3F   1px       -0.000097 -0.002074 -0.059612 -0.007530  0.000045 -0.000273
+  3F   1py        0.000582 -0.126071  0.004385  0.000000 -0.000000 -0.000000
+  3F   2pz       -0.197546 -0.000900  0.000354 -0.001213  0.041943  0.040403
+  3F   2px       -0.000322 -0.006868 -0.197429 -0.058211  0.000347 -0.002108
+  3F   2py        0.000621 -0.134433  0.004676  0.000000 -0.000000 -0.000000
+  3F   1dz2       0.001506 -0.326207  0.011346  0.000000 -0.000000 -0.000000
+  3F   1dxz       0.000000 -0.000000  0.000000 -0.003295 -0.075748  0.078536
+  3F   1dyz       0.214539  0.000977 -0.000384  0.010655 -0.368380 -0.354855
+  3F   1dx2y2     0.002609 -0.565007  0.019651  0.000000  0.000000 -0.000000
+  3F   1dxy       0.000350  0.007459  0.214411  0.511260 -0.003046  0.018514
+  4F   1s        -0.000068  0.014702 -0.000511  0.000000 -0.000000 -0.000000
+  4F   2s        -0.000295  0.063950 -0.002224  0.000000 -0.000000 -0.000000
+  4F   3s        -0.001024  0.221760 -0.007713 -0.000000  0.000000  0.000000
+  4F   1pz       -0.059648 -0.000272  0.000107  0.000157 -0.005426 -0.005226
+  4F   1px       -0.000097 -0.002074 -0.059612  0.007530 -0.000045  0.000273
+  4F   1py        0.000582 -0.126071  0.004385 -0.000000  0.000000  0.000000
+  4F   2pz       -0.197546 -0.000900  0.000354  0.001213 -0.041943 -0.040403
+  4F   2px       -0.000322 -0.006868 -0.197429  0.058211 -0.000347  0.002108
+  4F   2py        0.000621 -0.134433  0.004676 -0.000000  0.000000  0.000000
+  4F   1dz2      -0.001506  0.326207 -0.011346  0.000000 -0.000000 -0.000000
+  4F   1dxz       0.000000  0.000000 -0.000000 -0.003295 -0.075748  0.078536
+  4F   1dyz      -0.214539 -0.000977  0.000384  0.010655 -0.368380 -0.354855
+  4F   1dx2y2    -0.002609  0.565007 -0.019651  0.000000  0.000000 -0.000000
+  4F   1dxy      -0.000350 -0.007459 -0.214411  0.511260 -0.003046  0.018514
+  5F   1s        -0.014711 -0.000067  0.000026  0.000000  0.000000 -0.000000
+  5F   2s        -0.063988 -0.000291  0.000115  0.000000  0.000000 -0.000000
+  5F   3s        -0.221894 -0.001011  0.000397 -0.000000 -0.000000  0.000000
+  5F   1pz       -0.126147 -0.000575  0.000226  0.000000  0.000000 -0.000000
+  5F   1px       -0.000097 -0.002074 -0.059612 -0.000227 -0.005229  0.005421
+  5F   1py        0.000275 -0.059612  0.002073 -0.000157  0.005426  0.005226
+  5F   2pz       -0.134514 -0.000613  0.000241  0.000000  0.000000 -0.000000
+  5F   2px       -0.000322 -0.006868 -0.197429 -0.001758 -0.040420  0.041907
+  5F   2py        0.000911 -0.197427  0.006867 -0.001213  0.041943  0.040403
+  5F   1dz2       0.652808  0.002973 -0.001168 -0.000000 -0.000000  0.000000
+  5F   1dxz       0.000350  0.007459  0.214411  0.015444  0.355002 -0.368068
+  5F   1dyz      -0.000990  0.214409 -0.007457  0.010655 -0.368380 -0.354855
+  5F   1dx2y2    -0.000000 -0.000000  0.000000  0.000000  0.000000 -0.000000
+  5F   1dxy       0.000000  0.000000  0.000000 -0.109090  0.000650 -0.003950
+  6F   1s         0.014711  0.000067 -0.000026  0.000000  0.000000 -0.000000
+  6F   2s         0.063988  0.000291 -0.000115  0.000000  0.000000 -0.000000
+  6F   3s         0.221894  0.001011 -0.000397 -0.000000 -0.000000  0.000000
+  6F   1pz       -0.126147 -0.000575  0.000226 -0.000000 -0.000000  0.000000
+  6F   1px       -0.000097 -0.002074 -0.059612  0.000227  0.005229 -0.005421
+  6F   1py        0.000275 -0.059612  0.002073  0.000157 -0.005426 -0.005226
+  6F   2pz       -0.134514 -0.000613  0.000241 -0.000000 -0.000000  0.000000
+  6F   2px       -0.000322 -0.006868 -0.197429  0.001758  0.040420 -0.041907
+  6F   2py        0.000911 -0.197427  0.006867  0.001213 -0.041943 -0.040403
+  6F   1dz2      -0.652808 -0.002973  0.001168 -0.000000 -0.000000  0.000000
+  6F   1dxz      -0.000350 -0.007459 -0.214411  0.015444  0.355002 -0.368068
+  6F   1dyz       0.000990 -0.214409  0.007457  0.010655 -0.368380 -0.354855
+  6F   1dx2y2     0.000000  0.000000 -0.000000  0.000000  0.000000 -0.000000
+  6F   1dxy       0.000000 -0.000000 -0.000000 -0.109090  0.000650 -0.003950
+                     96        97        98        99       100       101   
+                   3.72038   3.90925   3.90925   3.90925   4.26836   4.26836
+                   0.00000   0.00000   0.00000   0.00000   0.00000   0.00000
+                  --------  --------  --------  --------  --------  --------
+  0S   1s         0.040354  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   2s         0.315630  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   3s        -0.573553  0.000000 -0.000000 -0.000000  0.000000 -0.000000
+  0S   4s        -1.161151 -0.000000  0.000000  0.000000 -0.000000  0.000000
+  0S   1pz        0.000000  0.076524 -0.002326  0.005604 -0.000000 -0.000000
+  0S   1px       -0.000000  0.005350 -0.007590 -0.076200  0.000000  0.000000
+  0S   1py       -0.000000  0.002863  0.076353 -0.007404  0.000000 -0.000000
+  0S   2pz        0.000000  0.038290 -0.001164  0.002804  0.000000 -0.000000
+  0S   2px       -0.000000  0.002677 -0.003798 -0.038128 -0.000000 -0.000000
+  0S   2py       -0.000000  0.001433  0.038204 -0.003705 -0.000000  0.000000
+  0S   3pz       -0.000000  2.903302 -0.088250  0.212624 -0.000000 -0.000000
+  0S   3px       -0.000000  0.202972 -0.287957 -2.891027  0.000000  0.000000
+  0S   3py        0.000000  0.108624  2.896800 -0.280905  0.000000 -0.000000
+  0S   1dz2       0.000000  0.000000  0.000000  0.000000  0.000002  1.087520
+  0S   1dxz       0.000000  0.000000  0.000000  0.000000 -0.000000 -0.000000
+  0S   1dyz       0.000000  0.000000 -0.000000 -0.000000  0.000000  0.000000
+  0S   1dx2y2     0.000000  0.000000  0.000000 -0.000000 -1.087520  0.000002
+  0S   1dxy       0.000000 -0.000000 -0.000000 -0.000000 -0.000000 -0.000000
+  1F   1s        -0.026507  0.005652 -0.008018 -0.080500 -0.027679 -0.015980
+  1F   2s        -0.216914  0.048608 -0.068960 -0.692344 -0.285731 -0.164966
+  1F   3s         0.515109 -0.140796  0.199747  2.005425  0.611383  0.352980
+  1F   1pz        0.000000 -0.098297  0.002988 -0.007199  0.000000  0.000000
+  1F   1px       -0.056727  0.005590 -0.007930 -0.079619 -0.053424 -0.030844
+  1F   1py        0.000000 -0.003678 -0.098077  0.009511  0.000000  0.000000
+  1F   2pz        0.000000 -0.460564  0.013999 -0.033729  0.000000  0.000000
+  1F   2px       -0.276644  0.053707 -0.076194 -0.764976 -0.501232 -0.289385
+  1F   2py       -0.000000 -0.017232 -0.459533  0.044561 -0.000000  0.000000
+  1F   1dz2      -0.213106  0.010803 -0.015326 -0.153872 -0.307527 -0.130542
+  1F   1dxz       0.000000  0.473773 -0.014401  0.034697 -0.000000 -0.000000
+  1F   1dyz      -0.000000 -0.000000 -0.000000 -0.000000 -0.000000  0.000000
+  1F   1dx2y2     0.369110 -0.018711  0.026546  0.266515  0.485645  0.307526
+  1F   1dxy       0.000000  0.017726  0.472712 -0.045839  0.000000 -0.000000
+  2F   1s        -0.026507 -0.005652  0.008018  0.080500 -0.027679 -0.015980
+  2F   2s        -0.216914 -0.048608  0.068960  0.692344 -0.285731 -0.164966
+  2F   3s         0.515109  0.140796 -0.199747 -2.005425  0.611383  0.352980
+  2F   1pz       -0.000000 -0.098297  0.002988 -0.007199 -0.000000 -0.000000
+  2F   1px        0.056727  0.005590 -0.007930 -0.079619  0.053424  0.030844
+  2F   1py       -0.000000 -0.003678 -0.098077  0.009511 -0.000000 -0.000000
+  2F   2pz        0.000000 -0.460564  0.013999 -0.033729 -0.000000 -0.000000
+  2F   2px        0.276644  0.053707 -0.076194 -0.764976  0.501232  0.289385
+  2F   2py       -0.000000 -0.017232 -0.459533  0.044561 -0.000000  0.000000
+  2F   1dz2      -0.213106 -0.010803  0.015326  0.153872 -0.307527 -0.130542
+  2F   1dxz       0.000000 -0.473773  0.014401 -0.034697 -0.000000 -0.000000
+  2F   1dyz      -0.000000  0.000000  0.000000  0.000000 -0.000000  0.000000
+  2F   1dx2y2     0.369110  0.018711 -0.026546 -0.266515  0.485645  0.307526
+  2F   1dxy      -0.000000 -0.017726 -0.472712  0.045839 -0.000000  0.000000
+  3F   1s        -0.026507  0.003025  0.080661 -0.007822  0.027679 -0.015980
+  3F   2s        -0.216914  0.026013  0.693726 -0.067271  0.285731 -0.164967
+  3F   3s         0.515109 -0.075350 -2.009429  0.194856 -0.611381  0.352983
+  3F   1pz        0.000000 -0.098297  0.002988 -0.007199 -0.000000  0.000000
+  3F   1px        0.000000 -0.006872  0.009749  0.097882 -0.000000 -0.000000
+  3F   1py       -0.056727  0.002992  0.079778 -0.007736  0.053424 -0.030845
+  3F   2pz        0.000000 -0.460564  0.013999 -0.033729 -0.000000  0.000000
+  3F   2px        0.000000 -0.032198  0.045680  0.458617 -0.000000 -0.000000
+  3F   2py       -0.276644  0.028742  0.766504 -0.074329  0.501231 -0.289387
+  3F   1dz2      -0.213106  0.005781  0.154180 -0.014951  0.307527 -0.130544
+  3F   1dxz      -0.000000  0.000000  0.000000 -0.000000  0.000000  0.000000
+  3F   1dyz       0.000000  0.473773 -0.014401  0.034697  0.000000  0.000000
+  3F   1dx2y2    -0.369110  0.010014  0.267047 -0.025896  0.485644 -0.307528
+  3F   1dxy      -0.000000  0.033122 -0.046990 -0.471770  0.000000  0.000000
+  4F   1s        -0.026507 -0.003025 -0.080661  0.007822  0.027679 -0.015980
+  4F   2s        -0.216914 -0.026013 -0.693726  0.067271  0.285731 -0.164967
+  4F   3s         0.515109  0.075350  2.009429 -0.194856 -0.611381  0.352983
+  4F   1pz       -0.000000 -0.098297  0.002988 -0.007199  0.000000 -0.000000
+  4F   1px        0.000000 -0.006872  0.009749  0.097882 -0.000000 -0.000000
+  4F   1py        0.056727  0.002992  0.079778 -0.007736 -0.053424  0.030845
+  4F   2pz        0.000000 -0.460564  0.013999 -0.033729  0.000000 -0.000000
+  4F   2px        0.000000 -0.032198  0.045680  0.458617 -0.000000 -0.000000
+  4F   2py        0.276644  0.028742  0.766504 -0.074329 -0.501231  0.289387
+  4F   1dz2      -0.213106 -0.005781 -0.154180  0.014951  0.307527 -0.130544
+  4F   1dxz      -0.000000 -0.000000 -0.000000  0.000000  0.000000  0.000000
+  4F   1dyz       0.000000 -0.473773  0.014401 -0.034697  0.000000  0.000000
+  4F   1dx2y2    -0.369110 -0.010014 -0.267047  0.025896  0.485644 -0.307528
+  4F   1dxy       0.000000 -0.033122  0.046990  0.471770 -0.000000 -0.000000
+  5F   1s        -0.026507  0.080842 -0.002457  0.005920  0.000000  0.031960
+  5F   2s        -0.216914  0.695283 -0.021134  0.050919  0.000001  0.329934
+  5F   3s         0.515109 -2.013939  0.061216 -0.147491 -0.000002 -0.705963
+  5F   1pz       -0.056727  0.079957 -0.002430  0.005856  0.000000  0.061689
+  5F   1px        0.000000 -0.006872  0.009749  0.097882 -0.000000 -0.000000
+  5F   1py        0.000000 -0.003678 -0.098077  0.009511 -0.000000 -0.000000
+  5F   2pz       -0.276644  0.768224 -0.023351  0.056261  0.000001  0.578773
+  5F   2px       -0.000000 -0.032198  0.045680  0.458617 -0.000000 -0.000000
+  5F   2py       -0.000000 -0.017232 -0.459533  0.044561 -0.000000 -0.000000
+  5F   1dz2       0.426211 -0.309051  0.009394 -0.022633 -0.000001 -0.663196
+  5F   1dxz       0.000000  0.033122 -0.046990 -0.471770  0.000000 -0.000000
+  5F   1dyz       0.000000  0.017726  0.472712 -0.045839  0.000000  0.000000
+  5F   1dx2y2    -0.000000  0.000000 -0.000000 -0.000000 -0.047008  0.000000
+  5F   1dxy      -0.000000  0.000000  0.000000 -0.000000  0.000000 -0.000000
+  6F   1s        -0.026507 -0.080842  0.002457 -0.005920  0.000000  0.031960
+  6F   2s        -0.216914 -0.695283  0.021134 -0.050919  0.000001  0.329934
+  6F   3s         0.515109  2.013939 -0.061216  0.147491 -0.000002 -0.705963
+  6F   1pz        0.056727  0.079957 -0.002430  0.005856 -0.000000 -0.061689
+  6F   1px       -0.000000 -0.006872  0.009749  0.097882  0.000000  0.000000
+  6F   1py       -0.000000 -0.003678 -0.098077  0.009511  0.000000  0.000000
+  6F   2pz        0.276644  0.768224 -0.023351  0.056261 -0.000001 -0.578773
+  6F   2px        0.000000 -0.032198  0.045680  0.458617  0.000000  0.000000
+  6F   2py        0.000000 -0.017232 -0.459533  0.044561 -0.000000  0.000000
+  6F   1dz2       0.426211  0.309051 -0.009394  0.022633 -0.000001 -0.663196
+  6F   1dxz       0.000000 -0.033122  0.046990  0.471770  0.000000 -0.000000
+  6F   1dyz       0.000000 -0.017726 -0.472712  0.045839  0.000000  0.000000
+  6F   1dx2y2    -0.000000 -0.000000  0.000000  0.000000 -0.047008  0.000000
+  6F   1dxy      -0.000000 -0.000000 -0.000000  0.000000 -0.000000  0.000000
+
+
+
+                    ********************************
+                    * MULLIKEN POPULATION ANALYSIS *
+                    ********************************
+
+-----------------------
+MULLIKEN ATOMIC CHARGES
+-----------------------
+   0 S :    2.330189
+   1 F :   -0.388365
+   2 F :   -0.388365
+   3 F :   -0.388365
+   4 F :   -0.388365
+   5 F :   -0.388365
+   6 F :   -0.388365
+Sum of atomic charges:    0.0000000
+
+--------------------------------
+MULLIKEN REDUCED ORBITAL CHARGES
+--------------------------------
+  0 S s       :     4.967564  s :     4.967564
+      pz      :     2.563439  p :     7.690316
+      px      :     2.563439
+      py      :     2.563439
+      dz2     :     0.354811  d :     1.011931
+      dxz     :     0.100770
+      dyz     :     0.100770
+      dx2y2   :     0.354811
+      dxy     :     0.100770
+
+  1 F s       :     3.967339  s :     3.967339
+      pz      :     1.941345  p :     5.410653
+      px      :     1.527962
+      py      :     1.941345
+      dz2     :     0.001753  d :     0.010373
+      dxz     :     0.001792
+      dyz     :     0.000039
+      dx2y2   :     0.004996
+      dxy     :     0.001792
+
+  2 F s       :     3.967339  s :     3.967339
+      pz      :     1.941345  p :     5.410653
+      px      :     1.527962
+      py      :     1.941345
+      dz2     :     0.001753  d :     0.010373
+      dxz     :     0.001792
+      dyz     :     0.000039
+      dx2y2   :     0.004996
+      dxy     :     0.001792
+
+  3 F s       :     3.967339  s :     3.967339
+      pz      :     1.941345  p :     5.410653
+      px      :     1.941345
+      py      :     1.527962
+      dz2     :     0.001753  d :     0.010373
+      dxz     :     0.000039
+      dyz     :     0.001792
+      dx2y2   :     0.004996
+      dxy     :     0.001792
+
+  4 F s       :     3.967339  s :     3.967339
+      pz      :     1.941345  p :     5.410653
+      px      :     1.941345
+      py      :     1.527962
+      dz2     :     0.001753  d :     0.010373
+      dxz     :     0.000039
+      dyz     :     0.001792
+      dx2y2   :     0.004996
+      dxy     :     0.001792
+
+  5 F s       :     3.967339  s :     3.967339
+      pz      :     1.527962  p :     5.410653
+      px      :     1.941345
+      py      :     1.941345
+      dz2     :     0.006618  d :     0.010373
+      dxz     :     0.001792
+      dyz     :     0.001792
+      dx2y2   :     0.000131
+      dxy     :     0.000039
+
+  6 F s       :     3.967339  s :     3.967339
+      pz      :     1.527962  p :     5.410653
+      px      :     1.941345
+      py      :     1.941345
+      dz2     :     0.006618  d :     0.010373
+      dxz     :     0.001792
+      dyz     :     0.001792
+      dx2y2   :     0.000131
+      dxy     :     0.000039
+
+
+
+                     *******************************
+                     * LOEWDIN POPULATION ANALYSIS *
+                     *******************************
+
+----------------------
+LOEWDIN ATOMIC CHARGES
+----------------------
+   0 S :    1.544684
+   1 F :   -0.257447
+   2 F :   -0.257447
+   3 F :   -0.257447
+   4 F :   -0.257447
+   5 F :   -0.257447
+   6 F :   -0.257447
+
+-------------------------------
+LOEWDIN REDUCED ORBITAL CHARGES
+-------------------------------
+  0 S s       :     4.945630  s :     4.945630
+      pz      :     2.757304  p :     8.271911
+      px      :     2.757304
+      py      :     2.757304
+      dz2     :     0.440198  d :     1.237774
+      dxz     :     0.119126
+      dyz     :     0.119126
+      dx2y2   :     0.440198
+      dxy     :     0.119126
+
+  1 F s       :     3.815114  s :     3.815114
+      pz      :     1.941660  p :     5.428718
+      px      :     1.545399
+      py      :     1.941660
+      dz2     :     0.002545  d :     0.013615
+      dxz     :     0.001940
+      dyz     :     0.000047
+      dx2y2   :     0.007144
+      dxy     :     0.001940
+
+  2 F s       :     3.815114  s :     3.815114
+      pz      :     1.941660  p :     5.428718
+      px      :     1.545399
+      py      :     1.941660
+      dz2     :     0.002545  d :     0.013615
+      dxz     :     0.001940
+      dyz     :     0.000047
+      dx2y2   :     0.007144
+      dxy     :     0.001940
+
+  3 F s       :     3.815114  s :     3.815114
+      pz      :     1.941660  p :     5.428718
+      px      :     1.941660
+      py      :     1.545399
+      dz2     :     0.002545  d :     0.013615
+      dxz     :     0.000047
+      dyz     :     0.001940
+      dx2y2   :     0.007144
+      dxy     :     0.001940
+
+  4 F s       :     3.815114  s :     3.815114
+      pz      :     1.941660  p :     5.428718
+      px      :     1.941660
+      py      :     1.545399
+      dz2     :     0.002545  d :     0.013615
+      dxz     :     0.000047
+      dyz     :     0.001940
+      dx2y2   :     0.007144
+      dxy     :     0.001940
+
+  5 F s       :     3.815114  s :     3.815114
+      pz      :     1.545399  p :     5.428718
+      px      :     1.941660
+      py      :     1.941660
+      dz2     :     0.009443  d :     0.013615
+      dxz     :     0.001940
+      dyz     :     0.001940
+      dx2y2   :     0.000246
+      dxy     :     0.000047
+
+  6 F s       :     3.815114  s :     3.815114
+      pz      :     1.545399  p :     5.428718
+      px      :     1.941660
+      py      :     1.941660
+      dz2     :     0.009443  d :     0.013615
+      dxz     :     0.001940
+      dyz     :     0.001940
+      dx2y2   :     0.000246
+      dxy     :     0.000047
+
+
+
+                      *****************************
+                      * MAYER POPULATION ANALYSIS *
+                      *****************************
+
+  NA   - Mulliken gross atomic population
+  ZA   - Total nuclear charge
+  QA   - Mulliken gross atomic charge
+  VA   - Mayer's total valence
+  BVA  - Mayer's bonded valence
+  FA   - Mayer's free valence
+
+  ATOM       NA         ZA         QA         VA         BVA        FA
+  0 S     13.6698    16.0000     2.3302     5.3479     5.3479     0.0000
+  1 F      9.3884     9.0000    -0.3884     0.9204     0.9204     0.0000
+  2 F      9.3884     9.0000    -0.3884     0.9204     0.9204     0.0000
+  3 F      9.3884     9.0000    -0.3884     0.9204     0.9204     0.0000
+  4 F      9.3884     9.0000    -0.3884     0.9204     0.9204     0.0000
+  5 F      9.3884     9.0000    -0.3884     0.9204     0.9204     0.0000
+  6 F      9.3884     9.0000    -0.3884     0.9204     0.9204     0.0000
+
+  Mayer bond orders larger than 0.100000
+B(  0-S ,  1-F ) :   0.8913 B(  0-S ,  2-F ) :   0.8913 B(  0-S ,  3-F ) :   0.8913 
+B(  0-S ,  4-F ) :   0.8913 B(  0-S ,  5-F ) :   0.8913 B(  0-S ,  6-F ) :   0.8913 
+
+
+-------
+TIMINGS
+-------
+
+Total SCF time: 0 days 0 hours 0 min 2 sec 
+
+Total time                  ....       2.853 sec
+Sum of individual times     ....       2.848 sec  ( 99.8%)
+
+SCF preparation             ....       0.013 sec  (  0.5%)
+Fock matrix formation       ....       2.801 sec  ( 98.2%)
+  Startup                   ....       0.001 sec  (  0.1% of F)
+  Coulomb+Exchange Fock     ....       2.793 sec  ( 99.7% of F)
+Diagonalization             ....       0.000 sec  (  0.0%)
+Density matrix formation    ....       0.006 sec  (  0.2%)
+Total Energy calculation    ....       0.002 sec  (  0.1%)
+Population analysis         ....       0.003 sec  (  0.1%)
+Orbital Transformation      ....       0.002 sec  (  0.1%)
+Orbital Orthonormalization  ....       0.000 sec  (  0.0%)
+DIIS solution               ....       0.013 sec  (  0.5%)
+SOSCF solution              ....       0.007 sec  (  0.3%)
+Finished LeanSCF after   2.9 sec
+
+Maximum memory used throughout the entire LEANSCF-calculation: 8.4 MB
+
+-------------------------   --------------------
+FINAL SINGLE POINT ENERGY      -993.376840186918
+-------------------------   --------------------
+
+
+------------------------------------------------------------------------------
+                              ORCA PROPERTY CALCULATIONS
+------------------------------------------------------------------------------
+
+GBWName                                 ... F6S_HF_def2-SVP.gbw
+Number of atoms                         ...      7
+Number of basis functions               ...    102
+Max core memory                         ...   1000 MB
+
+Electric properties:
+Dipole moment                           ... YES
+Quadrupole moment                       ...  NO
+Static polarizability (Dipole/Dipole)   ...  NO
+Static polarizability (Dipole/Quad.)    ...  NO
+Static polarizability (Quad./Quad.)     ...  NO
+Static polarizability (Velocity)        ...  NO
+
+Atomic electric properties:
+Dipole moment                           ...  NO
+Quadrupole moment                       ...  NO
+Static polarizability                   ...  NO
+
+Choice of electric origin               ... Center of mass
+Position of electric origin             ...    -0.000000    -0.000000    -0.000000
+
+General magnetic properties:
+Magnetizability                         ...  NO
+
+EPR properties:
+g-Tensor (aka g-matrix)                 ...  NO
+Zero-Field splitting spin-orbit         ...  NO
+Zero-field splitting spin-spin          ...  NO
+Hyperfine couplings                     ...  NO (   0 nuclei)
+Quadrupole couplings                    ...  NO (   0 nuclei)
+Contact density                         ...  NO (   0 nuclei)
+
+NMR properties:
+Chemical shifts                         ...  NO (   0 nuclei)
+Spin-rotation constants                 ...  NO (   0 nuclei)
+Spin-spin couplings                     ...  NO (   0 nuclei,    0 pairs)
+
+Choice of magnetic origin               ... GIAO
+Position of magnetic origin             ...     0.000000     0.000000     0.000000
+
+Properties with geometric perturbations:
+SCF Hessian                             ...  NO
+IR spectrum                             ...  NO
+VCD spectrum                            ...  NO
+X-ray spectroscopy properties:
+SCF XES/XAS/RIXS spectra                ...  NO
+
+
+-------------
+DIPOLE MOMENT
+-------------
+
+Method             : SCF
+Type of density    : Electron Density
+Multiplicity       :   1
+Irrep              :   0
+Energy             :  -993.3768401869177751 Eh
+Relativity type    : 
+Basis              : AO
+                                X                 Y                 Z
+Electronic contribution:     -0.000000000      -0.000000000       0.000000000
+Nuclear contribution   :      0.000000000       0.000000000       0.000000000
+                        -----------------------------------------
+Total Dipole Moment    :     -0.000000000      -0.000000000       0.000000000
+                        -----------------------------------------
+Magnitude (a.u.)       :      0.000000000
+Magnitude (Debye)      :      0.000000000
+
+
+
+--------------------
+Rotational spectrum 
+--------------------
+ 
+Rotational constants in cm-1:             0.091155             0.091155             0.091155 
+Rotational constants in MHz :          2732.753962          2732.753962          2732.753962 
+
+Dipole components along the rotational axes: 
+x,y,z [a.u.] :     0.000000     0.000000     0.000000 
+x,y,z [Debye]:     0.000000     0.000000     0.000000 
+
+ 
+
+Dipole moment calculation done in   0.0 sec 
+
+Maximum memory used throughout the entire PROP-calculation: 3.8 MB
+
+--------------------------------
+SUGGESTED CITATIONS FOR THIS RUN
+--------------------------------
+
+Below you find a list of papers that are relevant to this ORCA run
+We neither can nor want to force you to cite these papers, but we appreciate if you do
+You receive ORCA, which is the product of decades of hard work by many enthusiastic individuals, for free
+The only thing we kindly ask in return is that you cite our papers,
+We deeply appreciate it, if you show your appreciation for ORCA by not just citing the generic ORCA reference.
+
+Please note that relegating all ORCA citations to the supporting information does *not* help us.
+SI sections are not indexed - citations you put there will not count into any citation statistics
+But we need these citations in order to attract the funding resources that allow us to do what we are doing
+
+Therefore, if you are a happy ORCA user, please consider citing a few of the papers listed below in the main body of your paper
+
+In addition to the list printed below, the program has created the file F6S_HF_def2-SVP.bibtex that contains the list in bibtex format
+You can import this file easily into all common literature databanks and citation aid programs
+
+
+List of essential papers. We consider these as the minimum necessary citations
+
+  1. Neese,F.
+     Software update: the ORCA program system, version 5.0
+     WIRES Comput. Molec. Sci., 2022 12(1)e1606
+     doi.org/10.1002/wcms.1606
+
+List of papers to cite with high priority. The work reported in these papers was absolutely
+necessary for this run to complete.
+Our perspective: the developers of density functionals and basis sets usually get cited in chemistry papers
+Good! But without the algorithms to do something with them, the functionals or basis sets would not do anything.
+Hence, in our opinion, the algorithm design and method developments papers are equally worthy of getting cited
+
+  1. Neese,F.
+     The SHARK Integral Generation and Digestion System
+     J. Comp. Chem., 2022  1-16
+     doi.org/10.1002/jcc.26942
+
+List of suggested additional citations. These are papers that are important in the 'surrounding' of 
+of this run, or papers that preceded the highly important papers. If you like your results we are grateful for a citation.
+
+  1. Neese,F.
+     The ORCA program system
+     WIRES Comput. Molec. Sci., 2012 2(1)73-78
+     doi.org/10.1002/wcms.81
+  2. Neese,F.
+     Software update: the ORCA program system, version 4.0
+     WIRES Comput. Molec. Sci., 2018 8(1)1-6
+     doi.org/10.1002/wcms.1327
+  3. Neese,F.; Wennmohs,F.; Becker,U.; Riplinger,C.
+     The ORCA quantum chemistry program package
+     J. Chem. Phys., 2020 152 Art. No. L224108
+     doi.org/10.1063/5.0004608
+
+List of optional additional citations
+
+  1. Neese,F.
+     Approximate second-order SCF convergence for spin unrestricted wavefunctions
+     Chem. Phys. Lett., 2000 325(1-3)93-98
+     doi.org/10.1016/s0009-2614(00)00662-x
+
+Timings for individual modules:
+
+Sum of individual times          ...        3.443 sec (=   0.057 min)
+Startup calculation              ...        0.243 sec (=   0.004 min)   7.1 %
+SCF iterations                   ...        3.120 sec (=   0.052 min)  90.6 %
+Property calculations            ...        0.080 sec (=   0.001 min)   2.3 %
+                             ****ORCA TERMINATED NORMALLY****
+TOTAL RUN TIME: 0 days 0 hours 0 minutes 3 seconds 529 msec

@@ -25,6 +25,18 @@ def test_the_labels_and_the_table_of_the_group(app):
     dialog.close()
 
 
+def test_the_labels_of_azimuth_for_a_gaussian_file(app):
+    # a Gaussian fchk has no labels: the window labels the orbitals from the geometry and says so
+    from modules.spectrum.readers.orbital_files import read_orbitals
+    from modules.spectrum.views.orbitals_view import OrbitalsDialog
+
+    data = Path(__file__).resolve().parents[1] / 'data' / 'orbitals' / 'water_mp2_g16.fchk'
+    dialog = OrbitalsDialog(read_orbitals(data.read_text()), 'water_mp2_g16.fchk', lambda *a: None)
+    assert [dialog.table.item(r, 2).text() for r in range(5)] == ['1a₁', '2a₁', '1b₂', '3a₁', '1b₁']
+    assert 'определена Азимутом' in dialog.group_label.text() and 'C2v' in dialog.group_label.text()
+    dialog.close()
+
+
 def test_the_checkbox_of_sextant(window, app):
     # «Симметрия молекулы — UseSym (ORCA)» in «Дополнительные настройки…»: the keyword in the input, for ORCA only
     try:
