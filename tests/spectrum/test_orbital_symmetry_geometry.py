@@ -104,7 +104,8 @@ def test_another_program_and_the_labels_of_a_file():
 
 def test_no_group_no_labels():
     benzene, _, labels = _labels('C6H6')
-    assert sum(1 for x in labels if not x) == 3  # three virtual orbitals equal to 10⁻⁵ Eh: a set not of one kind
+    # a₁g and e₂g 4·10⁻⁵ Eh apart: one set cut at its gap; each part fitted to the printed coefficients (FIT)
+    assert all(labels) and labels[54:57] == ['7a₁g', '8e₂g', '8e₂g']
     moocl4 = osym.label(of.read_orbitals((DATA / 'orbitals' / 'Mo4OCl4-sp_g16.fchk').read_text()))
     assert moocl4.point_group == 'C4v'  # Gaussian 16 with an ECP: the square pyramid, its e in pairs
     pairs = [o.symmetry for o in moocl4.orbitals if o.symmetry.endswith('e')]

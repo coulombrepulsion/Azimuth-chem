@@ -30,18 +30,23 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
 §4 SPECIFICATION
     complete(orbital_set) -> OrbitalSet (all the orbitals labelled, or the same set);
     characters(orbital_set, operations) -> (norbitals, noperations) array of ±1 or 0 (not an eigenfunction); OPERATIONS {class label: 3×3 matrix};
+    table(name) -> Table (classes, irreps, merged) | None;
     from_geometry(orbital_set, tol=0.1) -> (OrbitalSet with point_group, symmetry_source 'azimuth' | the same set,
     group | ''); assign_classes(name, operations, positions, atomic numbers) -> {class of the table: [operations]} |
     None; label(orbital_set) -> OrbitalSet (the labels of the file kept, «a» of C1 or none — from the geometry).
 §6 NOTES
-    Not labelled: the groups outside azimuth/character_tables.py (complex characters: C₃, S₄, C₃h …; the linear C∞v,
-    D∞h), more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å), sets of
+    The groups outside the handbook (C₃, S₄, C₃h, T, Th, I, Ih, C₅v, C₆v, D₄, D₅h, D₄d …) take the tables of the
+    symmetry engine (table): a pair of complex conjugate representations there is one real one with the summed
+    characters (as real orbitals carry it, n halved in the reduction), and classes such as C₃ and C₃², which only the
+    complex characters tell apart, may be given either way. Not labelled: the linear C∞v, D∞h, more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å), sets of
     accidentally degenerate orbitals of different kinds. Non-planar C2v and D2h have no single convention in the
     books: B₁ and B₂ (B₂ and B₃) may be swapped against another book — the window says the axes are Mulliken's.
 §7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py.
 """
 
-from dataclasses import replace
+import re
+from dataclasses import dataclass, replace
+from functools import cache
 
 import numpy as np
 
@@ -111,8 +116,40 @@ def complete(orbital_set):
 
 # -- the representations without the program's help: the group of the molecule found by Compass --------------------
 DEGENERATE = 1e-4  # Eh: orbitals closer in energy are one degenerate set
-FIT = 1e-3  # the largest residual of R ψ = ψ D over the set, relative — above it the set is not closed under R
+FIT = 1e-2  # the largest residual of R ψ = ψ D over the set, relative — above it the set is not closed under R
 ON_ELEMENT = 0.1  # Å: an atom on an axis or in a plane
+
+
+@dataclass(frozen=True)
+class Table:
+    """A character table as azimuth/character_tables.Group, and which representations are a merged pair."""
+    classes: tuple  # (count, label, kind 'E' | 'C' | 'S', angle°)
+    irreps: tuple  # (name, characters, functions)
+    merged: tuple  # per representation: two complex conjugate ones as one real (characters summed, dimension 2)
+
+
+@cache
+def table(name):
+    """The table of the group `name` or None: the handbook's (azimuth/character_tables.py, Cotton) or, for the other
+    groups Compass finds (C₃, S₄, C₃h, T, Th, I, Ih, C₅v, C₆v, D₄, D₅h, D₄d …), the one of the symmetry engine of the
+    Atlas page — the complex pairs there merged into one real representation, as real orbitals carry them."""
+    from azimuth import character_tables
+    from azimuth.symmetry_engine.symmetry import CT
+
+    group = character_tables.GROUPS.get(name)
+    if group is not None:
+        return Table(group.classes, group.irreps, (False,) * len(group.irreps))
+    ct = CT.get(name)
+    if ct is None:
+        return None
+    classes = tuple((c['n'], c['tex'], *_kind_angle(np.array(c['M'], dtype=float))) for c in ct['classes'])
+    irreps = tuple((_plain(i['lab']), tuple(float(x) for x in i['chi']), '') for i in ct['irreps'])
+    return Table(classes, irreps, tuple(bool(i['merged']) for i in ct['irreps']))
+
+
+def _plain(label):
+    """«A<sub>1g</sub>′» of the engine -> «A1g'», as the handbook writes (orbital_files.mulliken reads it)."""
+    return re.sub(r'</?sub>', '', label).replace('″', "''").replace('′', "'")
 
 
 def _kind_angle(R):
@@ -195,6 +232,12 @@ def _consistent(mapping, group, ops, classes):
     return True
 
 
+def _columns(mapping, group, classes):
+    """The characters of every representation on every operation for a choice of the classes."""
+    where = {j: t for t, members in mapping.items() for j in classes[members]}
+    return tuple(tuple(chars[where[j]] for j in sorted(where)) for _, chars, _ in group.irreps)
+
+
 def _products(ops):
     """The table of multiplication: product[a][b] — the index of ops[a] @ ops[b]."""
     index = {tuple(np.round(x, 4).ravel() + 0.0): j for j, x in enumerate(ops)}
@@ -207,10 +250,8 @@ def assign_classes(name, ops, positions, numbers):
     the products of the operations (_consistent)."""
     from itertools import permutations
 
-    from azimuth import character_tables
-
-    group = character_tables.GROUPS.get(name)
-    if group is None or len(ops) != character_tables.order(group):
+    group = table(name)
+    if group is None or len(ops) != sum(count for count, *_ in group.classes):
         return None
     classes = _conjugacy(ops)
     signature = [(len(m), *_kind_angle(ops[m[0]])) for m in classes]
@@ -225,7 +266,7 @@ def assign_classes(name, ops, positions, numbers):
             mapping[t] = same_ops[0]
         else:
             open_.setdefault(w, (same_table, same_ops))
-    rules = {'C2v': 'S', 'C4v': 'S', 'D2': 'C', 'D2h': 'C', 'D4h': 'C', 'D6h': 'C'}
+    rules = {'C2v': 'S', 'C4v': 'S', 'C6v': 'S', 'D2': 'C', 'D2h': 'C', 'D4': 'C', 'D4h': 'C', 'D6h': 'C', 'D8h': 'C'}
     choices = [{}]
     for w, (tables, members) in open_.items():
         if w[1] == rules.get(name) and name in ('C2v',) and _planar(positions):
@@ -250,7 +291,9 @@ def assign_classes(name, ops, positions, numbers):
         else:  # decided by the products (σv, σd of D4h, D6h; the planes of D2h)
             choices = [{**c, **dict(zip(tables, perm))} for c in choices for perm in permutations(members)]
     good = [c for c in choices if _consistent({**mapping, **c}, group, ops, classes)]
-    if len(good) != 1:
+    # C₃ and C₃² (S₄ and S₄³ …) are told apart by the complex characters only: in the merged real representations
+    # they have the same ones, so every choice that gives each operation the same characters is the same labelling
+    if not good or len({_columns({**mapping, **c}, group, classes) for c in good}) != 1:
         return None
     return {t: classes[m] for t, m in {**mapping, **good[0]}.items()}
 
@@ -283,14 +326,13 @@ def _d2_axes(classes, members, ops, positions, numbers):
 def from_geometry(orbital_set, tol=0.1):
     """The representations of the orbitals from the point group of the molecule (Compass, symmetry.analyze) and the
     orbitals: -> (OrbitalSet labelled, group) or (orbital_set, '') when the group or its axes are not found."""
-    from azimuth import character_tables
     from modules.compass.chemistry import symmetry
     from modules.spectrum.readers.orbital_files import mulliken
 
     molecule = orbital_set.molecule
     found = symmetry.analyze(molecule, tol, whole=True)  # all the atoms the orbitals are on
     name = found.get('name', '')
-    group = character_tables.GROUPS.get(name)
+    group = table(name) if 'err' not in found else None
     if 'err' in found or group is None or name == 'C1':
         return orbital_set, ''
     ops = [np.array(g, dtype=float) for g in found['operations']]
@@ -377,16 +419,18 @@ def _representation(psi, moved, classes, group):
 
 
 def _reduced(chi, group):
-    from azimuth import character_tables
-
-    try:
-        counts = character_tables.reduce(group, chi)
-    except ValueError:
+    """The index of the one irreducible representation of characters chi, or None: n_i = (1/h) Σ g χ χ_i, halved for a
+    merged pair (its characters are the sum of two)."""
+    h = sum(count for count, *_ in group.classes)
+    counts = []
+    for (_, chars, _), merged in zip(group.irreps, group.merged):
+        n = sum(g * x * y for (g, *_), x, y in zip(group.classes, chi, chars)) / h / (2 if merged else 1)
+        if abs(n - round(n)) > 0.01 or round(n) < 0:
+            return None
+        counts.append(int(round(n)))
+    if sum(counts) != 1:
         return None
-    if len(counts) != 1 or next(iter(counts.values())) != 1:
-        return None
-    name = next(iter(counts))
-    return next(k for k, (n, _, _) in enumerate(group.irreps) if n == name)
+    return counts.index(1)
 
 
 def label(orbital_set):

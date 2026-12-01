@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.274.0 — 1 December 2026
+
+- ### 0.274.0 — Symmetry of the orbitals in every group
+
+The orbitals are labelled in every point group Compass finds: in the groups with complex characters (C₃, S₄, C₃h, T) and in those the Handbook lacks — ferrocene (D₅h, D₅d), the crown of S₈ (D₄d), the icosahedral B₁₂H₁₂²⁻ (Ih).
+
+
 ## 0.273.0 — 1 December 2026
 
 - ### 0.273.0 — Symmetry of the orbitals of any program
