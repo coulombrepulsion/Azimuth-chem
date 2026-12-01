@@ -374,6 +374,29 @@ def show_molecular_size(self):
     return text
 
 
+def show_bond_lengths(self):
+    """«Инструменты → Длины связей по CSD (Аллен, 1987)…»: every bond against the mean of its kind in crystal
+    structures (bond_lengths.py); the atoms of the unusual bonds are selected on the model. -> (found, missing)."""
+    from modules.compass.chemistry import bond_lengths as bl
+
+    molecule = self.w.molecule
+    if not molecule.atoms:
+        return None
+    try:
+        found, missing = bl.check(molecule)
+    except ValueError as exc:
+        self.w.error(exc)
+        return None
+    if not found and not missing:
+        self.w.notify(tr('Связей нет — сверять нечего.'))
+        return found, missing
+    chosen = sorted({k for f in bl.unusual(found) for k in (f.i, f.j)})
+    if chosen:
+        self.w.viewer.set_selection(chosen)
+    self._report(tr('Длины связей по CSD'), bl.text(molecule, found, missing))
+    return found, missing
+
+
 def show_descriptors(self):
     """«Инструменты → Дескрипторы (RDKit)…»: logP, TPSA, donors and acceptors, the rule of five (descriptors.py) of
     the structure shown, by the Python with RDKit found or chosen once (opening_tool.rdkit_python)."""

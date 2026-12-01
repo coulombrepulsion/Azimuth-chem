@@ -1892,6 +1892,24 @@ def test_descriptors_of_the_structure(window, app, monkeypatch, tmp_path):
     assert window.structure_tool.show_descriptors() is None
 
 
+def test_bond_lengths_against_the_csd(window, app):
+    # «Инструменты → Длины связей по CSD (Аллен, 1987)…»: the report of the bonds of the model, the atoms of an
+    # unusual bond selected; the action is in the menu «Инструменты»
+    from PySide6.QtWidgets import QTextBrowser
+
+    from azimuth.core import Atom, Molecule
+
+    hydrogens = [Atom('H', x, y, z) for x in (-0.36, 1.94) for y, z in ((1.03, 0), (-0.51, 0.89), (-0.51, -0.89))]
+    window.load_molecule(Molecule('ethane', (Atom('C', 0, 0, 0), Atom('C', 1.58, 0, 0), *hydrogens)))
+    found, missing = window.structure_tool.show_bond_lengths()
+    assert len(found) == 7 and not missing
+    assert set(window.viewer.selected) == {0, 1}  # C–C 1.580 Å: z = +3.3
+    text = window._report_box.findChild(QTextBrowser).toPlainText()
+    assert 'Csp³–Csp³: C*–C*' in text and '+3.3' in text and 'Allen et al.' in text
+    window._report_box.close()
+    assert window.chem_actions['bond_lengths'].text() == 'Длины связей по CSD (Аллен, 1987)…'
+
+
 def test_the_model_stays_when_the_drawer_closes_and_opens_at_once(window, app):
     # the drawer closed and opened again at once — the model ends where it was with the drawer open
     show_model(window, app)

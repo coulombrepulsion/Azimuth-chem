@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.269.0 — 1 December 2026
+
+- ### 0.269.0 — Bond lengths against the CSD
+
+«Tools → Bond lengths against the CSD (Allen, 1987)…» compares every bond of a structure with the mean length of bonds of the same kind in crystals and selects the unusual ones on the model — a check of a structure from a CIF or of a geometry after an optimisation.
+
+
 ## 0.268.2 — 1 December 2026
 
 - ### 0.268.2 — Checked against Cotton and Fulmer

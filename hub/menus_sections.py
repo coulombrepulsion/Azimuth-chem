@@ -162,6 +162,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         more['fragments'],
         acts['internal'],
         acts['size'],
+        acts['bond_lengths'],  # the geometry against the CSD (Allen 1987)
         acts['descriptors'],
         None,
         acts['check_structure'],  # before a calculation

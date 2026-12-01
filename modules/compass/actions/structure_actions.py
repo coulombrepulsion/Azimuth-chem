@@ -263,6 +263,9 @@ class StructureTool:
              tip='Все длины связей, валентные и двугранные углы; сохранить CSV')
         make('size', 'Объём и площадь поверхности…', self.show_molecular_size,
              tip='Ван-дер-ваальсов объём, площадь поверхности, доступная растворителю площадь, эффективный диаметр')
+        make('bond_lengths', 'Длины связей по CSD (Аллен, 1987)…', self.show_bond_lengths,
+             tip='Каждая связь против средней длины связи того же типа в кристаллах (CSD): z = (r − d)/σ, '
+                 'необычные выделяются на модели')
         make('descriptors', 'Дескрипторы (RDKit)…', self.show_descriptors,
              tip='logP по Криппену, полярная площадь TPSA, доноры и акцепторы водородной связи, правило пяти Липински')
         # the check of the structure, the explicit solvation, the protons
@@ -670,6 +673,7 @@ class StructureTool:
     molecular_size_text = _measures.molecular_size_text
     show_molecular_size = _measures.show_molecular_size
     show_descriptors = _measures.show_descriptors
+    show_bond_lengths = _measures.show_bond_lengths
 
     def fill_compare_tabs(self, menu):
         """«Сравнить с вкладкой»: the other tabs with a structure; one of them overlaid on the model with its RMSD."""
