@@ -312,6 +312,7 @@ class Calculation:
     slow_conv: str = ''  # a key of SLOW_CONV
     scf_guess: str = ''  # a key of SCF_GUESSES (ORCA; MORead of guess wins)
     auto_aux: bool = False  # ORCA: auxiliary basis sets made from the orbital basis
+    use_symmetry: bool = False  # ORCA UseSym: the point group of the molecule (an abelian subgroup), labelled orbitals
     num_freq: bool = False  # numerical frequencies (ORCA NumFreq, Gaussian Freq=Numer)
     tddft_mode: str = ''  # a key of TDDFT_MODES
     triplets: bool = False  # TD-DFT: the triplet states too
@@ -438,7 +439,8 @@ class Calculation:
             raise ValueError(tr('Строка ключевых слов — обычный текст не длиннее 2000 знаков.'))
         if self.relativistic not in RELATIVISTIC or self.slow_conv not in SLOW_CONV or getattr(self, 'scf_guess', '') not in SCF_GUESSES or self.tddft_mode not in TDDFT_MODES:
             raise ValueError(tr('Релятивистская поправка, сходимость SCF или вариант TD-DFT не поддерживаются этой версией.'))
-        if any(type(v) is not bool for v in (self.auto_aux, self.num_freq, self.triplets, self.raman)):
+        if any(type(v) is not bool for v in (self.auto_aux, self.num_freq, self.triplets, self.raman,
+                                              getattr(self, 'use_symmetry', False))):
             raise ValueError(tr('Повреждены дополнительные настройки расчёта.'))
         if type(self.root) is not int or not 1 <= self.root <= self.states:
             raise ValueError(tr('Оптимизируемое возбуждённое состояние — от 1 до числа состояний TD-DFT.'))
@@ -812,6 +814,7 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         'NBO' if c.population == 'nbo' else '',
         c.relativistic,  # DKH, ZORA, X2C
         c.slow_conv,
+        'UseSym' if getattr(c, 'use_symmetry', False) else '',  # the orbitals labelled by their representations
     ]
     # the orbitals of an earlier calculation as the start, or another start of the SCF (practicum 9 of the course)
     more.append('MORead' if c.guess else c.scf_guess)

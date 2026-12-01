@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.272.0 — 1 December 2026
+
+- ### 0.272.0 — Symmetry of all orbitals
+
+The orbitals window now labels all the orbitals of an ORCA calculation with symmetry, not only those ORCA printed — the program checks itself how an orbital changes under the operations of the group. Symmetry in ORCA is switched on by a new box in «Additional settings…» of Sextant.
+
+
 ## 0.271.0 — 1 December 2026
 
 - ### 0.271.0 — Symmetry of the orbitals

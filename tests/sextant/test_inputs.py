@@ -313,6 +313,11 @@ def test_relativistic_scf_help_tddft_options_and_excited_state_optimization():
     # the recontracted basis of the Hamiltonian (DKH-def2-*, ZORA-def2-* with SARC/J; x2c-*all)
     assert text.splitlines()[1] == '! B3LYP DKH-def2-SVP AutoAux Opt NumFreq TightSCF DKH SlowConv'
     assert '! B3LYP ZORA-def2-SVP Opt Freq TightSCF SARC/J ZORA' in orca_input(water, Calculation(relativistic='ZORA'))
+    # UseSym (ORCA 6.0.1, tests/data/orca_usesym: the keyword makes ORCA label the orbitals)
+    assert orca_input(water, Calculation(task='Энергия', method='HF', use_symmetry=True)).splitlines()[1] == \
+        '! HF def2-SVP TightSCF UseSym'
+    with pytest.raises(ValueError):
+        Calculation(use_symmetry='yes').validate_advanced()
     td = orca_input(water, Calculation(task=TDDFT_TASK, tddft_mode='full', triplets=True, states=6))
     assert '%tddft\n  nroots 6\n  tda false\n  triplets true\nend\n' in td
     excited = orca_input(water, Calculation(task=EXCITED_OPT_TASK, states=5, root=2, tddft_mode='tda'))

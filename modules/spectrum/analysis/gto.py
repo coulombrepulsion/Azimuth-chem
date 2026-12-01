@@ -360,11 +360,26 @@ def values_at(shells, centres, vector, points):
     return total
 
 
+def basis_at(shells, centres, points):
+    """The values of every basis function at points (m, 3) bohr: (m, nbasis) — all the orbitals at once as
+    basis_at(...) @ coefficients (orbital_symmetry.py)."""
+    centres = np.asarray(centres, dtype=float)
+    points = np.atleast_2d(np.asarray(points, dtype=float))
+    columns = []
+    for shell in shells:
+        rel = points - centres[shell.centre]
+        r2 = np.einsum('ij,ij->i', rel, rel)
+        radial = np.exp(-np.multiply.outer(r2, shell.exponents)) @ shell.radial()
+        monomials = np.stack([rel[:, 0] ** a * rel[:, 1] ** b * rel[:, 2] ** c for a, b, c in shell.monomials], axis=1)
+        columns.append((monomials @ shell.angular.T) * radial[:, None])
+    return np.concatenate(columns, axis=1)
+
 __all__ = [
     'CUTOFF',
     'MAX_L',
     'Shell',
     'angular',
+    'basis_at',
     'cartesian',
     'on_grid',
     'overlap',

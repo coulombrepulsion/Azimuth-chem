@@ -479,6 +479,7 @@ class SextantWorkspace:
             relativistic=self.relativistic.currentData() or '',
             slow_conv=self.slow_conv.currentData() or '',
             auto_aux=self.auto_aux.isChecked() and self.program_kind() == 'orca',
+            use_symmetry=self.use_symmetry.isChecked() and self.program_kind() == 'orca',
             num_freq=self.num_freq.isChecked(),
             raman=self.raman.isChecked() and self.program_kind() == 'orca',
             couplings=self.couplings.isChecked() and self.program_kind() == 'orca',
@@ -707,7 +708,8 @@ class SextantWorkspace:
         default = Calculation()
         calc = self.calculation()
         names = ('scf', 'grid', 'no_ri', 'rijcosx', 'ts', 'opt_conv', 'max_cycles', 'calc_hessian', 'population', 'orbitals',
-                 'states', 'temperature', 'pressure', 'extra', 'relativistic', 'slow_conv', 'auto_aux', 'num_freq',
+                 'states', 'temperature', 'pressure', 'extra', 'relativistic', 'slow_conv', 'auto_aux', 'use_symmetry',
+                 'num_freq',
                  'tddft_mode', 'triplets', 'root', 'raman', 'stability', 'element_basis', 'couplings', 'scf_guess', 'polar', 'broken_sym')
         return sum(getattr(calc, n) != getattr(default, n) for n in names)
 
@@ -717,7 +719,8 @@ class SextantWorkspace:
         widgets = (self.program, self.method, self.basis, self.task, self.charge, self.spin, self.cores, self.memory,
                    self.solvent, self.dispersion, self.scf_level, self.grid, self.no_ri, self.rijcosx, self.ts, self.opt_conv,
                    self.max_cycles, self.calc_hessian, self.population, self.orbitals, self.states, self.temperature,
-                   self.pressure, self.calc_title, self.relativistic, self.slow_conv, self.auto_aux, self.num_freq,
+                   self.pressure, self.calc_title, self.relativistic, self.slow_conv, self.auto_aux, self.use_symmetry,
+                   self.num_freq,
                    self.tddft_mode, self.triplets, self.root, self.raman, self.couplings,
                    self.solvent_model, self.stability, self.scan_index, self.scan_end, self.scan_steps, self.nto,
                    self.scan2_index, self.scan2_end, self.scan2_steps, self.scf_guess, self.polar,
@@ -771,6 +774,7 @@ class SextantWorkspace:
             combo.setCurrentIndex(max(0, combo.findData(value)))
         for box, value in ((self.no_ri, calc.no_ri), (self.ts, calc.ts), (self.calc_hessian, calc.calc_hessian),
                            (self.orbitals, calc.orbitals), (self.rijcosx, calc.rijcosx), (self.auto_aux, calc.auto_aux),
+                           (self.use_symmetry, getattr(calc, 'use_symmetry', False)),
                            (self.num_freq, calc.num_freq), (self.triplets, calc.triplets),
                            (self.raman, getattr(calc, 'raman', False)),
                            (self.couplings, getattr(calc, 'couplings', False)),
@@ -970,6 +974,7 @@ class SextantWorkspace:
             self.rijcosx.setEnabled(kind == 'orca' and not self.no_ri.isChecked())
         if hasattr(self, 'auto_aux'):  # what the program does not know is grey
             self.auto_aux.setEnabled(kind == 'orca')
+            self.use_symmetry.setEnabled(kind == 'orca')
             self.raman.setEnabled(kind == 'orca')
             self.couplings.setEnabled(kind == 'orca')
             self.polar.setEnabled(kind == 'orca')

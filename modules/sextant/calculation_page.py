@@ -244,6 +244,7 @@ def calculation_page(self):
         ('', self.no_ri),
         ('', self.rijcosx),
         ('', self.auto_aux),
+        ('', self.use_symmetry),
         (tr('Релятивистские поправки'), None),
         (tr('Гамильтониан'), self.relativistic),
         ('', self.relativistic_note),
@@ -312,7 +313,8 @@ def calculation_page(self):
     self.cda_atoms.textChanged.connect(lambda *_: self.update_task_box())
     self.scan_index.activated.connect(self.scan_coordinate_chosen)
     self.scan2_index.activated.connect(self.scan2_coordinate_chosen)
-    for widget in (self.no_ri, self.ts, self.calc_hessian, self.orbitals, self.rijcosx, self.auto_aux, self.num_freq,
+    for widget in (self.no_ri, self.ts, self.calc_hessian, self.orbitals, self.rijcosx, self.auto_aux, self.use_symmetry,
+                   self.num_freq,
                    self.stability, self.nto, self.polar,
                    self.triplets, self.raman, self.couplings):
         widget.toggled.connect(self.settings_changed)
@@ -926,6 +928,10 @@ def build_advanced(self):
                                  'к другому решению.'))
     self.auto_aux = QCheckBox(tr('AutoAux — вспомогательные базисы из орбитального (ORCA)'))
     self.auto_aux.setToolTip(tr('ORCA строит вспомогательные базисы RI сам — для базиса, у которого нет своего /J или /C.'))
+    self.use_symmetry = QCheckBox(tr('Симметрия молекулы — UseSym (ORCA)'))
+    self.use_symmetry.setToolTip(tr('ORCA находит точечную группу (её абелеву подгруппу) и подписывает орбитали '
+                                    'неприводимыми представлениями — они видны в окне орбиталей. Геометрия должна '
+                                    'быть симметричной (Компас: «Инструменты → Симметризовать»).'))
     self.num_freq = QCheckBox(tr('Численные частоты (если нет аналитических)'))
     self.num_freq.setToolTip(tr('ORCA NumFreq, Gaussian Freq=Numer, Psi4 по энергиям: медленнее, но для любых методов.'))
     # the solvation model next to the solvent, the stability analysis under «Энергия»

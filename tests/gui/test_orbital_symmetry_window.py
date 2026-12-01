@@ -23,3 +23,18 @@ def test_the_labels_and_the_table_of_the_group(app):
     assert handbook.tabs.tabText(handbook.tabs.currentIndex()) == 'Таблицы характеров'
     handbook.close()
     dialog.close()
+
+
+def test_the_checkbox_of_sextant(window, app):
+    # «Симметрия молекулы — UseSym (ORCA)» in «Дополнительные настройки…»: the keyword in the input, for ORCA only
+    try:
+        window.program.setCurrentIndex(window.program.findData('orca'))
+        window.use_symmetry.setChecked(True)
+        window.input_tool.refresh_input()
+        assert window.calculation().use_symmetry and window.use_symmetry.isEnabled()
+        keywords = next(line for line in window.preview.toPlainText().splitlines() if line.startswith('!'))
+        assert keywords.endswith(' UseSym')
+    finally:
+        window.use_symmetry.setChecked(False)
+        window.program.setCurrentIndex(0)
+        window.dirty = False

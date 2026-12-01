@@ -22,7 +22,8 @@
     for UHF the beta orbitals follow when the column numbers start again at 0. ORCA orders p as z, x, y
     and spherical functions as m = 0, +1, -1, +2, -2, ... With UseSym the irreducible representations come from
     the column «Irrep» of the last «ORBITAL ENERGIES» (orca_irreps; ORCA prints there all the occupied orbitals and
-    some virtual ones — the others stay unlabelled), the group from «Symmetry-adapted orbitals»; the labels are
+    some virtual ones — the others get theirs from the orbitals, orbital_symmetry.complete), the group from
+    «Symmetry-adapted orbitals»; the labels are
     written as chemists write them (mulliken: «3-A1» -> «3a₁»), the Molden «Sym=» too.
     read_orbitals(text) recognizes the format from its first lines; the orbitals printed in GAMESS, NWChem
     and Q-Chem outputs are read by output_orbitals.py.
@@ -725,7 +726,9 @@ def read_orca(text):
     ]
     name, chosen, c, found = select(candidates, centres, coefficients, spins, half_units)
     charges = [SYMBOLS.index(a.symbol) + 1 for a in atoms]
-    return OrbitalSet(
+    from modules.spectrum.analysis.orbital_symmetry import complete
+
+    return complete(OrbitalSet(
         '',
         Molecule('ORCA', tuple(atoms)),
         tuple(charges),
@@ -737,7 +740,7 @@ def read_orca(text):
         found,
         'ORCA',
         point_group=group,
-    )
+    ))  # the orbitals ORCA did not label get their representation from the orbitals (orbital_symmetry.py)
 
 
 # ---------------------------------------------------------------- dispatch
