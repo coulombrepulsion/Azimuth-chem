@@ -13,6 +13,8 @@ data (azimuth/handbook.py — the data and their sources) and the character tabl
     3. Links open in the browser of the system; nothing is fetched by the program.
     4. «Таблицы характеров»: the table of the group chosen, the classes with their numbers of operations, and the
        reduction of the characters typed into the irreducible representations.
+    5. «Частоты групп (ИК)» and «Сдвиги ЯМР» (azimuth/group_frequencies.py): a number typed into «Найти» shows the rows
+       whose range holds it — the groups a band or a signal may belong to.
 §3 INTERFACE
     HandbookDialog(parent=None, tab='units', formula='', apply_factor=None, level=None); show_tab(key); TABS;
     open_handbook(owner, tab='units', **options) — the window of owner (a new one each time it is asked, the last kept
@@ -28,9 +30,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGroupBox,
 from azimuth import handbook
 from azimuth.i18n import tr
 
-TABS = ('units', 'solvents', 'factors', 'experiment', 'errors', 'characters')
+TABS = ('units', 'solvents', 'factors', 'experiment', 'errors', 'characters', 'ir', 'nmr')
 TITLES = {'errors': 'Ошибки расчётов', 'units': 'Единицы и константы', 'solvents': 'Растворители',
-          'factors': 'Множители частот', 'experiment': 'Опытные данные', 'characters': 'Таблицы характеров'}
+          'factors': 'Множители частот', 'experiment': 'Опытные данные', 'characters': 'Таблицы характеров',
+          'ir': 'Частоты групп (ИК)', 'nmr': 'Сдвиги ЯМР'}
 QUANTITIES = {'energy': 'Энергия', 'length': 'Длина', 'dipole': 'Дипольный момент'}
 
 
@@ -107,9 +110,10 @@ class HandbookDialog(QDialog):
         outer.addLayout(top)
         self.tabs = QTabWidget()
         self.tables = {}
+        self.ranges = {}  # tab -> the (low, high) of each row of its table, for a number typed into «Найти»
         builders = {'units': self._units, 'solvents': self._solvents, 'factors': self._factors,
                     'experiment': self._experiment, 'errors': self._errors,
-                    'characters': self._characters}
+                    'characters': self._characters, 'ir': self._ir, 'nmr': self._nmr}
         for key in TABS:
             self.tabs.addTab(builders[key](), tr(TITLES[key]))
         self.tabs.currentChanged.connect(lambda *_: self.filter_rows(self.search.text()))
@@ -131,6 +135,16 @@ class HandbookDialog(QDialog):
         if found is None:
             return
         text = (text or '').strip().lower()
+        ranges = self.ranges.get(TABS[self.tabs.currentIndex()])
+        if ranges and text:
+            try:
+                value = read_number(text)
+            except ValueError:
+                value = None
+            if value is not None:
+                for r, (low, high) in enumerate(ranges):
+                    found.setRowHidden(r, not low <= value <= high)
+                return
         for r in range(found.rowCount()):
             cells = ' '.join(found.item(r, c).text() for c in range(found.columnCount()) if found.item(r, c))
             found.setRowHidden(r, bool(text) and text not in cells.lower())
@@ -284,9 +298,9 @@ class HandbookDialog(QDialog):
         self.characters.setHorizontalHeaderLabels(headers)
         fill(self.characters, [(irrep,) + tuple(characters) + (functions,)
                                for irrep, characters, functions in group.irreps])
-        self.reduced.setText(tr('Порядок группы h = {}; x, y, z: Γ = {}.').format(
-            character_tables.order(group), character_tables.text(character_tables.reduce(group,
-                                                                                         character_tables.vector(group)))))
+        vector = character_tables.reduce(group, character_tables.vector(group))
+        self.reduced.setText(tr('Порядок группы h = {}; x, y, z: Γ = {}.').format(character_tables.order(group),
+                                                                               character_tables.text(vector)))
         if self.tabs.currentIndex() == TABS.index('characters'):
             self.filter_rows(self.search.text())
 
@@ -303,6 +317,56 @@ class HandbookDialog(QDialog):
             self.reduced.setText('Γ = ' + character_tables.text(character_tables.reduce(group, chi)))
         except ValueError as error:
             self.reduced.setText(str(error))
+
+    # -- the group frequencies and the NMR shifts -----------------------------------------------------------------
+    def _ir(self):
+        """«Частоты групп (ИК)»: where the bands of the functional groups lie."""
+        from azimuth import group_frequencies as gf
+
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        intro = QLabel(tr('Характеристические частоты функциональных групп, см⁻¹. Введите в «Найти» число — останутся '
+                          'группы, в чей диапазон оно попадает. Сравнивайте с масштабированными частотами расчёта: '
+                          'сопряжение, напряжение цикла и водородные связи сдвигают полосы.'))
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+        self.ir = table(('Группа', 'Колебание', 'см⁻¹', 'Интенсивность'))
+        fill(self.ir, [(tr(g), tr(v), f'{low}–{high}', tr(i)) for g, v, low, high, i in gf.IR])
+        layout.addWidget(self.ir, 1)
+        layout.addWidget(source(gf.SOURCE_IR, gf.SOURCE_IR_URL))
+        self.tables['ir'] = self.ir
+        self.ranges['ir'] = [(low, high) for _, _, low, high, _ in gf.IR]
+        return page
+
+    def _nmr(self):
+        """«Сдвиги ЯМР»: where ¹H and ¹³C resonate, and the residual signals of the deuterated solvents."""
+        from azimuth import group_frequencies as gf
+
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        intro = QLabel(tr('Химические сдвиги ¹H и ¹³C относительно ТМС, м. д. Введите в «Найти» число — останутся '
+                          'окружения, в чей диапазон оно попадает.'))
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+        self.nmr = table(('Ядро', 'Окружение', 'δ, м. д.'))
+        fill(self.nmr, [(n, tr(e), f'{num(low, 3)}–{num(high, 3)}') for n, e, low, high in gf.NMR])
+        layout.addWidget(self.nmr, 2)
+        layout.addWidget(QLabel(tr('Остаточные сигналы дейтерированных растворителей, м. д.')))
+        self.nmr_solvents = table(('Растворитель', '¹H', '¹³C'))
+        fill(self.nmr_solvents, [(name, h.replace('.', ',') if self._comma() else h,
+                                  c.replace('.', ',') if self._comma() else c) for name, h, c in gf.SOLVENTS])
+        layout.addWidget(self.nmr_solvents, 1)
+        layout.addWidget(source(gf.SOURCE_IR, gf.SOURCE_IR_URL))
+        layout.addWidget(source(gf.SOURCE_SOLVENTS, gf.SOURCE_SOLVENTS_URL))
+        self.tables['nmr'] = self.nmr
+        self.ranges['nmr'] = [(low, high) for _, _, low, high in gf.NMR]
+        return page
+
+    @staticmethod
+    def _comma():
+        from azimuth import i18n
+
+        return i18n.LANG == 'ru'
 
     # -- the solvents ---------------------------------------------------------------------------------------------
     def _solvents(self):

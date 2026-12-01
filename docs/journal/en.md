@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.268.0 — 1 December 2026
+
+- ### 0.268.0 — Group frequencies and NMR shifts
+
+The Handbook now has the characteristic IR frequencies of functional groups and the chemical shifts of ¹H and ¹³C, together with the residual signals of deuterated solvents. Type a number into the search to keep the groups a band or a signal may belong to.
+
+
 ## 0.267.0 — 1 December 2026
 
 - ### 0.267.0 — Character tables

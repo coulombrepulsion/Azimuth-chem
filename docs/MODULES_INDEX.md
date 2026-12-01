@@ -30,6 +30,7 @@
 - `azimuth/file_dialogs.py` — The folder of the file windows: every «Открыть…» starts where the last file was opened.
 - `azimuth/files.py` — Writing a text file whole or not at all.
 - `azimuth/fonts.py` — Inter (SIL Open Font License 1.1), carried in assets/fonts — not the typeface of the windows since 0.244.0.
+- `azimuth/group_frequencies.py` — Characteristic infrared frequencies of functional groups and reference NMR shifts — the tabs «Частоты групп (ИК)» and «Сдвиги ЯМР» of «Справка → Справочник» (azimuth/handbook_window.py).
 - `azimuth/handbook.py` — The handbook of «Справка → Справочник» (azimuth/handbook_window.py): units and constants, solvents, scaling factors of frequencies and where to find experimental data — what one looks up while preparing a calculation or reading it.
 - `azimuth/handbook_window.py` — «Справка → Справочник»: units and constants, solvents, scaling factors of frequencies, where to find measured data (azimuth/handbook.py — the data and their sources) and the character tables of the point groups (azimuth/character_tables.…
 - `azimuth/headless.py` — Azimuth without its window: a molecule, the settings of a calculation, its input file, the run on this computer, its state and its result — the same code Sextant and Spectrum use; and the checks of the program (tools/test.py) as jobs.

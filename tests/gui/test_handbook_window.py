@@ -10,7 +10,7 @@ def test_the_tabs_the_search_and_the_conversion(app):
     dialog = HandbookDialog(None, 'units')
     assert [dialog.tabs.tabText(i) for i in range(dialog.tabs.count())] == [
         'Единицы и константы', 'Растворители', 'Множители частот', 'Опытные данные', 'Ошибки расчётов',
-        'Таблицы характеров']
+        'Таблицы характеров', 'Частоты групп (ИК)', 'Сдвиги ЯМР']
     dialog.value.setText('1')
     rows = {dialog.converted.item(r, 0).text(): dialog.converted.item(r, 1).text()
             for r in range(dialog.converted.rowCount())}
@@ -23,7 +23,7 @@ def test_the_tabs_the_search_and_the_conversion(app):
     assert [dialog.solvents.item(r, 0).text() for r in shown] == ['Вода']
     dialog.search.clear()
     assert not any(dialog.solvents.isRowHidden(r) for r in range(dialog.solvents.rowCount()))
-    assert len(TABS) == 6
+    assert len(TABS) == 8
     # «Ошибки расчётов» (0.249.40): the problems the window of a calculation knows, the repeat of its doctor
     dialog.show_tab('errors')
     rows = [[dialog.errors.item(r, c).text() for c in range(4)] for r in range(dialog.errors.rowCount())]
@@ -92,3 +92,20 @@ def test_the_character_tables(app):
     dialog.search.setText('T1u')
     shown = [r for r in range(dialog.characters.rowCount()) if not dialog.characters.isRowHidden(r)]
     assert [dialog.characters.item(r, 0).text() for r in shown] == ['T1u']
+
+
+def test_the_group_frequencies_and_the_nmr_shifts(app):
+    from azimuth.handbook_window import HandbookDialog
+
+    dialog = HandbookDialog(None, 'ir')
+    shown = lambda t: [t.item(r, 0).text() for r in range(t.rowCount()) if not t.isRowHidden(r)]  # noqa: E731
+    dialog.search.setText('2230')  # a number: the groups whose range holds it
+    assert shown(dialog.ir) == ['C≡N', 'C≡C']
+    dialog.search.setText('C=O кетона')  # a text: as in the other tabs
+    assert shown(dialog.ir) == ['C=O кетона']
+    dialog.search.clear()
+    dialog.show_tab('nmr')
+    dialog.search.setText('217,5')  # the decimal comma read too
+    assert [dialog.nmr.item(r, 1).text() for r in range(dialog.nmr.rowCount())
+            if not dialog.nmr.isRowHidden(r)] == ['C=O кетонов']
+    assert [dialog.nmr_solvents.item(0, c).text() for c in range(3)] == ['CDCl₃', '7,26', '77,16']
