@@ -25,7 +25,9 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
     planes of D2h); a tie that no rule breaks — no labels. The orbitals within DEGENERATE in energy are one set;
     χ(R) = tr D, ψ(R⁻¹ r) = ψ(r) D fitted over the points (one orbital: ⟨ψ|Rψ⟩/⟨ψ|ψ⟩); the set must be closed under
     every R (residual within FIT) and reduce to one irreducible representation, otherwise it is cut at its largest
-    gap in energy and tried again; what stays mixed is not labelled. Numbers by kind in the order of energy, a
+    gap in energy and tried again; what no cut separates (orbitals of different kinds equal in energy, mixed by the
+    program) is one set of several representations when it is closed under the group — a composite label, each
+    representation its own number (5e₁+5e₃). Numbers by kind in the order of energy, a
     degenerate set one number (1e).
 §4 SPECIFICATION
     complete(orbital_set) -> OrbitalSet (all the orbitals labelled, or the same set);
@@ -40,8 +42,7 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
     characters (as real orbitals carry it, n halved in the reduction), and classes such as C₃ and C₃², which only the
     complex characters tell apart, may be given either way. Linear molecules (C∞v, D∞h — Compass models them by a 12-fold
     axis): Linear — |λ| from the character of the turn by 30°, σ⁻ by the plane through the axis, g/u by i. Not labelled:
-    more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å), sets of
-    accidentally degenerate orbitals of different kinds. Non-planar C2v and D2h have no single convention in the
+    more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å). Non-planar C2v and D2h have no single convention in the
     books: B₁ and B₂ (B₂ and B₃) may be swapped against another book — the window says the axes are Mulliken's.
 §7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py.
 """
@@ -422,10 +423,14 @@ def from_geometry(orbital_set, tol=0.1):
         for members, kind in _split(list(range(start, end)), orbitals, psi, moved, classes, group, fast):
             if kind is None:
                 continue
-            key = (orbitals[start].spin, kind)
-            counts[key] = counts.get(key, 0) + 1
+            parts = []
+            for index, times in (kind if isinstance(kind, tuple) else ((kind, 1),)):
+                for _ in range(times):  # each representation of a mixed set takes its number: 7a₁+6b₂+8e₁+8e₃
+                    key = (orbitals[start].spin, index)
+                    counts[key] = counts.get(key, 0) + 1
+                    parts.append(f'{counts[key]}{names[index]}')
             for k in members:
-                labels[k] = f'{counts[key]}{names[kind]}'
+                labels[k] = '+'.join(parts)
         start = end
     from dataclasses import replace as _replace
 
@@ -447,13 +452,28 @@ def _split(members, orbitals, psi, moved, classes, group, fast=None):
         return [(members, kind)]
     gaps = [orbitals[members[k + 1]].energy - orbitals[members[k]].energy for k in range(len(members) - 1)]
     cut = int(np.argmax(gaps)) + 1
-    return _split(members[:cut], orbitals, psi, moved, classes, group, fast) + \
+    parts = _split(members[:cut], orbitals, psi, moved, classes, group, fast) + \
         _split(members[cut:], orbitals, psi, moved, classes, group, fast)
+    # what no cut separates — orbitals of different kinds equal in energy, which the program mixed (the 2p of the
+    # eight S of S₈ within 10⁻⁵ Eh) — is one set of several representations when it is closed under the group
+    loose = [k for part, kind in parts if kind is None for k in part]
+    if len(loose) > 1:
+        chi = _characters(psi[:, loose], [m[:, loose] for m in moved], classes, group)
+        mixed = None if chi is None else _composition(chi, group, len(loose))
+        if mixed is not None:
+            parts = sorted([(part, kind) for part, kind in parts if kind is not None] + [(loose, mixed)])
+    return parts
 
 
 def _representation(psi, moved, classes, group):
-    """The index of the irreducible representation of a set of orbitals, or None: χ(R) = tr D with ψ(R⁻¹ r) = ψ(r) D
-    fitted over the points; a set not closed under R (a residual above FIT) or a reducible one is not labelled."""
+    """The index of the irreducible representation of a set of orbitals, or None (not closed or reducible)."""
+    chi = _characters(psi, moved, classes, group)
+    return None if chi is None else _reduced(chi, group)
+
+
+def _characters(psi, moved, classes, group):
+    """χ(R) = tr D with ψ(R⁻¹ r) = ψ(r) D fitted over the points, per class; None for a set not closed under R (a
+    residual above FIT)."""
     scale = np.abs(psi).max()
     if scale == 0:
         return None
@@ -466,7 +486,26 @@ def _representation(psi, moved, classes, group):
                 return None
             values.append(np.trace(D))
         chi.append(float(np.mean(values)))
-    return _reduced(chi, group)
+    return chi
+
+
+def _composition(chi, group, size):
+    """((representation, times), …) of a reducible set of size orbitals, or None: its reduction must be whole numbers
+    whose dimensions add up to the size."""
+    if isinstance(group, Linear):
+        return None
+    h = sum(count for count, *_ in group.classes)
+    found, total = [], 0
+    for index, ((_, chars, _), merged) in enumerate(zip(group.irreps, group.merged)):
+        n = sum(g * x * y for (g, *_), x, y in zip(group.classes, chi, chars)) / h / (2 if merged else 1)
+        if abs(n - round(n)) > 0.01 or round(n) < 0:
+            return None
+        if round(n):
+            found.append((index, int(round(n))))
+            total += int(round(n)) * int(round(chars[0]))
+    if total != size or [times for _, times in found] in ([], [1]):
+        return None  # one representation once: _reduced labels it
+    return tuple(found)
 
 
 def _reduced(chi, group):

@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.276.0 — 1 December 2026
+
+- ### 0.276.0 — Accidentally degenerate orbitals
+
+Orbitals of different kinds that happen to be equal in energy and that the program mixed get a composite label of the set — 5e₁+5e₃ for the 2p orbitals of S₈ — instead of none.
+
+
 ## 0.275.0 — 1 December 2026
 
 - ### 0.275.0 — Symmetry of the orbitals of linear molecules

@@ -72,18 +72,18 @@ def test_the_orbitals_span_what_the_basis_spans(name, group):
     found, found_group = osym.from_geometry(orbital_set)
     assert found_group == group and found.point_group == group and found.symmetry_source == 'azimuth'
     labels = [o.symmetry for o in found.orbitals]
-    kinds = collections.Counter(x.lstrip('0123456789') for x in labels if x)
-    _, want = _basis_counts(orbital_set)
-    if name == 'S8_D4d':  # the 2p of the eight S within 10⁻⁵ Eh: six orbitals of four kinds mixed — not labelled
-        assert labels.count('') == 6
-        missing = {k: want[k] - kinds.get(k, 0) for k in want}
-        assert {k: v for k, v in missing.items() if v} == {'a₁': 1, 'b₂': 1, 'e₁': 2, 'e₃': 2}
-        return
-    assert all(labels) and dict(kinds) == want
     table = osym.table(group)
     size = {of.mulliken(n): round(c[0]) for n, c, _ in table.irreps}
-    for label, n in collections.Counter(labels).items():  # a degenerate set (a merged pair too) has one number
-        assert n == size[label.lstrip('0123456789')], (label, n)
+    kinds = collections.Counter()
+    for label, n in collections.Counter(labels).items():  # one label, one set: a degenerate one has one number
+        parts = [part.lstrip('0123456789') for part in label.split('+')]
+        assert n == sum(size[part] for part in parts), (label, n)
+        for part in parts:
+            kinds[part] += size[part]
+    _, want = _basis_counts(orbital_set)
+    assert all(labels) and dict(kinds) == want
+    if name == 'S8_D4d':  # the 2p of the eight S within 10⁻⁵ Eh, mixed by ORCA: sets of several representations
+        assert sorted({x for x in labels if '+' in x}) == ['4a₁+4b₂', '5e₁+5e₃']
 
 
 @pytest.mark.parametrize('name', ['H2O', 'NH3', 'CH4', 'BF3', 'C6H6', 'SF6', 'XeF4', 'CH2O'])
