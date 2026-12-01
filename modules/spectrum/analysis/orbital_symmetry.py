@@ -30,7 +30,7 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
 §4 SPECIFICATION
     complete(orbital_set) -> OrbitalSet (all the orbitals labelled, or the same set);
     characters(orbital_set, operations) -> (norbitals, noperations) array of ±1 or 0 (not an eigenfunction); OPERATIONS {class label: 3×3 matrix};
-    table(name) -> Table (classes, irreps, merged) | None;
+    table(name) -> Table (classes, irreps, merged) | None; Linear(name, operations).identify(characters) -> index | None;
     from_geometry(orbital_set, tol=0.1) -> (OrbitalSet with point_group, symmetry_source 'azimuth' | the same set,
     group | ''); assign_classes(name, operations, positions, atomic numbers) -> {class of the table: [operations]} |
     None; label(orbital_set) -> OrbitalSet (the labels of the file kept, «a» of C1 or none — from the geometry).
@@ -38,7 +38,9 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
     The groups outside the handbook (C₃, S₄, C₃h, T, Th, I, Ih, C₅v, C₆v, D₄, D₅h, D₄d …) take the tables of the
     symmetry engine (table): a pair of complex conjugate representations there is one real one with the summed
     characters (as real orbitals carry it, n halved in the reduction), and classes such as C₃ and C₃², which only the
-    complex characters tell apart, may be given either way. Not labelled: the linear C∞v, D∞h, more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å), sets of
+    complex characters tell apart, may be given either way. Linear molecules (C∞v, D∞h — Compass models them by a 12-fold
+    axis): Linear — |λ| from the character of the turn by 30°, σ⁻ by the plane through the axis, g/u by i. Not labelled:
+    more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å), sets of
     accidentally degenerate orbitals of different kinds. Non-planar C2v and D2h have no single convention in the
     books: B₁ and B₂ (B₂ and B₃) may be swapped against another book — the window says the axes are Mulliken's.
 §7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py.
@@ -145,6 +147,51 @@ def table(name):
     classes = tuple((c['n'], c['tex'], *_kind_angle(np.array(c['M'], dtype=float))) for c in ct['classes'])
     irreps = tuple((_plain(i['lab']), tuple(float(x) for x in i['chi']), '') for i in ct['irreps'])
     return Table(classes, irreps, tuple(bool(i['merged']) for i in ct['irreps']))
+
+
+LINEAR = ('C∞v', 'D∞h')
+LAMBDA = 'σπδφγη'  # |λ| = 0, 1, 2 … — the projection of the angular momentum on the axis
+
+
+class Linear:
+    """The representations of a linear molecule from its 12-fold model group (symfind: C∞v as C₁₂v, D∞h as D₁₂h), one
+    operation per «class»: |λ| from the character of the rotation by 30° (1 for σ, 2 cos 30°λ for a pair), σ⁻ from the
+    plane through the axis, g/u from the inversion."""
+
+    def __init__(self, name, ops):
+        self.inversion = name == 'D∞h'
+        self.classes = tuple((1, '', *_kind_angle(R)) for R in ops)
+        self.turn = next(k for k, R in enumerate(ops) if _kind_angle(R) == ('C', 30))
+        axis = _axis(ops[self.turn])
+        self.plane = next(k for k, R in enumerate(ops) if _kind_angle(R) == ('S', 0) and abs(_axis(R) @ axis) < 1e-6)
+        self.centre = next((k for k, R in enumerate(ops) if _same(R, -np.eye(3))), None)
+        parities = ('g', 'u') if self.inversion else ('',)
+        self.names = [f'{LAMBDA[0]}{sign}{p}' for sign in ('', '⁻') for p in parities] + \
+            [f'{LAMBDA[n]}{p}' for n in range(1, len(LAMBDA)) for p in parities]
+        self.irreps = tuple((n, (), '') for n in self.names)
+
+    def identify(self, chi):
+        dim = round(chi[0])
+        if dim not in (1, 2) or abs(chi[0] - dim) > 0.05:
+            return None
+        turn = chi[self.turn] / dim
+        n = int(round(np.degrees(np.arccos(np.clip(turn, -1, 1))) / 30))
+        if n >= len(LAMBDA) or abs(np.cos(np.radians(30 * n)) - turn) > 0.05 or (n == 0) != (dim == 1):
+            return None
+        name = LAMBDA[n]
+        if n == 0:
+            plane = chi[self.plane]
+            if abs(abs(plane) - 1) > 0.05:
+                return None
+            name += '' if plane > 0 else '⁻'
+        elif abs(chi[self.plane]) > 0.05:
+            return None
+        if self.inversion:
+            parity = chi[self.centre] / dim
+            if abs(abs(parity) - 1) > 0.05:
+                return None
+            name += 'g' if parity > 0 else 'u'
+        return self.names.index(name)
 
 
 def _plain(label):
@@ -332,8 +379,7 @@ def from_geometry(orbital_set, tol=0.1):
     molecule = orbital_set.molecule
     found = symmetry.analyze(molecule, tol, whole=True)  # all the atoms the orbitals are on
     name = found.get('name', '')
-    group = table(name) if 'err' not in found else None
-    if 'err' in found or group is None or name == 'C1':
+    if 'err' in found or name == 'C1':
         return orbital_set, ''
     ops = [np.array(g, dtype=float) for g in found['operations']]
     centre = np.array(found['centre'])
@@ -341,7 +387,12 @@ def from_geometry(orbital_set, tol=0.1):
     from azimuth.core import Z as ATOMIC
 
     numbers = [ATOMIC.get(a.symbol, 0) for a in molecule.atoms]
-    classes = assign_classes(name, ops, positions, numbers)
+    if name in LINEAR:
+        group = Linear(name, ops)
+        classes = {k: [k] for k in range(len(ops))}
+    else:
+        group = table(name)
+        classes = None if group is None else assign_classes(name, ops, positions, numbers)
     if classes is None:
         return orbital_set, ''
     from modules.compass.chemistry.geometry_tools import BOHR
@@ -420,7 +471,9 @@ def _representation(psi, moved, classes, group):
 
 def _reduced(chi, group):
     """The index of the one irreducible representation of characters chi, or None: n_i = (1/h) Σ g χ χ_i, halved for a
-    merged pair (its characters are the sum of two)."""
+    merged pair (its characters are the sum of two); a linear molecule — Linear.identify."""
+    if isinstance(group, Linear):
+        return group.identify(chi)
     h = sum(count for count, *_ in group.classes)
     counts = []
     for (_, chars, _), merged in zip(group.irreps, group.merged):

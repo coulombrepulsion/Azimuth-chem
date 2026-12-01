@@ -1,0 +1,13 @@
+# C2H2_HF_def2-SVP
+! HF def2-SVP TightSCF
+%pal nprocs 1 end
+%maxcore 1000
+
+%output print[p_mos] 1 print[p_basis] 2 end
+
+* xyz 0 1
+C   0.00000000  0.60150000  0.00000000
+C   0.00000000 -0.60150000  0.00000000
+H   0.00000000  1.66450000  0.00000000
+H   0.00000000 -1.66450000  0.00000000
+*

@@ -1,0 +1,13 @@
+# CHN_HF_def2-SVP
+! HF def2-SVP TightSCF
+%pal nprocs 1 end
+%maxcore 1000
+
+! UseSym
+%output print[p_mos] 1 print[p_basis] 2 print[P_OrbEn] 2 end
+
+* xyz 0 1
+H  -0.35500000 -0.71000000 -0.71000000
+C   0.00000000  0.00000000  0.00000000
+N   0.38433333  0.76866667  0.76866667
+*

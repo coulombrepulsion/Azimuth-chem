@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.275.0 — 1 December 2026
+
+- ### 0.275.0 — Symmetry of the orbitals of linear molecules
+
+The orbitals of linear molecules are labelled σ, π, δ — with g/u when the molecule has a centre of symmetry: 1πg of CO₂, 5σ of CO, 1πu of acetylene.
+
+
 ## 0.274.1 — 1 December 2026
 
 - ### 0.274.1 — The calculation mark no longer covers the magnifier
