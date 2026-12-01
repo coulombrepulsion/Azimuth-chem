@@ -171,6 +171,7 @@ def _build_sidebar(self):
 
     self.search = SidebarSearch(self, bar)
     column.addWidget(self.search.button)
+    self.search.button.installEventFilter(self)  # it grows while the field is out: the hourglass stays above it
     self.language_row = QWidget()
     self.language_row.installEventFilter(self)  # the hourglass follows it
     self.job_indicator.installEventFilter(self)

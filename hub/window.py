@@ -354,7 +354,7 @@ class HubWindow(HubMenus, QMainWindow):
             button.setChecked(key == ident)
 
     def _place_job_indicator(self):
-        """The hourglass over the bottom of the background, just above the row of languages."""
+        """The hourglass over the bottom of the background, just above the magnifier of the search and the languages."""
         indicator, row = getattr(self, 'job_indicator', None), getattr(self, 'language_row', None)
         if indicator is None or row is None or row.parentWidget() is None:
             return
@@ -363,6 +363,10 @@ class HubWindow(HubMenus, QMainWindow):
         left = row.geometry().left()
         width = bar.width() - 2 * left if bar.width() > 2 * left else row.width()
         top = row.geometry().top()
+        # the magnifier of the search stands between it and the languages (0.248.0): above both, not over the glass
+        search = getattr(getattr(self, 'search', None), 'button', None)
+        if search is not None and search.parentWidget() is row.parentWidget() and not search.isHidden():
+            top = min(top, search.geometry().top())
         indicator.setGeometry(left, top - self._indicator_gap - height, width, height)
         indicator.raise_()
 
@@ -370,7 +374,9 @@ class HubWindow(HubMenus, QMainWindow):
         # Only a few objects are watched (the panel, the central widget, the languages, the hourglass): no
         # application-wide filter.
         kind = event.type()
-        if watched in (getattr(self, 'language_row', None), getattr(self, 'job_indicator', None)) and kind in (
+        watched_rows = (getattr(self, 'language_row', None), getattr(self, 'job_indicator', None),
+                        getattr(getattr(self, 'search', None), 'button', None))
+        if watched in watched_rows and kind in (
             QEvent.Type.Move, QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.Hide,
         ):
             if not (watched is self.job_indicator and kind != QEvent.Type.Show):

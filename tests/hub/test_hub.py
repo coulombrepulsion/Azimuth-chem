@@ -971,6 +971,8 @@ def test_calculation_indicator_in_the_panel(hub, app, monkeypatch):
     hub._place_job_indicator()
     assert art.height() == height and art.reserve() == 0
     assert indicator.geometry().bottom() < hub.language_row.geometry().top()
+    # not over the magnifier of the search, which stands just above the languages
+    assert indicator.geometry().bottom() < hub.search.button.geometry().top()
     assert not indicator.paint_icon(22, 2.0).isNull()
     assert indicator.sextant_drawn  # a calculation of Sextant — the sextant, not the compass
     # 2026-11-18 started in Compass — the compass

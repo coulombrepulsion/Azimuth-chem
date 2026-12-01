@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.274.1 — 1 December 2026
+
+- ### 0.274.1 — The calculation mark no longer covers the magnifier
+
+The mark of a running calculation in the left panel no longer lies over the magnifier of the search — it stands above it.
+
+
 ## 0.274.0 — 1 December 2026
 
 - ### 0.274.0 — Symmetry of the orbitals in every group
