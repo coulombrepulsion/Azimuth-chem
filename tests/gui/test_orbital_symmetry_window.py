@@ -75,3 +75,17 @@ def test_the_approximate_labels(app):
     exact = OrbitalsDialog(_read('orbital_symmetry', 'NH3'), 'NH3', lambda *a: None)
     assert exact.approximate_box is None  # nothing to offer
     exact.close()
+
+
+def test_the_table_of_a_group_outside_the_first_eighteen(app):
+    # Ih of B₁₂H₁₂²⁻: the handbook has its table now — the button shows it
+    from modules.spectrum.readers.orbital_files import read_orca
+    from modules.spectrum.views.orbitals_view import OrbitalsDialog
+
+    data = Path(__file__).resolve().parents[1] / 'data' / 'orbital_symmetry_groups' / 'B12H12_Ih_HF_def2-SVP.out'
+    dialog = OrbitalsDialog(read_orca(data.read_text()), 'B12H12', lambda *a: None)
+    assert 'Ih' in dialog.group_label.text() and not dialog.characters_button.isHidden()
+    handbook = dialog.show_characters()
+    assert handbook.group.currentText() == 'Ih' and handbook.characters.rowCount() == 10
+    handbook.close()
+    dialog.close()

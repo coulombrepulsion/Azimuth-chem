@@ -347,7 +347,7 @@ class OrbitalsDialog(QDialog):
         else:
             text = tr('Точной симметрии у геометрии нет.')
         self.group_label.setText(text.format(group))
-        self.characters_button.setVisible(group in character_tables.GROUPS)
+        self.characters_button.setVisible(group in character_tables.ORDER)
 
     def use_approximate(self, on):
         """The labels «≈» of the group within 0.3 Å, or those of the exact symmetry."""

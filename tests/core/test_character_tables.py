@@ -24,19 +24,26 @@ def _sum(group, axes):
     return total, covered
 
 
-@pytest.mark.parametrize('name', ct.ORDER)
+@pytest.mark.parametrize('name', [n for n in ct.ORDER if n not in ct.LINEAR])
 def test_the_relations_of_every_table(name):
+    # a complex pair is one row of summed characters: two representations of dimension 1, norm 2h
     group = ct.GROUPS[name]
     h = ct.order(group)
     weights = [g for g, *_ in group.classes]
-    assert len(group.irreps) == len(group.classes) and sum(c[0] ** 2 for _, c, _ in group.irreps) == h
+    merged = group.merged or (False,) * len(group.irreps)
+    assert sum(2 if m else 1 for m in merged) == len(group.classes)
+    assert sum(2 if m else c[0] ** 2 for (_, c, _), m in zip(group.irreps, merged)) == h
     for i, (_, a, _) in enumerate(group.irreps):
         assert len(a) == len(group.classes)
         for j, (_, b, _) in enumerate(group.irreps):
-            assert sum(g * x * y for g, x, y in zip(weights, a, b)) == (h if i == j else 0), (name, i, j)
+            norm = h * (2 if merged[i] else 1)
+            assert abs(sum(g * x * y for g, x, y in zip(weights, a, b)) - (norm if i == j else 0)) < 1e-6, (name, i, j)
     for axes, chi in ((('x', 'y', 'z'), ct.vector(group)), (('Rx', 'Ry', 'Rz'), ct.axial(group))):
         total, covered = _sum(group, axes)
-        assert covered == 3 and all(abs(t - c) < 1e-9 for t, c in zip(total, chi)), (name, axes, total, chi)
+        assert covered == 3 and all(abs(t - c) < 1e-6 for t, c in zip(total, chi)), (name, axes, total, chi)
+    if group.shown:  # the printed rows: a pair two, the rest one, as many cells as classes
+        for k, rows in enumerate(group.shown):
+            assert len(rows) == (2 if merged[k] else 1) and all(len(row) == len(group.classes) for row in rows)
 
 
 def test_reduction():
@@ -57,3 +64,24 @@ def test_the_classes_as_in_cotton():
     assert labels('D4h') == ['E', 'C₄', 'C₂', "C₂'", "C₂''", 'i', 'S₄', 'σh', 'σv', 'σd']
     assert labels('C2v') == ['E', 'C₂', 'σv(xz)', "σv'(yz)"] and ct.GROUPS['C2v'].irreps[2][2] == 'x, Ry'
     assert [count for count, *_ in ct.GROUPS['Oh'].classes] == [1, 8, 6, 6, 3, 1, 6, 8, 3, 6]
+
+
+def test_the_new_groups_as_in_cotton():
+    # Cotton (3rd ed., 1990), appendix IIA, pp. 426–436, compared on the page: the classes in his order, the rows of
+    # the pairs with ε, the functions; where his print is off, the table from the matrices (§6 of the module)
+    labels = lambda name: [label for _, label, *_ in ct.GROUPS[name].classes]  # noqa: E731
+    assert labels('C3') == ['E', 'C₃', 'C₃²'] and ct.GROUPS['C3'].shown[1] == (('1', 'ε', 'ε*'), ('1', 'ε*', 'ε'))
+    assert labels('S6') == ['E', 'C₃', 'C₃²', 'i', 'S₆⁵', 'S₆'] and ct.GROUPS['S6'].irreps[1][2] == '(Rx, Ry)'
+    assert labels('O') == ['E', 'C₃', 'C₂ = C₄²', 'C₄', 'C₂']
+    assert [g for g, *_ in ct.GROUPS['O'].classes] == [1, 8, 3, 6, 6]
+    assert labels('D5d') == ['E', 'C₅', 'C₅²', 'C₂', 'i', 'S₁₀³', 'S₁₀', 'σd']
+    assert labels('D4d') == ['E', 'S₈', 'C₄', 'S₈³', 'C₂', "C₂'", 'σd']
+    assert [n for n, *_ in ct.GROUPS['D4d'].irreps][:4] == ['A1', 'A2', 'B1', 'B2']
+    assert ct.GROUPS['D4d'].irreps[3][2] == 'z' and ct.GROUPS['D4d'].irreps[6][2] == '(Rx, Ry)'  # B2, E3
+    assert ct.GROUPS['Ih'].shown[1][0][:3] == ('3', '½(1+√5)', '½(1−√5)')
+    assert ct.GROUPS['C5'].shown[1][0] == ('1', 'ε', 'ε²', 'ε²*', 'ε*')
+    th = dict((n, c) for n, c, _ in ct.GROUPS['Th'].irreps)
+    assert th['Tg'][4] == 3 and th['Tu'][4] == -3  # χ(i) of a gerade 3-dimensional representation is 3
+    assert ct.reduce(ct.GROUPS['C5'], (5, 0, 0, 0, 0)) == {'A': 1, 'E1': 1, 'E2': 1}  # the regular representation
+    assert ct.reduce(ct.GROUPS['T'], (12, 0, 0, 0)) == {'A': 1, 'E': 1, 'T': 3}
+    assert set(ct.LINEAR) == {'C∞v', 'D∞h'} and ct.ORDER[-2:] == ('C∞v', 'D∞h') and len(ct.ORDER) == 41

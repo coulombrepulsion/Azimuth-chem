@@ -76,7 +76,7 @@ def test_the_character_tables(app):
     dialog.group.setCurrentText('C2v')
     headers = [dialog.characters.horizontalHeaderItem(c).text() for c in range(dialog.characters.columnCount())]
     assert headers == ['C2v', 'E', 'C₂', 'σv(xz)', "σv'(yz)", 'Функции']
-    assert [dialog.characters.item(3, c).text() for c in range(6)] == ['B2', '1', '-1', '-1', '1', 'y, Rx']
+    assert [dialog.characters.item(3, c).text() for c in range(6)] == ['B2', '1', '−1', '−1', '1', 'y, Rx']
     assert 'h = 4' in dialog.reduced.text() and 'A1 + B1 + B2' in dialog.reduced.text()
     dialog.chi.setText('9 -1 3 1')  # the coordinates of the atoms of water in the plane xz
     dialog.reduce_characters()
@@ -92,6 +92,22 @@ def test_the_character_tables(app):
     dialog.search.setText('T1u')
     shown = [r for r in range(dialog.characters.rowCount()) if not dialog.characters.isRowHidden(r)]
     assert [dialog.characters.item(r, 0).text() for r in shown] == ['T1u']
+    dialog.search.setText('')
+    # a complex pair as Cotton prints it: two rows with ε; reduced as one real E
+    dialog.group.setCurrentText('C3')
+    rows = [[dialog.characters.item(r, c).text() for c in range(5)] for r in range(dialog.characters.rowCount())]
+    assert rows == [['A', '1', '1', '1', 'z, Rz'], ['E', '1', 'ε', 'ε*', '(x, y), (Rx, Ry)'], [' ', '1', 'ε*', 'ε', ' ']]
+    assert 'ε = exp(2πi/3)' in dialog.reduced.text() and 'A + E' in dialog.reduced.text()
+    dialog.chi.setText('3 0 0')  # x, y, z
+    dialog.reduce_characters()
+    assert dialog.reduced.text() == 'Γ = A + E'
+    dialog.group.setCurrentText('Ih')
+    assert dialog.characters.item(1, 2).text() == '½(1+√5)' and dialog.characters.rowCount() == 10
+    dialog.group.setCurrentText('D∞h')  # infinitely many classes: no reduction
+    assert not dialog.chi.isEnabled() and dialog.characters.item(0, 0).text() == 'Σg⁺'
+    dialog.group.setCurrentText('C2v')
+    assert dialog.chi.isEnabled()
+    assert dialog.group.count() == 41
 
 
 def test_the_group_frequencies_and_the_nmr_shifts(app):

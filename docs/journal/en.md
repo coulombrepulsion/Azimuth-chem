@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.280.0 — 1 December 2026
+
+- ### 0.280.0 — Character tables: 41 groups
+
+The Handbook now has 41 point groups: groups with complex characters (C₃, C₄, S₄, T…) are added — a pair of representations is shown, as in Cotton, as two rows with ε — and also C₅ᵥ, C₆ᵥ, D₄–D₆, D₅h–D₈h, D₄d, D₅d, O, I, Ih and the linear C∞ᵥ, D∞h. The «Character table…» button in the orbitals window opens for these groups too.
+
+
 ## 0.279.0 — 1 December 2026
 
 - ### 0.279.0 — Approximate symmetry of the orbitals

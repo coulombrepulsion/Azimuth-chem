@@ -44,7 +44,8 @@ def _basis_counts(orbital_set):
     found = symmetry.analyze(orbital_set.molecule, 0.1, whole=True)
     ops = [np.array(g) for g in found['operations']]
     positions = np.array([a.position for a in orbital_set.molecule.atoms]) - np.array(found['centre'])
-    classes = osym.assign_classes(found['name'], ops, positions, [Z.get(a.symbol, 0) for a in orbital_set.molecule.atoms])
+    numbers = [Z.get(a.symbol, 0) for a in orbital_set.molecule.atoms]
+    classes = osym.assign_classes(found['name'], ops, positions, numbers)
     table = osym.table(found['name'])
     gamma = []
     for R in ops:

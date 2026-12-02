@@ -256,8 +256,9 @@ class HandbookDialog(QDialog):
         page = QWidget()
         layout = QVBoxLayout(page)
         intro = QLabel(tr('Характеры неприводимых представлений точечных групп (оси как у Коттона: у C2v плоскость '
-                          'σv(xz)) и координаты x, y, z и вращения Rx, Ry, Rz, по которым они преобразуются. Группы с '
-                          'комплексными характерами (C3, C4, S4, T…) и линейные не даны.'))
+                          'σv(xz)) и координаты x, y, z и вращения Rx, Ry, Rz, по которым они преобразуются. Пара '
+                          'комплексно сопряжённых представлений (C3, C4, S4, T…) — две строки с ε; в разложении она — '
+                          'одно вещественное E с суммой их характеров, как его несут вещественные орбитали.'))
         intro.setWordWrap(True)
         layout.addWidget(intro)
         row = QHBoxLayout()
@@ -293,24 +294,43 @@ class HandbookDialog(QDialog):
     def show_group(self, name):
         from azimuth import character_tables
 
-        group = character_tables.GROUPS.get(name)
-        if group is None:
-            return
-        headers = [name] + [f'{n if n > 1 else ""}{label}' for n, label, *_ in group.classes] + [tr('Функции')]
-        self.characters.setColumnCount(len(headers))
-        self.characters.setHorizontalHeaderLabels(headers)
-        fill(self.characters, [(irrep,) + tuple(characters) + (functions,)
-                               for irrep, characters, functions in group.irreps])
-        vector = character_tables.reduce(group, character_tables.vector(group))
-        self.reduced.setText(tr('Порядок группы h = {}; x, y, z: Γ = {}.').format(character_tables.order(group),
-                                                                               character_tables.text(vector)))
+        if name in character_tables.LINEAR:  # infinitely many classes: the table as printed, nothing to reduce
+            classes, rows = character_tables.LINEAR[name]
+            headers = [name] + list(classes) + [tr('Функции')]
+            self.characters.setColumnCount(len(headers))
+            self.characters.setHorizontalHeaderLabels(headers)
+            fill(self.characters, [(irrep,) + tuple(characters) + (functions,) for irrep, characters, functions in rows])
+            self.reduced.setText(tr('Классов бесконечно много (поворот на любой угол Φ): разложения нет — для '
+                                    'орбиталей Азимут берёт ось 12-го порядка.'))
+            self.chi.setEnabled(False)
+        else:
+            group = character_tables.GROUPS.get(name)
+            if group is None:
+                return
+            self.chi.setEnabled(True)
+            headers = [name] + [f'{n if n > 1 else ""}{label}' for n, label, *_ in group.classes] + [tr('Функции')]
+            self.characters.setColumnCount(len(headers))
+            self.characters.setHorizontalHeaderLabels(headers)
+            rows = []
+            for k, (irrep, characters, functions) in enumerate(group.irreps):
+                shown = group.shown[k] if group.shown else (tuple(str(x).replace('-', '−') for x in characters),)
+                # the second row of a pair: its cells of the name and the functions blank (' ': not '—')
+                rows += [((irrep if r == 0 else ' '),) + tuple(row) + ((functions if r == 0 else ' '),)
+                         for r, row in enumerate(shown)]
+            fill(self.characters, rows)
+            vector = character_tables.reduce(group, character_tables.vector(group))
+            text = tr('Порядок группы h = {}; x, y, z: Γ = {}.').format(character_tables.order(group),
+                                                                        character_tables.text(vector))
+            self.reduced.setText(f'{text} {group.note}'.strip())
         if self.tabs.currentIndex() == TABS.index('characters'):
             self.filter_rows(self.search.text())
 
     def reduce_characters(self):
         from azimuth import character_tables
 
-        group = character_tables.GROUPS[self.group.currentText()]
+        group = character_tables.GROUPS.get(self.group.currentText())
+        if group is None:  # a linear group
+            return
         try:
             chi = [read_number(part) for part in self.chi.text().replace(';', ' ').split()]
         except ValueError:

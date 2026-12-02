@@ -141,15 +141,15 @@ class Table:
 
 @cache
 def table(name):
-    """The table of the group `name` or None: the handbook's (azimuth/character_tables.py, Cotton) or, for the other
-    groups Compass finds (C₃, S₄, C₃h, T, Th, I, Ih, C₅v, C₆v, D₄, D₅h, D₄d …), the one of the symmetry engine of the
-    Atlas page — the complex pairs there merged into one real representation, as real orbitals carry them."""
+    """The table of the group `name` or None: the handbook's (azimuth/character_tables.py — Cotton, the complex pairs
+    merged into one real representation, as real orbitals carry them) or, for a group Compass finds that the handbook
+    has not, the one of the symmetry engine of the Atlas page."""
     from azimuth import character_tables
     from azimuth.symmetry_engine.symmetry import CT
 
     group = character_tables.GROUPS.get(name)
     if group is not None:
-        return Table(group.classes, group.irreps, (False,) * len(group.irreps))
+        return Table(group.classes, group.irreps, group.merged or (False,) * len(group.irreps))
     ct = CT.get(name)
     if ct is None:
         return None
@@ -306,7 +306,7 @@ def assign_classes(name, ops, positions, numbers):
         return None
     classes = _conjugacy(ops)
     signature = [(len(m), *_kind_angle(ops[m[0]])) for m in classes]
-    wanted = [(count, kind, angle) for count, _, kind, angle in group.classes]
+    wanted = [(count, kind, int(round(angle))) for count, _, kind, angle in group.classes]  # D7h: 360°/7
     if sorted(signature) != sorted(wanted):
         return None
     mapping, open_ = {}, {}
@@ -317,7 +317,8 @@ def assign_classes(name, ops, positions, numbers):
             mapping[t] = same_ops[0]
         else:
             open_.setdefault(w, (same_table, same_ops))
-    rules = {'C2v': 'S', 'C4v': 'S', 'C6v': 'S', 'D2': 'C', 'D2h': 'C', 'D4': 'C', 'D4h': 'C', 'D6h': 'C', 'D8h': 'C'}
+    rules = {'C2v': 'S', 'C4v': 'S', 'C6v': 'S', 'D2': 'C', 'D2h': 'C', 'D4': 'C', 'D4h': 'C', 'D6': 'C', 'D6h': 'C',
+             'D8h': 'C'}
     choices = [{}]
     for w, (tables, members) in open_.items():
         if w[1] == rules.get(name) and name in ('C2v',) and _planar(positions):
