@@ -36,8 +36,10 @@ after Allen et al. 1987, the bonds of the d- and f-metals to the common ligands 
     Of the 325 kinds of metal–ligand bonds of the 1989 paper only the common ligands above are here (the rows of a
     metal there by co-ordination number and oxidation state are not split: the first line is taken); a metal with
     fewer than four bonds of a kind there has no row. Bonds in five-membered heteroaromatic rings (pyrrole, furan,
-    imidazole …) are split by position in the 1987 paper and are left without a row; so are rare kinds (azides, imines
-    other than C=N–C, B–X) and M–M bonds.
+    imidazole …) are split by position in the 1987 paper: those of the paper's «selected non-fused heterocycles»
+    (pyrrole, furan, thiophene, pyrazole, imidazole, isoxazole) have their rows by position (FIVE, _number_ring); a
+    fused ring (indole, benzimidazole) and other rings (oxazole, thiazole, triazoles) have none; so do rare kinds
+    (azides, imines other than C=N–C, B–X) and M–M bonds.
 §7 TESTS tests/compass/test_bond_lengths.py.
 """
 
@@ -53,6 +55,32 @@ Found = namedtuple('Found', 'i j r key z')
 UNUSUAL = 3.0
 
 TABLE = {
+    # five-membered heteroaromatic rings, not fused (S7, S8, S10–S12, S14, S15): «in selected non-fused heterocycles»,
+    # the atoms numbered from the heteroatom (N1 the one with three neighbours)
+    'pyrrole N1-C2': Row('1H-пиррол: N1–C2, N1–C5', 1.372, 0.016, 58, 'S10'),
+    'pyrrole C2-C3': Row('1H-пиррол: C2–C3, C4–C5', 1.375, 0.018, 58, 'S8'),
+    'pyrrole C3-C4': Row('1H-пиррол: C3–C4', 1.412, 0.016, 29, 'S7'),
+    'furan O1-C2': Row('фуран: O1–C2, O1–C5', 1.368, 0.015, 125, 'S12'),
+    'furan C2-C3': Row('фуран: C2–C3, C4–C5', 1.341, 0.021, 125, 'S8'),
+    'furan C3-C4': Row('фуран: C3–C4', 1.423, 0.016, 62, 'S7'),
+    'thiophene S1-C2': Row('тиофен: S1–C2, S1–C5', 1.712, 0.013, 60, 'S14'),
+    'thiophene C2-C3': Row('тиофен: C2–C3, C4–C5', 1.362, 0.025, 60, 'S8'),
+    'thiophene C3-C4': Row('тиофен: C3–C4', 1.424, 0.015, 40, 'S7'),
+    'pyrazole N1-N2': Row('пиразол: N1–N2', 1.366, 0.019, 20, 'S15'),
+    'pyrazole N2-C3': Row('пиразол: N2=C3', 1.329, 0.014, 20, 'S11'),
+    'pyrazole C3-C4': Row('пиразол: C3–C4', 1.410, 0.016, 20, 'S7'),
+    'pyrazole C4-C5': Row('пиразол: C4–C5', 1.369, 0.019, 20, 'S8'),
+    'pyrazole N1-C5': Row('пиразол: N1–C5', 1.357, 0.012, 20, 'S10'),
+    'imidazole N1-C2': Row('имидазол: N1–C2', 1.349, 0.018, 44, 'S10'),
+    'imidazole C2-N3': Row('имидазол: C2=N3', 1.313, 0.011, 44, 'S11'),
+    'imidazole N3-C4': Row('имидазол: N3–C4', 1.376, 0.011, 44, 'S10'),
+    'imidazole C4-C5': Row('имидазол: C4–C5', 1.360, 0.014, 44, 'S8'),
+    'imidazole N1-C5': Row('имидазол: N1–C5', 1.370, 0.010, 44, 'S10'),
+    'isoxazole O1-N2': Row('изоксазол: O1–N2', 1.425, 0.010, 9, 'S15'),
+    'isoxazole N2-C3': Row('изоксазол: N2=C3', 1.314, 0.009, 9, 'S11'),
+    'isoxazole C3-C4': Row('изоксазол: C3–C4', 1.425, 0.016, 9, 'S7'),
+    'isoxazole C4-C5': Row('изоксазол: C4–C5', 1.341, 0.012, 9, 'S8'),
+    'isoxazole O1-C5': Row('изоксазол: O1–C5', 1.354, 0.010, 9, 'S12'),
     # C–C single (S6–S8)
     'C3-C3': Row('Csp³–Csp³: C*–C*', 1.530, 0.015, 5777, 'S6'),
     'C3-C3 r3': Row('Csp³–Csp³ в циклопропане', 1.510, 0.026, 888, 'S6'),
@@ -460,6 +488,48 @@ class _Atoms:
                     stack.append((nxt, path + (nxt,)))
         return None
 
+    def rings(self, size):
+        """Every ring of `size` atoms (a tuple in its order), once."""
+        found = set()
+        out = []
+        for start in range(len(self.symbols)):
+            stack = [(start, (start,))]
+            while stack:
+                node, path = stack.pop()
+                for nxt in self.near[node]:
+                    if nxt == start and len(path) == size:
+                        key = frozenset(path)
+                        if key not in found:
+                            found.add(key)
+                            out.append(path)
+                    elif nxt > start and nxt not in path and len(path) < size:
+                        stack.append((nxt, path + (nxt,)))
+        return out
+
+    def heteroaromatic(self):
+        """{(i, j): key of TABLE} of the bonds of the five-membered heteroaromatic rings that are not fused (§2)."""
+        if getattr(self, '_five', None) is not None:
+            return self._five
+        self._five = {}
+        fused = set()
+        for size in range(3, 9):
+            if size != 5:
+                for ring in self.rings(size):
+                    fused |= set(ring)
+        fives = self.rings(5)
+        for ring in fives:
+            if any(a in fused for a in ring) or sum(1 for other in fives if set(other) & set(ring)) > 1:
+                continue
+            numbered = _number_ring(self, ring)
+            if numbered is None:
+                continue
+            name, atoms = numbered
+            for k in range(5):
+                a, b = atoms[k], atoms[(k + 1) % 5]
+                p, q = sorted((k + 1, (k + 1) % 5 + 1))
+                self._five[(min(a, b), max(a, b))] = FIVE[name].get((p, q))
+        return self._five
+
     def ring(self, i, j, size):
         """Whether the bond i–j closes a ring of `size` atoms."""
         if size == 3:
@@ -470,6 +540,68 @@ class _Atoms:
 
 
 _RANK = {'H': 0, 'C3': 1, 'C2': 2, 'Car': 3, 'C1': 4}
+
+# the rows of the bonds of a five-membered ring by the positions of their atoms (1 … 5)
+FIVE = {
+    'pyrrole': {(1, 2): 'pyrrole N1-C2', (1, 5): 'pyrrole N1-C2', (2, 3): 'pyrrole C2-C3', (4, 5): 'pyrrole C2-C3',
+                (3, 4): 'pyrrole C3-C4'},
+    'furan': {(1, 2): 'furan O1-C2', (1, 5): 'furan O1-C2', (2, 3): 'furan C2-C3', (4, 5): 'furan C2-C3',
+              (3, 4): 'furan C3-C4'},
+    'thiophene': {(1, 2): 'thiophene S1-C2', (1, 5): 'thiophene S1-C2', (2, 3): 'thiophene C2-C3',
+                  (4, 5): 'thiophene C2-C3', (3, 4): 'thiophene C3-C4'},
+    'pyrazole': {(1, 2): 'pyrazole N1-N2', (2, 3): 'pyrazole N2-C3', (3, 4): 'pyrazole C3-C4', (4, 5): 'pyrazole C4-C5',
+                 (1, 5): 'pyrazole N1-C5'},
+    'imidazole': {(1, 2): 'imidazole N1-C2', (2, 3): 'imidazole C2-N3', (3, 4): 'imidazole N3-C4',
+                  (4, 5): 'imidazole C4-C5', (1, 5): 'imidazole N1-C5'},
+    'isoxazole': {(1, 2): 'isoxazole O1-N2', (2, 3): 'isoxazole N2-C3', (3, 4): 'isoxazole C3-C4',
+                  (4, 5): 'isoxazole C4-C5', (1, 5): 'isoxazole O1-C5'},
+}
+
+
+def _number_ring(A, ring):
+    """(name, the atoms in the order 1 … 5) of an aromatic five-membered ring, or None: every carbon with three
+    neighbours (none sp³), a pyrrole-type N with three, a pyridine-type N, O, S with two; one heteroatom — pyrrole,
+    furan, thiophene; N–N pyrazole, N–C–N imidazole, O–N isoxazole (N1 the one with three neighbours)."""
+    ring = list(ring)
+    el = [A.el(a) for a in ring]
+    deg = [A.degree(a) for a in ring]
+    for e, d in zip(el, deg):
+        if (e == 'C' and d != 3) or (e in ('O', 'S') and d != 2) or (e == 'N' and d not in (2, 3)) or \
+                e not in ('C', 'N', 'O', 'S'):
+            return None
+    hetero = [k for k, e in enumerate(el) if e != 'C']
+
+    def order(first, step):
+        return [ring[(first + step * k) % 5] for k in range(5)]
+
+    if len(hetero) == 1:
+        k = hetero[0]
+        name = {('N', 3): 'pyrrole', ('O', 2): 'furan', ('S', 2): 'thiophene'}.get((el[k], deg[k]))
+        return None if name is None else (name, order(k, 1))
+    if len(hetero) != 2:
+        return None
+    a, b = hetero
+    adjacent = (b - a) % 5 in (1, 4)
+    pair = sorted((el[a], el[b]))
+    if adjacent and pair == ['N', 'N']:  # pyrazole: N1 the NH (three neighbours), N2 the other
+        one = a if deg[a] == 3 else b
+        two = b if one == a else a
+        if deg[one] != 3 or deg[two] != 2:
+            return None
+        return 'pyrazole', order(one, 1 if (two - one) % 5 == 1 else -1)
+    if adjacent and pair == ['N', 'O']:  # isoxazole: O1, N2
+        one = a if el[a] == 'O' else b
+        two = b if one == a else a
+        if deg[two] != 2:
+            return None
+        return 'isoxazole', order(one, 1 if (two - one) % 5 == 1 else -1)
+    if not adjacent and pair == ['N', 'N']:  # imidazole: N1 the NH, C2 between, N3
+        one = a if deg[a] == 3 else b
+        three = b if one == a else a
+        if deg[one] != 3 or deg[three] != 2:
+            return None
+        return 'imidazole', order(one, 1 if (three - one) % 5 == 2 else -1)
+    return None
 
 
 def _cc(A, a, b):
@@ -855,6 +987,9 @@ def kind(A, i, j):
         inside = _inside(A, i, j)
         if inside is not None:
             return inside or None
+    five = A.heteroaromatic().get((min(i, j), max(i, j)))
+    if five:
+        return five
     a, b = (i, j) if _RANK.get(A.kind(i), 9) <= _RANK.get(A.kind(j), 9) else (j, i)
     ea, eb = A.el(a), A.el(b)
     if ea == eb == 'C':

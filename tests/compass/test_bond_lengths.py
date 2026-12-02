@@ -204,3 +204,42 @@ def test_z_of_a_metal_bond_and_the_note():
     assert all(f.z == pytest.approx(4.0) for f in found if f.key == 'CO:Cr')
     text = bl.text(molecule, found, missing)
     assert 'Orpen et al.' in text and 'S11/1989' in text
+
+
+@pytest.mark.parametrize('smiles, expected', [
+    # Allen et al. 1987, «in selected non-fused heterocycles», numbered from the heteroatom
+    ('c1cc[nH]c1', {'pyrrole N1-C2': 2, 'pyrrole C2-C3': 2, 'pyrrole C3-C4': 1}),
+    ('Cn1cccc1', {'pyrrole N1-C2': 2, 'pyrrole C2-C3': 2, 'pyrrole C3-C4': 1}),
+    ('c1ccoc1', {'furan O1-C2': 2, 'furan C2-C3': 2, 'furan C3-C4': 1}),
+    ('c1ccsc1', {'thiophene S1-C2': 2, 'thiophene C2-C3': 2, 'thiophene C3-C4': 1}),
+    ('c1cn[nH]c1', {'pyrazole N1-N2': 1, 'pyrazole N2-C3': 1, 'pyrazole C3-C4': 1, 'pyrazole C4-C5': 1,
+                    'pyrazole N1-C5': 1}),
+    ('c1c[nH]cn1', {'imidazole N1-C2': 1, 'imidazole C2-N3': 1, 'imidazole N3-C4': 1, 'imidazole C4-C5': 1,
+                    'imidazole N1-C5': 1}),
+    ('c1cnoc1', {'isoxazole O1-N2': 1, 'isoxazole N2-C3': 1, 'isoxazole C3-C4': 1, 'isoxazole C4-C5': 1,
+                 'isoxazole O1-C5': 1}),
+    ('c1ccc2[nH]ccc2c1', {}),  # indole: fused — no row of the pyrrole
+    ('c1cocn1', {}),  # oxazole: no row in the paper
+])
+def test_the_five_membered_rings(smiles, expected):
+    from collections import Counter
+
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    found, _ = bl.check(from_smiles(smiles))
+    rings = Counter(f.key for f in found if f.key.split()[0] in bl.FIVE)
+    assert dict(rings) == expected
+
+
+def test_the_positions_in_substituted_rings():
+    # the methyl marks the position: 3-methylpyrazole — its carbon is C3 (N2=C3); 4-methyl-1H-imidazole — C4 (N3–C4)
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    for smiles, key in (('Cc1cc[nH]n1', 'pyrazole N2-C3'), ('Cc1c[nH]cn1', 'imidazole N3-C4')):
+        molecule = from_smiles(smiles)
+        found, _ = bl.check(molecule)
+        methyl_carbon = 1  # the ring atom after the methyl in the SMILES
+        assert any(f.key == key and methyl_carbon in (f.i, f.j) for f in found), (smiles, key)
+    assert bl.TABLE['thiophene S1-C2'][1:] == (1.712, 0.013, 60, 'S14')
+    assert bl.TABLE['imidazole C2-N3'][1:] == (1.313, 0.011, 44, 'S11')
+    assert bl.TABLE['isoxazole O1-N2'][1:] == (1.425, 0.010, 9, 'S15')

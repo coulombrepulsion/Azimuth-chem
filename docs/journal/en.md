@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.281.0 — 1 December 2026
+
+- ### 0.281.0 — Five-membered heteroaromatic rings against the CSD
+
+«Bond lengths against the CSD…» also checks the bonds of pyrrole, furan, thiophene, pyrazole, imidazole and isoxazole — by their position in the ring, as in Allen's tables.
+
+
 ## 0.280.0 — 1 December 2026
 
 - ### 0.280.0 — Character tables: 41 groups
