@@ -139,6 +139,81 @@ def test_the_offer_opens_the_site_or_remembers_the_skip(app, monkeypatch):
     assert store == {updates.SKIP_KEY: '0.224.0'} and opened == []
 
 
+JOURNAL = '''# Что нового — заметки Квил
+
+## 0.226.0 — 3 декабря 2026
+
+- ### 0.226.0 — Ещё новое
+
+Текст C.
+
+### Компас
+
+- ### Кнопка в Компасе
+
+Текст K.
+
+## 0.225.1 — 2 декабря 2026
+
+- ### 0.225.1 — Исправление
+
+Текст B.
+
+## 0.225.0 — 1 декабря 2026
+
+- ### 0.225.0 — Уже установлено
+
+Текст A.
+'''
+
+
+def test_what_the_update_brings_is_read_from_its_journal():
+    coming = updates.since(JOURNAL, '0.225.0')
+    assert [(v, t) for v, t, _ in coming] == [('0.226.0', 'Ещё новое'), ('0.225.1', 'Исправление')]
+    assert 'Текст C.' in coming[0][2] and 'Текст K.' in coming[0][2] and 'Компас' not in coming[0][2]
+    assert updates.since(JOURNAL, '0.226.0') == [] and updates.since('', '0.1.0') == []
+    asked = []
+
+    class Answer(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        return Answer(JOURNAL.encode('utf-8'))
+
+    release = updates.with_notes(updates.Release('0.226.0', 'v0.226.0', ''), 'zh', urlopen=urlopen)
+    assert release.notes == JOURNAL and asked == [updates.JOURNAL.format('v0.226.0', 'zh')]
+    assert asked[0].endswith('/v0.226.0/docs/journal/zh.md')
+
+    def refuse(request, timeout):
+        raise OSError('no network')
+
+    assert updates.with_notes(updates.Release('0.226.0', 'v0.226.0', ''), urlopen=refuse).notes == ''
+
+
+def test_the_offer_lists_what_the_update_brings(app, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    monkeypatch.setattr(updates, 'from_source', lambda: False)
+    monkeypatch.setattr(updates, 'current', lambda: '0.225.0')
+    shown = {}
+
+    def run(box):
+        shown['info'], shown['details'] = box.informativeText(), box.detailedText()
+        return 0
+
+    monkeypatch.setattr(QMessageBox, 'exec', run)
+    updates.offer(None, updates.Release('0.226.0', 'v0.226.0', '', notes=JOURNAL))
+    assert 'Что изменится после обновления' in shown['info'] and '0.225.1' in shown['info']
+    assert '0.225.0' not in shown['info'] and 'Текст B.' in shown['details']
+    updates.offer(None, updates.Release('0.226.0', 'v0.226.0', ''))  # no journal read: the offer as before
+    assert shown['info'] == '' and shown['details'] == ''
+
+
 def test_the_background_check_reports_in_the_window_thread(app):
     from PySide6.QtCore import QCoreApplication, QElapsedTimer
 

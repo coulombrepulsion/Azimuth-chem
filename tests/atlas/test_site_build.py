@@ -1195,3 +1195,15 @@ def test_the_pages_have_the_colours_of_the_new_icon():
     assert 'class="srchS"' in web and '.srchW.open .srchB .srchS{opacity:1' in web and '.srchW.open .srchB svg{transform:scale(' in web
     assert 'id="srchX"' in web and "X.onclick=()=>{if(I.value){I.value='';draw();I.focus()}else close()}" in web
     assert web.count("srchX:'") == 3
+
+
+def test_the_home_page_says_the_version_of_the_latest_release(tmp_path):
+    # the page asks GitHub for its latest release and shows its tag and date in the language of the page; no answer —
+    # the line stays hidden (no edit of the site at each release)
+    out, _ = _built(tmp_path)
+    home = (out / 'index.html').read_text(encoding='utf-8')
+    texts = json.loads((ROOT / 'site' / 'texts.json').read_text(encoding='utf-8'))
+    assert '<p class="version" id="latestVersion" hidden></p>' in home
+    assert 'https://api.github.com/repos/coulombrepulsion/Azimuth-chem/releases/latest' in home
+    assert home.index('id="latestVersion"') > home.index('data-t="dlT"')  # under «Скачать»
+    assert all('{v}' in texts[lang]['verLine'] and '{d}' in texts[lang]['verLine'] for lang in texts)

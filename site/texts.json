@@ -128,7 +128,8 @@
   "motto": "Проложите курс к результату",
   "macSub": "Apple Silicon",
   "winSub": "x64",
-  "linSub": "x86_64 · AppImage"
+  "linSub": "x86_64 · AppImage",
+  "verLine": "Версия {v} · {d}"
  },
  "en": {
   "title": "Azimuth",
@@ -259,7 +260,8 @@
   "motto": "Chart your course to the result",
   "macSub": "Apple Silicon",
   "winSub": "x64",
-  "linSub": "x86_64 · AppImage"
+  "linSub": "x86_64 · AppImage",
+  "verLine": "Version {v} · {d}"
  },
  "zh": {
   "title": "方位",
@@ -390,6 +392,7 @@
   "motto": "规划通往结果的航线",
   "macSub": "Apple Silicon",
   "winSub": "x64",
-  "linSub": "x86_64 · AppImage"
+  "linSub": "x86_64 · AppImage",
+  "verLine": "版本 {v} · {d}"
  }
 }

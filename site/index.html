@@ -115,6 +115,7 @@ section{scroll-margin-top:16px}  /* no header since 0.249.57 */
 .parts .card h3{font:700 21px/1.2 var(--f-display);margin-bottom:8px}
 .parts .card .what{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:600;margin-bottom:4px}
 .note{margin-top:18px;color:var(--muted);font-size:15px;text-wrap:pretty}
+.version{margin:-6px 0 14px;color:var(--muted);font-size:15px}
 .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}  /* and Linux */
 .dl .card .os{font:700 20px/1.2 var(--f-display);margin-bottom:6px}
 details.first{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 16px}  /* the first launch of a program without a paid signature */
@@ -324,6 +325,8 @@ main,footer{position:relative;z-index:1}
   <section id="download">
     <!-- the files of the latest release of GitHub under names without the version (.github/workflows/build-*.yml) -->
     <h2 data-t="dlT"></h2>
+    <!-- the version of the latest release, asked of GitHub by the page (no edit of the site at each release) -->
+    <p class="version" id="latestVersion" hidden></p>
     <details class="first top"><summary data-t="firstT"></summary><p data-t="firstWhy"></p><ul class="firstList"><li data-t="firstMac"></li><li data-t="firstWin"></li><li data-t="firstLin"></li></ul></details>
     <!-- the user manual: the book in the language of the page, of the latest release (.github/workflows/release.yml) -->
     <div class="manual"><!--ICON manual--><p data-t="manualSub"></p><a class="btn" id="manualPdf" href="https://github.com/coulombrepulsion/Azimuth-chem/releases/latest/download/Azimuth-manual-ru.pdf" rel="noopener" data-t="manualBtn"></a></div>
@@ -433,8 +436,26 @@ function fitPicture(i) {
   } catch (e) { /* a picture of another site: the square keeps the colour of the card */ }
 }
 document.querySelectorAll('.exPic img').forEach(i => { i.addEventListener('load', () => fitPicture(i)); fitPicture(i); });
+/* the version on the site: the tag and the date of the latest release of GitHub, once; no answer — no line */
+let RELEASE = null;
+const LATEST = 'https://api.github.com/repos/coulombrepulsion/Azimuth-chem/releases/latest';
+function showVersion(lang) {
+  const line = document.getElementById('latestVersion');
+  if (!line || !RELEASE) return;
+  const day = new Date(RELEASE.published_at);
+  const date = isNaN(day) ? '' : day.toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang, {day: 'numeric', month: 'long', year: 'numeric'});
+  line.textContent = T[lang].verLine.replace('{v}', RELEASE.tag_name.replace(/^v/, '')).replace(' · {d}', date ? ' · ' + date : '');
+  line.hidden = false;
+}
+fetch(LATEST, {headers: {Accept: 'application/vnd.github+json'}}).then(r => r.ok ? r.json() : null).then(d => {
+  if (d && /^v?\d+\.\d+\.\d+$/.test(d.tag_name || '') && !d.draft && !d.prerelease) {
+    RELEASE = d;
+    showVersion(document.documentElement.lang === 'zh-CN' ? 'zh' : (document.documentElement.lang || 'ru'));
+  }
+}).catch(() => {});
 function apply(lang) {
   const u = T[lang];
+  showVersion(lang);
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
   document.title = u.title;
   document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = say(u[e.dataset.t]); });

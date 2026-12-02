@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.285.0 — 1 December 2026
+
+- ### 0.285.0 — What the update brings
+
+The update window now lists what will change after the installation — in the language of the program. In «Install calculation programs…» each program has a «?» button, and ORCA a link to the site of its authors. The site shows the latest version.
+
+
 ## 0.284.0 — 1 December 2026
 
 - ### 0.284.0 — «What’s new»: the latest ten versions

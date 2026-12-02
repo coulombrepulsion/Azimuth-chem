@@ -493,6 +493,17 @@ def test_install_menu_offers_mopac_and_ticks_what_is_missing(window, monkeypatch
     if os.name != 'nt':
         texts = [t.text() for t in tool.choice_box.findChildren(QCheckBox)]
         assert any(t.startswith('Quantum ESPRESSO — ≈ 280') for t in texts) and 'CREST' in texts
+    # each program says what it is in its «?»; ORCA — not installed from here: a link to the site of its authors
+    assert set(tool.helps) == set(offered) | {'orca'}
+    assert 'GFN' in tool.helps['xtb'].help and 'регистрации' in tool.helps['orca'].help
+    from PySide6.QtGui import QDesktopServices
+
+    from modules.sextant import install_actions
+
+    opened = []
+    monkeypatch.setattr(QDesktopServices, 'openUrl', staticmethod(lambda url: opened.append(url.toString()) or True))
+    tool.orca_site.click()
+    assert opened == [install_actions.ORCA_SITE]
 
 
 def test_sextant_job_window_and_options(window, app, tmp_path, monkeypatch):

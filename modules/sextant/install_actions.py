@@ -33,6 +33,45 @@ def size_note(package):
 
 SMALL = ('openmpi', 'xtb', 'crest', 'mopac')  # the shared .tools/calc: together ≈ 26 МБ of download, ≈ 72 МБ on disk
 DEFAULT = ('xtb', 'mopac')  # ticked by the menu when not found; the rest only when asked
+# ORCA is not on conda-forge: its licence lets it be downloaded only from the forum of its authors, after a registration
+ORCA_SITE = 'https://orcaforum.kofo.mpg.de/'
+
+
+def about(package, prefix):
+    """What the «?» of a program in the choice says: what it is for and where it comes from (once the note under all
+    of them, read by no one at the program it was about)."""
+    conda = tr('С conda-forge в папку программы ({}).').format(prefix)
+    text = {
+        'openmpi': tr('Запуск расчёта на нескольких ядрах (ORCA, xtb, Quantum ESPRESSO).'),
+        'xtb': tr('Полуэмпирические методы GFN-xTB: быстрые оптимизация, частоты, энергии больших молекул.'),
+        'crest': tr('Поиск конформеров и таутомеров на основе xtb. Для Windows сборки нет.'),
+        'mopac': tr('Полуэмпирические методы PM6 и PM7.'),
+        'qe': tr('Кристаллы: плоские волны и псевдопотенциалы, зоны, плотность состояний, фононы.'),
+        'nwchem': tr('Молекулы и кристаллы: DFT, связанные кластеры, плоские волны.'),
+        'psi4': tr('Молекулы: Хартри–Фок, DFT, MP2, связанные кластеры, SAPT.'),
+        'cp2k': tr('Кристаллы и большие системы в точке Γ: DFT с гауссовыми базисами и GFN1-xTB.'),
+        'orca': tr('ORCA не ставится отсюда: её лицензия разрешает скачивать программу только с форума авторов, '
+                   'после регистрации (для учёбы и науки бесплатно). Скачайте архив для своей системы, распакуйте '
+                   'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
+                   'кнопкой «Указать…».'),
+    }[package]
+    if package in ('qe', 'nwchem', 'psi4', 'cp2k'):
+        where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k'}[package]
+        if package == 'cp2k' and sys.platform == 'darwin':
+            source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
+                        'brew.sh.')
+        elif os.name == 'nt' and package in ('qe', 'cp2k'):
+            source = tr('Для Windows — сборка из репозитория MSYS2 (без MPI: процессы становятся потоками OpenMP), '
+                        'в папку {}.').format(where)
+        else:
+            source = tr('С conda-forge в отдельную папку {}.').format(where)
+        return text + ' ' + source
+    if package == 'orca':
+        return text
+    # the small ones: their size together (the note under the list once said it)
+    return text + ' ' + conda + ' ' + tr('xtb, MOPAC, CREST и MPI вместе — около 30 МБ загрузки и 75 МБ на диске; '
+                                         'первая установка ещё скачивает менеджер пакетов micromamba (7 МБ). Права '
+                                         'администратора не нужны, настройки терминала не меняются.')
 
 
 class InstallTool:
@@ -86,7 +125,9 @@ class InstallTool:
         """The dialog of the menu: a tick for each program offered — xtb and MOPAC ticked when not found yet (DEFAULT),
         the large ones with their size (size_note); the path of the one found in its tip and «уже есть». chosen — the packages ticked without the dialog (the tests). Returns the
         packages to install, or None (cancelled, nothing ticked)."""
-        from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QPushButton, QVBoxLayout
 
         from modules.sextant import install_tools
 
@@ -98,22 +139,23 @@ class InstallTool:
         head.setObjectName('cardtitle')
         layout.addWidget(head)
         ticks = {}
+        prefix = install_tools.prefix(install_tools.default_root())
+        self.helps = {}
         for package, name, found in offered:
             size = size_note(package)
             tick = QCheckBox(name + (' — ' + tr('уже есть') if found else (' — ' + size if size else '')))
             tick.setChecked(found is None and package in DEFAULT)  # xtb and MOPAC; the rest only when asked
             tick.setToolTip(str(found) if found else tr('Не найдена на этом компьютере'))
             ticks[package] = tick
-            layout.addWidget(tick)
-        note = QLabel(tr(f'С conda-forge в папку программы ({install_tools.prefix(install_tools.default_root())}). Нужен '
-                         'интернет. xtb, MOPAC, CREST и MPI вместе — около 30 МБ загрузки и 75 МБ на диске; первая установка '
-                         'ещё скачивает менеджер пакетов micromamba (7 МБ). Права администратора не нужны, '
-                         'настройки терминала не меняются.') + (' ' + tr('Quantum ESPRESSO, NWChem и Psi4 — в '
-                                                                        'отдельные папки .tools/qe, .tools/nwchem и .tools/psi4.') if os.name != 'nt' else ' ' + tr(
-                             'Quantum ESPRESSO для Windows берётся из репозитория MSYS2 (сборка без MPI: процессы '
-                             'становятся потоками OpenMP) и ставится в .tools/qe; CP2K — оттуда же, в .tools/cp2k.'))
-                     + (' ' + tr('CP2K на Mac ставится через Homebrew (brew install cp2k); если Homebrew нет — '
-                                 'сначала установите его с brew.sh.') if sys.platform == 'darwin' else ''))
+            layout.addLayout(self._row(tick, about(package, prefix), package))
+        # ORCA: no tick — a link to the site of its authors (the user downloads it himself)
+        orca = runner.find_program('orca', self.w.run_tool.configured_program('orca'))
+        label = QLabel('ORCA — ' + (tr('уже есть') if orca else tr('скачивается с сайта авторов')))
+        label.setToolTip(str(orca) if orca else ORCA_SITE)
+        self.orca_site = QPushButton(tr('Открыть сайт ORCA'))
+        self.orca_site.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(ORCA_SITE)))
+        layout.addLayout(self._row(label, about('orca', prefix), 'orca', self.orca_site))
+        note = QLabel(tr('Нужен интернет; права администратора не нужны. О каждой программе — «?».'))
         note.setWordWrap(True)
         note.setObjectName('subtitle')
         layout.addWidget(note)
@@ -130,6 +172,21 @@ class InstallTool:
             return None
         packages = tuple(p for p, tick in ticks.items() if tick.isChecked())
         return packages or None
+
+    def _row(self, widget, text, package, extra=None):
+        """A line of the choice: the tick (or the label of ORCA) and its «?» of the program (azimuth.ui_windows)."""
+        from PySide6.QtWidgets import QHBoxLayout
+
+        from azimuth.ui_windows import help_button
+
+        row = QHBoxLayout()
+        row.addWidget(widget, 1)
+        if extra is not None:
+            row.addWidget(extra)
+        ask = help_button(text, tr('О программе {}').format(package))
+        self.helps[package] = ask
+        row.addWidget(ask)
+        return row
 
     def install_tools_dialog(self, packages=None, chosen=None):
         """packages — what a button of Sextant installs (its question first); None — the menu: the choice of the

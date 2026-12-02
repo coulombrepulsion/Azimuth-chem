@@ -12,6 +12,9 @@
     a broken answer) -> None: a check that fails says nothing at the start.
     parse(text) -> (0, 224, 0) or None; newer(remote, local) compares the tuples.
     should_offer(release, current, skipped): newer than the running version and not the one the user chose to skip.
+    with_notes(release, language): the journal of that release (docs/journal/<language>.md of its tag, from
+      raw.githubusercontent.com) in release.notes, '' on any failure; since(markdown, running) — its versions newer
+      than the running one, newest first, as [(version, title, text)]; the offer lists their titles and gives their texts under «Подробнее».
     Settings: CHECK_KEY (bool, on by default — Файл → Настройки → «Оформление»), SKIP_KEY (the version «Не напоминать»).
     from_source(): the program runs from a git checkout — the offer says «git pull» instead of the installer.
 
@@ -56,6 +59,12 @@ class Release:
     tag: str
     url: str
     published: str = ''
+    notes: str = ''  # the journal of the release in the language of the program (with_notes), '' when not read
+
+
+# the journal as the release has it: what will be new after the update, in the language of the program
+JOURNAL = 'https://raw.githubusercontent.com/coulombrepulsion/Azimuth-chem/{}/docs/journal/{}.md'
+SHOWN = 10  # titles in the offer; the rest — «и ещё …» and the text under «Подробнее»
 
 
 def parse(text):
@@ -104,6 +113,48 @@ def latest(timeout=6.0, urlopen=_open):
     if not url.startswith('https://github.com/'):
         url = 'https://github.com/coulombrepulsion/Azimuth-chem/releases/latest'
     return Release('.'.join(map(str, parse(tag))), tag, url, str(data.get('published_at') or '')[:10])
+
+
+def with_notes(release, language='ru', timeout=6.0, urlopen=_open):
+    """The release with its journal in release.notes; the release as it was on any failure (the offer as before)."""
+    import dataclasses
+    import urllib.request
+
+    if release is None:
+        return None
+    language = language if language in ('ru', 'en', 'zh') else 'en'
+    url = JOURNAL.format(release.tag, language)
+    try:
+        request = urllib.request.Request(url, headers={'User-Agent': f'Azimuth/{current()}'})
+        with urlopen(request, timeout) as response:
+            text = response.read(3_000_000).decode('utf-8', 'replace')
+    except Exception:  # no network, no journal in that release: the offer without it
+        return release
+    return dataclasses.replace(release, notes=text)
+
+
+def since(markdown, running):
+    """[(version, title, text)] of the journal newer than the running version, newest first: each «## X.Y.Z — date»
+    block, its title that of its first entry «- ### X.Y.Z — title», its text the rest."""
+    found, block = [], None
+    for line in (markdown or '').splitlines():
+        head = re.match(r'^## (\d+\.\d+\.\d+)\b', line)
+        if head or line.startswith('## ') or line.startswith('# '):
+            block = [head.group(1), '', []] if head and newer(head.group(1), running) else None
+            if block:
+                found.append(block)
+            continue
+        if block is None:
+            continue
+        if re.match(r'^#{3,4}\s', line):  # «### Компас»: the heading of a section, not an entry
+            continue
+        entry = re.match(r'^-\s*#{3,4}\s+(?:\d+\.\d+\.\d+\s*[—–-]\s*)?(.+)$', line)
+        if entry:
+            if not block[1]:
+                block[1] = entry.group(1).strip()
+            continue
+        block[2].append(line)
+    return [(v, title, '\n'.join(lines).strip()) for v, title, lines in found]
 
 
 def should_offer(release, running, skipped=''):
@@ -191,6 +242,15 @@ def offer(parent, release, language='ru', manual=False, settings=None, open_url=
     quill.set_icon(box, 'update', QMessageBox.Icon.Information)  # the picture of the state, as the other dialogs
     box.setWindowTitle(tr('Обновление'))
     box.setText(message(release, current(), source))
+    coming = since(release.notes, current())
+    if coming:  # what the update brings, in the language of the program
+        import html
+
+        items = ''.join(f'<li><b>{v}</b> — {html.escape(t)}</li>' for v, t, _ in coming[:SHOWN])
+        more = tr('и ещё версий: {}').format(len(coming) - SHOWN) if len(coming) > SHOWN else ''
+        heading = tr('Что изменится после обновления:')
+        box.setInformativeText(f'<p>{heading}</p><ul>{items}</ul>' + (f'<p>{more}</p>' if more else ''))
+        box.setDetailedText('\n\n'.join(f'{v} — {t}\n{text}' for v, t, text in coming))
     download = None if source else box.addButton(tr('Скачать'), QMessageBox.ButtonRole.AcceptRole)
     notes = box.addButton(tr('Что нового'), QMessageBox.ButtonRole.HelpRole)
     later = box.addButton(tr('Позже'), QMessageBox.ButtonRole.RejectRole)
@@ -221,7 +281,8 @@ def check_later(window, language='ru', delay_ms=4000):
     settings = open_settings()
     if not enabled(settings):
         return None
-    checker = Checker(window)
+    language = getattr(window, 'language', language)
+    checker = Checker(window, lambda: with_notes(latest(), language))
 
     def found(release):
         if should_offer(release, current(), skipped(settings)):
@@ -237,8 +298,10 @@ def check_now(window, language='ru', fetch=latest):
     """«Справка → Проверить обновления…»: the answer in any case."""
     from azimuth import quill
 
-    release = fetch()
     language = getattr(window, 'language', language)
+    release = fetch()
+    if release is not None and newer(release.version, current()) and not release.notes:
+        release = with_notes(release, language)
     if release is None:
         quill.information(window, tr('Обновление'), tr('Не удалось узнать последнюю версию: нет связи с GitHub. '
                                                        'Попробуйте позже или загляните на сайт.'), 'offline')
