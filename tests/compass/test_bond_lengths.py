@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from math import cos, pi, sin, sqrt
+from math import cos, dist, pi, sin, sqrt
 
 from azimuth.core import Atom, Molecule
 from modules.compass.chemistry import bond_lengths as bl
@@ -243,3 +243,108 @@ def test_the_positions_in_substituted_rings():
     assert bl.TABLE['thiophene S1-C2'][1:] == (1.712, 0.013, 60, 'S14')
     assert bl.TABLE['imidazole C2-N3'][1:] == (1.313, 0.011, 44, 'S11')
     assert bl.TABLE['isoxazole O1-N2'][1:] == (1.425, 0.010, 9, 'S15')
+
+
+def _attach(smiles, metal, donors, d):
+    """A ligand from SMILES with a metal d from each donor atom (index), along the donor's free direction."""
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    molecule = from_smiles(smiles)
+    xyz = [(a.x, a.y, a.z) for a in molecule.atoms]
+    atoms = list(molecule.atoms)
+    for k in donors:
+        near = [j for j in range(len(xyz))
+                if j != k and dist(xyz[j], xyz[k]) < (1.2 if atoms[j].symbol == 'H' else 1.9)]
+        v = [xyz[k][c] - sum(xyz[j][c] for j in near) / len(near) for c in range(3)]
+        norm = sqrt(sum(x * x for x in v))
+        atoms.append(Atom(metal, *[xyz[k][c] + d * v[c] / norm for c in range(3)]))
+    return Molecule(smiles, tuple(atoms))
+
+
+def _chelate(smiles, metal, donors, d):
+    """A ligand with a metal d from both donors, on the side away from the ligand's centre."""
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    molecule = from_smiles(smiles)
+    xyz = [(a.x, a.y, a.z) for a in molecule.atoms]
+    a, b = xyz[donors[0]], xyz[donors[1]]
+    mid = [(x + y) / 2 for x, y in zip(a, b)]
+    ab = [y - x for x, y in zip(a, b)]
+    centre = [sum(p[c] for p in xyz) / len(xyz) for c in range(3)]
+    u = [m - c for m, c in zip(mid, centre)]
+    t = sum(x * y for x, y in zip(u, ab)) / sum(x * x for x in ab)
+    u = [x - t * y for x, y in zip(u, ab)]
+    norm = sqrt(sum(x * x for x in u))
+    h = sqrt(max(d * d - dist(a, b) ** 2 / 4, 0.01))
+    return Molecule(smiles, molecule.atoms + (Atom(metal, *[m + h * x / norm for m, x in zip(mid, u)]),))
+
+
+def _acac_chromium():
+    # the planar ring Cr–O 1.95, O–Cα 1.26, Cα–Cβ 1.40, Cα–CH₃ 1.52
+    atoms = [Atom('Cr', 0, 0, 0), Atom('O', -1.40, 1.35, 0), Atom('O', 1.40, 1.35, 0), Atom('C', -1.22, 2.60, 0),
+             Atom('C', 1.22, 2.60, 0), Atom('C', 0, 3.29, 0), Atom('H', 0, 4.37, 0), Atom('C', -2.52, 3.38, 0),
+             Atom('C', 2.52, 3.38, 0)]
+    for x in (-2.52, 2.52):
+        s = 1 if x > 0 else -1
+        atoms += [Atom('H', x + s * 0.55, 3.38 + 0.90, 0.30), Atom('H', x + s * 0.55, 3.38 - 0.60, 0.80),
+                  Atom('H', x - s * 0.20, 3.38 - 0.25, -1.03)]
+    return Molecule('Cr(acac)', tuple(atoms))
+
+
+def _arene_chromium(methyl=False, cr_c=2.20, cc=1.40):
+    h = sqrt(cr_c ** 2 - cc ** 2)
+    atoms = [Atom('Cr', 0, 0, h)]
+    for k in range(6):
+        a = 2 * pi * k / 6
+        atoms.append(Atom('C', cc * cos(a), cc * sin(a), 0))
+        if methyl and k == 0:
+            atoms.append(Atom('C', 2.91, 0, 0))
+            atoms += [Atom('H', 3.27, 0, 1.03), Atom('H', 3.27, 0.89, -0.51), Atom('H', 3.27, -0.89, -0.51)]
+        else:
+            atoms.append(Atom('H', 2.48 * cos(a), 2.48 * sin(a), 0))
+    return Molecule('η6-toluene-Cr' if methyl else 'η6-benzene-Cr', tuple(atoms))
+
+
+def _index(smiles, symbol, n=0):
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    return [k for k, a in enumerate(from_smiles(smiles).atoms) if a.symbol == symbol][n]
+
+
+@pytest.mark.parametrize('build, expected', [
+    # Orpen et al. 1989 (0.282.0): the class of each ligand and the bonds inside it
+    (lambda: _attach('CC#N', 'Cu', [_index('CC#N', 'N')], 2.12), {'NCR:Cu': 1, 'NCR N-C': 1}),
+    (lambda: _attach('[C-]#[N+]C', 'Mo', [0], 2.11), {'CNR:Mo': 1, 'CNR C-N': 1}),
+    (lambda: _attach('C[O-]', 'Mo', [_index('C[O-]', 'O')], 1.91), {'OR:Mo': 1, 'OR O-C': 1}),
+    (lambda: _attach('C[S-]', 'Fe', [_index('C[S-]', 'S')], 2.27), {'SR:Fe': 1, 'SR S-C': 1}),
+    (lambda: _attach('c1ccccc1[S-]', 'Fe', [_index('c1ccccc1[S-]', 'S')], 2.30), {'SAr:Fe': 1, 'SAr S-C': 1}),
+    (lambda: _attach('CC(=O)[O-]', 'Co', [3], 1.99), {'OAc:Co': 1, 'OAc O-C': 1, 'OAc C=O': 1, 'OAc C-C': 1}),
+    (lambda: _attach('CC(=O)[O-]', 'Rh', [2, 3], 2.04), {'mu-OAc:Rh': 2, 'mu-OAc O-C': 2, 'mu-OAc C-C': 1}),
+    (lambda: _attach('CCC(=O)[O-]', 'Cu', [4], 2.02), {'O2CR:Cu': 1, 'O2CR O-C': 1, 'O2CR C=O': 1, 'O2CR C-C': 1}),
+    (lambda: _attach('c1ccccc1C(=O)[O-]', 'Cu', [8], 1.99),
+     {'O2CAr:Cu': 1, 'O2CAr O-C': 1, 'O2CAr C=O': 1, 'O2CAr C-C': 1}),
+    (lambda: _chelate('c1cnc2c(c1)ccc1cccnc12', 'Cu', [_index('c1cnc2c(c1)ccc1cccnc12', 'N', 0),
+                                                       _index('c1cnc2c(c1)ccc1cccnc12', 'N', 1)], 2.06),
+     {'phen:Cu': 2, 'phen N-C': 4, 'phen C-C': 1}),
+    (_acac_chromium, {'acac:Cr': 2, 'acac O-C': 2, 'acac C-C': 2, 'acac C-R': 2}),
+    (_arene_chromium, {'C6H6:Cr': 6, 'C6H6 C-C': 6}),
+    (lambda: _arene_chromium(methyl=True), {'C6R6:Cr': 6, 'C6R6 C-C': 6}),
+])
+def test_the_further_ligands(build, expected):
+    found, _ = bl.check(build())
+    counts = {}
+    for f in found:
+        if f.key.split(':')[0].split()[0] in bl.METAL_CLASSES:
+            counts[f.key] = counts.get(f.key, 0) + 1
+    assert counts == expected
+
+
+def test_the_further_rows_as_in_the_paper():
+    # Orpen et al. 1989, Table 3, read off the pages: the first line of the metal
+    assert bl.TABLE['phen:Cu'][1:] == (2.059, 0.069, 51, 'S32–S33/1989')
+    assert bl.TABLE['acac:Cr'][1:] == (1.959, 0.008, 39, 'S45/1989')
+    assert bl.TABLE['mu-OAc:Rh'][1:] == (2.038, 0.025, 97, 'S42/1989')
+    assert bl.TABLE['C6R6:Cr'][1:] == (2.216, 0.045, 412, 'S22/1989')
+    assert bl.TABLE['mu-SR:Fe'][1:] == (2.298, 0.059, 109, 'S59/1989')
+    assert bl.TABLE['OR:Mo'][1:] == (1.911, 0.046, 114, 'S39/1989')
+    assert bl.TABLE['CNR C-N'][1:] == (1.149, 0.016, 220, 'S10/1989')

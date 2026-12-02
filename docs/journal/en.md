@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.282.0 — 1 December 2026
+
+- ### 0.282.0 — More ligands of Orpen
+
+«Bond lengths against the CSD…» checks the bonds of metals to phenanthroline, nitriles, isocyanides, η⁶-arenes, alkoxides, carboxylates, acetylacetonate and thiolates as well — by the tables of Orpen et al. 1989, together with the bonds inside these ligands.
+
+
 ## 0.281.0 — 1 December 2026
 
 - ### 0.281.0 — Five-membered heteroaromatic rings against the CSD

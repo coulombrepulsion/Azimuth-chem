@@ -23,17 +23,22 @@ after Allen et al. 1987, the bonds of the d- and f-metals to the common ligands 
     The metals (METALS) are set apart: the orders of the rest are perceived without them (a pyridine on a metal stays
     aromatic, a CO keeps its C≡O), and a metal is bound to an atom closer than METAL_BOND × the sum of their covalent
     radii (Cordero 2008, coordination.radius). The ligand of such an atom: a halide or oxide by the number of metals
-    on it (terminal, μ), water, ammonia, a tertiary amine, a pyridine (2,2′-bipyridyl when the next ring's N is on the
-    same metal; phenanthroline has no row), PMe₃, PEt₃, PPh₃, a terminal or μ CO, an η⁵ ring of five carbons all on the
-    metal (C₅H₅, C₅Me₅). Its row is the first line of the metal in Table 3 of Orpen et al. 1989 (Dalton Trans., S1–S83)
-    — all the bonds of that metal to that ligand; the bonds inside such a ligand (C≡O, the ring of Cp, N–C of a
-    pyridine by its place, P–C) have the rows of that paper too.
+    on it (terminal, μ), water, ammonia, a tertiary amine, a nitrile, a pyridine (2,2′-bipyridyl when the next ring's
+    N is on the same metal, phenanthroline when the rings are fused), PMe₃, PEt₃, PPh₃, a terminal or μ CO, a terminal
+    isocyanide, an η⁵ ring of five carbons all on the metal (C₅H₅, C₅Me₅), an η⁶ ring of six (C₆H₆, C₆R₆); an O with
+    one neighbour — acac (both O of RC(O)CRC(O)R on the metal), a carboxylate by its R (acetate, R sp³, R sp²) and its
+    other O (free — terminal, on another metal — μ; on the same metal — chelating, no class), an alkoxide (O–C sp³,
+    terminal or μ); an S with one neighbour — a thiolate (R sp³ or aryl, terminal or μ). Its row is the first line of
+    the metal in Table 3 of Orpen et al. 1989 (Dalton Trans., S1–S83) — all the bonds of that metal to that ligand; the bonds inside such a ligand (C≡O, the ring of Cp, N–C of a
+    pyridine by its place, P–C, N≡C, the O–C, C=O, C–C of a carboxylate, the ring of acac …) have the rows of that
+    paper too.
 §4 SPECIFICATION
     TABLE {key: Row(label, d, sigma, n, page)} — the metal rows keyed «class:metal», their page «S65/1989»;
     METAL_CLASSES {class: (label, pages, rows)}; METALS; Found(i, j, r, key, z); check(molecule) -> (found, missing) —
     missing [(i, j, r)] the bonds with no row; UNUSUAL = 3; text(molecule, found, missing) -> str.
 §6 NOTES
-    Of the 325 kinds of metal–ligand bonds of the 1989 paper only the common ligands above are here (the rows of a
+    Of the 325 kinds of metal–ligand bonds of the 1989 paper only the ligands above are here (not: η²-alkenes,
+    alkynes, chelating carboxylates, phenoxides, oxalate, the rest) (the rows of a
     metal there by co-ordination number and oxidation state are not split: the first line is taken); a metal with
     fewer than four bonds of a kind there has no row. Bonds in five-membered heteroaromatic rings (pyrrole, furan,
     imidazole …) are split by position in the 1987 paper: those of the paper's «selected non-fused heterocycles»
@@ -339,6 +344,74 @@ METAL_CLASSES = {
     'mu-I': ('M–I, мостиковый μ-иодид (15.1.1.2)', 'S70–S71/1989',
              'Mn 2.719 0.014 4; Cu 2.675 0.107 28; Mo 2.830 0.056 10; Rh 2.730 0.014 4; Ag 2.907 0.019 4; '
              'Re 2.817 0.015 6; Ir 2.710 0.005 6; Pt 2.559 0.003 4; Hg 2.927 0.039 6'),
+    # the further ligands (0.282.0): the first line of each metal, read off the pages as the classes above
+    'phen': ('M–N фенантролина, хелат (4.15.3)', 'S32–S33/1989',
+             'Mn 2.106 0.070 6; Fe 2.059 0.122 25; Co 2.027 0.096 16; Ni 2.053 0.047 16; Cu 2.059 0.069 51; '
+             'Zn 2.063 0.007 4; Mo 2.276 0.076 4; Rh 1.934 0.009 4; Cd 2.369 0.018 5; Hg 2.486 0.147 11'),
+    'NCR': ('M–N нитрила (4.4.1)', 'S24/1989',
+            'Fe 2.029 0.153 7; Co 1.971 0.068 4; Cu 2.121 0.249 11; Nb 2.322 0.083 8; Mo 2.147 0.041 9; '
+            'Ru 2.090 0.037 5; Rh 2.139 0.091 11; Re 2.107 0.040 13; Os 2.098 0.028 10; Pt 2.003 0.048 8'),
+    'CNR': ('M–C изоцианида, концевой (3.6.1.1)', 'S10–S11/1989',
+            'Cr 1.996 0.038 21; Mn 1.927 0.028 15; Fe 1.862 0.048 12; Ni 1.853 0.021 6; Cu 1.896 0.009 7; '
+            'Nb 2.241 0.036 6; Mo 2.107 0.040 61; Ru 1.986 0.040 7; Rh 1.968 0.036 21; Pd 1.985 0.036 18; '
+            'W 2.102 0.035 11; Re 2.002 0.022 12; Pt 1.936 0.059 13'),
+    'C6H6': ('M–C η⁶-бензола (3.19.1)', 'S21–S22/1989',
+             'Ti 2.228 0.009 12; Cr 2.180 0.044 20; Fe 2.059 0.025 12; Mo 2.279 0.051 18; Ru 2.187 0.042 21; '
+             'Re 2.217 0.034 30; Os 2.166 0.055 30'),
+    'C6R6': ('M–C η⁶-арена C₆R₆ (3.19.2)', 'S22/1989',
+             'Ti 2.330 0.125 18; V 2.192 0.010 6; Cr 2.216 0.045 412; Fe 2.101 0.036 82; Co 2.167 0.060 13; '
+             'Ni 2.209 0.041 10; Zr 2.590 0.030 9; Nb 2.404 0.096 28; Mo 2.320 0.057 93; Ru 2.247 0.051 78; '
+             'Rh 2.327 0.052 22; Hf 2.481 0.041 6; W 2.291 0.038 46; Re 2.327 0.005 6; Os 2.213 0.053 18'),
+    'OR': ('M–O алкоксида, концевой (5.3.1.1)', 'S39/1989',
+           'Ti 1.847 0.055 6; Cr 1.816 0.045 5; Co 1.921 0.026 9; Cu 1.899 0.025 17; Zr 1.924 0.020 5; '
+           'Nb 1.869 0.048 15; Mo 1.911 0.046 114; W 1.900 0.044 85; Re 1.890 0.028 8; Os 1.914 0.047 8; '
+           'Pt 2.028 0.031 4; U 2.122 0.084 4'),
+    'mu-OR': ('M–O алкоксида, мостиковый μ (5.3.1.2)', 'S39/1989',
+              'Cr 1.980 0.026 4; Cu 1.929 0.018 20; Zn 1.958 0.027 4; Zr 2.156 0.026 6; Nb 2.149 0.023 4; '
+              'Mo 2.094 0.054 12; Pd 1.996 0.010 4; W 2.081 0.057 16; Re 2.113 0.021 4'),
+    'OAc': ('M–O ацетата, концевой (5.5.2.1)', 'S41/1989', 'Co 1.990 0.059 10; Cu 1.957 0.015 10; '
+            'Zn 1.966 0.019 4; W 2.124 0.100 6'),
+    'mu-OAc': ('M–O ацетата, мостиковый μ (5.5.2.3)', 'S42/1989',
+               'Cr 2.010 0.014 26; Co 1.927 0.014 6; Cu 1.971 0.013 38; Mo 2.110 0.021 97; Tc 2.068 0.009 10; '
+               'Ru 2.036 0.033 22; Rh 2.038 0.025 97; Pd 2.095 0.051 18; W 2.092 0.029 22; Re 2.025 0.009 10; '
+               'Pt 2.087 0.081 18'),
+    'O2CR': ('M–O алкилкарбоксилата, концевой (5.5.3.1)', 'S42–S43/1989',
+             'Ti 2.000 0.043 15; V 2.019 0.042 36; Cr 1.963 0.019 52; Mn 2.059 0.121 35; Fe 2.033 0.069 40; '
+             'Co 1.938 0.071 195; Ni 2.051 0.056 72; Cu 2.015 0.145 123; Zn 2.038 0.059 29; Mo 2.130 0.063 38; '
+             'Tc 2.050 0.070 8; Ru 2.091 0.014 8; Rh 2.023 0.018 9; Pd 2.023 0.024 16; Cd 2.372 0.048 8; '
+             'La 2.503 0.019 6; Ce 2.483 0.021 7; Pr 2.458 0.027 4; Sm 2.421 0.021 4; Eu 2.394 0.096 5; '
+             'Gd 2.399 0.022 4; Dy 2.363 0.064 8; Yb 2.286 0.035 10; Ir 2.066 0.032 6; Pt 2.031 0.040 13; '
+             'Th 2.402 0.012 5; U 2.356 0.032 7'),
+    'mu-O2CR': ('M–O алкилкарбоксилата, мостиковый μ (5.5.3.3)', 'S43/1989',
+                'Cr 2.018 0.003 5; Cu 1.966 0.014 95; Nb 2.151 0.014 10; Mo 2.114 0.018 126; Ru 2.134 0.009 8; '
+                'Rh 2.035 0.010 90; Pd 2.040 0.022 4; Cd 2.266 0.020 8; Nd 2.422 0.018 4; W 2.092 0.016 66; '
+                'Os 2.014 0.010 8'),
+    'O2CAr': ('M–O карбоксилата RC(sp²)O₂, концевой (5.5.4.1)', 'S43–S44/1989',
+              'Ni 2.049 0.084 14; Cu 1.992 0.170 38; Zn 2.033 0.053 5'),
+    'mu-O2CAr': ('M–O карбоксилата RC(sp²)O₂, мостиковый μ (5.5.4.3)', 'S44/1989',
+                 'Co 2.037 0.021 8; Cu 1.972 0.016 28; Mo 2.110 0.017 22; Rh 2.038 0.011 16; W 2.079 0.012 12; '
+                 'Re 2.015 0.010 8'),
+    'acac': ('M–O ацетилацетоната, хелат (5.7)', 'S45/1989',
+             'Sc 2.070 0.010 6; Ti 1.979 0.052 12; V 1.981 0.015 8; Cr 1.959 0.008 39; Mn 2.034 0.119 20; '
+             'Fe 2.002 0.024 8; Co 1.939 0.074 64; Ni 1.999 0.050 10; Cu 1.961 0.068 42; Y 2.324 0.017 4; '
+             'Zr 2.164 0.066 16; Nb 2.132 0.009 8; Mo 2.096 0.052 24; Tc 2.015 0.006 4; Ru 2.031 0.011 8; '
+             'Rh 2.041 0.032 32; Pd 2.049 0.051 49; La 2.472 0.024 6; Pr 2.443 0.032 6; Sm 2.392 0.027 6; '
+             'Eu 2.348 0.024 24; Er 2.285 0.073 10; Re 2.007 0.009 4; Ir 2.064 0.063 6; Pt 2.042 0.039 10; '
+             'Th 2.402 0.019 8; U 2.387 0.031 26'),
+    'SR': ('M–S алкантиолата, концевой (9.2.1.1)', 'S59/1989',
+           'V 2.378 0.007 13; Mn 2.366 0.054 11; Fe 2.271 0.028 72; Co 2.254 0.025 18; Ni 2.187 0.007 8; '
+           'Mo 2.401 0.050 66; Tc 2.302 0.015 8; Pt 2.320 0.015 5; Hg 2.402 0.065 4'),
+    'mu-SR': ('M–S алкантиолата, мостиковый μ (9.2.1.2)', 'S59/1989',
+              'V 2.438 0.052 24; Cr 2.342 0.022 23; Fe 2.298 0.059 109; Co 2.294 0.037 20; Ni 2.201 0.024 16; '
+              'Cu 2.278 0.020 12; Nb 2.555 0.017 8; Mo 2.460 0.047 60; Ru 2.400 0.063 8; Pd 2.328 0.007 16; '
+              'W 2.466 0.051 14; Os 2.414 0.011 10; Ir 2.413 0.050 32; Pt 2.337 0.046 8; Hg 2.494 0.115 8'),
+    'SAr': ('M–S арентиолата, концевой (9.2.2.1)', 'S60/1989',
+            'Mn 2.376 0.006 4; Fe 2.302 0.027 45; Co 2.247 0.019 7; Ni 2.215 0.017 6; Cu 2.292 0.111 6; '
+            'Mo 2.408 0.056 31; Ru 2.238 0.067 6; Ir 2.382 0.032 4; Hg 2.413 0.088 7'),
+    'mu-SAr': ('M–S арентиолата, мостиковый μ (9.2.2.2)', 'S60/1989',
+               'Mn 2.462 0.016 10; Fe 2.318 0.052 26; Co 2.312 0.029 14; Cu 2.288 0.026 12; Zn 2.351 0.021 16; '
+               'Mo 2.513 0.044 12; Rh 2.352 0.038 12; Pd 2.294 0.084 6; Ag 2.454 0.047 8; W 2.484 0.048 14; '
+               'Ir 2.407 0.009 4'),
 }
 for _cls, (_label, _pages, _rows) in METAL_CLASSES.items():
     for _part in _rows.split('; '):
@@ -360,6 +433,36 @@ TABLE.update({
     'PMe3 P-C': Row('P–C координированного PMe₃ (8.5.1)', 1.824, 0.023, 1243, 'S54/1989'),
     'PEt3 P-C': Row('P–C координированного PEt₃ (8.5.2)', 1.832, 0.021, 557, 'S55/1989'),
     'PPh3 P-C': Row('P–C координированного PPh₃ (8.5.3)', 1.828, 0.014, 2239, 'S55/1989'),
+    'phen N-C': Row('N–C хелатного фенантролина (4.15.3)', 1.361, 0.014, 157, 'S32/1989'),
+    'phen C-C': Row('C2–C2′ хелатного фенантролина (4.15.3)', 1.428, 0.017, 84, 'S32/1989'),
+    'NCR N-C': Row('N≡C координированного нитрила (4.4.1)', 1.133, 0.020, 102, 'S24/1989'),
+    'CNR C-N': Row('C≡N концевого изоцианида (3.6.1.1)', 1.149, 0.016, 220, 'S10/1989'),
+    'C6H6 C-C': Row('C–C η⁶-бензола (3.19.1)', 1.399, 0.023, 105, 'S21/1989'),
+    'C6R6 C-C': Row('C–C кольца η⁶-арена (3.19.2)', 1.411, 0.021, 818, 'S22/1989'),
+    'OR O-C': Row('O–C концевого алкоксида (5.3.1.1)', 1.426, 0.030, 287, 'S39/1989'),
+    'mu-OR O-C': Row('O–C мостикового алкоксида (5.3.1.2)', 1.433, 0.029, 42, 'S39/1989'),
+    'OAc O-C': Row('(M)O–C концевого ацетата (5.5.2.1)', 1.264, 0.028, 46, 'S41/1989'),
+    'OAc C=O': Row('C=O концевого ацетата (5.5.2.1)', 1.236, 0.031, 46, 'S41/1989'),
+    'OAc C-C': Row('C–CH₃ концевого ацетата (5.5.2.1)', 1.512, 0.026, 46, 'S41/1989'),
+    'mu-OAc O-C': Row('O–C мостикового ацетата (5.5.2.3)', 1.263, 0.019, 373, 'S42/1989'),
+    'mu-OAc C-C': Row('C–CH₃ мостикового ацетата (5.5.2.3)', 1.509, 0.023, 187, 'S42/1989'),
+    'O2CR O-C': Row('(M)O–C концевого алкилкарбоксилата (5.5.3.1)', 1.278, 0.021, 769, 'S42/1989'),
+    'O2CR C=O': Row('C=O концевого алкилкарбоксилата (5.5.3.1)', 1.234, 0.017, 768, 'S42/1989'),
+    'O2CR C-C': Row('C–C(sp³) концевого алкилкарбоксилата (5.5.3.1)', 1.521, 0.019, 768, 'S42/1989'),
+    'mu-O2CR O-C': Row('O–C мостикового алкилкарбоксилата (5.5.3.3)', 1.258, 0.020, 434, 'S43/1989'),
+    'mu-O2CR C-C': Row('C–C(sp³) мостикового алкилкарбоксилата (5.5.3.3)', 1.519, 0.026, 222, 'S43/1989'),
+    'O2CAr O-C': Row('(M)O–C концевого карбоксилата RC(sp²)O₂ (5.5.4.1)', 1.277, 0.017, 74, 'S43/1989'),
+    'O2CAr C=O': Row('C=O концевого карбоксилата RC(sp²)O₂ (5.5.4.1)', 1.234, 0.015, 73, 'S43/1989'),
+    'O2CAr C-C': Row('C–C(sp²) концевого карбоксилата (5.5.4.1)', 1.508, 0.014, 74, 'S43/1989'),
+    'mu-O2CAr O-C': Row('O–C мостикового карбоксилата RC(sp²)O₂ (5.5.4.3)', 1.267, 0.018, 97, 'S44/1989'),
+    'mu-O2CAr C-C': Row('C–C(sp²) мостикового карбоксилата (5.5.4.3)', 1.493, 0.024, 49, 'S44/1989'),
+    'acac O-C': Row('O–Cα ацетилацетоната (5.7)', 1.270, 0.019, 484, 'S45/1989'),
+    'acac C-C': Row('Cα–Cβ ацетилацетоната (5.7)', 1.387, 0.020, 488, 'S45/1989'),
+    'acac C-R': Row('Cα–R ацетилацетоната (5.7)', 1.518, 0.025, 489, 'S45/1989'),
+    'SR S-C': Row('S–C концевого алкантиолата (9.2.1.1)', 1.829, 0.026, 213, 'S59/1989'),
+    'mu-SR S-C': Row('S–C мостикового алкантиолата (9.2.1.2)', 1.840, 0.028, 194, 'S59/1989'),
+    'SAr S-C': Row('S–C концевого арентиолата (9.2.2.1)', 1.761, 0.020, 127, 'S60/1989'),
+    'mu-SAr S-C': Row('S–C мостикового арентиолата (9.2.2.2)', 1.782, 0.018, 66, 'S60/1989'),
 })
 METAL_BOND = 1.25  # × (r_M + r_L), the covalent radii of Cordero et al. 2008: a metal–ligand bond
 
@@ -852,8 +955,8 @@ def _other(A, a, b):
     return None
 
 
-def _cp(A, c, m):
-    """The five carbons of an η⁵ ring of c on the metal m, or None."""
+def _cp(A, c, m, size=5):
+    """The `size` carbons of an η⁵ (η⁶) ring of c on the metal m, or None."""
     ring, todo = {c}, [c]
     while todo:
         a = todo.pop()
@@ -861,7 +964,7 @@ def _cp(A, c, m):
             if b not in ring and A.el(b) == 'C' and m in A.mnear[b]:
                 ring.add(b)
                 todo.append(b)
-    if len(ring) != 5 or any(sum(1 for b in A.near[a] if b in ring) != 2 for a in ring):
+    if len(ring) != size or any(sum(1 for b in A.near[a] if b in ring) != 2 for a in ring):
         return None
     return ring
 
@@ -877,10 +980,63 @@ def _cp_kind(A, ring):
     return None
 
 
+def _arene_kind(A, ring):
+    """'C6H6', 'C6R6' (R = C, H, not all H) for the six carbons of an η⁶ ring, or None."""
+    exo = [next((b for b in A.near[a] if b not in ring), None) for a in ring]
+    if any(x is None for x in exo) or any(A.degree(a) != 3 for a in ring):
+        return None
+    if all(A.el(x) == 'H' for x in exo):
+        return 'C6H6'
+    return 'C6R6' if all(A.el(x) in ('C', 'H') for x in exo) else None
+
+
+CARBOXYLATES = ('OAc', 'mu-OAc', 'O2CR', 'mu-O2CR', 'O2CAr', 'mu-O2CAr')
+
+
+def _o_ligand(A, o, m):
+    """The class of an oxygen with one neighbour on the metal m: acac (both O of RC(O)CRC(O)R on m), a carboxylate
+    (acetate, alkyl, sp² R; terminal — the other O free, μ — on another metal; a chelating one has no class here), an
+    alkoxide (O–C sp³), or None."""
+    bridges = len(A.mnear[o])
+    c = A.near[o][0]
+    if A.el(c) != 'C':
+        return None
+    if A.degree(c) == 3 and bridges == 1 and A.terminal_o(c) == [o]:
+        for beta in A.near[c]:
+            if beta == o or A.el(beta) != 'C' or A.degree(beta) != 3:
+                continue
+            for other in A.near[beta]:
+                if other != c and A.el(other) == 'C' and A.degree(other) == 3 and any(
+                        m in A.mnear[x] for x in A.terminal_o(other)):
+                    return 'acac'
+    function, _, rest = A.carbonyl(c)
+    if function == 'carboxylate':
+        if bridges != 1 or rest is None:
+            return None
+        other = next(x for x in A.terminal_o(c) if x != o)
+        if m in A.mnear[other]:
+            return None  # chelating: no class here
+        mode = 'mu-' if A.mnear[other] else ''
+        if A.el(rest) == 'C' and A.degree(rest) == 4 and A.hydrogens(rest) == 3:
+            return f'{mode}OAc'
+        if A.kind(rest) == 'C3':
+            return f'{mode}O2CR'
+        if A.kind(rest) in ('C2', 'Car'):
+            return f'{mode}O2CAr'
+        return None
+    if A.kind(c) == 'C3':
+        return 'OR' if bridges == 1 else 'mu-OR' if bridges == 2 else None
+    return None
+
+
 def _n_ligand(A, n, m):
-    """'NH3', 'NR3', 'py', 'bipy' or None for a nitrogen on the metal m; with the ring for py and bipy."""
+    """'NH3', 'NR3', 'NCR', 'py', 'bipy', 'phen' or None for a nitrogen on the metal m; with the ring for py, bipy
+    and phen."""
     if len(A.mnear[n]) != 1:
         return None, None
+    if A.degree(n) == 1:  # a nitrile N≡C–R
+        c = A.near[n][0]
+        return ('NCR', None) if A.el(c) == 'C' and A.degree(c) == 2 and A.bond(n, c) == 3 else (None, None)
     if A.degree(n) == 3:
         if A.hydrogens(n) == 3:
             return 'NH3', None
@@ -894,9 +1050,10 @@ def _n_ligand(A, n, m):
         for x in A.near[alpha]:
             if x in ring or A.el(x) != 'C':
                 continue
-            other = A.cycle(x, 6)
-            if other and any(A.el(k) == 'N' and m in A.mnear[k] for k in other):
-                return ('bipy', ring) if A.bond(alpha, x) == 1 else (None, None)  # 1.5 — phenanthroline
+            # the next ring's N on the same metal, bound to x itself (2,2′: bipy; C10a–C10b: phen, whose x has
+            # more than one six-membered ring and A.cycle may give the middle one)
+            if any(A.el(k) == 'N' and m in A.mnear[k] for k in A.near[x]):
+                return ('bipy', ring) if A.bond(alpha, x) == 1 else ('phen', ring)  # 1.5 — fused: phenanthroline
     return 'py', ring
 
 
@@ -921,15 +1078,28 @@ def _ligand(A, m, a):
     if s == 'O':
         if A.degree(a) == 0:
             return 'oxo' if bridges == 1 else 'mu-O' if bridges == 2 else None
+        if A.degree(a) == 1:
+            return _o_ligand(A, a, m)
         return 'aqua' if bridges == 1 and A.degree(a) == 2 and A.hydrogens(a) == 2 else None
+    if s == 'S' and A.degree(a) == 1:  # a thiolate SR: R sp³ or aryl
+        c = A.near[a][0]
+        mode = '' if bridges == 1 else 'mu-' if bridges == 2 else None
+        if mode is None or A.el(c) != 'C':
+            return None
+        return f'{mode}SR' if A.kind(c) == 'C3' else f'{mode}SAr' if A.kind(c) == 'Car' else None
     if s == 'C':
         if A.degree(a) == 1:
             o = A.near[a][0]
             if A.el(o) == 'O' and A.degree(o) == 1 and not A.mnear[o]:
                 return 'CO' if bridges == 1 else 'mu-CO' if bridges == 2 else None
+            if A.el(o) == 'N' and A.degree(o) == 2 and bridges == 1 and not A.mnear[o]:
+                return 'CNR'  # an isocyanide C≡N–R
             return None
         ring = _cp(A, a, m)
-        return _cp_kind(A, ring) if ring else None
+        if ring:
+            return _cp_kind(A, ring)
+        ring = _cp(A, a, m, 6)
+        return _arene_kind(A, ring) if ring else None
     if s == 'N':
         return _n_ligand(A, a, m)[0]
     if s == 'P' and bridges == 1:
@@ -961,12 +1131,36 @@ def _inside(A, i, j):
                 return 'NR3 N-C'
             if kind in ('PMe3', 'PEt3', 'PPh3') and A.el(b) == 'C':
                 return f'{kind} P-C'
-            if A.el(a) == 'N' and kind in ('py', 'bipy'):
+            if A.el(a) == 'N' and kind in ('py', 'bipy', 'phen'):
                 _, ring = _n_ligand(A, a, m)
-                if kind == 'bipy':
-                    return 'bipy N-C' if b in ring else None
+                if kind in ('bipy', 'phen'):
+                    return f'{kind} N-C' if b in ring else None
                 return 'py N-C2' if b in ring else None
-    for a, b in ((i, j), (j, i)):  # the C–C of a pyridine or bipyridyl: by the place in the ring of its N
+            if kind == 'NCR' and A.el(b) == 'C':
+                return 'NCR N-C'
+            if kind == 'CNR' and A.el(b) == 'N':
+                return 'CNR C-N'
+            if kind in ('C6H6', 'C6R6'):
+                return f'{kind} C-C' if b in _cp(A, a, m, 6) else ''  # C–H, C–R of the ring: no row
+            if kind in CARBOXYLATES + ('acac', 'OR', 'mu-OR', 'SR', 'mu-SR', 'SAr', 'mu-SAr') and A.el(b) == 'C':
+                return f'{kind} {A.el(a)}-C'
+    for a, b in ((i, j), (j, i)):  # the C=O and C–C of a carboxylate, the C–C of acac — the class of its bound O
+        bound = [o for o in A.terminal_o(a) if A.mnear[o]] if A.el(a) == 'C' else []
+        if not bound:
+            continue
+        cls = _ligand(A, A.mnear[bound[0]][0], bound[0])
+        if cls in CARBOXYLATES:
+            if A.el(b) == 'O':  # the free O of a terminal one; both O of a μ one are bound (above)
+                return f'{cls} C=O' if f'{cls} C=O' in TABLE and not A.mnear[b] else None
+            return f'{cls} C-C' if A.el(b) == 'C' else None
+        if cls == 'acac' and A.el(b) == 'C':
+            beta = any(A.el(x) == 'C' and x != a and A.terminal_o(x) for x in A.near[b])
+            return 'acac C-C' if beta else 'acac C-R'
+    if A.el(i) == A.el(j) == 'C':  # C10a–C10b of a phenanthroline: each C on an N of it
+        ns = [[n for n in A.near[c] if A.el(n) == 'N' and len(A.mnear[n]) == 1] for c in (i, j)]
+        if all(ns) and all(_n_ligand(A, n[0], A.mnear[n[0]][0])[0] == 'phen' for n in ns) and ns[0][0] != ns[1][0]:
+            return 'phen C-C'
+    for a, b in ((i, j), (j, i)):  # the C–C of a pyridine or bipyridyl: by the place of its N
         if A.el(a) != 'C' or A.el(b) != 'C':
             continue
         for n in [k for k in A.cycle(a, 6) or () if A.el(k) == 'N' and A.mnear[k]]:
