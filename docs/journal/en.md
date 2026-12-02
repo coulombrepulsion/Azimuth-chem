@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.283.0 — 1 December 2026
+
+- ### 0.283.0 — η²-Alkenes and alkynes against the CSD
+
+«Bond lengths against the CSD…» also checks the bonds of metals to η²-alkenes (by the substituents on the double bond) and alkynes, aryloxides and chelating carboxylates.
+
+
 ## 0.282.0 — 1 December 2026
 
 - ### 0.282.0 — More ligands of Orpen

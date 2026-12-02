@@ -348,3 +348,66 @@ def test_the_further_rows_as_in_the_paper():
     assert bl.TABLE['mu-SR:Fe'][1:] == (2.298, 0.059, 109, 'S59/1989')
     assert bl.TABLE['OR:Mo'][1:] == (1.911, 0.046, 114, 'S39/1989')
     assert bl.TABLE['CNR C-N'][1:] == (1.149, 0.016, 220, 'S10/1989')
+
+
+def _eta2(metal='Pt', substituents=0, alkyne=False):
+    """A C=C (C≡C) along x under the metal; substituents — how many H of the right-hand carbon are methyls."""
+    if alkyne:
+        atoms = [Atom(metal, 0, 0, 2.0), Atom('C', -0.64, 0, 0), Atom('C', 0.64, 0, 0), Atom('C', -1.95, 0, -0.5),
+                 Atom('C', 1.95, 0, -0.5)]
+        for x, s in ((-1.95, -1), (1.95, 1)):
+            atoms += [Atom('H', x + s * 0.5, 0, 0.4), Atom('H', x + s * 0.4, 0.9, -1.0),
+                      Atom('H', x + s * 0.4, -0.9, -1.0)]
+        return Molecule(f'{metal}-MeC≡CMe', tuple(atoms))
+    atoms = [Atom(metal, 0, 0, 2.10), Atom('C', -0.70, 0, 0), Atom('C', 0.70, 0, 0)]
+    for x, s in ((-0.70, -1), (0.70, 1)):
+        for k, (y, z) in enumerate(((0.92, -0.3), (-0.92, -0.3))):
+            if x > 0 and k < substituents:
+                c = (x + s * 0.85, y * 1.4, z * 1.4)
+                atoms += [Atom('C', *c), Atom('H', c[0] + 0.6, c[1], c[2] + 0.8),
+                          Atom('H', c[0] + 0.6, c[1] + 0.6, c[2] - 0.6), Atom('H', c[0] + 0.4, c[1] - 0.6, c[2] - 0.7)]
+            else:
+                atoms.append(Atom('H', x + s * 0.55, y, z))
+    return Molecule(f'{metal}-ethene+{substituents}Me', tuple(atoms))
+
+
+def _phenoxide(co=1.32, cu_o=1.91):
+    """PhO–Cu in the xy plane, the ring a regular hexagon of 1.39 Å."""
+    atoms = [Atom('Cu', -co - cu_o, 0, 0), Atom('O', -co, 0, 0)]
+    for k in range(6):
+        a = pi + 2 * pi * k / 6
+        x, y = 1.39 + 1.39 * cos(a), 1.39 * sin(a)
+        atoms.append(Atom('C', x, y, 0))
+        if k:
+            atoms.append(Atom('H', 1.39 + 2.47 * cos(a), 2.47 * sin(a), 0))
+    return Molecule('PhO-Cu', tuple(atoms))
+
+
+@pytest.mark.parametrize('build, expected', [
+    # Orpen et al. 1989 (0.283.0): η²-alkenes by the carbons on the double bond, alkynes, aryloxides, chelates
+    (lambda: _eta2('Pt'), {'C2H4:Pt': 2, 'C2H4 C=C': 1}),  # Zeise's anion without its Cl
+    (lambda: _eta2('Pt', 1), {'CH2CHR:Pt': 2, 'CH2CHR C=C': 1}),
+    (lambda: _eta2('Fe', 2), {'CH2CR2:Fe': 2, 'CH2CR2 C=C': 1}),
+    (lambda: _eta2('W', alkyne=True), {'alkyne:W': 2, 'alkyne C=C': 1}),
+    (lambda: _attach('c1ccccc1[O-]', 'Cu', [_index('c1ccccc1[O-]', 'O')], 1.91), {'OAr:Cu': 1, 'OAr O-C': 1}),
+    (lambda: _phenoxide(1.28), {'OAr:Cu': 1, 'OAr O-C': 1}),  # a short C–O: perceived C=O, the ring still a phenyl
+    (lambda: _chelate('CC(=O)[O-]', 'U', [2, 3], 2.47), {'chel-OAc:U': 2, 'chel-OAc O-C': 2, 'chel-OAc C-C': 1}),
+])
+def test_alkenes_alkynes_and_chelates(build, expected):
+    molecule = build()
+    found, missing = bl.check(molecule)
+    counts = {}
+    for f in found:
+        if f.key.split(':')[0].split()[0] in bl.METAL_CLASSES:
+            counts[f.key] = counts.get(f.key, 0) + 1
+    assert counts == expected
+    metals = [k for k, a in enumerate(molecule.atoms) if a.symbol in bl.METALS]
+    assert not any(i in metals or j in metals for i, j, _ in missing)  # the C of the chelate: no false M–C
+
+
+def test_the_rows_of_0_283():
+    assert bl.TABLE['C2H4:Pt'][1:] == (2.172, 0.042, 28, 'S15–S16/1989')
+    assert bl.TABLE['CHRCHR:Rh'][1:] == (2.157, 0.049, 206, 'S16/1989')
+    assert bl.TABLE['alkyne C=C'][1:] == (1.285, 0.030, 73, 'S17/1989')
+    assert bl.TABLE['OAr:Co'][1:] == (1.907, 0.051, 93, 'S40/1989')
+    assert bl.TABLE['chel-OAc:U'][1:] == (2.467, 0.025, 20, 'S42/1989')

@@ -14,33 +14,34 @@ after Allen et al. 1987, the bonds of the d- and f-metals to the common ligands 
 §2 ALGORITHM
     The orders of the bonds as editing.perceived_orders and aromatize give them (Kekulé six-membered rings 1.5); the
     kind of an atom from its element, its number of neighbours and its terminal oxygens: C(4) — sp³, C(3) — sp² (Car
-    when it has a bond of order 1.5), C(2) — sp; a carbonyl carbon has one terminal O (a carboxylate two), its function
-    from its third neighbours (O–H acid, O–C ester, N amide, H aldehyde, C ketone); N(4) — ammonium, N with two
-    terminal O — nitro; S with two terminal O — sulfone, with one — sulfoxide; P with one — phosphine oxide.
+    when it has a bond of order 1.5), C(2) — sp; a carbonyl carbon has one terminal O (a carboxylate two), its
+    function from its third neighbours (O–H acid, O–C ester, N amide, H aldehyde, C ketone); N(4) — ammonium, N with
+    two terminal O — nitro; S with two terminal O — sulfone, with one — sulfoxide; P with one — phosphine oxide.
     kind() walks the rules from the most particular (a C–C in a cyclopropane, the C–O of an ester) to the overall
     row of the pair; a bond with no row is listed apart. The rows of TABLE are those of the paper, its page in the
-    last field; a group of rows split there by substitution (C–Cl of CH₂Cl, CHCl, CCl …) is kept split.
-    The metals (METALS) are set apart: the orders of the rest are perceived without them (a pyridine on a metal stays
-    aromatic, a CO keeps its C≡O), and a metal is bound to an atom closer than METAL_BOND × the sum of their covalent
-    radii (Cordero 2008, coordination.radius). The ligand of such an atom: a halide or oxide by the number of metals
-    on it (terminal, μ), water, ammonia, a tertiary amine, a nitrile, a pyridine (2,2′-bipyridyl when the next ring's
-    N is on the same metal, phenanthroline when the rings are fused), PMe₃, PEt₃, PPh₃, a terminal or μ CO, a terminal
+    last field; a group of rows split there by substitution (C–Cl of CH₂Cl, CHCl, CCl …) is kept split. The metals
+    (METALS) are set apart: the orders of the rest are perceived without them (a pyridine on a metal stays aromatic,
+    a CO keeps its C≡O), and a metal is bound to an atom closer than METAL_BOND × the sum of their covalent radii
+    (Cordero 2008, coordination.radius). The ligand of such an atom: a halide or oxide by the number of metals on it
+    (terminal, μ), water, ammonia, a tertiary amine, a nitrile, a pyridine (2,2′-bipyridyl when the next ring's N is
+    on the same metal, phenanthroline when the rings are fused), PMe₃, PEt₃, PPh₃, a terminal or μ CO, a terminal
     isocyanide, an η⁵ ring of five carbons all on the metal (C₅H₅, C₅Me₅), an η⁶ ring of six (C₆H₆, C₆R₆); an O with
-    one neighbour — acac (both O of RC(O)CRC(O)R on the metal), a carboxylate by its R (acetate, R sp³, R sp²) and its
-    other O (free — terminal, on another metal — μ; on the same metal — chelating, no class), an alkoxide (O–C sp³,
-    terminal or μ); an S with one neighbour — a thiolate (R sp³ or aryl, terminal or μ). Its row is the first line of
-    the metal in Table 3 of Orpen et al. 1989 (Dalton Trans., S1–S83) — all the bonds of that metal to that ligand; the bonds inside such a ligand (C≡O, the ring of Cp, N–C of a
-    pyridine by its place, P–C, N≡C, the O–C, C=O, C–C of a carboxylate, the ring of acac …) have the rows of that
-    paper too.
+    one neighbour — acac (both O of RC(O)CRC(O)R on the metal), a carboxylate by its R (acetate, R sp³, R sp²) and
+    its other O (free — terminal, on another metal — μ, on the same metal — chelating), an alkoxide (O–C sp³) or an
+    aryloxide (O–Car), terminal or μ; two carbons of a C=C or C≡C on the same metal — an η²-alkene by its carbons
+    (C₂H₄, CH₂=CHR … CR₂=CR₂, R = C) or alkyne; an S with one neighbour — a thiolate (R sp³ or aryl, terminal or μ).
+    Its row is the first line of the metal in Table 3 of Orpen et al. 1989 (Dalton Trans., S1–S83) — all the bonds
+    of that metal to that ligand; the bonds inside such a ligand (C≡O, the ring of Cp, N–C of a pyridine by its
+    place, P–C, N≡C, the O–C, C=O, C–C of a carboxylate, the ring of acac …) have the rows of that paper too.
 §4 SPECIFICATION
     TABLE {key: Row(label, d, sigma, n, page)} — the metal rows keyed «class:metal», their page «S65/1989»;
     METAL_CLASSES {class: (label, pages, rows)}; METALS; Found(i, j, r, key, z); check(molecule) -> (found, missing) —
     missing [(i, j, r)] the bonds with no row; UNUSUAL = 3; text(molecule, found, missing) -> str.
 §6 NOTES
-    Of the 325 kinds of metal–ligand bonds of the 1989 paper only the ligands above are here (not: η²-alkenes,
-    alkynes, chelating carboxylates, phenoxides, oxalate, the rest) (the rows of a
-    metal there by co-ordination number and oxidation state are not split: the first line is taken); a metal with
-    fewer than four bonds of a kind there has no row. Bonds in five-membered heteroaromatic rings (pyrrole, furan,
+    Of the 325 kinds of metal–ligand bonds of the 1989 paper only the ligands above are here (not: allenes,
+    μ-alkynes, oxalate, the rest; nor M–M bonds and valence angles, which neither paper gives) (the rows of a metal
+    there by co-ordination number and oxidation state are not split: the first line is taken); a metal with fewer
+    than four bonds of a kind there has no row. Bonds in five-membered heteroaromatic rings (pyrrole, furan,
     imidazole …) are split by position in the 1987 paper: those of the paper's «selected non-fused heterocycles»
     (pyrrole, furan, thiophene, pyrazole, imidazole, isoxazole) have their rows by position (FIVE, _number_ring); a
     fused ring (indole, benzimidazole) and other rings (oxazole, thiazole, triazoles) have none; so do rare kinds
@@ -412,6 +413,35 @@ METAL_CLASSES = {
                'Mn 2.462 0.016 10; Fe 2.318 0.052 26; Co 2.312 0.029 14; Cu 2.288 0.026 12; Zn 2.351 0.021 16; '
                'Mo 2.513 0.044 12; Rh 2.352 0.038 12; Pd 2.294 0.084 6; Ag 2.454 0.047 8; W 2.484 0.048 14; '
                'Ir 2.407 0.009 4'),
+    # η²-alkenes and alkynes, chelating carboxylates, aryloxides (0.283.0), read off the pages as the classes above
+    'C2H4': ('M–C η²-этена (3.14.1)', 'S15–S16/1989',
+             'Co 2.035 0.012 4; Ni 1.985 0.025 18; Cu 2.010 0.011 6; Ru 2.198 0.022 4; Rh 2.129 0.033 12; '
+             'W 2.205 0.043 8; Pt 2.172 0.042 28'),
+    'CH2CHR': ('M–C η²-алкена CH₂=CHR (3.14.2)', 'S16/1989',
+               'Fe 2.090 0.012 4; Co 2.084 0.034 4; Ni 2.035 0.053 4; Cu 2.060 0.025 6; Mo 2.282 0.027 4; '
+               'Ru 2.198 0.034 4; Rh 2.172 0.058 10; Pd 2.189 0.040 12; Ag 2.535 0.050 6; W 2.386 0.080 10; '
+               'Pt 2.179 0.051 22'),
+    'CH2CR2': ('M–C η²-алкена CH₂=CR₂ (3.14.3)', 'S16/1989', 'Fe 2.124 0.065 6; Ag 2.421 0.081 4'),
+    'CHRCHR': ('M–C η²-алкена CHR=CHR (3.14.4)', 'S16/1989',
+               'Fe 2.134 0.063 22; Co 2.138 0.005 4; Ni 2.057 0.050 17; Cu 2.079 0.033 20; Mo 2.369 0.083 28; '
+               'Ru 2.223 0.076 64; Rh 2.157 0.049 206; Pd 2.214 0.037 30; W 2.430 0.033 6; Os 2.167 0.033 4; '
+               'Ir 2.170 0.061 94; Pt 2.209 0.056 52'),
+    'CHRCR2': ('M–C η²-алкена CHR=CR₂ (3.14.5)', 'S16/1989', 'Rh 2.130 0.023 14; Ir 2.148 0.020 4'),
+    'CR2CR2': ('M–C η²-алкена CR₂=CR₂ (3.14.6)', 'S16–S17/1989',
+               'Fe 2.144 0.127 8; Rh 2.175 0.025 4; Pd 2.248 0.055 4; Pt 2.130 0.026 4'),
+    'alkyne': ('M–C η²-алкина RC≡CR (3.15.1.1)', 'S17/1989',
+               'Cr 1.960 0.009 6; Cu 2.019 0.029 5; Nb 2.082 0.061 8; Mo 2.078 0.050 40; Rh 2.041 0.015 6; '
+               'Ta 2.059 0.024 6; W 2.060 0.036 36; Re 2.043 0.022 6; Ir 2.083 0.041 4; Pt 2.025 0.016 18'),
+    'OAr': ('M–O арилоксида, концевой (5.3.2.1)', 'S40/1989',
+            'Ti 1.873 0.064 9; V 1.917 0.043 13; Cr 1.921 0.007 6; Mn 1.914 0.064 8; Fe 1.913 0.043 66; '
+            'Co 1.907 0.051 93; Ni 1.915 0.085 37; Cu 1.908 0.039 89; Y 2.298 0.013 4; Zr 2.074 0.033 7; '
+            'Mo 1.964 0.080 29; Rh 2.035 0.010 7; Pd 2.016 0.041 12; Ce 2.215 0.021 4; W 1.955 0.063 18; '
+            'Re 1.971 0.021 8; Os 1.988 0.016 5; Pt 1.996 0.020 5; Th 2.321 0.026 7; U 2.235 0.023 7'),
+    'mu-OAr': ('M–O алкеноксида / арилоксида, мостиковый μ (5.3.2.2)', 'S40–S41/1989',
+               'Fe 2.009 0.048 6; Co 2.077 0.062 14; Ni 2.003 0.072 14; Cu 2.021 0.145 78; U 2.522 0.033 6'),
+    'chel-OAc': ('M–O ацетата, хелат (5.5.2.2)', 'S42/1989', 'Cu 2.306 0.208 6; U 2.467 0.025 20'),
+    'chel-O2CR': ('M–O алкилкарбоксилата, хелат (5.5.3.2)', 'S43/1989', 'Ti 2.163 0.005 6; Zn 2.205 0.072 6'),
+    'chel-O2CAr': ('M–O карбоксилата RC(sp²)O₂, хелат (5.5.4.2)', 'S44/1989', 'Ti 2.148 0.009 4; Cd 2.409 0.058 10'),
 }
 for _cls, (_label, _pages, _rows) in METAL_CLASSES.items():
     for _part in _rows.split('; '):
@@ -463,6 +493,21 @@ TABLE.update({
     'mu-SR S-C': Row('S–C мостикового алкантиолата (9.2.1.2)', 1.840, 0.028, 194, 'S59/1989'),
     'SAr S-C': Row('S–C концевого арентиолата (9.2.2.1)', 1.761, 0.020, 127, 'S60/1989'),
     'mu-SAr S-C': Row('S–C мостикового арентиолата (9.2.2.2)', 1.782, 0.018, 66, 'S60/1989'),
+    'C2H4 C=C': Row('C=C η²-этена (3.14.1)', 1.392, 0.044, 43, 'S15/1989'),
+    'CH2CHR C=C': Row('C=C η²-алкена CH₂=CHR (3.14.2)', 1.383, 0.033, 44, 'S16/1989'),
+    'CH2CR2 C=C': Row('C=C η²-алкена CH₂=CR₂ (3.14.3)', 1.387, 0.029, 8, 'S16/1989'),
+    'CHRCHR C=C': Row('C=C η²-алкена CHR=CHR (3.14.4)', 1.391, 0.032, 280, 'S16/1989'),
+    'CHRCR2 C=C': Row('C=C η²-алкена CHR=CR₂ (3.14.5)', 1.411, 0.025, 12, 'S16/1989'),
+    'CR2CR2 C=C': Row('C=C η²-алкена CR₂=CR₂ (3.14.6)', 1.436, 0.044, 15, 'S16/1989'),
+    'alkyne C=C': Row('C≡C η²-алкина (3.15.1.1)', 1.285, 0.030, 73, 'S17/1989'),
+    'OAr O-C': Row('O–C концевого арилоксида (5.3.2.1)', 1.321, 0.022, 442, 'S40/1989'),
+    'mu-OAr O-C': Row('O–C мостикового алкеноксида / арилоксида (5.3.2.2)', 1.330, 0.029, 68, 'S40/1989'),
+    'chel-OAc O-C': Row('O–C хелатного ацетата (5.5.2.2)', 1.257, 0.024, 66, 'S42/1989'),
+    'chel-OAc C-C': Row('C–CH₃ хелатного ацетата (5.5.2.2)', 1.496, 0.025, 34, 'S42/1989'),
+    'chel-O2CR O-C': Row('O–C хелатного алкилкарбоксилата (5.5.3.2)', 1.256, 0.013, 44, 'S43/1989'),
+    'chel-O2CR C-C': Row('C–C(sp³) хелатного алкилкарбоксилата (5.5.3.2)', 1.516, 0.024, 22, 'S43/1989'),
+    'chel-O2CAr O-C': Row('O–C хелатного карбоксилата RC(sp²)O₂ (5.5.4.2)', 1.266, 0.019, 39, 'S44/1989'),
+    'chel-O2CAr C-C': Row('C–C(sp²) хелатного карбоксилата (5.5.4.2)', 1.481, 0.022, 20, 'S44/1989'),
 })
 METAL_BOND = 1.25  # × (r_M + r_L), the covalent radii of Cordero et al. 2008: a metal–ligand bond
 
@@ -990,13 +1035,31 @@ def _arene_kind(A, ring):
     return 'C6R6' if all(A.el(x) in ('C', 'H') for x in exo) else None
 
 
-CARBOXYLATES = ('OAc', 'mu-OAc', 'O2CR', 'mu-O2CR', 'O2CAr', 'mu-O2CAr')
+CARBOXYLATES = ('OAc', 'mu-OAc', 'O2CR', 'mu-O2CR', 'O2CAr', 'mu-O2CAr', 'chel-OAc', 'chel-O2CR', 'chel-O2CAr')
+ALKENES = {(0, 0): 'C2H4', (0, 1): 'CH2CHR', (0, 2): 'CH2CR2', (1, 1): 'CHRCHR', (1, 2): 'CHRCR2', (2, 2): 'CR2CR2'}
+
+
+def _eta2(A, c, m):
+    """'C2H4' … 'CR2CR2' (by the carbons on the two atoms, R = C only) or 'alkyne' for a carbon c of a C=C or C≡C
+    whose partner is on the same metal m, with the partner; (None, None) otherwise."""
+    for d in A.near[c]:
+        order = A.bond(c, d)
+        if A.el(d) != 'C' or m not in A.mnear[d] or order not in (2.0, 3.0):
+            continue
+        rest = [[x for x in A.near[a] if x != b] for a, b in ((c, d), (d, c))]
+        if any(A.el(x) not in ('C', 'H') for r in rest for x in r):
+            return None, None
+        if order == 3.0:
+            return ('alkyne', d) if all(len(r) == 1 and A.el(r[0]) == 'C' for r in rest) else (None, None)
+        carbons = tuple(sorted(sum(1 for x in r if A.el(x) == 'C') for r in rest))
+        return (ALKENES.get(carbons), d) if all(len(r) == 2 for r in rest) else (None, None)
+    return None, None
 
 
 def _o_ligand(A, o, m):
     """The class of an oxygen with one neighbour on the metal m: acac (both O of RC(O)CRC(O)R on m), a carboxylate
     (acetate, alkyl, sp² R; terminal — the other O free, μ — on another metal; a chelating one has no class here), an
-    alkoxide (O–C sp³), or None."""
+    alkoxide (O–C sp³), an aryloxide (O–Car), or None."""
     bridges = len(A.mnear[o])
     c = A.near[o][0]
     if A.el(c) != 'C':
@@ -1014,9 +1077,7 @@ def _o_ligand(A, o, m):
         if bridges != 1 or rest is None:
             return None
         other = next(x for x in A.terminal_o(c) if x != o)
-        if m in A.mnear[other]:
-            return None  # chelating: no class here
-        mode = 'mu-' if A.mnear[other] else ''
+        mode = 'chel-' if m in A.mnear[other] else 'mu-' if A.mnear[other] else ''
         if A.el(rest) == 'C' and A.degree(rest) == 4 and A.hydrogens(rest) == 3:
             return f'{mode}OAc'
         if A.kind(rest) == 'C3':
@@ -1026,7 +1087,27 @@ def _o_ligand(A, o, m):
         return None
     if A.kind(c) == 'C3':
         return 'OR' if bridges == 1 else 'mu-OR' if bridges == 2 else None
+    if A.kind(c) == 'Car' or _phenyl(A, c):
+        return 'OAr' if bridges == 1 else 'mu-OAr' if bridges == 2 else None
     return None
+
+
+def _phenyl(A, c):
+    """Whether c is in a ring of six carbons with three neighbours each: a phenoxide whose orders were perceived as a
+    cyclohexadienone (C=O, the ring not aromatic) is an aryloxide too."""
+    if A.el(c) != 'C' or A.degree(c) != 3:
+        return False
+    stack = [(c, (c,))]
+    while stack:
+        node, path = stack.pop()
+        for nxt in A.near[node]:
+            if A.el(nxt) != 'C' or A.degree(nxt) != 3:
+                continue
+            if nxt == c and len(path) == 6:
+                return True
+            if nxt not in path and len(path) < 6:
+                stack.append((nxt, path + (nxt,)))
+    return False
 
 
 def _n_ligand(A, n, m):
@@ -1099,7 +1180,9 @@ def _ligand(A, m, a):
         if ring:
             return _cp_kind(A, ring)
         ring = _cp(A, a, m, 6)
-        return _arene_kind(A, ring) if ring else None
+        if ring:
+            return _arene_kind(A, ring)
+        return _eta2(A, a, m)[0]
     if s == 'N':
         return _n_ligand(A, a, m)[0]
     if s == 'P' and bridges == 1:
@@ -1142,7 +1225,10 @@ def _inside(A, i, j):
                 return 'CNR C-N'
             if kind in ('C6H6', 'C6R6'):
                 return f'{kind} C-C' if b in _cp(A, a, m, 6) else ''  # C–H, C–R of the ring: no row
-            if kind in CARBOXYLATES + ('acac', 'OR', 'mu-OR', 'SR', 'mu-SR', 'SAr', 'mu-SAr') and A.el(b) == 'C':
+            if kind in ALKENES.values() or kind == 'alkyne':
+                return f'{kind} C=C' if _eta2(A, a, m)[1] == b else ''  # C–H, C–R of it: no row
+            if kind in CARBOXYLATES + ('acac', 'OR', 'mu-OR', 'OAr', 'mu-OAr', 'SR', 'mu-SR', 'SAr', 'mu-SAr') and \
+                    A.el(b) == 'C':
                 return f'{kind} {A.el(a)}-C'
     for a, b in ((i, j), (j, i)):  # the C=O and C–C of a carboxylate, the C–C of acac — the class of its bound O
         bound = [o for o in A.terminal_o(a) if A.mnear[o]] if A.el(a) == 'C' else []
@@ -1206,6 +1292,13 @@ def kind(A, i, j):
     return _other(A, a, b)
 
 
+def _bite(A, m, a, r):
+    """Whether a is the apex of a chelate ring on m — two of its neighbours on m, both nearer than a by 0.2 Å — and so
+    no bond of its own (the C of a chelating carboxylate is within METAL_BOND of a large metal)."""
+    near = [dist(A.xyz[m], A.xyz[x]) for x in A.near[a] if m in A.mnear[x]]
+    return len(near) >= 2 and r > max(near) + 0.2
+
+
 def check(molecule):
     """(found [Found], missing [(i, j, r)]) — every bond of the molecule with the row of its kind, or without."""
     A = _Atoms(molecule)
@@ -1218,6 +1311,8 @@ def check(molecule):
             m, a = (i, j) if A.el(i) in METALS else (j, i)
             key = _metal_bond(A, m, a)
         if key is None:
+            if (i, j) not in A.order and _bite(A, m, a, r):
+                continue  # the C of a chelating O₂C on the metal: within the radii, not a bond
             missing.append((i, j, r))
             continue
         row = TABLE[key]
