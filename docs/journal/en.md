@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.278.0 — 1 December 2026
+
+- ### 0.278.0 — Symmetry of the orbitals of large molecules
+
+The orbitals of molecules of more than 150 atoms (up to 1000) are labelled as well: a separate fast search finds the point group for the orbitals window — a fraction of a second for the graphene flake C₁₅₀H₃₀.
+
+
 ## 0.277.0 — 1 December 2026
 
 - ### 0.277.0 — Composite labels of linear molecules

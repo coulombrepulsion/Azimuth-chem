@@ -31,8 +31,9 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
     degenerate set one number (1e).
 §4 SPECIFICATION
     complete(orbital_set) -> OrbitalSet (all the orbitals labelled, or the same set);
-    characters(orbital_set, operations) -> (norbitals, noperations) array of ±1 or 0 (not an eigenfunction); OPERATIONS {class label: 3×3 matrix};
-    table(name) -> Table (classes, irreps, merged) | None; Linear(name, operations) — a table as Table;
+    characters(orbital_set, operations) -> (norbitals, noperations) array of ±1 or 0 (not an eigenfunction);
+    OPERATIONS {class label: 3×3 matrix}; table(name) -> Table (classes, irreps, merged) | None;
+    Linear(name, operations) — a table as Table; group_of(molecule, tol) -> {'name', 'operations', 'centre'} | {'err'};
     from_geometry(orbital_set, tol=0.1) -> (OrbitalSet with point_group, symmetry_source 'azimuth' | the same set,
     group | ''); assign_classes(name, operations, positions, atomic numbers) -> {class of the table: [operations]} |
     None; label(orbital_set) -> OrbitalSet (the labels of the file kept, «a» of C1 or none — from the geometry).
@@ -40,11 +41,14 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
     The groups outside the handbook (C₃, S₄, C₃h, T, Th, I, Ih, C₅v, C₆v, D₄, D₅h, D₄d …) take the tables of the
     symmetry engine (table): a pair of complex conjugate representations there is one real one with the summed
     characters (as real orbitals carry it, n halved in the reduction), and classes such as C₃ and C₃², which only the
-    complex characters tell apart, may be given either way. Linear molecules (C∞v, D∞h — Compass models them by a 12-fold
-    axis): Linear — the table of σ⁺, σ⁻, π, δ … (g/u) on that group, a composite set of them too. Not labelled:
-    more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å). Non-planar C2v and D2h have no single convention in the
-    books: B₁ and B₂ (B₂ and B₃) may be swapped against another book — the window says the axes are Mulliken's.
-§7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py.
+    complex characters tell apart, may be given either way. Linear molecules (C∞v, D∞h — Compass models them by a
+    12-fold axis): Linear — the table of σ⁺, σ⁻, π, δ … (g/u) on that group, a composite set of them too. More than
+    symmetry.MAX_ATOMS atoms (up to LARGE): _large — the operations from the pairs of atoms, named and made exact as
+    Compass would; checked to give Compass's group and matrices on every molecule Compass takes. Not labelled: a
+    geometry symmetric beyond the tolerance of Compass (0.1 Å); a set of orbitals mixed with others beyond DEGENERATE
+    (a few of the 150 C 1s of C₁₅₀H₃₀). Non-planar C2v and D2h have no single convention in the books: B₁ and B₂ (B₂
+    and B₃) may be swapped against another book — the window says the axes are Mulliken's.
+§7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py, _groups.py, _linear.py, _large.py.
 """
 
 import re
@@ -366,14 +370,265 @@ def _d2_axes(classes, members, ops, positions, numbers):
     return ranked
 
 
+LARGE = 1000  # atoms: the most group_of takes
+MATCH = 0.05  # the largest entry of the difference of two matrices taken for one operation
+
+
+def group_of(molecule, tol=0.1):
+    """{'name', 'operations' (3×3 about 'centre', the centre of mass), 'centre'} or {'err'}: Compass's analysis up to
+    symmetry.MAX_ATOMS atoms; a larger molecule (up to LARGE) — _large."""
+    from modules.compass.chemistry import symmetry
+
+    if len(molecule.atoms) <= symmetry.MAX_ATOMS:
+        return symmetry.analyze(molecule, tol, whole=True)
+    return _large(molecule, tol)
+
+
+def _large(molecule, tol=0.1):
+    """The group of a molecule too large for the analysis of Compass (its search of the elements took minutes at 150
+    atoms, and it must stay the engine of the Atlas page), with arrays:
+    1. every operation keeps the centre of mass, the elements and the distances from the centre: an atom a of the
+       smallest shell (one element at one distance) and its nearest neighbour b of a shell go to atoms a′, b′ of the
+       same shells as far apart — R from (a, b, a × b) onto (a′, b′, ±a′ × b′) (Procrustes, proper and improper), kept
+       when it brings the whole molecule onto itself (_keeps);
+    2. the name from the elements of these operations, by the rules of Compass (symfind.classify);
+    3. the exact operations: the reference group of the engine (symfind.std_gens) turned by Q that lays its two
+       leading elements on those found (as symfind.align_to) — each must be one of the found ones within MATCH.
+    Linear molecules are left to Compass (none so large)."""
+    from modules.compass.chemistry import symmetry
+
+    atoms = molecule.atoms
+    if len(atoms) > LARGE:
+        return {'err': 'too_big'}
+    sf = symmetry._symfind()
+    symbols = [a.symbol for a in atoms]
+    positions = np.array([a.position for a in atoms], dtype=float)
+    mass = np.array([sf._w(x) for x in symbols])
+    centre = mass @ positions / mass.sum()
+    rel = positions - centre
+    radius = np.linalg.norm(rel, axis=1)
+    elements = [np.array([k for k, x in enumerate(symbols) if x == symbol]) for symbol in sorted(set(symbols))]
+    shells = []
+    for own in elements:
+        own = own[np.argsort(radius[own])]
+        start = 0
+        for k in range(1, len(own) + 1):
+            if k == len(own) or radius[own[k]] - radius[own[k - 1]] > tol:
+                shells.append(own[start:k])
+                start = k
+    shells = [s for s in shells if radius[s[0]] > tol]
+    if not shells:
+        return {'err': 'symmetrize'}
+    shells.sort(key=lambda s: (len(s), radius[s[0]]))
+    first = shells[0]
+    a = first[0]
+    others = [k for k in range(len(atoms)) if k != a and radius[k] > tol and
+              np.linalg.norm(np.cross(rel[k], rel[a])) > tol * max(radius[k], 1.0)]
+    if not others:
+        return {'err': 'linear'}
+    b = min(others, key=lambda k: np.linalg.norm(rel[k] - rel[a]))
+    second = next(s for s in shells if b in s) if any(b in s for s in shells) else None
+    if second is None:
+        return {'err': 'symmetrize'}
+    length = np.linalg.norm(rel[b] - rel[a])
+    pairs = [(p, q) for p in first for q in second
+             if p != q and abs(np.linalg.norm(rel[q] - rel[p]) - length) < 2 * tol]
+    source = np.array([rel[a], rel[b], np.cross(rel[a], rel[b]) / max(radius[a], 1.0)])
+    found = []
+    for p, q in pairs:
+        cross = np.cross(rel[p], rel[q]) / max(radius[p], 1.0)
+        for sign in (1, -1):
+            target = np.array([rel[p], rel[q], sign * cross])
+            u, _, vt = np.linalg.svd(target.T @ source)  # R source_i ≈ target_i
+            R = u @ vt
+            if np.sign(np.linalg.det(R)) != sign:
+                continue
+            if any(np.abs(R - S).max() < MATCH for S in found):
+                continue
+            # two atoms fix R only to their noise over their distance from the centre: the atoms far out may miss by
+            # more than the tolerance — matched loosely first, R refined on all the atoms, then matched as asked
+            image = _image(R, rel, elements, 3 * tol)
+            if image is None:
+                continue
+            u, _, vt = np.linalg.svd(rel[image].T @ rel)
+            if np.linalg.det(u @ vt) * sign < 0:
+                u[:, -1] *= -1
+            R = u @ vt
+            if not any(np.abs(R - S).max() < MATCH for S in found) and _keeps(R, rel, elements, tol):
+                found.append(R)
+    name, _ = _name(found)
+    exact = _exact(name, found, sf)
+    images = None if exact is None else [_image(R, rel, elements, tol) for R in exact]
+    if images is None or any(image is None for image in images):
+        return {'err': 'symmetrize'}
+    # as Compass: the structure averaged over the group within tol of the given one (mean), 2·tol (each atom)
+    averaged = sum(rel[image] @ R for R, image in zip(exact, images)) / len(exact)
+    shift = np.linalg.norm(averaged - rel, axis=1)
+    if np.sqrt(np.mean(shift ** 2)) > tol or shift.max() > 2 * tol:
+        return {'err': 'symmetrize'}
+    return {'name': name, 'operations': tuple(tuple(map(tuple, R)) for R in exact), 'centre': tuple(centre)}
+
+
+def _keeps(R, rel, elements, tol):
+    return _image(R, rel, elements, tol) is not None
+
+
+def _image(R, rel, elements, tol):
+    """The atom each atom goes to under R (an index array), or None: every atom within 4·tol of an atom of its
+    element, one to one, the mean distance within 2·tol — twice the shifts Compass allows from the averaged
+    structure, as both atoms of a pair are off it."""
+    moved = rel @ R.T
+    image = np.empty(len(rel), dtype=int)
+    shifts = []
+    for own in elements:
+        distance = np.linalg.norm(moved[own][:, None, :] - rel[own][None, :, :], axis=2)
+        nearest = distance.argmin(axis=1)
+        if len(set(nearest.tolist())) != len(own):
+            return None
+        image[own] = own[nearest]
+        shifts.append(distance.min(axis=1))
+    shifts = np.concatenate(shifts)
+    if shifts.max() > 4 * tol or np.sqrt(np.mean(shifts ** 2)) > 2 * tol:
+        return None
+    return image
+
+
+def _name(ops):
+    """(name, {'axes': [{'v', 'n'}], 'planes': [normal], 'inv', 'S': [{'v', 'n'}]}) of a set of operations, by the
+    rules of symfind.classify (its tolerance 0.06 on the cosines)."""
+    axes, planes, inv, improper = [], [], False, []
+    for R in ops:
+        kind, angle = _kind_angle(R)
+        if kind == 'E':
+            continue
+        if kind == 'S' and angle == 180:
+            inv = True
+            continue
+        v = _axis(R)
+        if kind == 'S' and angle == 0:
+            if not any(abs(abs(v @ p) - 1) < 0.06 for p in planes):
+                planes.append(v)
+            continue
+        if kind == 'S':
+            improper.append((v, angle))
+            continue
+        n = _order(R)
+        old = next((x for x in axes if abs(abs(v @ x['v']) - 1) < 0.06), None)
+        if old is None:
+            axes.append({'v': v, 'n': n})
+        elif n > old['n']:
+            old['n'] = n
+    S = [{'v': x['v'], 'n': 2 * x['n']} for x in axes
+         if any(abs(abs(v @ x['v']) - 1) < 0.06 and abs(angle - 180 / x['n']) < 1 for v, angle in improper)]
+    el = {'axes': axes, 'planes': planes, 'inv': inv, 'S': S}
+    high = [x for x in axes if x['n'] >= 3]
+    if len(high) >= 2:
+        n5, n4 = any(x['n'] == 5 for x in axes), any(x['n'] == 4 for x in axes)
+        return (('Ih' if inv else 'I') if n5 else ('Oh' if inv else 'O') if n4 else
+                'Th' if inv else 'Td' if planes else 'T'), el
+    if not axes:
+        return ('Cs' if planes else 'Ci' if inv else 'C1'), el
+    n = max(x['n'] for x in axes)
+    best, pa = -1, None
+    for x in axes:
+        if x['n'] != n:
+            continue
+        k = sum(1 for y in axes if y['n'] == 2 and abs(x['v'] @ y['v']) < 0.06) + \
+            (0.5 if any(s['n'] == 2 * n and abs(abs(s['v'] @ x['v']) - 1) < 0.06 for s in S) else 0)
+        if k > best:
+            best, pa = k, x['v']
+    perp = sum(1 for y in axes if abs(pa @ y['v']) < 0.06)
+    sh = any(abs(abs(p @ pa) - 1) < 0.06 for p in planes)
+    sv = any(abs(p @ pa) < 0.06 for p in planes)
+    if perp >= n:
+        return f"D{n}{'h' if sh else 'd' if sv else ''}", el
+    if sh:
+        return f'C{n}h', el
+    if sv:
+        return f'C{n}v', el
+    if any(abs(abs(s['v'] @ pa) - 1) < 0.06 and s['n'] == 2 * n for s in S):
+        return f'S{2 * n}', el
+    return f'C{n}', el
+
+
+def _exact(name, found, sf):
+    """The reference group of the engine for `name` turned onto the operations found: Q^T g Q, or None."""
+    gens = sf.std_gens(name)
+    if gens is None:
+        return None
+    reference = [np.array(g, dtype=float) for g in sf.closure(gens)]
+    if len(reference) != len(found):
+        return None
+    if len(reference) == 1:
+        return [np.eye(3)]
+
+    def elements_of(ops):
+        out = []
+        for R in ops:
+            kind, angle = _kind_angle(R)
+            if kind == 'C':
+                out.append((f'C{_order(R)}', _axis(R)))
+            elif kind == 'S' and angle == 0:
+                out.append(('s', _axis(R)))
+        return out
+
+    def rank(e):
+        return 0 if e[0] == 's' else int(e[0][1:])
+
+    mine = elements_of(reference)
+    if not mine:  # Ci, S2n without a plane: the axis of the improper operation
+        mine = [('S', _axis(R)) for R in reference if _kind_angle(R)[0] == 'S' and _kind_angle(R)[1] != 180]
+    theirs = elements_of(found) or [('S', _axis(R)) for R in found
+                                    if _kind_angle(R)[0] == 'S' and _kind_angle(R)[1] != 180]
+    if not mine:  # Ci: nothing to turn
+        return reference
+    mine.sort(key=lambda e: -rank(e) if e[0] != 'S' else 0)
+    U = mine[0]
+    V = next((e for e in mine if abs(abs(e[1] @ U[1]) - 1) > 1e-3), None)
+    frame_mine = _frame(U[1], None if V is None else V[1])
+    for tu, u in theirs:
+        if tu != U[0]:
+            continue
+        for su in (1, -1):
+            candidates = [None] if V is None else [
+                w for tw, w in theirs if tw == V[0] and abs(abs(w @ u) - abs(V[1] @ U[1])) < 0.06
+                and abs(abs(w @ u) - 1) > 1e-3]
+            for w in candidates:
+                for sw in ((1, -1) if V is not None else (1,)):
+                    frame = _frame(su * u, None if w is None else sw * w)
+                    Q = frame_mine @ frame.T  # Q x_found = x_reference
+                    turned = [Q.T @ g @ Q for g in reference]
+                    if all(any(np.abs(T - R).max() < MATCH for R in found) for T in turned):
+                        return turned
+    return None
+
+
+def _frame(a, b):
+    """Columns e1, e2, e3: e3 along a, e1 towards b (any perpendicular when b is None)."""
+    e3 = a / np.linalg.norm(a)
+    w = b if b is not None and np.linalg.norm(np.cross(b, e3)) > 1e-6 else (
+        np.array([1.0, 0, 0]) if abs(e3[0]) < 0.9 else np.array([0, 1.0, 0]))
+    e1 = w - (w @ e3) * e3
+    e1 /= np.linalg.norm(e1)
+    return np.column_stack([e1, np.cross(e3, e1), e3])
+
+
+def _order(R):
+    """n of a proper rotation by 360°·k/n (k, n coprime, n up to 12)."""
+    from math import gcd
+
+    theta = np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1)))
+    return min(((n, k) for n in range(2, 13) for k in range(1, n) if gcd(k, n) == 1),
+               key=lambda nk: abs(theta - 360 * nk[1] / nk[0]))[0]
+
+
 def from_geometry(orbital_set, tol=0.1):
     """The representations of the orbitals from the point group of the molecule (Compass, symmetry.analyze) and the
     orbitals: -> (OrbitalSet labelled, group) or (orbital_set, '') when the group or its axes are not found."""
-    from modules.compass.chemistry import symmetry
     from modules.spectrum.readers.orbital_files import mulliken
 
     molecule = orbital_set.molecule
-    found = symmetry.analyze(molecule, tol, whole=True)  # all the atoms the orbitals are on
+    found = group_of(molecule, tol)  # all the atoms the orbitals are on
     name = found.get('name', '')
     if 'err' in found or name == 'C1':
         return orbital_set, ''
