@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.285.1 — 1 December 2026
+
+- ### 0.285.1 — The dots of the grid and surfaces
+
+While a model with an orbital or another surface is turned, the dots of the background grid no longer lie over the surface. On the site the hint «Click a picture…» is no longer shown for the Atlas, which has no pictures.
+
+
 ## 0.285.0 — 1 December 2026
 
 - ### 0.285.0 — What the update brings

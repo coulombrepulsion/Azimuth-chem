@@ -1207,3 +1207,13 @@ def test_the_home_page_says_the_version_of_the_latest_release(tmp_path):
     assert 'https://api.github.com/repos/coulombrepulsion/Azimuth-chem/releases/latest' in home
     assert home.index('id="latestVersion"') > home.index('data-t="dlT"')  # under «Скачать»
     assert all('{v}' in texts[lang]['verLine'] and '{d}' in texts[lang]['verLine'] for lang in texts)
+
+
+def test_the_hint_of_the_pictures_only_under_a_section_with_pictures(tmp_path):
+    # «Нажмите на снимок…» is one line of the panel of the sections: hidden under the Atlas, which has no pictures
+    out, _ = _built(tmp_path)
+    home = (out / 'index.html').read_text(encoding='utf-8')
+    atlas = home.split('<div class="dpart" data-part="atlas" hidden>')[1].split('<div class="dpart"')[0]
+    assert 'data-shot' not in atlas and '<p class="secNote" data-t="gShots" id="shotsHint">' in home
+    assert "hint.hidden = !drawer.querySelector('.dpart[data-part=\"' + name + '\"] a[data-shot]')" in home
+    assert '.secNote[hidden]{display:none}' in home

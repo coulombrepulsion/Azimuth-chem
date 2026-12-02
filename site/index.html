@@ -204,6 +204,7 @@ figure.shot a.flying img{visibility:hidden}
 .secBody ul.can li{margin:0 0 6px;font-size:15px}
 .secBody .btns{margin-top:18px}
 .secNote{margin-top:22px !important;font-size:13px}
+.secNote[hidden]{display:none}
 figure.shot{margin:16px 0 8px}
 figure.shot a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.10)}
 figure.shot a:hover{border-color:var(--accent)}
@@ -393,7 +394,7 @@ main,footer{position:relative;z-index:1}
       <!--SHOT spectrum-vibrations gPs1-->
       <!--SHOT spectrum-uv gPs2-->
     </div>
-    <p class="secNote" data-t="gShots"></p>
+    <p class="secNote" data-t="gShots" id="shotsHint"></p>
   </div>
 </aside>
 
@@ -488,6 +489,9 @@ function apply(lang) {
   function show(name) {
     shown = name;
     drawer.querySelectorAll('.dpart').forEach(d => { d.hidden = d.dataset.part !== name; });
+    /* «Нажмите на снимок…» only under a section that has pictures (the Atlas has none) */
+    const hint = document.getElementById('shotsHint');
+    if (hint) hint.hidden = !drawer.querySelector('.dpart[data-part="' + name + '"] a[data-shot]');
     drawer.setAttribute('aria-labelledby', 'dh-' + name);
     const picture = document.querySelector('.card.part[data-part="' + name + '"] .cardArt');
     art.replaceChildren(...(picture ? [picture.cloneNode(true)] : []));

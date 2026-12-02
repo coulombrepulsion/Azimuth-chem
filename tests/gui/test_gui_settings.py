@@ -495,6 +495,49 @@ def test_overlay_of_the_native_vtk_view(window, app):
     assert image.pixelColor(round(centre.x()), round(centre.y())).alpha() == 0  # the model itself is VTK's
 
 
+def test_the_dots_of_the_grid_do_not_shine_through_a_surface_while_the_view_moves(window, app):
+    # VTK draws the surface; the dots of the grid on the overlay under it are mostly erased — in a still view by its
+    # triangles, in a moving one (a mouse button held) by the quick mask of its vertices: they once shone through
+    import numpy as np
+    from PySide6.QtGui import QImage
+    from azimuth.core import Atom, Molecule
+    from modules.compass.view import surfaces, viewer_surface
+
+    v = window.viewer
+    window.navigate(0)
+    v.resize(480, 360)
+    v.yaw = v.pitch = v.roll = 0.0
+    v.basis = None
+    v.label_mode = 'none'
+    v.grid = True
+    v.set_molecule(Molecule('C', (Atom('C', -3, 0, 0), Atom('C', 3, 0, 0)), ()))
+    xs, ys = np.meshgrid(np.linspace(-1.5, 1.5, 31), np.linspace(-1.5, 1.5, 31))
+    vertices = np.column_stack((xs.ravel(), ys.ravel(), np.zeros(xs.size)))
+    k = np.arange(31 * 31).reshape(31, 31)[:-1, :-1].ravel()
+    triangles = np.concatenate((np.column_stack((k, k + 1, k + 31)), np.column_stack((k + 1, k + 32, k + 31))))
+    mesh = surfaces.Mesh(vertices, triangles, np.tile((0.0, 0.0, 1.0), (len(vertices), 1)))
+    v.surface = {'atoms': v.molecule.atoms, 'meshes': [mesh], 'opacity': 0.55}
+    try:
+        corner, far = v.screen((-1.2, 1.2, 0.0)), v.screen((1.2, -1.2, 0.0))
+        dots = [(x, y) for x in range(24, v.width(), 30) for y in range(24, v.height(), 30)]
+        under = [(x, y) for x, y in dots if corner.x() < x < far.x() and corner.y() < y < far.y()]
+        assert under, 'a dot of the grid lies under the surface'
+        for moving in (False, True):
+            if moving:
+                v.moving()
+            assert v.interactive() is moving
+            image = QImage(v.width(), v.height(), QImage.Format.Format_ARGB32_Premultiplied)
+            image.fill(0)
+            v.paint_over_native(image)
+            free = image.pixelColor(24, 24).alpha()
+            assert free > 0  # a dot on the empty field
+            assert all(image.pixelColor(x, y).alpha() <= free * (1 - v.SURFACE_VEIL) + 2 for x, y in under), moving
+    finally:
+        v.surface = None
+    mask = viewer_surface.quick_mask(np.array([[10.0, 10.0]]), 40, 40, 8)
+    assert mask.shape == (5, 5) and mask[1, 1] and mask[0, 1] and mask[2, 1] and mask[1, 0] and not mask[3, 3]
+
+
 def test_vtk_draws_straight_into_the_window(window, app):
     # VTK in a child OpenGL widget; picking, pictures and turning it off. There is no OpenGL on the
     # offscreen platform of the tests: the view refuses there (checked) and the rest is checked in the program.

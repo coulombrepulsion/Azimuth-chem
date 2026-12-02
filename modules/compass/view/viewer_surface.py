@@ -151,8 +151,8 @@ def erase_under_surface(self, q):
     """SURFACE_VEIL of what the overlay image has under the silhouette of the surface is taken away."""
     from PySide6.QtGui import QImage, QPolygonF
 
-    if self.interactive():  # not while the view moves
-        return
+    if self.interactive():  # while the view moves: the quick mask — the dots no longer shine through the surface
+        return _erase_quickly(self, q)
     shown = self.surface_triangles()
     if not shown or not len(shown[0]):
         return
@@ -173,6 +173,61 @@ def erase_under_surface(self, q):
     q.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationOut)
     q.setOpacity(self.SURFACE_VEIL)
     q.drawImage(QPointF(0, 0), layer)
+    q.restore()
+
+
+# the cell of the quick mask, device pixels, at least; larger when the triangles of the surface are larger on screen
+QUICK_CELL = 4
+
+
+def quick_mask(points, width, height, cell):
+    """(rows, columns) bool of the cells of cell px a surface covers, from its vertices (n, 2) in device pixels: each
+    vertex marks its cell, the marks are widened by one cell (the vertices of a mesh lie closer than a cell apart).
+    numpy only — the triangles one by one in QPainter cost too much for a frame of a moving view."""
+    import numpy as np
+
+    rows, columns = max(1, -(-int(height) // cell)), max(1, -(-int(width) // cell))
+    mask = np.zeros((rows, columns), bool)
+    if not len(points):
+        return mask
+    ix, iy = (points[:, 0] // cell).astype(int), (points[:, 1] // cell).astype(int)
+    inside = (ix >= 0) & (ix < columns) & (iy >= 0) & (iy < rows)
+    mask[iy[inside], ix[inside]] = True
+    grown = mask.copy()
+    grown[1:, :] |= mask[:-1, :]
+    grown[:-1, :] |= mask[1:, :]
+    grown[:, 1:] |= mask[:, :-1]
+    grown[:, :-1] |= mask[:, 1:]
+    return grown
+
+
+def _erase_quickly(self, q):
+    """erase_under_surface of a moving view: the cells of quick_mask (the cell about as large as the long edges of
+    the first triangles on screen), not the triangles themselves."""
+    import numpy as np
+    from PySide6.QtGui import QImage
+
+    s = self.surface
+    if not s or not self.molecule or self.molecule.atoms != s['atoms'] or not s.get('meshes'):
+        return
+    device = q.device()
+    ratio = device.devicePixelRatioF() if hasattr(device, 'devicePixelRatioF') else 1.0
+    points, cell = [], QUICK_CELL
+    for mesh in s['meshes']:
+        xy = self.project_vertices(mesh.vertices, ratio)[:, :2]
+        points.append(xy)
+        tri = mesh.triangles[:200]
+        if len(tri):
+            edge = np.percentile(np.linalg.norm(xy[tri[:, 0]] - xy[tri[:, 1]], axis=1), 90)
+            cell = max(cell, int(np.ceil(edge)))
+    width, height = round(self.width() * ratio), round(self.height() * ratio)
+    mask = quick_mask(np.concatenate(points), width, height, cell)
+    alpha = np.ascontiguousarray(np.where(mask, 255, 0).astype(np.uint8))
+    layer = QImage(alpha.data, alpha.shape[1], alpha.shape[0], alpha.shape[1], QImage.Format.Format_Alpha8)
+    q.save()
+    q.setCompositionMode(QPainter.CompositionMode.CompositionMode_DestinationOut)
+    q.setOpacity(self.SURFACE_VEIL)
+    q.drawImage(QRectF(0, 0, alpha.shape[1] * cell / ratio, alpha.shape[0] * cell / ratio), layer)
     q.restore()
 
 
