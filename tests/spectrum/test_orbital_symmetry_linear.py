@@ -90,3 +90,22 @@ def test_against_the_labels_of_orca(name):
 def test_the_label_shows_the_group():
     found = osym.label(_read('CO2'))
     assert found.point_group == 'D∞h' and found.orbitals[-1].symmetry
+
+
+@pytest.mark.parametrize('name, mixed, label', [('N2', [4, 5, 6], '3σg+1πu'), ('CO2', [6, 7, 8], '3σu+1πu')])
+def test_a_mixed_set_of_a_linear_molecule(name, mixed, label):
+    """ORCA keeps σ and π apart; a set mixed by hand (the same energy, an orthogonal rotation of the three) stands for
+    what another program may give: one composite label, the numbers of the rest as before."""
+    orbital_set = _read(name)
+    before = [o.symmetry for o in osym.from_geometry(orbital_set)[0].orbitals]
+    rotation, _ = np.linalg.qr(np.random.default_rng(5).normal(size=(3, 3)))
+    coefficients = orbital_set.coefficients.copy()
+    coefficients[:, mixed] = coefficients[:, mixed] @ rotation
+    energy = orbital_set.orbitals[mixed[0]].energy
+    orbitals = tuple(dataclasses.replace(o, energy=energy) if k in mixed else o
+                     for k, o in enumerate(orbital_set.orbitals))
+    found, _ = osym.from_geometry(dataclasses.replace(orbital_set, coefficients=coefficients, orbitals=orbitals))
+    after = [o.symmetry for o in found.orbitals]
+    assert [after[k] for k in mixed] == [label] * 3
+    assert sorted(label.split('+')) == sorted({before[k] for k in mixed})
+    assert all(a == b for k, (a, b) in enumerate(zip(after, before)) if k not in mixed)

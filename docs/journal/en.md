@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.277.0 — 1 December 2026
+
+- ### 0.277.0 — Composite labels of linear molecules
+
+Orbitals of different kinds with the same energy that the program mixed get a composite label for linear molecules too — 3σg+1πu.
+
+
 ## 0.276.0 — 1 December 2026
 
 - ### 0.276.0 — Accidentally degenerate orbitals

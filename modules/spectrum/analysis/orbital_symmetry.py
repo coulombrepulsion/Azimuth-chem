@@ -32,7 +32,7 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
 §4 SPECIFICATION
     complete(orbital_set) -> OrbitalSet (all the orbitals labelled, or the same set);
     characters(orbital_set, operations) -> (norbitals, noperations) array of ±1 or 0 (not an eigenfunction); OPERATIONS {class label: 3×3 matrix};
-    table(name) -> Table (classes, irreps, merged) | None; Linear(name, operations).identify(characters) -> index | None;
+    table(name) -> Table (classes, irreps, merged) | None; Linear(name, operations) — a table as Table;
     from_geometry(orbital_set, tol=0.1) -> (OrbitalSet with point_group, symmetry_source 'azimuth' | the same set,
     group | ''); assign_classes(name, operations, positions, atomic numbers) -> {class of the table: [operations]} |
     None; label(orbital_set) -> OrbitalSet (the labels of the file kept, «a» of C1 or none — from the geometry).
@@ -41,7 +41,7 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
     symmetry engine (table): a pair of complex conjugate representations there is one real one with the summed
     characters (as real orbitals carry it, n halved in the reduction), and classes such as C₃ and C₃², which only the
     complex characters tell apart, may be given either way. Linear molecules (C∞v, D∞h — Compass models them by a 12-fold
-    axis): Linear — |λ| from the character of the turn by 30°, σ⁻ by the plane through the axis, g/u by i. Not labelled:
+    axis): Linear — the table of σ⁺, σ⁻, π, δ … (g/u) on that group, a composite set of them too. Not labelled:
     more than symmetry.MAX_ATOMS atoms, a geometry symmetric beyond the tolerance of Compass (0.1 Å). Non-planar C2v and D2h have no single convention in the
     books: B₁ and B₂ (B₂ and B₃) may be swapped against another book — the window says the axes are Mulliken's.
 §7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py.
@@ -155,44 +155,39 @@ LAMBDA = 'σπδφγη'  # |λ| = 0, 1, 2 … — the projection of the angular 
 
 
 class Linear:
-    """The representations of a linear molecule from its 12-fold model group (symfind: C∞v as C₁₂v, D∞h as D₁₂h), one
-    operation per «class»: |λ| from the character of the rotation by 30° (1 for σ, 2 cos 30°λ for a pair), σ⁻ from the
-    plane through the axis, g/u from the inversion."""
+    """The table of a linear molecule on its 12-fold model group (symfind: C∞v as C₁₂v, D∞h as D₁₂h), one operation per
+    «class»: D∞h = C∞v × {E, i}. An operation R that keeps the axis u is in C∞v — a turn by φ (σ: 1, a pair of |λ|:
+    2 cos λφ) or a plane through the axis (σ⁺ 1, σ⁻ −1, a pair 0); one that turns u over is i·g with g = −R in C∞v, its
+    character ±χ(g) for g and u. The pairs |λ| = 1 … 5 are the real two-dimensional representations of C₁₂v, so the
+    reduction of Table works on it as on any table (a composite set too)."""
 
     def __init__(self, name, ops):
-        self.inversion = name == 'D∞h'
+        axis = next(_axis(R) for R in ops if _kind_angle(R) == ('C', 30))
+        kinds = []
+        for R in ops:
+            keeps = R @ axis @ axis > 0
+            g = R if keeps else -R
+            turn = np.linalg.det(g) > 0
+            phi = np.arccos(np.clip((np.trace(g) - 1) / 2, -1, 1)) if turn else 0.0
+            kinds.append((keeps, turn, phi))
+        parities = (1, -1) if name == 'D∞h' else (1,)
+        suffix = {1: 'g', -1: 'u'} if name == 'D∞h' else {1: ''}
+        irreps = []
+        for n in range(len(LAMBDA)):
+            for sign in ((1, -1) if n == 0 else (0,)):
+                for parity in parities:
+                    chars = []
+                    for keeps, turn, phi in kinds:
+                        if turn:
+                            base = 1.0 if n == 0 else 2 * np.cos(n * phi)
+                        else:  # a plane through the axis
+                            base = float(sign)
+                        chars.append(base if keeps else parity * base)
+                    label = LAMBDA[n] + ('⁻' if sign < 0 else '') + suffix[parity]
+                    irreps.append((label, tuple(chars), ''))
         self.classes = tuple((1, '', *_kind_angle(R)) for R in ops)
-        self.turn = next(k for k, R in enumerate(ops) if _kind_angle(R) == ('C', 30))
-        axis = _axis(ops[self.turn])
-        self.plane = next(k for k, R in enumerate(ops) if _kind_angle(R) == ('S', 0) and abs(_axis(R) @ axis) < 1e-6)
-        self.centre = next((k for k, R in enumerate(ops) if _same(R, -np.eye(3))), None)
-        parities = ('g', 'u') if self.inversion else ('',)
-        self.names = [f'{LAMBDA[0]}{sign}{p}' for sign in ('', '⁻') for p in parities] + \
-            [f'{LAMBDA[n]}{p}' for n in range(1, len(LAMBDA)) for p in parities]
-        self.irreps = tuple((n, (), '') for n in self.names)
-
-    def identify(self, chi):
-        dim = round(chi[0])
-        if dim not in (1, 2) or abs(chi[0] - dim) > 0.05:
-            return None
-        turn = chi[self.turn] / dim
-        n = int(round(np.degrees(np.arccos(np.clip(turn, -1, 1))) / 30))
-        if n >= len(LAMBDA) or abs(np.cos(np.radians(30 * n)) - turn) > 0.05 or (n == 0) != (dim == 1):
-            return None
-        name = LAMBDA[n]
-        if n == 0:
-            plane = chi[self.plane]
-            if abs(abs(plane) - 1) > 0.05:
-                return None
-            name += '' if plane > 0 else '⁻'
-        elif abs(chi[self.plane]) > 0.05:
-            return None
-        if self.inversion:
-            parity = chi[self.centre] / dim
-            if abs(abs(parity) - 1) > 0.05:
-                return None
-            name += 'g' if parity > 0 else 'u'
-        return self.names.index(name)
+        self.irreps = tuple(irreps)
+        self.merged = (False,) * len(irreps)
 
 
 def _plain(label):
@@ -492,8 +487,6 @@ def _characters(psi, moved, classes, group):
 def _composition(chi, group, size):
     """((representation, times), …) of a reducible set of size orbitals, or None: its reduction must be whole numbers
     whose dimensions add up to the size."""
-    if isinstance(group, Linear):
-        return None
     h = sum(count for count, *_ in group.classes)
     found, total = [], 0
     for index, ((_, chars, _), merged) in enumerate(zip(group.irreps, group.merged)):
@@ -510,9 +503,7 @@ def _composition(chi, group, size):
 
 def _reduced(chi, group):
     """The index of the one irreducible representation of characters chi, or None: n_i = (1/h) Σ g χ χ_i, halved for a
-    merged pair (its characters are the sum of two); a linear molecule — Linear.identify."""
-    if isinstance(group, Linear):
-        return group.identify(chi)
+    merged pair (its characters are the sum of two)."""
     h = sum(count for count, *_ in group.classes)
     counts = []
     for (_, chars, _), merged in zip(group.irreps, group.merged):
