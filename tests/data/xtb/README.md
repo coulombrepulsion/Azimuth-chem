@@ -13,6 +13,14 @@ dvb_ir.xyz, charges, wbo, g98.out, vibspectrum). Used by `tests/spectrum/test_xt
 multiplicity 2, the input of Sextant (`--gfn 2 --chrg 0 --uhf 1 --ohess`), xtb 6.7.1 of Azimuth on macOS, 2026-11-29
 (the MCP server, `azimuth_run`). The multiplicity of xtb — its «program call» (`tests/spectrum/test_thermo.py`).
 
+`collidine_student/` (2,4,6-trimethylpyridine) and `picoline_student/` (3-methylpyridine) — xtb «Оптимизация + частоты»
+(`--gfn 2 --ohess`) of a student, Azimuth 0.163.1 on macOS, 2026-11-29, sent with her report that the IR spectrum did
+not open by itself after the run (it did when `vibspectrum` was dragged in): the output, its input `.xyz` and the files
+xtb writes beside it (`xtbopt.xyz`, `xtbopt.log`, `g98.out`, `vibspectrum`, `charges`, `wbo`; the collidine also
+`xtbhess.xyz` — one significant imaginary frequency, a methyl). The folder of the user in «program call» is replaced
+by `/Users/student/Documents/Azimuth`. The collidine's output has the stderr of xtb mixed in («normal termination of
+xtb» after «finished run»). Used by `tests/projects/test_xtb_result_in_project.py`.
+
 ## Licence of the data (cclib)
 
 BSD 3-Clause License
