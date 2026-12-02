@@ -190,6 +190,8 @@ class NistWindow(QDialog):
     def problem(error):
         from modules.compass.chemistry import pubchem
 
+        if isinstance(error, nist.RateLimited):
+            return tr('NIST просит подождать: слишком много запросов подряд. Повторите через минуту.')
         if isinstance(error, ValueError):
             return str(error)
         why = pubchem.reason(error)

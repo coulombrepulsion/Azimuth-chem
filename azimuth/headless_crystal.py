@@ -223,8 +223,9 @@ def prepare(program, spec, settings=None, root=None):
     if order not in ('', 'afm'):
         raise ValueError("order: '' or 'afm'")
     if order == 'afm':
-        whole = _computed(base, primitive, (1, 1, 1))[0]
-        changes['magnetic'] = magnetism.afm_signs(whole, supercell)
+        # the signs of the cell computed, as the panel (QePanel.magnetic_signs): afm_signs reads the copy of the cell an
+        # atom is in from its fraction in the supercell — those of the cell itself put every atom in the copy 0
+        changes['magnetic'] = magnetism.afm_signs(computed, supercell)
         changes['spin'] = program != 'cp2k'  # CP2K: the two kinds carry the moments (QePanel.options)
     if program == 'cp2k':
         if 'cutoff' not in changes:

@@ -103,3 +103,51 @@ def test_the_request_names_a_browser():
     made = nist.request(nist.search_url('caffeine'))
     assert 'Mozilla' in made.get_header('User-agent') and 'Python-urllib' not in made.get_header('User-agent')
     assert made.full_url.startswith('https://webbook.nist.gov/cgi/cbook.cgi?Name=caffeine')
+
+
+# the page of ethanol as the WebBook gives it (abridged): the links of the isotopologues come first
+ETHANOL = """<html><body><h1 id="Top">Ethanol</h1><ul>
+<li><strong>Isotopologues:</strong><ul>
+<li><a href="/cgi/cbook.cgi?ID=C1516081&amp;Units=SI">[2H6]ethanol</a></li>
+<li><a href="/cgi/cbook.cgi?ID=C1624368&amp;Units=SI">Ethan-d5-ol</a></li></ul></li>
+<li><strong>Other data available:</strong><ul>
+<li><a href="/cgi/cbook.cgi?ID=C64175&amp;Units=SI&amp;Mask=1#Thermo-Gas">Gas phase thermochemistry data</a></li>
+<li><a href="/cgi/cbook.cgi?ID=C64175&amp;Units=SI&amp;Mask=80#IR-Spec">IR Spectrum</a></li></ul></li>
+</ul></body></html>"""
+
+
+def test_the_compound_of_its_own_page_not_an_isotopologue():
+    assert nist.compounds(ETHANOL) == [('C64175', 'Ethanol')]
+    without_data = ETHANOL.replace('&amp;Mask=1', '').replace('&amp;Mask=80', '')
+    assert nist.compounds(without_data) == [('C64175', 'Ethanol')]  # the most frequent one
+
+
+def test_the_rate_limit_is_waited_once_then_said(monkeypatch):
+    monkeypatch.setattr(nist, 'RETRY', 0)
+    monkeypatch.setattr(nist, 'PAUSE', 0)
+    limited = '##TITLE=Rate limit exceeded.\n##END=\n'
+    answers = iter([limited, JCAMP, limited, limited])
+
+    def pages(query):
+        return next(answers) if query.get('Index') == '0' else '##TITLE=Spectrum not found.\n##END=\n'
+
+    urlopen, asked = server(pages)
+    found = nist.spectra('C58082', 'IR', urlopen=urlopen)  # waited, then read: not «no spectrum»
+    assert len(found) == 1 and sum('Index=0' in a for a in asked) == 2
+    try:
+        nist.spectrum('C58082', 'IR', 0, urlopen=urlopen)
+    except nist.RateLimited:
+        pass
+    else:
+        raise AssertionError('the rate limit read as no spectrum')
+
+
+def test_the_spectra_are_asked_with_a_pause(monkeypatch):
+    waits = []
+
+    def pages(query):
+        return JCAMP if query['Index'] in ('0', '1') else '##TITLE=Spectrum not found.\n##END=\n'
+
+    urlopen, _asked = server(pages)
+    assert len(nist.spectra('C58082', 'IR', urlopen=urlopen, sleep=waits.append)) == 2
+    assert waits == [nist.PAUSE, nist.PAUSE]

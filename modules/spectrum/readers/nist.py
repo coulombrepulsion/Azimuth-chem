@@ -19,7 +19,11 @@
     compounds(html) -> [(ident, name)]; search(text, timeout, urlopen) -> [(ident, name)].
     spectrum(ident, kind, index, …) -> the text of the JCAMP-DX or None; spectra(ident, kind, limit=6, …) ->
       [(index, description, text)] — the description from ##STATE, ##SAMPLING PROCEDURE, ##ORIGIN, ##TITLE.
-    KINDS {'IR', 'UVVis'}. Network errors are raised (the window says them as for PubChem).
+    KINDS {'IR', 'UVVis'}. Network errors are raised (the window says them as for PubChem); the answer «Rate limit
+      exceeded» (or HTTP 429) — once more after RETRY seconds, then RateLimited.
+    The page of one compound links its isotopologues (ethanol: [2H6]ethanol C1516081 first) — its own identifier is
+      that of the links of its own data (…&Mask=…), else the most frequent one. spectra waits PAUSE seconds between
+      the files: the WebBook limits the rate of the requests.
 §6 NOTES
     Only the words of the search and the identifier of the compound are sent — no structure, no file of the user.
 §7 TESTS
@@ -28,6 +32,7 @@
 
 import html as html_lib
 import re
+import time
 import urllib.error
 import urllib.parse
 
@@ -35,6 +40,9 @@ BASE = 'https://webbook.nist.gov/cgi/cbook.cgi'
 PAGE = 'https://webbook.nist.gov/cgi/cbook.cgi?ID={}&Units=SI'
 KINDS = ('IR', 'UVVis')
 NOT_FOUND = 'spectrum not found'
+RATE_LIMIT = 'rate limit exceeded'
+PAUSE = 0.5
+RETRY = 3.0
 ELEMENT = r'(?:A[cglmrstu]|B[aehikr]?|C[adeflmnorsu]?|D[bsy]|E[rsu]|F[elmr]?|G[ade]|H[efgos]?|I[nr]?|Kr?|L[airuv]|' \
           r'M[cdgnot]|N[abdehiop]?|O[gs]?|P[abdmortu]?|R[abefghnu]|S[bcegimnr]?|T[abcehilms]|U|V|W|Xe|Yb?|Z[nr])'
 
@@ -47,6 +55,10 @@ HEADERS = {
     'Accept': 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.8',
 }
+
+
+class RateLimited(Exception):
+    """The WebBook asks to wait: too many requests."""
 
 
 def request(url):
@@ -91,8 +103,12 @@ def compounds(page):
     """The compounds of an answer of the search: the list, or the one compound of its own page."""
     heading = re.search(r'<h1[^>]*id=["\']Top["\'][^>]*>(.*?)</h1>', page, re.S | re.I)
     if heading:
-        ident = re.search(r'[?&;]ID=([A-Z]\d+)', page)
-        return [(ident.group(1), _text(heading.group(1)))] if ident else []
+        own = re.findall(r'[?&;]ID=([A-Z]\d+)(?:&amp;|&)[^"\']*Mask=', page)
+        idents = own or re.findall(r'[?&;]ID=([A-Z]\d+)', page)
+        if not idents:
+            return []
+        # the links of the isotopologues come before those of the data of the compound itself
+        return [(max(idents, key=idents.count), _text(heading.group(1)))]
     found, seen = [], set()
     for ident, name in re.findall(r'<li>\s*<a\s+href=["\'][^"\']*cbook\.cgi\?ID=([A-Z]\d+)[^"\']*["\']\s*>(.*?)</a>',
                                   page, re.S | re.I):
@@ -102,9 +118,25 @@ def compounds(page):
     return found
 
 
-def _read(url, timeout, urlopen):
-    with urlopen(url, timeout) as response:
-        return response.read().decode('utf-8', 'replace')
+def _once(url, timeout, urlopen):
+    try:
+        with urlopen(url, timeout) as response:
+            text = response.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as error:
+        if error.code == 429:
+            return None
+        raise
+    return None if RATE_LIMIT in text[:400].lower() else text
+
+
+def _read(url, timeout, urlopen, sleep=time.sleep):
+    text = _once(url, timeout, urlopen)
+    if text is None:  # read as «no spectrum» it cut the list short, and the same compound had spectra a minute later
+        sleep(RETRY)
+        text = _once(url, timeout, urlopen)
+    if text is None:
+        raise RateLimited(url)
+    return text
 
 
 def search(text, timeout=20.0, urlopen=_urlopen):
@@ -141,9 +173,11 @@ def describe(text):
     return ' · '.join(parts) or labels.get('TITLE', '')
 
 
-def spectra(ident, kind='IR', limit=6, timeout=20.0, urlopen=_urlopen):
+def spectra(ident, kind='IR', limit=6, timeout=20.0, urlopen=_urlopen, sleep=time.sleep):
     found = []
     for index in range(limit):
+        if index:
+            sleep(PAUSE)
         text = spectrum(ident, kind, index, timeout, urlopen)
         if text is None:
             break

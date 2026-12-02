@@ -100,6 +100,22 @@ def test_the_inputs_of_cp2k():
     assert own.atoms == 8 and '      CUTOFF 600' in own.steps[0][2]
 
 
+NICKEL_OXIDE = ("data_NiO\n_cell_length_a 4.177\n_cell_length_b 4.177\n_cell_length_c 4.177\n_cell_angle_alpha 90\n"
+                "_cell_angle_beta 90\n_cell_angle_gamma 90\n_symmetry_space_group_name_H-M 'F m -3 m'\nloop_\n"
+                "_atom_site_label\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\nNi1 0 0 0\nO1 0.5 0.5 0.5\n")
+
+
+@pytest.mark.parametrize('supercell, up', [(None, 32), ([2, 1, 1], 1)])
+def test_the_antiferromagnetic_order_of_cp2k(supercell, up):
+    # AFM-II of NiO in the Γ supercell CP2K is given (4 × 4 × 4 of the primitive cell) and in 2 × 1 × 1: half of the Ni
+    # of the cell computed up, half down (the signs once came from the cell itself: all in the copy 0, refused)
+    settings = {'task': 'Энергия', 'order': 'afm', 'hubbard': 'Ni 6'}
+    if supercell:
+        settings['supercell'] = supercell
+    text = hc.preview('cp2k', {'cif': NICKEL_OXIDE}, settings)[cp2k_inputs.INPUT]
+    assert text.count('\n      Ni1 ') == text.count('\n      Ni2 ') == up and '&DFT_PLUS_U' in text
+
+
 def test_the_job_written(tmp_path, library, monkeypatch):
     tools = tmp_path / 'tools'
     program = install_tools.qe_prefix(tools) / 'bin' / 'pw.x'

@@ -1265,6 +1265,7 @@
  "Установка уже идёт.": "The installation is already running.",
  "Ставлю программы для расчёта… (лог — .tools/install.log)": "Installing the calculation programs… (log: .tools/install.log)",
  "Программы для расчёта установлены.": "The calculation programs are installed.",
+  "NIST просит подождать: слишком много запросов подряд. Повторите через минуту.": "NIST asks to wait: too many requests in a row. Try again in a minute.",
   "Характеры неприводимых представлений точечных групп (оси как у Коттона: у C2v плоскость σv(xz)) и координаты x, y, z и вращения Rx, Ry, Rz, по которым они преобразуются. Пара комплексно сопряжённых представлений (C3, C4, S4, T…) — две строки с ε; в разложении она — одно вещественное E с суммой их характеров, как его несут вещественные орбитали.": "Characters of the irreducible representations of the point groups (axes as in Cotton: the plane σv(xz) of C2v) and the coordinates x, y, z and rotations Rx, Ry, Rz they transform as. A pair of complex conjugate representations (C3, C4, S4, T…) is two rows with ε; in the reduction it is one real E with the sum of their characters, as real orbitals carry it.",
   "Классов бесконечно много (поворот на любой угол Φ): разложения нет — для орбиталей Азимут берёт ось 12-го порядка.": "There are infinitely many classes (a rotation by any angle Φ): no reduction — for orbitals Azimuth uses a 12-fold axis.",
   "Подписать приближённо в группе {} (геометрия отклоняется от симметричной до {} Å)": "Label approximately in group {} (the geometry is off the symmetric one by up to {} Å)",

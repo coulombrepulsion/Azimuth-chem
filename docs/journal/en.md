@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.283.1 — 1 December 2026
+
+- ### 0.283.1 — NIST spectrum search
+
+«Find in NIST…» takes the compound itself, not its deuterated analogue (benzene used to give the spectrum of C₆D₆), and no longer loses spectra when NIST asks to wait.
+
+
 ## 0.283.0 — 1 December 2026
 
 - ### 0.283.0 — η²-Alkenes and alkynes against the CSD
