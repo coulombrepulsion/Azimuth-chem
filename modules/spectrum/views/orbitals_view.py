@@ -15,6 +15,7 @@ from pathlib import Path
 from PySide6.QtCore import QPointF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QFileDialog,
@@ -167,9 +168,20 @@ class OrbitalsDialog(QDialog):
         self.density_dialog = None
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle(tr('Азимут · Орбитали · ') + source)
-        from modules.spectrum.analysis.orbital_symmetry import label
+        import numpy as np
 
+        from modules.spectrum.analysis.orbital_symmetry import approximate, label
+
+        given = orbital_set
         orbital_set = label(orbital_set)  # the representations of the orbitals: of the file or from the geometry
+        self.strict_set = orbital_set
+        # a geometry a little off its group leaves the orbitals unlabelled: the labels «≈» of that group, on request
+        self.approximate = None
+        if orbital_set.symmetry_source != 'program' and any(not o.symmetry for o in orbital_set.orbitals):
+            try:
+                self.approximate = approximate(given)
+            except (ValueError, np.linalg.LinAlgError):
+                self.approximate = None
         self.resize(900, 620)
         self.orbital_set = orbital_set
         self.show_cube = show_cube
@@ -191,25 +203,28 @@ class OrbitalsDialog(QDialog):
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
         self.group_row = None
-        if orbital_set.point_group:  # the labels of the orbitals and the table of their group
-            from azimuth import character_tables
-
+        self.approximate_box = None
+        if orbital_set.point_group or self.approximate:  # the labels of the orbitals and the table of their group
             self.group_row = QHBoxLayout()
-            group = orbital_set.point_group
-            text = (tr('Симметрия орбиталей — в точечной группе {} (определена Азимутом по геометрии, оси по '
-                       'Малликену).') if orbital_set.symmetry_source == 'azimuth' else
-                    tr('Симметрия орбиталей — в точечной группе {}.'))
-            self.group_label = QLabel(text.format(group), self)
+            self.group_label = QLabel(self)
             self.group_label.setWordWrap(True)
-            self.group_row.addWidget(self.group_label)
+            self.group_row.addWidget(self.group_label, 1)
             self.characters_button = QPushButton(tr('Таблица характеров…'), self)  # a parent: no window of its own
             self.characters_button.setToolTip(tr('Справочник: таблица характеров группы, в которой подписаны '
                                                  'орбитали'))
-            self.characters_button.setVisible(group in character_tables.GROUPS)
             self.characters_button.clicked.connect(self.show_characters)
             self.group_row.addWidget(self.characters_button)
-            self.group_row.addStretch(1)
             layout.addLayout(self.group_row)
+            if self.approximate:
+                _, group, deviation = self.approximate
+                self.approximate_box = QCheckBox(
+                    tr('Подписать приближённо в группе {} (геометрия отклоняется от симметричной до {} Å)').format(
+                        group, f'{deviation:.2f}'), self)
+                self.approximate_box.setToolTip(tr('Метки «≈»: вес одного представления группы в орбитали не '
+                                                   'меньше 0,9; набор близких по энергии орбиталей — составная метка'))
+                self.approximate_box.toggled.connect(self.use_approximate)
+                layout.addWidget(self.approximate_box)
+            self._show_group()
         row = QHBoxLayout()
         self.table = QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels(
@@ -317,6 +332,28 @@ class OrbitalsDialog(QDialog):
         self.hide()
         self.to_compass(self.orbital_set, self.source, tab, state)
         return True
+
+    def _show_group(self):
+        from azimuth import character_tables
+
+        group = self.orbital_set.point_group
+        if self.orbital_set.symmetry_source == 'approximate':
+            text = tr('Симметрия орбиталей — приближённо, в точечной группе {}.')
+        elif self.orbital_set.symmetry_source == 'azimuth':
+            text = tr('Симметрия орбиталей — в точечной группе {} (определена Азимутом по геометрии, оси по '
+                      'Малликену).')
+        elif group:
+            text = tr('Симметрия орбиталей — в точечной группе {}.')
+        else:
+            text = tr('Точной симметрии у геометрии нет.')
+        self.group_label.setText(text.format(group))
+        self.characters_button.setVisible(group in character_tables.GROUPS)
+
+    def use_approximate(self, on):
+        """The labels «≈» of the group within 0.3 Å, or those of the exact symmetry."""
+        self.orbital_set = self.approximate[0] if on else self.strict_set
+        self._show_group()
+        self.fill()
 
     def show_characters(self):
         from azimuth.handbook_window import open_handbook

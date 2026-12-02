@@ -34,6 +34,7 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
     characters(orbital_set, operations) -> (norbitals, noperations) array of ±1 or 0 (not an eigenfunction);
     OPERATIONS {class label: 3×3 matrix}; table(name) -> Table (classes, irreps, merged) | None;
     Linear(name, operations) — a table as Table; group_of(molecule, tol) -> {'name', 'operations', 'centre'} | {'err'};
+    approximate(orbital_set) -> (OrbitalSet labelled «≈…», symmetry_source 'approximate', group, deviation Å) | None;
     from_geometry(orbital_set, tol=0.1) -> (OrbitalSet with point_group, symmetry_source 'azimuth' | the same set,
     group | ''); assign_classes(name, operations, positions, atomic numbers) -> {class of the table: [operations]} |
     None; label(orbital_set) -> OrbitalSet (the labels of the file kept, «a» of C1 or none — from the geometry).
@@ -44,11 +45,14 @@ degenerate representations (e, t) of the non-abelian groups too; label() — wha
     complex characters tell apart, may be given either way. Linear molecules (C∞v, D∞h — Compass models them by a
     12-fold axis): Linear — the table of σ⁺, σ⁻, π, δ … (g/u) on that group, a composite set of them too. More than
     symmetry.MAX_ATOMS atoms (up to LARGE): _large — the operations from the pairs of atoms, named and made exact as
-    Compass would; checked to give Compass's group and matrices on every molecule Compass takes. Not labelled: a
-    geometry symmetric beyond the tolerance of Compass (0.1 Å); a set of orbitals mixed with others beyond DEGENERATE
+    Compass would; checked to give Compass's group and matrices on every molecule Compass takes. A geometry symmetric
+    only within 0.3 Å, or one whose orbitals the exact labels leave out: approximate — projections on the group within
+    APPROXIMATE, «≈» (the orbital window offers them with a checkbox). Not labelled exactly: a geometry symmetric
+    beyond the tolerance of Compass (0.1 Å); a set of orbitals mixed with others beyond DEGENERATE
     (a few of the 150 C 1s of C₁₅₀H₃₀). Non-planar C2v and D2h have no single convention in the books: B₁ and B₂ (B₂
     and B₃) may be swapped against another book — the window says the axes are Mulliken's.
-§7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py, _groups.py, _linear.py, _large.py.
+§7 TESTS tests/spectrum/test_orbital_symmetry.py, test_orbital_symmetry_geometry.py, _groups.py, _linear.py, _large.py,
+    _approximate.py.
 """
 
 import re
@@ -781,3 +785,118 @@ def label(orbital_set):
         return from_geometry(orbital_set)[0]
     except (ValueError, np.linalg.LinAlgError):  # a structure the analysis of symmetry does not take
         return orbital_set
+APPROXIMATE = 0.3  # Å: the tolerance of the group of approximate labels
+WEIGHT = 0.9  # the least weight of one representation in an orbital labelled approximately
+EXACT = 1e-3  # Å: a geometry this close to the symmetrised one needs no approximate labels
+APPROXIMATE_POINTS = 60  # points about the atoms, then all their images under the group
+CLUSTER = 0.02  # Eh: orbitals closer are one run for a composite approximate label
+SPLIT = 0.05  # Eh: the partners of a degenerate set split by the distortion are closer
+
+
+def approximate(orbital_set):
+    """(OrbitalSet labelled «≈3a₁», group, largest distance in Å of an atom from the symmetrised structure) or None:
+    the group of the molecule within APPROXIMATE (Compass, as group_of), when the geometry is not symmetric to EXACT.
+    An orbital of a structure a little off its group is a little off every representation: its weights
+    w_Γ = (d_Γ / h) Σ_R χ_Γ(R) ⟨ψ|Rψ⟩ / ⟨ψ|ψ⟩ (d_Γ 1 for a merged pair) add up to 1, and the one of them at or above
+    WEIGHT labels it; the inner product is a sum over the points about the atoms and all their images, so that it is
+    the same for ψ and Rψ (the weights are then non-negative and add up to 1 exactly). Numbers by kind in the order of
+    energy, d_Γ orbitals one number."""
+    from azimuth.core import Z as ATOMIC
+    from modules.spectrum.readers.orbital_files import mulliken
+
+    molecule = orbital_set.molecule
+    found = group_of(molecule, APPROXIMATE)
+    name = found.get('name', '')
+    if 'err' in found or name in ('', 'C1'):
+        return None
+    ops = [np.array(g, dtype=float) for g in found['operations']]
+    centre = np.array(found['centre'])
+    rel = np.array([a.position for a in molecule.atoms], dtype=float) - centre
+    symbols = [a.symbol for a in molecule.atoms]
+    elements = [np.array([k for k, x in enumerate(symbols) if x == s]) for s in sorted(set(symbols))]
+    images = [_image(R, rel, elements, APPROXIMATE) for R in ops]
+    if any(image is None for image in images):
+        return None
+    averaged = sum(rel[image] @ R for R, image in zip(ops, images)) / len(ops)
+    deviation = float(np.linalg.norm(averaged - rel, axis=1).max())
+    if deviation < EXACT:
+        return None
+    if name in LINEAR:
+        group, classes = Linear(name, ops), {k: [k] for k in range(len(ops))}
+    else:
+        group = table(name)
+        classes = None if group is None else assign_classes(name, ops, averaged, [ATOMIC.get(s, 0) for s in symbols])
+    if classes is None:
+        return None
+    from modules.compass.chemistry.geometry_tools import BOHR
+
+    product = _products(ops)
+    identity = next(j for j, R in enumerate(ops) if _same(R, np.eye(3)))
+    inverse = [row.index(identity) for row in product]
+    rng = np.random.default_rng(20261202)
+    centres = np.asarray(orbital_set.centres, dtype=float)
+    c = centre / BOHR
+    base = centres[rng.integers(len(centres), size=APPROXIMATE_POINTS)] + \
+        rng.normal(scale=1.2, size=(APPROXIMATE_POINTS, 3))
+    points = np.concatenate([(base - c) @ R.T + c for R in ops])  # block g: g·p
+    psi = gto.basis_at(orbital_set.shells, centres, points) @ orbital_set.coefficients
+    blocks = psi.reshape(len(ops), APPROXIMATE_POINTS, -1)
+    norm = np.einsum('gpn,gpn->n', blocks, blocks)
+    # (Rψ)(g·p) = ψ(R⁻¹ g · p): the block of R⁻¹g
+    overlap = np.array([np.einsum('gpn,gpn->n', blocks, blocks[[product[inverse[r]][g] for g in range(len(ops))]])
+                        for r in range(len(ops))]) / np.where(norm > 0, norm, 1)
+    where = {j: t for t, members in classes.items() for j in members}
+    weights = []
+    for (_, chars, _), merged in zip(group.irreps, group.merged):
+        d = 1 if merged else round(chars[0])
+        weights.append(d / len(ops) * sum(chars[where[r]] * overlap[r] for r in range(len(ops))))
+    weights = np.array(weights)  # (irreps, orbitals)
+    names = [mulliken(n) for n, _, _ in group.irreps]
+    sizes = [2 if merged else round(chars[0]) for (_, chars, _), merged in zip(group.irreps, group.merged)]
+    orbitals = orbital_set.orbitals
+    kinds = [int(np.argmax(weights[:, n])) if weights[:, n].max() >= WEIGHT else None for n in range(len(orbitals))]
+    # units in the order of energy: one orbital of one kind, or a run of orbitals close in energy with one of them
+    # unlabelled (the six 1s of benzene, localised by the distortion) whose summed weights are whole numbers
+    units, n = [], 0
+    while n < len(orbitals):
+        end = n + 1
+        while end < len(orbitals) and orbitals[end].spin == orbitals[n].spin and \
+                orbitals[end].energy - orbitals[end - 1].energy < CLUSTER:
+            end += 1
+        run = list(range(n, end))
+        total = weights[:, run].sum(axis=1)
+        whole = np.round(total)
+        if any(kinds[k] is None for k in run) and len(run) > 1 and np.abs(total - whole).max() < 0.15 and \
+                whole.sum() == len(run):
+            units.append((run, [(kind, int(m)) for kind, m in enumerate(whole) if m]))
+        else:
+            units += [([k], None if kinds[k] is None else [(kinds[k], 1)]) for k in run]
+        n = end
+    labels = [''] * len(orbitals)
+    counts, open_ = {}, {}  # open_: (spin, kind) -> [number, members, energy of the first]
+    for members, parts in units:
+        if parts is None:
+            continue
+        spin = orbitals[members[0]].spin
+        texts = []
+        for kind, m in parts:
+            key = (spin, kind)
+            if len(members) == 1:
+                current = open_.get(key)
+                energy = orbitals[members[0]].energy
+                if current and current[1] < sizes[kind] and energy - current[2] < SPLIT:
+                    current[1] += 1  # the partner of a degenerate set the distortion split
+                    texts.append(f'{current[0]}{names[kind]}')
+                    continue
+                counts[key] = counts.get(key, 0) + 1
+                open_[key] = [counts[key], 1, energy]
+                texts.append(f'{counts[key]}{names[kind]}')
+                continue
+            for _ in range(-(-m // sizes[kind])):  # whole sets of the kind in the run
+                counts[key] = counts.get(key, 0) + 1
+                texts.append(f'{counts[key]}{names[kind]}')
+            open_.pop(key, None)
+        for k in members:
+            labels[k] = '≈' + '+'.join(texts)
+    done = tuple(replace(o, symmetry=label) for o, label in zip(orbital_set.orbitals, labels))
+    return replace(orbital_set, orbitals=done, point_group=name, symmetry_source='approximate'), name, deviation

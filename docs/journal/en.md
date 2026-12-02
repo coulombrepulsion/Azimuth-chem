@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.279.0 — 1 December 2026
+
+- ### 0.279.0 — Approximate symmetry of the orbitals
+
+When the geometry is a little off the symmetric one and the exact labels leave orbitals empty, the orbitals window shows a checkbox: with it the orbitals are labelled approximately — «≈1a₁», «≈1e» — in the group the geometry is off by no more than 0.3 Å.
+
+
 ## 0.278.0 — 1 December 2026
 
 - ### 0.278.0 — Symmetry of the orbitals of large molecules

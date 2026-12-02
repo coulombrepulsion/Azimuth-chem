@@ -50,3 +50,28 @@ def test_the_checkbox_of_sextant(window, app):
         window.use_symmetry.setChecked(False)
         window.program.setCurrentIndex(0)
         window.dirty = False
+
+
+def test_the_approximate_labels(app):
+    # a geometry 0.06 Å off C3v: the exact labels leave the orbitals out, the checkbox gives those «≈» of C3v
+    from modules.spectrum.readers.orbital_files import read_orca
+    from modules.spectrum.views.orbitals_view import OrbitalsDialog
+
+    data = Path(__file__).resolve().parents[1] / 'data'
+
+    def _read(folder, name):
+        return read_orca((data / folder / f'{name}_HF_def2-SVP.out').read_text())
+
+    dialog = OrbitalsDialog(_read('orbital_symmetry_approximate', 'NH3_distorted'), 'NH3', lambda *a: None)
+    assert dialog.approximate_box is not None and not dialog.approximate_box.isChecked()
+    assert 'C3v' in dialog.approximate_box.text() and '0.06' in dialog.approximate_box.text()
+    assert dialog.table.item(0, 2).text() == ''
+    dialog.approximate_box.setChecked(True)
+    assert [dialog.table.item(r, 2).text() for r in range(5)] == ['≈1a₁', '≈2a₁', '≈1e', '≈1e', '≈3a₁']
+    assert 'приближённо' in dialog.group_label.text()
+    dialog.approximate_box.setChecked(False)
+    assert dialog.table.item(0, 2).text() == ''
+    dialog.close()
+    exact = OrbitalsDialog(_read('orbital_symmetry', 'NH3'), 'NH3', lambda *a: None)
+    assert exact.approximate_box is None  # nothing to offer
+    exact.close()
