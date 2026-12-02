@@ -370,7 +370,11 @@ def test_changelog_window_from_about(hub, app, monkeypatch):
     # the program tab is Quail's journal (docs/journal), not CHANGELOG.md; no editor's notes anywhere
     program, atlas = log.tabs.widget(0).toPlainText(), log.tabs.widget(1).toPlainText()
     # one tab per section — the program, the Atlas, Compass, Sextant, Spectrum
-    assert log.tabs.count() == 5 and '0.35.0' in program
+    # the latest minors only, the whole journal by «Вся история»
+    assert log.tabs.count() == 5 and '0.35.0' not in program and not log.full
+    log.history.click()
+    program, atlas = log.tabs.widget(0).toPlainText(), log.tabs.widget(1).toPlainText()
+    assert log.full and '0.35.0' in program
     # no line about CHANGELOG.md and no «Общее» headings; Quill with her notes and the title above the tabs;
     # the text justified
     assert 'Подробный технический журнал' not in program and '\nОбщее\n' not in '\n' + program + '\n'
@@ -386,7 +390,7 @@ def test_changelog_window_from_about(hub, app, monkeypatch):
     import modules.compass
 
     compass = log.tabs.widget(2).toPlainText()
-    assert 'VTK' in compass and modules.compass.__version__ in compass
+    assert 'VTK' in compass and not hasattr(modules.compass, '__version__')  # one version: that of the program
     log.close()
     # «Руководство»: the book (PDF) in the reader of the system; the dialog when the system opens nothing
     from PySide6.QtGui import QDesktopServices
@@ -419,13 +423,10 @@ def test_about_window_without_the_atlas(hub, app):
     # versions of the program and its sections, no «Атлас ещё загружается», no button for a citation
     hub.show_about()
     dialog = hub.about_dialog
-    import modules.compass, modules.sextant, modules.spectrum, azimuth  # noqa: E401
+    import azimuth
 
     line = dialog.versions.text()
-    for version in (azimuth.__version__, modules.compass.__version__, modules.sextant.__version__,
-                    modules.spectrum.__version__):
-        assert version in line
-    assert 'Секстант' in line and 'Спектр' in line and 'загружается' not in line
+    assert line == f'Программа {azimuth.__version__}' and 'загружается' not in line  # one version, no sections'
     assert dialog.motto.text() == 'ПРОЛОЖИТЕ КУРС К РЕЗУЛЬТАТУ'  # as on the home page
     assert '* Расчётные программы' in dialog.body.toPlainText() and 'azimuth-chem.com' in dialog.body.toPlainText()
     assert 'href="https://www.azimuth-chem.com/"' in dialog.body.toHtml()  # the site a link (0.248.11)
@@ -1370,6 +1371,17 @@ def test_the_panel_of_the_site_has_the_background_of_the_program(app):
     assert "art.setAttribute('aria-hidden', 'true')" in rail
     assert rail.index('#siteRail .rArt{position:absolute') < rail.index('  #siteRail .rArt{display:none}')  # a phone: none
     assert "art.style.height = height + 'px'" in rail  # «#siteRail svg» would make it an icon of 22 px
+
+
+def test_the_journal_shown_is_its_latest_minors():
+    from hub.about import recent
+
+    text = ('# Журнал\n\nЗаметка.\n\n## 0.4.1 — 4\n\nD1.\n\n## 0.4.0 — 4\n\nD.\n\n## 0.3.0 — 3\n\nC.\n\n'
+            '## 0.2.0 — 2\n\nB.\n\n## Раньше\n\nСтарое.\n')
+    shown = recent(text, 2)  # 0.4.0 and 0.4.1 — one minor
+    assert 'Заметка.' in shown and 'D1.' in shown and 'D.' in shown and 'C.' in shown
+    assert 'B.' not in shown and 'Старое.' not in shown
+    assert recent(text, 5).count('## ') == 4  # the versions all, «Раньше» after them left out
 
 
 def test_the_entries_of_the_journal_do_not_creep_to_the_right():

@@ -52,17 +52,26 @@ JOURNAL = ROOT / 'docs' / 'journal'
 AUTHOR_NOTE = re.compile(r'^\s*Правки внесла Jane\b.*$', re.MULTILINE)
 
 
-def section_versions():
-    """(module name, version) of Compass, Sextant and Spectrum (modules/<name>/__init__.py)."""
-    import modules.compass
-    import modules.sextant
-    import modules.spectrum
+# «Что нового» shows the latest minors only: 600 entries of the whole journal are read by no one; «Вся история» — all
+RECENT = 10
 
-    return [
-        ('compass', getattr(modules.compass, '__version__', '')),
-        ('sextant', getattr(modules.sextant, '__version__', '')),
-        ('spectrum', getattr(modules.spectrum, '__version__', '')),
-    ]
+
+def recent(markdown, count=RECENT):
+    """The journal up to its count latest minors (0.283.0, 0.283.1 — one minor): the title and the notes on top, then
+    the «## version» blocks while their minors are among the count first ones."""
+    version = re.compile(r'^## (\d+\.\d+)\.\d+\b')
+    kept, minors = [], []
+    for line in markdown.splitlines():
+        found = version.match(line)
+        if found:
+            if found.group(1) not in minors:
+                minors.append(found.group(1))
+            if len(minors) > count:
+                break
+        elif line.startswith('## ') and minors:  # «## Раньше» and the like after the versions: old
+            break
+        kept.append(line)
+    return '\n'.join(kept).rstrip() + '\n'
 
 
 def justify(browser):
@@ -350,6 +359,7 @@ PROGRAM = {
         'atlas_tab': 'Атлас',
         'atlas_tech': 'Технические изменения Атласа',
         'latest': 'Последняя запись',
+        'history': 'Вся история',
         'journal_sub': 'Что нового в программе и в каждом её разделе.',
     },
     'en': {
@@ -374,6 +384,7 @@ PROGRAM = {
         'atlas_tab': 'Atlas',
         'atlas_tech': 'Technical changes of the Atlas',
         'latest': 'Latest entry',
+        'history': 'Whole history',
         'journal_sub': 'What is new in the program and in each of its sections.',
     },
     'zh': {
@@ -396,6 +407,7 @@ PROGRAM = {
         'atlas_tab': '图谱',
         'atlas_tech': '图谱的技术更改',
         'latest': '最新记录',
+        'history': '全部历史',
         'journal_sub': '程序及其各个部分的新变化。'
     },
 }
@@ -517,16 +529,15 @@ class ChangelogDialog(QDialog):
         self.tabs = QTabWidget()
         # the tabs begin where the round corner of the page ends, as the tabs elsewhere (0.248.14)
         self.tabs.setStyleSheet('QTabWidget::tab-bar {left: 10px;}')
-        parts = split_journal(read_localized(JOURNAL, language))  # Quail's journal, not CHANGELOG.md
-        # Quill with her notes and the title of the journal above the tabs (the title left the first tab)
-        title, parts['program'] = journal_title(parts['program'])
+        self.language, self.full = language, False
+        # Quill with her notes and the title of the journal (Quail's, not CHANGELOG.md) above the tabs
+        title, _rest = journal_title(split_journal(read_localized(JOURNAL, language))['program'])
         from azimuth import quill
 
         # a card — Quill with her journal, the title, a line about the journal, the latest entry and the versions of all
         # the sections (no blue strip — that is of the dialogs of Quill)
-        versions = dict(section_versions())
-        versions['program'] = azimuth.__version__
-        versions['atlas'] = ''  # the Atlas (on the site) gave its version when it was in the window
+        # one version of the program: the sections had their own and kept them while they changed every day
+        versions = {'program': azimuth.__version__}
         dark = self.palette().window().color().lightnessF() < 0.5
         accent = '#6ea2f0' if dark else '#2a62b8'
         card = QFrame()
@@ -596,15 +607,37 @@ class ChangelogDialog(QDialog):
             self.quill.setPixmap(notes)
         head.addWidget(self.quill, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(card)
-        self.pages = {}
+        self.pages, self.dark = {}, dark
         for key in SECTION_KEYS:
             page = journal_browser()
             page.setOpenExternalLinks(True)
-            body = parts[key]
-            if key != 'program' and versions.get(key):
-                body = f"*{words['version']} {versions[key]}*\n\n" + body
-            fill_journal(page, journal_page(body), '#2b333f' if dark else '#d8dce3')
-            if key == 'atlas':
+            page.setStyleSheet(f'QTextBrowser {{background: {tint}; border: none; border-radius: 10px; padding: 6px 10px;}}')
+            self.pages[key] = page
+            self.tabs.addTab(page, words['program_tab'] if key == 'program' else text[key])
+        self.program = self.pages['program']
+        self.fill()
+        layout.addWidget(self.tabs)
+        bottom = QHBoxLayout()
+        self.history = QPushButton(words['history'])
+        self.history.setCheckable(True)
+        self.history.toggled.connect(self.fill)
+        bottom.addWidget(self.history)
+        bottom.addStretch(1)
+        close = QPushButton(TEXT[language]['close'])
+        close.clicked.connect(self.accept)
+        bottom.addWidget(close)
+        layout.addLayout(bottom)
+
+    def fill(self, full=False):
+        """The tabs from the journal: its RECENT latest minors, or all of it («Вся история»)."""
+        words = PROGRAM[self.language]
+        self.full = bool(full)
+        journal = read_localized(JOURNAL, self.language)
+        parts = split_journal(journal if self.full else recent(journal))
+        _title, parts['program'] = journal_title(parts['program'])
+        for key, page in self.pages.items():
+            fill_journal(page, journal_page(parts[key]), '#2b333f' if self.dark else '#d8dce3')
+            if key == 'atlas' and self.full:
                 technical = ROOT / 'modules' / 'atlas' / 'atlas_v2' / 'CHANGELOG.md'
                 if technical.is_file():
                     page.append(f"<h2>{words['atlas_tech']}</h2>")
@@ -612,14 +645,7 @@ class ChangelogDialog(QDialog):
                     cursor.movePosition(QTextCursor.MoveOperation.End)
                     cursor.insertMarkdown(without_author_notes(technical.read_text(encoding='utf-8')))
             justify(page)
-            page.setStyleSheet(f'QTextBrowser {{background: {tint}; border: none; border-radius: 10px; padding: 6px 10px;}}')
-            self.pages[key] = page
-            self.tabs.addTab(page, words['program_tab'] if key == 'program' else text[key])
-        self.program = self.pages['program']
-        layout.addWidget(self.tabs)
-        close = QPushButton(TEXT[language]['close'])
-        close.clicked.connect(self.accept)
-        layout.addWidget(close, 0, Qt.AlignmentFlag.AlignRight)
+        return self.full
 
 
 class AboutDialog(QDialog):
@@ -672,7 +698,7 @@ class AboutDialog(QDialog):
         mfont.setLetterSpacing(QFont.SpacingType.PercentageSpacing, 114)
         self.motto.setFont(mfont)
         names.addWidget(self.motto)
-        # the versions of the program and of every section in the header, once (the table is gone)
+        # the version of the program in the header (the sections have none of their own)
         self.versions = QLabel(self.version_line())
         self.versions.setObjectName('subtitle')
         self.versions.setWordWrap(True)
@@ -722,11 +748,8 @@ class AboutDialog(QDialog):
         layout.addLayout(buttons)
 
     def version_line(self):
-        """Программа 0.55.0 · Атлас 2.14.0 · Компас 1.7.0 · Секстант 1.6.0 · Спектр 1.1.0"""
-        text = TEXT[self.language]
-        parts = [f"{text['program']} {azimuth.__version__}"]
-        parts += [f'{text[ident]} {version}' for ident, version in section_versions() if version]
-        return ' · '.join(parts)
+        """«Программа 0.284.0» — one version: the sections have none of their own."""
+        return f"{TEXT[self.language]['program']} {azimuth.__version__}"
 
     def html(self):
         words = PROGRAM[self.language]

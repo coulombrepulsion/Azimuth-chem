@@ -12,6 +12,4 @@
 # pages — optimization, frequencies (moving on the model), orbitals, QTAIM ☰ only when the tab has something for the
 # drawer SDF files with several molecules in tabs, PDB models as steps, SMILES and InChI of the structure own atom
 # labels (PDB residues among them), the dummy atom X the fields of the result panel are computed off the window thread
-# the versions of the sections stay below 1 until the first release (the user's wish): the major number 1 (2 for the
-# Atlas) is dropped and the next minor is taken — 1.15.2 → 0.16.0
-__version__ = '0.18.5'  # «Скрыть атомы H»
+# 

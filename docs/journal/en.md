@@ -1,5 +1,12 @@
 # What’s new — Quail’s notes
 
+## 0.284.0 — 1 December 2026
+
+- ### 0.284.0 — «What’s new»: the latest ten versions
+
+«What’s new» shows the latest ten versions, and the «Whole history» button the whole journal. The program now has one version: Compass, Sextant and Spectrum no longer have numbers of their own.
+
+
 ## 0.283.1 — 1 December 2026
 
 - ### 0.283.1 — NIST spectrum search

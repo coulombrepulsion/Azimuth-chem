@@ -13,8 +13,6 @@
 # thermochemistry finite at low temperatures; the multiplicity of GAMESS, NWChem, Q-Chem
 # big outputs are read in the background
 # orbitals and the density are computed off the window thread
-# the versions of the sections stay below 1 until the first release (the user's wish): the major number 1 (2 for the
-# Atlas) is dropped and the next minor is taken — 1.6.4 → 0.7.0
+# 
 # electronic circular dichroism (rotatory strengths of ORCA and Gaussian, the ECD curve)
 # the results of MOPAC (mopac.py: the output and its .aux)
-__version__ = '0.9.0'
