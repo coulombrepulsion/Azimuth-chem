@@ -3642,3 +3642,22 @@ def test_an_output_of_pw_x_opens_as_its_crystal(window, tmp_path, monkeypatch):
     window.opening_tool.open_path(str(Path(manifest).parent / 'calculations' / 'first' / 'pw.out'))
     assert not warned and Path(window.research_path()).resolve() == Path(manifest).resolve()
     assert window.crystal_results.run.folder.name == 'first' and window.crystal_results.runs.currentIndex() == 0
+
+
+def test_a_fragment_searched_in_a_crystal(window):
+    # benzoic acid of the examples: the carboxyl group — four in the cell, one row; the atoms of an O–H chosen on the
+    # model searched as a fragment; the row chosen is selected on the model
+    from modules.compass.actions import fragment_window
+
+    window.opening_tool.open_path(str(Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' /
+                                      'benzoic_acid.cif'))
+    shown = fragment_window.show(window)
+    shown.kind.setCurrentIndex(shown.kind.findData(0))  # the carboxyl group
+    rows = shown.search()
+    assert [r[:2] for r in rows] == [('C7, H2A, O1, O2', 4)] and '4 в ячейке' in shown.info.text()
+    shown.table.selectRow(0)
+    assert shown.mark_chosen() >= 0
+    shown.kind.setCurrentIndex(shown.kind.findData('chosen'))
+    window.viewer.set_selection([])
+    assert shown.search() is None and 'два атома' in shown.info.text()
+    shown.close()

@@ -330,7 +330,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
                   own('Блок 3 × 3 × 3', lambda: block((3, 3, 3))))
     from modules.compass.actions import (brillouin_window, crystal_code_window, crystal_dynamics, crystal_structure,
                                         adsorption_window, channels_window, defects_window, motif_window,
-                                        morphology_window,
+                                        fragment_window, morphology_window,
                                         packing_window,
                                         hirshfeld_window, pairs_window, planes_window, setting_window,
                                         shell_window, topology_window, voids_window, voronoi_window)
@@ -386,6 +386,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     interactions = menu('Межмолекулярные взаимодействия',
                         own('Контакты и водородные связи…', tool.show_contacts),
                         own('Найти контакт…', lambda: motif_window.show(studio)),  # a pair of elements, any distance
+                        own('Найти фрагмент…', lambda: fragment_window.show(studio)),  # a group or the atoms chosen
                         own('Поверхность Хиршфельда…', lambda: hirshfeld_window.show(studio)),
                         own('Энергии пар и каркас (xtb)…', lambda: pairs_window.show(studio)),
                         own('Молекулярная оболочка…', lambda: shell_window.show(studio)))  # Mercury

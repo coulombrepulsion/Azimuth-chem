@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.295.0 — 3 December 2026
+
+### Compass
+
+- ### 0.295.0 — Find a fragment in a crystal
+
+«Crystal → Intermolecular interactions → Find a fragment…» searches the whole crystal for a group — carboxyl, amide, nitro, hydroxyl, water, a benzene ring — or for the atoms selected on the model, and shows how many such places there are in the cell; the place chosen is selected on the model.
+
 ## 0.294.0 — 3 December 2026
 
 ### Sextant

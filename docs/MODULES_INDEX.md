@@ -164,6 +164,7 @@
 - `modules/compass/actions/dialog_openers.py` — Compass: the openers of three windows of Compass — the reaction path, the rotation about a bond, the search of conformers (were the mixins PathActions, TorsionActions, ConformerActions of the window — the roadmap of 2026-11-09, stage 5).
 - `modules/compass/actions/file_actions.py` — Compass: «Файл → Недавние файлы», «Перечитать файл» and «Сохранить несколько файлов».
 - `modules/compass/actions/fragment_actions.py` — Compass: the user's own fragments — save a group of the model, reuse it, share it.
+- `modules/compass/actions/fragment_window.py` — «Кристалл → Межмолекулярные взаимодействия → Найти фрагмент…»: a group (COOH, amide, nitro, rings, water…) or the atoms chosen on the model searched in the whole crystal (crystal_fragments.find) — a table of its places grouped by the lab…
 - `modules/compass/actions/hirshfeld_window.py` — «Кристалл → Поверхность Хиршфельда…»: the Hirshfeld surface of a molecule of the crystal on the model, coloured by d_norm, d_i or d_e, and its fingerprint plot with the shares of the contacts (crystal_hirshfeld), as in CrystalExplorer.
 - `modules/compass/actions/md_window.py` — «Расчёт → Шаги расчёта → RDF и MSD траектории…»: the radial distribution function with the running coordination number and the mean square displacement with the diffusion coefficient of a trajectory of GROMACS or LAMMPS (md_analysis.py),…
 - `modules/compass/actions/menu_actions.py` — ModelMenuTool (window.model_menu_tool, a part of the window; was the mixin ModelMenuActions of CompassWorkspace, split from it on 2026-11-08): the menus of the model of Compass — the menu of an atom, of a bond, of the choice, the fragmen…
@@ -233,6 +234,7 @@
 - `modules/compass/chemistry/crystal_energetics.py` — The ionic picture of a crystal: oxidation states, the Madelung energy, bond valence sums, Shannon radii and Pauling's rules, the packing of the ions, the cell computed against the cell of the file.
 - `modules/compass/chemistry/crystal_export.py` — The crystal to other programs: POSCAR of VASP, the extended XYZ of ASE and OVITO, the block as CIF in P 1.
 - `modules/compass/chemistry/crystal_field.py` — The electron density and the ELF of a crystal on its model: from the orbitals of CP2K (its Molden file, the Γ point of the cell computed), periodic.
+- `modules/compass/chemistry/crystal_fragments.py` — A fragment searched in a crystal — a functional group or the atoms chosen on the model — as a list and on the model (as the substructure search of Mercury's «Motif search»).
 - `modules/compass/chemistry/crystal_graphsets.py` — Graph sets of the hydrogen bonds of a crystal (Etter).
 - `modules/compass/chemistry/crystal_hirshfeld.py` — The Hirshfeld surface of a molecule in a crystal and its fingerprint plot (as CrystalExplorer — Mercury has none).
 - `modules/compass/chemistry/crystal_hydrogens.py` — The hydrogen atoms of an X-ray structure moved to their neutron distances — as Mercury does before it looks for contacts.
