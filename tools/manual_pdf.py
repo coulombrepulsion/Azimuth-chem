@@ -99,7 +99,7 @@ def output(lang):
 
 def sources(lang):
     """The files the book is made of, in a fixed order."""
-    files = [MANUAL / f'{lang}.md', Path(__file__).resolve()]
+    files = [MANUAL / f'{lang}.md', Path(__file__).resolve(), PLACES, ROOT / 'hub' / 'places.py']
     # the pictures this book shows (each language has its own: NAME.jpg, NAME-en.jpg, NAME-zh.jpg) — a new picture of
     # one book does not make the others old
     text = (MANUAL / f'{lang}.md').read_text(encoding='utf-8') if files[0].is_file() else ''
@@ -417,6 +417,7 @@ html { font-family: 'Inter Manual', 'Inter', 'Helvetica Neue', Arial, sans-serif
 body { margin: 0; hyphens: auto; -webkit-hyphens: auto; text-align: justify; font-feature-settings: "tnum" 0; }
 p { margin: 0 0 2.4mm; orphans: 3; widows: 3; }
 a { color: var(--accent); text-decoration: none; }
+a[href^="azimuth:"] { color: inherit; border-bottom: 1px dotted var(--accent); }  /* a place of the program */
 strong { font-weight: 600; }
 code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; background: #f1f3f7;
        padding: 0.05em 0.3em; border-radius: 2px; hyphens: none; white-space: nowrap; }
@@ -508,11 +509,21 @@ aside.tip { border-left-color: #2f9e60; background: var(--tip); }
 QUILL = ROOT / 'assets' / 'quill' / 'quill-notes.webp'  # Quill writing on a pile of books, on the cover (0.248.14)
 
 
+PLACES = MANUAL / 'places.json'  # the items of the menus the links lead to (tools/menu_places.py)
+
+
+def place_links(markdown, lang):
+    """0.286.0: the quoted paths that are items of the menus become links azimuth://menu/… (hub/places.link_markdown)."""
+    from hub import places
+
+    return places.link_markdown(markdown, lang, PLACES)
+
+
 def to_html(markdown, lang, version, pages=None, edition_date=''):
     """The whole book as one HTML page and its headings. pages: {heading id: page number} for the contents (else
     «000» — the room of three digits, so that the numbers of the second print take the same room)."""
     words = WORDS.get(lang, WORDS['ru'])
-    body, headings = body_html(markdown, lang)
+    body, headings = body_html(place_links(markdown, lang), lang)
     title = TITLES.get(lang, TITLES['ru'])
     toc = ['<nav class="toc"><h2>' + words['contents'] + '</h2><ol>']
     for h in headings:

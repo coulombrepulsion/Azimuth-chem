@@ -1,4 +1,5 @@
-"""Links azimuth://: a page of the site asks the installed program to open a molecule in Compass.
+"""Links azimuth://: a page of the site asks the installed program to open a molecule in Compass; the user manual asks it
+to open a section and show an item of its menus.
 
 §1 PURPOSE
     «Открыть в Компасе» of an Atlas topic worked only inside the program (a console message read by
@@ -27,9 +28,22 @@
        bundle or no lsregister — nothing is done.
     5. link_in(argv) — the first argument that begins with the scheme (any case), else None: the address as given,
        not yet checked.
+    7. Linux (0.286.0): a desktop entry of the user ~/.local/share/applications/azimuth-links.desktop with
+       «MimeType=x-scheme-handler/azimuth;» and «Exec=<command> %u» — the AppImage ($APPIMAGE), the built program, or
+       Python and gui_launcher.py — and the line «x-scheme-handler/azimuth=azimuth-links.desktop» in ~/.config/
+       mimeapps.list (the file xdg-mime writes), [Default Applications]; written when missing or different
+       (register_desktop), no rights of an administrator.
+    6. The manual (0.286.0): azimuth://open/<section> — a section of PLACE_SECTIONS opened; azimuth://menu/<section>/
+       <title>/<title>… — the section opened and the item of its menus with that Russian path shown, not run
+       (hub/places.py). Every title percent-encoded on its own (UTF-8; read decoded too), 1…8 titles of 1…120
+       characters, no control character, no «?», «#» or «\\»; the whole address at most 1200 characters. The address names no file and no command: the program
+       shows only an item its own menus have, and nothing when they have none (hub/window.open_link).
 §3 INTERFACE
-    SCHEME = 'azimuth'; MOLECULES; Link(action, key, name); parse(text) -> Link | None; address(key) -> str
-    (ValueError for a key not in MOLECULES); link_in(argv) -> str | None; command_line(executable, script=None) ->
+    SCHEME = 'azimuth'; MOLECULES; PLACE_SECTIONS; Link(action, key, name) — ('compass', molecule key, its name),
+    ('open', section, ''), ('menu', section, the Russian path joined by «/»); parse(text) -> Link | None; address(key) ->
+    str (ValueError for a key not in MOLECULES); section_address(section) -> str; menu_address(section, path) -> str
+    (ValueError for a section or a path out of §2.6); desktop_entry(command) -> str; register_desktop(command,
+    home=None) -> bool (Linux, §2.7; home — the folder of the user, for the tests); link_in(argv) -> str | None; command_line(executable, script=None) ->
     str; register(command, registry=None) -> bool (registry — an object with the functions of winreg; None — winreg
     itself, Windows only); register_bundle(bundle, marker, version, run=None, tool=LSREGISTER) -> bool (run — as
     subprocess.run; None — subprocess.run itself).
@@ -56,6 +70,9 @@ MOLECULES = {
     'acetone': 'Пропан-2-он (ацетон) · C₃H₆O', 'hcl': 'Хлороводород · HCl', 'ethanol': 'Этанол · C₂H₆O',
 }
 _ADDRESS = re.compile(r'azimuth://compass/([a-z0-9]{1,40})/?', re.ASCII)
+PLACE_SECTIONS = ('compass', 'crystal', 'sextant', 'spectrum')  # hub/places.SECTIONS
+_PLACE_HEAD = re.compile(r'(azimuth://(?:open|menu)/)(.*)', re.IGNORECASE | re.DOTALL)
+PLACE_LIMIT = 1200
 _HEAD = re.compile(r'(azimuth://compass/)(.*)', re.ASCII | re.IGNORECASE | re.DOTALL)
 REGISTRY_KEY = r'Software\Classes\azimuth'
 LSREGISTER = ('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/'
@@ -64,14 +81,75 @@ LSREGISTER = ('/System/Library/Frameworks/CoreServices.framework/Frameworks/Laun
 
 @dataclass(frozen=True)
 class Link:
-    action: str  # 'compass'
+    action: str  # 'compass', 'open', 'menu'
     key: str
     name: str  # the name in the library of Compass
 
 
+def _title_ok(title):
+    return 1 <= len(title) <= 120 and title.strip() == title and not any(ord(ch) < 32 or ord(ch) == 127 for ch in title)
+
+
+def parse_place(text):
+    """§2.6: the link of an address of the manual, or None. The titles may come percent-encoded (the PDF) or already
+    decoded (a reader or the system that shows the address «pretty»): both are read the same."""
+    from urllib.parse import unquote
+
+    if not isinstance(text, str) or len(text) > PLACE_LIMIT or any(ch in text for ch in '?#\\'):
+        return None
+    head = _PLACE_HEAD.fullmatch(text.strip())
+    if head is None:
+        return None
+    kind = head.group(1).lower()[len('azimuth://'):-1]
+    parts = head.group(2).split('/')
+    if parts and parts[-1] == '':
+        parts = parts[:-1]  # one «/» at the end
+    if not parts or parts[0] not in PLACE_SECTIONS or '' in parts:
+        return None
+    section, raw = parts[0], parts[1:]
+    if kind == 'open':
+        return Link('open', section, '') if not raw else None
+    if not 1 <= len(raw) <= 8:
+        return None
+    titles = []
+    for part in raw:
+        try:
+            title = unquote(part, encoding='utf-8', errors='strict')
+        except UnicodeDecodeError:
+            return None
+        if not _title_ok(title):
+            return None
+        titles.append(title)
+    return Link('menu', section, '/'.join(titles))
+
+
+def section_address(section):
+    if section not in PLACE_SECTIONS:
+        raise ValueError(f'No section {section!r} for a link.')
+    return f'{SCHEME}://open/{section}'
+
+
+def menu_address(section, path):
+    """The address of the item of the Russian path «Расчёт/Цепочка расчётов» of the section."""
+    from urllib.parse import quote
+
+    titles = path.split('/') if isinstance(path, str) else []
+    if section not in PLACE_SECTIONS or not 1 <= len(titles) <= 8 or not all(_title_ok(t) for t in titles):
+        raise ValueError(f'No item {path!r} of {section!r} for a link.')
+    text = f'{SCHEME}://menu/{section}/' + '/'.join(quote(t, safe='') for t in titles)
+    if len(text) > PLACE_LIMIT:
+        raise ValueError(f'The address of {path!r} is too long.')
+    return text
+
+
 def parse(text):
-    """§2.1, §2.2: the link of an address, or None for anything else."""
-    if not isinstance(text, str) or len(text) > 200:
+    """§2.1, §2.2, §2.6: the link of an address, or None for anything else."""
+    if not isinstance(text, str):
+        return None
+    place = parse_place(text)
+    if place is not None:
+        return place
+    if len(text) > 200:
         return None
     head = _HEAD.fullmatch(text.strip())
     if head is None:
@@ -153,3 +231,61 @@ def register_bundle(bundle, marker, version, run=None, tool=LSREGISTER):
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(stamp, encoding='utf-8')
     return True
+
+
+DESKTOP_NAME = 'azimuth-links.desktop'
+
+
+def desktop_entry(command):
+    """§2.7: the desktop entry that gives the addresses azimuth:// to the program (command — the program and its
+    arguments before the address, quoted as the Desktop Entry Specification asks)."""
+    if not command or any(ch in command for ch in '\n\r'):
+        raise ValueError(f'Not a command for a desktop entry: {command!r}')
+    return ('[Desktop Entry]\nType=Application\nName=Azimuth\nNoDisplay=true\n'
+            f'Exec={command} %u\nMimeType=x-scheme-handler/{SCHEME};\nTerminal=false\n')
+
+
+def _quoted(path):
+    text = str(path)
+    if any(ch in text for ch in '"`$\\\n'):
+        raise ValueError(f'Not a path for a desktop entry: {text!r}')
+    return f'"{text}"'
+
+
+def desktop_command(executable, script=None):
+    """The command of the desktop entry: the AppImage or the built program, else Python with gui_launcher.py."""
+    return ' '.join(_quoted(p) for p in ([executable] if script is None else [executable, script]))
+
+
+def register_desktop(command, home=None):
+    """§2.7: the entry and the default handler of the scheme for the user; True when something was written."""
+    from pathlib import Path
+
+    home = Path(home) if home is not None else Path.home()
+    entry = home / '.local' / 'share' / 'applications' / DESKTOP_NAME
+    wanted = desktop_entry(command)
+    written = False
+    try:
+        present = entry.read_text(encoding='utf-8')
+    except (OSError, UnicodeDecodeError):
+        present = None
+    if present != wanted:
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        entry.write_text(wanted, encoding='utf-8')
+        written = True
+    mimeapps = home / '.config' / 'mimeapps.list'
+    line = f'x-scheme-handler/{SCHEME}={DESKTOP_NAME}'
+    try:
+        text = mimeapps.read_text(encoding='utf-8')
+    except (OSError, UnicodeDecodeError):
+        text = ''
+    if line not in text.splitlines():
+        rows = [r for r in text.splitlines() if not r.startswith(f'x-scheme-handler/{SCHEME}=')]
+        if '[Default Applications]' in rows:
+            rows.insert(rows.index('[Default Applications]') + 1, line)
+        else:
+            rows += (([''] if rows and rows[-1] else []) + ['[Default Applications]', line])
+        mimeapps.parent.mkdir(parents=True, exist_ok=True)
+        mimeapps.write_text('\n'.join(rows) + '\n', encoding='utf-8')
+        written = True
+    return written

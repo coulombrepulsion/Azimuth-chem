@@ -30,6 +30,8 @@ Chapters 1–4 are for everyone: what the program is, how to install it, how to 
 
 The same manual opens in the program itself: «Help → Manual».
 
+**Links into the program** (0.286.0). The menu paths in quotes underlined with dots are links: a click opens the section in the installed Azimuth and shows the item where it is – the menus open one after another and the item is highlighted. The item itself is not run: choose it yourself. The links work when Azimuth is installed and has been started at least once (then the system knows where to send the addresses `azimuth://`). Preview on a Mac opens them at once, Acrobat asks for permission, the PDF viewer of a browser may not let them through.
+
 ### Conventions
 
 - **«File → Open…»** – a menu item: the arrow leads from a menu to a submenu and to the item. The menus of the sections are in the header of the window above the working area.
@@ -123,7 +125,7 @@ If a blue window «Windows protected your PC» (SmartScreen) appears, click «Mo
 
 ### Checking the installation
 
-«Help → Installation check» checks Python and the libraries, the teaching files, the Atlas and the VTK 3D graphics. The same from a terminal: `.venv/bin/python verify_install.py` (on Windows `.venv\Scripts\python.exe verify_install.py`). Exit code 0 means that all checks passed.
+«Help → Check the installation…» checks Python and the libraries, the teaching files, the Atlas and the VTK 3D graphics. The same from a terminal: `.venv/bin/python verify_install.py` (on Windows `.venv\Scripts\python.exe verify_install.py`). Exit code 0 means that all checks passed.
 
 ### Installing the calculation programs
 
@@ -530,7 +532,7 @@ Theory – in the Atlas: [«Point groups»](https://www.azimuth-chem.com/atlas/?
 
 ### Comparing structures
 
-1. «View → Structure comparison» or «File → Overlay a structure for comparison…».
+1. «Tools → Structure comparison» or «File → Overlay a structure for comparison…».
 2. Choose the file of another structure of the same composition (a conformer, the result of another program, a file with another numbering).
 3. The atoms are matched automatically. The RMSD (with all atoms and without H) and the largest deviation are shown. The model can be renumbered as in the file, and the structure from the file can be saved in the numbering of the model.
 
@@ -627,7 +629,7 @@ The eraser next to them removes everything overlaid from the model; the structur
 
 **Fukui functions** – for the result of the «Fukui functions» queue of Sextant: from the Hirshfeld charges of three calculations, f⁺ (nucleophilic attack), f⁻ (electrophilic attack), f⁰ (radical attack) and the dual descriptor Δf = f⁺ − f⁻ on the model; a window with a table, likely sites of attack and global indices (ionization potential, electron affinity, electronegativity, hardness, electrophilicity index). At the bottom of the window – the same functions as a surface on the model: the program builds the densities of the three calculations on one grid and subtracts them.
 
-**Orbitals and surfaces.** If the result has orbitals, the result panel has the pages «Orbitals», «Surfaces» and «QTAIM» (the same – «View → Surface on the model»).
+**Orbitals and surfaces.** If the result has orbitals, the result panel has the pages «Orbitals», «Surfaces» and «QTAIM» (the same – «Calculation → Surface on the model»).
 
 - **«Orbitals»** – the table of orbitals and the buttons «Orbital», «Spin» (for open shells) and «Composition» (contributions of atoms by Hirshfeld). Above the table – canonical or localized orbitals: Pipek–Mezey, its «Becke» variant (for basis sets with diffuse functions) or Boys; localized orbitals are labelled as cores, lone pairs, bonds and delocalized ones. `Shift`+click on another orbital overlays it on the one shown in its own pair of colours.
 - **«Surfaces»** – the tree of Multiwfn surfaces by groups: the density and its derivatives (ρ, |∇ρ|, the Laplacian ∇²ρ, spin density, RDG), electron localization (ELF, LOL, entropy), energy (G, K, ALIE), potential (ESP), weak interactions (NCI, IRI, IGMH) and functions on the molecular surface ρ = 0.001 (ESP, ALIE, LEA, LEAE) with minima and maxima. A double click puts a surface on the model. Below – «Difference density Δρ» by fragments: blue – electrons gained, red – lost.
@@ -645,15 +647,15 @@ Theory – in the Atlas: [«Atomic charges: comparing the schemes»](https://www
 
 ### The look for a paper and a presentation
 
-«View → Display scheme» changes at once the model, bonds, labels, projection, axes, atom size, colours, background and grid. The built-in schemes: «Azimuth», «Publication · white background», «Black and white», «Jmol colours», «Sticks», «Space filling», «Presentation». The white or black background of a scheme goes into snapshots too. «Save the current look as a scheme…» adds a scheme of your own.
+«Display → Display scheme» changes at once the model, bonds, labels, projection, axes, atom size, colours, background and grid. The built-in schemes: «Azimuth», «Publication · white background», «Black and white», «Jmol colours», «Sticks», «Space filling», «Presentation». The white or black background of a scheme goes into snapshots too. «Save the current look as a scheme…» adds a scheme of your own.
 
 - **«Display → Display scheme → Own look…»** – all view parameters in one window, each change at once on the model: the model kind, atom size and bond thickness, bond colour, double bonds, labels, perspective, axes, background, grid, palette and your own element colours. «Save the scheme» – under your own name (a check box – start the program with it); «Export schemes…» and «Import schemes…» – as a `.json` file for colleagues.
-- **«Bond style…»** («View → Bond display»): bond colour (by atoms smoothly, with a sharp border or in one colour), thickness, multiple bonds as several cylinders or one, the look of aromatic bonds, long bonds dashed, hydrogen bonds.
+- **«Bond style…»** («Display → Bond display»): bond colour (by atoms smoothly, with a sharp border or in one colour), thickness, multiple bonds as several cylinders or one, the look of aromatic bonds, long bonds dashed, hydrogen bonds.
 - The colour of one element – «Element colour…» in the atom menu.
 
 ### VTK 3D graphics
 
-«View → 3D graphics by VTK (trial)»: atoms, bonds and surfaces are drawn by the VTK library (OpenGL) on the graphics card – a surface passes between the atoms by real depth, the transparency is honest. The choice is remembered and acts after the program restarts. If VTK does not work, Compass says so and returns to the built-in graphics.
+«Display → 3D graphics by VTK (trial)»: atoms, bonds and surfaces are drawn by the VTK library (OpenGL) on the graphics card – a surface passes between the atoms by real depth, the transparency is honest. The choice is remembered and acts after the program restarts. If VTK does not work, Compass says so and returns to the built-in graphics.
 
 ## Compass · Crystal
 
@@ -732,15 +734,17 @@ Contacts repeated by symmetry are gathered into one row with the «Count» colum
 
 **Table for a paper…** shows the hydrogen bonds the way they are published: D–H···A, the lengths D–H, H···A, D···A, the angle and the symmetry code of the acceptor (for example «-x+1, -y, -z+1», i). «Copy» puts the table with tabs on the clipboard (it is pasted as a table into Word and into a spreadsheet), «Save CSV…» – into a file.
 
-**Molecular shell** («Crystal → Molecular shell…») – the neighbours of a molecule: molecules with an atom closer than R Å (4.0 by default) or touching it with their van der Waals spheres with a margin. The window gives the molecular coordination number (12–14 for most organic crystals) and for each neighbour – its formula, symmetry code and the shortest contact, and in the column «Touch» which atoms touch the central molecule: the pairs not farther apart than the sum of the van der Waals radii (Bondi), with their distances. Above the table – how many molecules touch the central one and the contacts by pairs of elements (O···H, H···H …) with their shares. A click on a row selects that neighbour on the model when the shell is shown.
+**Molecular shell** («Crystal → Intermolecular interactions → Molecular shell…») – the neighbours of a molecule: molecules with an atom closer than R Å (4.0 by default) or touching it with their van der Waals spheres with a margin. The window gives the molecular coordination number (12–14 for most organic crystals) and for each neighbour – its formula, symmetry code and the shortest contact, and in the column «Touch» which atoms touch the central molecule: the pairs not farther apart than the sum of the van der Waals radii (Bondi), with their distances. Above the table – how many molecules touch the central one and the contacts by pairs of elements (O···H, H···H …) with their shares. A click on a row selects that neighbour on the model when the shell is shown.
 
 **Find a contact** («Crystal → Intermolecular interactions → Find a contact…») – the contacts of a given pair of elements at any distance up to the one set, not only shorter than the sum of the van der Waals radii: Cl···Cl and other halogens, S···O, C···C of stacks, O···O of hydrogen-bonded dimers. Atoms not joined by three bonds or fewer are taken; rows equal by symmetry are merged (the column «Number» – how many of them in the cell), the row chosen is drawn on the model. In frameworks (salts, metals) neighbouring atoms are bonded – there are no contacts between them. For benzoic acid O···O up to 3 Å is one row O1···O2, 2.617 Å: the carboxylic dimers.
 
 > **Note.** In X-ray structures the H atoms stand closer to their atoms than they really are (C–H about 0.95 Å instead of 1.09), so the H···A distances come out about 0.1 Å longer.
 
+![Molecular shell: the neighbours of the central molecule of benzoic acid, their symmetry codes and shortest contacts](img/crystal-shell-en.jpg)
+
 ### Hirshfeld surface
 
-«Crystal → Hirshfeld surface…» builds the surface of a molecule where its spherical atoms give half of the density of the crystal. The molecule is the one selected on the model, otherwise the first in the cell; the grid is coarse, medium or fine.
+«Crystal → Intermolecular interactions → Hirshfeld surface…» builds the surface of a molecule where its spherical atoms give half of the density of the crystal. The molecule is the one selected on the model, otherwise the first in the cell; the grid is coarse, medium or fine.
 
 - The window gives the area, the volume, the globularity (1 – a sphere) and the shortest d_norm.
 - **«Fingerprint»** – the share of the surface area for each pair of distances d_i (to the nearest nucleus inside) and d_e (outside), 0.4–2.6 Å, and a table of contact shares. The chosen pair of elements colours its part of the fingerprint, the rest is grey. «Save the picture…» – PNG or SVG.
@@ -748,7 +752,7 @@ Contacts repeated by symmetry are gathered into one row with the «Count» colum
 
 ### Pair energies and the energy framework
 
-«Crystal → Pair energies and framework (xtb)…»: for a molecule and its neighbours closer than 3.8 Å the interaction energy E = E(pair) − E(A) − E(B) is computed in GFN2-xTB at the geometry of the crystal – single points, seconds per pair; pairs identical by symmetry are computed once.
+«Crystal → Intermolecular interactions → Pair energies and framework (xtb)…»: for a molecule and its neighbours closer than 3.8 Å the interaction energy E = E(pair) − E(A) − E(B) is computed in GFN2-xTB at the geometry of the crystal – single points, seconds per pair; pairs identical by symmetry are computed once.
 
 - The table: the symmetry code of the neighbour, the distance between the centres, the shortest contact, E in kJ/mol and its GFN2 terms – electrostatics, dispersion, repulsion and the rest: a hydrogen bond shows in the electrostatics, a stack in the dispersion.
 - The lattice energy ≈ ½ Σ E over the neighbours; its absolute value is close to the sublimation enthalpy without vibrations.
@@ -766,6 +770,8 @@ Three windows of the submenu «Crystal → Structure and packing» – like «Di
 **Crystal shape (BFDH)** («Crystal shape (BFDH)…») – the faces of a crystal from the cell and the space group alone. By the law of Bravais, Friedel, Donnay and Harker the faces of a crystal are the planes with the largest interplanar spacing d, and a face stands from the centre at a distance proportional to 1/d. Systematic absences of the group (centring, screw axes, glide planes) are taken into account: the {100} faces of an fcc lattice grow as {200}, marked «(as 200)» in the table. The shape turns with the mouse and can be viewed along a, b, c; the table gives the forms {hkl}, d, the number of faces and the share of the surface. «Save the picture…» writes an image. The model ignores the solvent and the bond energies, but it explains why salt grows as cubes and octahedra and benzoic acid as plates.
 
 **Packing comparison** («Compare the packing…») – whether two crystals of one compound are packed alike: two polymorphs, two files of one form, the experimental structure and a calculation. The second crystal comes from «Compare with another CIF…» or «Compare with the last optimization of the project». A cluster is a molecule and its 14 nearest neighbours by centroid. The clusters are laid on each other by the central molecule; a neighbour «matched» when the other cluster has a molecule at its place within 20 % of its distance from the centre and turned by at most 20° (the tolerances of COMPACK). H atoms are left out. The result is «n of 15 molecules matched» and the RMSD of the atoms of the matched molecules: 15 of 15 with an RMSD below 0.5 Å – the same packing, at least two thirds – similar packings, otherwise different. The table gives each molecule's distance from the central one, its shift, its rotation and whether it matched.
+
+![The BFDH shape of a benzoic acid crystal: the faces (hkl), interplanar spacings and shares of the surface](img/crystal-bfdh-en.jpg)
 
 ### Powder pattern
 
@@ -791,6 +797,8 @@ If the CIF has no list of symmetry operations but has the symbol or the number o
 
 «Crystal → Cell and lattice → Slice between planes (hkl)…» leaves on the model the atoms of the block of cells between two parallel planes (hkl): a layer of a layered crystal, a sheet of hydrogen-bonded molecules, a face from the inside. The depth is measured along the normal from the plane (hkl) through the origin of the cell; the window offers a layer 0.9 d thick in the middle of the block (at least 2 × 2 × 2 cells). «Whole molecules» takes a molecule whole when its centre is in the slice. Both planes are drawn on the model. It is the same window as «Planes (hkl) in the cell…».
 
+![A slice of rock salt between two (1 0 0) planes: only the layer between them stays on the model](img/crystal-slice-en.jpg)
+
 ### Defect in a supercell
 
 «Crystal → Cell and lattice → Defect in a supercell…» builds a point defect in a supercell n₁ × n₂ × n₃ of the crystal and opens it as a crystal of its own (group P 1) – for a calculation in Quantum ESPRESSO or CP2K.
@@ -798,6 +806,8 @@ If the CIF has no list of symmetry operations but has the symbol or the number o
 - **Vacancy** – the atom of the chosen site is removed; **substitution** – its element is changed to the one entered; **interstitial atom** – a new atom is put at the given position (fractions of the supercell). «The emptiest place» finds the point of the cell farthest from the atoms – the centre of the largest void (for rock salt the tetrahedral hole (¼, ¼, ¼), 2.44 Å from the atoms). An interstitial is not put closer than 1 Å to an atom.
 - The atom of the cell is its place in the first cell of the supercell. Take the supercell large enough for 8–12 Å between the copies of the defect, and check that the energy does not change with the size.
 - **Formation energy**: E_f = E(with the defect) − E(without the defect) − Σ Δnᵢ μᵢ, Δnᵢ – how many atoms of the element were added (+1) or removed (−1), μᵢ – its chemical potential (the energy of an atom in its elementary substance by the same method). Enter the two energies in eV – of the same supercell with and without the defect – and μ («Na -1.30, K -1.03»): the window computes E_f of the neutral defect.
+
+![The window «Defect in a supercell»: a Na vacancy in a 2 × 2 × 2 supercell and the fields of the formation energy](img/crystal-defect-en.jpg)
 
 ### Adsorption on a surface
 
@@ -807,6 +817,8 @@ If the CIF has no list of symmetry operations but has the symbol or the number o
 - **Adsorbate**: an atom (an element symbol) or CO, NO, OH, H₂O, NH₃ – with the bonding atom down, upright. The height makes the bonding atom stand at the sum of the covalent radii (Cordero, 2008) from the atoms of the site; it can be set by hand.
 - The slab with the adsorbate opens as a crystal of its own (P 1). Optimize it with the lower layers fixed; for the copies of the adsorbate not to see each other, build a 2 × 2 slab or larger.
 - **Adsorption energy** E_ads = E(slab + adsorbate) − E(slab) − E(adsorbate) – from three energies in eV (the molecule in the same cell); negative means the adsorbate is bound. Compare the sites by E_ads.
+
+![The window «Adsorption on a surface»: the site, the adsorbate, the height and the adsorption energy](img/crystal-adsorption-en.jpg)
 
 ### Crystal calculations
 
@@ -988,6 +1000,8 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 
 «Calculation → Additional settings…» (or the icon with sliders) – a window with sections on the left and the page of the section on the right.
 
+![«Additional settings»: the sections on the left, the page «Electronic state» on the right](img/sextant-advanced-en.jpg)
+
 - **Task** – the title of the calculation, dispersion and the fine settings of the task that are not kept in the card.
 - **Electronic state** – charge and multiplicity (values changed by hand are marked); for crystals – the cell charge, spin, magnetic order, DFT+U.
 - **SCF and integration** – SCF convergence, difficult convergence (ORCA SlowConv / VerySlowConv, Gaussian SCF=XQC, damping in Psi4), the DFT grid, a calculation without RI, RIJCOSX and AutoAux (ORCA).
@@ -1074,6 +1088,8 @@ The password does not go into the settings of the program: it is kept until the 
 
 **VPN.** If the server is behind OpenVPN, choose an OpenVPN Connect profile (or «Import .ovpn…»): the program connects the VPN by itself when the server does not answer. The «Connect the VPN» and «Disconnect the VPN» buttons are in the VPN card; the check box «Disconnect the VPN after the calculations».
 
+![A server profile: the address, port, login, password (in the Keychain if you wish), a jump host](img/sextant-server-en.jpg)
+
 #### How to run on a server
 
 1. Choose «Server» in the calculation card. The «Processes» and «Memory» fields get a recommendation from the free resources of the server.
@@ -1147,6 +1163,8 @@ The tabs of the chosen group are a second row above the page; a group opens on t
 
 Theory – in the Atlas: [«Thermochemistry from frequencies»](https://www.azimuth-chem.com/atlas/?lang=en#thermo).
 
+![The tab «Thermochemistry»: the zero-point energy, the corrections to E, H and G and the entropy by contributions](img/spectrum-thermochemistry-en.jpg)
+
 ### Vibrations, IR and Raman
 
 ![The «Vibrations and IR» tab](img/spectrum-vibrations-en.jpg)
@@ -1215,6 +1233,8 @@ Theory – in the Atlas: [«Geometry optimization»](https://www.azimuth-chem.co
 1. The «Orbitals…» button or «File → Open orbitals…».
 2. The table and the level diagram, HOMO and LUMO. The isosurface of the chosen orbital, of the electron or spin density is computed right from the file – no CUBE file is needed.
 3. «Show: on the Compass model» moves the orbital, density or ESP onto the model. «ESP on the surface» colours the ρ = 0.001 surface by the electrostatic potential and marks its minima and maxima.
+
+![The orbital window of divinylbenzene: energies, occupations, symmetry labels in C2h and the level diagram](img/spectrum-orbitals-en.jpg)
 
 The «Density analysis…» button in the orbitals window opens a detailed QTAIM table and the density difference Δρ. ORCA orbitals are taken from the `.gbw` file next to the output (by the `orca_2mkl` program of ORCA). Orbitals also open right from the outputs of GAMESS (US) and Firefly, NWChem and Q-Chem if they are printed in the output.
 
@@ -1317,7 +1337,7 @@ Table: Common problems and solutions
 
 | Problem | What to do |
 |---|---|
-| The program does not open | The reason is written in the start log: `~/Library/Logs/Azimuth/startup.log` (macOS) or `%LOCALAPPDATA%\Azimuth\Logs\startup.log` (Windows). Check the installation: `verify_install.py` (section «Checking the installation») |
+| The program does not open | The reason is written in the start log: `~/Library/Logs/Azimuth/startup.log` (macOS) or `%LOCALAPPDATA%\Azimuth\Logs\startup.log` (Windows). Check the installation: `verify_install.py` (section «Help → Check the installation…») |
 | macOS: «“Azimuth” Not Opened» | Allow the start (section «Installing on macOS») |
 | Windows: the SmartScreen window | «More info» → «Run anyway» |
 | Sextant did not find ORCA | «Choose…» in the run card, «Calculation → Choose program…» or «File → Settings… → Programs» – choose the file `orca` (`orca.exe`) |
@@ -1328,7 +1348,7 @@ Table: Common problems and solutions
 | The server does not answer | «Check the connection» in the server window; if the server is behind a VPN – the OpenVPN Connect profile in the same window |
 | The wavefunction analysis items are grey | Multiwfn is not found or the result has no orbital file – the tooltip of the item says what is missing |
 | PubChem or COD does not answer | Check the internet; if a certificate is mentioned (macOS), run «Install Certificates.command» from the Python folder in «Applications» |
-| The model is not drawn or drawn incorrectly | Turn off «View → 3D graphics by VTK (trial)» and restart the program; on Linux under Wayland start it under X11 |
+| The model is not drawn or drawn incorrectly | Turn off «Display → 3D graphics by VTK (trial)» and restart the program; on Linux under Wayland start it under X11 |
 | The program broke or closed | Save the report and send it to the author (section «Errors and the report for the author») |
 
 **Report an error.** The «Report an error» button in the «About» window and «Help → Error report…» open a letter to the author with the version of the program. Describe what you were doing and what you expected to see; attach the report, and if the error is connected with a file, the file itself. Address: contact@azimuth-chem.com.

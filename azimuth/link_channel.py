@@ -111,7 +111,8 @@ class Listener(QObject):
 
     def eventFilter(self, watched, event):  # §2.4
         if event.type() == QEvent.Type.FileOpen:
-            address = event.url().toString()
+            # fully encoded: a «pretty» address decodes the titles of a link of the manual (azimuth/links.py §2.6)
+            address = bytes(event.url().toEncoded()).decode('ascii', 'replace')
             if links.link_in([address]) is not None:
                 self.handler(address)
                 return True

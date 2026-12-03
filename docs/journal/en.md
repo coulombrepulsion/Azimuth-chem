@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.286.0 — 3 December 2026
+
+- ### 0.286.0 — Links from the manual
+
+The menu paths in the manual are now links: a click opens the section of Azimuth and shows the menu item where it is, running nothing. The manual has nine new pictures: additional settings, the server profile, orbitals with symmetry, thermochemistry, the crystal shape, the molecular shell, a slice, a defect and adsorption.
+
 ## 0.285.1 — 1 December 2026
 
 - ### 0.285.1 — The dots of the grid and surfaces

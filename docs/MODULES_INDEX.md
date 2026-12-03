@@ -43,7 +43,7 @@
 - `azimuth/icons.py` — Original, scalable toolbar glyphs. No external icon assets or fonts.
 - `azimuth/isotope_table.py` — The stable isotopes of the elements: mass number, exact mass (u), natural abundance.
 - `azimuth/link_channel.py` — The way of an azimuth:// link to the running program; the addresses themselves — azimuth/links.py.
-- `azimuth/links.py` — Links azimuth://: a page of the site asks the installed program to open a molecule in Compass.
+- `azimuth/links.py` — Links azimuth://: a page of the site asks the installed program to open a molecule in Compass; the user manual asks it to open a section and show an item of its menus.
 - `azimuth/paths.py` — Shared resource root, independent of the current working directory.
 - `azimuth/picture_export.py` — The picture of a plot or a drawing for a report: one way in every window of the program.
 - `azimuth/polish.py` — The finishing touches of every window of the program.
@@ -117,6 +117,7 @@
 - `hub/menu_search.py` — The magnifier of the header: a search of the menus by a word, as in the Help menu of macOS, pointing to the item found.
 - `hub/menus.py` — HubMenus: the menus of the header of the hub — the menus of each section (Compass, Sextant, Spectrum) built from the actions of Studio, and the label of the theme button; «Проект» of Compass, «Сервер» of Sextant and «Справка» of every se…
 - `hub/menus_sections.py` — The menus of each section of the hub: Compass, Compass · Crystal, Sextant, Spectrum. Each function is the branch of HubMenus._section_menus for its section and gets the helpers made there (menu, own, help_menu…).
+- `hub/places.py` — The places of the program a link of the user manual leads to: a section, an item of the menus of a section.
 - `hub/registry.py` — Section registry of the Azimuth hub (contract: docs/MODULES.md §4).
 - `hub/sidebar_search.py` — The search of the menus and the buttons in the side panel: a magnifier in a rounded square over the languages; the field slides out of the square to the right, the results are listed over it.
 - `hub/texts.py` — Hub texts per language and shared sizes/colours of the hub chrome (moved from window.py).
@@ -545,6 +546,7 @@
 - `tools/make_crystal_tables.py` — Make the crystal data tables of Compass from spglib and xraydb.
 - `tools/make_keyword_help.py` — Writes modules/sextant/data/keyword_help.json and method_cards.json (run once; the JSON is what the program reads).
 - `tools/manual_pdf.py` — The user manual as one PDF: docs/manual/<lang>.md → docs/manual/Azimuth-manual-<lang>.pdf.
+- `tools/menu_places.py` — docs/manual/places.json — the items of the menus of every section in every language, for the links of the manual.
 - `tools/mixin_to_tool.py` — Turn a mixin of the window into a tool with a declared port (the second version — what was done by hand in 0.108.24 is done here; the roadmap of 2026-11-09, stage 5).
 - `tools/modules_index.py` — The index of the modules of the program: docs/MODULES_INDEX.md — every module with the first line of its docstring (the audit: docs/MODULES.md named about a third of the 184 modules).
 - `tools/publish_site.py` — Publish the site to both places at once: the main site (www.azimuth-chem.com, Cloudflare Pages) and the mirror for Russia (ru.azimuth-chem.com, Yandex Object Storage — the providers of Russia slow down Cloudflare).

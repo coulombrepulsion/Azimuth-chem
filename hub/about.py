@@ -470,11 +470,16 @@ class ManualDialog(QDialog):
         layout = QVBoxLayout(self)
         self.tabs = QTabWidget()
         self.pages = []
-        for title, body in split_manual(read_localized(MANUAL, language)):
+        from hub import places
+
+        # 0.286.0: the paths of the menus are links to the items (hub/places.link_markdown), as in the PDF
+        text = places.link_markdown(read_localized(MANUAL, language), language)
+        for title, body in split_manual(text):
             # the pictures of the book are screenshots 1800 px wide: the dialog shows the text only
             body = re.sub(r'^!\[[^\]]*\]\([^)]*\)\s*$', '', body, flags=re.MULTILINE)
             page = QTextBrowser()
-            page.setOpenExternalLinks(True)
+            page.setOpenLinks(False)  # a link is followed here: the places of the program go to its window
+            page.anchorClicked.connect(self.follow)
             page.setMarkdown(body)
             self.pages.append(page)
             self.tabs.addTab(page, title)
@@ -483,6 +488,20 @@ class ManualDialog(QDialog):
         close = QPushButton(TEXT[language]['close'])
         close.clicked.connect(self.accept)
         layout.addWidget(close, 0, Qt.AlignmentFlag.AlignRight)
+
+    def follow(self, url):
+        """A link of the manual: a place of the program (azimuth://) — its section opened and the item shown in the
+        window of the program; any other address — in the browser of the system."""
+        address = bytes(url.toEncoded()).decode('ascii', 'replace')
+        if url.scheme().lower() == 'azimuth':
+            window = self.parent()
+            while window is not None and not hasattr(window, 'open_link'):
+                window = window.parent()
+            if window is not None:
+                return window.open_link(address)
+            return None
+        QDesktopServices.openUrl(url)
+        return None
 
 
 QUILL_NOTES = ROOT / 'assets' / 'quill' / 'quill-journal.webp'  # Quill with the pile of her notes (QUAIL_ART.md № 17)

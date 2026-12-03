@@ -286,13 +286,43 @@ class HubWindow(HubMenus, QMainWindow):
             print('Azimuth: a link not understood, nothing done: '
                   + str(address)[:200].encode('ascii', 'backslashreplace').decode('ascii'), file=sys.stderr)
             return None
-        molecule = self.open_atlas_molecule(link.name)
+        if link.action == 'compass':
+            found = self.open_atlas_molecule(link.name)
+        else:  # the manual (0.286.0): a section, and an item of its menus shown, not run (hub/places.py)
+            found = self.open_place(link.key, link.name if link.action == 'menu' else '')
         if self.isMinimized():
             self.showNormal()
         self.show()
         self.raise_()
         self.activateWindow()
-        return molecule
+        return found
+
+    def open_place(self, section, path='', delay=350):
+        """A link of the manual: the section opened; the item of its menus of the Russian path shown where it is, its
+        menus opened and the item highlighted after delay ms (the header has the menus of the section by then). The
+        section, or None when it could not be opened (a work going on holds Компас · Молекула ↔ Кристалл)."""
+        from PySide6.QtCore import QTimer
+
+        from hub import places
+
+        if section not in places.SECTIONS:
+            return None
+        self.show_section(section)
+        if self.current != section:
+            return None
+        if path:
+            def show_item():
+                from hub import menu_search
+
+                entry = places.find(getattr(self, 'header', None), path)
+                if entry is None:  # not an item of this version: the section stays, nothing else is done
+                    print('Azimuth: no item of the menus for a link of the manual: ' + path.encode('ascii', 'backslashreplace')
+                          .decode('ascii'), file=sys.stderr)
+                    return
+                self.place_shown = menu_search.reveal(self.header, entry)
+
+            QTimer.singleShot(delay, show_item)
+        return section
 
     def open_file(self, path):
         """        a file given by the system — a double click or «Открыть с помощью» in Finder (QEvent.FileOpen,

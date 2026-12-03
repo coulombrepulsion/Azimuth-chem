@@ -9,7 +9,8 @@ from azimuth.app import Studio, theme_style_sheet, use_fusion
 
 def register_links():
     """The scheme azimuth:// leads to this installation (azimuth/links.py §2.4) — the registry of the user
-    on Windows; on macOS the system is asked to read Azimuth.app again, once for a version."""
+    on Windows; on macOS the system is asked to read Azimuth.app again, once for a version; on Linux a desktop entry of
+    the user (§2.7)."""
     from pathlib import Path
 
     from azimuth import links
@@ -22,6 +23,19 @@ def register_links():
             bundle = Path(__file__).resolve().parents[1] / 'Azimuth.app'
             return links.register_bundle(bundle, log_dir() / 'links-registered.txt', __version__)
         except Exception as exc:  # the program starts whatever happens to the registration
+            print(f'Azimuth: the scheme azimuth:// was not registered: {exc!r}', file=sys.stderr)
+            return False
+    if sys.platform.startswith('linux'):  # 0.286.0: the links of the manual (azimuth/links.py §2.7)
+        try:
+            appimage = os.environ.get('APPIMAGE', '')
+            if appimage and Path(appimage).is_file():
+                command = links.desktop_command(appimage)
+            elif getattr(sys, 'frozen', False):
+                command = links.desktop_command(sys.executable)
+            else:
+                command = links.desktop_command(sys.executable, Path(__file__).resolve().parents[1] / 'gui_launcher.py')
+            return links.register_desktop(command)
+        except (OSError, ValueError) as exc:
             print(f'Azimuth: the scheme azimuth:// was not registered: {exc!r}', file=sys.stderr)
             return False
     if sys.platform != 'win32':

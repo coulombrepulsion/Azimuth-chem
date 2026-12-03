@@ -149,3 +149,66 @@ def test_the_bundle_is_registered_once_for_a_version_and_a_place(tmp_path):
     assert links.register_bundle(tmp_path / 'none.app', marker, '9', run, tool) is False
     assert links.register_bundle(moved, marker, '9', run, tmp_path / 'no-tool') is False
     assert len(calls) == 5
+
+
+# 0.286.0: the links of the user manual — a section, an item of its menus (§2.6); the desktop entry of Linux (§2.7)
+@pytest.mark.parametrize('section, path', [('sextant', 'Расчёт/Цепочка расчётов'), ('compass', 'Файл/Открыть…'),
+                                           ('crystal', 'Кристалл/Межмолекулярные взаимодействия/Поверхность Хиршфельда…'),
+                                           ('spectrum', 'Справка/Что нового')])
+def test_an_item_of_the_menus_goes_there_and_back(section, path):
+    from urllib.parse import unquote
+
+    address = links.menu_address(section, path)
+    assert address.isascii() and len(address) <= links.PLACE_LIMIT
+    assert links.parse(address) == links.Link('menu', section, path)
+    # a reader or the system may hand it over decoded («pretty»): the same place
+    assert links.parse(unquote(address)) == links.Link('menu', section, path)
+    assert links.parse('AZIMUTH://MENU/' + address[len('azimuth://menu/'):]) == links.Link('menu', section, path)
+
+
+def test_a_section_is_opened():
+    for section in links.PLACE_SECTIONS:
+        assert links.parse(links.section_address(section)) == links.Link('open', section, '')
+        assert links.parse(links.section_address(section) + '/') == links.Link('open', section, '')
+    from hub import places
+
+    assert links.PLACE_SECTIONS == places.SECTIONS
+
+
+@pytest.mark.parametrize('text', [
+    'azimuth://open/home', 'azimuth://open/atlas', 'azimuth://open/sextant/x', 'azimuth://menu/sextant',
+    'azimuth://menu/sextant/', 'azimuth://menu/Sextant/Файл', 'azimuth://menu/sextant//Файл',
+    'azimuth://menu/sextant/a?b', 'azimuth://menu/sextant/a#b', 'azimuth://menu/sextant/a\\b',
+    'azimuth://menu/sextant/%0A', 'azimuth://menu/sextant/%FF%FE', 'azimuth://menu/sextant/%20a',
+    'azimuth://menu/sextant/' + '/'.join(['a'] * 9), 'azimuth://menu/sextant/' + 'a' * 121,
+    'azimuth://menu/sextant/' + '%D0%B0' * 300, 'azimuth://run/sextant/Расчёт', 'file:///etc/passwd',
+])
+def test_a_place_out_of_the_rules_is_refused(text):
+    assert links.parse(text) is None
+
+
+def test_the_address_of_an_item_out_of_the_rules_is_not_made():
+    for section, path in (('home', 'Файл'), ('sextant', ''), ('sextant', 'a//b'), ('sextant', '/'.join('a' * 9)),
+                          ('sextant', 'a\nb')):
+        with pytest.raises(ValueError):
+            links.menu_address(section, path)
+
+
+def test_linux_gives_the_scheme_to_the_program_once(tmp_path):
+    command = links.desktop_command('/home/student/Azimuth-Linux-x86_64.AppImage')
+    assert command == '"/home/student/Azimuth-Linux-x86_64.AppImage"'
+    assert links.desktop_command('/usr/bin/python3', '/opt/az/gui_launcher.py') == '"/usr/bin/python3" "/opt/az/gui_launcher.py"'
+    mimeapps = tmp_path / '.config' / 'mimeapps.list'
+    mimeapps.parent.mkdir(parents=True)
+    mimeapps.write_text('[Default Applications]\ntext/html=firefox.desktop\nx-scheme-handler/azimuth=old.desktop\n',
+                        encoding='utf-8')
+    assert links.register_desktop(command, tmp_path) is True
+    entry = (tmp_path / '.local' / 'share' / 'applications' / links.DESKTOP_NAME).read_text(encoding='utf-8')
+    assert 'Exec="/home/student/Azimuth-Linux-x86_64.AppImage" %u\n' in entry
+    assert 'MimeType=x-scheme-handler/azimuth;\n' in entry
+    rows = mimeapps.read_text(encoding='utf-8').splitlines()
+    assert rows == ['[Default Applications]', 'x-scheme-handler/azimuth=azimuth-links.desktop', 'text/html=firefox.desktop']
+    assert links.register_desktop(command, tmp_path) is False  # nothing to write the second time
+    for bad in ('/home/a"b/Azimuth', '/home/$HOME/x', 'a\nb'):
+        with pytest.raises(ValueError):
+            links.desktop_command(bad)

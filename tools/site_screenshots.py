@@ -80,7 +80,25 @@ def chinese_letters():
 
 
 MANUAL_SHOTS = ('home', 'compass', 'compass-ethanol', 'sextant-ethanol', 'compass-optimization', 'compass-scan', 'sextant', 'spectrum-optimization',
-                'spectrum-vibrations', 'spectrum-uv', 'crystal', 'crystal-contacts', 'crystal-powder', 'sextant-crystal')
+                'spectrum-vibrations', 'spectrum-uv', 'crystal', 'crystal-contacts', 'crystal-powder', 'sextant-crystal',
+                # 0.286.0: the windows the manual tells of
+                'sextant-advanced', 'sextant-server', 'spectrum-orbitals', 'spectrum-thermochemistry', 'crystal-bfdh',
+                'crystal-shell', 'crystal-slice', 'crystal-defect', 'crystal-adsorption')
+
+
+def trim_bottom(image, margin=32):
+    """0.286.0: a window of the manual pictured at a size larger than its content (the table of the orbitals, a dialog
+    stretched to a readable picture) — the empty rows under the content cut off, a margin of the background kept."""
+    import numpy as np
+
+    pixels = np.asarray(image.convert('RGB'), dtype=np.int16)
+    background = pixels[-1, -1]
+    rows = np.abs(pixels - background).max(axis=(1, 2)) > 6  # a row that has anything but the background
+    filled = np.nonzero(rows)[0]
+    if not len(filled):
+        return image
+    bottom = min(image.height, int(filled[-1]) + 1 + margin)
+    return image.crop((0, 0, image.width, bottom)) if bottom < image.height - margin else image
 
 
 def main(argv=None):
@@ -332,6 +350,80 @@ def main(argv=None):
         benzoic()
         section('sextant')
 
+    # 0.286.0: the windows the manual tells of — opened by their items of the menus (hub/places.py), as a user does
+    def menu_item(key):
+        """The item of the Russian path key of the menus of the section shown triggered; the window it opened, if any
+        (a dialog is pictured alone, at its own size)."""
+        from PySide6.QtWidgets import QApplication
+
+        from hub import places
+
+        entry = places.find(hub.header, key)
+        if entry is None or entry.action is None:
+            raise RuntimeError(f'no item {key!r} in the menus of {hub.current}')
+        before = {id(w) for w in QApplication.topLevelWidgets() if w.isVisible()}
+        entry.action.trigger()
+        settle(1.0)
+        new = [w for w in QApplication.topLevelWidgets() if w.isVisible() and id(w) not in before and w is not hub
+               and QWidget.width(w) > 200 and QWidget.height(w) > 120]
+        return new[-1] if new else None
+
+    def own_window(window):  # a dialog at its own size, no smaller than a readable picture
+        if window is None:
+            raise RuntimeError('the item opened no window')
+        window.resize(max(QWidget.width(window), 760), max(QWidget.height(window), 480))
+        settle(0.6)
+        return window
+
+    def ethanol_sextant():
+        hub.open_atlas_molecule('Этанол · C₂H₆O')
+        section('sextant')
+
+    def sextant_advanced():
+        ethanol_sextant()
+        return own_window(menu_item('Расчёт/Дополнительные настройки…'))
+
+    def sextant_server():  # the dialog itself: its item waits for its answer (exec), and nobody answers here
+        from modules.sextant import remote
+        from modules.sextant.server_dialog import ServerDialog
+
+        ethanol_sextant()
+        tool = studio.run_tool
+        dialog = ServerDialog(remote.load(tool.w.preferences), tool.w.widget, settings=tool.w.preferences)
+        dialog.show()
+        settle(0.6)
+        return own_window(dialog)
+
+    def spectrum_orbitals():  # the orbitals of divinylbenzene (C2h) with the labels of their symmetry
+        opened('6-orbitals/divinylbenzene_orbitals_orca6.out')
+        section('spectrum')
+        window = studio.open_sibling_orbitals()
+        if window is None:
+            raise RuntimeError('no orbitals in the result')
+        return own_window(window)
+
+    def spectrum_thermochemistry():
+        opened('4-vibrations/divinylbenzene_freq_gaussian16.log')
+        section('spectrum')
+        menu_item('Вид/Термохимия')
+
+    def crystal_tool(key, start=None):
+        (start or benzoic)()
+        section('crystal')
+        return own_window(menu_item(key))
+
+    def crystal_slice():  # the slab (1 0 0) of rock salt on the model: the window of the slice beside it is small
+        salt()
+        kept['slice'] = menu_item('Кристалл/Ячейка и решётка/Срез между плоскостями (hkl)…')  # open: the slice shown
+        section('crystal')
+        closer(1.3)
+
+    def salt():
+        if not kept.get('salt'):
+            opened('10-crystals/NaCl_rock_salt.cif')
+            kept['salt'] = True
+        section('crystal')
+
     SHOTS = [('home', home), ('compass', compass), ('compass-optimization', compass_optimization), ('compass-scan', compass_scan),
              ('sextant', sextant), ('spectrum-optimization', spectrum_optimization), ('spectrum-scan', spectrum_scan),
              ('spectrum-vibrations', spectrum_vibrations), ('spectrum-uv', spectrum_uv), ('spectrum-properties', spectrum_properties),
@@ -339,7 +431,14 @@ def main(argv=None):
              ('crystal-contacts', crystal_contacts), ('crystal-hirshfeld', crystal_hirshfeld),
              ('crystal-fingerprint', crystal_fingerprint), ('crystal-powder', crystal_powder),
              ('sextant-crystal', sextant_crystal), ('compass-ethanol', compass_ethanol),
-             ('sextant-ethanol', sextant_ethanol)]
+             ('sextant-ethanol', sextant_ethanol),
+             ('sextant-advanced', sextant_advanced), ('sextant-server', sextant_server),
+             ('spectrum-orbitals', spectrum_orbitals), ('spectrum-thermochemistry', spectrum_thermochemistry),
+             ('crystal-bfdh', lambda: crystal_tool('Кристалл/Структура и упаковка/Форма кристалла (BFDH)…')),
+             ('crystal-shell', lambda: crystal_tool('Кристалл/Межмолекулярные взаимодействия/Молекулярная оболочка…')),
+             ('crystal-slice', crystal_slice),
+             ('crystal-defect', lambda: crystal_tool('Кристалл/Ячейка и решётка/Дефект в суперячейке…', salt)),
+             ('crystal-adsorption', lambda: crystal_tool('Кристалл/Ячейка и решётка/Адсорбция на поверхности…', salt))]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     on_site = set(re.findall(r'<!--SHOT ([a-z-]+) [A-Za-z0-9]+-->',
@@ -359,7 +458,7 @@ def main(argv=None):
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / f'{name}{suffix}.jpg'  # NAME.jpg for the Russian book, NAME-en.jpg, NAME-zh.jpg
         with Image.open(path) as image:
-            image = image.convert('RGB')
+            image = trim_bottom(image.convert('RGB'))
             if image.width > 1800:
                 image = image.resize((1800, round(image.height * 1800 / image.width)), Image.LANCZOS)
             image.save(target, 'JPEG', quality=88, optimize=True, progressive=True)

@@ -40,13 +40,13 @@ class AdsorptionWindow(QDialog):
         self.adsorbate.addItems(['CO', 'O', 'H', 'N', 'OH', 'H2O', 'NO', 'NH3'])
         self.adsorbate.setToolTip(tr('Атом (символ элемента) или молекула: {}').format(', '.join(ca.ADSORBATES)))
         form.addRow(tr('Адсорбат:'), self.adsorbate)
-        self.height = QDoubleSpinBox()
-        self.height.setRange(0.0, 5.0)
-        self.height.setDecimals(2)
-        self.height.setSingleStep(0.1)
-        self.height.setSuffix(' Å')
-        self.height.setSpecialValueText(tr('по радиусам'))
-        form.addRow(tr('Высота над плоскостью:'), self.height)
+        self.above = QDoubleSpinBox()
+        self.above.setRange(0.0, 5.0)
+        self.above.setDecimals(2)
+        self.above.setSingleStep(0.1)
+        self.above.setSuffix(' Å')
+        self.above.setSpecialValueText(tr('по радиусам'))
+        form.addRow(tr('Высота над плоскостью:'), self.above)
         layout.addLayout(form)
         self.info = QLabel(tr('Мест: {}.').format(len(self.sites)))
         self.info.setWordWrap(True)
@@ -87,7 +87,7 @@ class AdsorptionWindow(QDialog):
             return None
         site = self.sites[self.site.currentData()]
         try:
-            self.made, distance = ca.place(self.slab, site, self.adsorbate.currentText(), self.height.value() or None)
+            self.made, distance = ca.place(self.slab, site, self.adsorbate.currentText(), self.above.value() or None)
         except ValueError as exc:
             self.info.setText(str(exc))
             return None
