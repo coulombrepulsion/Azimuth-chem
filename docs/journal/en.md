@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.296.0 — 3 December 2026
+
+### Compass
+
+- ### 0.296.0 — DCD trajectories
+
+Compass opens DCD trajectories of CHARMM, NAMD, OpenMM and LAMMPS: the frames are steps in the result panel, and the atoms come from a PSF, PDB or GRO file of the same system lying next to it.
+
 ## 0.295.0 — 3 December 2026
 
 ### Compass

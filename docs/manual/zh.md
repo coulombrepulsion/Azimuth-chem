@@ -435,7 +435,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 **打开**——“文件 → 打开…”（`Ctrl+O`）或把文件拖到窗口上。罗盘可读取 XYZ、“方位”项目（`.qcc`）、Molfile 和 SDF、MOL2、PDB、ChemDraw XML（`.cdxml`）、ORCA 和 Gaussian 输入文件、计算输出、Molden 和 fchk 文件（完整列表见附录 A）。CIF 在“罗盘 · 晶体”中打开，计算结果以步骤形式在罗盘或光谱中打开。
 
 - 包含多个分子的 SDF 作为结构集打开（“结构”面板），包含多个模型的 PDB（MODEL … ENDMDL，例如分子动力学的帧）作为结果面板中的步骤打开。
-- GROMACS（`.gro`，各帧带时间“t=”）和 LAMMPS（文本 dump `.lammpstrj` 或 `.dump`：坐标 x y z、xu 或缩放的 xs）的分子动力学轨迹在结果面板中以步骤形式打开，与优化相同：播放、测量、取出某一帧。`.gro` 中的元素由原子名确定（OW 为 O，HW1 为 H，离子 NA、CL、K、CA… 按残基名）；LAMMPS dump 中的元素取自 element 列（`dump_modify … element …`），没有该列时原子显示为 X：LAMMPS 类型不是元素。打开后的提示会说明有多少帧和原子以及覆盖的时间。
+- GROMACS（`.gro`，各帧带时间“t=”）和 LAMMPS（文本 dump `.lammpstrj` 或 `.dump`：坐标 x y z、xu 或缩放的 xs）的分子动力学轨迹在结果面板中以步骤形式打开，与优化相同：播放、测量、取出某一帧。`.gro` 中的元素由原子名确定（OW 为 O，HW1 为 H，离子 NA、CL、K、CA… 按残基名）；LAMMPS dump 中的元素取自 element 列（`dump_modify … element …`），没有该列时原子显示为 X：LAMMPS 类型不是元素。打开后的提示会说明有多少帧和原子以及覆盖的时间。二进制 DCD 轨迹（CHARMM、NAMD、OpenMM、LAMMPS `dump dcd`）同样打开；DCD 中没有元素信息——元素取自旁边同一体系的 PSF、PDB 或 GRO 文件（PSF 中按原子名和质量判断元素）：优先同名文件，没有时取原子数相同的唯一文件。每帧的晶胞和时间（按文件头中的时间步）取自 DCD。
   “计算 → 计算步骤 → 轨迹的 RDF 和 MSD…”为这类轨迹绘制元素对 A–B 的径向分布函数 g(r)（按每一帧的盒子，用最小镜像；最大到盒子最短边的一半），并给出第一个峰的位置以及第一配位层（到 g(r) 的第一个极小值）内 B 原子的数目；“原子 A 的 MSD”给出均方位移（轨迹穿过盒壁展开）以及由曲线后半段斜率得到的自扩散系数 D：MSD = 6Dτ，对 GROMACS 还换算为 cm²/s。数据可保存为 CSV，图可保存为图片。真空中的分子（xtb、ORCA）没有盒子——不计算 RDF 和 MSD。
 - 如果 SDF 记录的名称行为空（RDKit 和许多数据库都这样写），名称取自其数据字段——`<Name>`、`<Title>`、`<PUBCHEM_IUPAC_NAME>`、`<chembl_id>`。
 - 从 ChemDraw XML 中读取第一页各片段的原子和键、键级、形式电荷以及图注。平面图被换算为埃，补全氢原子，“生成 3D”给出立体结构。缩写（Ph、OMe……）请在 ChemDraw 中展开；二进制的 `.cdx` 请在其中另存为 `.cdxml`。
@@ -1373,7 +1373,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 | Molfile、SDF | `.mol`、`.sdf`、`.sd` | 罗盘；含多个分子的 SDF 作为结构集 |
 | MOL2 | `.mol2` | 罗盘 |
 | PDB | `.pdb`、`.ent` | 罗盘；多个模型作为步骤；蛋白质带飘带 |
-| GROMACS、LAMMPS | `.gro`、`.lammpstrj`、`.dump` | 罗盘；轨迹各帧作为步骤 |
+| GROMACS、LAMMPS、DCD | `.gro`、`.lammpstrj`、`.dump`、`.dcd`（旁边需有 PSF、PDB 或 GRO） | 罗盘；轨迹各帧作为步骤 |
 | ChemDraw XML | `.cdxml` | 罗盘 |
 | ORCA 输入文件 | `.inp` | 罗盘、六分仪 |
 | Gaussian 输入文件 | `.gjf`、`.com`、`.gjc` | 罗盘、六分仪 |

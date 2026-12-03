@@ -424,16 +424,17 @@ class OpeningTool:
             return
         if getattr(self.w, 'compass_mode', 'molecule') == 'crystal':
             self.w.crystal_tool.set_compass_mode('molecule')  # molecules and results open among the molecule tabs
-        if kind not in ('output', 'gaussian_log', 'xyz_frames', 'gro', 'lammps'):  # a result goes to its own tab
+        if kind not in ('output', 'gaussian_log', 'xyz_frames', 'gro', 'lammps', 'dcd'):  # a result goes to its own tab
             self.w.crystal_tool.clear_crystal()
         if kind == 'project':
             self.w.open_project_path(path)
             return
-        if kind in ('gro', 'lammps'):  # a trajectory of GROMACS or LAMMPS (formats_md) — its tab, the steps drawer
-            from modules.compass.chemistry import formats_md
+        if kind in ('gro', 'lammps', 'dcd'):  # a trajectory of GROMACS, LAMMPS (formats_md) or DCD (formats_dcd)
+            from modules.compass.chemistry import formats_dcd, formats_md
 
             try:
-                traj = formats_md.md_trajectory(formats.read_text(path), kind)
+                traj = formats_dcd.dcd_trajectory(path) if kind == 'dcd' else \
+                    formats_md.md_trajectory(formats.read_text(path), kind)
             except (OSError, ValueError, UnicodeError) as exc:
                 self.w.error(exc)
                 return
@@ -521,6 +522,7 @@ class OpeningTool:
             '.fch': 'fchk',
             '.cif': 'cif',
             '.gro': 'gro',  # GROMACS (formats_md.py)
+            '.dcd': 'dcd',  # CHARMM, NAMD, OpenMM, LAMMPS — binary; its atoms from a PDB or GRO beside it (formats_dcd.py)
             '.lammpstrj': 'lammps',
             '.nwout': 'output',  # NWChem, Q-Chem, GAMESS outputs (modules/spectrum/readers/outputs.py)
             '.qcout': 'output',

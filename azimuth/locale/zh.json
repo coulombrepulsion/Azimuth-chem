@@ -1614,7 +1614,7 @@
   "В кадрах нет атомов {}.": "帧中没有 {} 原子。",
   "Для MSD нужно хотя бы два кадра.": "MSD 至少需要两帧。",
   "Для коэффициента диффузии мало кадров.": "帧数太少，无法得到扩散系数。",
-  "Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj);;XYZ (*.xyz);;Проект «Азимута» (*.qcc);;Результат расчёта (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS (*.gro *.lammpstrj *.dump);;Все файлы (*)": "分子、项目或结果 (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj);;XYZ (*.xyz);;Azimuth 项目 (*.qcc);;计算结果 (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Gaussian 输入文件 (*.gjf *.com *.gjc);;ORCA 输入文件 (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;CIF 晶体 (*.cif);;GROMACS、LAMMPS 轨迹 (*.gro *.lammpstrj *.dump);;所有文件 (*)",
+  "Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd);;XYZ (*.xyz);;Проект «Азимута» (*.qcc);;Результат расчёта (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS, DCD (*.gro *.lammpstrj *.dump *.dcd);;Все файлы (*)": "分子、项目或结果 (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd);;XYZ (*.xyz);;Azimuth 项目 (*.qcc);;计算结果 (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Gaussian 输入文件 (*.gjf *.com *.gjc);;ORCA 输入文件 (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;CIF 晶体 (*.cif);;GROMACS、LAMMPS、DCD 轨迹 (*.gro *.lammpstrj *.dump *.dcd);;所有文件 (*)",
   "Файл .gro не читается: строки атомов не в столбцах GROMACS.": "无法读取 .gro 文件：原子行不符合 GROMACS 的列格式。",
   "Кадры траектории с разным числом атомов: {} и {}.": "轨迹各帧的原子数不同：{} 和 {}。",
   "Дамп LAMMPS не читается: нет строк ITEM или атомов меньше, чем сказано.": "无法读取 LAMMPS dump：没有 ITEM 行，或原子数少于声明的数量。",
@@ -7338,5 +7338,15 @@
   "Фрагмент ищется во всём кристалле — по элементам и связям, как связи нарисованы на модели. Выделите на модели связанные атомы (до 30) или возьмите группу из списка: у групп задано и число связей атомов (O гидроксила — две, O карбонила — одна). Места, одинаковые по симметрии, — одна строка с их числом в ячейке; выбранная строка выделяется на модели.": "在整个晶体中按元素和化学键（与模型上绘制的键一致）查找片段。在模型上选中相连的原子（最多 30 个），或从列表中选择基团：基团还规定了原子的成键数（羟基的 O 为两个，羰基的 O 为一个）。按对称性相同的位置合为一行，并给出其在晶胞中的数目；选中的行会在模型上被选中。",
   "Число в ячейке": "晶胞中的数目",
   "Этого места нет на модели целиком: постройте блок ячеек или целые молекулы.": "此位置在模型上不完整：请构建晶胞块或完整分子。",
-  "каркас": "骨架"
+  "каркас": "骨架",
+  "Это не файл DCD (нет заголовка CORD).": "这不是 DCD 文件（没有 CORD 头）。",
+  "DCD с неподвижными атомами (NAMNF) не читается.": "无法读取含固定原子（NAMNF）的 DCD。",
+  "Файл DCD обрезан в заголовке.": "DCD 文件的头部不完整。",
+  "В DCD нет атомов.": "DCD 中没有原子。",
+  "В DCD нет ни одного кадра.": "DCD 中没有任何帧。",
+  "В {} {} атомов, в DCD — {}.": "{} 中有 {} 个原子，DCD 中有 {} 个。",
+  "DCD: {} кадров, {} атомов, атомы — из {}": "DCD：{} 帧，{} 个原子，原子取自 {}",
+  "В файле PSF нет раздела !NATOM.": "PSF 文件中没有 !NATOM 部分。",
+  "В файле PSF меньше атомов, чем в !NATOM.": "PSF 文件中的原子少于 !NATOM 所给的数目。",
+  "В DCD нет элементов: положите рядом PSF, PDB или GRO той же системы (с тем же именем, что у DCD) — из него берутся атомы.": "DCD 中没有元素信息：请在旁边放一个同一体系的 PSF、PDB 或 GRO 文件（与 DCD 同名）——原子从中读取。"
 }
