@@ -1,0 +1,319 @@
+"""The topology of the net of a crystal: coordination sequences, point symbols and the name of the net (as ToposPro).
+
+§1 THEORY
+    A framework crystal is a periodic graph: the atoms are its nodes, the bonds its edges. The graph, not the
+    geometry, tells what kind of framework it is: diamond, sphalerite and ice Ih have the same dia net (Ic) or lon (Ih)
+    once each tetrahedral centre is a node. The coordination sequence of a node — the numbers of nodes N₁, N₂, … at
+    1, 2, … bonds from it (Brunner & Laves 1971; Meier & Moeck 1979) — and the total td10 = 1 + N₁ + … + N₁₀ almost
+    always tell nets apart; pcu: Nₖ = 4k² + 2, bcu: 6k² + 2, fcu: 10k² + 2, dia: td10 = 981. The point symbol of a node
+    (Wells; Blatov, O'Keeffe & Proserpio 2010) counts for every pair of its bonds the shortest cycle through both:
+    {6⁶} of dia (all 6 angles in 6-cycles), {4¹²·6³} of pcu (12 right angles in squares, 3 straight ones in hexagons).
+    The name of the net is that of the Reticular Chemistry Structure Resource (RCSR: dia, pcu, qtz …; O'Keeffe et al.,
+    Acc. Chem. Res. 41, 1782 (2008)).
+    The underlying net (the standard simplification of ToposPro): atoms of the elements left out (hydrogen by default)
+    are not nodes; then nodes with one bond are removed and those with two are contracted into an edge between their
+    neighbours, again until none is left — the O of SiO₂ bridging two Si go, and quartz becomes qtz of the Si atoms.
+    Molecules (parts of the graph with no period) are no part of a net.
+§2 ALGORITHM
+    The quotient graph: the atoms of the unit cell (crystal.unit_cell) and the bonds (i, j, T) — the atom j in the cell
+    T bonded to i when d ≤ factor·(rᵢ + rⱼ), covalent radii as the model has them (crystal_symmetry.walk); hetero —
+    only bonds between different elements (rock salt: Na–Cl, not Na–Na; CsCl: the 8 of bcu). The period of a part —
+    the rank of the lattice vectors of its cycles (shifts met again along a spanning tree). Coordination sequences —
+    breadth-first search on the infinite graph, a node is (atom, T). Point symbols — for each pair of neighbours p, q
+    of the node v the shortest path p → q avoiding v (breadth-first, up to MAX_RING − 2 steps), the cycle is two
+    longer. Nodes of one kind: the same element, coordination sequence and point symbol (copies by symmetry).
+§4 SPECIFICATION
+    topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, shells=SHELLS) -> Topology(kinds
+        (Kind(label, symbol, count, cn, cs, td, point), …), period 1–3, parts (the number of parts with a period),
+        net — the RCSR name or '', removed — the atoms left out by simplification, edges — the number in the cell).
+    point_text(point) -> '4¹²·6³'; total_text(kinds) -> '{4¹²·6³}' or '{6³}₂{6⁶}₃' for several kinds;
+    NETS {name: (period, cn, cs[:10], point)}.
+§7 TESTS tests/compass/test_crystal_topology.py — dia (diamond), lon, qtz (α-quartz with its O contracted), sod,
+    nbo (NbO, hetero), pcu (rock salt, hetero), bcu (CsCl, hetero), fcu (copper), hcb (graphene), sql, hxl.
+§8' ROBUSTNESS / ERRORS
+    ValueError with a sentence: no atoms; no periodic part (a molecular crystal — its molecules are not bonded into a
+    framework); more than MAX_NODES nodes in the cell.
+"""
+
+from dataclasses import dataclass
+from math import ceil
+
+from azimuth.i18n import tr
+
+SHELLS = 10
+MAX_RING = 12  # the longest cycle of a point symbol
+MAX_NODES = 1500
+
+SUPER = str.maketrans('0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹')
+SUB = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
+
+# RCSR names by period, coordination number, the first ten terms of the coordination sequence and the point symbol;
+# each checked by tests/compass/test_crystal_topology.py on a structure of that net
+NETS = {
+    'dia': (3, 4, (4, 12, 24, 42, 64, 92, 124, 162, 204, 252), ((6, 6),)),
+    'lon': (3, 4, (4, 12, 25, 44, 67, 96, 130, 170, 214, 264), ((6, 6),)),
+    'qtz': (3, 4, (4, 12, 30, 52, 80, 116, 156, 204, 258, 318), ((6, 4), (8, 2))),
+    'sod': (3, 4, (4, 10, 20, 34, 52, 74, 100, 130, 164, 202), ((4, 2), (6, 4))),
+    'nbo': (3, 4, (4, 12, 28, 50, 76, 110, 148, 194, 244, 302), ((6, 4), (8, 2))),
+    'pcu': (3, 6, (6, 18, 38, 66, 102, 146, 198, 258, 326, 402), ((4, 12), (6, 3))),
+    'bcu': (3, 8, (8, 26, 56, 98, 152, 218, 296, 386, 488, 602), ((4, 24), (6, 4))),
+    'fcu': (3, 12, (12, 42, 92, 162, 252, 362, 492, 642, 812, 1002), ((3, 24), (4, 36), (5, 6))),
+    'hcb': (2, 3, (3, 6, 9, 12, 15, 18, 21, 24, 27, 30), ((6, 3),)),
+    'sql': (2, 4, (4, 8, 12, 16, 20, 24, 28, 32, 36, 40), ((4, 4), (6, 2))),
+    'hxl': (2, 6, (6, 12, 18, 24, 30, 36, 42, 48, 54, 60), ((3, 6), (4, 6), (5, 3))),
+}
+
+
+@dataclass(frozen=True)
+class Kind:
+    label: str  # the label of the first atom of this kind
+    symbol: str
+    count: int  # nodes of this kind in the cell
+    cn: int
+    cs: tuple
+    td: int  # 1 + the terms of cs
+    point: tuple  # ((ring, number), …) by ring; a pair with no cycle up to MAX_RING is left out
+
+
+@dataclass(frozen=True)
+class Topology:
+    kinds: tuple
+    period: int
+    parts: int
+    net: str
+    removed: int
+    edges: int
+
+
+def point_text(point):
+    return '·'.join(f'{ring}{str(n).translate(SUPER) if n > 1 else ""}' for ring, n in point) or '—'
+
+
+def total_text(kinds):
+    if len(kinds) == 1:
+        return '{' + point_text(kinds[0].point) + '}'
+    counts = [k.count for k in kinds]
+    g = 0
+    for c in counts:
+        g = _gcd(g, c)
+    return ''.join('{' + point_text(k.point) + '}' + (str(k.count // g).translate(SUB) if k.count // g > 1 else '')
+                   for k in kinds)
+
+
+def _gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+
+def _add(s, t):
+    return (s[0] + t[0], s[1] + t[1], s[2] + t[2])
+
+
+def _sub(s, t):
+    return (s[0] - t[0], s[1] - t[1], s[2] - t[2])
+
+
+def _bonds(atoms, rows, factor, hetero):
+    """{i: {(j, T)}} — the bonds of the atoms of the cell (fractional coordinates) by covalent radii."""
+    import numpy as np
+
+    from modules.compass.chemistry import crystal_symmetry as cs
+
+    n = len(atoms)
+    frac = np.array([a[1:4] for a in atoms], dtype=float).reshape(n, 3)
+    radii = np.array([cs._radius(a[0]) for a in atoms])
+    limit = factor * (radii[:, None] + radii[None, :])
+    if hetero:
+        symbols = np.array([a[0] for a in atoms])
+        limit = np.where(symbols[:, None] == symbols[None, :], 0.0, limit)
+    volume = abs(np.linalg.det(rows))
+    widths = [volume / np.linalg.norm(np.cross(rows[(k + 1) % 3], rows[(k + 2) % 3])) for k in range(3)]
+    reach = [int(ceil(limit.max() / w)) + 1 for w in widths]
+    cart = frac @ rows
+    out = {i: set() for i in range(n)}
+    for s in ((i, j, k) for i in range(-reach[0], reach[0] + 1) for j in range(-reach[1], reach[1] + 1)
+              for k in range(-reach[2], reach[2] + 1)):
+        moved = cart + np.array(s, dtype=float) @ rows
+        d = np.linalg.norm(moved[None, :, :] - cart[:, None, :], axis=2)
+        for i, j in zip(*np.nonzero((d <= limit) & (d > 0.1))):
+            out[int(i)].add((int(j), s))
+    return out
+
+
+def _period(graph, members):
+    """The rank of the lattice vectors of the cycles of a connected part (its nodes members)."""
+    import numpy as np
+
+    start = members[0]
+    shift = {start: (0, 0, 0)}
+    stack, found = [start], []
+    while stack:
+        i = stack.pop()
+        for j, s in graph[i]:
+            want = _add(shift[i], s)
+            if j not in shift:
+                shift[j] = want
+                stack.append(j)
+            elif shift[j] != want:
+                found.append(_sub(want, shift[j]))
+    return int(np.linalg.matrix_rank(np.array(found, dtype=float))) if found else 0
+
+
+def _parts(graph):
+    seen, parts = set(), []
+    for start in graph:
+        if start in seen:
+            continue
+        seen.add(start)
+        members, stack = [start], [start]
+        while stack:
+            i = stack.pop()
+            for j, _s in graph[i]:
+                if j not in seen:
+                    seen.add(j)
+                    members.append(j)
+                    stack.append(j)
+        parts.append(members)
+    return parts
+
+
+def _drop(graph, k):
+    for j, s in graph.pop(k):
+        if j != k:
+            graph[j].discard((k, _sub((0, 0, 0), s)))
+
+
+def _simplify(graph):
+    """Remove the nodes with less than two bonds and contract those with two, until none is left; the number gone."""
+    gone = 0
+    changed = True
+    while changed:
+        changed = False
+        for k in list(graph):
+            if k not in graph:
+                continue
+            bonds = list(graph[k])
+            if len(bonds) < 2:
+                _drop(graph, k)
+            elif len(bonds) == 2:
+                (a, s1), (b, s2) = bonds
+                _drop(graph, k)
+                if not (a == b and s1 == s2):
+                    graph[a].add((b, _sub(s2, s1)))
+                    graph[b].add((a, _sub(s1, s2)))
+            else:
+                continue
+            gone += 1
+            changed = True
+    return gone
+
+
+def coordination_sequence(graph, start, shells=SHELLS):
+    seen = {(start, (0, 0, 0))}
+    frontier, out = [(start, (0, 0, 0))], []
+    for _ in range(shells):
+        nxt = []
+        for i, t in frontier:
+            for j, s in graph[i]:
+                node = (j, _add(t, s))
+                if node not in seen:
+                    seen.add(node)
+                    nxt.append(node)
+        out.append(len(nxt))
+        frontier = nxt
+    return tuple(out)
+
+
+def _path(graph, a, b, avoid, limit):
+    """The number of bonds of the shortest path a → b (nodes (atom, T)) not through avoid, None beyond limit."""
+    if a == b:
+        return 0
+    seen = {a, avoid}
+    frontier, steps = [a], 0
+    while frontier and steps < limit:
+        steps += 1
+        nxt = []
+        for i, t in frontier:
+            for j, s in graph[i]:
+                node = (j, _add(t, s))
+                if node == b:
+                    return steps
+                if node not in seen:
+                    seen.add(node)
+                    nxt.append(node)
+        frontier = nxt
+    return None
+
+
+def point_symbol(graph, v):
+    origin = (v, (0, 0, 0))
+    near = sorted(graph[v])
+    rings = {}
+    for x in range(len(near)):
+        for y in range(x + 1, len(near)):
+            d = _path(graph, near[x], near[y], origin, MAX_RING - 2)
+            if d is not None:
+                rings[d + 2] = rings.get(d + 2, 0) + 1
+    return tuple(sorted(rings.items()))
+
+
+def name(period, kinds):
+    """The RCSR name of a net whose nodes are all alike (one coordination sequence and point symbol), else ''."""
+    if len({(k.cs[:10], k.point) for k in kinds}) != 1:
+        return ''
+    k = kinds[0]
+    for net, (p, cn, cs, point) in NETS.items():
+        if p == period and k.cn == cn and tuple(k.cs[:10]) == cs and k.point == point:
+            return net
+    return ''
+
+
+def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, shells=SHELLS):
+    import numpy as np
+
+    from modules.compass.chemistry import crystal as cr
+
+    if factor is None:
+        from azimuth import defaults
+
+        factor = defaults.get('bond_factor')
+    atoms = cr.unit_cell(crystal)
+    if not atoms:
+        raise ValueError(tr('В ячейке нет атомов.'))
+    if len(atoms) > MAX_NODES:
+        raise ValueError(tr('В ячейке больше {} атомов — сетка слишком велика.').format(MAX_NODES))
+    skip = {s.strip().capitalize() for s in skip if s and s.strip()}
+    rows = np.array(crystal.cell.vectors(), dtype=float)
+    graph = _bonds(atoms, rows, factor, hetero)
+    for k in [k for k in graph if atoms[k][0] in skip or atoms[k][0] == 'X']:
+        _drop(graph, k)
+    periods = {}
+    for members in _parts(graph):
+        p = _period(graph, members)
+        if p == 0:
+            for k in members:
+                graph.pop(k, None)
+        else:
+            periods[members[0]] = p
+    if not graph:
+        raise ValueError(tr('Каркаса нет: атомы не связаны в бесконечную сетку (молекулярный кристалл). Попробуйте '
+                            '«только связи между разными элементами» или другой множитель связей.'))
+    before = len(graph)
+    removed = _simplify(graph) if simplify else 0
+    if not graph:
+        raise ValueError(tr('После упрощения от сетки ничего не осталось: это цепочки без узлов ветвления.'))
+    parts = _parts(graph)
+    period = max(_period(graph, members) for members in parts)
+    groups = {}
+    for k in sorted(graph):
+        cs = coordination_sequence(graph, k, shells)
+        groups.setdefault((atoms[k][0], cs), []).append(k)
+    kinds = []
+    for (symbol, cs), members in groups.items():
+        point = point_symbol(graph, members[0])
+        kinds.append(Kind(atoms[members[0]][4], symbol, len(members), len(graph[members[0]]), cs, 1 + sum(cs), point))
+    kinds.sort(key=lambda k: (-k.count, k.label))
+    edges = sum(len(b) for b in graph.values()) // 2
+    assert before - removed == len(graph)
+    return Topology(tuple(kinds), period, len(parts), name(period, kinds), removed, edges)

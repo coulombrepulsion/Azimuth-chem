@@ -204,6 +204,7 @@
 - `modules/compass/actions/surface_functions.py` — The ESP on the surface of the density and the real space functions of Multiwfn (ELF, LOL…) on the model of Compass, the surfaces of an excitation. Methods of SurfaceTool (self is the tool; the window only through its port self.w), kept h…
 - `modules/compass/actions/surface_nci.py` — NCI, IRI and IGMH of Multiwfn on the model of Compass: the grid, the tables (CSV), the menu, the surfaces, their domains and markers, the plot of the tab «NCI». Methods of SurfaceTool (self is the tool; the window only through its port s…
 - `modules/compass/actions/symmetry_actions.py` — Compass: point group, symmetrization and standard orientation (moved from workspace.py).
+- `modules/compass/actions/topology_window.py` — «Кристалл → Структура и упаковка → Топология сетки…»: the net of a framework crystal (crystal_topology.topology) — its RCSR name, period and point symbol above, a row per kind of node: element, number in the cell, coordination number, co…
 - `modules/compass/actions/torsion_actions.py` — Compass: the «Вращение вокруг связи» window — exact dihedral, turn by an angle, drag, conformer scan.
 - `modules/compass/actions/trajectory_actions.py` — Compass: optimization steps drawer, browsing and adopting a step (moved from workspace.py).
 - `modules/compass/actions/view_actions.py` — Compass: standard views, the Z-matrix editor, SVG / PDF pictures, files dropped on the window.
@@ -245,6 +246,7 @@
 - `modules/compass/chemistry/crystal_slice.py` — A slice of a crystal: the atoms or molecules between two parallel planes (hkl) a given thickness apart (as «Slicing» of Mercury).
 - `modules/compass/chemistry/crystal_steps.py` — The steps of the optimization of a crystal: each step a crystal of its own, the start as a ghost, the shift of the atoms and of the cell — as the steps of a molecule.
 - `modules/compass/chemistry/crystal_symmetry.py` — The symmetry of a crystal from its operations; whole molecules across the cell faces.
+- `modules/compass/chemistry/crystal_topology.py` — The topology of the net of a crystal: coordination sequences, point symbols and the name of the net (as ToposPro).
 - `modules/compass/chemistry/crystal_voids.py` — The voids of a crystal: where a probe sphere fits between the van der Waals spheres of the atoms — as «Display Voids» of Mercury (CCDC).
 - `modules/compass/chemistry/descriptors.py` — Descriptors of a molecule by RDKit, as Spartan gives them: logP by Crippen, the polar surface area (TPSA), the donors and acceptors of hydrogen bonds, the rotatable bonds and the rule of five of Lipinski.
 - `modules/compass/chemistry/editing.py` — Quick structure edits of Compass: hydrogens by valence, H → group, element change.

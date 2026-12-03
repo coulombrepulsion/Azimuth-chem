@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.287.0 — 3 December 2026
+
+### Compass
+
+- ### 0.287.0 — Topology of the net
+
+«Crystal → Structure and packing» has «Topology of the net…», as in ToposPro: the framework of a crystal becomes a net of nodes and bonds, and the window tells which net it is in the RCSR database — dia for diamond and silicon, qtz for quartz, pcu for rock salt and so on. For each kind of node it shows the coordination sequence, td10 and the point symbol.
+
 ## 0.286.4 — 3 December 2026
 
 ### Program

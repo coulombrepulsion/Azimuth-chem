@@ -1,0 +1,135 @@
+"""The topology of nets (crystal_topology.py).
+
+Oracles: the coordination sequences of the cubic nets are known in closed form — pcu Nₖ = 4k² + 2, bcu 6k² + 2,
+fcu 10k² + 2 (Conway & Sloane 1997), the square and triangular layers 4k and 6k, the honeycomb 3k; td10 of diamond
+is 981 (O'Keeffe 1995). The point symbols of the nets are those of RCSR and of Blatov, O'Keeffe & Proserpio,
+CrystEngComm 12, 44 (2010): dia and lon {6⁶}, qtz and nbo {6⁴·8²}, sod {4²·6⁴}, pcu {4¹²·6³}, bcu {4²⁴·6⁴},
+fcu {3²⁴·4³⁶·5⁶}, hcb {6³}, sql {4⁴·6²}, hxl {3⁶·4⁶·5³}. Structures: diamond (a = 3.567 Å), lonsdaleite, α-quartz
+(Si of Le Page & Donnay 1976, O midway between Si), sodalite framework of T atoms, NbO, rock salt, CsCl, copper, graphene; sql and hxl —
+abstract layers of carbon at 1.6 Å with 10 Å between them.
+"""
+
+import pytest
+
+from modules.compass.chemistry import crystal as cr
+from modules.compass.chemistry import crystal_topology as ct
+from tests.compass.test_crystal_symmetry import rock_salt
+
+P1 = (cr.operation('x, y, z'),)
+
+
+def p1(title, cell, sites):
+    return cr.Crystal(title, cell, tuple(cr.Site(f'{s}{n + 1}', s, x, y, z) for n, (s, x, y, z) in enumerate(sites)),
+                      P1, 'P 1', (), 1, title, 1)
+
+
+FCC = ((0, 0, 0), (0, .5, .5), (.5, 0, .5), (.5, .5, 0))
+
+
+def diamond():
+    return p1('C', cr.Cell(3.567, 3.567, 3.567),
+              [('C', *f) for f in FCC] + [('C', f[0] + .25, f[1] + .25, f[2] + .25) for f in FCC])
+
+
+def lonsdaleite():
+    z = 1 / 16
+    return p1('C', cr.Cell(2.51, 2.51, 4.12, 90, 90, 120),
+              [('C', 1 / 3, 2 / 3, z), ('C', 2 / 3, 1 / 3, z + .5), ('C', 2 / 3, 1 / 3, -z), ('C', 1 / 3, 2 / 3, .5 - z)])
+
+
+def quartz():
+    """α-quartz: Si of P3₁21 at (x, 0, 1/3), (0, x, 2/3), (−x, −x, 0), x = 0.4697 (Si–Si 3.06 Å); an O midway on each
+    Si···Si of the framework — the net does not depend on where the O is."""
+    import numpy as np
+
+    x = 0.4697
+    si = np.array([(x, 0, 1 / 3), (0, x, 2 / 3), (1 - x, 1 - x, 0)])
+    cell = cr.Cell(4.9134, 4.9134, 5.4052, 90, 90, 120)
+    rows = np.array(cell.vectors())
+    oxygen = set()
+    for i in range(3):
+        for j in range(3):
+            for t in np.ndindex(3, 3, 3):
+                g = si[j] + np.array(t) - 1
+                if 0.1 < np.linalg.norm((g - si[i]) @ rows) < 3.2:
+                    oxygen.add(tuple(np.round((si[i] + g) / 2 % 1.0, 6) % 1.0))
+    return p1('SiO2', cell, [('Si', *f) for f in si] + [('O', *f) for f in sorted(oxygen)])
+
+
+def sodalite():
+    a = 1.5 / 0.125 ** 0.5  # T–T 1.5 Å, the next at a/2
+    half = [(.25, 0, .5), (.75, 0, .5), (.5, .25, 0), (.5, .75, 0), (0, .5, .25), (0, .5, .75)]
+    sites = [('C', *f) for f in half] + [('C', f[0] + .5, f[1] + .5, f[2] + .5) for f in half]
+    return p1('T', cr.Cell(a, a, a), sites)
+
+
+def nbo():
+    return p1('NbO', cr.Cell(4.21, 4.21, 4.21), [('Nb', 0, .5, .5), ('Nb', .5, 0, .5), ('Nb', .5, .5, 0),
+                                                ('O', .5, 0, 0), ('O', 0, .5, 0), ('O', 0, 0, .5)])
+
+
+def cscl():
+    return p1('CsCl', cr.Cell(4.12, 4.12, 4.12), [('Cs', 0, 0, 0), ('Cl', .5, .5, .5)])
+
+
+def copper():
+    return p1('Cu', cr.Cell(3.615, 3.615, 3.615), [('Cu', *f) for f in FCC])
+
+
+def graphene():
+    return p1('C', cr.Cell(2.46, 2.46, 10, 90, 90, 120), [('C', 1 / 3, 2 / 3, 0), ('C', 2 / 3, 1 / 3, 0)])
+
+
+def square():
+    return p1('C', cr.Cell(1.6, 1.6, 10), [('C', 0, 0, 0)])
+
+
+def triangular():
+    return p1('C', cr.Cell(1.6, 1.6, 10, 90, 90, 120), [('C', 0, 0, 0)])
+
+
+CASES = [
+    ('dia', diamond, {}, 3), ('lon', lonsdaleite, {}, 3), ('qtz', quartz, {}, 3), ('sod', sodalite, {}, 3),
+    ('nbo', nbo, {'hetero': True}, 3), ('pcu', rock_salt, {'hetero': True}, 3), ('bcu', cscl, {'hetero': True}, 3),
+    ('fcu', copper, {}, 3), ('hcb', graphene, {}, 2), ('sql', square, {}, 2), ('hxl', triangular, {}, 2),
+]
+
+
+@pytest.mark.parametrize('net, make, options, period', CASES, ids=[c[0] for c in CASES])
+def test_nets(net, make, options, period):
+    found = ct.topology(make(), **options)
+    assert found.period == period
+    p, cn, cs, point = ct.NETS[net]
+    for kind in found.kinds:
+        assert (kind.cn, kind.cs, kind.point) == (cn, cs, point), (net, kind)
+    assert found.net == net
+
+
+def test_closed_forms():
+    k = range(1, 11)
+    assert ct.NETS['pcu'][2] == tuple(4 * n * n + 2 for n in k)
+    assert ct.NETS['bcu'][2] == tuple(6 * n * n + 2 for n in k)
+    assert ct.NETS['fcu'][2] == tuple(10 * n * n + 2 for n in k)
+    assert ct.NETS['sql'][2] == tuple(4 * n for n in k) and ct.NETS['hxl'][2] == tuple(6 * n for n in k)
+    assert ct.NETS['hcb'][2] == tuple(3 * n for n in k)
+    assert 1 + sum(ct.NETS['dia'][2]) == 981
+
+
+def test_quartz_is_simplified_to_its_silicon():
+    found = ct.topology(quartz())
+    assert found.removed == 6 and len(found.kinds) == 1 and [k.symbol for k in found.kinds] == ['Si'] and found.kinds[0].count == 3
+    assert ct.topology(quartz(), simplify=False).net == ''
+
+
+def test_texts():
+    assert ct.point_text(((4, 12), (6, 3))) == '4¹²·6³'
+    found = ct.topology(rock_salt(), hetero=True)
+    assert ct.total_text(found.kinds) == '{4¹²·6³}{4¹²·6³}' and len(found.kinds) == 2
+
+
+def test_rock_salt_by_all_bonds_and_a_molecule():
+    found = ct.topology(rock_salt())  # Na–Na are bonds at the default factor: not pcu
+    assert found.period == 3
+    molecule = p1('Cl2', cr.Cell(8, 8, 8), [('Cl', 0, 0, 0), ('Cl', 0.25, 0, 0)])
+    with pytest.raises(ValueError):
+        ct.topology(molecule)

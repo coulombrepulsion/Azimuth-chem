@@ -2498,6 +2498,27 @@ def test_a_contact_searched_in_a_crystal(window):
     assert shown.search() == [] and 'нет' in shown.info.text()
     shown.close()
 
+def test_the_net_of_a_crystal(window):
+    # silicon of the examples is the dia net; rock salt with the bonds Na–Cl only — pcu; benzoic acid has no framework
+    from modules.compass.actions import topology_window
+
+    folder = Path(__file__).resolve().parents[2] / 'examples' / '10-crystals'
+    window.opening_tool.open_path(str(folder / 'Si_diamond.cif'))
+    shown = topology_window.show(window)
+    assert shown.table.rowCount() == 1 and 'dia' in shown.info.text() and shown.table.item(0, 6).text() == '6⁶'
+    assert shown.table.item(0, 5).text() == '981'
+    shown.close()
+    window.opening_tool.open_path(str(folder / 'NaCl_rock_salt.cif'))
+    shown = topology_window.show(window)
+    shown.hetero.setChecked(True)
+    assert shown.find().net == 'pcu' and 'pcu' in shown.info.text()
+    shown.close()
+    window.opening_tool.open_path(str(folder / 'benzoic_acid.cif'))
+    shown = topology_window.show(window)
+    assert shown.table.rowCount() == 0 and 'Каркаса нет' in shown.info.text()
+    shown.close()
+
+
 def test_packing_similarity_window(window, tmp_path):
     # benzoic acid against itself in another setting (another CIF)
     from modules.compass.actions import packing_window
