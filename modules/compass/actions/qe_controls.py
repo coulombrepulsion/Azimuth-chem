@@ -349,7 +349,9 @@ def show_rows(self):
     forms = [f for f in [getattr(self, 'form', None), *getattr(self, 'extra_forms', ())] if f is not None]
     for widget, flag in shown.items():
         holder = next((f for f in forms if f.indexOf(widget) >= 0), None)
+        from azimuth.ui import set_row_shown, set_shown
+
         if holder is not None:
-            holder.setRowVisible(widget, flag)
+            set_row_shown(holder, widget, flag)
         else:
-            widget.setVisible(flag)
+            set_shown(widget, flag)  # before its form is on a widget: no window of its own (azimuth/ui.set_shown)

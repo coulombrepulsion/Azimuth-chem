@@ -7,6 +7,31 @@ from PySide6.QtWidgets import QFileDialog, QLabel, QPushButton, QFrame, QVBoxLay
 from azimuth.ui_windows import help_button, _HelpPopup, show_help, StatusEcho, freeze_ornaments, DialogCentre, centre_first, fit_pill, copied  # noqa: F401 — also named from here
 
 
+def set_shown(widget, flag):
+    """widget.setVisible(flag) — but a widget that has no parent yet (its layout not yet on a widget) is not shown:
+    it opened as a small window of its own for an instant, a dozen of them at every start (the owner, 2026-12-03:
+    «при открытии программы штук 10 маленьких окон открывается … и потом закрывается»). It is only no longer marked
+    hidden, and comes with its parent, as any child not hidden on purpose."""
+    from PySide6.QtCore import Qt
+
+    if flag and widget.parentWidget() is None:
+        widget.setAttribute(Qt.WidgetAttribute.WA_WState_ExplicitShowHide, False)
+        return
+    widget.setVisible(bool(flag))
+
+
+def set_row_shown(form, widget, flag):
+    """form.setRowVisible(widget, flag) — which shows the widgets of the row itself: before the form is on a widget
+    each of them opened as a window of its own (set_shown)."""
+    if flag and form.parentWidget() is None:
+        set_shown(widget, True)
+        label = form.labelForField(widget)
+        if label is not None:
+            set_shown(label, True)
+        return
+    form.setRowVisible(widget, bool(flag))
+
+
 def label(text, name=None):
     item = QLabel(text)
     item.setWordWrap(True)

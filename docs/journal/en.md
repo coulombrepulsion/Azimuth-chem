@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.293.3 — 3 December 2026
+
+### Program
+
+- ### 0.293.3 — A start without flashing little windows
+
+When «Azimuth» starts, dozens of little windows no longer flash on the screen — only the main window opens.
+
 ## 0.293.2 — 3 December 2026
 
 ### Program

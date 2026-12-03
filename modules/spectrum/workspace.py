@@ -392,8 +392,10 @@ class SpectrumWorkspace:
     def show_empty_quill(self, empty):
         """The picture stands next to «В этой вкладке результата ещё нет» only. Both in the middle of
         the first tab instead of its cards; the status at the foot is hidden while there is no result."""
+        from azimuth.ui import set_shown
+
         shown = bool(empty) and not self.empty_quill.pixmap().isNull()
-        self.empty_quill.setVisible(shown)
+        set_shown(self.empty_quill, shown)  # at the start its page is not yet on a widget (azimuth/ui.set_shown)
         if hasattr(self, 'empty_page'):
             self.empty_page.setVisible(bool(empty))
             self.frequency_table.setVisible(not empty)

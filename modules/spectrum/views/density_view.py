@@ -358,7 +358,9 @@ class DensityTools:
         row.addWidget(copy)
         row.addWidget(self.folder_button)
         # in the narrow drawer of Compass the folder is the one of its header
-        self.folder_button.setVisible(not self.compact)
+        from azimuth.ui import set_shown
+
+        set_shown(self.folder_button, not self.compact)  # its row is not yet on a widget (azimuth/ui.set_shown)
         if self.aim_help is not None:
             row.addWidget(self.aim_help)
         column.addLayout(row)

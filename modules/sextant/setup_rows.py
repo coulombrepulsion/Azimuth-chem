@@ -143,13 +143,15 @@ class SetupRows:
     def _apply(self, form, widget):
         """setRowVisible does not show a row whose widgets a move between the card and the dialog left hidden
         (a widget given another parent is hidden until shown): they are shown by hand."""
+        from azimuth.ui import set_row_shown, set_shown
+
         flag = self.wanted.get(widget, True)
-        form.setRowVisible(widget, flag)
-        if flag:
-            widget.setVisible(True)
+        set_row_shown(form, widget, flag)
+        if flag:  # not before the form is on a widget: a window of its own for an instant (azimuth/ui.set_shown)
+            set_shown(widget, True)
             label = self.labels.get(widget)
             if label is not None:
-                label.setVisible(True)
+                set_shown(label, True)
 
     def show(self, widget, flag):
         self.wanted[widget] = bool(flag)

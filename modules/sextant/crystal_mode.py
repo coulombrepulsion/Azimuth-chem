@@ -293,7 +293,9 @@ class CrystalModeTool:
             new = button(tr(text), call, primary)
             new.setEnabled(old.isEnabled())
             # the plot — after a calculation of the bands or of the DOS
-            new.setVisible(name != 'plot_button')
+            from azimuth.ui import set_shown
+
+            set_shown(new, name != 'plot_button')  # its row is not yet on a widget (azimuth/ui.set_shown)
             setattr(panel, name, new)
             old.deleteLater()
         # after a CP2K run the five buttons in one row were wider than

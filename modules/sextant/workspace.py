@@ -618,7 +618,9 @@ class SextantWorkspace:
         if rows is not None:
             rows.show(widget, flag)
         elif hasattr(self, 'main_form'):
-            self.main_form.setRowVisible(widget, flag)
+            from azimuth.ui import set_row_shown
+
+            set_row_shown(self.main_form, widget, flag)  # the form not yet on a widget at the start (azimuth/ui)
 
     def build_setup_rows(self):
         from modules.sextant.setup_rows import SetupRows
