@@ -107,7 +107,7 @@ def test_the_character_tables(app):
     assert not dialog.chi.isEnabled() and dialog.characters.item(0, 0).text() == 'Σg⁺'
     dialog.group.setCurrentText('C2v')
     assert dialog.chi.isEnabled()
-    assert dialog.group.count() == 41
+    assert dialog.group.count() == 49
 
 
 def test_the_group_frequencies_and_the_nmr_shifts(app):

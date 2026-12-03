@@ -84,4 +84,24 @@ def test_the_new_groups_as_in_cotton():
     assert th['Tg'][4] == 3 and th['Tu'][4] == -3  # χ(i) of a gerade 3-dimensional representation is 3
     assert ct.reduce(ct.GROUPS['C5'], (5, 0, 0, 0, 0)) == {'A': 1, 'E1': 1, 'E2': 1}  # the regular representation
     assert ct.reduce(ct.GROUPS['T'], (12, 0, 0, 0)) == {'A': 1, 'E': 1, 'T': 3}
-    assert set(ct.LINEAR) == {'C∞v', 'D∞h'} and ct.ORDER[-2:] == ('C∞v', 'D∞h') and len(ct.ORDER) == 41
+    assert set(ct.LINEAR) == {'C∞v', 'D∞h'} and ct.ORDER[-2:] == ('C∞v', 'D∞h') and len(ct.ORDER) == 49
+
+
+def test_the_groups_worked_out_from_their_structure():
+    # 0.297.0: C₆, C₇, C₈, C₄h, C₅h, C₆h, S₈, D₆d — the representations and their functions as in Cotton (3rd ed., 1990,
+    # appendix IIA): C₄h Ag Bg Eg Au Bu Eu with Rz in Ag, z in Au, (x, y) in Eu, (Rx, Ry) in Eg; C₆h E1u (x, y);
+    # C₅h E1′ (x, y), E1″ (Rx, Ry); S₈ z in B, (x, y) in E1, (Rx, Ry) in E3; D₆d z in B2, (x, y) in E1, (Rx, Ry) in E5
+    functions = lambda name: {n: f for n, _, f in ct.GROUPS[name].irreps}  # noqa: E731
+    assert [n for n, *_ in ct.GROUPS['C4h'].irreps] == ['Ag', 'Bg', 'Eg', 'Au', 'Bu', 'Eu']
+    assert functions('C4h') == {'Ag': 'Rz', 'Bg': '', 'Eg': '(Rx, Ry)', 'Au': 'z', 'Bu': '', 'Eu': '(x, y)'}
+    assert [n for n, *_ in ct.GROUPS['C6h'].irreps] == ['Ag', 'Bg', 'E1g', 'E2g', 'Au', 'Bu', 'E1u', 'E2u']
+    assert functions('C6h')['E1u'] == '(x, y)' and functions('C6h')['E1g'] == '(Rx, Ry)'
+    assert functions('C5h')["E1'"] == '(x, y)' and functions('C5h')["E1''"] == '(Rx, Ry)'
+    assert functions('S8') == {'A': 'Rz', 'B': 'z', 'E1': '(x, y)', 'E2': '', 'E3': '(Rx, Ry)'}
+    d6d = functions('D6d')
+    assert d6d['B2'] == 'z' and d6d['E1'] == '(x, y)' and d6d['E5'] == '(Rx, Ry)' and d6d['A2'] == 'Rz'
+    assert [n for n, *_ in ct.GROUPS['C7'].irreps] == ['A', 'E1', 'E2', 'E3'] and functions('C7')['A'] == 'z, Rz'
+    assert [label for _, label, *_ in ct.GROUPS['C6h'].classes] == ['E', 'C₆', 'C₃', 'C₂', 'C₃²', 'C₆⁵', 'σh', 'S₆',
+                                                                     'S₃', 'i', 'S₃⁵', 'S₆⁵']
+    assert ct.order(ct.GROUPS['D6d']) == 24 and ct.GROUPS['D6d'].shown[4][0][:3] == ('2', '√3', '1')
+    assert ct.reduce(ct.GROUPS['C8'], (8,) + (0,) * 7) == {'A': 1, 'B': 1, 'E1': 1, 'E2': 1, 'E3': 1}

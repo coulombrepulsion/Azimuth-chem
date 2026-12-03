@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.297.0 — 3 December 2026
+
+### Program
+
+- ### 0.297.0 — All the character tables
+
+The handbook now has 49 point groups: C6, C7, C8, C4h, C5h, C6h, S8 and D6d are added — the tables are worked out from the structure of the groups and checked.
+
 ## 0.296.0 — 3 December 2026
 
 ### Compass

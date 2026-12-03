@@ -22,7 +22,12 @@ of their irreducible representations, and the reduction of a representation — 
     GROUPS; LINEAR {name: (classes, rows)}; ORDER — the names in the order of the menu (Cotton's); order(group) -> h;
     vector(group) -> χ of x, y, z; axial(group) -> χ of Rx, Ry, Rz; reduce(group, chi) -> {irrep: n}; text(counts) -> 'A1 + 2B2'.
 §6 NOTES
-    Not given: C₆, C₇, C₈, C₄h, C₅h, C₆h, D₆d, S₈ (in Cotton, not in the engine). Where Cotton's printed table differs
+    C₆, C₇, C₈, C₄h, C₅h, C₆h, S₈ and D₆d (in Cotton, not in the engine) are worked out here from their structure
+    (0.297.0): the cyclic groups and S₈ — the character of the representation k on the m-th power of the generator is
+    ε^(k·m), the pairs k, n − k merged; C_nh = C_n × {E, σh} — the same times ±1 on σh·C_n^m (g/u for even n, ′/″ for
+    odd); D₆d — A1, A2, B1, B2 and E_k with χ(S₁₂^m) = 2 cos(30°·k·m), 0 on C₂′ and σd (the class order and labels of
+    the cyclic and C_nh groups are by the powers, not always Cotton's). The functions x, y, z, Rx, Ry, Rz are found by
+    reducing their characters (§1). Where Cotton's printed table differs
     from the engine's, the engine's (built from the matrices) is kept: Th — χ(i) of Tg, Tu is ±3, not ±1 as printed; D8h —
     S₈ = i·C₈⁵ has the character of C₈³ (Eg) and the planes are in the order σv, σd (σv = σh·C₂′); O — the classes in
     Cotton's order E 8C₃ 3C₂ 6C₄ 6C₂.
@@ -581,9 +586,9 @@ LINEAR = {
              ('Δu', ('2', '2 cos 2Φ', '…', '0', '−2', '−2 cos 2Φ', '…', '0'), ''),
              ('…', ('…',) * 8, ''))),
 }
-ORDER = ('C1', 'Cs', 'Ci', 'C2', 'C3', 'C4', 'C5', 'D2', 'D3', 'D4', 'D5', 'D6', 'C2v', 'C3v', 'C4v', 'C5v', 'C6v',
-         'C2h', 'C3h', 'D2h', 'D3h', 'D4h', 'D5h', 'D6h', 'D7h', 'D8h', 'D2d', 'D3d', 'D4d', 'D5d', 'S4', 'S6', 'T',
-         'Th', 'Td', 'O', 'Oh', 'I', 'Ih', 'C∞v', 'D∞h')  # Cotton's order
+ORDER = ('C1', 'Cs', 'Ci', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'D2', 'D3', 'D4', 'D5', 'D6', 'C2v', 'C3v', 'C4v',
+         'C5v', 'C6v', 'C2h', 'C3h', 'C4h', 'C5h', 'C6h', 'D2h', 'D3h', 'D4h', 'D5h', 'D6h', 'D7h', 'D8h', 'D2d', 'D3d',
+         'D4d', 'D5d', 'D6d', 'S4', 'S6', 'S8', 'T', 'Th', 'Td', 'O', 'Oh', 'I', 'Ih', 'C∞v', 'D∞h')  # Cotton's order
 
 
 def order(group):
@@ -617,3 +622,168 @@ def reduce(group, chi):
 
 def text(counts):
     return ' + '.join(f'{n if n > 1 else ""}{name}' for name, n in counts.items()) or '0'
+
+
+# -- the groups worked out here (§2: C₆, C₇, C₈, C₄h, C₅h, C₆h, S₈, D₆d) ----------------------------------------------
+_SUB = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
+_SUP = str.maketrans('0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹')
+
+
+def _rotation(n, m):
+    """The label of C_n^m reduced: C₆² is C₃, C₆³ is C₂."""
+    from math import gcd
+
+    if m % n == 0:
+        return 'E'
+    g = gcd(m, n)
+    k, p = n // g, (m // g) % (n // g)
+    return 'C' + str(k).translate(_SUB) + (str(p).translate(_SUP) if p > 1 else '')
+
+
+def _improper(n, m):
+    """The label of σh·C_n^m: σh, i, or S_k^p with p odd (S₃⁵ = σh·C₃², as Cotton writes it)."""
+    from math import gcd
+
+    if m % n == 0:
+        return 'σh'
+    g = gcd(m, n)
+    k, p = n // g, (m // g) % (n // g)
+    if k == 2:
+        return 'i'
+    if p % 2 == 0:
+        p += k
+    return 'S' + str(k).translate(_SUB) + (str(p).translate(_SUP) if p > 1 else '')
+
+
+def _angle(n, m):
+    theta = (360.0 * m / n) % 360.0
+    return min(theta, 360.0 - theta)
+
+
+def _power(p, n, sign=1):
+    """ε^p (ε = exp(2πi/n)) as printed: 1, −1, ε, ε², ε*, ε²* …, with the sign."""
+    p %= n
+    if p == 0:
+        text = '1'
+    elif n % 2 == 0 and p == n // 2:
+        text = '−1'
+    elif p < n / 2:
+        text = 'ε' + (str(p).translate(_SUP) if p > 1 else '')
+    else:
+        q = n - p
+        text = 'ε' + (str(q).translate(_SUP) if q > 1 else '') + '*'
+    if sign < 0:
+        text = '1' if text == '−1' else ('−1' if text == '1' else '−' + text)
+    return text
+
+
+def _functions(classes, irreps):
+    """The functions of each representation: z, (x, y), Rz, (Rx, Ry) by reducing the characters of §1."""
+    group = Group(tuple(classes), tuple((name, chi, '') for name, chi, _ in irreps),
+                  tuple(m for *_, m in irreps))
+    out = []
+    for name, chi, merged in irreps:
+        parts = []
+        for axes, rep in ((('z', '(x, y)'), vector(group)), (('Rz', '(Rx, Ry)'), axial(group))):
+            n = reduce(group, rep).get(name, 0)
+            if n:
+                parts.append(axes[1] if (chi[0] == 2 or merged) else axes[0])
+        out.append(', '.join(parts))
+    return out
+
+
+def _abelian(name_of, n, elements, note):
+    """A cyclic group of order n (or C_n × σh): elements [(label, kind, θ, m, sign)] — the character of the
+    representation k on an element is sign^s · ε^(k·m); the pairs k, n − k merged."""
+    from math import cos, pi
+
+    rows = []
+    # Cotton's order: A, B, then the pairs E1, E2 …
+    for k in [0] + ([n // 2] if n % 2 == 0 else []) + [k for k in range(1, (n + 1) // 2)]:
+        pair = 0 < k and 2 * k != n
+        chi = tuple(round((2 * cos(2 * pi * k * m / n) if pair else round(cos(2 * pi * k * m / n))) * s, 11) + 0.0
+                    for _, _, _, m, s in elements)
+        shown = tuple(tuple(_power(q * m, n, s) for _, _, _, m, s in elements) for q in ((k, n - k) if pair else (k,)))
+        rows.append((name_of(k, pair), chi, pair, shown))
+    return rows
+
+
+def _cyclic(n):
+    elements = [(_rotation(n, m), 'E' if m == 0 else 'C', _angle(n, m), m, 1) for m in range(n)]
+
+    def name(k, pair):
+        return 'A' if k == 0 else ('E' + str(k) if pair else 'B')
+
+    rows = _abelian(name, n, elements, '')
+    return _build(elements, rows, f'ε = exp(2πi/{n})')
+
+
+def _cnh(n):
+    proper = [(_rotation(n, m), 'E' if m == 0 else 'C', _angle(n, m), m, 1) for m in range(n)]
+    improper = [(_improper(n, m), 'S', _angle(n, m), m, -1) for m in range(n)]
+    even = n % 2 == 0
+    rows = []
+    for parity in (1, -1):
+        def name(k, pair, parity=parity):
+            base = 'A' if k == 0 else ('E' + str(k) if pair and n > 4 else ('E' if pair else 'B'))
+            if not even:
+                return base + ("'" if parity > 0 else "''")
+            # g or u by the character on i = σh·C_n^(n/2): parity · (−1)^k — not by that on σh
+            return base + ('g' if parity * (-1) ** k > 0 else 'u')
+        both = proper + [(label, kind, angle, m, parity) for label, kind, angle, m, _ in improper]
+        rows += _abelian(name, n, both, '')
+    # Cotton: the gerade (or ′) representations first, each part in the order A, B, E1 …
+    def rank(row):
+        base = row[0].rstrip("gu'")
+        return (row[0].endswith('u') or row[0].endswith("''"), {'A': 0, 'B': 1}.get(base, 2), base)
+
+    rows.sort(key=rank)
+    elements = proper + improper
+    return _build(elements, rows, f'ε = exp(2πi/{n})')
+
+
+def _s2n(n):
+    """S_n (n even): the powers of S_n — even ones proper, odd ones improper."""
+    elements = [(_rotation(n, m) if m % 2 == 0 else 'S' + str(n).translate(_SUB) + (str(m).translate(_SUP) if m > 1 else ''),
+                 'E' if m == 0 else ('C' if m % 2 == 0 else 'S'), _angle(n, m), m, 1) for m in range(n)]
+
+    def name(k, pair):
+        return 'A' if k == 0 else ('E' + str(k) if pair else 'B')
+
+    rows = _abelian(name, n, elements, '')
+    return _build(elements, rows, f'ε = exp(2πi/{n})')
+
+
+def _build(elements, rows, note):
+    classes = tuple((1, label, kind, angle) for label, kind, angle, _, _ in elements)
+    functions = _functions(classes, [(name, chi, pair) for name, chi, pair, _ in rows])
+    irreps = tuple((name, chi, f) for (name, chi, _, _), f in zip(rows, functions))
+    return Group(classes, irreps, tuple(pair for _, _, pair, _ in rows), tuple(shown for *_, shown in rows),
+                 note if any(pair for _, _, pair, _ in rows) else '')
+
+
+def _number(x):
+    for value, text in ((0, '0'), (1, '1'), (-1, '−1'), (2, '2'), (-2, '−2'), (3 ** 0.5, '√3'), (-3 ** 0.5, '−√3')):
+        if abs(x - value) < 1e-9:
+            return text
+    return f'{x:.4f}'
+
+
+def _d6d():
+    """D₆d (order 24): the classes E, 2S₁₂, 2C₆, 2S₄, 2C₃, 2S₁₂⁵, C₂ — the powers S₁₂^m — and 6C₂′, 6σd; A1, A2, B1, B2
+    and E_k with χ(S₁₂^m) = 2 cos(30°·k·m), 0 on C₂′ and σd."""
+    from math import cos, radians
+
+    cyclic = [(1, 'E', 'E', 0, 0), (2, 'S₁₂', 'S', 30, 1), (2, 'C₆', 'C', 60, 2), (2, 'S₄', 'S', 90, 3),
+              (2, 'C₃', 'C', 120, 4), (2, 'S₁₂⁵', 'S', 150, 5), (1, 'C₂', 'C', 180, 6)]
+    classes = tuple(c[:4] for c in cyclic) + ((6, "C₂'", 'C', 180), (6, 'σd', 'S', 0))
+    rows = [('A1', tuple(1 for _ in cyclic) + (1, 1)), ('A2', tuple(1 for _ in cyclic) + (-1, -1)),
+            ('B1', tuple((-1) ** c[4] for c in cyclic) + (1, -1)), ('B2', tuple((-1) ** c[4] for c in cyclic) + (-1, 1))]
+    rows += [(f'E{k}', tuple(round(2 * cos(radians(30 * k * c[4])), 11) for c in cyclic) + (0, 0)) for k in range(1, 6)]
+    functions = _functions(classes, [(name, chi, False) for name, chi in rows])
+    return Group(classes, tuple((name, chi, f) for (name, chi), f in zip(rows, functions)), (False,) * len(rows),
+                 tuple(((tuple(_number(x) for x in chi)),) for _, chi in rows))
+
+
+GROUPS.update({'C6': _cyclic(6), 'C7': _cyclic(7), 'C8': _cyclic(8), 'C4h': _cnh(4), 'C5h': _cnh(5), 'C6h': _cnh(6),
+               'S8': _s2n(8), 'D6d': _d6d()})
