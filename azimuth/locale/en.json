@@ -7254,5 +7254,12 @@
   " · несвязанных сеток в ячейке: {}": " · separate nets in the cell: {}",
   "В ячейке больше {} атомов — сетка слишком велика.": "More than {} atoms in the cell — the net is too large.",
   "Каркаса нет: атомы не связаны в бесконечную сетку (молекулярный кристалл). Попробуйте «только связи между разными элементами» или другой множитель связей.": "No framework: the atoms are not bonded into an infinite net (a molecular crystal). Try «bonds only between different elements» or another bond factor.",
-  "После упрощения от сетки ничего не осталось: это цепочки без узлов ветвления.": "Nothing of the net is left after simplification: these are chains without branching nodes."
+  "После упрощения от сетки ничего не осталось: это цепочки без узлов ветвления.": "Nothing of the net is left after simplification: these are chains without branching nodes.",
+  "Полиэдры Вороного – Дирихле…": "Voronoi – Dirichlet polyhedra…",
+  "Полиэдры Вороного – Дирихле · ": "Voronoi – Dirichlet polyhedra · ",
+  "Полиэдр Вороного – Дирихле атома — часть пространства, которая ближе к нему, чем к любому другому атому; его грани лежат на плоскостях, делящих пополам отрезки до соседей. Каждая грань — сосед, а её телесный угол Ω (доля от 4π) показывает, насколько контакт силён, без радиусов и границы расстояния: у связей — большие грани, у дальних соседей — малые. Полиэдры заполняют ячейку целиком: V — объём, приходящийся на атом, R_sd — радиус шара того же объёма, G3 — насколько полиэдр близок к шару (у шара 0,0770, у куба 0,0833). Как «полиэдры Вороного – Дирихле» в ToposPro.": "The Voronoi – Dirichlet polyhedron of an atom is the part of space nearer to it than to any other atom; its faces lie on the planes bisecting the segments to its neighbours. Every face is a neighbour, and its solid angle Ω (a share of 4π) shows how strong the contact is, without radii or a distance cutoff: bonds have large faces, distant neighbours small ones. The polyhedra fill the cell completely: V is the volume per atom, R_sd the radius of a sphere of the same volume, G3 how close the polyhedron is to a sphere (0.0770 for a sphere, 0.0833 for a cube). As the «Voronoi – Dirichlet polyhedra» of ToposPro.",
+  "Сосед": "Neighbour",
+  "Независимых атомов: {}. Выберите атом — внизу его грани, от самой большой.": "Independent atoms: {}. Choose an atom — its faces are below, the largest first.",
+  "В ячейке больше {} атомов.": "More than {} atoms in the cell.",
+  "Полиэдр атома {} не замкнулся: слишком мало соседей.": "The polyhedron of atom {} did not close: too few neighbours."
 }

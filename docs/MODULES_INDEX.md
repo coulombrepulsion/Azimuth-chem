@@ -209,6 +209,7 @@
 - `modules/compass/actions/trajectory_actions.py` — Compass: optimization steps drawer, browsing and adopting a step (moved from workspace.py).
 - `modules/compass/actions/view_actions.py` — Compass: standard views, the Z-matrix editor, SVG / PDF pictures, files dropped on the window.
 - `modules/compass/actions/voids_window.py` — «Кристалл → Пустоты…»: the voids of the crystal shown (crystal_voids) — their volume, the separate cavities and channels, the surface on the model.
+- `modules/compass/actions/voronoi_window.py` — «Кристалл → Структура и упаковка → Полиэдры Вороного – Дирихле…»: the polyhedra of the independent atoms (crystal_voronoi.polyhedra) — a row per atom: element, number of faces, volume, R_sd, G3; the faces of the atom chosen below: neighb…
 
 ## modules/compass/chemistry
 
@@ -248,6 +249,7 @@
 - `modules/compass/chemistry/crystal_symmetry.py` — The symmetry of a crystal from its operations; whole molecules across the cell faces.
 - `modules/compass/chemistry/crystal_topology.py` — The topology of the net of a crystal: coordination sequences, point symbols and the name of the net (as ToposPro).
 - `modules/compass/chemistry/crystal_voids.py` — The voids of a crystal: where a probe sphere fits between the van der Waals spheres of the atoms — as «Display Voids» of Mercury (CCDC).
+- `modules/compass/chemistry/crystal_voronoi.py` — Voronoi – Dirichlet polyhedra of the atoms of a crystal: the coordination number by faces, the solid angles of the faces, the volume of an atom, G3 (as the «Voronoi – Dirichlet polyhedra» of ToposPro).
 - `modules/compass/chemistry/descriptors.py` — Descriptors of a molecule by RDKit, as Spartan gives them: logP by Crippen, the polar surface area (TPSA), the donors and acceptors of hydrogen bonds, the rotatable bonds and the rule of five of Lipinski.
 - `modules/compass/chemistry/editing.py` — Quick structure edits of Compass: hydrogens by valence, H → group, element change.
 - `modules/compass/chemistry/elastic.py` — The elastic constants of a cubic crystal from the energies of strained cells.

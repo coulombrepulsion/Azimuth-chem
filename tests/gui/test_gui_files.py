@@ -2519,6 +2519,20 @@ def test_the_net_of_a_crystal(window):
     shown.close()
 
 
+def test_the_voronoi_polyhedra_of_a_crystal(window):
+    # rock salt of the examples: every atom a cube — 6 faces of 16.67 % to the other ion
+    from modules.compass.actions import voronoi_window
+
+    window.opening_tool.open_path(str(Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' /
+                                      'NaCl_rock_salt.cif'))
+    shown = voronoi_window.show(window)
+    assert shown.atoms.rowCount() == 2 and shown.atoms.item(0, 2).text() == '6'
+    assert shown.faces.rowCount() == 6 and shown.faces.item(0, 2).text() == '16.67'
+    shown.choose(1)
+    assert shown.faces.rowCount() == 6
+    shown.close()
+
+
 def test_packing_similarity_window(window, tmp_path):
     # benzoic acid against itself in another setting (another CIF)
     from modules.compass.actions import packing_window

@@ -333,7 +333,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
                                         morphology_window,
                                         packing_window,
                                         hirshfeld_window, pairs_window, planes_window, setting_window,
-                                        shell_window, topology_window, voids_window)
+                                        shell_window, topology_window, voids_window, voronoi_window)
 
     def analysis(tab):
         return lambda: crystal_structure.show(studio, tab)
@@ -397,7 +397,8 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
                      own('Пустоты…', lambda: voids_window.show(studio)),  # «Display Voids» of Mercury
                      own('Форма кристалла (BFDH)…', lambda: morphology_window.show(studio)),  # «BFDH Morphology»
                      own('Сравнить упаковку…', lambda: packing_window.show(studio)),  # Crystal Packing Similarity
-                     own('Топология сетки…', lambda: topology_window.show(studio)))  # ToposPro: RCSR name of the net
+                     own('Топология сетки…', lambda: topology_window.show(studio)),  # ToposPro: RCSR name of the net
+                     own('Полиэдры Вороного – Дирихле…', lambda: voronoi_window.show(studio)))  # ToposPro
     lattice = menu('Ячейка и решётка',
                    own('Установка ячейки…', lambda: setting_window.show(studio)),  # Mercury's cell transformation
                    own('Плоскости (hkl) в ячейке…', lambda: planes_window.show(studio)),  # Mercury's hkl planes

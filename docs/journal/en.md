@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.288.0 — 3 December 2026
+
+### Compass
+
+- ### 0.288.0 — Voronoi – Dirichlet polyhedra
+
+«Crystal → Structure and packing» has «Voronoi – Dirichlet polyhedra…», as in ToposPro: for each atom, the region of space nearer to it than to other atoms. The number of its faces is the coordination number, the solid angle of a face shows how strong the contact with that neighbour is, and the volume of the polyhedron how much room the atom takes.
+
 ## 0.287.0 — 3 December 2026
 
 ### Compass
