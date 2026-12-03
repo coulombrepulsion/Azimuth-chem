@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.293.1 — 3 December 2026
+
+### Sextant
+
+- ### 0.293.1 — The card of the molecule without a jump, once more
+
+The card of the molecule in Sextant now reaches its height in one smooth motion also on the screens where it still twitched at the very end after the panel of structures was folded.
+
 ## 0.293.0 — 3 December 2026
 
 ### Program

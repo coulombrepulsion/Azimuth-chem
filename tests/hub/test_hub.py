@@ -1724,9 +1724,13 @@ def test_the_card_of_the_molecule_does_not_jump_while_the_panel_of_structures_sl
             st.toggle_project_molecules()
             heights, sliding = [], []
             end = time.monotonic() + (SLIDE_MS + PictureFold.MS + 400) / 1000
+            frames = []  # for GitHub, where the card went 397 → 437 → 417 (macOS, Linux): what the glide saw
             while time.monotonic() < end:
                 QTest.qWait(10)
                 heights.append(st.calc_card.height())
+                frames.append((heights[-1], st.calc_card.width(), st.calc_card_glide.target,
+                               st.calc_picture_fold.wide, round(st.calc_picture_fold.shown, 2),
+                               st.calc_card_glide.held, st.calc_card_glide.gliding))
                 # the frames while the card is held (the slide itself; a loaded run has few of them) — by the hold
                 # itself, not by the motion: on a slow machine of GitHub (macOS) the card had started its glide while
                 # the motion was still counted as running (397 → 409)
@@ -1736,7 +1740,7 @@ def test_the_card_of_the_molecule_does_not_jump_while_the_panel_of_structures_sl
             assert set(sliding) == {before}, (opened, str(heights), st.calc_card_glide.held)  # held while the panel slides
             # afterwards one way only — up or down, no jump back
             steps = [b - a for a, b in zip(heights, heights[1:]) if b != a]
-            assert all(x > 0 for x in steps) or all(x < 0 for x in steps), (opened, str(heights))
+            assert all(x > 0 for x in steps) or all(x < 0 for x in steps), (opened, str(frames))
             assert _until(lambda: st.preview_card.geometry().top() > st.calc_card.geometry().bottom()), (
                 opened, st.preview_card.geometry().top(), st.calc_card.geometry().bottom())
     finally:

@@ -533,12 +533,14 @@ def calculation_page(self):
             self.timer.setInterval(self.FRAME)
             self.timer.timeout.connect(self.step)
             self.until = 0.0
+            self.target = None  # the height the card has once let go, when it was not the one measured while held
 
         def hold(self):
             if self.card.isVisible():
                 self.timer.stop()
                 self.gliding = False
                 self.held = True
+                self.target = None
                 self.card.setFixedHeight(self.card.height())
 
         def foresee(self, box, width):
@@ -580,7 +582,8 @@ def calculation_page(self):
         def step(self):
             import time
 
-            need, now = self.need(), self.card.height()
+            need = self.need() if self.target is None else self.target
+            now = self.card.height()
             if now != need:
                 way = need - now
                 move = round(way * self.SHARE) or (1 if way > 0 else -1)
@@ -589,13 +592,31 @@ def calculation_page(self):
                 self.release()
 
         def release(self):
+            import time
+
             from PySide6.QtCore import QEvent
             from PySide6.QtWidgets import QApplication
 
             self.timer.stop()
-            self.held = self.gliding = False
+            now = self.card.height()
             self.card.setMinimumHeight(0)
             self.card.setMaximumHeight(16777215)
+            # let go, the card can get another width (the column without its fixed height: GitHub, macOS and Linux,
+            # 397 → 437 → 417) and so another height of its lines: it glides there too, instead of jumping
+            holder = self.card.parentWidget()
+            if self.target is None and self.card.isVisible() and holder is not None and holder.layout() is not None:
+                holder.layout().activate()
+                final = self.need()
+                if final != now:
+                    self.target = final
+                    self.card.setFixedHeight(now)
+                    holder.layout().activate()
+                    self.gliding = True
+                    self.until = time.monotonic() + 0.12
+                    self.timer.start()
+                    return
+            self.target = None
+            self.held = self.gliding = False
             QApplication.sendEvent(self.card, QEvent(QEvent.Type.LayoutRequest))  # FitHeight measures it again
 
     owner = self
