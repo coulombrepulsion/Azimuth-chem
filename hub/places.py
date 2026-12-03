@@ -151,14 +151,41 @@ def chapter_section(heading):
     return next((section for start, section in CHAPTERS if text.startswith(start)), 'compass')
 
 
+# a quoted title of one item («Выровнять геометрию») — a link only when it names one item of the menus of the section of
+# the chapter and is not a word too common to be that item (the owner, 2026-12-03: «добавь еще больше ссылок по
+# мануалу»: the paths with «→» were linked, the items named alone were not)
+ANY_QUOTED = __import__('re').compile(r'(«|“)([^«»“”\n]{2,200}?)(»|”)')
+COMMON = {'сохранить', 'открыть', 'отменить', 'очистить', 'настройки', 'связи', 'атомы', 'вид', 'файл', 'правка',
+          'расчет', 'справка', 'закрыть', 'копировать', 'вставить', 'удалить', 'повторить', 'обновить',
+          'save', 'open', 'undo', 'clear', 'settings', 'bonds', 'atoms', 'view', 'file', 'edit', 'calculation', 'help',
+          'close', 'copy', 'paste', 'delete', 'redo', 'refresh',
+          '保存', '打开', '撤销', '清除', '设置', '键', '原子', '视图', '文件', '编辑', '计算', '帮助', '关闭', '复制', '粘贴',
+          '删除', '重做', '刷新'}
+
+
+def match_title(places, section, quoted):
+    """(section, Russian key) of the one item of the menus of the section of the chapter whose own title is quoted
+    (its last part, not a menu with items under it), or None."""
+    title = _norm(quoted)
+    if ARROW in quoted or title in COMMON or len(title) < 3 or section not in places:
+        return None
+    menus = {_norm(p) for shown in places[section].values() for p in shown.split('/')[:-1]}
+    if title in menus:  # a menu, not an item
+        return None
+    hits = [key for key, shown in places[section].items() if _norm(shown.split('/')[-1]) == title]
+    return (section, hits[0]) if len(hits) == 1 else None
+
+
 def link_paths(text, places, section, make):
     """Every quoted path of text that is an item of the menus — make(quoted text with its marks, section, key)
-    in its place; the others as they were. places: {section: {key: shown}} of the language of the text."""
+    in its place, and every quoted title of one item of the section (match_title); the others as they were.
+    places: {section: {key: shown}} of the language of the text."""
     def one(found):
-        place = match(places, section, found.group(2))
+        quoted = found.group(2)
+        place = match(places, section, quoted) if ARROW in quoted else match_title(places, section, quoted)
         return make(found.group(0), *place) if place else found.group(0)
 
-    return QUOTED.sub(one, text)
+    return ANY_QUOTED.sub(one, text)
 
 
 def _places_file():

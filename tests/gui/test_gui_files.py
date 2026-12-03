@@ -2565,11 +2565,11 @@ def test_the_page_on_the_model_of_a_crystal(window):
     assert window.drawer.overlays_on and not window.trajectory_button.isHidden()
     window.trajectory_tool.set_trajectory_open(True, 'overlays')
     page = window.crystal_overlays
-    assert window.drawer.page() == 'overlays' and page.voronoi.count() == 2
+    assert window.drawer.page() == 'overlays' and [b.text() for b in page.voronoi_boxes] == ['Na1', 'Cl1']
     page.coord.setChecked(True)
     coordination = len(window.viewer.polyhedra[1])
     assert coordination > 0
-    page.voronoi.item(0).setCheckState(Qt.CheckState.Checked)
+    page.voronoi_boxes[0].setChecked(True)
     assert len(window.viewer.polyhedra[1]) == coordination + 1
     page.symmetry.setChecked(True)
     assert window.viewer.symmetry_items is not None and window.crystal_tool.symmetry_shown

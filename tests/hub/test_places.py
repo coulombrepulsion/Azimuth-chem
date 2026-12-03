@@ -47,6 +47,21 @@ def test_a_quoted_path_is_matched_to_an_item(section, quoted, found):
     assert places.match(KNOWN, section, quoted) == found
 
 
+@pytest.mark.parametrize('section, quoted, found', [
+    # 2026-12-03, the owner: «добавь еще больше ссылок по мануалу» — an item named alone is a link too
+    ('crystal', 'Поверхность Хиршфельда…', ('crystal', 'Кристалл/Межмолекулярные взаимодействия/Поверхность Хиршфельда…')),
+    ('compass', 'Плоскости групп атомов', ('compass', 'Правка/Геометрия/Плоскости групп атомов…')),
+    ('sextant', 'Цепочка расчётов', ('sextant', 'Расчёт/Цепочка расчётов')),
+    ('compass', 'Цепочка расчётов', None),  # only in the section of its chapter
+    ('compass', 'Геометрия', None),  # a menu, not an item
+    ('compass', 'Сохранить', None),  # too common a word to be that item
+    ('compass', 'Открыть…', None),
+    ('compass', 'Нет такого пункта', None),
+])
+def test_a_quoted_title_is_matched_to_an_item_of_its_section(section, quoted, found):
+    assert places.match_title(KNOWN, section, quoted) == found
+
+
 def test_the_markdown_of_the_manual_gets_its_links(tmp_path):
     from azimuth import links
 

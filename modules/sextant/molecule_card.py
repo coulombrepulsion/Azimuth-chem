@@ -8,7 +8,9 @@
     atoms as shaded discs from the back to the front (painter's order); the colours are those of the model in Compass
     (palette, schemes.AZIMUTH by default; neutral grey for the rest), radii ~ covalent (H smaller).
 §4 SPECIFICATION
-    MoleculeThumb(); set_molecule(molecule), set_dark(dark), set_palette(dict).
+    MoleculeThumb(); set_molecule(molecule), set_dark(dark), set_palette(dict), set_cell(lines) — the edges of the cell
+    of a crystal [(start, end) in Å, the first three a, b, c], drawn behind the atoms in the inks of Compass (the
+    owner, 2026-12-03: «для кристаллов в панели запуска добавить решетку помимо атомов кристалла»).
 §7 TESTS
     tests/test_gui.py::test_sextant_molecule_card.
 """
@@ -26,6 +28,7 @@ class MoleculeThumb(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.molecule = None
+        self.cell = []
         self.dark = False
         self.palette_colors = {}
         self.yaw, self.pitch = 0.6, -0.5
@@ -36,6 +39,10 @@ class MoleculeThumb(QWidget):
 
     def set_molecule(self, molecule):
         self.molecule = molecule
+        self.update()
+
+    def set_cell(self, lines):
+        self.cell = [(tuple(a), tuple(b)) for a, b in (lines or ())]
         self.update()
 
     def set_dark(self, dark):
@@ -70,14 +77,20 @@ class MoleculeThumb(QWidget):
         cx = sum(a.x for a in atoms) / len(atoms)
         cy = sum(a.y for a in atoms) / len(atoms)
         cz = sum(a.z for a in atoms) / len(atoms)
-        cyaw, syaw, cp, sp = cos(self.yaw), sin(self.yaw), cos(self.pitch), sin(self.pitch)
-        points = []
-        for a in atoms:
-            x, y, z = a.x - cx, a.y - cy, a.z - cz
-            x, z = cyaw * x + syaw * z, -syaw * x + cyaw * z
-            y, z = cp * y - sp * z, sp * y + cp * z
-            points.append((x, y, z))
+        if self.cell:  # a crystal: turned about the middle of its cell, not of the atoms of the block
+            corners = [q for line in self.cell for q in line]
+            cx, cy, cz = (sum(q[k] for q in corners) / len(corners) for k in range(3))
+        self._centre = (cx, cy, cz)
+        points = [self.turn((a.x, a.y, a.z)) for a in atoms]
         return atoms, points
+
+    def turn(self, r):
+        cx, cy, cz = self._centre
+        cyaw, syaw, cp, sp = cos(self.yaw), sin(self.yaw), cos(self.pitch), sin(self.pitch)
+        x, y, z = r[0] - cx, r[1] - cy, r[2] - cz
+        x, z = cyaw * x + syaw * z, -syaw * x + cyaw * z
+        y, z = cp * y - sp * z, sp * y + cp * z
+        return x, y, z
 
     def color(self, symbol):
         return QColor(self.palette_colors.get(symbol, '#9aa6b8'))
@@ -90,13 +103,23 @@ class MoleculeThumb(QWidget):
             return
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        edges = [(self.turn(a), self.turn(b)) for a, b in self.cell]
         span = max(max(max(abs(x), abs(y)) + RADIUS.get(a.symbol, 0.8) for a, (x, y, _) in zip(atoms, points)), 0.8)
+        for ends in edges:
+            span = max(span, *(max(abs(x), abs(y)) for x, y, _ in ends))
         scale = (min(self.width(), self.height()) / 2 - 6) / span
         mid = QPointF(self.width() / 2, self.height() / 2)
 
+        def place(point):
+            return QPointF(mid.x() + point[0] * scale, mid.y() - point[1] * scale)
+
         def at(k):
-            x, y, _ = points[k]
-            return QPointF(mid.x() + x * scale, mid.y() - y * scale)
+            return place(points[k])
+
+        grey = QColor('#7d8b9b' if self.dark else '#8a97a6')
+        for k, (start, end) in enumerate(edges):  # the cell behind the atoms, a b c in the inks of Compass
+            p.setPen(QPen(QColor(('#d65454', '#2ca77a', '#528edf')[k]) if k < 3 else grey, 1.6 if k < 3 else 1.0))
+            p.drawLine(place(start), place(end))
 
         source = self.molecule
         keep = [k for k, a in enumerate(source.atoms) if a.symbol != 'X']

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.294.0 — 3 December 2026
+
+### Sextant
+
+- ### 0.294.0 — A crystal in Sextant — as a molecule
+
+The card of a crystal in Sextant looks like that of a molecule: a picture with its cell, a rule, icon buttons; the result is in the card of the calculation. While a crystal is computed, a sign turns in the left panel, and «Open in Compass» after an optimization shows its steps. The manual has twice as many links to the items of the menus.
+
 ## 0.293.3 — 3 December 2026
 
 ### Program

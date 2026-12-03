@@ -47,6 +47,22 @@ CP2K_STAGES = (  # the stages of a run of CP2K
 )
 
 
+def to_compass(window, panel):
+    """«Открыть в Компасе» of a finished calculation of a crystal: the steps of its optimization go to the drawer of
+    the tab (QePanel.open_relaxed), then Compass is shown; a calculation without steps — Compass only."""
+    from modules.sextant import qe_inputs
+
+    task = qe_inputs.TASKS.get(panel.task.currentData()) if hasattr(panel, 'task') else None
+    loaded = False
+    if task in ('relax', 'vc-relax'):  # the tasks of CP2K have the same names (qe_controls)
+        try:
+            loaded = bool(panel.open_relaxed())
+        except Exception:  # noqa: BLE001 — an output that cannot be read: Compass as it is
+            loaded = False
+    window.navigate(0)
+    return loaded
+
+
 def make_job_card(window, panel):
     """The card of a running calculation of Sextant (job_window.JobWindow — Quill counting, the bar, the stages) for the
     job of the panel: its buttons rewired to the panel (stop, the output, the folder, back to the input file)."""
@@ -61,7 +77,10 @@ def make_job_card(window, panel):
                           if panel.folder is not None else None),
                          # as after the run of a molecule — the results of the crystal in Compass («Атомы», «Связи») and
                          # Spectrum
-                         (card.compass_button, lambda: window.navigate(0)),
+                         # after an optimization — with its steps in the drawer of Compass, as for a molecule (the
+                         # owner, 2026-12-03: «после оптимизации в панели левой только раздел На модели, нет
+                         # оптимизации пошаговой»)
+                         (card.compass_button, lambda: to_compass(window, panel)),
                          (card.spectrum_button, lambda: window.navigate(2))):
         item.clicked.disconnect()
         item.clicked.connect(lambda *_, a=action: a())
@@ -86,6 +105,7 @@ UNVERIFIED_PROGRAMS = ('cp2k',)
 
 class CrystalModeTool:
     PORT = (
+        'activities',  # the board of the long work: the sign of the left panel (tell_board)
         'calc_body',
         'calc_stack',
         'crystal',
@@ -98,6 +118,7 @@ class CrystalModeTool:
         'program',
         'project_kind',
         'run_tool',
+        'sextant_shown',
         'viewer',
     )
 
@@ -229,7 +250,7 @@ class CrystalModeTool:
         row = QHBoxLayout()
         row.setSpacing(16)
         self.thumb = MoleculeThumb()
-        self.thumb.setFixedSize(190, 150)
+        self.thumb.setFixedSize(160, 118)  # as the picture of a molecule (calculation_page)
         self.thumb.setToolTip(tr('Кристалл вкладки · потяните мышью, чтобы повернуть'))
         row.addWidget(self.thumb)
         info = QVBoxLayout()
@@ -245,7 +266,11 @@ class CrystalModeTool:
         back = icon_button(tr('К кристаллу в Компасе'), lambda: self.w.navigate(0), 'back')
         row.addWidget(back, 0, Qt.AlignmentFlag.AlignTop)
         crystal_layout.addLayout(row)
-        rule = QWidget()
+        # a QFrame, as the rule of the card of a molecule: a plain QWidget does not paint the background of its style
+        # sheet, and the card had no line (the owner, 2026-12-03: «нет отделяющей черты в этой панели»)
+        from PySide6.QtWidgets import QFrame
+
+        rule = QFrame()
         rule.setObjectName('panelRule')
         rule.setFixedHeight(1)
         crystal_layout.addWidget(rule)
@@ -278,19 +303,20 @@ class CrystalModeTool:
         place.addSpacing(10)
         place.addWidget(panel.status, 1)
         crystal_layout.addLayout(place)
-        # the buttons of the page of a molecule: «Запустить расчёт» blue, the others with their words.
+        # the buttons of the page of a molecule: «Запустить расчёт» blue, the others icons with their words in the
+        # tooltip, in one row (the owner, 2026-12-03: «почему кнопки не в виде иконок как для молекул»).
         # The buttons of Multiwfn
         # are not on this page — the charges and the AIM bonds of a run are in Compass («Атомы», «Связи»,
         # 0.147.0) and in Spectrum, reached by «Перейти в Компас» / «Перейти в Спектр» of the finished calculation, as
         # for a molecule; those of the panel stay inside it, hidden with it
         from azimuth.ui import button
 
-        for name, text, call, primary in (('run_button', 'Запустить расчёт', panel.run_clicked, True),  # or the batch
-                                          ('stop_button', 'Остановить', panel.stop, False),
-                                          ('open_button', 'Открыть оптимизированную ячейку', panel.open_relaxed, False),
-                                          ('plot_button', 'Показать график', panel.show_plot, False)):
+        for name, text, call, glyph in (('run_button', 'Запустить расчёт', panel.run_clicked, None),  # or the batch
+                                        ('stop_button', 'Остановить', panel.stop, 'stop'),
+                                        ('open_button', 'Открыть оптимизированную ячейку', panel.open_relaxed, 'cell'),
+                                        ('plot_button', 'Показать график', panel.show_plot, 'spectrum')):
             old = getattr(panel, name)
-            new = button(tr(text), call, primary)
+            new = button(tr(text), call, True) if glyph is None else icon_button(tr(text), call, glyph)
             new.setEnabled(old.isEnabled())
             # the plot — after a calculation of the bands or of the DOS
             from azimuth.ui import set_shown
@@ -298,15 +324,19 @@ class CrystalModeTool:
             set_shown(new, name != 'plot_button')  # its row is not yet on a widget (azimuth/ui.set_shown)
             setattr(panel, name, new)
             old.deleteLater()
-        # after a CP2K run the five buttons in one row were wider than
-        # the card and pressed the column of the settings narrow — now they go on to a second row
-        from azimuth.ui import flow_layout
-
-        buttons = flow_layout(8)
+        buttons = QHBoxLayout()
+        buttons.setSpacing(8)
         for b in (panel.run_button, panel.stop_button, panel.open_button, panel.plot_button):
             buttons.addWidget(b)
+        buttons.addStretch(1)
         crystal_layout.addLayout(buttons)
-        crystal_layout.addWidget(panel.summary)
+        # the energy, the pressure, the steps and the cells of the result — in the card of the calculation below, not
+        # here a second time (the owner, 2026-12-03: «текст лишний там после оптимизации в панели где запускается
+        # расчет кристалла»); the summary stays the panel's, out of the page
+        panel.summary.hide()
+        self.summary_holder = QWidget()
+        QVBoxLayout(self.summary_holder).addWidget(panel.summary)
+        self.summary_holder.hide()
         right.addWidget(crystal_card)
         # the input file
         preview_card, preview_layout = card(tr('Входной файл Quantum ESPRESSO'))
@@ -393,6 +423,10 @@ class CrystalModeTool:
         if molecule is not None and not other:
             self.thumb.set_molecule(molecule)
             viewer = self.w.viewer
+            from modules.compass.chemistry import crystal as cr
+
+            # the cell with the atoms, as in Compass (the owner, 2026-12-03)
+            self.thumb.set_cell(getattr(viewer, 'cell_lines', None) or cr.cell_edges(data.cell))
             self.thumb.set_palette(getattr(viewer, 'palette', {}))
             self.thumb.set_dark(getattr(viewer, 'dark', False))
         computed, _ = panel.computed()
@@ -549,6 +583,7 @@ class CrystalModeTool:
         import time
 
         card = self.job_card
+        self.tell_board(event, panel)
         if event == 'start':
             task = panel.task.currentData()
             where = tr('сервер') if panel.on_server() else tr('этот компьютер')
@@ -582,6 +617,37 @@ class CrystalModeTool:
                 from PySide6.QtCore import QTimer
 
                 QTimer.singleShot(0, self.enter)
+
+    BOARD_KEY = 'sextant-crystal'  # the calculation of a crystal on the board of the long work (azimuth/activities)
+
+    def tell_board(self, event, panel):
+        """The sign of the left panel (hub/job_indicator.py) for the calculation of a crystal, as for a molecule: it
+        turns while the user is in another section and stays with its end until opened (the owner, 2026-12-03: «при
+        расчете кристала и переходе в другой раздел не появляется в левой панели значка секстанта»). In Sextant
+        itself the card shows the calculation and the sign is not needed."""
+        board = getattr(self.w, 'activities', None)
+        if board is None:
+            return None
+        key = self.BOARD_KEY
+        here = bool(self.w.sextant_shown())
+        if event == 'start':
+            program = 'CP2K' if panel.program == 'cp2k' else 'Quantum ESPRESSO'
+            item = board.start(key, f'{program} · {panel.name}', None, parked=not here)
+            item.section = 'sextant'
+            return item
+        if board.get(key) is None:
+            return None
+        if event == 'end':
+            ok = panel.result is not None and panel.result.done and not panel.result.error
+            stopped = panel.job is not None and getattr(panel.job, 'stopped', False)
+            if here:
+                board.remove(key)
+                return None
+            board.park(key, True)
+            board.finish(key, 'done' if ok else ('stopped' if stopped else 'failed'))
+            return board.get(key)
+        board.park(key, not here)
+        return board.get(key)
 
     def set_where(self, key):
         """The switch chosen: the server needs a profile — «Сервер…» opens when there is none."""

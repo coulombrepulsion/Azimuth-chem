@@ -17,14 +17,14 @@ place — polyhedra, symmetry, contacts, the experiment, channels and the underl
         different elements) with its RCSR name and point symbol.
 §4 SPECIFICATION
     CrystalOverlays(studio): refresh() — the switches follow the crystal of the tab and the state of crystal_tool;
-    the widgets coord, voronoi (QListWidget), symmetry, lattice, tints, contacts, rings, ellipsoids, voids, probe, path,
+    the widgets coord, voronoi (a holder of voronoi_boxes, QCheckBox), symmetry, lattice, tints, contacts, rings, ellipsoids, voids, probe, path,
     mobile, radius, net, nodes, hetero, net_info.
 §7 TESTS tests/gui/test_gui_files.py::test_the_page_on_the_model_of_a_crystal.
 """
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QListWidget,
-                               QListWidgetItem, QScrollArea, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QScrollArea,
+                               QVBoxLayout, QWidget)
 
 from azimuth.i18n import tr
 
@@ -54,9 +54,17 @@ class CrystalOverlays(QScrollArea):
         note = QLabel(tr('Полиэдры Вороного – Дирихле атомов:'))
         note.setObjectName('subtitle')
         self.column.addWidget(note)
-        self.voronoi = QListWidget()
+        # the atoms as switches in rows that wrap, as the other switches of the page — a list of its own was a box
+        # with a scroll of its own, its ticks cut at the edge (the owner, 2026-12-03: «чекбоксы там не влезают у
+        # полиэдров»)
+        from azimuth.ui import flow_layout
+
+        self.voronoi = QWidget()
         self.voronoi.setToolTip(tr('Отметьте атомы — их полиэдры Вороного – Дирихле появятся на модели'))
-        self.voronoi.itemChanged.connect(lambda *_: self._voronoi())
+        self.voronoi_flow = flow_layout(14)
+        self.voronoi_flow.setContentsMargins(0, 0, 0, 0)
+        self.voronoi.setLayout(self.voronoi_flow)
+        self.voronoi_boxes = []
         self.column.addWidget(self.voronoi)
 
         self._section(tr('Симметрия'))
@@ -156,17 +164,15 @@ class CrystalOverlays(QScrollArea):
             box.blockSignals(True)
         if data is not self._data:
             self._data = data
-            self.voronoi.blockSignals(True)
-            self.voronoi.clear()
+            for box in self.voronoi_boxes:
+                self.voronoi_flow.removeWidget(box)
+                box.deleteLater()
+            self.voronoi_boxes = []
             for label in dict.fromkeys(site.label for site in (data.sites if data is not None else ())):
-                item = QListWidgetItem(label)
-                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                item.setCheckState(Qt.CheckState.Unchecked)
-                self.voronoi.addItem(item)
-            self.voronoi.blockSignals(False)
-            rows = max(1, self.voronoi.count())
-            self.voronoi.setFixedHeight(min(132, rows * self.voronoi.sizeHintForRow(0) + 8) if self.voronoi.count()
-                                        else 30)
+                box = QCheckBox(label)
+                box.toggled.connect(lambda *_: self._voronoi())
+                self.voronoi_flow.addWidget(box)
+                self.voronoi_boxes.append(box)
             self.mobile.blockSignals(True)
             self.mobile.clear()
             self.mobile.addItem('—', '')
@@ -192,11 +198,10 @@ class CrystalOverlays(QScrollArea):
         if not adp:
             self.ellipsoids.setToolTip(tr('В файле нет параметров смещения атомов (U или B)'))
         labels = set(getattr(tool, 'voronoi_labels', set())) if tool is not None else set()
-        self.voronoi.blockSignals(True)
-        for k in range(self.voronoi.count()):
-            item = self.voronoi.item(k)
-            item.setCheckState(Qt.CheckState.Checked if item.text() in labels else Qt.CheckState.Unchecked)
-        self.voronoi.blockSignals(False)
+        for box in self.voronoi_boxes:
+            box.blockSignals(True)
+            box.setChecked(box.text() in labels)
+            box.blockSignals(False)
         for box in boxes:
             box.blockSignals(False)
         self._net_text(getattr(tool, 'net_found', None) if tool is not None else None)
@@ -211,8 +216,7 @@ class CrystalOverlays(QScrollArea):
         return self._tool('set_polyhedra_shown', on)
 
     def _voronoi(self):
-        labels = {self.voronoi.item(k).text() for k in range(self.voronoi.count())
-                  if self.voronoi.item(k).checkState() == Qt.CheckState.Checked}
+        labels = {box.text() for box in self.voronoi_boxes if box.isChecked()}
         return self._tool('set_voronoi_labels', labels)
 
     def _surface_off(self, other):
