@@ -13,7 +13,13 @@
     The underlying net (the standard simplification of ToposPro): atoms of the elements left out (hydrogen by default)
     are not nodes; then nodes with one bond are removed and those with two are contracted into an edge between their
     neighbours, again until none is left — the O of SiO₂ bridging two Si go, and quartz becomes qtz of the Si atoms.
-    Molecules (parts of the graph with no period) are no part of a net.
+    Molecules (parts of the graph with no period) are no part of a net. A metal–organic framework is read through its
+    building units (the standard and the cluster representations of ToposPro; Alexandrov et al., CrystEngComm 13, 3947
+    (2011)): nodes='ligands' — every organic ligand (a part of the non-metal atoms bonded together that has carbon)
+    becomes one node; nodes='clusters' — also every inorganic building unit (metal atoms with the carbon-free ligands
+    between them: μ-O, OH, halides, water) becomes one node. A unit with a period of its own (a rod, a layer) stays as
+    atoms. After that the ligands joining two units are contracted into edges by the simplification: MOF-5 becomes
+    pcu, a square grid of Cu₂ paddle wheels sql (the test); HKUST-1 — tbo, of two kinds of nodes, not named by NETS.
 §2 ALGORITHM
     The quotient graph: the atoms of the unit cell (crystal.unit_cell) and the bonds (i, j, T) — the atom j in the cell
     T bonded to i when d ≤ factor·(rᵢ + rⱼ), covalent radii as the model has them (crystal_symmetry.walk); hetero —
@@ -23,9 +29,12 @@
     of the node v the shortest path p → q avoiding v (breadth-first, up to MAX_RING − 2 steps), the cycle is two
     longer. Nodes of one kind: the same element, coordination sequence and point symbol (copies by symmetry).
 §4 SPECIFICATION
-    topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, shells=SHELLS) -> Topology(kinds
+    topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, shells=SHELLS, nodes='atoms') ->
+        Topology(kinds
         (Kind(label, symbol, count, cn, cs, td, point), …), period 1–3, parts (the number of parts with a period),
-        net — the RCSR name or '', removed — the atoms left out by simplification, edges — the number in the cell).
+        net — the RCSR name or '', removed — the atoms left out by simplification, edges — the number in the cell,
+        groups — the building units contracted; Kind.symbol of a unit — its formula, 'Cu2O8').
+    contract(graph, groups) -> {node: members}; formula(symbols) -> 'C8O4'; NODES; NONMETALS.
     point_text(point) -> '4¹²·6³'; total_text(kinds) -> '{4¹²·6³}' or '{6³}₂{6⁶}₃' for several kinds;
     NETS {name: (period, cn, cs[:10], point)}.
 §7 TESTS tests/compass/test_crystal_topology.py — dia (diamond), lon, qtz (α-quartz with its O contracted), sod,
@@ -83,6 +92,7 @@ class Topology:
     net: str
     removed: int
     edges: int
+    groups: int = 0  # the groups of atoms contracted into one node each (nodes='ligands' or 'clusters')
 
 
 def point_text(point):
@@ -209,6 +219,91 @@ def _simplify(graph):
     return gone
 
 
+NONMETALS = {'H', 'He', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'P', 'S', 'Cl', 'Ar', 'As', 'Se', 'Br', 'Kr', 'Te', 'I',
+             'Xe', 'At', 'Rn'}
+NODES = ('atoms', 'ligands', 'clusters')
+
+
+def _components(graph, chosen):
+    """The connected parts of the graph among the nodes chosen (bonds between them only)."""
+    seen, out = set(), []
+    for start in sorted(chosen):
+        if start in seen:
+            continue
+        seen.add(start)
+        members, stack = [start], [start]
+        while stack:
+            i = stack.pop()
+            for j, _s in graph[i]:
+                if j in chosen and j not in seen:
+                    seen.add(j)
+                    members.append(j)
+                    stack.append(j)
+        out.append(members)
+    return out
+
+
+def _offsets(graph, members):
+    """{atom: the lattice shift of its copy in one connected copy of the group}, or None when the group goes on
+    through the next cell (it has a period: a rod or a layer, not a node)."""
+    inside = set(members)
+    shift = {members[0]: (0, 0, 0)}
+    stack = [members[0]]
+    while stack:
+        i = stack.pop()
+        for j, s in graph[i]:
+            if j not in inside:
+                continue
+            want = _add(shift[i], s)
+            if j not in shift:
+                shift[j] = want
+                stack.append(j)
+            elif shift[j] != want:
+                return None
+    return shift
+
+
+def formula(symbols):
+    counts = {}
+    for x in symbols:
+        counts[x] = counts.get(x, 0) + 1
+    order = (['C', 'H'] if 'C' in counts else []) + sorted(x for x in counts if 'C' not in counts or x not in 'CH')
+    return ''.join(x + (str(counts[x]) if counts[x] > 1 else '') for x in order if x in counts)
+
+
+def contract(graph, groups):
+    """The graph with each group of atoms (finite: no period of its own) made one node — the smallest atom of the group;
+    a bond from atom i of one group to (j, s) of another becomes a bond between the groups shifted by s + tᵢ − tⱼ (t —
+    the shift of the atom in the connected copy of its group). Returns {node: members} of the groups contracted."""
+    made = {}
+    where = {}
+    for members in groups:
+        if len(members) < 2:
+            continue
+        shift = _offsets(graph, members)
+        if shift is None:
+            continue
+        node = min(members)
+        made[node] = sorted(members)
+        for i in members:
+            where[i] = (node, shift[i])
+    if not made:
+        return made
+    new = {}
+    for i, bonds in graph.items():
+        gi, ti = where.get(i, (i, (0, 0, 0)))
+        out = new.setdefault(gi, set())
+        for j, s in bonds:
+            gj, tj = where.get(j, (j, (0, 0, 0)))
+            t = _sub(_add(s, ti), tj)
+            if gi == gj and t == (0, 0, 0):
+                continue
+            out.add((gj, t))
+    graph.clear()
+    graph.update(new)
+    return made
+
+
 def coordination_sequence(graph, start, shells=SHELLS):
     seen = {(start, (0, 0, 0))}
     frontier, out = [(start, (0, 0, 0))], []
@@ -269,7 +364,7 @@ def name(period, kinds):
     return ''
 
 
-def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, shells=SHELLS):
+def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, shells=SHELLS, nodes='atoms'):
     import numpy as np
 
     from modules.compass.chemistry import crystal as cr
@@ -299,6 +394,21 @@ def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, she
     if not graph:
         raise ValueError(tr('Каркаса нет: атомы не связаны в бесконечную сетку (молекулярный кристалл). Попробуйте '
                             '«только связи между разными элементами» или другой множитель связей.'))
+    names = {k: (atoms[k][0], atoms[k][4]) for k in graph}
+    made = {}
+    if nodes in ('ligands', 'clusters'):
+        light = {k for k in graph if atoms[k][0] in NONMETALS}
+        parts = _components(graph, light)
+        organic = [m for m in parts if any(atoms[k][0] == 'C' for k in m)]
+        made.update(contract(graph, organic))
+        if nodes == 'clusters':
+            inorganic = {k for k in graph if k not in made and atoms[k][0] not in NONMETALS}
+            inorganic |= {k for m in parts if not any(atoms[x][0] == 'C' for x in m) for k in m}
+            made.update(contract(graph, _components(graph, inorganic)))
+        for node, members in made.items():
+            names[node] = (formula([atoms[k][0] for k in members]), atoms[node][4])
+    elif nodes != 'atoms':
+        raise ValueError(nodes)
     before = len(graph)
     removed = _simplify(graph) if simplify else 0
     if not graph:
@@ -308,12 +418,12 @@ def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, she
     groups = {}
     for k in sorted(graph):
         cs = coordination_sequence(graph, k, shells)
-        groups.setdefault((atoms[k][0], cs), []).append(k)
+        groups.setdefault((names[k][0], cs), []).append(k)
     kinds = []
     for (symbol, cs), members in groups.items():
         point = point_symbol(graph, members[0])
-        kinds.append(Kind(atoms[members[0]][4], symbol, len(members), len(graph[members[0]]), cs, 1 + sum(cs), point))
+        kinds.append(Kind(names[members[0]][1], symbol, len(members), len(graph[members[0]]), cs, 1 + sum(cs), point))
     kinds.sort(key=lambda k: (-k.count, k.label))
     edges = sum(len(b) for b in graph.values()) // 2
     assert before - removed == len(graph)
-    return Topology(tuple(kinds), period, len(parts), name(period, kinds), removed, edges)
+    return Topology(tuple(kinds), period, len(parts), name(period, kinds), removed, edges, len(made))

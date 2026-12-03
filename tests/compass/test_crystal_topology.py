@@ -133,3 +133,25 @@ def test_rock_salt_by_all_bonds_and_a_molecule():
     molecule = p1('Cl2', cr.Cell(8, 8, 8), [('Cl', 0, 0, 0), ('Cl', 0.25, 0, 0)])
     with pytest.raises(ValueError):
         ct.topology(molecule)
+
+
+def paddle_wheel():
+    """A square grid of Cu₂ «paddle wheels» (a = 8 Å, layers 10 Å apart): two Cu 2.6 Å apart across the layer, each
+    end carbon of the four C₄ linkers along ±a and ±b bonded to both Cu (2.39 Å)."""
+    a, c = 8.0, 10.0
+    sites = [('Cu', 0, 0, 1.3 / c), ('Cu', 0, 0, -1.3 / c)]
+    for x in (2.0, 3.4, 4.6, 6.0):
+        sites += [('C', x / a, 0, 0), ('C', 0, x / a, 0)]
+    return p1('Cu2C8', cr.Cell(a, a, c), sites)
+
+
+def test_building_units():
+    atoms = ct.topology(paddle_wheel())
+    assert atoms.net != 'sql' and atoms.groups == 0
+    ligands = ct.topology(paddle_wheel(), nodes='ligands')
+    assert ligands.net != 'sql' and ligands.groups == 2
+    units = ct.topology(paddle_wheel(), nodes='clusters')
+    assert units.net == 'sql' and units.groups == 3 and units.period == 2
+    (kind,) = units.kinds
+    assert kind.symbol == 'Cu2' and kind.count == 1 and kind.cn == 4
+    assert ct.formula(['C', 'O', 'C', 'H', 'O']) == 'C2HO2' and ct.formula(['Cu', 'O', 'Cu']) == 'Cu2O'

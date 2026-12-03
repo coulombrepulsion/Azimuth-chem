@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.290.0 — 3 December 2026
+
+### Compass
+
+- ### 0.290.0 — Topology of MOFs
+
+«Topology of the net…» can now reduce a metal–organic framework to its underlying net: organic ligands and inorganic clusters can be collapsed into nodes, as in ToposPro. In this way Cu₂ «paddle wheels» with linear linkers become the square net sql.
+
 ## 0.289.0 — 3 December 2026
 
 ### Compass

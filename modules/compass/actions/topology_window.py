@@ -3,12 +3,13 @@ its RCSR name, period and point symbol above, a row per kind of node: element, n
 number, coordination sequence N₁…N₁₀, td10, point symbol.
 
 §4 SPECIFICATION
-    show(studio) -> TopologyWindow | None; TopologyWindow(parent, crystal): hetero, simplify (QCheckBox), skip (QLineEdit,
-    elements that are not nodes); find() -> Topology | None (the table filled, or the reason in info).
+    show(studio) -> TopologyWindow | None; TopologyWindow(parent, crystal): hetero, simplify (QCheckBox), skip
+    (QLineEdit, elements that are not nodes), nodes (QComboBox: crystal_topology.NODES); find() -> Topology | None
+    (the table filled, or the reason in info).
 §7 TESTS tests/gui/test_gui_files.py::test_the_net_of_a_crystal.
 """
 
-from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QTableWidget,
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
 from azimuth.i18n import tr
@@ -33,8 +34,15 @@ class TopologyWindow(QDialog):
         self.skip = QLineEdit('H')
         self.skip.setMaximumWidth(90)
         self.skip.setToolTip(tr('Элементы через пробел, которые не будут узлами сетки'))
+        self.nodes = QComboBox()
+        for key, text in (('atoms', 'Узлы — атомы'), ('ligands', 'Лиганды — узлы'),
+                          ('clusters', 'Лиганды и кластеры — узлы')):
+            self.nodes.addItem(tr(text), key)
+        self.nodes.setToolTip(tr('Для металл-органических каркасов: органический лиганд или неорганический кластер '
+                                 '(атомы металла с мостиковыми O, OH, галогенами) сворачивается в один узел'))
         row.addWidget(self.hetero)
         row.addWidget(self.simplify)
+        row.addWidget(self.nodes)
         row.addWidget(QLabel(tr('Не узлы:')))
         row.addWidget(self.skip)
         row.addStretch(1)
@@ -44,7 +52,10 @@ class TopologyWindow(QDialog):
             'десятой с самим узлом. Точечный символ: для каждой пары связей узла — самый короткий цикл через обе, '
             '{6⁶} — шесть пар, все в шестичленных циклах. По ним сетка получает имя из базы RCSR (dia — алмаз, '
             'qtz — кварц, pcu — примитивная кубическая …). «Базовая сетка» — как в ToposPro: атомы с одной связью '
-            'убираются, с двумя заменяются связью их соседей (мостиковый O между двумя Si).')))
+            'убираются, с двумя заменяются связью их соседей (мостиковый O между двумя Si). Для металл-органических '
+            'каркасов: «Лиганды — узлы» сворачивает каждый органический лиганд в точку, «Лиганды и кластеры — узлы» — '
+            'ещё и каждый неорганический кластер (металлы с мостиковыми O, OH, галогенами): так MOF сводится к '
+            'базовой сетке, как в ToposPro.')))
         row.addWidget(action_button(tr('Найти'), self.find, 'search'))
         layout.addLayout(row)
         self.info = QLabel()
@@ -69,7 +80,7 @@ class TopologyWindow(QDialog):
         try:
             skip = self.skip.text().replace(',', ' ').split()
             found = ct.topology(self.crystal, hetero=self.hetero.isChecked(), skip=skip,
-                                simplify=self.simplify.isChecked())
+                                simplify=self.simplify.isChecked(), nodes=self.nodes.currentData())
         except ValueError as exc:
             self.table.setRowCount(0)
             self.info.setText(str(exc))
@@ -83,6 +94,8 @@ class TopologyWindow(QDialog):
             tr('Сетка не из таблицы: {}').format(tr(PERIODS[found.period]))
         text += tr(' · точечный символ {} · узлов в ячейке {}, рёбер {}').format(
             ct.total_text(found.kinds), sum(k.count for k in found.kinds), found.edges)
+        if found.groups:
+            text += tr(' · лигандов и кластеров свёрнуто в узлы: {}').format(found.groups)
         if found.removed:
             text += tr(' · упрощением убрано атомов: {}').format(found.removed)
         if found.parts > 1:

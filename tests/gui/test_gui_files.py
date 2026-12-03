@@ -2507,6 +2507,8 @@ def test_the_net_of_a_crystal(window):
     shown = topology_window.show(window)
     assert shown.table.rowCount() == 1 and 'dia' in shown.info.text() and shown.table.item(0, 6).text() == '6⁶'
     assert shown.table.item(0, 5).text() == '981'
+    shown.nodes.setCurrentIndex(shown.nodes.findData('clusters'))  # no ligands, no clusters: the same net
+    assert shown.find().net == 'dia' and shown.find().groups == 0
     shown.close()
     window.opening_tool.open_path(str(folder / 'NaCl_rock_salt.cif'))
     shown = topology_window.show(window)
