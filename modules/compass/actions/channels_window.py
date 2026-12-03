@@ -4,9 +4,12 @@ passing along a, b, c (crystal_channels.channels) — whether an ion of a given 
 §4 SPECIFICATION
     show(studio) -> ChannelsWindow | None; ChannelsWindow(parent, crystal): ionic (QComboBox: van der Waals / Shannon),
     mobile (QComboBox: — or an element taken out of the framework), radius (QDoubleSpinBox, Å, the ion), step
-    (QComboBox); find() -> Channels | None (the table filled, or the reason in info).
+    (QComboBox); find() -> Channels | None (the table filled, or the reason in info); show_on_model() -> bool — the
+    places the centre of the ion reaches on its path, a surface over the model (crystal_channels.reachable).
 §7 TESTS tests/gui/test_gui_files.py::test_the_channels_of_a_crystal.
 """
+
+from types import SimpleNamespace
 
 from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
@@ -18,9 +21,9 @@ from modules.compass.chemistry import crystal_channels as ch
 
 
 class ChannelsWindow(QDialog):
-    def __init__(self, parent, crystal):
+    def __init__(self, parent, crystal, studio=None):
         super().__init__(parent)
-        self.crystal = crystal
+        self.crystal, self.studio, self.result = crystal, studio, None
         self.setWindowTitle(tr('Каналы для ионов · ') + (crystal.title or 'CIF'))
         layout = QVBoxLayout(self)
         row = QHBoxLayout()
@@ -76,6 +79,7 @@ class ChannelsWindow(QDialog):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.table, 1)
         bottom = QHBoxLayout()
+        bottom.addWidget(action_button(tr('Показать путь иона на модели'), self.show_on_model, 'voids'))
         bottom.addStretch(1)
         bottom.addWidget(action_button(tr('Закрыть'), self.accept, 'close'))
         layout.addLayout(bottom)
@@ -98,7 +102,9 @@ class ChannelsWindow(QDialog):
         except ValueError as exc:
             self.table.setRowCount(0)
             self.info.setText(str(exc))
+            self.result = None
             return None
+        self.result = found
         r = self.radius.value()
         self.table.setRowCount(3)
         for k, axis in enumerate('abc'):
@@ -118,13 +124,43 @@ class ChannelsWindow(QDialog):
         return found
 
 
+    def show_on_model(self):
+        """The surface of the places the centre of the ion reaches on its way through the crystal
+        (crystal_channels.reachable) over the model, as the voids; False when it passes nowhere."""
+        import numpy as np
+
+        from modules.compass.chemistry import crystal as cr
+        from modules.compass.chemistry import crystal_field
+
+        if self.result is None:
+            self.find()
+        molecule = getattr(self.studio, 'molecule', None)
+        if self.result is None or molecule is None or not getattr(molecule, 'atoms', None):
+            return False
+        r = self.radius.value()
+        field = ch.reachable(self.result, r)
+        if not field.any():
+            self.info.setText(tr('Ион радиуса {} Å не проходит — показывать нечего.').format(f'{r:.2f}'))
+            return False
+        smooth = np.zeros(field.shape)
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for k in (-1, 0, 1):
+                    smooth += np.roll(field, (i, j, k), axis=(0, 1, 2))
+        rows = np.array(cr.main_part(self.crystal).cell.vectors(), dtype=float)
+        title = tr('Путь иона · r = {} Å').format(f'{r:.2f}'.replace('.', ','))
+        cube = crystal_field.model_cube(smooth / 27.0, rows, molecule, title, '')
+        return bool(self.studio.surface_tool.show_surface(cube, 'void', SimpleNamespace(molecule=molecule),
+                                                          title=title))
+
+
 def show(studio):
     shown = getattr(studio, 'crystal', None)
     crystal = shown[0] if isinstance(shown, tuple) and shown else shown
     if crystal is None:
         studio.notify(tr('Откройте файл CIF: «Файл → Открыть…».'), 6000)
         return None
-    window = ChannelsWindow(studio if isinstance(studio, QWidget) else None, crystal)
+    window = ChannelsWindow(studio if isinstance(studio, QWidget) else None, crystal, studio)
     studio._channels_window = window
     window.show()
     return window

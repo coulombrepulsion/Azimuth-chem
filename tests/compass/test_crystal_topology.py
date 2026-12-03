@@ -88,10 +88,52 @@ def triangular():
     return p1('C', cr.Cell(1.6, 1.6, 10, 90, 90, 120), [('C', 0, 0, 0)])
 
 
+def srs():
+    """The net of SrSi₂ (I4₁32, 8a: (1/8, 1/8, 1/8) …), every node 3-connected at 120°."""
+    base = [(1 / 8, 1 / 8, 1 / 8), (3 / 8, 7 / 8, 5 / 8), (7 / 8, 5 / 8, 3 / 8), (5 / 8, 3 / 8, 7 / 8)]
+    nodes = base + [((x + .5) % 1, (y + .5) % 1, (z + .5) % 1) for x, y, z in base]
+    return p1('C', cr.Cell(4.0, 4.0, 4.0), [('C', *f) for f in nodes])
+
+
+def cooperite():
+    return p1('PtS', cr.Cell(3.47, 3.47, 6.10), [('Pt', 0, .5, 0), ('Pt', .5, 0, .5), ('S', 0, 0, .25),
+                                                 ('S', 0, 0, .75)])
+
+
+def rutile():
+    x = 0.305
+    return p1('TiO2', cr.Cell(4.594, 4.594, 2.959), [('Ti', 0, 0, 0), ('Ti', .5, .5, .5), ('O', x, x, 0),
+                                                     ('O', 1 - x, 1 - x, 0), ('O', .5 + x, .5 - x, .5),
+                                                     ('O', .5 - x, .5 + x, .5)])
+
+
+def fluorite():
+    corners = [((f[0] + s[0]) % 1, (f[1] + s[1]) % 1, (f[2] + s[2]) % 1) for f in FCC
+               for s in ((.25, .25, .25), (.75, .75, .75))]
+    return p1('CaF2', cr.Cell(5.46, 5.46, 5.46), [('Ca', *f) for f in FCC] + [('F', *f) for f in corners])
+
+
+def sphalerite():
+    return p1('ZnS', cr.Cell(5.41, 5.41, 5.41),
+              [('Zn', *f) for f in FCC] + [('S', f[0] + .25, f[1] + .25, f[2] + .25) for f in FCC])
+
+
+def wurtzite():
+    u = 3 / 8
+    return p1('ZnS', cr.Cell(3.82, 3.82, 6.26, 90, 90, 120), [('Zn', 1 / 3, 2 / 3, 0), ('Zn', 2 / 3, 1 / 3, .5),
+                                                              ('S', 1 / 3, 2 / 3, u), ('S', 2 / 3, 1 / 3, .5 + u)])
+
+
+def nickeline():
+    return p1('NiAs', cr.Cell(3.62, 3.62, 5.03, 90, 90, 120), [('Ni', 0, 0, 0), ('Ni', 0, 0, .5),
+                                                               ('As', 1 / 3, 2 / 3, .25), ('As', 2 / 3, 1 / 3, .75)])
+
+
 CASES = [
     ('dia', diamond, {}, 3), ('lon', lonsdaleite, {}, 3), ('qtz', quartz, {}, 3), ('sod', sodalite, {}, 3),
     ('nbo', nbo, {'hetero': True}, 3), ('pcu', rock_salt, {'hetero': True}, 3), ('bcu', cscl, {'hetero': True}, 3),
     ('fcu', copper, {}, 3), ('hcb', graphene, {}, 2), ('sql', square, {}, 2), ('hxl', triangular, {}, 2),
+    ('srs', srs, {}, 3),
 ]
 
 
@@ -155,3 +197,55 @@ def test_building_units():
     (kind,) = units.kinds
     assert kind.symbol == 'Cu2' and kind.count == 1 and kind.cn == 4
     assert ct.formula(['C', 'O', 'C', 'H', 'O']) == 'C2HO2' and ct.formula(['Cu', 'O', 'Cu']) == 'Cu2O'
+
+
+# two kinds of nodes: the point symbols of RCSR (Blatov, O'Keeffe & Proserpio 2010) — rutile {4·6²}₂{4²·6¹⁰·8³},
+# fluorite {4⁶}₂{4¹²·6¹²·8⁴}, cooperite {4²·8⁴}{4²·8⁴}, NiAs {4⁹·6⁶}{4¹²·6³}; sphalerite and wurtzite are dia and lon
+TWO = [('rtl', rutile, {'Ti': ((4, 2), (6, 10), (8, 3)), 'O': ((4, 1), (6, 2))}),
+       ('flu', fluorite, {'Ca': ((4, 12), (6, 12), (8, 4)), 'F': ((4, 6),)}),
+       ('pts', cooperite, {'Pt': ((4, 2), (8, 4)), 'S': ((4, 2), (8, 4))}),
+       ('nia', nickeline, {'Ni': ((4, 12), (6, 3)), 'As': ((4, 9), (6, 6))}),
+       ('dia', sphalerite, {'Zn': ((6, 6),), 'S': ((6, 6),)}),
+       ('lon', wurtzite, {'Zn': ((6, 6),), 'S': ((6, 6),)})]
+
+
+@pytest.mark.parametrize('net, make, points', TWO, ids=[c[0] for c in TWO])
+def test_nets_of_two_kinds(net, make, points):
+    found = ct.topology(make(), hetero=True)
+    assert {k.symbol: k.point for k in found.kinds} == points
+    assert found.net == net
+
+
+def test_srs_sequence():
+    assert ct.topology(srs()).kinds[0].td == 530  # srs: td10 = 530 (RCSR)
+
+
+def mof5():
+    """An idealised MOF-5 (Zn₄O(BDC)₃) of one Zn₄O cluster per cubic cell of 12.92 Å (half the real Fm-3m cell; the
+    real one alternates the orientation of the clusters, the net is the same): the μ₄-O at the origin, Zn at
+    (±s, ±s, ±s) of even parity (Zn–O 1.94 Å), along ±a, ±b, ±c a terephthalate whose carboxylate O bond the two Zn on
+    that side (1.94 Å). The linker turns by 90° between its ends — not a real molecule, the same graph."""
+    import numpy as np
+
+    a, s, t = 12.92, 1.12, 0.80
+    zn = [(s, s, s), (s, -s, -s), (-s, s, -s), (-s, -s, s)]
+    v, w = np.array((0, 1, 1)) / 2 ** 0.5, np.array((0, 1, -1)) / 2 ** 0.5
+    x = np.array((1.0, 0, 0))
+    linker = [('C', 3.56 * x), ('O', 3.005 * x + t * 2 ** 0.5 * v), ('O', 3.005 * x - t * 2 ** 0.5 * v),
+              ('C', (a - 3.56) * x), ('O', (a - 3.005) * x + t * 2 ** 0.5 * w), ('O', (a - 3.005) * x - t * 2 ** 0.5 * w)]
+    for k in range(6):
+        angle = np.radians(60 * k)
+        linker.append(('C', (a / 2 + 1.4 * np.cos(angle)) * x + 1.4 * np.sin(angle) * v))
+    sites = [('O', 0, 0, 0)] + [('Zn', *(np.array(p) / a % 1)) for p in zn]
+    for symbol, p in linker:
+        for turn in range(3):  # (x, y, z) -> (z, x, y): the linkers along a, b, c
+            q = np.roll(p, turn)
+            sites.append((symbol, *(q / a % 1)))
+    return p1('MOF-5', cr.Cell(a, a, a), sites)
+
+
+def test_mof5_is_pcu():
+    found = ct.topology(mof5(), nodes='clusters')
+    assert found.net == 'pcu' and found.groups == 4
+    (kind,) = found.kinds
+    assert kind.symbol == 'OZn4' and kind.cn == 6  # the carboxylate O belong to the linkers

@@ -2532,6 +2532,7 @@ def test_the_voronoi_polyhedra_of_a_crystal(window):
     assert shown.faces.rowCount() == 6 and shown.faces.item(0, 2).text() == '16.67'
     shown.choose(1)
     assert shown.faces.rowCount() == 6
+    assert shown.show_on_model() and len(window.viewer.polyhedra[1][0][1]) == 6  # a cube on the model
     shown.close()
 
 
@@ -2547,9 +2548,11 @@ def test_the_channels_of_a_crystal(window):
     assert abs(shown.radius.value() - 1.02) < 1e-9 and shown.ionic.currentData() is True
     found = shown.find()
     assert found is not None and 'не проходит' in shown.info.text() and shown.table.rowCount() == 3
+    assert not shown.show_on_model() and 'не проходит' in shown.info.text()
     shown.radius.setValue(0.3)
     shown.find()
     assert 'a, b, c' in shown.info.text()
+    assert shown.show_on_model()
     shown.close()
 
 

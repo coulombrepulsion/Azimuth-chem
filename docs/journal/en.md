@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.291.0 — 3 December 2026
+
+### Compass
+
+- ### 0.291.0 — More nets, polyhedra and the path of an ion on the model
+
+«Topology of the net…» recognises new nets: srs and the nets of two kinds of nodes — rutile (rtl), fluorite (flu), cooperite (pts) and NiAs (nia). Sphalerite and wurtzite are now named dia and lon, like diamond and lonsdaleite, and MOF-5 gives the pcu net when its clusters and ligands are collapsed. The Voronoi – Dirichlet polyhedron of the chosen atom can now be drawn on the model, and the channels window shows the path of an ion through the crystal.
+
 ## 0.290.0 — 3 December 2026
 
 ### Compass

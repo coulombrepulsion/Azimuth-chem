@@ -19,7 +19,7 @@
     becomes one node; nodes='clusters' — also every inorganic building unit (metal atoms with the carbon-free ligands
     between them: μ-O, OH, halides, water) becomes one node. A unit with a period of its own (a rod, a layer) stays as
     atoms. After that the ligands joining two units are contracted into edges by the simplification: MOF-5 becomes
-    pcu, a square grid of Cu₂ paddle wheels sql (the test); HKUST-1 — tbo, of two kinds of nodes, not named by NETS.
+    pcu, a square grid of Cu₂ paddle wheels sql (both tested on idealised models); HKUST-1 — tbo, not in NETS2.
 §2 ALGORITHM
     The quotient graph: the atoms of the unit cell (crystal.unit_cell) and the bonds (i, j, T) — the atom j in the cell
     T bonded to i when d ≤ factor·(rᵢ + rⱼ), covalent radii as the model has them (crystal_symmetry.walk); hetero —
@@ -36,9 +36,10 @@
         groups — the building units contracted; Kind.symbol of a unit — its formula, 'Cu2O8').
     contract(graph, groups) -> {node: members}; formula(symbols) -> 'C8O4'; NODES; NONMETALS.
     point_text(point) -> '4¹²·6³'; total_text(kinds) -> '{4¹²·6³}' or '{6³}₂{6⁶}₃' for several kinds;
-    NETS {name: (period, cn, cs[:10], point)}.
+    NETS {name: (period, cn, cs[:10], point)}; NETS2 {name: (period, ((share, cn, cs[:10], point), …))}.
 §7 TESTS tests/compass/test_crystal_topology.py — dia (diamond), lon, qtz (α-quartz with its O contracted), sod,
-    nbo (NbO, hetero), pcu (rock salt, hetero), bcu (CsCl, hetero), fcu (copper), hcb (graphene), sql, hxl.
+    nbo (NbO, hetero), pcu (rock salt, hetero), bcu (CsCl, hetero), fcu (copper), hcb (graphene), sql, hxl, srs;
+    of two kinds: rtl, flu, pts, nia, sphalerite (dia), wurtzite (lon); MOF-5 by its clusters — pcu.
 §8' ROBUSTNESS / ERRORS
     ValueError with a sentence: no atoms; no periodic part (a molecular crystal — its molecules are not bonded into a
     framework); more than MAX_NODES nodes in the cell.
@@ -67,9 +68,24 @@ NETS = {
     'pcu': (3, 6, (6, 18, 38, 66, 102, 146, 198, 258, 326, 402), ((4, 12), (6, 3))),
     'bcu': (3, 8, (8, 26, 56, 98, 152, 218, 296, 386, 488, 602), ((4, 24), (6, 4))),
     'fcu': (3, 12, (12, 42, 92, 162, 252, 362, 492, 642, 812, 1002), ((3, 24), (4, 36), (5, 6))),
+    'srs': (3, 3, (3, 6, 12, 24, 35, 48, 69, 86, 108, 138), ((10, 3),)),
     'hcb': (2, 3, (3, 6, 9, 12, 15, 18, 21, 24, 27, 30), ((6, 3),)),
     'sql': (2, 4, (4, 8, 12, 16, 20, 24, 28, 32, 36, 40), ((4, 4), (6, 2))),
     'hxl': (2, 6, (6, 12, 18, 24, 30, 36, 42, 48, 54, 60), ((3, 6), (4, 6), (5, 3))),
+}
+
+
+# nets of two kinds of nodes: period, ((share, cn, cs[:10], point), …) — the shares in the smallest whole numbers;
+# checked on rutile, fluorite, cooperite PtS and NiAs (tests/compass/test_crystal_topology.py)
+NETS2 = {
+    'rtl': (3, ((1, 6, (6, 10, 38, 34, 102, 74, 198, 130, 326, 202), ((4, 2), (6, 10), (8, 3))),
+                (2, 3, (3, 14, 19, 62, 51, 144, 99, 254, 163, 400), ((4, 1), (6, 2))))),
+    'flu': (3, ((1, 8, (8, 12, 48, 42, 128, 92, 248, 162, 408, 252), ((4, 12), (6, 12), (8, 4))),
+                (2, 4, (4, 22, 24, 82, 64, 182, 124, 322, 204, 502), ((4, 6),)))),
+    'pts': (3, ((1, 4, (4, 10, 24, 42, 64, 92, 124, 162, 204, 252), ((4, 2), (8, 4))),
+                (1, 4, (4, 10, 24, 42, 64, 90, 124, 162, 204, 250), ((4, 2), (8, 4))))),
+    'nia': (3, ((1, 6, (6, 20, 42, 74, 114, 164, 222, 290, 366, 452), ((4, 12), (6, 3))),
+                (1, 6, (6, 18, 42, 74, 114, 162, 222, 290, 366, 450), ((4, 9), (6, 6))))),
 }
 
 
@@ -354,12 +370,24 @@ def point_symbol(graph, v):
 
 
 def name(period, kinds):
-    """The RCSR name of a net whose nodes are all alike (one coordination sequence and point symbol), else ''."""
-    if len({(k.cs[:10], k.point) for k in kinds}) != 1:
+    """The RCSR name of the net: the kinds of nodes alike in coordination sequence and point symbol taken as one
+    (Zn and S of sphalerite — dia), then the table of one kind (NETS) or of two (NETS2); '' when not there."""
+    classes = {}
+    for k in kinds:
+        key = (k.cn, tuple(k.cs[:10]), k.point)
+        classes[key] = classes.get(key, 0) + k.count
+    if len(classes) == 1:
+        (cn, cs, point), = classes
+        for net, (p, c, sequence, symbol) in NETS.items():
+            if p == period and c == cn and sequence == cs and symbol == point:
+                return net
         return ''
-    k = kinds[0]
-    for net, (p, cn, cs, point) in NETS.items():
-        if p == period and k.cn == cn and tuple(k.cs[:10]) == cs and k.point == point:
+    g = 0
+    for n in classes.values():
+        g = _gcd(g, n)
+    found = sorted((n // g, *key) for key, n in classes.items())
+    for net, (p, entries) in NETS2.items():
+        if p == period and found == sorted(entries):
             return net
     return ''
 

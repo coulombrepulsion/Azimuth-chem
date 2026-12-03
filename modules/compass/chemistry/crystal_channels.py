@@ -24,6 +24,8 @@ b, c (as the channels of ToposPro and Di, Df of Zeo++).
     channels(crystal, mobile=(), ionic=False, step=0.2) -> Channels(di, at (fractional), df {'a': Å | None, …},
         radii {symbol: Å}, step); passes(found, r) -> axes along which a sphere of radius r passes ('' none).
     ion_radius(crystal, symbol) -> the Shannon radius of the ion in this crystal, or None.
+    reachable(found, r) -> 0/1 field of the grid: where the centre of the ion can be on a path through the crystal
+        (for the surface on the model, channels_window.show_on_model).
 §7 TESTS tests/compass/test_crystal_channels.py.
 §8' ROBUSTNESS / ERRORS
     ValueError: no framework atoms left; ionic radii without formal oxidation states (a molecular crystal) or for an
@@ -45,6 +47,7 @@ class Channels:
     df: dict  # {'a': Å diameter of the largest sphere passing along a, or None}
     radii: dict  # {symbol: radius used, Å}
     step: float
+    gaps: object = None  # the gaps on the grid (n₁, n₂, n₃), Å
 
 
 def _ionic(crystal):
@@ -152,8 +155,51 @@ def channels(crystal, mobile=(), ionic=False, step=0.2):
     at = tuple(float(x) for x in f[best])
     found = _bottlenecks(gaps)
     df = {'abc'[a]: (2 * found[a] if a in found and found[a] > 0 else None) for a in range(3)}
-    return Channels(float(2 * gaps.ravel()[best]), at, df, radii, step)
+    return Channels(float(2 * gaps.ravel()[best]), at, df, radii, step, gaps)
 
 
 def passes(found, r):
     return ''.join(axis for axis in 'abc' if found.df[axis] is not None and found.df[axis] / 2 >= r - 1e-9)
+
+
+def reachable(found, r):
+    """The nodes of the grid where the centre of a sphere of radius r can be and from which it goes on through the
+    whole crystal (a part of {g ≥ r} that joins itself through the next cell): a 0/1 field (n₁, n₂, n₃); the cavities
+    the sphere cannot leave are not in it."""
+    gaps = found.gaps
+    n = gaps.shape
+    flat = gaps.ravel()
+    inside = flat >= r - 1e-9
+    parent = list(range(flat.size))
+    offset = [(0, 0, 0)] * flat.size
+    channel = set()
+    s0, s1 = n[1] * n[2], n[2]
+    for node in np.nonzero(inside)[0].tolist():
+        index = [node // s0, (node // s1) % n[1], node % n[2]]
+        for axis in range(3):  # the neighbours ahead (+1); those behind joined this node when they were met
+            k = index.copy()
+            k[axis] += 1
+            step = (0, 0, 0)
+            if k[axis] == n[axis]:
+                k[axis] = 0
+                step = tuple(1 if a == axis else 0 for a in range(3))
+            other = k[0] * s0 + k[1] * s1 + k[2]
+            if not inside[other]:
+                continue
+            ru, rv = _find(parent, offset, node), _find(parent, offset, other)
+            ou = offset[node] if node != ru else (0, 0, 0)
+            ov = offset[other] if other != rv else (0, 0, 0)
+            rel = (ou[0] + step[0] - ov[0], ou[1] + step[1] - ov[1], ou[2] + step[2] - ov[2])
+            if ru != rv:
+                parent[rv] = ru
+                offset[rv] = rel
+                if rv in channel:
+                    channel.add(ru)
+            elif rel != (0, 0, 0):
+                channel.add(ru)
+    roots = {node: _find(parent, offset, node) for node in np.nonzero(inside)[0].tolist()}
+    field = np.zeros(flat.size)
+    for node, root in roots.items():
+        if root in channel:
+            field[node] = 1.0
+    return field.reshape(n)

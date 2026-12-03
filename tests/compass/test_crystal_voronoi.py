@@ -54,3 +54,22 @@ def test_volumes_fill_the_cell():
     assert sum(cv.all_volumes(crystal)) == pytest.approx(crystal.cell.volume(), rel=1e-6)
     found = cv.polyhedra(crystal)
     assert len(found) == len({s.label for s in crystal.sites})
+
+
+def test_faces_for_the_model():
+    # the rhombic dodecahedron of copper: 12 rhombi, vertices at a√3/4 (8) and a/2 (6) from the atom
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    a = 3.615
+    p = cv.polyhedra(copper())[0]
+    assert len(p.rings) == 12 and all(len(r) == 4 for r in p.rings)
+    lengths = {round(float(np.linalg.norm(v)), 4) for r in p.rings for v in r}
+    assert lengths == {round(a * 3 ** 0.5 / 4, 4), round(a / 2, 4)}
+    molecule = SimpleNamespace(atoms=[SimpleNamespace(position=(0.0, 0.0, 0.0)),
+                                      SimpleNamespace(position=(10.0, 0.0, 0.0))])
+    sites = [('Cu1', (0, 0, 0)), ('Cu1', (0, 0, 0))]
+    ((symbol, polygons),) = cv.model_faces(p, molecule, sites)  # the copy nearest the centre (5, 0, 0): either
+    assert symbol == 'Cu' and len(polygons) == 12
+    assert cv.model_faces(p, molecule, [('Cu2', None), (None, None)]) == []

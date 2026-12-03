@@ -46,3 +46,11 @@ def test_rock_salt_without_sodium():
     assert ch.ion_radius(rock_salt(), 'Na') == pytest.approx(1.02)
     assert ch.passes(found, 1.02) == ''
     assert all(d / 2 <= a / 6 ** 0.5 - 1.81 + 1e-9 for d in found.df.values())
+
+
+def test_reachable_places():
+    cube = ch.channels(argon(), step=0.2)
+    assert ch.reachable(cube, 2.3).sum() > 0 and ch.reachable(cube, 2.4).sum() == 0
+    salt = ch.channels(rock_salt(), mobile=['Na'], ionic=True, step=0.15)
+    assert salt.di / 2 > 0.9 and ch.reachable(salt, 0.9).sum() == 0  # the Na site is a cavity, not a path
+    assert ch.reachable(salt, 0.3).sum() > 0

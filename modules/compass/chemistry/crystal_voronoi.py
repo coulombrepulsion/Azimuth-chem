@@ -18,7 +18,9 @@ faces, the volume of an atom, G3 (as the «Voronoi – Dirichlet polyhedra» of 
     volume and the second moment by the tetrahedra atom — face triangle.
 §4 SPECIFICATION
     polyhedra(crystal) -> (Polyhedron(label, symbol, index, cn, volume, rsd, g3, faces (Face(label, symbol, distance,
-        area, omega %), … by Ω)), …) — one per independent atom (a site of the file), the first of its copies;
+        area, omega %), … by Ω), rings — the polygons of the faces, Å from the atom), …) — one per independent atom (a
+        site of the file), the first of its copies; model_faces(found, molecule, sites) -> [(symbol, polygons)] — the
+        polyhedron put on the copy of its atom nearest the centre of the model (viewer.polyhedra);
     polyhedron(points, centre, labels) -> (faces, volume, g3) for Cartesian points; cell_volume_check — the sum of the
     volumes of all the atoms of the cell, for the tests.
 §7 TESTS tests/compass/test_crystal_voronoi.py — rock salt (cubes, G3 1/12), CsCl (truncated octahedra, 14 faces),
@@ -55,6 +57,7 @@ class Polyhedron:
     rsd: float
     g3: float
     faces: tuple
+    rings: tuple = ()  # the polygons of the faces, Å from the atom (for the model)
 
 
 def _clip(faces, n, h, k, eps=1e-9):
@@ -107,7 +110,7 @@ def _solid(a, b, c):
 
 
 def polyhedron(points, centre):
-    """(faces [(k, area, Ω sr)], volume, G3) of the polyhedron of centre among the Cartesian points (k — index of the
+    """(faces [(k, area, Ω sr, polygon)], volume, G3) of the polyhedron of centre among the Cartesian points (k — index of the
     neighbour in points), or None when the points do not close it."""
     import numpy as np
 
@@ -145,7 +148,7 @@ def polyhedron(points, centre):
             first += v * (mid + p + q) / 4
             moment += v / 20 * (mid @ mid + p @ p + q @ q + (mid + p + q) @ (mid + p + q))
         if area >= AREA_MIN:
-            out.append((k, area, omega))
+            out.append((k, area, omega, tuple(tuple(float(x) for x in v) for v in ring)))
     centroid = first / volume
     g3 = (moment - volume * centroid @ centroid) / (3 * volume ** (5 / 3))
     return out, volume, g3
@@ -184,14 +187,15 @@ def _one(atoms, points, owner, centres, i):
         raise ValueError(tr('Полиэдр атома {} не замкнулся: слишком мало соседей.').format(atoms[i][4]))
     faces, volume, g3 = found
     which = owner[near]
-    out = []
-    for k, area, omega in faces:
+    out, rings = [], []
+    for k, area, omega, ring in faces:
+        rings.append(ring)
         j = int(which[k])
         out.append(Face(atoms[j][4], atoms[j][0], float(np.linalg.norm(points[near][k] - centres[i])), float(area),
                         float(omega / (4 * pi) * 100)))
     out.sort(key=lambda f: (-f.omega, f.distance))
     return Polyhedron(atoms[i][4], atoms[i][0], i, len(out), float(volume), float((3 * volume / (4 * pi)) ** (1 / 3)),
-                      float(g3), tuple(out))
+                      float(g3), tuple(out), tuple(rings))
 
 
 def polyhedra(crystal):
@@ -209,3 +213,18 @@ def all_volumes(crystal):
     """The volumes of the polyhedra of every atom of the cell (their sum is the volume of the cell)."""
     atoms, points, owner, centres = _environment(crystal)
     return [_one(atoms, points, owner, centres, i).volume for i in range(len(atoms))]
+
+
+def model_faces(found, molecule, sites):
+    """[(symbol, polygons)] — the polyhedron found on the copy of its atom (sites: crystal.model_sites of the model)
+    nearest the centre of the model, or [] when the model has no copy of it."""
+    import numpy as np
+
+    xyz = np.array([a.position for a in molecule.atoms], dtype=float)
+    copies = [k for k, site in enumerate(sites) if site and site[0] == found.label]
+    if not copies:
+        return []
+    centre = xyz.mean(axis=0)
+    k = min(copies, key=lambda m: float(np.linalg.norm(xyz[m] - centre)))
+    polygons = [[tuple(xyz[k] + np.array(v)) for v in ring] for ring in found.rings]
+    return [(found.symbol, polygons)]
