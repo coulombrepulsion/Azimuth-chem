@@ -107,16 +107,29 @@ def without_author_notes(markdown):
     return re.sub(r'\n{3,}', '\n\n', AUTHOR_NOTE.sub('', markdown))
 
 
-# the journal is sorted by section — general entries right under "## version", the others under
-# "### Атлас / Компас / Секстант / Спектр" (or their English and Chinese names); the changelog window shows
-# one tab per section
+# the journal is sorted by section: every version block starts with "### <section>" — Программа (general), Атлас,
+# Компас, Секстант, Спектр, or their English and Chinese names; «### Секстант и Спектр» (and, 与, 和) puts the
+# entries into both tabs. The changelog window shows one tab per section; a block without a heading is general.
 SECTION_KEYS = ('program', 'atlas', 'compass', 'sextant', 'spectrum')
 JOURNAL_HEADINGS = {
+    'program': ('Программа', 'Program', '程序', 'Вся программа', 'The whole program', '整个程序', 'Все разделы',
+                'All sections', '所有部分', 'главная', 'the home page', '主页'),
     'atlas': ('Атлас', 'Atlas', '图谱'),
     'compass': ('Компас', 'Compass', '罗盘'),
     'sextant': ('Секстант', 'Sextant', '六分仪'),
     'spectrum': ('Спектр', 'Spectrum', '光谱'),
 }
+JOURNAL_JOIN = re.compile(r'\s+(?:и|and)\s+|\s*[与和]\s*')
+
+
+def journal_sections(heading):
+    """The section keys of a "### " heading of the journal ('Секстант и Спектр' -> ['sextant', 'spectrum']), or
+    None when the heading is not one of sections (an entry's own title)."""
+    owner = {name.lower(): key for key, names in JOURNAL_HEADINGS.items() for name in names}
+    keys = [owner.get(part.strip().lower()) for part in JOURNAL_JOIN.split(heading.strip())]
+    if not keys or None in keys:
+        return None
+    return list(dict.fromkeys(keys))
 
 
 def journal_page(markdown):
@@ -307,32 +320,32 @@ def journal_span(dates):
 def split_journal(markdown):
     """{section key: markdown} of Quail's journal: 'program' keeps the title, the notes on top and the general
     entries of every version; each section gets the "## version" headings with its own entries only."""
-    owner = {name: key for key, names in JOURNAL_HEADINGS.items() for name in names}
     lines = {key: [] for key in SECTION_KEYS}
     pending = {key: [] for key in SECTION_KEYS}  # the "## version" heading, written with the first entry
-    current = 'program'
+    current = ['program']
     for line in markdown.splitlines():
         if line.startswith('## '):
-            current = 'program'
+            current = ['program']
             for key in SECTION_KEYS:
                 pending[key] = [line, '']
             continue
-        if line.startswith('### ') and line[4:].strip() in owner:
-            current = owner[line[4:].strip()]
+        if line.startswith('### ') and journal_sections(line[4:]):
+            current = journal_sections(line[4:])
             continue
-        if line.startswith('# ') or (not pending['program'] and not lines['program'] and current == 'program'):
+        if line.startswith('# ') or (not pending['program'] and not lines['program'] and current == ['program']):
             lines['program'].append(line)
             continue
-        if not line.strip():
-            if lines[current] and lines[current][-1].strip():
-                lines[current].append('')
-            continue
-        if pending[current]:
-            if lines[current] and lines[current][-1].strip():
-                lines[current].append('')
-            lines[current].extend(pending[current])
-            pending[current] = []
-        lines[current].append(line)
+        for key in current:
+            if not line.strip():
+                if lines[key] and lines[key][-1].strip():
+                    lines[key].append('')
+                continue
+            if pending[key]:
+                if lines[key] and lines[key][-1].strip():
+                    lines[key].append('')
+                lines[key].extend(pending[key])
+                pending[key] = []
+            lines[key].append(line)
     return {key: '\n'.join(lines[key]).strip() + '\n' for key in SECTION_KEYS}
 
 

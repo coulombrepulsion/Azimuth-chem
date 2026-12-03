@@ -1,6 +1,16 @@
 # What’s new — Quail’s notes
 
+## 0.286.4 — 3 December 2026
+
+### Program
+
+- ### 0.286.4 — Notes by section
+
+“What’s new” sorts the notes into the tabs of the sections again: changes of Compass go to the Compass tab, of Sextant to the Sextant tab and so on; general ones to the Program tab. A note about two sections shows in both.
+
 ## 0.286.3 — 3 December 2026
+
+### Compass
 
 - ### 0.286.3 — Labels of a large molecule
 
@@ -8,11 +18,15 @@ The atom labels of a large molecule and the background of the window are drawn f
 
 ## 0.286.2 — 3 December 2026
 
+### Compass
+
 - ### 0.286.2 — Large molecules turn smoothly
 
 A molecule of hundreds of atoms in Compass no longer stalls when turned, zoomed or moved: the background of the window measured the whole molecule anew for each of its atoms every frame.
 
 ## 0.286.1 — 3 December 2026
+
+### Compass
 
 - ### 0.286.1 — Large molecules in VTK
 
@@ -20,11 +34,15 @@ While a molecule of hundreds of atoms is turned or zoomed, the VTK 3D graphics d
 
 ## 0.286.0 — 3 December 2026
 
+### Program
+
 - ### 0.286.0 — Links from the manual
 
 The menu paths in the manual are now links: a click opens the section of Azimuth and shows the menu item where it is, running nothing. The manual has nine new pictures: additional settings, the server profile, orbitals with symmetry, thermochemistry, the crystal shape, the molecular shell, a slice, a defect and adsorption.
 
 ## 0.285.1 — 1 December 2026
+
+### Compass and Atlas
 
 - ### 0.285.1 — The dots of the grid and surfaces
 
@@ -33,12 +51,16 @@ While a model with an orbital or another surface is turned, the dots of the back
 
 ## 0.285.0 — 1 December 2026
 
+### Program
+
 - ### 0.285.0 — What the update brings
 
 The update window now lists what will change after the installation — in the language of the program. In «Install calculation programs…» each program has a «?» button, and ORCA a link to the site of its authors. The site shows the latest version.
 
 
 ## 0.284.0 — 1 December 2026
+
+### Program
 
 - ### 0.284.0 — «What’s new»: the latest ten versions
 
@@ -47,12 +69,16 @@ The update window now lists what will change after the installation — in the l
 
 ## 0.283.1 — 1 December 2026
 
+### Spectrum
+
 - ### 0.283.1 — NIST spectrum search
 
 «Find in NIST…» takes the compound itself, not its deuterated analogue (benzene used to give the spectrum of C₆D₆), and no longer loses spectra when NIST asks to wait.
 
 
 ## 0.283.0 — 1 December 2026
+
+### Compass
 
 - ### 0.283.0 — η²-Alkenes and alkynes against the CSD
 
@@ -61,12 +87,16 @@ The update window now lists what will change after the installation — in the l
 
 ## 0.282.0 — 1 December 2026
 
+### Compass
+
 - ### 0.282.0 — More ligands of Orpen
 
 «Bond lengths against the CSD…» checks the bonds of metals to phenanthroline, nitriles, isocyanides, η⁶-arenes, alkoxides, carboxylates, acetylacetonate and thiolates as well — by the tables of Orpen et al. 1989, together with the bonds inside these ligands.
 
 
 ## 0.281.0 — 1 December 2026
+
+### Compass
 
 - ### 0.281.0 — Five-membered heteroaromatic rings against the CSD
 
@@ -75,12 +105,16 @@ The update window now lists what will change after the installation — in the l
 
 ## 0.280.0 — 1 December 2026
 
+### Program
+
 - ### 0.280.0 — Character tables: 41 groups
 
 The Handbook now has 41 point groups: groups with complex characters (C₃, C₄, S₄, T…) are added — a pair of representations is shown, as in Cotton, as two rows with ε — and also C₅ᵥ, C₆ᵥ, D₄–D₆, D₅h–D₈h, D₄d, D₅d, O, I, Ih and the linear C∞ᵥ, D∞h. The «Character table…» button in the orbitals window opens for these groups too.
 
 
 ## 0.279.0 — 1 December 2026
+
+### Spectrum
 
 - ### 0.279.0 — Approximate symmetry of the orbitals
 
@@ -89,12 +123,16 @@ When the geometry is a little off the symmetric one and the exact labels leave o
 
 ## 0.278.0 — 1 December 2026
 
+### Spectrum
+
 - ### 0.278.0 — Symmetry of the orbitals of large molecules
 
 The orbitals of molecules of more than 150 atoms (up to 1000) are labelled as well: a separate fast search finds the point group for the orbitals window — a fraction of a second for the graphene flake C₁₅₀H₃₀.
 
 
 ## 0.277.0 — 1 December 2026
+
+### Spectrum
 
 - ### 0.277.0 — Composite labels of linear molecules
 
@@ -103,12 +141,16 @@ Orbitals of different kinds with the same energy that the program mixed get a co
 
 ## 0.276.0 — 1 December 2026
 
+### Spectrum
+
 - ### 0.276.0 — Accidentally degenerate orbitals
 
 Orbitals of different kinds that happen to be equal in energy and that the program mixed get a composite label of the set — 5e₁+5e₃ for the 2p orbitals of S₈ — instead of none.
 
 
 ## 0.275.0 — 1 December 2026
+
+### Spectrum
 
 - ### 0.275.0 — Symmetry of the orbitals of linear molecules
 
@@ -117,12 +159,16 @@ The orbitals of linear molecules are labelled σ, π, δ — with g/u when the m
 
 ## 0.274.1 — 1 December 2026
 
+### Program
+
 - ### 0.274.1 — The calculation mark no longer covers the magnifier
 
 The mark of a running calculation in the left panel no longer lies over the magnifier of the search — it stands above it.
 
 
 ## 0.274.0 — 1 December 2026
+
+### Spectrum
 
 - ### 0.274.0 — Symmetry of the orbitals in every group
 
@@ -131,12 +177,16 @@ The orbitals are labelled in every point group Compass finds: in the groups with
 
 ## 0.273.0 — 1 December 2026
 
+### Spectrum
+
 - ### 0.273.0 — Symmetry of the orbitals of any program
 
 The orbitals window labels the orbitals with irreducible representations without the program's help too — for Gaussian, Molden, ORCA without symmetry: Azimuth finds the point group of the molecule itself and checks how each orbital changes. Degenerate orbitals are labelled as well — 1e of ammonia, 1t₂ of methane, 1e₁g of benzene.
 
 
 ## 0.272.0 — 1 December 2026
+
+### Spectrum and Sextant
 
 - ### 0.272.0 — Symmetry of all orbitals
 
@@ -145,12 +195,16 @@ The orbitals window now labels all the orbitals of an ORCA calculation with symm
 
 ## 0.271.0 — 1 December 2026
 
+### Spectrum
+
 - ### 0.271.0 — Symmetry of the orbitals
 
 When an ORCA calculation used symmetry (UseSym), the orbitals window labels the orbitals with their irreducible representations — 1a₁, 1b₂, 3a₁, 1b₁ — in the table and on the level diagram, and «Character table…» opens the table of that group in the Handbook.
 
 
 ## 0.270.0 — 1 December 2026
+
+### Compass
 
 - ### 0.270.0 — Bonds of metals against the CSD
 
@@ -159,12 +213,16 @@ When an ORCA calculation used symmetry (UseSym), the orbitals window labels the 
 
 ## 0.269.0 — 1 December 2026
 
+### Compass
+
 - ### 0.269.0 — Bond lengths against the CSD
 
 «Tools → Bond lengths against the CSD (Allen, 1987)…» compares every bond of a structure with the mean length of bonds of the same kind in crystals and selects the unusual ones on the model — a check of a structure from a CIF or of a geometry after an optimisation.
 
 
 ## 0.268.2 — 1 December 2026
+
+### Program
 
 - ### 0.268.2 — Checked against Cotton and Fulmer
 
@@ -173,12 +231,16 @@ The character tables have been checked against the book of Cotton and the residu
 
 ## 0.268.1 — 1 December 2026
 
+### Spectrum
+
 - ### 0.268.1 — Group frequencies and NMR shifts after Lange's Handbook
 
 The tables of IR frequencies and NMR shifts in the Handbook have been checked against Lange's Handbook of Chemistry and corrected after it; every row now gives the number of the table to check it by.
 
 
 ## 0.268.0 — 1 December 2026
+
+### Spectrum
 
 - ### 0.268.0 — Group frequencies and NMR shifts
 
@@ -187,12 +249,16 @@ The Handbook now has the characteristic IR frequencies of functional groups and 
 
 ## 0.267.0 — 1 December 2026
 
+### Program
+
 - ### 0.267.0 — Character tables
 
 The Handbook now has the character tables of 18 point groups, from C1 to Oh, with the functions x, y, z and the rotations. Type the characters of a representation and Azimuth reduces it into irreducible ones.
 
 
 ## 0.266.0 — 1 December 2026
+
+### Sextant
 
 - ### 0.266.0 — Two layers in ORCA
 
@@ -201,12 +267,16 @@ A large system can now be computed in two layers: select the atoms that matter i
 
 ## 0.265.0 — 30 November 2026
 
+### Spectrum
+
 - ### 0.265.0 — Kinetics of a mechanism
 
 The reaction diagram has a «Kinetics…» button: from the rate constants of the barriers it shows how the concentrations of the reactant, the intermediates and the product change with time, and names the transition state that limits the reaction.
 
 
 ## 0.264.0 — 30 November 2026
+
+### Compass
 
 - ### 0.264.0 — Find a contact
 
@@ -215,12 +285,16 @@ The reaction diagram has a «Kinetics…» button: from the rate constants of th
 
 ## 0.263.0 — 30 November 2026
 
+### Compass
+
 - ### 0.263.0 — Adsorption
 
 On a slab built by «Surface (hkl)», «Adsorption on a surface…» finds the sites — over an atom, bridges, fcc and hcp hollows — and puts an atom or CO, H₂O, NH₃ on the one chosen. The window computes the adsorption energy from three calculations — practicum 15 is done without placing atoms by hand.
 
 
 ## 0.262.0 — 30 November 2026
+
+### Compass
 
 - ### 0.262.0 — Defects in a crystal
 
@@ -229,12 +303,16 @@ On a slab built by «Surface (hkl)», «Adsorption on a surface…» finds the s
 
 ## 0.261.0 — 30 November 2026
 
+### Compass
+
 - ### 0.261.0 — RDF and MSD
 
 GROMACS and LAMMPS trajectories now have «RDF and MSD of the trajectory…»: the radial distribution function with the number of neighbours in the first shell and the mean square displacement with the diffusion coefficient — what is usually looked at for a liquid.
 
 
 ## 0.260.0 — 30 November 2026
+
+### Compass
 
 - ### 0.260.0 — GROMACS and LAMMPS trajectories
 
@@ -243,12 +321,16 @@ GROMACS and LAMMPS trajectories now have «RDF and MSD of the trajectory…»: t
 
 ## 0.259.0 — 30 November 2026
 
+### Compass
+
 - ### 0.259.0 — MMFF94
 
 Next to «Optimize (UFF)» there is now «Optimize (MMFF94, RDKit)»: for organic molecules this field gives better conformations and hydrogen bonds. It works on the selected atoms or the whole molecule and needs the same RDKit as «Make 3D».
 
 
 ## 0.258.0 — 30 November 2026
+
+### Program
 
 - ### 0.258.0 — Properties in the periodic table
 
@@ -257,12 +339,16 @@ The card of an element now has its electronegativity and radii, and the table it
 
 ## 0.257.0 — 30 November 2026
 
+### Compass
+
 - ### 0.257.0 — Molecular descriptors
 
 «Tools → Descriptors (RDKit)…» computes what is usually asked about a drug-like molecule: logP, the polar surface area, the hydrogen-bond donors and acceptors — and checks Lipinski's rule of five. It needs the same RDKit as «Make 3D».
 
 
 ## 0.256.0 — 30 November 2026
+
+### Compass
 
 - ### 0.256.0 — Nanotubes
 
@@ -271,12 +357,16 @@ The card of an element now has its electronegativity and radii, and the table it
 
 ## 0.255.1 — 30 November 2026
 
+### Compass
+
 - ### 0.255.1 — A column of the Voids window
 
 In the Voids window the column with the cavities and channels is called «Type»: in English and Chinese it used to read as the View menu.
 
 
 ## 0.255.0 — 30 November 2026
+
+### Compass
 
 - ### 0.255.0 — Who touches whom in a crystal
 
@@ -285,12 +375,16 @@ In the Voids window the column with the cavities and channels is called «Type»
 
 ## 0.254.0 — 30 November 2026
 
+### Compass
+
 - ### 0.254.0 — A slice of a crystal
 
 The menu «Crystal → Cell and lattice» has a new «Slice between planes (hkl)…»: set the indices, the depth and the thickness, and only the atoms between two parallel planes stay on the model — one layer of a layered crystal or a sheet of hydrogen-bonded molecules. The box «whole molecules» does not cut molecules in half.
 
 
 ## 0.253.0 — 30 November 2026
+
+### Sextant and Compass
 
 - ### 0.253.0 — Molecular dynamics
 
@@ -299,6 +393,8 @@ Sextant has a new task «Molecular dynamics» for xtb and ORCA: set the temperat
 
 ## 0.252.0 — 30 November 2026
 
+### Sextant
+
 - ### 0.252.0 — Polarizability by the finite-field method
 
 Sextant has a new ORCA task «Finite field: dipole and polarizability». The program itself computes the energies of the molecule in a weak electric field along x, y and z for several steps and without a field, then the dipole moment and the polarizability by finite differences. Beside them stands the analytic polarizability of the same method and basis, and it is seen at which step they are nearest. Too large a step is spoiled by the hyperpolarizabilities, too small a one by the noise of the SCF.
@@ -306,11 +402,15 @@ Sextant has a new ORCA task «Finite field: dipole and polarizability». The pro
 
 ## 0.251.0 — 30 November 2026
 
+### Sextant and Spectrum
+
 - ### 0.251.0 — CASSCF, NEVPT2 and broken symmetry
 
 Sextant now offers the multiconfigurational methods CASSCF and NEVPT2 for ORCA: the active space is set in «Additional settings → Electronic state». Broken symmetry for HF and DFT is there too. Spectrum shows the occupation numbers of the active orbitals, the NEVPT2 correction and the exchange constant J by Yamaguchi.
 
 ## 0.250.0 — 30 November 2026
+
+### Spectrum and Sextant
 
 - ### 0.250.0 — ⟨S²⟩, polarizability and the start of the SCF
 
@@ -318,11 +418,15 @@ For open shells Spectrum shows ⟨S²⟩ next to S(S+1) of the pure state and wa
 
 ## 0.249.61 — 30 November 2026
 
+### Program
+
 - ### 0.249.61 — A ready program for Linux
 
 Linux now has a ready program in one file — an AppImage: no installing through the terminal, just allow it to run and open it with a double click. The Linux button of the site downloads it. The pictures of the program on the site and in the manual are new, and the site's texts about the sections are rewritten for the program as it is now.
 
 ## 0.249.60 — 30 November 2026
+
+### Program
 
 - ### 0.249.60 — Sections change at once
 
@@ -330,11 +434,15 @@ Sections now change instantly, without the fade in which the previous section fl
 
 ## 0.249.59 — 30 November 2026
 
+### Program
+
 - ### 0.249.59 — Faster changes of sections
 
 Going between «Compass · Crystal» and the sections of a molecule no longer builds the panel of the orbitals of a computed molecule again — the change is noticeably faster. The program now writes slow changes into its log, so they can be found and fixed.
 
 ## 0.249.58 — 29 November 2026
+
+### Atlas
 
 - ### 0.249.58 — The gyroscope on the site
 
@@ -342,11 +450,15 @@ The home page of the site now has the same turning gyroscope as the program, and
 
 ## 0.249.57 — 29 November 2026
 
+### Atlas
+
 - ### 0.249.57 — The site in the colours of the new icon
 
 The site and the Atlas got the same changes as the program: in the wordmark the letter Z is blue and the needle in the A has a gold half; in the Chinese 方位 the sign 方 is blue with a gold dot. The search magnifier of the Atlas grows a little when opened and shows a gold star, and the cross in the field clears the text or closes an empty search.
 
 ## 0.249.56 — 29 November 2026
+
+### Program
 
 - ### 0.249.56 — The icon in the gold of the gyroscope
 
@@ -354,11 +466,15 @@ The icon of the program now looks like the gyroscope of the home page: the north
 
 ## 0.249.55 — 29 November 2026
 
+### Program
+
 - ### 0.249.55 — Gold stars of the sections
 
 The guide stars of the background pictures of Compass, Sextant and Spectrum are gold now, as on the home page. The field of the model in Compass changes its colour together with the theme, with no delay.
 
 ## 0.249.54 — 29 November 2026
+
+### Program
 
 - ### 0.249.54 — A gold needle
 
@@ -366,11 +482,15 @@ The northern half of the needle of the gyroscope is gold now, like its marks; on
 
 ## 0.249.53 — 29 November 2026
 
+### Sextant
+
 - ### 0.249.53 — You see the calculation going to the server
 
 After «Run calculation» on a server the card of the calculation comes at once and says what is happening: connecting to the server, connecting the VPN; if it could not be sent — why. The marks of the gyroscope are gold, and the stars of the nitro group on the home page twinkle more visibly on the light background too.
 
 ## 0.249.52 — 29 November 2026
+
+### Program
 
 - ### 0.249.52 — The manual updated
 
@@ -378,11 +498,15 @@ The manual now has the changes of the last versions: what the doctor says about 
 
 ## 0.249.51 — 29 November 2026
 
+### Sextant
+
 - ### 0.249.51 — A thin line before the chains
 
 In the «Task» list the chains of calculations are now set apart by a thin line, not by an empty space. The card of a calculation in a narrow Sextant no longer hides the progress behind a big picture.
 
 ## 0.249.50 — 29 November 2026
+
+### Sextant
 
 - ### 0.249.50 — The doctor explains an imaginary frequency
 
@@ -390,11 +514,15 @@ When an imaginary frequency is left after «Optimization + frequencies», the ca
 
 ## 0.249.49 — 29 November 2026
 
+### Program
+
 - ### 0.249.49 — Cmd+S on the Mac
 
 On the Mac Cmd+S, Cmd+N, Cmd+O and the other keys of Compass work again: before, they silently did nothing. The stars of the nitro group on the home page pulse under the cards too.
 
 ## 0.249.48 — 29 November 2026
+
+### Compass
 
 - ### 0.249.48 — A calculation before saving stays in the project
 
@@ -402,11 +530,15 @@ A molecule built from SMILES or drawn becomes the project of its tab before its 
 
 ## 0.249.47 — 29 November 2026
 
+### Sextant
+
 - ### 0.249.47 — The calculation in a separate window
 
 The progress of a calculation can now stay a separate window in Sextant too — «View → Calculation in a separate window». The input file then stays in its place, handy on a large screen or with a second monitor. Unchecked, everything is as before: the calculation takes the place of the file.
 
 ## 0.249.46 — 29 November 2026
+
+### Spectrum
 
 - ### 0.249.46 — NMR of glycine and phenol
 
@@ -414,11 +546,15 @@ Glycine and phenol got measured NMR shifts from the open database BMRB: a calcul
 
 ## 0.249.45 — 29 November 2026
 
+### Sextant
+
 - ### 0.249.45 — «What is it?» in the input file
 
 A right click on a word of an input file of ORCA or Gaussian now explains what it does and when to put it. Every explanation was checked against the manual of the program, and the link to the page is right there. Every functional and basis set got a short card: what it is, what it is for and where people usually go wrong.
 
 ## 0.249.44 — 29 November 2026
+
+### Sextant
 
 - ### 0.249.44 — G as the program gives it and the handbook of errors
 
@@ -426,11 +562,15 @@ In the tab «Thermochemistry» the entropy of ORCA calculations is computed at o
 
 ## 0.249.43 — 29 November 2026
 
+### Sextant
+
 - ### 0.249.43 — QTAIM after a calculation and on the server
 
 QTAIM can be ordered together with a calculation: when ORCA finishes, the analysis starts by itself. Calculations on the server need nothing downloaded for it: Multiwfn runs on the server itself, and only its short outputs come back, from which the tables are made. On this computer the analyses go one at a time so as not to get in each other's way.
 
 ## 0.249.42 — 29 November 2026
+
+### Compass
 
 - ### 0.249.42 — Charges and DI of the bonds of a metal
 
@@ -438,11 +578,15 @@ For molecules with a metal QTAIM now also computes the Bader charges of the atom
 
 ## 0.249.41 — 29 November 2026
 
+### Compass
+
 - ### 0.249.41 — Bonds of a metal
 
 The QTAIM analysis now tells the bonds of a metal apart: coordination (to a donor atom of a ligand), ionic (to a monoatomic ion) and metal–metal, and shows their character by the critical point in brackets — electrostatic, partly covalent or covalent. Before, caesium, strontium and other heavy metals had no radius of their own, and their bonds got wrong names.
 
 ## 0.249.40 — 28 November 2026
+
+### Compass and Sextant
 
 - ### 0.249.40 — QTAIM of ORCA calculations without the window
 
@@ -450,11 +594,15 @@ The new tool `azimuth_qtaim` runs the QTAIM analysis of finished ORCA calculatio
 
 ## 0.249.39 — 28 November 2026
 
+### Sextant
+
 - ### 0.249.39 — G as in ORCA
 
 The Gibbs free energy of the queues of Sextant and of the results without a window matches ORCA now: the entropy uses the same quasi-RRHO correction, and G is taken as the program printed it. For floppy molecules the difference reached several kcal/mol.
 
 ## 0.249.38 — 28 November 2026
+
+### Program
 
 - ### 0.249.38 — Shortcuts and export
 
@@ -462,11 +610,15 @@ The Gibbs free energy of the queues of Sextant and of the results without a wind
 
 ## 0.249.37 — 28 November 2026
 
+### Program
+
 - ### 0.249.37 — Panels by height
 
 In Spectrum the upper and lower panels are moved apart by a handle between them: the spectrum and the modes, the plots and tables of UV-Vis, NMR and convergence, the delocalization. The heights are kept.
 
 ## 0.249.36 — 28 November 2026
+
+### Compass
 
 - ### 0.249.36 — The menus of Compass
 
@@ -474,11 +626,15 @@ In Spectrum the upper and lower panels are moved apart by a handle between them:
 
 ## 0.249.35 — 28 November 2026
 
+### Spectrum
+
 - ### 0.249.35 — The menus of Spectrum
 
 The menus of Spectrum are grouped by meaning. A new menu «Result» holds the file and the geometry of the result and the methods text. «View» lists only the tabs of this result, by groups. The teaching examples are in a submenu of «File».
 
 ## 0.249.34 — 28 November 2026
+
+### Program
 
 - ### 0.249.34 — Sorting and filtering of the tables
 
@@ -486,11 +642,15 @@ Any table is sorted by a click on a header and filtered by a right click on it. 
 
 ## 0.249.33 — 28 November 2026
 
+### Program
+
 - ### 0.249.33 — The widths of the panels
 
 The left and right panels of Sextant and Spectrum are moved apart by a handle between them, and their widths are kept until the next start. «Density topology» says how the search of the critical points ended, and for xtb it warns that its wavefunction is approximate. The sections change without a flicker.
 
 ## 0.249.32 — 28 November 2026
+
+### Program
 
 - ### 0.249.32 — Smooth corners
 
@@ -498,11 +658,15 @@ The corners of the cards and menus are rounded cleanly now, with no cut and no s
 
 ## 0.249.31 — 28 November 2026
 
+### Sextant
+
 - ### 0.249.31 — The menus of Sextant
 
 The menus of Sextant are grouped by meaning: «Calculation» has running, chains and queues, the programs and the history; the calculations on the server are in «Server»; one «Save the input file…» for any program.
 
 ## 0.249.30 — 28 November 2026
+
+### Spectrum
 
 - ### 0.249.30 — Measured NMR shifts
 
@@ -510,11 +674,15 @@ For 14 molecules of the course «Compare with experiment…» of the NMR tab ope
 
 ## 0.249.29 — 28 November 2026
 
+### Sextant
+
 - ### 0.249.29 — xtb on the server
 
 xtb runs on a server now too — one calculation, a queue, or without the window. When a result is far from experiment, «Experiment» suggests looking for another conformer.
 
 ## 0.249.28 — 28 November 2026
+
+### Spectrum
 
 - ### 0.249.28 — The enthalpy of a reaction from experiment
 
@@ -522,11 +690,15 @@ The reaction diagram shows ΔH° of the reaction from the measured enthalpies of
 
 ## 0.249.27 — 28 November 2026
 
+### Spectrum
+
 - ### 0.249.27 — Experiment for any molecule
 
 The tab «Experiment» is there for any small molecule now: one not of the course is looked for on the network with «Find in CCCBDB» — its frequencies, bond lengths, dipole moment, ionization energy and enthalpy of formation; what is found is remembered.
 
 ## 0.249.26 — 28 November 2026
+
+### Program
 
 - ### 0.249.26 — The manual on experiment
 
@@ -534,11 +706,15 @@ The manual describes the tab «Experiment» and the comparison of crystals with 
 
 ## 0.249.25 — 28 November 2026
 
+### Spectrum
+
 - ### 0.249.25 — The calculation next to experiment
 
 Compute one of the 30 molecules of the course, and its result in Spectrum gets the tab «Experiment»: the frequencies, the bond lengths and the dipole moment next to the values measured (NIST CCCBDB) — how far the harmonic frequencies are above the observed ones. For Si, MgO, NaCl and other simple solids the summary of the calculation compares the lattice constant, the bulk modulus and the gap with experiment and with PBE of the literature: the error of the method apart from that of the calculation.
 
 ## 0.249.24 — 28 November 2026
+
+### Program
 
 - ### 0.249.24 — The descriptions of the code of Sextant
 
@@ -546,11 +722,15 @@ The descriptions of the modules of Sextant tell how the program is built now; th
 
 ## 0.249.23 — 28 November 2026
 
+### Program
+
 - ### 0.249.23 — Tidier server code
 
 The code that sends calculations to a server is split into three parts, easier to read and check. Everything works as before.
 
 ## 0.249.22 — 28 November 2026
+
+### Program
 
 - ### 0.249.22 — A language model reads the series of a crystal
 
@@ -558,11 +738,15 @@ Through Azimuth a language model can now compute a crystal straight from a proje
 
 ## 0.249.21 — 28 November 2026
 
+### Program
+
 - ### 0.249.21 — Even corners and a smooth theme
 
 Menus and drop-down lists on Windows have even rounded corners, with no square corners and no double rounding. The ticks of «Progress» are drawn sharp, and the theme changes smoothly, without jerks.
 
 ## 0.249.20 — 28 November 2026
+
+### Sextant
 
 - ### 0.249.20 — CP2K on Windows
 
@@ -570,11 +754,15 @@ CP2K is now installed on Windows from «Install calculation programs…», and t
 
 ## 0.249.19 — 28 November 2026
 
+### Compass
+
 - ### 0.249.19 — The molecule stays in place
 
 Switching Crystal ↔ Molecule with the result panel open no longer moves the molecule, and the density function built stays lit. The chosen line of the list of surfaces looks on Windows as in the rest of the program.
 
 ## 0.249.18 — 28 November 2026
+
+### Program
 
 - ### 0.249.18 — The language changes everywhere
 
@@ -582,11 +770,15 @@ After a change of the language the lines of the calculation progress are transla
 
 ## 0.249.17 — 28 November 2026
 
+### Program
+
 - ### 0.249.17 — No hangs, no stray windows
 
 The result panel with the orbitals no longer freezes the window for ten seconds or so, and no small empty window flickers as it opens.
 
 ## 0.249.16 — 28 November 2026
+
+### Compass
 
 - ### 0.249.16 — The model shows what it builds
 
@@ -594,11 +786,15 @@ A language model of this computer can open the structure it built in Compass, ma
 
 ## 0.249.15 — 28 November 2026
 
+### Sextant
+
 - ### 0.249.15 — All the calculations of a project on a server
 
 When a project opens, Sextant takes up all its calculations on a server, not only the newest. The «Server» button is available only for the programs a server runs (ORCA and MOPAC). A crystal can be computed without the window on the department server too.
 
 ## 0.249.14 — 28 November 2026
+
+### Program
 
 - ### 0.249.14 — Explanations behind «?»
 
@@ -606,11 +802,15 @@ The long explanations in the windows of Crystal, Spectrum and Sextant now open w
 
 ## 0.249.13 — 28 November 2026
 
+### Program
+
 - ### 0.249.13 — The language asks for no saving
 
 After a change of the language the program no longer offers to save a project in which nothing was changed.
 
 ## 0.249.12 — 28 November 2026
+
+### Program
 
 - ### 0.249.12 — ☰ no longer jumps
 
@@ -618,11 +818,15 @@ When the language changes, the ☰ button and the «Molecule | Coordinates» tab
 
 ## 0.249.11 — 28 November 2026
 
+### Program
+
 - ### 0.249.11 — The ☰ icon of one size
 
 The ☰ icon by the «Molecule | Coordinates» tabs is no longer larger in Chinese: it is the same size in every language.
 
 ## 0.249.10 — 28 November 2026
+
+### Compass
 
 - ### 0.249.10 — Compass buttons in every language
 
@@ -630,11 +834,15 @@ Buttons placed on the Compass panels from the menus no longer vanish in English 
 
 ## 0.249.9 — 28 November 2026
 
+### Program
+
 - ### 0.249.9 — Cards without jumps
 
 While the list of structures slides, the molecule and input file cards in Sextant no longer jump: the height changes once and smoothly, after the list has stopped.
 
 ## 0.249.8 — 28 November 2026
+
+### Sextant
 
 - ### 0.249.8 — More room for the input file
 
@@ -642,11 +850,15 @@ The note on editing the input file moved into the «?» by its title, and the fi
 
 ## 0.249.7 — 27 November 2026
 
+### Compass
+
 - ### 0.249.7 — The list of structures without extra projects
 
 The list of structures opened in Crystal no longer makes a new project of the molecule every time. In Sextant, beside the open list, the lines of the molecule card are no longer squeezed to a word per line: on a narrow window the model gives them its room.
 
 ## 0.249.6 — 27 November 2026
+
+### Program
 
 - ### 0.249.6 — The structures panel without strips
 
@@ -654,11 +866,15 @@ When the structures panel comes out or goes back, no light strips stay between t
 
 ## 0.249.5 — 27 November 2026
 
+### Sextant
+
 - ### 0.249.5 — The buttons of a calculation in their places
 
 In Sextant «Stop», «Program output» and «Calculation folder» now stand next to «Run the calculation», and «Open in Compass», «Open in Spectrum» and the way back to the input file at the bottom inside the card of the calculation.
 
 ## 0.249.4 — 27 November 2026
+
+### Program
 
 - ### 0.249.4 — Clean glass
 
@@ -666,11 +882,15 @@ When the structure panel slides out, the glass of the panels no longer stays in 
 
 ## 0.249.3 — 27 November 2026
 
+### Program
+
 - ### 0.249.3 — The home page says more
 
 On the home page every section now has a whole sentence on what it does, Compass has its line again, and the program itself is described anew – as the way from the theory to the result. The gyroscope in the corner is thinner, its needle now settles on the diagonal, and yellow stars shine on the isolines below where the atoms are.
 
 ## 0.249.2 — 27 November 2026
+
+### Program
 
 - ### 0.249.2 — Pictures alike
 
@@ -678,11 +898,15 @@ Every window now saves its picture the same way: the button «Save the picture�
 
 ## 0.249.1 — 27 November 2026
 
+### Spectrum
+
 - ### 0.249.1 — I open pw.out
 
 An output of Quantum ESPRESSO now opens by «Open…» and by a drop on the window: I build the crystal and show the results of the run in Spectrum at once. And the Spectrum of a project with xtb runs is no longer empty – I found the final geometry beside the output. Every message now has a picture of its own too: the update, resetting the settings, help.
 
 ## 0.249.0 — 27 November 2026
+
+### Program
 
 - ### 0.249.0 — Structures from a language model
 
@@ -690,11 +914,15 @@ A language model can now build a molecule or a crystal itself: from a SMILES, a 
 
 ## 0.248.15 — 27 November 2026
 
+### Program
+
 - ### 0.248.15 — Pictures for a report
 
 Any plot of a crystal, an IRC or scan profile can now be saved as a picture – PNG or SVG, always on white, even in the dark theme: the button «Save the picture…» in the window, or the right mouse button on the plot. The axes of the convergence series got their units, and the bands «Wave vector k» under them.
 
 ## 0.248.14 — 27 November 2026
+
+### Program
 
 - ### 0.248.14 — My notes again
 
@@ -702,11 +930,15 @@ The journal is called «What’s new — Quail’s notes» again: I still write 
 
 ## 0.248.13 — 27 November 2026
 
+### Program
+
 - ### 0.248.13 — Small touches
 
 There is room now between the cross of a project tab and its edge. The icon in «About» follows the theme, the motto is smaller and closer to the name. In «What’s new» there is more air under the version number, and the gyroscope on the home page is larger.
 
 ## 0.248.12 — 27 November 2026
+
+### Program
 
 - ### 0.248.12 — A steady header
 
@@ -714,11 +946,15 @@ The header of a section no longer blinks when you go from one section to another
 
 ## 0.248.11 — 27 November 2026
 
+### Program
+
 - ### 0.248.11 — Frames in «What’s new»
 
 In «What’s new» each update now sits in a frame of its own under the heading of its version. In «About» the link to the site opens with a click.
 
 ## 0.248.10 — 27 November 2026
+
+### Program
 
 - ### 0.248.10 — A smooth change of theme
 
@@ -726,11 +962,15 @@ The change of theme is smooth again: the background of the window is no longer p
 
 ## 0.248.9 — 27 November 2026
 
+### Program
+
 - ### 0.248.9 — Orange accents
 
 On the Compass card of the home page the needle of the compass, the middle atom of the molecule and the back edges of the crystal cube are orange now – as the accents of the icons on the panel.
 
 ## 0.248.8 — 27 November 2026
+
+### Program
 
 - ### 0.248.8 — The line on the edge
 
@@ -738,11 +978,15 @@ The blue line of the selected project tab now lies right on the edge of the pane
 
 ## 0.248.7 — 27 November 2026
 
+### Program
+
 - ### 0.248.7 — Glass tabs
 
 The tabs of the projects have become thin panes of glass – almost clear, with a light edge.
 
 ## 0.248.6 — 27 November 2026
+
+### Program
 
 - ### 0.248.6 — A glass header
 
@@ -750,11 +994,15 @@ The header of a section with its menus is glass too now, and the pictures of the
 
 ## 0.248.5 — 27 November 2026
 
+### Program
+
 - ### 0.248.5 — Icons in the search
 
 In the results of the menu search a button now shows its icon beside its name – easier to recognise it in the window.
 
 ## 0.248.4 — 27 November 2026
+
+### Compass
 
 - ### 0.248.4 — Compass captions
 
@@ -762,11 +1010,15 @@ Both halves of the Compass card carry their own line now: the molecule and the c
 
 ## 0.248.3 — 27 November 2026
 
+### Program
+
 - ### 0.248.3 — A needle with two sides
 
 The needle of the gyroscope bulges on both sides now. The Compass card on the home page is centred. The search magnifier is an ordinary button of the panel, and the search field folds away at a click anywhere else.
 
 ## 0.248.2 — 27 November 2026
+
+### Program
 
 - ### 0.248.2 — Even cards
 
@@ -774,11 +1026,15 @@ On the home page Compass stands the whole width on top, and the Atlas, Sextant a
 
 ## 0.248.1 — 27 November 2026
 
+### Program
+
 - ### 0.248.1 — A needle with depth
 
 The needle of the gyroscope on the home page has depth now – a ridge and faces that catch the light differently. The search magnifier on the left panel has no frame any more, like the other buttons.
 
 ## 0.248.0 — 27 November 2026
+
+### Program
 
 - ### 0.248.0 — Search on the left panel and a new motto
 
@@ -786,11 +1042,15 @@ Menu search has moved to the left panel: a magnifier in a small square above the
 
 ## 0.247.0 — 27 November 2026
 
+### Program
+
 - ### 0.247.0 — Pictures instead of Quail
 
 The windows of the program now show small pictures in thin lines instead of Quail – in the window of a calculation, in questions, in error messages and on empty tabs. An empty Compass field itself tells how to begin. Quail stays in the Atlas on the site.
 
 ## 0.246.0 — 27 November 2026
+
+### Program
 
 - ### 0.246.0 — The pictures of the sections come alive
 
@@ -798,11 +1058,15 @@ When you open a section, its picture in the lower left corner comes alive for a 
 
 ## 0.245.0 — 27 November 2026
 
+### Program
+
 - ### 0.245.0 — A background with depth
 
 The background of the window has depth now: the light falls from the upper left corner, the panels cast a soft shadow, and the pictures of the background are seen through the panels as through glass. On the home page the isolines of the density of a nitro group lie behind the panels, and the azimuth in the corner has become a gyroscope that turns slowly and comes to rest when you go to another section.
 
 ## 0.244.1 — 27 November 2026
+
+### Program
 
 - ### 0.244.1 — A download on Windows no longer breaks off
 
@@ -810,11 +1074,15 @@ If the connection breaks in the middle of a large archive while the calculation 
 
 ## 0.244.0 — 27 November 2026
 
+### Program
+
 - ### 0.244.0 — The magnifier, the ruler and the system font
 
 Menu search has moved from «Help» to the magnifier at the right end of the menu row. With no atom selected the ruler removes all pinned measurements from the model – its icon shows a small cross at that moment. The windows are set in the font of the system, as before. A menu item dragged to the Compass panel can now be dropped even when the way began over the field of the model. On Windows Quantum ESPRESSO 7.5 is installed: with 7.6 the band structure, the density of states and phonons did not run. If Quantum ESPRESSO is already installed on Windows, install it once more.
 
 ## 0.243.0 — 27 November 2026
+
+### Program
 
 - ### 0.243.0 — Crystals for a language model
 
@@ -822,11 +1090,15 @@ A language model connected to Azimuth can now compute a crystal: from a CIF file
 
 ## 0.242.0 — 27 November 2026
 
+### Sextant
+
 - ### 0.242.0 — The queue of a server
 
 A calculation sent to a server with SLURM without the window of the program is no longer refused when the cores are busy: it goes into the queue and waits. On servers without SLURM nothing has changed.
 
 ## 0.241.0 — 27 November 2026
+
+### Sextant
 
 - ### 0.241.0 — Quantum ESPRESSO runs on Windows
 
@@ -834,11 +1106,15 @@ The first crystal calculation on Windows failed: the programs of Quantum ESPRESS
 
 ## 0.240.0 — 26 November 2026
 
+### Sextant
+
 - ### 0.240.0 — The CP2K grid by the elements
 
 A check of CP2K on MgO showed that a density grid of 400 Ry is too coarse for magnesium and sodium: the optimization of the cell did not converge. The program now proposes the grid by the elements of the crystal – 1250 Ry with Mg, 950 with Na. CP2K calculations with these elements made earlier are worth repeating.
 
 ## 0.239.0 — 26 November 2026
+
+### Spectrum
 
 - ### 0.239.0 — Tunnelling, heat capacity and monolayers
 
@@ -846,11 +1122,15 @@ The reaction diagram has the tunnelling corrections of Wigner and Eckart to the 
 
 ## 0.238.0 — 26 November 2026
 
+### Compass
+
 - ### 0.238.0 — The bands of anatase and the project sheets
 
 For a body-centred tetragonal lattice (anatase) the bands now follow its standard path. And the folder docs/projects has sheets for the topics of the course: a step of the plan – and where it is done in the program (in Russian).
 
 ## 0.237.0 — 26 November 2026
+
+### Sextant and Compass
 
 - ### 0.237.0 — Elastic constants and «Computational details»
 
@@ -858,11 +1138,15 @@ A new Quantum ESPRESSO task computes the elastic constants of a cubic crystal �
 
 ## 0.236.0 — 26 November 2026
 
+### Compass
+
 - ### 0.236.0 — LDA for crystals
 
 Quantum ESPRESSO has the LDA functional. The program downloads its pseudopotentials by itself – for the elements of your crystal only. LDA and PBE can now be compared on one crystal: for silicon LDA gives a lattice a little smaller than measured, PBE a little larger.
 
 ## 0.235.0 — 26 November 2026
+
+### Compass
 
 - ### 0.235.0 — Graphene: the Dirac cone
 
@@ -870,11 +1154,15 @@ The program recognizes a layer with vacuum by itself and computes it properly: o
 
 ## 0.234.0 — 26 November 2026
 
+### Sextant
+
 - ### 0.234.0 — Quantum ESPRESSO on Windows
 
 «Install calculation programs…» now installs Quantum ESPRESSO on Windows too – the build of the MSYS2 repository, without administrator rights. Crystals can be computed on your own laptop. This part has not yet been checked by a run on Windows: if something does not work, use a server and write to us.
 
 ## 0.233.0 — 26 November 2026
+
+### Compass
 
 - ### 0.233.0 — Crystals in Quantum ESPRESSO are checked
 
@@ -882,11 +1170,15 @@ Crystal calculations in Quantum ESPRESSO are compared with the literature on six
 
 ## 0.232.0 — 26 November 2026
 
+### Spectrum
+
 - ### 0.232.0 — NMR of flexible molecules
 
 The «NMR» tab has a new button «Average over conformers…»: choose the NMR results of the conformers, and the program averages the shieldings with their Boltzmann shares. The shares can be refined by the free energy.
 
 ## 0.231.0 — 26 November 2026
+
+### Compass and Sextant
 
 - ### 0.231.0 — Magnetic crystals and a series in U
 
@@ -894,11 +1186,15 @@ For oxides like NiO there are two new Quantum ESPRESSO tasks: «Magnetic order»
 
 ## 0.230.0 — 26 November 2026
 
+### Compass
+
 - ### 0.230.0 — A convergence check for crystals
 
 Quantum ESPRESSO has two new tasks: «Convergence in the cutoff energy» and «Convergence in the k-point grid». The program computes the series of values itself, draws the plot and says from which value the energy and the pressure stop changing. The table of this window is what a report needs.
 
 ## 0.229.0 — 26 November 2026
+
+### Compass and Sextant
 
 - ### 0.229.0 — The equation of state and the gap on the bands
 
@@ -906,11 +1202,15 @@ A crystal has a new task, «Equation of state»: Quantum ESPRESSO computes seven
 
 ## 0.228.0 — 26 November 2026
 
+### Sextant
+
 - ### 0.228.0 — A draft reaction path in seconds
 
 A reaction path in ORCA can now be found with the fast GFN2-xTB method: choose it in the list of methods, no basis set is needed. In seconds it gives a starting guess of the transition state, to be refined with a DFT functional. The program xtb must be installed.
 
 ## 0.227.0 — 26 November 2026
+
+### Spectrum
 
 - ### 0.227.0 — The hindered rotor
 
@@ -918,11 +1218,15 @@ A soft rotation of a group about a bond is poorly described by a harmonic vibrat
 
 ## 0.226.0 — 26 November 2026
 
+### Sextant and Spectrum
+
 - ### 0.226.0 — The complete basis set and the equilibrium of two forms
 
 For an accurate energy in ORCA you can now choose an extrapolation to the complete basis set: it is a group of its own in the list of basis sets and works with MP2, CCSD(T) and DLPNO-CCSD(T). And Spectrum has a new tool, «Equilibrium of two forms»: give it two results with frequencies and get the equilibrium constant and the shares of the forms from 200 to 600 K, with the contributions of the energy, rotation, vibrations and symmetry.
 
 ## 0.225.0 — 26 November 2026
+
+### Program
 
 - ### 0.225.0 — The program tells you about a new version
 
@@ -930,11 +1234,15 @@ At the start Azimuth now looks whether a newer version is out and offers to down
 
 ## 0.224.0 — 26 November 2026
 
+### Spectrum
+
 - ### 0.224.0 — Reaction rate from the diagram
 
 In the reaction diagram, with ΔG chosen, every barrier now shows the Eyring rate constant of the forward and the reverse reaction, and a unimolecular step its half-life too. The «Copy k(T)» button gives a table of the constants from 200 to 600 K, ready to paste into a report.
 
 ## 0.223.0 — 26 November 2026
+
+### Sextant
 
 - ### 0.223.0 — The path from a transition state
 
@@ -942,11 +1250,15 @@ Sextant has a new task for ORCA, «Path from the transition state (IRC)». Find 
 
 ## 0.222.50 — 26 November 2026
 
+### Program
+
 - ### 0.222.50 — The manual in three languages
 
 The manual book is now in English and in Chinese too — with the same chapters, pictures and tables as the Russian one. The names of buttons and menu items in it are those of the program in that language.
 
 ## 0.222.49 — 26 November 2026
+
+### Sextant
 
 - ### 0.222.49 — Calculation programs on Windows
 
@@ -954,11 +1266,15 @@ The manual book is now in English and in Chinese too — with the same chapters,
 
 ## 0.222.48 — 25 November 2026
 
+### Program
+
 - ### 0.222.48 — The manual as a book
 
 The manual is now a real book: one PDF with contents, chapters, pictures of the windows and tables — from installation to the analysis of the electron density. «Help → Manual» opens it; it can be printed or handed out to students. (Russian for now.)
 
 ## 0.222.47 — 25 November 2026
+
+### Sextant
 
 - ### 0.222.47 — The password on Windows
 
@@ -966,11 +1282,15 @@ On Windows the server window now has a «Remember in Windows» box: the password
 
 ## 0.222.46 — 25 November 2026
 
+### Program
+
 - ### 0.222.46 — An open license
 
 Azimuth may now be used freely in teaching, study and non-commercial research — just cite the program; how is written in the README. The tests also no longer look into the Keychain of the computer.
 
 ## 0.222.45 — 25 November 2026
+
+### Program
 
 - ### 0.222.45 — Its own font, and Windows
 
@@ -978,11 +1298,15 @@ The program now brings its own font, Inter, and looks the same on any computer w
 
 ## 0.222.44 — 24 November 2026
 
+### Atlas
+
 - ### 0.222.44 — Atlas: EPR and NICS
 
 Two new panels on the Atlas NMR page. One shows why EPR hyperfine constants need a special basis: Gaussian functions miss density at the nucleus. The other shows how a ring current makes NICS negative for aromatic rings and positive for antiaromatic ones.
 
 ## 0.222.43 — 24 November 2026
+
+### Atlas
 
 - ### 0.222.43 — Atlas: the error of a calculation
 
@@ -990,11 +1314,15 @@ A new Atlas topic, «The error of a calculation: from the error of a method to a
 
 ## 0.222.42 — 24 November 2026
 
+### Atlas
+
 - ### 0.222.42 — Atlas: the bond through orbitals
 
 A new Atlas topic, «The bond through orbitals: localization, NBO, NCI». Rotate a pair of orbitals and see that the density does not change while the orbitals settle on the bonds; find the hybridization from the bond angle; compare the donor–acceptor energy E(2) with the exact answer; build the NCI plot for one molecule, a dimer and a ring.
 
 ## 0.222.41 — 24 November 2026
+
+### Atlas
 
 - ### 0.222.41 — Atlas: spin states of complexes in DFT
 
@@ -1002,11 +1330,15 @@ A new Atlas topic, «Spin states of complexes in DFT». Move the share of exact 
 
 ## 0.222.40 — 24 November 2026
 
+### Atlas
+
 - ### 0.222.40 — Atlas: conical intersections and biradicals
 
 A new Atlas topic, «Conical intersections and biradicals». See why the curves of one symmetry of a diatomic do not cross while a polyatomic has a whole seam with a double cone; why TD-DFT goes wrong near an S₁/S₀ intersection; how the two-centre model explains the singlet–triplet splitting of the benzynes and how the Yamaguchi formula corrects a broken-symmetry DFT solution.
 
 ## 0.222.39 — 24 November 2026
+
+### Atlas
 
 - ### 0.222.39 — Atlas: properties as derivatives of the energy
 
@@ -1014,11 +1346,15 @@ A new Atlas topic, «Properties as derivatives of the energy». Choose the step 
 
 ## 0.222.38 — 24 November 2026
 
+### Atlas
+
 - ### 0.222.38 — Atlas: searching for a transition state
 
 A new Atlas topic, «Searching for a transition state and the reaction path». On model surfaces, walk to a saddle by eigenvector following and see the Newton method roll down into a minimum from the same point; optimize an elastic band with and without the projections of the forces and watch the climbing image find the saddle; see a relaxed scan forward and backward give different profiles.
 
 ## 0.222.37 — 24 November 2026
+
+### Atlas
 
 - ### 0.222.37 — Atlas: molecular dynamics and machine learning
 
@@ -1026,11 +1362,15 @@ Two new topics in a new Atlas section, «Dynamics and machine learning». In the
 
 ## 0.222.36 — 24 November 2026
 
+### Atlas
+
 - ### 0.222.36 — Atlas: defects, surfaces, adsorption and magnetism
 
 Two new Atlas topics. «Defects and surfaces of crystals»: how many vacancies silicon has at melting and at room temperature, how the charge of a defect depends on the Fermi level, why the surface energy «drifts» when the bulk energy comes from another calculation. «Adsorption and magnetism»: why hydrogen holds on nickel and platinum and not on gold, when a metal becomes a ferromagnet, and why oxides of transition metals need the DFT+U correction.
 
 ## 0.222.33 — 24 November 2026
+
+### Atlas
 
 - ### 0.222.33 — Atlas: the properties of crystals
 
@@ -1038,11 +1378,15 @@ A new Atlas topic, «Properties of crystals: compression, phonons, heat capacity
 
 ## 0.222.31 — 24 November 2026
 
+### Atlas
+
 - ### 0.222.31 — Two new Atlas topics: crystals from the inside
 
 The Atlas on the site has two new topics: «The Bloch theorem and k-points» and «Band structure and density of states». Move the wave vector and see why k is taken only in the first zone; compare how the energy converges with the k-mesh in a metal and in an insulator; count the plane waves an E<sub>cut</sub> gives; build the bands of a chain and of graphene and see when a gap opens. All of it helps with projects in Quantum ESPRESSO.
 
 ## 0.222.27 — 24 November 2026
+
+### Program
 
 - ### 0.222.27 — The essentials first
 
@@ -1050,11 +1394,15 @@ The window that installs calculation programs now ticks only xtb and MOPAC by it
 
 ## 0.222.26 — 23 November 2026
 
+### Sextant
+
 - ### 0.222.26 — An honest refusal of MOPAC
 
 Asked for the frequencies of a molecule that has not been optimized, MOPAC quietly computes nothing — and the program showed such a calculation as a success. Now it says what happened and advises to choose «Optimization + frequencies».
 
 ## 0.222.25 — 23 November 2026
+
+### Compass and Sextant
 
 - ### 0.222.25 — Caffeine from SMILES and phonons from the server
 
@@ -1062,11 +1410,15 @@ Molecules with a substituted nitrogen in an aromatic ring — caffeine, N-methyl
 
 ## 0.222.24 — 23 November 2026
 
+### Sextant
+
 - ### 0.222.24 — Quantum ESPRESSO on the server
 
 Calculations of Quantum ESPRESSO on the server now really run in parallel: with some builds the program was started as several separate copies instead of one parallel run.
 
 ## 0.222.23 — 23 November 2026
+
+### Sextant
 
 - ### 0.222.23 — CP2K on the server
 
@@ -1074,11 +1426,15 @@ A calculation of CP2K on the server of the laboratory is now started the way its
 
 ## 0.222.22 — 23 November 2026
 
+### Sextant
+
 - ### 0.222.22 — The server window does not jump
 
 When the settings open in the window «Server for calculations», the window no longer changes its height and the fields do not move; the titles of the two cards stand level.
 
 ## 0.222.21 — 23 November 2026
+
+### Sextant
 
 - ### 0.222.21 — Three servers checked with calculations
 
@@ -1086,11 +1442,15 @@ Calculations have run on all three servers of the laboratory, the one without a 
 
 ## 0.222.20 — 23 November 2026
 
+### Sextant
+
 - ### 0.222.20 — The VPN connects out of sight
 
 When the program asks OpenVPN Connect to connect the VPN, its window no longer jumps over your work: the application gets the command in the background. The window opens only when the VPN has not connected in 15 seconds — it may be waiting for a password then.
 
 ## 0.222.19 — 22 November 2026
+
+### Sextant
 
 - ### 0.222.19 — A server without a queue, the 80 % rule and a calm server window
 
@@ -1098,11 +1458,15 @@ Calculations can now run on a server without SLURM too: a calculation starts the
 
 ## 0.222.18 — 22 November 2026
 
+### Sextant
+
 - ### 0.222.18 — Small things in the server window and in Sextant
 
 The button «Server settings» opens the settings at last — it did nothing before. The window of the login to the server is narrower still. And in Sextant the card of the molecule no longer stretches on a large screen: the empty room under the line of the method and the task went to the input file.
 
 ## 0.222.17 — 22 November 2026
+
+### Sextant
 
 - ### 0.222.17 — The VPN with one button, and its window out of the way
 
@@ -1110,11 +1474,15 @@ The window «Server for calculations» now has the buttons «Connect the VPN» a
 
 ## 0.222.16 — 22 November 2026
 
+### Sextant
+
 - ### 0.222.16 — Each program on the server has its own environment lines
 
 In the settings of the server the environment lines are now set separately for ORCA, MOPAC, Quantum ESPRESSO and CP2K — the list «Environment lines for» above the field. The lines of one program no longer reach the jobs of another: what CP2K needs does not get in the way of ORCA. The common lines for all jobs stay. And the window of the login to the server is much narrower: the buttons that check the connection and set up the login without a password moved into the card «Login».
 
 ## 0.222.15 — 22 November 2026
+
+### Sextant
 
 - ### 0.222.15 — The assistant can compute on the server
 
@@ -1122,11 +1490,15 @@ The AI assistant that drives Azimuth without its window can now send calculation
 
 ## 0.222.14 — 22 November 2026
 
+### Sextant and Spectrum
+
 - ### 0.222.14 — Energies from different programs come with a warning
 
 When a reaction diagram or a set of conformers holds calculations of different programs, Spectrum now says so. It matters: «B3LYP» in ORCA and «B3LYP» in Psi4 or NWChem are different functionals, and the energy of water differs between them by 23 kcal/mol. Also, MOPAC no longer passes off as done a calculation it refused because of overlapping atoms, and the manual has «How to install ORCA» step by step.
 
 ## 0.222.13 — 22 November 2026
+
+### Sextant
 
 - ### 0.222.13 — Every task, with a real calculation
 
@@ -1134,11 +1506,15 @@ Every task in the list of Sextant for ORCA, Psi4, NWChem, xtb and MOPAC was run 
 
 ## 0.222.12 — 22 November 2026
 
+### Sextant
+
 - ### 0.222.12 — B3LYP with dispersion from the start
 
 A new window of Sextant now starts with B3LYP-D3(BJ)/def2-SVP: the dispersion correction is on from the beginning. Without it B3LYP barely feels weak attractions — stacked rings, conformers, complexes. For methods D3 is not added to (HF, MP2, ωB97X-D) it switches itself off.
 
 ## 0.222.11 — 22 November 2026
+
+### Compass
 
 - ### 0.222.11 — Thirty molecules of the course, down to a minimum
 
@@ -1146,11 +1522,15 @@ Thirty molecules of the course — from water to naphthalene — were built from
 
 ## 0.222.10 — 22 November 2026
 
+### Program
+
 - ### 0.222.10 — What is not checked yet now shows
 
 What the program can do but what has not yet been checked by real calculations or against other programs is marked «not checked»: Gaussian and GAMESS in the list of programs of Sextant, the calculations and the analysis of crystals, UFF for metals. The tip says why. Checked for the beta: ORCA, xtb, CREST, MOPAC, NWChem and Psi4.
 
 ## 0.222.9 — 22 November 2026
+
+### Sextant
 
 - ### 0.222 — A setup without scrolling, Psi4 in one click, molecules from SMILES without saddles
 
@@ -1158,11 +1538,15 @@ What the program can do but what has not yet been checked by real calculations o
 
 ## 0.221.0 — 21 November 2026
 
+### Sextant
+
 - ### 0.221.0 — The «gold standard» — CCSD(T)
 
 The list of methods now has coupled clusters: CCSD(T) in ORCA, Gaussian and Psi4, and its fast local version DLPNO-CCSD(T) in ORCA. It is the most accurate method of the program — the one functionals are compared with. It computes the energy only: optimize the geometry with DFT first, then compute the CCSD(T) energy on it. For water DLPNO differs from the full CCSD(T) by only 0.1 kcal/mol.
 
 ## 0.220.0 — 21 November 2026
+
+### Compass
 
 - ### 0.220.0 — Phonon branches of a crystal
 
@@ -1170,11 +1554,15 @@ Quantum ESPRESSO now draws the phonon branches along a path through the Brilloui
 
 ## 0.219.0 — 21 November 2026
 
+### Sextant and Compass
+
 - ### 0.219.0 — Crystal vibrations in Quantum ESPRESSO
 
 The vibrational frequencies of a crystal at Γ are now computed by Quantum ESPRESSO too, not only by CP2K. Sextant sets three steps itself: the electrons, the response of the lattice (ph.x) and the analysis of the modes (dynmat.x). For insulators there are also IR intensities and the high-frequency dielectric constant. The modes can be watched on the model of the crystal, as for CP2K before. Silicon gave 514 cm⁻¹ against 520 measured, rock salt 165 against 164.
 
 ## 0.218.0 — 21 November 2026
+
+### Program
 
 - ### 0.218.0 — The handbook
 
@@ -1182,11 +1570,15 @@ Help now has a Handbook — what one looks up while preparing a calculation or r
 
 ## 0.217.2 — 21 November 2026
 
+### Sextant
+
 - ### 0.217.2 — «Task setup» fits again
 
 The fields of Sextant's «Task setup» are no longer cut on the right. The long name of a chain task widened the «Task» list, and the card grew wider than its column. Now the lists follow the column (an open list still shows the names in full), and the column widens only when the fields really need the room. The window that installs programs also names the real folders now: NWChem, Quantum ESPRESSO and CP2K each go to a folder of their own.
 
 ## 0.217.1 — 21 November 2026
+
+### Spectrum and Sextant
 
 - ### 0.217.1 — The energy during a TD-DFT spectrum
 
@@ -1194,11 +1586,15 @@ While ORCA computes an absorption spectrum (TD-DFT), the calculation window show
 
 ## 0.217.0 — 21 November 2026
 
+### Program
+
 - ### 0.217.0 — Azimuth can be driven by a language model
 
 Azimuth now has commands without its window and an MCP server — the standard way to give a language model tools. Connected to the Claude app or to a local model, it can be asked to build a molecule, show the input file, start a calculation, follow it and read the result — with the energy, frequencies, thermochemistry and the doctor's advice if something went wrong. The checks of the program itself are started the same way. How to connect — in the manual and in docs/features/HEADLESS.md.
 
 ## 0.216.158 — 21 November 2026
+
+### Sextant
 
 - ### 0.216.158 — NWChem installs from the program
 
@@ -1206,17 +1602,23 @@ The window «Calculation → Install programs for calculation…» now offers NW
 
 ## 0.216.157 — 21 November 2026
 
+### Spectrum
+
 - ### 0.216.157 — A more accurate «Convergence» for ORCA
 
 The «Convergence» tab of Spectrum now shows the gradient of an ORCA optimization as ORCA prints it in its «Geometry convergence» table and compares it with the thresholds. Before, another gradient — the Cartesian one — was drawn next to the thresholds, and in the first steps it could be noticeably larger or smaller.
 
 ## 0.216.156 — 21 November 2026
 
+### Sextant
+
 - ### 0.216.156 — Each step of a chain with its own method and basis set
 
 Chains of calculations are now in the «Task» list of Sextant itself, after a line. Under the chosen chain its steps are shown: the first is calculated with the settings of the form, and the next ones can have their own method and basis set — for example, optimize in B3LYP/def2-SVP and calculate the UV spectrum in CAM-B3LYP/def2-TZVP. «Run calculation» starts the whole chain.
 
 ## 0.216.155 — 21 November 2026
+
+### Spectrum
 
 - ### 0.216.155 — Excitation analysis with triplets and a better time estimate
 
@@ -1225,12 +1627,16 @@ The Multiwfn excitation analysis works again with ORCA TD-DFT where both singlet
 
 ## 0.216.154 — 21 November 2026
 
+### Compass
+
 - ### 0.216.154 — The fingerprint by the data
 
 The fingerprint of the Hirshfeld surface got a choice of scale. The standard one (0.4–2.6 Å) lets different crystals be compared. The scale «by the data» stretches the axes round the spot itself, which becomes larger and more detailed.
 
 
 ## 0.216.153 — 21 November 2026
+
+### Compass
 
 - ### 0.216.153 — The axis titles of the fingerprint
 
@@ -1239,12 +1645,16 @@ The axis titles of the fingerprint of the Hirshfeld surface stand along the axes
 
 ## 0.216.152 — 21 November 2026
 
+### Compass
+
 - ### 0.216.152 — Crystal calculations do not take you away from your section
 
 The Hirshfeld surface and the quick xtb of a crystal no longer switch the section by themselves. If you have gone to another section, the quick xtb of a crystal folds into the sign of «Compass · Crystal» in the left panel, as the quick xtb of a molecule does, and a click on the sign brings you back.
 
 
 ## 0.216.151 — 21 November 2026
+
+### Compass
 
 - ### 0.216.151 — The crystal panels remember what they found
 
@@ -1253,12 +1663,16 @@ The folded panels Contacts and Hirshfeld surface come back as they were: with th
 
 ## 0.216.150 — 21 November 2026
 
+### Compass
+
 - ### 0.216.150 — The Hirshfeld surface by the button «Build»
 
 The panel of the Hirshfeld surface opens with its settings: the grid, the colouring (d_norm, d_i, d_e, shape index, curvedness) and the molecule. The surface is built by the button «Build». Another colouring of a surface already built appears on the model at once, without computing again.
 
 
 ## 0.216.149 — 21 November 2026
+
+### Program
 
 - ### 0.216.149 — The explanations of «?» stay open
 
@@ -1267,12 +1681,16 @@ A click on «?» now opens a panel with the explanation that does not close by i
 
 ## 0.216.148 — 21 November 2026
 
+### Compass
+
 - ### 0.216.148 — The network of contacts turns on and off
 
 The button «Show the network» of Contacts is lit blue while the network is on the model, and a second press takes the network away. The side panels of «Compass · Crystal» slide out more evenly, without jerks.
 
 
 ## 0.216.147 — 21 November 2026
+
+### Compass
 
 - ### 0.216.147 — Quick xtb calculation of a crystal
 
@@ -1281,12 +1699,16 @@ In «Compass · Crystal» there is now «Calculation → Quick xtb calculation»
 
 ## 0.216.146 — 21 November 2026
 
+### Compass and Sextant
+
 - ### 0.216.146 — Crystal calculations only in Sextant
 
 The button «Calculation in Quantum ESPRESSO…» is gone from the Crystal panel and from the toolbar of «Compass · Crystal»: it duplicated Sextant. A crystal calculation is set up in Sextant — with the arrow «To the crystal calculation» at the bottom of «Compass · Crystal».
 
 
 ## 0.216.145 — 21 November 2026
+
+### Compass
 
 - ### 0.216.145 — Smooth crystal panels
 
@@ -1295,12 +1717,16 @@ The panels Crystal, Contacts, Hirshfeld surface and Calculation results now slid
 
 ## 0.216.144 — 21 November 2026
 
+### Compass
+
 - ### 0.216.144 — Icons in the crystal view menu
 
 The switches of the «Crystal view» menu — symmetry elements, Bravais lattice nodes, displacement ellipsoids, coordination polyhedra, colouring by symmetry and rings — got icons.
 
 
 ## 0.216.143 — 21 November 2026
+
+### Compass
 
 - ### 0.216.143 — A tidier and faster crystal panel
 
@@ -1309,12 +1735,16 @@ The buttons of the Crystal panel stand in one row, the sections are set apart by
 
 ## 0.216.142 — 21 November 2026
 
+### Compass
+
 - ### 0.216.142 — Clearer reasons for errors, a tidier crystal panel
 
 If a calculation broke with an MPI failure in the middle of an optimization, the program no longer says that «the cycles ran out» — it offers to repeat on fewer processes from the last geometry. When the input file cannot be built, the card now says what exactly is wrong. Texts in the calculation window and in Spectrum no longer run over each other. The Crystal panel is split into sections that unfold, its buttons stay lit while the panel is open and close it with a second press or a click beside it. The Hirshfeld surface is computed without freezing the window.
 
 
 ## 0.216.141 — 21 November 2026
+
+### Sextant
 
 - ### 0.216.141 — The input file is back
 
@@ -1323,12 +1753,16 @@ After the previous versions the ORCA or Gaussian input file in Sextant sometimes
 
 ## 0.216.140 — 21 November 2026
 
+### Sextant
+
 - ### 0.216.140 — Several calculations on a server and SLURM settings
 
 On a server the next calculation can now be started without waiting for the previous one to end. The running calculation moves into its own window, and all such windows are listed under «Calculation → Other calculations on the server». The server profile now has the SLURM partition, time limit, project and QoS — needed on large university clusters, where a job without a limit gets little time or is not accepted at all.
 
 
 ## 0.216.139 — 21 November 2026
+
+### Sextant
 
 - ### 0.216.139 — Editor menu and drag and drop of files
 
@@ -1337,12 +1771,16 @@ The context menu of the input-file editor is split into submenus: find and go to
 
 ## 0.216.138 — 21 November 2026
 
+### Sextant
+
 - ### 0.216.138 — Doctor, keys and the cluster queue
 
 The doctor of a calculation now offers to continue a stopped optimisation from its last geometry and, if an imaginary frequency remains after an optimisation with frequencies, to shift the molecule along that mode and optimise again. Ctrl+Enter starts a calculation, Ctrl+. stops it. The «Server» menu has «Cluster queue…» — SLURM jobs with the reasons for waiting and the cancel of the chosen ones.
 
 
 ## 0.216.137 — 21 November 2026
+
+### Sextant and Spectrum
 
 - ### 0.216.137 — A chain of calculations
 
@@ -1351,12 +1789,16 @@ Sextant has a new menu «Calculation → Chain of calculations»: an optimisatio
 
 ## 0.216.136 — 21 November 2026
 
+### Sextant
+
 - ### 0.216.136 — Highlighting and «Edit» in Sextant
 
 The input file in Sextant is now coloured: keywords, blocks, the coordinates line, numbers and comments each in their own colour, with rules for each program. The «Edit» menu gained find and replace, go to line, line commands, an input file check and «Insert block» — ready blocks of ORCA (%pal, %maxcore, %scf, %geom, %tddft, SMD solvent, %moinp and others) and Gaussian (%nprocshared, %mem, %chk) that go to their place in the file.
 
 
 ## 0.216.135 — 21 November 2026
+
+### Program
 
 - ### 0.216.135 — Projects open from Finder
 
@@ -1365,12 +1807,16 @@ Projects .qcc now open with a double click in Finder, and Azimuth is offered in 
 
 ## 0.216.134 — 21 November 2026
 
+### Program
+
 - ### 0.216.134 — Search in Help
 
 The Help menu has a search field, as on macOS: type a word and the program lists the menu items and buttons with it and opens the right menu at its place (⌘? opens the search at once). The tasks of Quantum ESPRESSO carry the words of the program — «Cell optimisation (vc-relax)»; after a calculation in the primitive cell the cell of the file is shown too. The items of the crystal view got tooltips, and the model no longer flies away with the trackpad inertia.
 
 
 ## 0.216.133 — 21 November 2026
+
+### Sextant
 
 - ### 0.216.133 — A full editor of the input file and the files on the server
 
@@ -1379,12 +1825,16 @@ The input file in Sextant is now edited in a full editor: line numbers, find and
 
 ## 0.216.132 — 21 November 2026
 
+### Compass
+
 - ### 0.216.132 — Calculation results of a crystal
 
 «Compass · Crystal» has a «Calculation results» panel (the «Calculation» menu and a button on the panel). To the right of the model it lists all calculations of the crystal: energy, pressure, whether it converged; for the chosen one also the band gap, the number of steps, the cell and the folder. The steps, charges, AIM bonds and Spectrum open from there too.
 
 
 ## 0.216.131 — 21 November 2026
+
+### Compass
 
 - ### 0.216.131 — Crystal menus in groups
 
@@ -1393,12 +1843,16 @@ The «Crystal» and «Calculation» menus of «Compass · Crystal» are arranged
 
 ## 0.216.130 — 21 November 2026
 
+### Compass
+
 - ### 0.216.130 — A panel of its own for the crystal
 
 «Compass · Crystal» now has a button panel of its own: the cell, the view of the crystal, contacts, the Hirshfeld surface, the powder pattern and the calculation in Quantum ESPRESSO, without the buttons for optimising a molecule. Buttons rearranged in the crystal do not change the molecule panel, and the other way round.
 
 
 ## 0.216.129 — 21 November 2026
+
+### Compass
 
 - ### 0.216.129 — The Crystal panel
 
@@ -1407,12 +1861,16 @@ The settings of a crystal open in a panel to the right of the model, not in a wi
 
 ## 0.216.128 — 21 November 2026
 
+### Compass
+
 - ### 0.216.128 — Coordinates of a crystal
 
 The «Coordinates» tab in «Compass · Crystal» shows the independent atoms in fractions of the cell, with the group, the cell and the volume above the table. A row of the table selects all copies of the atom on the model. The CIF of the crystal, POSCAR and the extended XYZ are there too. The inputs for a calculation of a molecule (ORCA, Gaussian and others) are grey for a crystal.
 
 
 ## 0.216.127 — 21 November 2026
+
+### Compass
 
 - ### 0.216.127 — Contacts beside the model
 
@@ -1421,12 +1879,16 @@ In «Compass · Crystal», «Contacts» and «Hirshfeld surface» open in a pane
 
 ## 0.216.126 — 21 November 2026
 
+### Compass
+
 - ### 0.216.126 — Crystal examples
 
 In «Compass · Crystal», «Open example…» now offers a menu of crystals: CsCl, NaCl, graphite, benzoic acid. «Another file…» opens the folder of crystal examples, not the common folder of molecules.
 
 
 ## 0.216.125 — 19 November 2026
+
+### Spectrum
 
 - ### 0.216.125 — VCD and emission in Spectrum
 
@@ -1435,12 +1897,16 @@ The vibrations show the VCD spectrum of ORCA and Gaussian; after an optimization
 
 ## 0.216.124 — 19 November 2026
 
+### Spectrum
+
 - ### 0.216.124 — Fitted to the experiment at once
 
 A measured spectrum laid over the plot is fitted at once: the frequency factor or the energy shift is set by itself.
 
 
 ## 0.216.123 — 19 November 2026
+
+### Spectrum
 
 - ### 0.216.123 — Spectra from NIST
 
@@ -1449,12 +1915,16 @@ A measured IR or UV-Vis spectrum can be found in the NIST Chemistry WebBook righ
 
 ## 0.216.122 — 19 November 2026
 
+### Spectrum
+
 - ### 0.216.122 — Experiment and conformers in Spectrum
 
 A measured spectrum can be laid over the computed IR, UV-Vis and ECD, with how alike they are and a fitted frequency factor or energy shift; the spectra of conformers are Boltzmann-averaged.
 
 
 ## 0.216.121 — 19 November 2026
+
+### Compass
 
 - ### 0.216.121 — Compass · Crystal: Z, grey items, menus
 
@@ -1463,12 +1933,16 @@ For a molecular crystal Z and the formula are now counted by its molecules (C6Cl
 
 ## 0.216.120 — 19 November 2026
 
+### Compass
+
 - ### 0.216.120 — The «Crystal» window fits the screen
 
 The window of the settings of a crystal no longer goes past the edge of the screen: the settings scroll, and the «Close» and «Build» buttons are always seen at the bottom.
 
 
 ## 0.216.119 — 19 November 2026
+
+### Compass
 
 - ### 0.216.119 — A project of calculations of any program
 
@@ -1477,12 +1951,16 @@ The window of the settings of a crystal no longer goes past the edge of the scre
 
 ## 0.216.118 — 19 November 2026
 
+### Compass
+
 - ### 0.216.118 — A project of calculations: checked on real calculations
 
 The SCF of a free atom ORCA writes beside an output («…_atom38.out») is no longer taken for a calculation of its own. Different conformers are not joined into one molecule. A copy of an output is taken once. The energy is read also from outputs without «FINAL SINGLE POINT ENERGY» (for example, with Extrapolate).
 
 
 ## 0.216.117 — 19 November 2026
+
+### Compass
 
 - ### 0.216.117 — One molecule computed in several ways
 
@@ -1491,12 +1969,16 @@ In a project made of calculations, the same molecule computed by different metho
 
 ## 0.216.116 — 19 November 2026
 
+### Compass
+
 - ### 0.216.116 — A project of calculations done elsewhere
 
 «File → Project from calculations…» makes a project of a folder of ORCA or Gaussian calculations. Each output with the files of its name (.gbw, .hess, .xyz…) becomes a calculation of the project with its energy and final geometry. The calculations of one molecule — an optimization, frequencies, TD-DFT — go into one molecule. The files are copied into the project, the originals are not changed. Spectrum, the orbitals and Multiwfn work at once.
 
 
 ## 0.216.115 — 19 November 2026
+
+### Compass
 
 - ### 0.216.115 — A batch of crystals
 
@@ -1505,12 +1987,16 @@ A project with several crystals now has a batch mode. Tick the crystals and pres
 
 ## 0.216.114 — 19 November 2026
 
+### Compass
+
 - ### 0.216.114 — The method and energy of a crystal in the project list
 
 The method, basis set and energy of a CRYSTAL output now really reach the list of the project. The «Batch» tab of a crystal project is grey: batch calculations exist for molecules only.
 
 
 ## 0.216.113 — 19 November 2026
+
+### Sextant
 
 - ### 0.216.113 — The basis set of a CRYSTAL output
 
@@ -1519,12 +2005,16 @@ A CRYSTAL output now shows its basis set. A basis set of the library is found by
 
 ## 0.216.112 — 19 November 2026
 
+### Compass
+
 - ### 0.216.112 — A CRYSTAL output keeps its space group
 
 A CRYSTAL output with a primitive group, such as calcium formate in P C A B (Pbca), now opens in its own group instead of P 1. The list of the project shows the formula, the number of atoms, the method and the energy of its crystals.
 
 
 ## 0.216.111 — 19 November 2026
+
+### Compass
 
 - ### 0.216.111 — A proton changes the charge by one
 
@@ -1533,12 +2023,16 @@ A CRYSTAL output with a primitive group, such as calcium formate in P C A B (Pbc
 
 ## 0.216.110 — 19 November 2026
 
+### Compass
+
 - ### 0.216.110 — Several crystals in one project
 
 A crystal opened while a crystal project is shown is now added to that project instead of opening a new one. The list of the project shows all its crystals: a click on a row shows the crystal with its calculations. To open a crystal in a project of its own, make the project with «+».
 
 
 ## 0.216.109 — 19 November 2026
+
+### Compass
 
 - ### 0.216.109 — What does not suit a crystal is grey
 
@@ -1547,12 +2041,16 @@ Oxidation states, the Madelung energy, bond valences and ionic radii are now gre
 
 ## 0.216.108 — 19 November 2026
 
+### Sextant
+
 - ### 0.216.108 — CRYSTAL outputs from a cluster open
 
 A CRYSTAL output that starts with messages of the queue and a long input with basis sets now opens as a crystal, not with the error «an output of ORCA».
 
 
 ## 0.216.107 — 19 November 2026
+
+### Compass
 
 - ### 0.216.107 — A narrower element card
 
@@ -1561,12 +2059,16 @@ The element card of the periodic table is narrower, so the window fits on the sc
 
 ## 0.216.106 — 19 November 2026
 
+### Compass
+
 - ### 0.216.106 — Colours in the periodic table
 
 The periodic table colours the elements by family, with a legend; an element's card no longer stretches the window.
 
 
 ## 0.216.105 — 19 November 2026
+
+### Compass
 
 - ### 0.216.105 — A tidier periodic table
 
@@ -1575,12 +2077,16 @@ The periodic table is framed, with groups, periods and labelled lanthanides and 
 
 ## 0.216.104 — 19 November 2026
 
+### Compass
+
 - ### 0.216.104 — The periodic table
 
 «Help» has the periodic table: a click on an element shows its atom, particles, configuration and isotopes.
 
 
 ## 0.216.103 — 19 November 2026
+
+### Compass
 
 - ### 0.216.103 — Isotopes by NIST
 
@@ -1589,12 +2095,16 @@ The masses and abundances of the isotopes are checked against the table of NIST.
 
 ## 0.216.102 — 19 November 2026
 
+### Compass
+
 - ### 0.216.102 — Isotopes in the periodic table
 
 The right button on an element of the periodic table chooses its isotope.
 
 
 ## 0.216.101 — 19 November 2026
+
+### Compass
 
 - ### 0.216.101 — Isotopes of all the elements
 
@@ -1603,12 +2113,16 @@ The menu of an atom has every stable isotope of any element and a mass of one’
 
 ## 0.216.100 — 19 November 2026
 
+### Compass and Sextant
+
 - ### 0.216.100 — An isotope from the menu of an atom
 
 An isotope is chosen with the right button on an atom, the atom is labelled D, ¹³C …; ORCA, Gaussian and Psi4 take isotopes.
 
 
 ## 0.216.99 — 19 November 2026
+
+### Sextant
 
 - ### 0.216.99 — A check before a calculation
 
@@ -1617,12 +2131,16 @@ Before a calculation is started the program checks the structure itself and asks
 
 ## 0.216.98 — 19 November 2026
 
+### Compass
+
 - ### 0.216.98 — ChemDraw
 
 Compass opens ChemDraw drawings (.cdxml).
 
 
 ## 0.216.97 — 19 November 2026
+
+### Compass and Sextant
 
 - ### 0.216.97 — Isotopes
 
@@ -1631,12 +2149,16 @@ The selected atoms can get an isotope — D, ¹³C, ¹⁸O …; ORCA calculates 
 
 ## 0.216.96 — 19 November 2026
 
+### Compass
+
 - ### 0.216.96 — «?» in the solvent window
 
 The description of the ways of the solvent is in a question mark; switched-off number fields are grey.
 
 
 ## 0.216.95 — 19 November 2026
+
+### Compass
 
 - ### 0.216.95 — The solvent window stays
 
@@ -1645,12 +2167,16 @@ The description of the ways of the solvent is in a question mark; switched-off n
 
 ## 0.216.94 — 19 November 2026
 
+### Compass
+
 - ### 0.216.94 — The first coordination shell
 
 The solvent stands on the lone pairs — two on an oxygen — as many as fit; the window has «Remove the solvent».
 
 
 ## 0.216.93 — 19 November 2026
+
+### Compass
 
 - ### 0.216.93 — A more exact first shell
 
@@ -1659,12 +2185,16 @@ A flat nitrogen is not counted as an acceptor; the message about the places of t
 
 ## 0.216.92 — 19 November 2026
 
+### Compass
+
 - ### 0.216.92 — The solvent does not grow in layers
 
 A new solvent goes round the structure itself, even when a solvent is there already.
 
 
 ## 0.216.91 — 19 November 2026
+
+### Compass
 
 - ### 0.216.91 — Remove the solvent
 
@@ -1673,12 +2203,16 @@ The molecules of a solvent round the structure go with one command.
 
 ## 0.216.90 — 19 November 2026
 
+### Sextant
+
 - ### 0.216.90 — The first shell does not grow as a chain
 
 «Surround with a solvent» again does not build chains from the solvent put before.
 
 
 ## 0.216.89 — 19 November 2026
+
+### Compass
 
 - ### 0.216.89 — The places of the first shell
 
@@ -1687,12 +2221,16 @@ When there are more molecules of solvent than places in the first shell, the pro
 
 ## 0.216.88 — 19 November 2026
 
+### Compass
+
 - ### 0.216.88 — The first shell of the solvent
 
 The solvent goes to the first shell first — by hydrogen bonds to the polar centres.
 
 
 ## 0.216.87 — 19 November 2026
+
+### Compass
 
 - ### 0.216.87 — Icons of the new tools
 
@@ -1701,12 +2239,16 @@ The structure check, the solvent and the protons have icons of their own.
 
 ## 0.216.86 — 19 November 2026
 
+### Compass
+
 - ### 0.216.86 — Structure check, solvent, protons
 
 Compass can check a structure before a calculation, surround it with molecules of a solvent, and add, take off and carry protons.
 
 
 ## 0.216.85 — 19 November 2026
+
+### Sextant
 
 - ### 0.216.85 — A tidier server window
 
@@ -1715,12 +2257,16 @@ The answer of the server is on a line of its own; the fields of the window no lo
 
 ## 0.216.84 — 19 November 2026
 
+### Compass
+
 - ### 0.216.84 — Messages seen on «Coordinates»
 
 The message of a copy is seen on the tab «Coordinates» too.
 
 
 ## 0.216.83 — 19 November 2026
+
+### Program
 
 - ### 0.216.83 — The light blue behind the notes
 
@@ -1729,12 +2275,16 @@ In the journal the light blue ground is behind the list of changes, not the head
 
 ## 0.216.82 — 19 November 2026
 
+### Program
+
 - ### 0.216.82 — Colons in forms
 
 The name of a row before its field ends with a colon.
 
 
 ## 0.216.81 — 19 November 2026
+
+### Compass
 
 - ### 0.216.81 — Settings windows with a title
 
@@ -1743,12 +2293,16 @@ The settings windows of Compass open with their title bar, as the colour picker.
 
 ## 0.216.80 — 19 November 2026
 
+### Program
+
 - ### 0.216.80 — Semibold headings of groups
 
 The headings of groups with the gold line are semibold.
 
 
 ## 0.216.79 — 19 November 2026
+
+### Program
 
 - ### 0.216.79 — The colour picker in frames
 
@@ -1757,12 +2311,16 @@ The blocks of the colour picker are in frames with headings.
 
 ## 0.216.78 — 19 November 2026
 
+### Compass
+
 - ### 0.216.78 — The groups of styles in frames
 
 In the windows of the styles of the model the groups with headings stand in frames.
 
 
 ## 0.216.77 — 19 November 2026
+
+### Program
 
 - ### 0.216.77 — One own set of colours
 
@@ -1771,12 +2329,16 @@ The custom colours are shared by all settings and kept; «Bond style» has a hea
 
 ## 0.216.76 — 19 November 2026
 
+### Program
+
 - ### 0.216.76 — A tidier colour picker
 
 The basic colours by hue, a pipette instead of a button, no «HTML»; opening does not change the height of the window.
 
 
 ## 0.216.75 — 19 November 2026
+
+### Program
 
 - ### 0.216.75 — The buttons of the colour picker stay
 
@@ -1785,12 +2347,16 @@ The basic colours by hue, a pipette instead of a button, no «HTML»; opening do
 
 ## 0.216.74 — 19 November 2026
 
+### Program
+
 - ### 0.216.74 — A new colour picker
 
 The sets of colours first; the palette and the numbers open with «Choose by hand».
 
 
 ## 0.216.73 — 19 November 2026
+
+### Program
 
 - ### 0.216.73 — The colour picker, tooltips, gold
 
@@ -1799,12 +2365,16 @@ The colour picker is laid out anew without empty space; the tooltips are shorter
 
 ## 0.216.72 — 19 November 2026
 
+### Program
+
 - ### 0.216.72 — The headings of groups stand out
 
 The headings of the groups of settings windows are bold and underlined in gold.
 
 
 ## 0.216.71 — 19 November 2026
+
+### Program
 
 - ### 0.216.71 — A wider palette, gold on the blue buttons
 
@@ -1813,12 +2383,16 @@ The field of hues of the colour picker is as wide as its column; the blue button
 
 ## 0.216.70 — 19 November 2026
 
+### Program
+
 - ### 0.216.70 — The colour picker opens again
 
 A fault that kept the colour picker from opening is fixed.
 
 
 ## 0.216.69 — 19 November 2026
+
+### Program
 
 - ### 0.216.69 — An even colour picker, a blue OK
 
@@ -1827,12 +2401,16 @@ The colour picker is laid out evenly; the OK button of every window is blue.
 
 ## 0.216.68 — 19 November 2026
 
+### Compass
+
 - ### 0.216.68 — Rounded menus
 
 All the menus of the right button have rounded corners, as the others.
 
 
 ## 0.216.67 — 19 November 2026
+
+### Program
 
 - ### 0.216.67 — A copy says so
 
@@ -1841,12 +2419,16 @@ After a copy by a button the program says what was copied.
 
 ## 0.216.66 — 19 November 2026
 
+### Compass
+
 - ### 0.216.66 — The menu and the ring of the axes
 
 The items of the axes and of the panel are in one menu; the ring around the axes is centred on them.
 
 
 ## 0.216.65 — 19 November 2026
+
+### Program
 
 - ### 0.216.65 — Esc stops a calculation
 
@@ -1855,12 +2437,16 @@ Esc stops a running calculation again, even right after you clicked the model.
 
 ## 0.216.64 — 19 November 2026
 
+### Program
+
 - ### 0.216.64 — The question about quitting comes
 
 The question «Quit the program? The calculation will be stopped» now also comes when the window is closed with the button of its title or with ⌘Q.
 
 
 ## 0.216.63 — 19 November 2026
+
+### Program
 
 - ### 0.216.63 — Quitting during a calculation
 
@@ -1869,12 +2455,16 @@ If the program is closed during a calculation, it asks whether to quit: the calc
 
 ## 0.216.62 — 19 November 2026
 
+### Program
+
 - ### 0.216.62 — «A calculation is going on: …»
 
 The message that an action cannot be done now starts with «A calculation is going on:» and then names which one.
 
 
 ## 0.216.61 — 19 November 2026
+
+### Program
 
 - ### 0.216.61 — Fixes of the pill of a calculation and of the hint about the properties
 
@@ -1883,12 +2473,16 @@ The hint about the properties of a result again names the «Atoms», «Bonds», 
 
 ## 0.216.60 — 19 November 2026
 
+### Spectrum and Compass
+
 - ### 0.216.60 — Bader charges are kept
 
 The charges and spins of AIM (the Bader basins) now come back when the result is opened again, like the other charges computed. Those computed before need to be computed once more.
 
 
 ## 0.216.59 — 19 November 2026
+
+### Compass
 
 - ### 0.216.59 — The pill of a calculation apart from the messages
 
@@ -1897,12 +2491,16 @@ The line of a calculation going on, with the sign of its section, now has a pill
 
 ## 0.216.58 — 19 November 2026
 
+### Compass
+
 - ### 0.216.58 — A clear refusal while a calculation runs
 
 If something cannot be done while a calculation runs, the warning now comes on a pill of its own and does not vanish at once. During a calculation «+» makes a new project without opening it, and the tabs of other projects can be opened when the calculation is over.
 
 
 ## 0.216.57 — 19 November 2026
+
+### Program
 
 - ### 0.216.57 — The hint knows where your buttons are
 
@@ -1911,12 +2509,16 @@ The hint about the properties of a result names the «Atoms», «Bonds», «Dipo
 
 ## 0.216.56 — 19 November 2026
 
+### Compass
+
 - ### 0.216.56 — The hint about the properties — once, with the right place of the buttons
 
 The hint about the properties of the atoms and bonds in a result now says that the buttons are right of the model, and it comes once for a result, not every time the molecule is chosen.
 
 
 ## 0.216.55 — 19 November 2026
+
+### Compass and Sextant
 
 - ### 0.216.55 — «Forces on the atoms» switched on without an error
 
@@ -1925,12 +2527,16 @@ Switching on «Forces on the atoms» for a result without a gradient of the last
 
 ## 0.216.54 — 19 November 2026
 
+### Compass
+
 - ### 0.216.54 — Forces on the atoms are seen; the eraser says what it removed
 
 If the final geometry has no gradient, «Forces on the atoms» opens the steps of the optimization at the last step with forces and shows them there. The eraser now names what exactly it removed from the model: charges, bond orders, the dipole or the forces.
 
 
 ## 0.216.53 — 19 November 2026
+
+### Compass
 
 - ### 0.216.53 — The message names the work in progress
 
@@ -1939,12 +2545,16 @@ If something else is pressed while a calculation runs in a panel (of orbitals or
 
 ## 0.216.52 — 19 November 2026
 
+### Program
+
 - ### 0.216.52 — A calculation is deleted with its folder
 
 The «Delete the calculation» button in the history of the calculations of a molecule now also deletes the folder of that calculation on the disk (unless another calculation uses it). The program asks before deleting.
 
 
 ## 0.216.51 — 19 November 2026
+
+### Compass
 
 - ### 0.216.51 — An extra calculation can be removed from the history
 
@@ -1953,12 +2563,16 @@ In the «History of the calculations of the molecule» window, the chosen calcul
 
 ## 0.216.50 — 18 November 2026
 
+### Compass
+
 - ### 0.216.50 — The axes can be dragged
 
 The axes in the field of Compass are dragged with the mouse and keep their place; they can be put back in the corner.
 
 
 ## 0.216.49 — 18 November 2026
+
+### Program
 
 - ### 0.216.49 — A Chinese translation fixed
 
@@ -1967,12 +2581,16 @@ The message about a calculation shown fills in its number and project in Chinese
 
 ## 0.216.48 — 18 November 2026
 
+### Compass
+
 - ### 0.216.48 — A tooltip for cut cells
 
 A long name or method in the list of molecules is shown whole on hover.
 
 
 ## 0.216.47 — 18 November 2026
+
+### Compass
 
 - ### 0.216.47 — The list of the molecules of a project
 
@@ -1981,12 +2599,16 @@ The columns of the list of molecules are chosen and resized, it shows the method
 
 ## 0.216.46 — 18 November 2026
 
+### Sextant
+
 - ### 0.216.46 — No question about a calculation on a server
 
 At the start the program no longer asks about a calculation on a server: the project opened checks it by itself.
 
 
 ## 0.216.45 — 18 November 2026
+
+### Sextant
 
 - ### 0.216.45 — The project watches its calculations on a server
 
@@ -1995,12 +2617,16 @@ A project that is opened connects to the server by itself and shows how its calc
 
 ## 0.216.44 — 18 November 2026
 
+### Compass
+
 - ### 0.216.44 — The chosen calculation is current
 
 A calculation of a molecule that is opened becomes its current one; the next calculation done becomes current by itself again.
 
 
 ## 0.216.43 — 18 November 2026
+
+### Spectrum
 
 - ### 0.216.43 — All calculations of a molecule
 
@@ -2009,12 +2635,16 @@ In the “History of the molecule's calculations” any of its calculations open
 
 ## 0.216.42 — 18 November 2026
 
+### Spectrum
+
 - ### 0.216.42 — What was computed is kept
 
 Charges, delocalization, the last map and profile, and the critical points computed from the wavefunction are shown again when you open the same result — without computing again; they are loaded only when their tab is opened, so a large project opens just as fast.
 
 
 ## 0.216.41 — 18 November 2026
+
+### Spectrum
 
 - ### 0.216.41 — QTAIM without a second search
 
@@ -2023,12 +2653,16 @@ The critical points found are kept beside the calculation and shown again when y
 
 ## 0.216.40 — 18 November 2026
 
+### Compass
+
 - ### 0.216.40 — No false “the geometry changed”
 
 The program no longer says the geometry of a molecule changed when it differs from the result of its optimization by only thousandths of an ångström.
 
 
 ## 0.216.39 — 18 November 2026
+
+### Spectrum
 
 - ### 0.216.39 — A result in its project
 
@@ -2037,12 +2671,16 @@ An output file of a project's calculation now opens with its project and molecul
 
 ## 0.216.38 — 18 November 2026
 
+### Program
+
 - ### 0.216.38 — The name follows the formula
 
 When a molecule named by its formula is changed, on saving it and its project take the new formula; the names you gave yourself stay.
 
 
 ## 0.216.37 — 18 November 2026
+
+### Compass
 
 - ### 0.216.37 — Each tab its own view
 
@@ -2051,12 +2689,16 @@ Each tab now remembers how its molecule is turned and zoomed: turning it in one 
 
 ## 0.216.36 — 18 November 2026
 
+### Program
+
 - ### 0.216.36 — Internal order
 
 An internal fix after the checks: the quick xtb calculation works as before.
 
 
 ## 0.216.35 — 18 November 2026
+
+### Program
 
 - ### 0.216.35 — The arrow — fixed
 
@@ -2065,12 +2707,16 @@ The highlight of the “Continue” arrow with the stack open is fixed for good.
 
 ## 0.216.34 — 18 November 2026
 
+### Program
+
 - ### 0.216.34 — The arrow highlight
 
 The highlight of the “Continue” arrow with the stack open now always follows the pointer itself.
 
 
 ## 0.216.33 — 18 November 2026
+
+### Program
 
 - ### 0.216.33 — The arrow follows the pointer
 
@@ -2079,12 +2725,16 @@ The highlight of the “Continue” arrow now follows the pointer more exactly w
 
 ## 0.216.32 — 18 November 2026
 
+### Program
+
 - ### 0.216.32 — The right section of a calculation
 
 A calculation started right after another one is now always shown in its own section.
 
 
 ## 0.216.31 — 18 November 2026
+
+### Program
 
 - ### 0.216.31 — Cards one after another
 
@@ -2093,12 +2743,16 @@ The cards of the latest projects slide out from under one another in turn — th
 
 ## 0.216.30 — 18 November 2026
 
+### Program
+
 - ### 0.216.30 — The arrow stays lit
 
 The “Continue” arrow stays lit when the stack opens under a still pointer.
 
 
 ## 0.216.29 — 18 November 2026
+
+### Program
 
 - ### 0.216.29 — Cards from under “Continue”
 
@@ -2107,12 +2761,16 @@ The cards of the latest projects now slide out from under the “Continue” car
 
 ## 0.216.28 — 18 November 2026
 
+### Program
+
 - ### 0.216.28 — A smooth stack
 
 The cards of the latest projects now come out and gather smoothly, without a jerk; the arrow is larger and points up while the stack is open.
 
 
 ## 0.216.27 — 18 November 2026
+
+### Program
 
 - ### 0.216.27 — A stack of recent ones
 
@@ -2121,12 +2779,16 @@ The latest projects on the home page — up to five — come out from under the 
 
 ## 0.216.26 — 18 November 2026
 
+### Program
+
 - ### 0.216.26 — Recent ones as cards
 
 The list of the latest projects on the home page now looks like the “Continue” card itself: the icon, the date and the name.
 
 
 ## 0.216.25 — 18 November 2026
+
+### Compass
 
 - ### 0.216.25 — Recent projects on the home page
 
@@ -2135,12 +2797,16 @@ The list of the latest projects on the home page now looks like the “Continue�
 
 ## 0.216.24 — 18 November 2026
 
+### Compass
+
 - ### 0.216.24 — Quick xtb without a window
 
 The quick xtb calculation in Compass now runs on the pill over the model with the turning compass, without a separate window; the “Put away” button of the conformer search is the crossed-out eye, as in the calculation window.
 
 
 ## 0.216.23 — 18 November 2026
+
+### Program
 
 - ### 0.216.23 — A tick after the calculation
 
@@ -2149,12 +2815,16 @@ When a calculation ends while you are in another section, its sign stays in the 
 
 ## 0.216.22 — 18 November 2026
 
+### Compass
+
 - ### 0.216.22 — Steps of a calculation stay together
 
 When a calculation goes in several steps and you go to another section, its sign stays in the left panel until all the steps end.
 
 
 ## 0.216.21 — 18 November 2026
+
+### Program
 
 - ### 0.216.21 — A calculation no longer holds the window
 
@@ -2163,12 +2833,16 @@ During a calculation you can go to other sections and press buttons; a second ca
 
 ## 0.216.20 — 18 November 2026
 
+### Program
+
 - ### 0.216.20 — The calculation sign leads to Sextant
 
 A click on the sign of a running calculation in the left panel now takes you to Sextant and its calculation card instead of opening a separate window.
 
 
 ## 0.216.19 — 18 November 2026
+
+### Compass
 
 - ### 0.216.19 — Mayer orders without breakage
 
@@ -2177,12 +2851,16 @@ A click on the sign of a running calculation in the left panel now takes you to 
 
 ## 0.216.18 — 18 November 2026
 
+### Compass
+
 - ### 0.216.18 — Hirshfeld again
 
 Hirshfeld charges computed from the wavefunction can now be computed again, like the others; the item stays grey only when the calculation program already printed them.
 
 
 ## 0.216.17 — 18 November 2026
+
+### Compass
 
 - ### 0.216.17 — Shorter analysis messages
 
@@ -2191,12 +2869,16 @@ After an analysis the program only says the tables are in the “Analysis” fol
 
 ## 0.216.16 — 18 November 2026
 
+### Spectrum
+
 - ### 0.216.16 — Waits shown in Spectrum
 
 The delocalization calculation and the critical point search in Spectrum show the pill with the turning ring and the time again.
 
 
 ## 0.216.15 — 18 November 2026
+
+### Program
 
 - ### 0.216.15 — More room for the profile
 
@@ -2205,12 +2887,16 @@ In “Maps and profiles” the profile gets all the room the map buttons leave f
 
 ## 0.216.14 — 18 November 2026
 
+### Program
+
 - ### 0.216.14 — The map in the middle
 
 The plane map now fills the field in its true proportions and stands in the middle, not pressed to the top edge.
 
 
 ## 0.216.13 — 18 November 2026
+
+### Compass
 
 - ### 0.216.13 — Weak bonds at once
 
@@ -2219,12 +2905,16 @@ The weak interactions found now appear on the model right after the critical poi
 
 ## 0.216.12 — 18 November 2026
 
+### Program
+
 - ### 0.216.12 — No leftovers of the last search
 
 A new critical point search writes its tables over the old ones and now removes the tables it no longer has, so nothing is left from the search before.
 
 
 ## 0.216.11 — 18 November 2026
+
+### Compass
 
 - ### 0.216.11 — Weak bonds stay
 
@@ -2233,12 +2923,16 @@ The weak interactions found stay on the model when the critical points are taken
 
 ## 0.216.10 — 18 November 2026
 
+### Compass
+
 - ### 0.216.10 — Weak bonds on the model
 
 Hydrogen, halogen and other weak interactions found by the critical point search are now drawn on the model as lines between the atoms, each kind in its own style.
 
 
 ## 0.216.9 — 18 November 2026
+
+### Compass
 
 - ### 0.216.9 — Covalent bond
 
@@ -2247,12 +2941,16 @@ In the table of critical points ordinary bonds between atoms are now called cova
 
 ## 0.216.8 — 18 November 2026
 
+### Compass
+
 - ### 0.216.8 — A hydrogen bond by its critical point
 
 A weak hydrogen bond with a smaller angle than usual — such as the C–H···O inside caffeine — is now named a hydrogen bond when a bond critical point confirms it.
 
 
 ## 0.216.7 — 18 November 2026
+
+### Spectrum
 
 - ### 0.216.7 — A larger vibration
 
@@ -2261,12 +2959,16 @@ The molecule in the vibration field now fills the field however large it is, ins
 
 ## 0.216.6 — 18 November 2026
 
+### Spectrum
+
 - ### 0.216.6 — Buttons by the vibration
 
 The vibration field in Spectrum has small buttons in its top right corner to turn and zoom the molecule, and the molecule is shown larger from the start.
 
 
 ## 0.216.5 — 18 November 2026
+
+### Compass
 
 - ### 0.216.5 — A blue arrow
 
@@ -2275,12 +2977,16 @@ In the dark theme the “To the calculation settings” button is now the same b
 
 ## 0.216.4 — 18 November 2026
 
+### Compass
+
 - ### 0.216.4 — Critical points are kept
 
 Critical points no longer disappear when you go to Compass · Crystal and back: Compass’s panel and Spectrum’s table show them again, and the orbitals aren’t read from the file again.
 
 
 ## 0.216.3 — 18 November 2026
+
+### Compass
 
 - ### 0.216.3 — Only the points of that kind
 
@@ -2289,12 +2995,16 @@ A double click on a critical point in Spectrum shows only the points of the same
 
 ## 0.216.2 — 18 November 2026
 
+### Spectrum
+
 - ### 0.216.2 — CRYSTAL tables open
 
 A CRYSTAL output with elastic constants and a TOPOND output now open without an error.
 
 
 ## 0.216.1 — 18 November 2026
+
+### Sextant
 
 - ### 0.216.1 — CRYSTAL keywords by the manual
 
@@ -2303,12 +3013,16 @@ The CRYSTAL input file is checked against the CRYSTAL23 manual: PBE and PBEsol w
 
 ## 0.216.0 — 18 November 2026
 
+### Compass
+
 - ### 0.216.0 — CRYSTAL
 
 Azimuth now understands CRYSTAL. For a crystal in Compass you can write a CRYSTAL input file: choose the task (an optimization, also under pressure, elastic constants, frequencies), the functional and the basis set — and save it. A finished CRYSTAL output opens as a crystal: the last structure, the steps of the optimization, the energy, the pressure and the gap, the elastic constants as a table. An output of TOPOND shows a table of the critical points of the density.
 
 
 ## 0.215.10 — 18 November 2026
+
+### Program
 
 - ### 0.215.10 — A smaller tick of a calculation
 
@@ -2317,12 +3031,16 @@ The mark of the end of a calculation on the sign in the left panel (a tick, a cr
 
 ## 0.215.9 — 18 November 2026
 
+### Program
+
 - ### 0.215.9 — Margins in the message pills
 
 The text of the message pills no longer touches their edges: it now has visible margins around it, in long messages too.
 
 
 ## 0.215.8 — 18 November 2026
+
+### Compass
 
 - ### 0.215.8 — The compass for the quick xtb calculation
 
@@ -2331,12 +3049,16 @@ While a quick xtb calculation started in Compass runs, the left panel shows the 
 
 ## 0.215.7 — 18 November 2026
 
+### Program
+
 - ### 0.215.7 — File windows start in the folder of projects
 
 The «Open…» windows first show the folder of the projects of Azimuth, and if you opened a file from another folder, they start there next time. Saving files elsewhere no longer affects this.
 
 
 ## 0.215.6 — 18 November 2026
+
+### Compass
 
 - ### 0.215.6 — The molecule does not drift on a repeated search
 
@@ -2345,12 +3067,16 @@ When conformers are searched again, the molecule no longer shifts to the right, 
 
 ## 0.215.5 — 18 November 2026
 
+### Compass
+
 - ### 0.215.5 — The panel of conformers does not blink
 
 After a conformer search, its panel in Compass opens once and stays open: the model no longer moves away and back.
 
 
 ## 0.215.4 — 18 November 2026
+
+### Compass
 
 - ### 0.215.4 — No strip of shadow and no empty columns
 
@@ -2359,12 +3085,16 @@ After a conformer search, no strip of shadow is left at the edge of the model fi
 
 ## 0.215.3 — 18 November 2026
 
+### Compass
+
 - ### 0.215.3 — The conformer search without extra results
 
 When conformers are searched with «Refine in xtb at once», only the result of xtb is shown, without the intermediate table of the turns. The open panel of conformers no longer jerks when it is updated.
 
 
 ## 0.215.2 — 18 November 2026
+
+### Compass
 
 - ### 0.215.2 — Dragging several molecules is more reliable
 
@@ -2373,12 +3103,16 @@ Several molecules are now carried by the program itself: the pile follows the cu
 
 ## 0.215.1 — 18 November 2026
 
+### Program
+
 - ### 0.215.1 — A frame round «+»
 
 When molecules are carried over «+», it gets a frame, as a project tab does.
 
 
 ## 0.215.0 — 18 November 2026
+
+### Compass
 
 - ### 0.215.0 — A new project by dragging onto «+»
 
@@ -2387,12 +3121,16 @@ Molecules from the project list can be dragged onto the «+» beside the tabs �
 
 ## 0.214.7 — 18 November 2026
 
+### Program
+
 - ### 0.214.7 — The pile gathers without jerks
 
 Molecules gather into the pile before the system begins the drag, so the gathering is smooth and the pile catches up with the cursor.
 
 
 ## 0.214.6 — 18 November 2026
+
+### Program
 
 - ### 0.214.6 — A smoother pile that lays out from under the top card
 
@@ -2401,12 +3139,16 @@ Molecules gather into the pile more smoothly. When it lays out, the top card sta
 
 ## 0.214.5 — 18 November 2026
 
+### Program
+
 - ### 0.214.5 — The pile comes back to the list
 
 If the pile of molecules is released away from the list, it now flies back to the list whole and only there lays out into its rows.
 
 
 ## 0.214.4 — 18 November 2026
+
+### Program
 
 - ### 0.214.4 — Dragging molecules no longer hangs
 
@@ -2415,12 +3157,16 @@ Dragging several molecules no longer hangs the program, and the pile no longer s
 
 ## 0.214.3 — 18 November 2026
 
+### Program
+
 - ### 0.214.3 — The pile without a delay and solid throughout
 
 After the release, the pile of molecules no longer vanishes: it lays back at once, without a delay. All the cards of the pile and the flying rows are now opaque.
 
 
 ## 0.214.2 — 18 November 2026
+
+### Program
 
 - ### 0.214.2 — The pile of molecules is solid and lays back
 
@@ -2429,12 +3175,16 @@ Molecules dragged together are now opaque: they leave their places in the list f
 
 ## 0.214.1 — 18 November 2026
 
+### Compass
+
 - ### 0.214.1 — Molecules gather into a pile
 
 When several molecules are dragged from the project list at once, they fly to the cursor and gather into a pile showing their number.
 
 
 ## 0.214.0 — 18 November 2026
+
+### Compass
 
 - ### 0.214.0 — A molecule can be dragged into another project
 
@@ -2443,12 +3193,16 @@ Molecules from the project list can be dragged onto the tab of another project: 
 
 ## 0.213.10 — 18 November 2026
 
+### Program
+
 - ### 0.213.10 — The square of a button from the menus, on Mac too
 
 A button carried out of the menus now has its light square on Mac too, like a panel button.
 
 
 ## 0.213.9 — 18 November 2026
+
+### Program
 
 - ### 0.213.9 — Dragging from the menus on Mac, reliably
 
@@ -2457,12 +3211,16 @@ On Mac a menu item now always lands where it is let go: in the column on the rig
 
 ## 0.213.8 — 18 November 2026
 
+### Program
+
 - ### 0.213.8 — The square around a button from the menus
 
 A button dragged from the menus onto a panel now looks like a real panel button — with the light square around its icon.
 
 
 ## 0.213.7 — 18 November 2026
+
+### Program
 
 - ### 0.213.7 — A button is not added twice
 
@@ -2471,12 +3229,16 @@ Dragging onto a panel a menu item whose button is already there now says «This 
 
 ## 0.213.6 — 18 November 2026
 
+### Program
+
 - ### 0.213.6 — A line between groups of buttons
 
 A button taken from the menus onto a panel is parted by a thin line again. And in the column on the right the line under the snapshot button is now seen.
 
 
 ## 0.213.5 — 18 November 2026
+
+### Program
 
 - ### 0.213.5 — Right click on every menu item
 
@@ -2485,12 +3247,16 @@ The right click «Add to the panel» and dragging with the mouse now work for ev
 
 ## 0.213.4 — 18 November 2026
 
+### Program
+
 - ### 0.213.4 — Dragging from the menus on Mac
 
 On Mac a menu item can now really be dragged onto the panel above the model or into the column on the right — before, the menu closed and the drag broke off. And after «Add to the panel» the menu closes, so the new button is seen at once.
 
 
 ## 0.213.3 — 18 November 2026
+
+### Compass
 
 - ### 0.213.3 — Every function has its own icon
 
@@ -2499,12 +3265,16 @@ Many panel buttons used to look the same: thirteen different «Save…» items w
 
 ## 0.213.2 — 18 November 2026
 
+### Compass
+
 - ### 0.213.2 — A single ellipsis in the Chinese menus
 
 In the Chinese interface seven menu items, such as «Bond style…», ended with a double ellipsis. Now they have one, like all the others.
 
 
 ## 0.213.1 — 18 November 2026
+
+### Compass
 
 - ### 0.213.1 — Icons for the remaining menu items
 
@@ -2513,12 +3283,16 @@ Ten menu items that showed two letters on the panel now have icons of their own:
 
 ## 0.213.0 — 18 November 2026
 
+### Compass
+
 - ### 0.213.0 — Menu items straight onto the panel
 
 Any menu item can now simply be dragged with the mouse onto the panel above the model or into the column on the right — it becomes a button. A right click on a menu item, «Add to the panel», works again. And several items that showed two letters on the panel got icons: isometric, perspective, axes, cell, point group.
 
 
 ## 0.212.5 — 18 November 2026
+
+### Program
 
 - ### 0.212.5 — The field reaches the line
 
@@ -2527,12 +3301,16 @@ When the right view panel folds, the dividing line now goes exactly when the fie
 
 ## 0.212.4 — 18 November 2026
 
+### Program
+
 - ### 0.212.4 — The line of the view panel goes smoothly
 
 When the right panel with the rotation folds, the field of the model now comes up to the dividing line and covers it, instead of the line vanishing with a jump at the end.
 
 
 ## 0.212.3 — 18 November 2026
+
+### Compass
 
 - ### 0.212.3 — The projection does not go out on a second press
 
@@ -2541,12 +3319,16 @@ The «Isometry» and «Perspective» buttons in Compass no longer lose their hig
 
 ## 0.212.2 — 18 November 2026
 
+### Program
+
 - ### 0.212.2 — A calmer gold
 
 The stars on the result button and in the project list are gone, the gold of the frame and of the ring is lighter, and the frame is thinner. Molecules with a role in the reaction are marked in the list with a gold name.
 
 
 ## 0.212.1 — 18 November 2026
+
+### Compass
 
 - ### 0.212.1 — The 3D printing window and a molecule added twice
 
@@ -2555,12 +3337,16 @@ The «Model for 3D printing» window opens again. The question about a molecule 
 
 ## 0.212.0 — 18 November 2026
 
+### Spectrum and Compass
+
 - ### 0.212.0 — The gold of the next step and result buttons by section
 
 When a calculation ends well, the sign in the left panel gets a gold ring until the result is opened. The molecules of a project with a role in the reaction are marked in the list with a gold star, and the main result button in the calculation window with a gold frame and a star. The result buttons now depend on the section: in Compass — «Open» and «Open in Spectrum», in Spectrum — «Open in Compass» and «Open».
 
 
 ## 0.211.4 — 18 November 2026
+
+### Program
 
 - ### 0.211.4 — A tidy colour picker
 
@@ -2569,12 +3355,16 @@ The window for choosing the colour of an element or of a bond is more compact: b
 
 ## 0.211.3 — 18 November 2026
 
+### Compass
+
 - ### 0.211.3 — Both sides change the angle
 
 When three atoms are selected and a new angle is typed in the «Move the fragment» mode, both sides of the angle now turn, each by half of the change, together with their fragments. Before, only the last side moved, and for H–C–H the result was the same as in the «Move the last atom» mode.
 
 
 ## 0.211.2 — 18 November 2026
+
+### Compass
 
 - ### 0.211.2 — «Fragment / angle» moves the group
 
@@ -2583,12 +3373,16 @@ In the «Fragment / angle» move mode, dragging an atom now turns its whole grou
 
 ## 0.211.1 — 18 November 2026
 
+### Compass
+
 - ### 0.211.1 — Conformers are added without a question
 
 The question «This molecule is already in the project» now comes only for the same structure with the same geometry. Another conformer of the same molecule is added at once.
 
 
 ## 0.211.0 — 18 November 2026
+
+### Compass
 
 - ### 0.211.0 — An atom snaps to another atom
 
@@ -2597,12 +3391,16 @@ In Compass, when a new atom is drawn out with the mouse from an atom, it can be 
 
 ## 0.210.4 — 18 November 2026
 
+### Compass
+
 - ### 0.210.4 — A molecule added twice and the Russian layout
 
 When a molecule that is already in the project (the same atoms and bonds) is added, the program asks whether to add it once more. In the «Molecule from SMILES» window, typing in Russian letters shows a hint about the keyboard layout and a button that replaces the text with Latin letters.
 
 
 ## 0.210.3 — 18 November 2026
+
+### Program
 
 - ### 0.210.3 — The sign of waiting does not press against the words
 
@@ -2611,12 +3409,16 @@ There is now some free room between the turning sign on the pill of waiting and 
 
 ## 0.210.2 — 18 November 2026
 
+### Program
+
 - ### 0.210.2 — The settings fit whole
 
 The window «Settings» opens wide enough at once for all its fields and buttons to fit, with no cut lines and no sideways scrolling.
 
 
 ## 0.210.1 — 18 November 2026
+
+### Program
 
 - ### 0.210.1 — The check of the installation in the language of the program
 
@@ -2625,12 +3427,16 @@ The result of «Help → Check the installation…» is now in the language of t
 
 ## 0.210.0 — 18 November 2026
 
+### Compass
+
 - ### 0.210.0 — New molecules go into the open project
 
 A molecule by SMILES, by a name from PubChem or from the clipboard is now added to the open project as a new molecule instead of overwriting the one on the screen. The list of the molecules of a project got «Copy to a new project» and «Move to a new project» on a right click — to separate a molecule into a project of its own.
 
 
 ## 0.209.13 — 18 November 2026
+
+### Program
 
 - ### 0.209.13 — The result of the installation check and a narrow pill
 
@@ -2639,12 +3445,16 @@ A molecule by SMILES, by a name from PubChem or from the clipboard is now added 
 
 ## 0.209.12 — 18 November 2026
 
+### Program
+
 - ### 0.209.12 — The result of the check of the installation is seen
 
 «Help → Check the installation…» shows its result in a window in the middle of the program and briefly on the pill, for example «The installation is fine. 5/5 checks passed».
 
 
 ## 0.209.11 — 18 November 2026
+
+### Program
 
 - ### 0.209.11 — The check of the installation and the buttons of vibrations
 
@@ -2653,12 +3463,16 @@ A molecule by SMILES, by a name from PubChem or from the clipboard is now added 
 
 ## 0.209.10 — 18 November 2026
 
+### Compass
+
 - ### 0.209.10 — A message of a molecule does not move to a crystal
 
 A message about the result of a molecule that popped up right before going to «Compass · Crystal» no longer stays over the crystal — it goes with its subsection.
 
 
 ## 0.209.9 — 18 November 2026
+
+### Program
 
 - ### 0.209.9 — Dialogs in the middle — for real
 
@@ -2667,12 +3481,16 @@ A message about the result of a molecule that popped up right before going to «
 
 ## 0.209.8 — 18 November 2026
 
+### Compass
+
 - ### 0.209.8 — Over a crystal — not a word about a molecule
 
 In «Compass · Crystal» the messages about the result of a molecule of the project no longer pop up — neither that it was calculated for an earlier geometry, nor that it has atom properties. In «Compass · Molecule» and in Spectrum they stay.
 
 
 ## 0.209.7 — 18 November 2026
+
+### Compass
 
 - ### 0.209.7 — The hints of the atom labels in every language
 
@@ -2681,12 +3499,16 @@ The hints of the buttons of the atom labels («1», «H», «H1») are now trans
 
 ## 0.209.6 — 18 November 2026
 
+### Program
+
 - ### 0.209.6 — The dark theme and small things
 
 In the dark theme the pills of messages and of the status are now dark, not light grey. A row of the list of surfaces is outlined under the mouse. The drop-down lists of the panel of the electron density have rounded corners again. «Settings» and other windows open in the middle. After switching from Chinese to Russian no Chinese words stay on buttons and in hints.
 
 
 ## 0.209.5 — 18 November 2026
+
+### Program
 
 - ### 0.209.5 — A whole map stays whole
 
@@ -2695,12 +3517,16 @@ Pressing an arrow on a map shown whole made it count as zoomed through a roundin
 
 ## 0.209.4 — 17 November 2026
 
+### Program
+
 - ### 0.209.4 — The journal without the blue strip
 
 The head of the journal no longer has a blue strip at its left — it stays only on my hints. «About» in the menu «Help» now has the same «i» as the button on the panel.
 
 
 ## 0.209.3 — 17 November 2026
+
+### Compass and Spectrum
 
 - ### 0.209.3 — The hint about the properties — once
 
@@ -2709,12 +3535,16 @@ The message «The result has atom and bond properties…» now shows once — wh
 
 ## 0.209.2 — 17 November 2026
 
+### Spectrum
+
 - ### 0.209.2 — The folder of a result in the row of the tabs
 
 In Spectrum the button of the folder of a result moved to the row of the tabs «Result · Vibrations and IR · Wavefunction», at its right. The row over the page shows only when it holds the list of the pages or tools — «Vibrations and IR» no longer has an empty band for one button.
 
 
 ## 0.209.1 — 17 November 2026
+
+### Compass
 
 - ### 0.209.1 — A pill the size of its words
 
@@ -2723,12 +3553,16 @@ A short message such as «Nothing is overlaid on the model.» no longer stretche
 
 ## 0.209.0 — 17 November 2026
 
+### Compass
+
 - ### 0.209.0 — The menus of Compass without repeats
 
 The menus of Compass were gone through as a whole. Repeats are gone: symmetrising is in «Tools» only, and the window that rebuilds a crystal, saving to CIF and taking molecules to a tab each have one place. «Structure comparison» — overlaying from a file and comparing with a tab — is reachable again, in «Tools». A crystal got what only a molecule could do: selecting a whole molecule, perspective, the camera, atom labels, measurements on the model, hiding atoms and a menu «Display» of its own.
 
 
 ## 0.208.3 — 17 November 2026
+
+### Compass
 
 - ### 0.208.3 — «To the calculation settings» shown at once
 
@@ -2737,12 +3571,16 @@ The blue button under the model of Compass now always shows its words «To the c
 
 ## 0.208.2 — 17 November 2026
 
+### Program
+
 - ### 0.208.2 — Marks on the axes of a profile
 
 A profile of the wavefunction now has round values marked on both axes — the values of the function and the distance along the line, with a faint grid. When zoomed, the marks follow the part shown.
 
 
 ## 0.208.1 — 17 November 2026
+
+### Program
 
 - ### 0.208.1 — The arrows by «Build»
 
@@ -2751,12 +3589,16 @@ The arrow and zoom buttons of the map and of the profile moved from the corner o
 
 ## 0.208.0 — 17 November 2026
 
+### Spectrum
+
 - ### 0.208.0 — Maps and profiles can be zoomed and moved
 
 In Spectrum the maps and the profiles of the wavefunction got a small pad of arrows and zoom: a picture can be moved left, right, up and down, zoomed in and out. The mouse does the same — the wheel zooms at the pointer, a drag moves, a double click brings back the whole. On a profile the wheel with Shift stretches the values only: handy for the small values a profile is often built for.
 
 
 ## 0.207.2 — 17 November 2026
+
+### Spectrum
 
 - ### 0.207.2 — In the middle
 
@@ -2765,12 +3607,16 @@ The pill with the summary of the calculation in Spectrum now stands in the middl
 
 ## 0.207.1 — 17 November 2026
 
+### Program
+
 - ### 0.207.1 — A message no longer stays behind the panels
 
 A message that popped up in one section sometimes stayed visible behind the panels of another after switching. Now it goes with the section it appeared in.
 
 
 ## 0.207.0 — 17 November 2026
+
+### Program
 
 - ### 0.207.0 — One rule for the colour of the buttons
 
@@ -2779,12 +3625,16 @@ The buttons now follow one rule across the program. Only one button is blue — 
 
 ## 0.206.30 — 17 November 2026
 
+### Compass
+
 - ### 0.206.30 — A tidier panel of the electron density
 
 The QTAIM page of the panel «Electron density» in Compass lost its second folder button — the folder in the header of the panel is enough, and now all the buttons fit. On the page «Surfaces» the buttons «Show» and «Remove» no longer run over the list of the surfaces.
 
 
 ## 0.206.29 — 17 November 2026
+
+### Compass
 
 - ### 0.206.29 — «Descriptors and logK» only in the menu
 
@@ -2793,12 +3643,16 @@ After every queue the window of the calculation showed the button «Descriptors 
 
 ## 0.206.28 — 17 November 2026
 
+### Spectrum
+
 - ### 0.206.28 — One pill instead of two
 
 When Spectrum shows the status of the calculation at the foot, messages such as «Critical points found…» no longer pop up on a second pill above it: they are added to the same pill as a line of its own. The sign of a running calculation on the left panel now stands right in the middle, in line with the other icons.
 
 
 ## 0.206.27 — 17 November 2026
+
+### Spectrum
 
 - ### 0.206.27 — A pill instead of the line at the foot — everywhere now
 
@@ -2807,12 +3661,16 @@ The line «Tables in the folder of the calculation…» still came at the foot o
 
 ## 0.206.26 — 17 November 2026
 
+### Spectrum and Compass
+
 - ### 0.206.26 — No white strip at the foot of the window
 
 Messages such as «Tables in the folder of the calculation…» in Spectrum and Sextant came as a line at the foot of the window and left a white strip under the page. Now, as in Compass, they pop up on a pill over the foot of the page and go by themselves.
 
 
 ## 0.206.25 — 17 November 2026
+
+### Spectrum
 
 - ### 0.206.25 — Spectrum: the status over the panel, labels closer
 
@@ -2821,11 +3679,15 @@ The status line of Spectrum is now, as in Compass, a pill over the foot of the p
 
 ## 0.206.24 — 17 November 2026
 
+### Spectrum and Compass
+
 - ### 0.206.24 — Convergence with axes and the status on a pill
 
 The convergence plots now have ticks and values on their axes, axis titles along the axes, and the names of the criteria no longer lie on the curves. The number of optimization steps moved into the status line («converged in 5 steps»). The status line of Spectrum itself sits on a pill, like the messages of Compass, and goes away after a few seconds. The result tabs start after the rounded corner of the panel, «Build profile» is blue like «Build map», and atom numbers are centred in their fields.
 
 ## 0.206.23 — 17 November 2026
+
+### Compass and Spectrum
 
 - ### 0.206.23 — ΔG of a reaction right from the project
 
@@ -2833,11 +3695,15 @@ Mark the reactants, transition states and products in the list of the project (r
 
 ## 0.206.22 — 17 November 2026
 
+### Spectrum
+
 - ### 0.206.22 — A tidier Spectrum
 
 The labels of the density of states no longer lie on the curves. In QTAIM both search buttons stand side by side, and the explanation is in «?». In «Maps and profiles» each picture has its own floppy disk to save it, and the log scale is an icon. The buttons of a result have moved up, to the list of subsections. And while a calculation runs, a little spectrum is drawn beside the status line.
 
 ## 0.206.21 — 17 November 2026
+
+### Spectrum
 
 - ### 0.206.21 — A subsection of a result on one panel
 
@@ -2845,11 +3711,15 @@ The title of a subsection of a result and its cards now lie on one common panel 
 
 ## 0.206.20 — 17 November 2026
 
+### Compass
+
 - ### 0.206.20 — The pages of a result as in the panel of Compass
 
 Over a page of a result there is now a drop-down list with its title — as the list «Optimization, Frequencies, Conformers…» in the panel of Compass. Choose another page of the same tab in it; a tab of one page has no list.
 
 ## 0.206.19 — 17 November 2026
+
+### Spectrum
 
 - ### 0.206.19 — The pages of a result without a second row of tabs
 
@@ -2857,11 +3727,15 @@ In Spectrum there is now one row of tabs over a result. When a tab holds several
 
 ## 0.206.18 — 17 November 2026
 
+### Spectrum
+
 - ### 0.206.18 — The folder of the calculation from the panel of steps
 
 The folder button in the panel of the steps of an optimization now opens the folder of the calculation shown — with its output file selected, whatever program computed it. It used to be called «Open ORCA result» and opened a window to choose another file.
 
 ## 0.206.17 — 17 November 2026
+
+### Program
 
 - ### 0.206.17 — A larger sign of a calculation
 
@@ -2869,17 +3743,23 @@ The sextant of a calculation and the compass of the search of conformers in the 
 
 ## 0.206.16 — 17 November 2026
 
+### Program
+
 - ### 0.206.16 — A sign of its own for a calculation
 
 While a calculation of Sextant runs, the left panel now shows a sextant instead of the compass: its index arm sweeps the scale, as when one takes the height of a star, and the star flashes when it is «caught». The search of conformers is still shown by the compass.
 
 ## 0.206.15 — 17 November 2026
 
+### Compass
+
 - ### 0.206.15 — «Rebuild the crystal» in the File menu
 
 The item that opens the window of the CIF file again — the facts of the crystal, the block of cells, the surface — is now in «File» and is called «Rebuild the crystal (cells, surface)…». It used to stand in «Edit» under the unclear name «Crystal…».
 
 ## 0.206.14 — 17 November 2026
+
+### Program
 
 - ### 0.206.14 — The journal by versions
 
@@ -2888,12 +3768,16 @@ In «What's new» all the fixes of one version — 0.206.0, 0.206.1 and on — a
 
 ## 0.206.13 — 17 November 2026
 
+### Program
+
 - ### 0.206.13 — «What's new» in a straight column
 
 In the «What's new» window every next entry moved a little further to the right, and the older ones finally went off the edge of the window. Now all the entries stand straight, one under another.
 
 
 ## 0.206.12 — 17 November 2026
+
+### Compass
 
 - ### 0.206.12 — The «Project» menu without repeats
 
@@ -2902,12 +3786,16 @@ In the «What's new» window every next entry moved a little further to the righ
 
 ## 0.206.11 — 17 November 2026
 
+### Compass
+
 - ### 0.206.11 — Saving only in «File»
 
 The «Save» and «Save as…» items are gone from the «Project» menu of Compass: they repeated the same items of the «File» menu (Ctrl+S and Ctrl+Shift+S work as before).
 
 
 ## 0.206.10 — 17 November 2026
+
+### Compass
 
 - ### 0.206.10 — Conformers under ☰ again
 
@@ -2916,12 +3804,16 @@ After a restart of the program the conformers found for a molecule were seen onl
 
 ## 0.206.9 — 17 November 2026
 
+### Program
+
 - ### 0.206.9 — Your own lines between buttons
 
 A right click on a button of the row above the field or of the column on the right now offers «Part with a line on the left» or «on the right» («above» or «below» in the column) to set the button apart. If the button stands by a line, «Remove the line» is there too.
 
 
 ## 0.206.8 — 17 November 2026
+
+### Compass
 
 - ### 0.206.8 — Project tabs and molecules are dragged
 
@@ -2930,12 +3822,16 @@ Project tabs can now be dragged to change their order. So can the molecules in �
 
 ## 0.206.7 — 17 November 2026
 
+### Compass
+
 - ### 0.206.7 — No tooltip over the field
 
 In the view mode the tooltip «Clicks — select · right button — reset / rotate · both buttons — pan» no longer pops up over the Compass field.
 
 
 ## 0.206.6 — 17 November 2026
+
+### Program
 
 - ### 0.206.6 — No needless gap at its own place
 
@@ -2944,12 +3840,16 @@ If you bring a dragged button to the place where it already stands, the neighbou
 
 ## 0.206.5 — 17 November 2026
 
+### Program
+
 - ### 0.206.5 — Buttons move apart
 
 When you drag a button over a panel, the neighbouring buttons smoothly move apart to make room where it will stand — a pale copy of it is seen there. Bring it to another place and the buttons part there, while the old gap closes.
 
 
 ## 0.206.4 — 17 November 2026
+
+### Program
 
 - ### 0.206.4 — You see where a button will stand
 
@@ -2958,12 +3858,16 @@ While you drag a button over a panel, a pale copy of it and a blue line in the g
 
 ## 0.206.3 — 17 November 2026
 
+### Compass
+
 - ### 0.206.3 — Panel buttons in groups
 
 The buttons above the field and in the column on the right now stand in groups parted by thin lines. A button added from a menu stands as a group of its own at the end. Dragged among the buttons of a group it joins it without a new line, and dropped after the last button it stands after a new line (it can then be dragged to its neighbours). The lines do not repeat: there are never two in a row any more.
 
 
 ## 0.206.2 — 17 November 2026
+
+### Program
 
 - ### 0.206.2 — Buttons are dragged with the mouse
 
@@ -2972,12 +3876,16 @@ A button of the row above the field can be pressed and dragged to the column on 
 
 ## 0.206.1 — 17 November 2026
 
+### Compass
+
 - ### 0.206.1 — The bonds menu follows «Bond style»
 
 The colouring and the width of bonds chosen in the «Bond style…» window changed on the model, but the checks in «View → Bond display» stayed on the old items. Now the menu shows what is chosen.
 
 
 ## 0.206.0 — 17 November 2026
+
+### Compass
 
 - ### 0.206.0 — Your own buttons on the Compass panels
 
@@ -2986,12 +3894,16 @@ Any menu item can now become a button: right-click it and choose «Add to the ro
 
 ## 0.205.1 — 17 November 2026
 
+### Compass
+
 - ### 0.205.1 — View panel: the axes in place, the labels with the atoms
 
 When the right panel opened, the atom labels and the dashes of hydrogen bonds moved before the atoms themselves, and the drawing of the axes travelled with the model and then jumped back to the corner. Now the axes and the grid stay in their places and the labels move with the atoms. The panel button is now a single ‹› both ways, and the panel itself is set apart by a line from the column of buttons on the right.
 
 
 ## 0.205.0 — 17 November 2026
+
+### Compass
 
 - ### 0.205.0 — A column of tools at the edge of the field
 
@@ -3000,12 +3912,16 @@ When the right panel opened, the atom labels and the dashes of hydrogen bonds mo
 
 ## 0.204.15 — 17 November 2026
 
+### Compass
+
 - ### 0.204.15 — Atom labels do not run ahead
 
 When a panel came to rest, the atom labels were for a moment at their new places before the atoms themselves. Now the labels and the atoms appear at their new places together.
 
 
 ## 0.204.14 — 17 November 2026
+
+### Compass
 
 - ### 0.204.14 — The panel slides lighter over an empty field too
 
@@ -3014,12 +3930,16 @@ After the last fix there were more frames while a panel slid. The measurement fo
 
 ## 0.204.13 — 17 November 2026
 
+### Program
+
 - ### 0.204.13 — Less work at every frame
 
 A measurement showed that while a panel slid, the program recomputed and redrew the decorative scales of the window and redrew the icons of all the buttons at every frame. Now the scales are a ready picture during the motion, and the icons are drawn once and then taken ready (which also speeds up redrawing throughout the program).
 
 
 ## 0.204.12 — 17 November 2026
+
+### Compass
 
 - ### 0.204.12 — Panels slide with more frames
 
@@ -3028,12 +3948,16 @@ While a panel slid, the program still redrew the model under its picture and rec
 
 ## 0.204.11 — 17 November 2026
 
+### Program
+
 - ### 0.204.11 — The view panel slides evenly
 
 The right panel with the rotation buttons slid out in jerks: at every step it either stood still or jumped. Now it moves evenly.
 
 
 ## 0.204.10 — 17 November 2026
+
+### Program
 
 - ### 0.204.10 — The table heads stay in place
 
@@ -3042,12 +3966,16 @@ When conformers were folded and unfolded, the column of numbers narrowed and wid
 
 ## 0.204.9 — 17 November 2026
 
+### Compass
+
 - ### 0.204.9 — Conformers fold smoothly
 
 The rows of conformers in «Project molecules» no longer appear and vanish at a jerk: they grow smoothly when the group unfolds and shrink smoothly when it folds.
 
 
 ## 0.204.8 — 17 November 2026
+
+### Program
 
 - ### 0.204.8 — The project panel slides as before
 
@@ -3056,12 +3984,16 @@ The sliding of the «Project molecules» panel as pictures from 0.204.7 is gone:
 
 ## 0.204.7 — 17 November 2026
 
+### Program
+
 - ### 0.204.7 — The project panel slides smoothly
 
 While the «Project molecules» panel slid out, the whole window to its right was laid out and drawn again at every step — some 35 frames a second, and the tabs and buttons shook. Now during the motion a picture of the page is shown there, passing smoothly into the new arrangement, and the real buttons take their places once, when the panel has stopped.
 
 
 ## 0.204.6 — 17 November 2026
+
+### Program
 
 - ### 0.204.6 — The panel slides out without a jerk at the start
 
@@ -3070,12 +4002,16 @@ The panel used to jump a large stretch in its first moments, and the tabs and bu
 
 ## 0.204.5 — 17 November 2026
 
+### Program
+
 - ### 0.204.5 — The panel slides more evenly
 
 While a panel slides, the field shows a picture of itself — now it is only moved and not recomputed whole at every step. That recomputation made the «Molecule | Coordinates» tabs and the buttons beside them shake.
 
 
 ## 0.204.4 — 17 November 2026
+
+### Program
 
 - ### 0.204.4 — The buttons move evenly
 
@@ -3084,12 +4020,16 @@ While a panel slid in or out, the buttons beside the field crept unevenly, in je
 
 ## 0.204.3 — 17 November 2026
 
+### Compass
+
 - ### 0.204.3 — The panel slides smoothly, the labels keep up
 
 While the «Project molecules» panel (or the view panel) slid in or out, the model was drawn anew at every step and the atom labels separately over it, and they could not keep up with the atoms. Now during the motion the field moves as one picture — the model together with its labels — and the model is drawn anew once, when the panel has stopped. The motion has become lighter too.
 
 
 ## 0.204.2 — 17 November 2026
+
+### Compass
 
 - ### 0.204.2 — Conformers fold, the project panel is lighter
 
@@ -3098,12 +4038,16 @@ The ▾ button of a molecule with conformers did not fold the group while that m
 
 ## 0.204.1 — 17 November 2026
 
+### Compass
+
 - ### 0.204.1 — Conformers of a queue — a subgroup too
 
 The conformers calculated by a Sextant queue went into «Project molecules» as separate rows «Conformer 1», «Conformer 2». Now they stand under their molecule and fold with it — in new calculations and in projects that already have such rows (after the project is opened again).
 
 
 ## 0.204.0 — 17 November 2026
+
+### Compass
 
 - ### 0.204.0 — Bond style
 
@@ -3112,12 +4056,16 @@ The conformers calculated by a Sextant queue went into «Project molecules» as 
 
 ## 0.203.12 — 17 November 2026
 
+### Compass
+
 - ### 0.203.12 — The tooltips of icons are back
 
 After the tooltips were cut down, the icon buttons (for instance «Stop» or «Put away») stopped showing theirs on hover. Now they show again — and in the conformer window every button has its own tooltip.
 
 
 ## 0.203.11 — 17 November 2026
+
+### Compass
 
 - ### 0.203.11 — The conformer window changes its height at once
 
@@ -3126,12 +4074,16 @@ After «Rotation scan» the conformer window did not get lower at the first choi
 
 ## 0.203.10 — 17 November 2026
 
+### Compass
+
 - ### 0.203.10 — The explanations of «?» in a narrow column
 
 The text behind «?» now runs in a narrow column with room between the paragraphs, not as one long line. And in the conformer window the fields of the method no longer run over one another.
 
 
 ## 0.203.9 — 17 November 2026
+
+### Compass
 
 - ### 0.203.9 — The search methods behind «?»
 
@@ -3140,12 +4092,16 @@ There is no long description under the choice of the method in the conformer win
 
 ## 0.203.8 — 17 November 2026
 
+### Compass
+
 - ### 0.203.8 — The conformer window sized to its settings
 
 The conformer search window now takes the height the settings of the chosen method need — no empty room and no scrolling — and there is no need to stretch it. When there are many conformers, the table scrolls.
 
 
 ## 0.203.7 — 17 November 2026
+
+### Compass
 
 - ### 0.203.7 — Values in the middle of the fields
 
@@ -3154,12 +4110,16 @@ The numbers and the text in all the fields of the program now stand in the middl
 
 ## 0.203.6 — 17 November 2026
 
+### Compass
+
 - ### 0.203.6 — A tidier conformer window
 
 There is no empty line under the table of conformers any more, the buttons stand right under it. And when the window is made low, the settings of the method scroll instead of running over one another.
 
 
 ## 0.203.5 — 17 November 2026
+
+### Compass
 
 - ### 0.203.5 — The buttons right under the list of conformers
 
@@ -3168,12 +4128,16 @@ The row of buttons of the conformer search window is now inside the right panel,
 
 ## 0.203.4 — 17 November 2026
 
+### Compass
+
 - ### 0.203.4 — The buttons of the conformer window in one row
 
 All the buttons of the conformer search window are now in one row under the list: «Search» in words, the others as icons (what an icon does shows under the pointer).
 
 
 ## 0.203.3 — 17 November 2026
+
+### Compass
 
 - ### 0.203.3 — The buttons of the conformer window in their places
 
@@ -3182,12 +4146,16 @@ All the buttons of the conformer search window are now in one row under the list
 
 ## 0.203.2 — 17 November 2026
 
+### Program
+
 - ### 0.203.2 — A more visible compass of background work
 
 The compass in the left panel is larger and stands on a «breathing» blue disc; when it is not known how much is left, a comet runs round it. The conformer search window has no «Close» button any more, and its ✕ does not cancel the search — only «Stop» does.
 
 
 ## 0.203.1 — 17 November 2026
+
+### Compass
 
 - ### 0.203.1 — The conformers of a drawn molecule go to the project too
 
@@ -3196,12 +4164,16 @@ When a molecule had just been drawn and was not yet in a project, its conformers
 
 ## 0.203.0 — 17 November 2026
 
+### Program
+
 - ### 0.203.0 — The compass of background work
 
 The conformer search window can now be put away — the search goes on, and at the bottom of the left panel the needle of a compass swings; a ring fills around it while xtb refines the conformers. A click on the compass brings the window back. The same sign shows a calculation of Sextant (an hourglass used to be there); with several works their number is on it.
 
 
 ## 0.202.19 — 17 November 2026
+
+### Spectrum
 
 - ### 0.202.19 — Spectrum messages at the foot of the window
 
@@ -3210,12 +4182,16 @@ The conformer search window can now be put away — the search goes on, and at t
 
 ## 0.202.18 — 17 November 2026
 
+### Program
+
 - ### 0.202.18 — Fewer tooltips
 
 Tooltips no longer pop up over empty places, over frames and over buttons where they repeat the words. The ones that tell something new stay: on icons without words, on the fields of settings, on cut text.
 
 
 ## 0.202.17 — 17 November 2026
+
+### Compass
 
 - ### 0.202.17 — Conformers join the project under their molecule
 
@@ -3224,12 +4200,16 @@ When the molecule is in a project, the conformers found (after xtb, CREST or the
 
 ## 0.202.16 — 17 November 2026
 
+### Spectrum
+
 - ### 0.202.16 — Orbitals can be put over one another
 
 Show an orbital on the model and Shift+click the row of another one — it appears over the first in colours of its own (green and yellow, then violet and pink…). Another Shift+click takes it away. Handy for comparing, say, the HOMO with the orbital next to it.
 
 
 ## 0.202.15 — 17 November 2026
+
+### Compass
 
 - ### 0.202.15 — A roomier electron density panel
 
@@ -3238,12 +4218,16 @@ The tree of the surfaces is in a frame with rounded corners and taller; the expl
 
 ## 0.202.14 — 17 November 2026
 
+### Compass
+
 - ### 0.202.14 — The mark of a critical point can be taken off
 
 A chosen critical point could not be let go — its ring kept pulsing. Now the mark goes with a second click on its row, a click below the rows, Esc or a click on an empty place of the model; the points themselves stay.
 
 
 ## 0.202.13 — 17 November 2026
+
+### Compass
 
 - ### 0.202.13 — A compass in the conformer window
 
@@ -3252,12 +4236,16 @@ While CREST, the bee search or xtb looks for and refines the conformers, a compa
 
 ## 0.202.12 — 17 November 2026
 
+### Compass
+
 - ### 0.202.12 — Labels and measurements with a font and a colour
 
 «Label style» now has the font, bold and italic, the colour, an outline of the letters and the place of a label — on the atom or beside it. «Measurement style» has the font, the colours of the numbers and of the lines, and the plate. The colours are circles; ↺ puts the default colour back, and the colour picker opens in the theme of the program.
 
 
 ## 0.202.11 — 17 November 2026
+
+### Compass
 
 - ### 0.202.11 — A new atom can be aimed with the mouse
 
@@ -3266,12 +4254,16 @@ In the editing mode press an atom and, holding the button, move the mouse: the n
 
 ## 0.202.10 — 17 November 2026
 
+### Atlas
+
 - ### 0.202.10 — The Atlas in Russian through the mirror for Russia
 
 When the program is in Russian, «Atlas» opens on the mirror ru.azimuth-chem.com: the same pages, faster and more reliable from Russia. In English and Chinese it opens on the main address.
 
 
 ## 0.202.9 — 17 November 2026
+
+### Program
 
 - ### 0.202.9 — Numbers in the language of the program
 
@@ -3280,6 +4272,8 @@ In the English and Chinese interface the numbers of the fields are now written w
 
 ## 0.202.8 — 17 November 2026
 
+### Program
+
 - ### 0.202.8 — Lists do not turn under the wheel
 
 Drop-down lists no longer change their value when the mouse wheel or the trackpad is scrolled over them: the window scrolls instead. The chosen section of the left panel is now tinted see-through, and the picture of the panel shows, as on the site. The picture of Spectrum behind its section has moved into the corner, as those of Compass and Sextant.
@@ -3287,11 +4281,15 @@ Drop-down lists no longer change their value when the mouse wheel or the trackpa
 
 ## 0.202.7 — 17 November 2026
 
+### Compass
+
 - ### 0.202.7 — The list of the project follows the molecule opened
 
 When a molecule of a project is opened not from its list (from the home page, say), the list of the project now marks that very molecule. Before, «New molecule» could stay marked, and a click could not go back to it.
 
 ## 0.202.6 — 16 November 2026
+
+### Compass
 
 - ### 0.202.6 — Style of vectors and planes
 
@@ -3299,11 +4297,15 @@ When a molecule of a project is opened not from its list (from the home page, sa
 
 ## 0.202.5 — 16 November 2026
 
+### Compass
+
 - ### 0.202.5 — «Mirror» in «Geometry», «Isometric» in «View»
 
 «Mirror» moved from «Edit → Copy and paste» to «Edit → Geometry»: it changes the geometry rather than copying. The «View» menu has «Isometric» beside «Perspective» — always one of the two is checked.
 
 ## 0.202.4 — 16 November 2026
+
+### Compass
 
 - ### 0.202.4 — The menu opens its windows again; the Z-matrix can be saved
 
@@ -3311,11 +4313,15 @@ When a molecule of a project is opened not from its list (from the home page, sa
 
 ## 0.202.3 — 16 November 2026
 
+### Compass
+
 - ### 0.202.3 — Atoms, fragments and molecules
 
 The submenu «Edit → Atoms and fragments» is now called «Atoms, fragments and molecules»: «Add a molecule» is in it too.
 
 ## 0.202.2 — 16 November 2026
+
+### Compass
 
 - ### 0.202.2 — «Add a molecule» in Edit
 
@@ -3324,12 +4330,16 @@ The submenu «Edit → Atoms and fragments» is now called «Atoms, fragments an
 
 ## 0.202.1 — 16 November 2026
 
+### Compass
+
 - ### 0.202.1 — A «View» button
 
 The modes above the model got a button of their own for viewing and selecting — an arrow, first in the row. Before, you came back to viewing by releasing the pencil or the arrows; now it is plain which mode is on.
 
 
 ## 0.202.0 — 16 November 2026
+
+### Compass
 
 - ### 0.202.0 — My molecules
 
@@ -3338,12 +4348,16 @@ Molecules can now be kept, as fragments are: right click on an atom — «Keep t
 
 ## 0.201.3 — 16 November 2026
 
+### Compass
+
 - ### 0.201.3 — «Best view»
 
 The button above the model that turns the molecule to a convenient side is now called «Best view», as in the View menu — so that it is not confused with «Tidy the geometry», which moves atoms. «Center» still only brings the molecule back to the middle without turning it.
 
 
 ## 0.201.2 — 16 November 2026
+
+### Compass
 
 - ### 0.201.2 — The second new molecule stays too
 
@@ -3352,12 +4366,16 @@ When a project took the name of its first molecule, its folder was renamed — a
 
 ## 0.201.1 — 16 November 2026
 
+### Compass
+
 - ### 0.201.1 — New molecules and empty projects
 
 A molecule drawn in a new empty project no longer vanishes when you press «New molecule» — it becomes the first molecule of the project and is named by its formula, not «New molecule». The empty row «New molecule» can be removed from the list without an error. And empty projects — «+» tabs where nothing appeared — no longer leave folders in Projects.
 
 
 ## 0.201.0 — 16 November 2026
+
+### Compass
 
 - ### 0.201.0 — «New molecule» adds a molecule to the project
 
@@ -3366,12 +4384,16 @@ A molecule drawn in a new empty project no longer vanishes when you press «New 
 
 ## 0.200.3 — 16 November 2026
 
+### Compass
+
 - ### 0.200.3 — «Delete the molecule» is always there
 
 The item «Delete the molecule» of the atom menu (right click) is now there also when the model holds a single molecule — the model becomes empty, and «Edit → Undo» brings it back.
 
 
 ## 0.200.2 — 16 November 2026
+
+### Program
 
 - ### 0.200.2 — The folder of a saved project opens
 
@@ -3380,12 +4402,16 @@ The item «Delete the molecule» of the atom menu (right click) is now there als
 
 ## 0.200.1 — 16 November 2026
 
+### Compass and Sextant
+
 - ### 0.200.1 — The mouse wheel does not change the settings
 
 Scrolling the Settings window with the mouse wheel used to change the list or number under the pointer. That is how the scheme «Presentation» (black background) was chosen for the start without anyone noticing, and how the bond factor and the order threshold moved. Now the wheel scrolls the window, and a field changes only after a click in it. If Presentation opens for you too, choose «As last time» in «Settings → Model look», and press «Defaults» in «Bonds and steps».
 
 
 ## 0.200.0 — 16 November 2026
+
+### Program
 
 - ### 0.200.0 — A home page without the greeting, the Atlas apart
 
@@ -3396,11 +4422,15 @@ In the left panel a line sets the Atlas apart from the sections of the program, 
 
 ## 0.199.4 — 16 November 2026
 
+### Program
+
 - ### 0.199.4 — Quill at full height in the question windows
 
 In windows such as «Unsaved project» Quill now stands at the left the whole height of the window, with the question and the buttons to her right. The window is no taller: Quill fits the text, not the text her.
 
 ## 0.199.3 — 16 November 2026
+
+### Program
 
 - ### 0.199.3 — The compass of waiting as on the icon
 
@@ -3408,11 +4438,15 @@ The compass that turns while the program or the site is calculating is now drawn
 
 ## 0.199.2 — 16 November 2026
 
+### Compass
+
 - ### 0.199.2 — A drawn molecule at the centre of its coordinates
 
 The first atom put in the empty field is the origin (0, 0, 0) wherever you click; then the origin is the middle of the bond, then the centre of the whole molecule, and the view turns about it. The model does not jump on the screen. A molecule from the library appears where you click. A structure opened from a file keeps its coordinates.
 
 ## 0.199.1 — 16 November 2026
+
+### Program
 
 - ### 0.199.1 — Quill stands on the floor
 
@@ -3420,11 +4454,15 @@ Under Quill's feet and the things beside her there is now a hatched floor, as in
 
 ## 0.199.0 — 16 November 2026
 
+### Compass
+
 - ### 0.199.0 — IGMH: who interacts with whom
 
 A new analysis of the weak interactions between molecules — IGMH. Its surface shows only what lies between the molecules, and a table tells which atom pairs give the interaction the most: in the water dimer almost half comes from the H···O pair of the hydrogen bond.
 
 ## 0.198.0 — 16 November 2026
+
+### Compass
 
 - ### 0.198.0 — NCI names the interactions
 
@@ -3432,11 +4470,15 @@ Under the NCI plot there is now a table: every spot of the surface is its own ro
 
 ## 0.197.1 — 15 November 2026
 
+### Program
+
 - ### 0.197.1 — divisions on the compass
 
 The ring of the waiting compass now has its divisions, as on the icon of the program.
 
 ## 0.197.0 — 15 November 2026
+
+### Program
 
 - ### 0.197.0 — the compass with inertia
 
@@ -3444,11 +4486,15 @@ While the program waits, the compass now starts slowly, speeds up, slows down an
 
 ## 0.196.0 — 15 November 2026
 
+### Program
+
 - ### 0.196.0 — the name like the icon
 
 The letter A now holds the needle of the compass, Z ends in an arrow like the golden arrow of the icon, and the star is golden.
 
 ## 0.195.0 — 15 November 2026
+
+### Program
 
 - ### 0.195.0 — Quail looks to the left
 
@@ -3456,11 +4502,15 @@ Quail with the magnifier in the empty Spectrum and Quail counting a calculation 
 
 ## 0.194.0 — 15 November 2026
 
+### Program
+
 - ### 0.194.0 — Azimuth on Linux
 
 The program can be installed on Linux (x86_64, Ubuntu 22.04 and newer): `./Launch-Linux.sh` in a terminal, and `./Launch-Linux.sh --install-desktop` adds it to the menu of applications.
 
 ## 0.193.1 — 15 November 2026
+
+### Program
 
 - ### 0.193.1 — fewer molecules, scattered
 
@@ -3468,11 +4518,15 @@ There are fewer drawings on the left panel, they are scattered more freely and d
 
 ## 0.193.0 — 15 November 2026
 
+### Program
+
 - ### 0.193.0 — molecules all along the panel
 
 Thin drawings of molecules now run in the background of the left panel — from the name down to the very bottom, both in the narrow rail and in the open part; three cells of crystals are among them.
 
 ## 0.192.6 — 15 November 2026
+
+### Spectrum
 
 - ### 0.192.6 — the same proportions
 
@@ -3481,12 +4535,16 @@ The cards of the Spectrum of a crystal share the width as those of a molecule: t
 
 ## 0.192.5 — 15 November 2026
 
+### Spectrum
+
 - ### 0.192.5 — the Spectrum of a crystal as that of a molecule
 
 The Spectrum of a crystal is now built as that of a molecule: the tabs on the top of the frame, the table of the steps on the left, the plots of the optimization on the right, and for an energy or before any calculation — Quill with a hint; the calculation and its result are at the foot. Switching the tabs of the projects in Spectrum no longer takes you to Compass.
 
 
 ## 0.192.4 — 15 November 2026
+
+### Atlas
 
 - ### 0.192.4 — the Atlas in the theme of the program
 
@@ -3495,12 +4553,16 @@ The item «Atlas» opens the site in the same theme as the program: a dark site 
 
 ## 0.192.3 — 15 November 2026
 
+### Spectrum
+
 - ### 0.192.3 — an energy has a tab too
 
 An energy calculation of a crystal opened in Spectrum as an empty frame: only an optimization had a tab. Now the first tab «Energy and steps» is always there — for an energy it holds a row with the energy and the cell, for an optimization the plots and the steps.
 
 
 ## 0.192.2 — 15 November 2026
+
+### Spectrum
 
 - ### 0.192.2 — just as for a molecule
 
@@ -3509,12 +4571,16 @@ The empty Spectrum of a crystal is now arranged exactly as that of a molecule: a
 
 ## 0.192.1 — 15 November 2026
 
+### Spectrum
+
 - ### 0.192.1 — the empty Spectrum of a crystal
 
 While a crystal has no calculations, Spectrum looks as it does for a molecule: me with my magnifier in the middle and a hint where to compute.
 
 
 ## 0.192.0 — 15 November 2026
+
+### Compass
 
 - ### 0.192.0 — continue with a crystal
 
@@ -3523,12 +4589,16 @@ The home page now has two Compass cards: «Molecule» and «Crystal» — each b
 
 ## 0.191.0 — 15 November 2026
 
+### Program
+
 - ### 0.191.0 — I got smaller
 
 In question windows I am small now and stand beside the headline, and the text runs under us the whole width — the windows are no longer empty. And the blue strip stayed only on my tip clouds; I took it off the windows.
 
 
 ## 0.190.0 — 15 November 2026
+
+### Compass
 
 - ### 0.190.0 — delete a whole molecule
 
@@ -3537,12 +4607,16 @@ When the model has several molecules, a right click on any atom now offers «Del
 
 ## 0.189.2 — 15 November 2026
 
+### Compass
+
 - ### 0.189.2 — even fields
 
 The fields of the crystal calculation setup now stand exactly where those of a molecule do. And in the program list of a new project a thin line, not an empty row, separates the programs for molecules from those for crystals.
 
 
 ## 0.189.1 — 15 November 2026
+
+### Compass
 
 - ### 0.189.1 — a drawn molecule is not lost
 
@@ -3551,12 +4625,16 @@ If you drew a molecule outside a project and went to another tab, the «New proj
 
 ## 0.189.0 — 15 November 2026
 
+### Compass and Sextant
+
 - ### 0.189.0 — antiferromagnets
 
 NiO, MnO, FeO are antiferromagnets: half of the metal atoms point their spin up, half down. Now this is switched on in «Additional settings…»: a spin-polarized calculation, the order antiferromagnetic. The program splits the atoms into two sublattices itself and says if the cell is too small for that. And if such a crystal is started without spin, Quail asks whether it is meant so.
 
 
 ## 0.188.2 — 15 November 2026
+
+### Compass
 
 - ### 0.188.2 — the settings of one crystal
 
@@ -3565,12 +4643,16 @@ The U of nickel from a NiO calculation no longer passes to the silicon of the ne
 
 ## 0.188.1 — 15 November 2026
 
+### Program
+
 - ### 0.188.1 — tabs during a calculation
 
 If you open another crystal tab during a calculation, Sextant no longer mixes up the picture: the page keeps the crystal being computed, with a line saying why. When the calculation ends, the page goes to the crystal of the open tab by itself.
 
 
 ## 0.188.0 — 15 November 2026
+
+### Compass
 
 - ### 0.188.0 — a crystal is set up like a molecule
 
@@ -3579,12 +4661,16 @@ The calculation setup of a crystal is now arranged as that of a molecule: name, 
 
 ## 0.187.0 — 15 November 2026
 
+### Compass
+
 - ### 0.187.0 — crystal analysis — in Compass
 
 Sextant sets up and runs a calculation, and it is examined in Compass and Spectrum — for a crystal now as for a molecule. The Multiwfn buttons left the Sextant page; after a calculation «Go to Compass» and «Go to Spectrum» appear: the charges and the AIM bonds are there.
 
 
 ## 0.186.2 — 15 November 2026
+
+### Sextant and Compass
 
 - ### 0.186.2 — the buttons wrap
 
@@ -3593,12 +4679,16 @@ After a CP2K calculation the Multiwfn buttons and the long file path stretched t
 
 ## 0.186.1 — 15 November 2026
 
+### Sextant
+
 - ### 0.186.1 — CP2K computes again
 
 Since 13 November CP2K refused to read the input file: version 2026.2 moved the projected density of states to another section, and the program wrote it the old way. Fixed — crystal calculations in CP2K start, and the PDOS is printed again.
 
 
 ## 0.186.0 — 15 November 2026
+
+### Compass and Sextant
 
 - ### 0.186.0 — GFN1-xTB for crystals
 
@@ -3607,12 +4697,16 @@ In CP2K you can now choose GFN1-xTB — a semiempirical method hundreds of times
 
 ## 0.185.0 — 15 November 2026
 
+### Sextant
+
 - ### 0.185.0 — hybrid functionals
 
 PBE0 and HSE06 appeared in Quantum ESPRESSO. They give the band gap more honestly — PBE underestimates it noticeably — but take tens of times longer. The energy only for now: pw.x cannot do the forces and the optimization of hybrids with the SSSP pseudopotentials.
 
 
 ## 0.184.0 — 15 November 2026
+
+### Sextant
 
 - ### 0.184.0 — DFT+U
 
@@ -3621,12 +4715,16 @@ For transition-metal oxides PBE nearly closes the gap — for NiO, MnO and FeO i
 
 ## 0.183.0 — 15 November 2026
 
+### Sextant
+
 - ### 0.183.0 — the functionals of CP2K
 
 CP2K got a choice of functional too: PBE, PBEsol, revPBE and BLYP; the D3 correction follows the one chosen. DZVP-MOLOPT and TZVP-MOLOPT joined the basis sets. And a mistake is fixed: TZV2P was offered for sodium, magnesium and aluminium, but CP2K has none for them.
 
 
 ## 0.182.0 — 15 November 2026
+
+### Sextant
 
 - ### 0.182.0 — new functionals for crystals
 
@@ -3635,12 +4733,16 @@ For Quantum ESPRESSO a functional can now be chosen: PBEsol when exact lattice p
 
 ## 0.181.0 — 14 November 2026
 
+### Compass
+
 - ### 0.181.0 — what the energy of a pair is made of
 
 The pair energies of a crystal are now split into electrostatics, dispersion, repulsion and the rest — you see at once where a hydrogen bond holds and where a stack of rings. And salts are no longer taken as neutral: the window recognizes the ions by the formula and lets you correct the charges.
 
 
 ## 0.180.0 — 14 November 2026
+
+### Compass
 
 - ### 0.180.0 — COD search by cell
 
@@ -3649,12 +4751,16 @@ The COD window searches by the cell parameters too: «As the open one» puts in 
 
 ## 0.179.0 — 14 November 2026
 
+### Compass
+
 - ### 0.179.0 — anomalous scattering
 
 The diffraction pattern window has the checkbox «Anomalous scattering»: the atoms scatter with the f′ and f″ corrections at the line of the chosen tube. For organic compounds the difference is hardly seen, but iron with a cobalt tube changes the intensities noticeably.
 
 
 ## 0.178.0 — 14 November 2026
+
+### Compass
 
 - ### 0.178.0 — click a bond
 
@@ -3663,12 +4769,16 @@ The dashed line of a hydrogen bond on the model now answers a click: its atoms, 
 
 ## 0.177.0 — 14 November 2026
 
+### Compass
+
 - ### 0.177.0 — what P2₁/c means
 
 The Crystal window has the button «What does … mean»: it takes the space-group symbol apart letter by letter — which lattice, where the screw axis is and where the plane glides. And the checkbox «Bravais lattice nodes» shows the lattice itself on the model — with the centring nodes.
 
 
 ## 0.176.0 — 14 November 2026
+
+### Compass
 
 - ### 0.176.0 — a molecule can be printed
 
@@ -3677,12 +4787,16 @@ The Crystal window has the button «What does … mean»: it takes the space-gro
 
 ## 0.175.0 — 14 November 2026
 
+### Compass
+
 - ### 0.175.0 — the shape of the Hirshfeld surface
 
 The Hirshfeld surface can now be coloured by the shape index and the curvedness. Bumps are blue, hollows where a neighbour atom fits in are red; red-and-blue «bow ties» give away a π–π stack, and the curvedness shows the flat faces by which molecules lie on one another.
 
 
 ## 0.174.1 — 14 November 2026
+
+### Compass
 
 - ### 0.174.1 — crystals too
 
@@ -3691,12 +4805,16 @@ An opened CIF that was not computed no longer leaves a folder in «Projects/Crys
 
 ## 0.174.0 — 14 November 2026
 
+### Compass
+
 - ### 0.174.0 — look and not keep
 
 Opened a molecule just to look — after closing it leaves no trace in «Projects»: a project is kept only if you changed or computed something in it. And the point group can now be found in the «Tools» menu too, without hunting for the button in the corner.
 
 
 ## 0.173.2 — 14 November 2026
+
+### Compass
 
 - ### 0.173.2 — a hint of the diffraction pattern
 
@@ -3705,12 +4823,16 @@ If the indices of the preferred orientation are written wrongly, the diffraction
 
 ## 0.173.1 — 14 November 2026
 
+### Program
+
 - ### 0.173.1 — small things from a tester's report
 
 The arrows at the top left say that they switch the sections, and undoing an edit is ⌘Z. A molecule stays noticeably sharper while it is turned and zoomed. After the calculation programs are installed you see the folder they went to.
 
 
 ## 0.173.0 — 14 November 2026
+
+### Program
 
 - ### 0.173.0 — the theme as in the system
 
@@ -3719,12 +4841,16 @@ The arrows at the top left say that they switch the sections, and undoing an edi
 
 ## 0.172.2 — 14 November 2026
 
+### Compass
+
 - ### 0.172.2 — simple molecules in the examples
 
 «File → Open an example…» has a folder 0-molecules: water, methane, ammonia and benzene — to get to know Compass starting from the simplest. Their point groups are C₂v, T_d, C₃v and D₆h.
 
 
 ## 0.172.1 — 14 November 2026
+
+### Program
 
 - ### 0.172.1 — after the first tester's report
 
@@ -3733,12 +4859,16 @@ Thanks to the first tester! No more error window when the pointer is over «Atom
 
 ## 0.172.0 — 14 November 2026
 
+### Compass
+
 - ### 0.172.0 — pair energies and the framework
 
 «Crystal → Pair energies and framework (xtb)…»: how strongly a molecule is bound to each neighbour, the lattice energy and the «energy framework» on the model — thick blue lines between the centres of the molecules show where the crystal has strong columns, layers or a 3-D network. Calculated in xtb in seconds.
 
 
 ## 0.171.0 — 14 November 2026
+
+### Compass
 
 - ### 0.171.0 — crystals from COD
 
@@ -3747,12 +4877,16 @@ Thanks to the first tester! No more error window when the pointer is over «Atom
 
 ## 0.170.0 — 14 November 2026
 
+### Compass
+
 - ### 0.170.0 — the network by layers
 
 The contact network of the Contacts window can now be grown layer by layer and built only from the selected rows of the table: you see where a chain or a layer of one chosen bond goes.
 
 
 ## 0.169.0 — 14 November 2026
+
+### Compass
 
 - ### 0.169.0 — the Hirshfeld surface
 
@@ -3761,12 +4895,16 @@ The contact network of the Contacts window can now be grown layer by layer and b
 
 ## 0.168.0 — 14 November 2026
 
+### Compass
+
 - ### 0.168.0 — a pattern closer to the instrument
 
 In the powder pattern window you can now add the second line of the tube, Kα₂ — the peaks split in two, as on a real copper tube; set the peak widths by Caglioti so that they widen towards high angles, and the step of the curve; and take texture into account by March–Dollase — when plates lie flat in the holder and some peaks are higher than they should be. The comparison with a measured pattern uses the same peak shape.
 
 
 ## 0.167.0 — 14 November 2026
+
+### Program
 
 - ### 0.167.0 — an error can be sent to the author
 
@@ -3775,12 +4913,16 @@ If something breaks, the error window has a button «Send to the author…»: th
 
 ## 0.166.0 — 14 November 2026
 
+### Program
+
 - ### 0.166.0 — Azimuth in one file
 
 The Mac now has a disk image: «Azimuth» is dragged into «Applications» and opens like any application — without Python and a folder of sources. Windows already had such an installer. The builds are not signed yet: at the first start the system will ask whether you trust the program.
 
 
 ## 0.165.0 — 14 November 2026
+
+### Compass
 
 - ### 0.165.0 — the network of stacks
 
@@ -3789,12 +4931,16 @@ The Mac now has a disk image: «Azimuth» is dragged into «Applications» and o
 
 ## 0.164.0 — 14 November 2026
 
+### Compass
+
 - ### 0.164.0 — second-level graph sets
 
 «Contacts» has a second table: which patterns hydrogen bonds of two different kinds make together. Two independent acid molecules that give only D and D apart close the familiar R²₂(8) ring together; the bonds that link the dimers show as second-level chains and rings.
 
 
 ## 0.163.1 — 14 November 2026
+
+### Program
 
 - ### 0.163.1 — a new address for letters
 
@@ -3803,12 +4949,16 @@ You can now write to the author at contact@azimuth-chem.com — it is shown in �
 
 ## 0.163.0 — 14 November 2026
 
+### Compass
+
 - ### 0.163.0 — the molecular shell
 
 «Crystal → Molecular shell…» puts a molecule and all its neighbours on the model — those closer than a given distance or touching it with their van der Waals spheres. Their number is the molecular coordination number (14 within 4 Å for benzoic acid), and the table gives each neighbour its symmetry code and shortest contact. The centre is the molecule whose atom is selected on the model.
 
 
 ## 0.162.0 — 14 November 2026
+
+### Compass
 
 - ### 0.162.0 — hydrogen bonds as in a paper
 
@@ -3817,12 +4967,16 @@ The «Contacts» window of a crystal has a button «Table for a paper…»: the 
 
 ## 0.161.0 — 14 November 2026
 
+### Program
+
 - ### 0.161.0 — the program got lighter
 
 The Atlas has moved to the site for good: its window and the built-in Chromium browser are gone from the program, so a new installation is much smaller. The «Atlas» item still opens it on the site.
 
 
 ## 0.160.1 — 13 November 2026
+
+### Compass
 
 - ### 0.160.1 — «Back» no longer stops by Compass
 
@@ -3831,12 +4985,16 @@ If you go from Sextant to «Compass · Crystal», the «Back» button now return
 
 ## 0.160.0 — 13 November 2026
 
+### Atlas
+
 - ### 0.160.0 — the Atlas moved to the site
 
 The Atlas now lives on the site azimuth-chem.com: the «Atlas» item of the panel and its card on the home page open it in a browser, in the language of the program. «Open in Compass» on a topic page still opens the molecule here. My tips stayed on the site, and «Continue» with the last topic is at the start of the Atlas overview. Many sections of the manual now link to the right topics of the Atlas.
 
 
 ## 0.159.0 — 13 November 2026
+
+### Compass
 
 - ### 0.159.0 — frequencies and critical points of a crystal
 
@@ -3845,12 +5003,16 @@ The Γ-point frequencies (CP2K) are in the «Frequencies» left panel, and the a
 
 ## 0.158.1 — 13 November 2026
 
+### Program
+
 - ### 0.158.1 — a smooth waiting compass
 
 The golden arc of the waiting compass now fills during one turn of the needle and empties just as smoothly during the next — without a jump.
 
 
 ## 0.158.0 — 13 November 2026
+
+### Compass
 
 - ### 0.158.0 — comparing packings and hkl planes
 
@@ -3859,12 +5021,16 @@ The golden arc of the waiting compass now fills during one turn of the needle an
 
 ## 0.157.0 — 13 November 2026
 
+### Compass
+
 - ### 0.157.0 — hydrogens, cell setting, planes
 
 Contacts are found with the H atoms at neutron distances; «Crystal → Cell setting…» shows the crystal in another setting of the group (P 21/c ↔ P 21/n) or in the reduced cell; planes through groups of atoms work in «Crystal» too.
 
 
 ## 0.156.0 — 13 November 2026
+
+### Compass
 
 - ### 0.156.0 — comparison with an experimental powder pattern
 
@@ -3873,12 +5039,16 @@ An experimental powder pattern is now compared with the calculated one: the back
 
 ## 0.155.0 — 13 November 2026
 
+### Compass
+
 - ### 0.155.0 — the shape of a crystal
 
 «Crystal → Crystal shape (BFDH)…»: the faces of a crystal from its interplanar spacings — why salt grows as octahedra and cubes and benzoic acid as plates.
 
 
 ## 0.154.0 — 13 November 2026
+
+### Compass
 
 - ### 0.154.0 — voids of a crystal
 
@@ -3887,12 +5057,16 @@ An experimental powder pattern is now compared with the calculated one: the back
 
 ## 0.153.1 — 13 November 2026
 
+### Compass
+
 - ### 0.153.1 — icons of the crystal buttons
 
 The Multiwfn and PDOS buttons on the crystal pages show their icons again.
 
 
 ## 0.153.0 — 13 November 2026
+
+### Compass
 
 - ### 0.153.0 — exporting a crystal
 
@@ -3901,12 +5075,16 @@ The Multiwfn and PDOS buttons on the crystal pages show their icons again.
 
 ## 0.152.0 — 13 November 2026
 
+### Compass
+
 - ### 0.152.0 — density and ELF of a crystal
 
 «Compass · Crystal» has «Calculation → Electron density on the model» and «ELF on the model»: a surface from the CP2K wave function over the whole model of the crystal.
 
 
 ## 0.151.0 — 13 November 2026
+
+### Compass
 
 - ### 0.151.0 — PDOS of a crystal
 
@@ -3915,12 +5093,16 @@ The Spectrum of a crystal has the density of states projected on the elements an
 
 ## 0.150.0 — 13 November 2026
 
+### Compass
+
 - ### 0.150.0 — the Brillouin zone and crystal labels
 
 «Crystal → Brillouin zone…» — the first zone, the high-symmetry points and the band path, turned with the mouse. «Crystal → Labels on the model» — oxidation states, bond valence sums, fractional coordinates, multiplicity and site symmetry on the atoms.
 
 
 ## 0.149.0 — 13 November 2026
+
+### Compass
 
 - ### 0.149.0 — analysis of a crystal structure
 
@@ -3929,12 +5111,16 @@ The Spectrum of a crystal has the density of states projected on the elements an
 
 ## 0.148.0 — 13 November 2026
 
+### Compass
+
 - ### 0.148.0 — crystal menus
 
 «Compass · Crystal» has new menus «Crystal» (facts, a block of cells, view, contacts, powder pattern) and «Calculation» (Sextant, optimization steps, charges, AIM bonds, Spectrum) — with icons.
 
 
 ## 0.147.1 — 13 November 2026
+
+### Program
 
 - ### 0.147.1 — the compass in the waiting note
 
@@ -3943,12 +5129,16 @@ The compass with its needle is now also in the note of long operations with «Es
 
 ## 0.147.0 — 13 November 2026
 
+### Compass and Spectrum
+
 - ### 0.147.0 — a crystal in Compass and Spectrum
 
 The atomic charges of a crystal (CM5, Hirshfeld) are now written right on the model in Compass, as for a molecule. Spectrum shows crystal calculations: the optimization plots (the energy and the cell by steps), bands and density of states, charges and AIM bonds.
 
 
 ## 0.146.2 — 13 November 2026
+
+### Sextant and Compass
 
 - ### 0.146.2 — crystal analysis buttons
 
@@ -3957,12 +5147,16 @@ The crystal page of Sextant has the buttons «Bonds by AIM» and «Charges» for
 
 ## 0.146.1 — 13 November 2026
 
+### Compass
+
 - ### 0.146.1 — the crystal page
 
 Sextant chooses the program of the last crystal calculation by itself and shows its summary with the analysis buttons; the formula in the card is the crystal's (CsCl), and «auto» in the occupations says whether it is an insulator or a metal.
 
 
 ## 0.146.0 — 13 November 2026
+
+### Compass
 
 - ### 0.146.0 — calculations in a crystal project
 
@@ -3971,12 +5165,16 @@ An opened crystal project shows the steps of its last optimization at once — y
 
 ## 0.145.1 — 13 November 2026
 
+### Compass
+
 - ### 0.145.1 — choosing a project file
 
 «Open project…» again lets you choose the project file project.qcc, opening right in the folder of molecular or crystal projects.
 
 
 ## 0.145.0 — 13 November 2026
+
+### Program
 
 - ### 0.145.0 — a compass instead of a spinner
 
@@ -3985,12 +5183,16 @@ While the program calculates or loads, the compass from the Azimuth logo turns i
 
 ## 0.144.0 — 13 November 2026
 
+### Compass
+
 - ### 0.144.0 — a project names itself
 
 If a project has not been named, it is called after its first molecule — «Water», «Water and 2 more» — and so is its folder. A name given when saving stays.
 
 
 ## 0.143.1 — 13 November 2026
+
+### Compass
 
 - ### 0.143.1 — project folders
 
@@ -3999,12 +5201,16 @@ If a project has not been named, it is called after its first molecule — «Wat
 
 ## 0.143.0 — 13 November 2026
 
+### Compass
+
 - ### 0.143.0 — the «Open project» window
 
 «Open project…» shows the folder of projects at once: molecular and crystal projects on separate tabs, with their contents and the date of change; empty drafts are hidden.
 
 
 ## 0.142.1 — 13 November 2026
+
+### Compass
 
 - ### 0.142.1 — projects from the crystal mode
 
@@ -4013,12 +5219,16 @@ The «File» menu of «Compass · Crystal» has «Open project…», «New resea
 
 ## 0.142.0 — 13 November 2026
 
+### Compass
+
 - ### 0.142.0 — atomic charges of a crystal
 
 After a CP2K calculation you can compute the atomic charges (CM5 and Hirshfeld) in Multiwfn. The summary of the last crystal calculation is seen after a restart of the program too, together with the analysis buttons.
 
 
 ## 0.141.0 — 12 November 2026
+
+### Compass
 
 - ### 0.141.0 — AIM bonds of a crystal
 
@@ -4027,12 +5237,16 @@ After a crystal calculation in CP2K the button «Bonds by AIM» runs Multiwfn an
 
 ## 0.140.1 — 12 November 2026
 
+### Compass
+
 - ### 0.140.1 — a crystal wave function for Multiwfn
 
 After a CP2K calculation Azimuth prepares a wave function file that Multiwfn reads as a periodic system: with the cell and the charges of the pseudopotentials.
 
 
 ## 0.140.0 — 12 November 2026
+
+### Compass
 
 - ### 0.140.0 — crystal optimization step by step
 
@@ -4041,12 +5255,16 @@ The optimization steps of a crystal are seen in Compass as for a molecule: where
 
 ## 0.139.1 — 12 November 2026
 
+### Sextant and Compass
+
 - ### 0.139.1 — optimization with the cell in CP2K
 
 An optimization with the cell no longer stops at the input file in CP2K 2026; CP2K errors appear in the calculation card in plain words.
 
 
 ## 0.139.0 — 12 November 2026
+
+### Sextant
 
 - ### 0.139.0 — the progress of a crystal calculation
 
@@ -4055,12 +5273,16 @@ During a CP2K or Quantum ESPRESSO calculation the card shows the SCF step, the e
 
 ## 0.138.9 — 12 November 2026
 
+### Sextant
+
 - ### 0.138.9 — CP2K checked with a real calculation
 
 The first CP2K calculation on a Mac is read correctly. «+» in «Compass · Crystal» no longer switches to «Molecule», and Spectrum opened from a crystal project no longer makes an empty project.
 
 
 ## 0.138.8 — 12 November 2026
+
+### Sextant
 
 - ### 0.138.8 — the server window does not freeze on a slow DNS
 
@@ -4069,12 +5291,16 @@ The check «does the server answer?» keeps to its time even when the name looku
 
 ## 0.138.7 — 12 November 2026
 
+### Compass
+
 - ### 0.138.7 — a crystal opens faster
 
 The check of the space group of a CIF file is done in integers instead of fractions — the same result several times faster.
 
 
 ## 0.138.6 — 12 November 2026
+
+### Program
 
 - ### 0.138.6 — the window opens faster
 
@@ -4083,12 +5309,16 @@ The style of the window is applied once at start, not twice.
 
 ## 0.138.5 — 12 November 2026
 
+### Compass
+
 - ### 0.138.5 — a molecule tab without a project does not vanish
 
 A molecule not yet saved into a project keeps its «New project» tab both in «Compass · Crystal» and in Sextant; a click on it brings you back to the molecule.
 
 
 ## 0.138.4 — 12 November 2026
+
+### Compass
 
 - ### 0.138.4 — a project has no kind until its first file
 
@@ -4097,12 +5327,16 @@ A new project has no icon while it is empty; Sextant offers it both the molecula
 
 ## 0.138.3 — 12 November 2026
 
+### Sextant
+
 - ### 0.138.3 — CP2K on a Mac from the install menu
 
 On a Mac CP2K is installed from «Install calculation programs…» through Homebrew; Homebrew itself is needed (brew.sh). There is no CP2K build for Windows — crystals are calculated on a server.
 
 
 ## 0.138.2 — 12 November 2026
+
+### Compass
 
 - ### 0.138.2 — the icon of a project's kind
 
@@ -4111,6 +5345,8 @@ The project tab shows what is inside: a molecule or a crystal icon.
 
 ## 0.138.1 — 12 November 2026
 
+### Compass
+
 - ### 0.138.1 — crystal and molecule projects apart
 
 Going to «Compass · Molecule» from a crystal project opens a «New project» — the molecule does not get into the crystal project. Sextant shows the programs by the kind of project: for a crystal Quantum ESPRESSO and CP2K, for molecules ORCA and the others. The CP2K fields no longer run over each other.
@@ -4118,888 +5354,1330 @@ Going to «Compass · Molecule» from a crystal project opens a «New project» 
 
 ## 0.138.0 — 12 November 2026
 
+### Compass and Sextant
+
 - Crystals have a second program — CP2K. It calculates with Gaussian basis sets and plane waves at the Γ point and is faster than Quantum ESPRESSO on large cells, for example on molecular crystals. It is chosen in the «Program» line of the crystal calculation page. On Linux and on a server CP2K is installed from the program, on a Mac through Homebrew (brew install cp2k).
 
 ## 0.137.0 — 11 November 2026
+
+### Sextant
 
 - Sextant for a crystal now looks the same as for molecules: on the left the calculation setup with the Quantum ESPRESSO settings (k grid, cutoffs, smearing, D3 correction, spin, supercell), on the right the crystal and the start, below the input file, and during the calculation — me, Quail, with its progress. Every open crystal becomes a project of its own, with its tab and a folder where its calculations are kept.
 
 ## 0.136.2 — 11 November 2026
 
+### Atlas
+
 - Atlas: the demonstration of the Hückel method no longer stops with an error, and the demonstration of vibrations really shows the degenerate vibration of SF₆ in its last step.
 
 ## 0.136.1 — 11 November 2026
+
+### Program
 
 - After a change of theme the tabs are no longer cut, and no scroll arrows appear next to them.
 
 ## 0.136.0 — 11 November 2026
 
+### Sextant
+
 - Quantum ESPRESSO calculations can be sent to a server: the calculation window has the choice «Where» — this computer or a server from «Server…». The program puts the pseudopotentials into the calculation folder itself, queues the job in SLURM and shows its progress, as for ORCA. This works on Windows too, where there is no Quantum ESPRESSO build of its own.
 
 ## 0.135.0 — 11 November 2026
+
+### Compass and Sextant
 
 - Quantum ESPRESSO now calculates the band structure and the density of states of a crystal: the program builds the path through the high-symmetry points of the Brillouin zone itself, and the plots open with a button after the calculation. Silicon gets a gap of about 0.57 eV — just what the PBE functional gives (the experiment is 1.12 eV).
 
 ## 0.134.0 — 11 November 2026
 
+### Compass
+
 - The «Contacts» of a crystal now tell type I halogen contacts from type II ones: only type II, when the σ-hole of one atom faces the belt of the other, counts as a true halogen bond. The table got the normalized distance d/Σr and the angles θ1, θ2, and «Show the network» can build a network of halogen and other σ-hole bonds, not only hydrogen bonds.
 
 ## 0.133.1 — 11 November 2026
+
+### Compass
 
 - The examples have a molecular crystal — benzoic acid from the open COD database: it shows O–H···O hydrogen bonds, the R²₂(8) dimer and displacement ellipsoids («File → Open an example…» → 10-crystals).
 
 ## 0.133.0 — 11 November 2026
 
+### Sextant
+
 - Quantum ESPRESSO is in Sextant: the list of programs has «Quantum ESPRESSO (crystal)», and the arrow at the bottom of «Compass · Crystal» leads straight to the calculation of the open crystal. You can still take single molecules out of a crystal: select their atoms and press the same arrow.
 
 ## 0.132.1 — 11 November 2026
+
+### Sextant
 
 - While calculation programs are being installed, the Sextant window shows the installation itself, not «No calculation yet…».
 
 ## 0.132.0 — 11 November 2026
 
+### Compass
+
 - A Quantum ESPRESSO crystal calculation runs in the primitive cell by default: centred lattices (as in NaCl and silicon) have four times fewer atoms, and the energy per formula unit is the same — the calculation is many times faster.
 
 ## 0.131.0 — 11 November 2026
+
+### Compass and Atlas
 
 - The «Open in Compass» buttons are now on the Atlas topics on the site too: press one, and the molecule opens in the installed program. The first time, the browser will ask permission to open Azimuth.
 
 ## 0.130.0 — 11 November 2026
 
+### Compass
+
 - A crystal can now be calculated in Quantum ESPRESSO right from Compass: the window «Calculation in Quantum ESPRESSO…» writes the input file, runs pw.x, shows the energy, the pressure and the gap, and after an optimization opens the new cell. For example, an optimization of silicon with PBE gives a lattice constant of 5.47 Å (the experiment is 5.43).
 
 ## 0.129.0 — 11 November 2026
+
+### Sextant
 
 - Installing Quantum ESPRESSO now also downloads the SSSP pseudopotential library, and the program can write a pw.x input file for a crystal (the cell, the atoms, k-points by the size of the cell, cutoffs from the library). Running it from Sextant is the next step.
 
 ## 0.128.0 — 11 November 2026
 
+### Sextant
+
 - «Install calculation programs» can now install Quantum ESPRESSO too — a program for plane-wave calculations of crystals (macOS and Linux) — into a separate folder, so that its Open MPI does not get in the way of ORCA. This is the first step towards periodic calculations.
 
 ## 0.127.0 — 11 November 2026
+
+### Sextant
 
 - Sextant has a new task «Interaction energy with BSSE (two molecules)»: for a pair of molecules — for example, one cut out of a crystal — the program sets up five ORCA calculations by itself and gives the interaction energy with the Boys–Bernardi counterpoise correction for basis set superposition.
 
 ## 0.126.0 — 11 November 2026
 
+### Compass
+
 - The «Contacts» window of a crystal now finds C–H···π contacts too, and the box «Rings, π–π and C–H···π on the model» in the menu «View of the crystal» shows the ring planes, their centroids, the stacks and C–H···π right on the model.
 
 ## 0.125.0 — 11 November 2026
+
+### Compass
 
 - A crystal can be built not only from whole cells but also by a range of coordinates (for example −0.5…1.5 along a), and the molecules can be coloured by the symmetry operation that makes them: so you see the «herringbone» of a screw axis and the layers of a glide plane.
 
 ## 0.124.0 — 11 November 2026
 
+### Compass
+
 - The «Contacts» window of a crystal now finds the flat rings of molecules and π–π stacks between them: the distance between the centroids, the angle between the planes, the distance to the plane and the offset of the rings.
 
 ## 0.123.0 — 11 November 2026
+
+### Compass
 
 - In the «Contacts» window of a crystal the hydrogen bonds got an Etter graph set: D, S(n), C(n) or R(n) with the numbers of acceptors and hydrogens — for example, R²₂(8) for a carboxylic acid dimer and C(2) for a chain of water molecules.
 
 ## 0.122.0 — 11 November 2026
 
+### Compass
+
 - The «Coordinates» tab of a crystal has a new format «Fractional (CIF)»: the atoms of the model in fractions of the cell with the labels and occupancies from the file — a ready CIF of the block shown, which you can copy or save.
 
 ## 0.121.0 — 11 November 2026
+
+### Program
 
 - Switching between the light and the dark theme is several times faster: the program no longer restyles every element of the interface anew, but keeps both themes in one style sheet and changes only the mark of the windows.
 
 ## 0.120.1 — 10 November 2026
 
+### Compass
+
 - Rebuilding a crystal (another number of cells, a surface, the hydrogen-bond network) no longer asks «Replace structure?» if the atoms were not edited.
 
 ## 0.120.0 — 10 November 2026
+
+### Compass
 
 - A crystal tab now has its own panel: the buttons «Crystal», «View of the crystal» (along the axes, symmetry elements, ellipsoids, polyhedra), «Contacts» and «Powder pattern» above the model, and the arrow at the bottom sends the selected molecules to «Compass · Molecule» for a calculation. The buttons needed only by molecules (charges from a calculation, optimization constraints, the IUPAC name) are hidden for a crystal; editing the atoms stays.
 
 ## 0.119.0 — 10 November 2026
 
+### Compass
+
 - A CIF now opens straight as a model of the crystal — without a window in between: one cell, whole molecules, the group and Z under the model. The window with the building settings, the surface, the contacts and the powder pattern is in «Edit → Crystal…».
 
 ## 0.118.1 — 10 November 2026
+
+### Compass
 
 - The point group button of a crystal tab now names the crystal class — the point group of the crystal from its symmetry operations (for example, C2h = 2/m), as well as the space group and the crystal system, and not the symmetry of a random piece of the structure on the screen.
 
 ## 0.118.0 — 10 November 2026
 
+### Compass
+
 - The «Crystal» window has an X-ray powder pattern with intensities: lines with hkl indices, a choice of radiation, an overlay of an experimental pattern from an .xy file. And a CIF that has only the symbol of the space group without the operations now opens correctly — the operations are taken from the tables of all 230 groups.
 
 ## 0.117.0 — 10 November 2026
+
+### Compass
 
 - Inorganic crystals got coordination polyhedra: a box in the «Crystal» window outlines the metal atoms with the polyhedra of their nearest neighbours — rock salt shows Na octahedra, CsCl shows cubes. So the structure is read at once, without counting bonds.
 
 ## 0.116.0 — 10 November 2026
 
+### Compass
+
 - The «Crystal» window has a number they like to ask in exams: the packing coefficient — what share of the cell the atoms take if counted as van der Waals balls. For molecular crystals it is usually from 0.65 to 0.77, for the closest packing of balls 0.74.
 
 ## 0.115.0 — 10 November 2026
+
+### Compass
 
 - Experimental structures now look as in papers: the box «Displacement ellipsoids (50 %)» draws the thermal ellipsoids from the file around the atoms — stretched where the atom vibrates more.
 
 ## 0.114.0 — 10 November 2026
 
+### Compass
+
 - Disordered crystals no longer look broken: if the file gives the atoms of part of a molecule in two positions, the box «One part of the disorder» places only one of them, not both on top of each other.
 
 ## 0.113.0 — 10 November 2026
+
+### Compass
 
 - You can now take a piece of a crystal for a calculation: select an atom in each molecule you need — for example, in a pair bound by a hydrogen bond — and «Edit → Selected molecules — to a new molecule tab» carries them whole to «Compass · Molecule». From there — straight to Sextant.
 
 ## 0.112.0 — 10 November 2026
 
+### Compass
+
 - The symmetry of a crystal can now be seen, not only read: the box «Symmetry elements» draws the axes, planes and inversion centres in the cell — screw axes and glide planes dashed, with symbols. And the buttons «Along a», «Along b», «Along c» and «Along the normal to (hkl)» set the crystal at once the way textbooks draw it.
 
 ## 0.111.0 — 10 November 2026
+
+### Compass
 
 - A crystal now shows what holds its molecules together: the button «Contacts…» in the «Crystal» window lists the hydrogen bonds and short contacts between molecules with distances and angles, and «Show the hydrogen-bond network» lays out on the model the molecules of the cell together with the neighbours they are bound to.
 
 ## 0.110.0 — 10 November 2026
 
+### Compass
+
 - A crystal in Compass now understands its symmetry: the window shows the space group, the system, the point group and the lattice type, Z, Z′ and the density, and every operation of the file is named in words — where a screw axis runs, where a glide plane lies. And the molecules are no longer cut by the faces of the cell: the box «Whole molecules» places each of them whole.
 
 ## 0.109.4 — 10 November 2026
+
+### Program
 
 - A little faster still: the program opens on the home page, and I start the Atlas — a whole built-in browser — a moment after the window has appeared. If you press «Atlas» at once, it opens without waiting.
 
 ## 0.109.3 — 10 November 2026
 
+### Program
+
 - A second try at a faster start — the first gained nothing: the models of the Atlas were prepared in parallel but still kept the window from being built. Now I take them up only when the window is already open, and the heaviest tables are computed by the first calculation that needs them.
 
 ## 0.109.2 — 10 November 2026
+
+### Program
 
 - The Azimuth window opens faster: it used to wait until the Atlas had prepared all its calculation models, though the first thing you see is the home page. Now the models are prepared aside, and everything is in place by the first calculation in the Atlas.
 
 ## 0.109.1 — 10 November 2026
 
+### Atlas
+
 - The side panel of the Atlas no longer shows the old name «Quantum chemistry Assistant & Solver» — it now says «Quantum chemistry · theory and calculation», as befits Azimuth.
 
 ## 0.109.0 — 10 November 2026
+
+### Sextant
 
 - Now I do not only say what went wrong in a calculation but offer a cure with one button: the SCF did not converge — «Repeat with hard SCF convergence»; the optimization ran out of cycles — «Continue from the last geometry»; there was not enough memory — fewer processes and more memory for each. Press it, and I set the settings myself and run the calculation again.
 
 ## 0.108.81 — 10 November 2026
 
+### Program
+
 - Menu items that cannot be pressed now (for example, populations without a result) are grey. Sextant has a «View» menu.
 
 ## 0.108.80 — 10 November 2026
+
+### Program
 
 - New menus: «Project» in Compass, «Server» in Sextant and «Help» in every section — with the manual, «What's new» and the installation check.
 
 ## 0.108.79 — 10 November 2026
 
+### Program
+
 - On Windows the items of drop-down lists no longer run over each other, and the menu of the method and the basis set closes with a second press.
 
 ## 0.108.78 — 10 November 2026
+
+### Sextant
 
 - «Install calculation programs…» now asks what to install, and the list has MOPAC. What the computer does not have yet is ticked.
 
 ## 0.108.77 — 10 November 2026
 
+### Atlas
+
 - On Windows two open Azimuths no longer get in each other's way in the Atlas: each takes its own port.
 
 ## 0.108.76 — 10 November 2026
+
+### Sextant
 
 - On Windows «Stop» now stops the whole calculation, not only ORCA itself — its parts no longer go on calculating. And the program finds xtb installed through conda by itself.
 
 ## 0.108.75 — 10 November 2026
 
+### Program
+
 - The program now has a license file: all rights reserved, to be used with the permission of the author. Until now that was said nowhere.
 
 ## 0.108.74 — 10 November 2026
+
+### Sextant
 
 - I took out the history of the calculations too: the list, its window, «Open the result», «Folder», «Clear the list». What is left in the part of the window that runs calculations is truly about the calculation itself.
 
 ## 0.108.73 — 10 November 2026
 
+### Program
+
 - My new helper for the programs asked itself for the path of the program, and the tests that put in a fake xtb could not fool it — it found the real one. Now it asks through the common door, as before.
 
 ## 0.108.72 — 10 November 2026
+
+### Sextant
 
 - And the third piece: the installation of the calculation programs — the question, the download from conda-forge, its progress in the calculation window. The part of the window that runs calculations went from 87 links down to 72, and each part taken out has its own short list of what it may touch.
 
 ## 0.108.71 — 10 November 2026
 
+### Sextant
+
 - I took out one more piece: everything that shows and chooses the program of the calculation — its mark, the tick, «Choose…», «Find it yourself», the line «not found». The part of the window that runs calculations now needs 74 things instead of 87.
 
 ## 0.108.70 — 10 November 2026
+
+### Sextant
 
 - I began to untangle the biggest part of the window — the one that runs calculations: it reached for 87 things of the window. Everything that watches the server — the mark «✓ free cores», the check of the connection, the files on the server — is now a part of its own that needs only nine.
 
 ## 0.108.69 — 10 November 2026
 
+### Sextant
+
 - When a queue on the server runs as one job, I now ask about it in one question: how the job is and which calculations have started and ended. If the server got a lot done while the program was closed, I no longer ask it once for every molecule.
 
 ## 0.108.68 — 10 November 2026
+
+### Compass
 
 - By the second measurement choosing a molecule got almost twice as fast. I found one more small thing: at each choice I asked the database of the project fifty-eight times whether it had changed. Now I ask once.
 
 ## 0.108.67 — 10 November 2026
 
+### Compass
+
 - Your measurement showed where the time goes when a molecule is chosen: I read every open tab of the project again, each one three times. Now I read once and remember, and I no longer parse the table of coordinates sixteen times in a row.
 
 ## 0.108.66 — 10 November 2026
+
+### Spectrum and Compass
 
 - I measured your project of 44 molecules: most of the time went into reading the MOPAC results — I checked each of a thousand optimization steps for atoms stuck together. Now I check the first and the last — the biggest output is read in 0.8 s instead of 2.1. And to find the other delays in the window I learned to measure the project itself: run the measurement and I will see where it slows down.
 
 ## 0.108.65 — 10 November 2026
 
+### Compass
+
 - I separated in a tab what it holds from how it is looked at: the history of undo, the pinned measurements, the open drawer of steps now live apart from the molecule and its settings — and a rule makes sure the view never gets into a project or an input file.
 
 ## 0.108.64 — 10 November 2026
+
+### Sextant
 
 - My new helper of the queue was given the whole of me, and the rules of the program do not allow that: each part gets only what it needs. Now it gets exactly the skills of mine it uses.
 
 ## 0.108.63 — 10 November 2026
 
+### Sextant
+
 - I took apart how a queue decides what to calculate next and moved it out of the window: the order — what runs on the server, what was sent, the next row, the search of a conformer, the end — is now checked without the window. Nothing changed for you, but it got harder to break.
 
 ## 0.108.62 — 10 November 2026
+
+### Sextant
 
 - If the connection breaks while I download a big file of orbitals, I no longer put the half of it into the folder of the calculation as if it were ready: I check its size against the server, download it again, and name honestly what never came whole.
 
 ## 0.108.61 — 10 November 2026
 
+### Sextant
+
 - If the server does not answer when you open the program, I no longer give up with an error: the project is open, and I say what I knew last — «running, last answer at 14:02» — and wait for the connection. A job gone from the queue? I do not rush to call it a failure but check three more times. And the same end of a calculation I record once.
 
 ## 0.108.60 — 10 November 2026
+
+### Compass
 
 - I corrected myself: looking for drawn molecules at the exit, I closed the browsing of steps, and the program thought you had changed something — and asked about saving for nothing. It does not any more.
 
 ## 0.108.59 — 10 November 2026
 
+### Compass
+
 - Drew a molecule on the empty tab and closed the program without saving? It is not lost: I put it as a draft into the «Projects» folder, and the home page keeps it for you marked «draft». And an XYZ whose frames are different molecules now opens as a project, like an SDF.
 
 ## 0.108.58 — 10 November 2026
+
+### Compass and Spectrum
 
 - Changed the charge or the geometry of a molecule after its calculation? Now its name in the list gets «≠», and I tell you what changed. I leave the old result alone and never pass it off as a new one: it honestly stays the result of its own calculation until the new one is done.
 
 ## 0.108.57 — 10 November 2026
 
+### Sextant
+
 - The verification found a weak spot of mine: when a job ended and its row was no longer in the queue, I could write its result to the row running now. Not any more — a stranger's job stays nobody's, and the error log gets a note.
 
 ## 0.108.56 — 9 November 2026
+
+### Program
 
 - I tidied up the papers for developers: the version plan no longer waits for stage B, done long ago, the project contracts describe how an optimized geometry becomes the structure of the molecule by itself, and the architecture has a section on projects and calculations.
 
 ## 0.108.55 — 9 November 2026
 
+### Program
+
 - I reread my manual and gasped: forty new things had piled up in «How to view, select and measure». I put them where they belong — there are «Projects», «A queue on a server» and «Files on the server» now — dropped the notes about fixed bugs and corrected Sextant: the orbitals are in the additional settings, and a queue on a server is one job.
 
 ## 0.108.54 — 9 November 2026
+
+### Sextant
 
 - I fixed my test of a calculation on the server: a number of processes already in the field is not an edit by hand, and I rightly put the advice of the server there.
 
 ## 0.108.53 — 9 November 2026
 
+### Compass
+
 - Right-click a molecule in the list of the project — «Calculation folder» opens the folder of its latest calculation.
 
 ## 0.108.52 — 9 November 2026
+
+### Sextant
 
 - The number of processes you set by hand with the server chosen is no longer replaced by my advice — even when the server answers later.
 
 ## 0.108.51 — 9 November 2026
 
+### Spectrum
+
 - Chloride and iodide ions after MOPAC now open: I simply skip the asterisks MOPAC writes for a single atom.
 
 ## 0.108.50 — 9 November 2026
+
+### Sextant and Compass
 
 - An optimization converged, and the molecule of the project gets the optimized geometry by itself: the next calculation, ORCA after MOPAC for example, starts from it. The structure before stays in the history of attempts and in Undo.
 
 ## 0.108.49 — 9 November 2026
 
+### Compass
+
 - While a queue computes the other molecules, the buttons «Atoms», «Bonds» and «Dipole» of Compass now work for a finished molecule of the project: charges, bond orders and the Multiwfn analyses are there at once.
 
 ## 0.108.48 — 9 November 2026
+
+### Sextant
 
 - I made the task setup panel wider and moved the choice of the starting orbitals of ORCA into «More settings» — now everything fits without scrolling.
 
 ## 0.108.47 — 9 November 2026
 
+### Sextant
+
 - Choose the server and I fill «Resources» with the cores and memory free there, as for your computer; I no longer ask before sending. And the settings of ORCA no longer run into each other: when they do not fit, the card scrolls.
 
 ## 0.108.46 — 9 November 2026
+
+### Sextant
 
 - In the batch mode the numbers of the molecules no longer vanish after the ninth: the column «No.» now holds both the tick and two or three digits.
 
 ## 0.108.45 — 9 November 2026
 
+### Program
+
 - On the home page under «Continue» and in «Recent files» a project is now labelled with its name — the one you gave it when saving — not the faceless project.qcc.
 
 ## 0.108.44 — 9 November 2026
+
+### Compass
 
 - When I build a coordination centre, the charge and multiplicity now stay the ones I computed for the complex, not the ones guessed from the formula.
 
 ## 0.108.43 — 9 November 2026
 
+### Compass
+
 - Molecules can be removed from a project: choose them in the list and press Delete or «Remove from project…» in the right-click menu; their calculation files too, if you wish.
 
 ## 0.108.42 — 9 November 2026
+
+### Sextant
 
 - ORCA is found on the server again even when the «Server…» setup lines were written for MOPAC; when the job of a queue cannot start on the server, the reason is shown.
 
 ## 0.108.41 — 9 November 2026
 
+### Compass and Spectrum
+
 - While a queue runs, the blue band shows which molecule is being calculated instead of offering to start the queue again; the calculation window keeps its height from molecule to molecule; the result of each finished molecule appears in Compass (☰) and Spectrum right away.
 
 ## 0.108.40 — 9 November 2026
+
+### Compass
 
 - «Edit → Geometry → Coordination centre…»: a metal and its ligands in an octahedron, tetrahedron, square plane or bipyramid in one step; the charge and multiplicity are set for you.
 
 ## 0.108.39 — 9 November 2026
 
+### Sextant
+
 - Sextant offers GAMESS (US) and NWChem: input files for energy, optimization, frequencies, transition state and TD-DFT (NWChem also NMR), run on this computer. A solvent and constraints are not written for them yet.
 
 ## 0.108.38 — 9 November 2026
+
+### Compass
 
 - The model in the built-in renderer is drawn a little faster still.
 
 ## 0.108.37 — 9 November 2026
 
+### Compass
+
 - Large molecules with atom labels are drawn much faster: the labels are no longer checked one by one against every atom. The theme switches faster too.
 
 ## 0.108.36 — 9 November 2026
+
+### Program
 
 - For development: the measurement script profiles drawing and the theme switch (`--profile`).
 
 ## 0.108.35 — 9 November 2026
 
+### Program
+
 - For development: a script of speed measurements, `tools/bench_workloads.py`.
 
 ## 0.108.34 — 9 November 2026
+
+### Spectrum
 
 - The summary of a result in Spectrum and the checks of the reaction diagram and the Boltzmann shares now rest on the same facts of the output. A file still being written is not used as a key of saved analyses.
 
 ## 0.108.33 — 9 November 2026
 
+### Sextant
+
 - The queue of calculations is more reliable: the result of each calculation goes to its own row, even when another one runs by then, and only once.
 
 ## 0.108.32 — 9 November 2026
+
+### Sextant
 
 - An internal change: the end of a calculation (what came out, what goes to the history and the project, what to open) is now decided apart from the window and only once. Everything works as before; when the connection to the server was lost while sending, the calculation window now shows the message of the server as well.
 
 ## 0.108.31 — 9 November 2026
 
+### Program
+
 - Fixed a new test check: it read the installed libraries too.
 
 ## 0.108.30 — 9 November 2026
+
+### Sextant
 
 - When the connection was lost while a row of a queue was being sent and it is not known whether the server accepted it, the row now says so — «unknown whether the server accepted it», not «error». No repeat is prepared for it until the server is checked: the packages window has a «Check on the server» button. So one calculation is not sent to the server twice.
 
 ## 0.108.29 — 9 November 2026
 
+### Program
+
 - Fixed: since 0.108.28 the buttons of the calculation history window and «Skip», «QTAIM for all», «Descriptors» of the calculation window did nothing.
 
 ## 0.108.28 — 9 November 2026
+
+### Sextant and Spectrum
 
 - Running calculations, the input file and the queues of Sextant, and the «Tools» of Spectrum moved out of the main window. They work as before.
 
 ## 0.108.27 — 9 November 2026
 
+### Compass
+
 - Fixed: since 0.108.25 orbitals, ESP and other surfaces did not open from the electron density window.
 
 ## 0.108.26 — 9 November 2026
+
+### Compass
 
 - Four more parts of Compass moved out of the main window: the coordinates table, the model menus, the density panel and the calculation tools. They work as before.
 
 ## 0.108.25 — 9 November 2026
 
+### Compass
+
 - Five more parts of Compass moved out of the main window: the surfaces and fields, the properties of a result, the opening of files, the «File» menu and the structure menus. They work as before.
 
 ## 0.108.24 — 9 November 2026
+
+### Compass
 
 - Five more parts of Compass moved out of the main window: the steps of a calculation and the conformers, the overlay for comparison, the display schemes, the crystals and the view panel. They work as before.
 
 ## 0.108.23 — 9 November 2026
 
+### Compass
+
 - The selection frame (Shift + drag) takes every atom inside it again, as before 0.108.21.
 
 ## 0.108.22 — 9 November 2026
+
+### Compass
 
 - The blue ring around a selected atom no longer lies over the atoms in front of it: they hide it, as they hide the atom.
 
 ## 0.108.21 — 9 November 2026
 
+### Compass
+
 - The selection frame (Shift + drag) no longer takes atoms hidden behind others — only those you can see. To take every atom inside the frame, hold Alt as well (Option on a Mac).
 
 ## 0.108.20 — 9 November 2026
+
+### Compass
 
 - Five parts of Compass moved out of the main window at once: pictures and GIFs, IUPAC names and InChI, symmetry, selection and your own fragments. Each now lists beforehand what it needs from the window. They work as before.
 
 ## 0.108.19 — 9 November 2026
 
+### Compass
+
 - The ribbons of a protein and the peptide builder moved out of the main window too. They work as before.
 
 ## 0.108.17 — 9 November 2026
+
+### Compass
 
 - Three more parts of Compass moved out of the main window: opening the windows “Path between structures”, “Rotate about a bond” and “Conformer search”. They work as before.
 
 ## 0.108.16 — 9 November 2026
 
+### Compass
+
 - An inner rebuilding: the optimization constraints (“the lock”) are the first part of Compass no longer sewn into the main window — it lives apart and knows of the window only what it needs. They work the same.
 
 ## 0.108.15 — 9 November 2026
+
+### Sextant
 
 - Inner order: the bookkeeping of the end of every row of a queue — the energy, why it failed, the record in the project — is now in the same separate part as for a single calculation, and is checked without the window. Nothing changed on the outside.
 
 ## 0.108.14 — 9 November 2026
 
+### Compass
+
 - I now recognise surfaces, NCI and Multiwfn analyses by the content of the file, not by its name and time: if a file was replaced by another, even of the same size and date, the old picture is not shown. Next to an output of Multiwfn in “Анализ” lies a note of exactly which file it was made from.
 
 ## 0.108.13 — 9 November 2026
+
+### Sextant
 
 - If a calculation on the server failed, I now say what to do next: when the connection broke — check it in the history rather than run it again; when the server refused — check the login or the password. And the bookkeeping of the start and the end of a calculation is now a part of its own that can be checked without the window.
 
 ## 0.108.12 — 9 November 2026
 
+### Spectrum
+
 - I now tell what is known of a result by codes, not only by sentences: “the optimization did not converge” and “the SCF did not converge” also reach the warnings of the reaction diagram and of the Boltzmann shares. And I sort failures into kinds — no connection, no data, damaged, not written — and know for each what may be done next.
 
 ## 0.108.11 — 9 November 2026
+
+### Program
 
 - Inner order: a test now checks that the scientific and service parts of the program do not depend on the window. It found one breach — the plot of the IR spectrum lay among the computing modules; I moved it.
 
 ## 0.108.10 — 9 November 2026
 
+### Sextant
+
 - If you switch “Where to compute” while a queue searches a conformer, the progress of the search no longer jumps into the window of the other place.
 
 ## 0.108.9 — 9 November 2026
+
+### Sextant
 
 - I handle the end of a calculation in the “slot” of the place where it ran — even if another place is chosen at that moment. Nothing changes on the outside; now it is guaranteed.
 
 ## 0.108.8 — 9 November 2026
 
+### Sextant
+
 - An inner rebuilding: the calculation on this computer and the one on a server are now kept as two separate objects, not as values whose meaning depends on the switch “Where to compute”. Nothing changed on the outside.
 
 ## 0.108.7 — 9 November 2026
+
+### Program
 
 - Saving a project became about a third faster: I write into the database only what changed, not the whole history of calculations again.
 
 ## 0.108.6 — 9 November 2026
 
+### Spectrum
+
 - “Energies of several files” now warn the same way as the reaction diagram: if a calculation did not end normally, a structure has an imaginary frequency, or its charge is different or not known — it is written under the table of shares.
 
 ## 0.108.5 — 9 November 2026
+
+### Spectrum
 
 - “Boltzmann shares” no longer drop a line with a typo in silence: I name the line I could not read. And nan or inf instead of an energy is now an error, not a table of nan.
 
 ## 0.108.4 — 9 November 2026
 
+### Program
+
 - If the database of a project is damaged or busy, I say plainly “the project database cannot be read” instead of taking the old copy of a file next to it — stale records of calculations are no longer passed off as real ones.
 
 ## 0.108.3 — 9 November 2026
+
+### Sextant
 
 - The queue of a project lives in its database too, and batch.json next to it stays as a copy for the list “Queues”. The conformers a queue found come to the tab of their molecule — even after a restart of the program.
 
 ## 0.108.2 — 9 November 2026
 
+### Compass
+
 - The result of a calculation of a project molecule now always comes to its own tab — even if you moved to another molecule meanwhile or closed the tab of this one.
 
 ## 0.108.1 — 9 November 2026
+
+### Sextant
 
 - What a project knows of its calculations on the server — the job number, the sending, the link to the molecule, the ledger of analyses — is now in the database of the project too, not in separate files in the calculation folders. I read the old files of that kind and move them myself.
 
 ## 0.108.0 — 9 November 2026
 
+### Program
+
 - A project now keeps its molecules and its history of calculations in an SQLite database (project.sqlite): every change is written whole or not at all. I move an old project myself at its first save and keep its former file as project.qcc.v1-backup. Note: such a project opens only in Azimuth 0.108 or later — update the program of your colleagues.
 
 ## 0.107.7 — 8 November 2026
+
+### Program
 
 - If one project is opened in two Azimuth windows, only the first one writes to it — the second honestly says “read only”. “Save as…” gives the copy of a project its own identifier.
 
 ## 0.107.6 — 8 November 2026
 
+### Sextant
+
 - QTAIM of a queue now works on a copy of the orbital file taken when the analysis starts: if you recalculate a molecule while the analysis runs, the result stays honest. I record every analysis in “Анализ/analyses.json”, and a Multiwfn error no longer looks like a failed calculation.
 
 ## 0.107.5 — 8 November 2026
+
+### Sextant
 
 - A queue sent to the server as one job is no longer doubled when the connection breaks either: I check with the server instead of sending the same calculations one by one. Every calculation of the queue on the server now marks which attempt it belongs to.
 
 ## 0.107.4 — 8 November 2026
 
+### Sextant
+
 - If the connection to the server breaks exactly while a calculation is being queued, I no longer say “error” and no longer queue a second copy. I ask the server whether it accepted the job and keep watching it. If the server does not answer, the calculation history shows “not known whether the server accepted it — check”.
 
 ## 0.107.3 — 8 November 2026
+
+### Compass
 
 - The queue of a project and choosing a molecule in the list take the molecules with their latest edits, even those not saved yet.
 
 ## 0.107.2 — 8 November 2026
 
+### Program
+
 - A new project now lives at once in “Documents/Azimuth/Проекты” under its own name. “Save” only confirms the name, and no second copy of the project appears any more.
 
 ## 0.107.1 — 8 November 2026
+
+### Program
 
 - Each project now has one keeper of its molecules — the session. Saving, export and adding molecules take the data from it instead of guessing by the tab on screen.
 
 ## 0.107.0 — 8 November 2026
 
+### Program
+
 - I have begun a big rebuilding of projects and calculations. So far it is the foundation: I wrote down who owns what and which states a calculation can be in — «connection lost» no longer means «error».
 
 ## 0.106.18 — 8 November 2026
+
+### Sextant
 
 - Ethanol and dimethyl ether share one formula but are different substances. Now I rank a queue as conformers only when you started it from the page «Conformers».
 
 ## 0.106.17 — 8 November 2026
 
+### Compass
+
 - I found why one molecule of your set was left without hydrogens: in the flat drawing the two hydrogens of a ring fusion ran into each other. Now I put them above the plane, as wedges.
 
 ## 0.106.16 — 8 November 2026
+
+### Sextant
 
 - In «Files on the server» several files can now be selected at once, and all the selected ones are deleted, not just the last one. And in a long queue I really keep the molecule being counted now in sight.
 
 ## 0.106.15 — 8 November 2026
 
+### Compass
+
 - A flat drawing of a cage with straight chains — a cryptand, for example — is no longer left without hydrogens: I add them even where the bonds of an atom point exactly at each other.
 
 ## 0.106.14 — 8 November 2026
+
+### Compass
 
 - I no longer pass different molecules of a project off as conformers: after a queue «Go to Compass» opens the project and the list of its molecules, and «Conformers» stays for the structures of one substance.
 
 ## 0.106.13 — 8 November 2026
 
+### Sextant
+
 - If you closed the program in the middle of a queue, after the start I not only watch the server again but also open the project of that queue in Compass — the molecules are there and the results go into them.
 
 ## 0.106.12 — 8 November 2026
+
+### Sextant
 
 - The list of a queue now fits in my card: it takes the room that is left and scrolls the rest. And the molecule I am counting now I always keep in sight.
 
 ## 0.106.11 — 8 November 2026
 
+### Sextant
+
 - While a queue runs and you are in Compass or Spectrum, I no longer pop up after every molecule. I quietly go on counting, and the hourglass shows how things stand.
 
 ## 0.106.10 — 8 November 2026
+
+### Sextant
 
 - I dressed the «Files on the server» window in our style: two white cards, the chosen one framed in blue, folders and files with their own glyphs, and the keys F3–F8 written at the bottom.
 
 ## 0.106.9 — 8 November 2026
 
+### Sextant
+
 - A queue now goes to the server as one parcel: I pack all the calculations into an archive and send it at once instead of calling the server twice for every calculation.
 
 ## 0.106.8 — 8 November 2026
+
+### Compass
 
 - Drop a file on the window and you can swipe away to other apps at once while I make the molecules three-dimensional. Before, macOS thought you were still dragging the file and waited for me.
 
 ## 0.106.7 — 8 November 2026
 
+### Sextant
+
 - Now you can look into the server right from Sextant: two panes — your computer and the server. Copy, open results, edit inputs, delete what is not needed.
 
 ## 0.106.6 — 8 November 2026
+
+### Sextant
 
 - I now send a server queue whole: the server runs the calculations one after another by itself, and I only keep an eye on them. Close the program without worry — at the exit I have nothing left to send.
 
 ## 0.106.5 — 8 November 2026
 
+### Program
+
 - Bring a file over the window and I turn grey and tell you what can be dropped here: structures into Compass, input files into Sextant, results into Spectrum.
 
 ## 0.106.4 — 8 November 2026
+
+### Compass
 
 - Write me a sequence — AEAAAKEAAAKA, say — and I assemble the peptide: as a helix, a β-strand or an extended chain, of L-amino acids, with side chains that do not push each other.
 
 ## 0.106.3 — 8 November 2026
 
+### Compass
+
 - Open a protein from the PDB and turn on «View → Protein ribbon»: I find the chain, the helices and the β-strands myself and draw them as bands and arrows, as in a biochemistry textbook.
 
 ## 0.106.2 — 8 November 2026
+
+### Compass and Sextant
 
 - A scan can now be two-dimensional: ORCA walks a grid of two coordinates, and I draw the energy as a map with isolines — like a map of mountains. Click a point on the map and I show the molecule there.
 
 ## 0.106.1 — 8 November 2026
 
+### Spectrum
+
 - Now I compute with ORCA not only the NMR shifts but the J couplings too — and draw how a signal splits: the quartet of the CH₂ of ethanol, the triplet of the CH₃, the doublets of doublets of vinyl protons. Choose a signal in the table and I show its multiplet in hertz.
 
 ## 0.106.0 — 8 November 2026
+
+### Compass
 
 - I have learnt a real force field — UFF. Ask for «Optimize (UFF)» and I show the energy of the molecule in kcal/mol and what it is made of: bonds, angles, twists, the pushing of atoms. With «Tidy with UFF» new atoms settle by it too.
 
 ## 0.105.19 — 8 November 2026
 
+### Compass
+
 - You can now ask me to compute a molecule with xtb right from Compass — the energy, an optimization, frequencies or a scan of the selected atoms. And I save the steps of any calculation as one file, draw how a length or an angle changes along them, and tell you in which vibrations the chosen atoms take part.
 
 ## 0.105.17 — 8 November 2026
+
+### Program
 
 - Compass and Spectrum are now sorted into folders: window parts, chemistry, the model field and panels for Compass; output readers, Multiwfn, analyses and windows for Spectrum.
 
 ## 0.105.16 — 8 November 2026
 
+### Program
+
 - I took away a dozen «look over there» signposts inside the program: now every part of it knows at once where what it needs lives.
 
 ## 0.105.15 — 8 November 2026
+
+### Program
 
 - I sorted the documents of the program into folders: setup, features, plans, drawings, checks and the archive.
 
 ## 0.105.14 — 8 November 2026
 
+### Program
+
 - I took a few files the program never used out of its folder — my old quiz poses among them. They are not lost: they can be brought back from the history.
 
 ## 0.105.13 — 8 November 2026
+
+### Program
 
 - The «Project history and files» window is simpler: only the history of calculations and adding files, and it no longer pops up by itself.
 
 ## 0.105.12 — 8 November 2026
 
+### Program
+
 - The window opens a little faster: I no longer prepare every translation pattern in advance, only the ones that actually come up.
 
 ## 0.105.11 — 8 November 2026
+
+### Program
 
 - More sorting onto shelves: Compass, its field with the molecule and the window with the sections are now made of smaller parts. Everything works as before.
 
 ## 0.105.10 — 8 November 2026
 
+### Program
+
 - I sorted Sextant onto shelves: running calculations and input files now live in parts of their own. Nothing changes on the outside.
 
 ## 0.105.9 — 8 November 2026
+
+### Atlas
 
 - When the Atlas window closes while a page is still loading, no scary error shows up in the console any more — it was only a cut-off reply.
 
 ## 0.105.8 — 8 November 2026
 
+### Program
+
 - The last part of the big tidy-up: the hidden rows of the old tabs are gone from Compass, Sextant and Spectrum — the tabs are now those of projects only.
 
 ## 0.105.7 — 8 November 2026
+
+### Compass
 
 - The list of molecules of a project no longer jumps to the top when you pick a molecule or tick a box.
 
 ## 0.105.6 — 8 November 2026
 
+### Spectrum
+
 - While a calculation runs I read only the new lines of its output, not the whole file every second — and the optimization cycles are now counted correctly even in a very long output.
 
 ## 0.105.5 — 8 November 2026
+
+### Program
 
 - The project file is no longer rewritten on every click in the list — only when something in the project has changed.
 
 ## 0.105.4 — 8 November 2026
 
+### Program
+
 - Some housekeeping inside: the hidden buttons and lists the menus rely on now live inside the window and go away with it.
 
 ## 0.105.3 — 8 November 2026
+
+### Compass
 
 - A molecule from SMILES is now built many times faster — usually in a fraction of a second, and the geometry is no worse than before.
 
 ## 0.105.2 — 8 November 2026
 
+### Sextant
+
 - A queue in another jobs folder no longer trips over the project, and English and Chinese labels no longer get mixed up.
 
 ## 0.105.1 — 8 November 2026
+
+### Compass
 
 - A little more tidying: the old «Structures» page of the left panel is gone for good — a set of structures is simply the molecules of your project.
 
 ## 0.105.0 — 8 November 2026
 
+### Compass
+
 - I tidied up: any file of structures now opens one way — as a project. The residues of a PDB are shown as atom labels again.
 
 ## 0.104.9 — 8 November 2026
+
+### Compass
 
 - A project is no longer re-read whole at every click in the list — choosing a molecule and switching the mode should be noticeably faster on large sets.
 
 ## 0.104.8 — 8 November 2026
 
+### Spectrum and Compass
+
 - In Spectrum the tabs now sit on the left, right on top of the panels as in Compass; the tables fill their cards, and every tab has a neat frame.
 
 ## 0.104.7 — 8 November 2026
+
+### Spectrum and Compass
 
 - In Spectrum the result tabs are now inside the panel, and it stands level with the list of molecules — as in Compass and Sextant.
 
 ## 0.104.6 — 8 November 2026
 
+### Sextant
+
 - The list of molecules has a switch «Single | Batch». In the batch mode every molecule is ticked — untick one and I skip it; the ticked ones are calculated and analysed. And I removed the extra buttons under the list.
 
 ## 0.104.5 — 8 November 2026
+
+### Compass
 
 - Trajectories (XYZ with frames, PDB with MODEL) open as steps again, «Recent files» lists your files rather than drafts, and Ctrl+Z after added hydrogens works in a project too.
 
 ## 0.104.4 — 8 November 2026
 
+### Compass
+
 - Panels now slide evenly: the model beside them no longer shivers while they move.
 
 ## 0.104.3 — 8 November 2026
+
+### Compass
 
 - The list of molecules is now a neat card with rounded corners, like the other panels. And the turn buttons on the right fold away by their chevron when they are in the way — and come back.
 
 ## 0.104.2 — 8 November 2026
 
+### Compass
+
 - The list of molecules now slides out smoothly, like the result panel, and slides back just as smoothly.
 
 ## 0.104.1 — 8 November 2026
+
+### Compass
 
 - The list of the molecules of a project now looks like the old «Structures» page: number, name and formula in a neat table, the buttons below it. The separate «Structures» page is no longer needed.
 
 ## 0.104.0 — 7 November 2026
 
+### Program
+
 - A tab is now a whole project: on the left there is one list of its molecules, the same in Compass, Sextant and Spectrum. Pick a molecule and I show its structure, settings or result right where you are.
 
 ## 0.103.0 — 7 November 2026
+
+### Sextant
 
 - Settings now have a switch «search the best conformer before a queue» and a choice of method — from quick RDKit to CREST. Turn it on and I first find the lowest conformer before each calculation.
 
 ## 0.102.0 — 7 November 2026
 
+### Sextant
+
 - For a set of ligands you can switch on «Complexes with an ion»: I put the ion (Cs⁺, Sr²⁺ …) into each ligand myself, compute the ion, the ligands and the complexes, and give the binding energies at the end — with the BSSE correction if you like.
 
 ## 0.101.0 — 7 November 2026
+
+### Sextant
 
 - After a queue you can open «Descriptors and logK»: each molecule sits next to its SDF constants, energies, metal surroundings, charges and QTAIM. Pick what to compare — I draw the line and tell you R², Q² and who stands out.
 
 ## 0.100.2 — 7 November 2026
 
+### Program
+
 - While I wait, a thin ring turns at the left of the message, and the message no longer hides under the panel. In Sextant a long queue scrolls and shows how many molecules are left. And when the group comes out C1, I tell you which symmetry the structure is close to.
 
 ## 0.100.1 — 7 November 2026
+
+### Compass
 
 - The structure list on the left no longer needs «Take this structure»: the one you choose stays when you close the panel. The panel slides more smoothly and the model no longer twitches.
 
 ## 0.100.0 — 7 November 2026
 
+### Program
+
 - You can now keep a project: one folder with all your molecules, their source files and every calculation attempt. A failed retry never replaces a good result, and the whole folder can be moved to another computer.
 
 ## 0.99.1 — 7 November 2026
+
+### Program
 
 - While I wait it now shows: a sign turns in the pill over the model, the time runs and it says how many structures are done.
 
 ## 0.99.0 — 7 November 2026
 
+### Program
+
 - While I compute or load something, no «Please wait» window pops up any more: the cursor just turns into a spinning circle, and the bottom line says what is going on and how much is done. Changed your mind — press Esc.
 
 ## 0.98.2 — 7 November 2026
+
+### Compass
 
 - A 3D file whose carbons just happen to lie in one plane (like the butane of the examples) is no longer taken for a flat drawing.
 
 ## 0.98.1 — 7 November 2026
 
+### Compass
+
 - When a structure of a file is flat, I now ask myself whether to make it three-dimensional — one button and it is done. I do not ask about molecules that really are flat, like benzene or nitrate.
 
 ## 0.98.0 — 7 November 2026
+
+### Compass
 
 - When a file has flat 2D structures I now say so at once, and «Geometry → Make 3D (RDKit)…» makes them three-dimensional, keeping their charges and names. For macrocycles a conformer search is the next step.
 
 ## 0.97.2 — 7 November 2026
 
+### Compass
+
 - When a MOL or SDF file writes the charges of its atoms, I now read them: chloride stays Cl⁻, nitrate NO₃⁻ without extra hydrogens, and they go to a queue with their own charge.
 
 ## 0.97.1 — 7 November 2026
+
+### Sextant
 
 - If the connection to the server is lost for a minute, I wait and try again instead of marking a finished calculation as failed. That is how four molecules of your queue were lost.
 
 ## 0.97.0 — 7 November 2026
 
+### Sextant
+
 - In the window of packages you can choose the rows that failed, see what went wrong, fix the structure, the charge or the spin and make a new package of them. The old package stays as it was, and the new one starts only at your button.
 
 ## 0.96.1 — 7 November 2026
+
+### Sextant and Compass
 
 - A finished package of calculations now opens whole — «Calculation → Calculation packages…»: every row, its state and result. The finished structures go to Compass at one click, with their charges and multiplicities.
 
 ## 0.96.0 — 7 November 2026
 
+### Sextant
+
 - A queue on a server now runs without me: when you quit I send every remaining calculation there — they run one after another. At the next start I take the queue up, collect what is done and watch the rest, sending nothing again and not asking about the cores again.
 
 ## 0.95.0 — 7 November 2026
+
+### Sextant
 
 - If you close Azimuth while a calculation runs on a server, at the next start I ask whether to check it. And if a queue was running, I open the whole of it, with the calculations done and waiting — the one that ran on the server is not sent again, I go on watching it.
 
 ## 0.94.0 — 7 November 2026
 
+### Sextant
+
 - After a queue of calculations I can find the critical points of all the molecules at once: the button «QTAIM for all» in the window of the queue. Three tables appear in the folder of the queue — a summary of the molecules, all the bond points and all the weak interactions.
 
 ## 0.93.0 — 7 November 2026
+
+### Program
 
 - If Azimuth closes in a crash, the molecule tabs are not lost: every half minute I put a copy of them aside, and at the next start I offer to restore them — in new tabs, without touching your files. And «Save» before quitting now saves every changed tab, not only the open one.
 
 ## 0.92.2 — 7 November 2026
 
+### Sextant
+
 - CREST 2.12 did not start on a Mac after installing — it could not find its library. I now put it into the folder of the programs as a file of its own and check at once that it starts.
 
 ## 0.92.1 — 7 November 2026
+
+### Sextant
 
 - On a Mac I now install CREST 2.12: version 3.0.2 has a broken sorting there — the energy window is always zero, and any search left one conformer. If such a CREST is already installed, I say so and tell you how to reinstall it.
 
 ## 0.92.0 — 7 November 2026
 
+### Compass
+
 - After the critical points are found I now name every interaction: a hydrogen, halogen, chalcogen, pnictogen or tetrel bond, or a van der Waals contact. I decide by the geometry — where an atom points and how close it is — and the bond point confirms it. For a hydrogen bond with a point I estimate its energy from ρ; bonds without a point are listed under the table.
 
 ## 0.91.83 — 7 November 2026
+
+### Sextant
 
 - I now write an excited-state optimization with B3LYP as LibXC(B3LYP): ORCA 6.1 stopped at once without it. It is the same functional — the energy agrees with the old one to a millionth of a hartree.
 
 ## 0.91.82 — 7 November 2026
 
+### Sextant
+
 - Yttrium, silver, iodine and the other elements from rubidium to barium now also get the relativistic SARC basis with DKH and ZORA — I thought ORCA had none for them, but it does.
 
 ## 0.91.81 — 7 November 2026
+
+### Sextant
 
 - I no longer say «the optimization did not converge» after an ORCA optimization that did: I took the intermediate cycles for the last one. And if ORCA 6.1 refuses an excited-state optimization with B3LYP, I tell you what to change in the input.
 
 ## 0.91.80 — 5 November 2026
 
+### Compass and Spectrum
+
 - I put the new tools where they belong: in Compass — a table of every length and angle, the volume of the molecule and a comparison with the next tab; in Spectrum — the isotope pattern, the energies of several calculations at once and the Boltzmann shares.
 
 ## 0.91.79 — 5 November 2026
+
+### Compass
 
 - Instead of a dozen ready looks — your own: the size of atoms, the width of bonds, the background, the colour of every element, all in one window and on the model at once. Like it — keep it under your own name and share the file.
 
 ## 0.91.78 — 5 November 2026
 
+### Compass
+
 - «View» grew more flexible: the molecule can turn about any atom, atoms in the way can be hidden, the camera set by numbers and a view repeated, bonds labelled with their orders and atoms wrapped in van der Waals clouds.
 
 ## 0.91.77 — 5 November 2026
+
+### Compass
 
 - I now draw arrows and planes on the model: through a ring, along a normal, from atom to atom — and measure the angles between them. Handy for seeing how two rings lie over each other.
 
 ## 0.91.76 — 5 November 2026
 
+### Compass
+
 - «Edit» grew: atoms can now be renumbered by clicks — the first one selected becomes number one — turned and moved by an exact angle and vector, and I can measure the planes of rings and the angle between them.
 
 ## 0.91.75 — 5 November 2026
+
+### Compass
 
 - The «File» menu grew: Ctrl+S no longer asks for the name again, Ctrl+W closes a tab, «Clear» sweeps everything down to a blank sheet, and a molecule can now be called by its name — I fetch it from PubChem — or simply pasted from the clipboard.
 
 ## 0.91.74 — 5 November 2026
 
+### Program
+
 - I tidied up the checks: one of them forgot to clean up after itself, and the next one fell over. Nothing changed on the outside.
 
 ## 0.91.73 — 5 November 2026
+
+### Program
 
 - Four more sections of «Settings»: energies in kcal, kJ or eV, the scheme I wake up with, quick drawing of large molecules and the paths to all six programs. And all the settings can now go into a file and on to another computer.
 
 ## 0.91.72 — 5 November 2026
 
+### Program
+
 - In «Settings» you can now decide how generously I join atoms with bonds, whether the optimization steps keep one orientation (no more jumping) and what pictures and spectra look like by default. I drew an icon for every section, and «Defaults» brings everything back.
 
 ## 0.91.71 — 5 November 2026
+
+### Compass
 
 - CO, CO₂, N₂ and other molecules without hydrogens now open from a file as they are. Hydrogens are added only when the molecule has a C–C bond.
 
 ## 0.91.70 — 5 November 2026
 
+### Spectrum
+
 - “File → Open calculation result…” opens a file again. Before, the output window of Sextant appeared instead.
 
 ## 0.91.69 — 5 November 2026
+
+### Program
 
 - The File menu has “Recent files” and “Reload file” (Ctrl+R). Reloading is handy while a calculation is still running: the output is read again in the same tab.
 - “Save several files” saves all the structures of a set at once: as one XYZ or SDF, each in its own file, or as pictures.
 
 ## 0.91.68 — 5 November 2026
 
+### Compass
+
 - The menus have icons now too: File, Edit, View and the right-click menus of the model. That is 31 more new icons.
 
 ## 0.91.67 — 5 November 2026
 
+### Program
+
 - The buttons with words now have icons in the same thin style as the toolbars: “Save picture…” with a picture, “Build map” with a map, “Take this geometry” with an arrow going in. There are 45 new icons.
 
 ## 0.91.66 — 5 November 2026
+
+### Sextant
 
 - If a calculation has already gone to the server and something fails to save on this computer (a full disk, say), Sextant no longer stops watching it: it tells you the job number and follows the calculation to the end.
 - Big CUBE and orbital files are read without freezing the window, and opening the same file again and again no longer loads the processor with needless work.
 
 ## 0.91.65 — 4 November 2026
 
+### Compass
+
 - A molecule from SMILES or from a name is built and tidied about one and a half times faster — the same geometry.
 
 ## 0.91.64 — 4 November 2026
+
+### Sextant
 
 - Sextant’s advice now knows the heavy elements. It treats Pt and Pd as metals. For the lanthanides it turns on DKH2 itself, so they get the SARC basis. And for the atoms with a pseudopotential, it says so.
 - The advanced settings have “Basis sets by element”: for example def2-TZVP on iron and def2-SVP on the other atoms; the button “Add…” offers the elements of the molecule.
 
 ## 0.91.63 — 4 November 2026
 
+### Sextant
+
 - Sextant is no longer limited to the elements up to krypton. With def2 the heavy atoms up to radon get their pseudopotential — Y, Ag, I, Pt, Au, Bi. With DKH and ZORA in ORCA the lanthanides, the 5d metals and the actinides get the all-electron SARC basis, and with X2C the x2c basis sets up to radon. When an atom has no suitable basis, Sextant says plainly what to choose instead.
 
 ## 0.91.62 — 4 November 2026
+
+### Program
 
 - Installing on Windows no longer stops at the last check, and installs Python 3.13 by itself when there is none.
 - With DKH, ZORA and X2C, Sextant now writes the matching relativistic basis set for ORCA (DKH-def2-TZVP, ZORA-def2-TZVP, x2c-TZVPall) — as the Atlas topic “Heavy elements” teaches.
@@ -5007,41 +6685,61 @@ Going to «Compass · Molecule» from a crystal project opens a «New project» 
 
 ## 0.91.55 — 3 November 2026
 
+### Sextant
+
 - On Windows xtb, MOPAC and MS-MPI for ORCA are now installed with one button in Sextant — no administrator rights, no hunting around websites.
 
 ## 0.91.54 — 3 November 2026
+
+### Compass
 
 - Change the grid and the surface on the model is drawn again on the new one: a rough look first, then a precise one.
 
 ## 0.91.53 — 3 November 2026
 
+### Program
+
 - The screen no longer turns black when you switch sections on Windows. Spectra and maps have frames now, and the map and the profile in Spectrum stand side by side.
 
 ## 0.91.52 — 3 November 2026
+
+### Compass
 
 - The buttons above the Compass model open at the first press and close at the second, the icons are sharp at any screen scale, and in the dark theme the buttons are now the same blue as the language switch.
 
 ## 0.91.51 — 3 November 2026
 
+### Sextant
+
 - No more black windows flashing on Windows: ORCA, Multiwfn and the other programs work quietly in the background, and you follow the calculation in the Sextant window.
 
 ## 0.91.49 — 3 November 2026
+
+### Program
 
 - On Windows a stray blue line showed up in my greeting — erased it. And signing in to a server with a password no longer minds a Cyrillic user name.
 
 ## 0.91.48 — 3 November 2026
 
+### Program
+
 - On Windows Multiwfn quietly waited for someone to press Enter and mixed up all the answers. Now we have an agreement: charges, orbitals and excitation analyses work there too.
 
 ## 0.91.46 — 3 November 2026
+
+### Program
 
 - For the first time I went through all the checks on Windows: fixed a list that stuck out of the window of the Sextant settings and a couple of small things you never see on a Mac.
 
 ## 0.91.45 — 3 November 2026
 
+### Program
+
 - I tidied up before the beta: cleared out what the code no longer used and drew up an index of every module — now it is plain where everything lives. Nothing changed on the outside, and that was the point.
 
 ## 0.91.44 — 3 November 2026
+
+### Program
 
 - If something breaks, I will not stay silent any more: I write the error down, tell you about it and help you put together a report for the author — one file, no passwords.
 
