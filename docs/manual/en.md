@@ -141,7 +141,7 @@ Table: How the calculation programs are installed
 | Quantum ESPRESSO | «Install calculation programs…» (macOS, Linux, Windows) |
 | ORCA | By hand from the developers' site (see below) |
 | MS-MPI (Windows) | The installer `msmpisetup.exe` from the Microsoft site; the «Install MS-MPI…» button opens the page |
-| Multiwfn | macOS: `brew install multiwfn`; Windows and Linux – the noGUI build from sobereva.com/multiwfn |
+| Multiwfn | comes with the installer of «Azimuth» (since 0.293.0): the program uses its own Multiwfn and does not look for one on the computer; another one can be chosen in «Settings». In a copy of the code from GitHub – macOS: `brew install multiwfn`, Windows and Linux – the noGUI build from sobereva.com/multiwfn |
 | CP2K | Linux and Windows – «Install calculation programs…» (on Windows – the MSYS2 build, ≈ 390 MB to download); macOS – `brew install cp2k`; on a server – the cp2k module |
 | Gaussian, GAMESS (US) | Commercial or separately distributed programs; installed by their authors' instructions |
 

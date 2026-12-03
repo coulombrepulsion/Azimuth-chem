@@ -24,6 +24,7 @@ SKIP_DIRS = {'__pycache__', '.pytest_cache', '_to_delete', '_X'}
 
 
 ATLAS = ROOT / 'modules' / 'atlas'  # 0.160.0: not in the program
+MACOS_BUILD = sys.platform == 'darwin'
 
 
 def tree(folder, *, code=False):
@@ -50,12 +51,28 @@ datas = (
     + [(str(ROOT / name), '.') for name in ('CHANGELOG.md', 'README.md', 'THIRD_PARTY.md', 'PROVENANCE.md',
                                             'assets-manifest.json') if (ROOT / name).is_file()]
 )
+# 0.293.0: the Multiwfn that comes with Azimuth (packaging/fetch_multiwfn.py puts it into .tools/multiwfn) — the folder
+# «multiwfn» next to the code (modules/spectrum/wavefunction/multiwfn.bundled). On macOS its program is a binary of the
+# bundle — signed with it and its libraries (gfortran, OpenMP, OpenBLAS of Homebrew) collected by PyInstaller; on
+# Windows and Linux the folder is taken as it is (Multiwfn.exe and its DLLs side by side).
+MULTIWFN = ROOT / '.tools' / 'multiwfn'
+multiwfn_binaries = []
+if MULTIWFN.is_dir():
+    for path in sorted(p for p in MULTIWFN.iterdir() if p.is_file()):
+        if MACOS_BUILD and path.name in ('Multiwfn', 'multiwfn'):
+            multiwfn_binaries.append((str(path), 'multiwfn'))
+        else:
+            datas.append((str(path), 'multiwfn'))
+else:
+    print('packaging/azimuth.spec: no .tools/multiwfn — the build goes without its own Multiwfn')
+
 hiddenimports = [name for name in collect_submodules('azimuth') + collect_submodules('hub') + collect_submodules('modules')
                  if not name.startswith('modules.atlas')]  # 0.160.0: the Atlas is on the site
 
 a = Analysis(
     [str(ROOT / 'gui_launcher.py')],
     pathex=[str(ROOT)],
+    binaries=multiwfn_binaries,
     datas=datas,
     hiddenimports=hiddenimports,
     excludes=['tkinter', 'pytest', 'IPython', 'matplotlib.tests', 'numpy.tests', 'modules.atlas', 'quas_atlas',

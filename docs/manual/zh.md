@@ -141,7 +141,7 @@
 | Quantum ESPRESSO | “安装计算程序…”（macOS、Linux、Windows） |
 | ORCA | 从开发者网站手动安装（见下文） |
 | MS-MPI（Windows） | Microsoft 网站上的安装程序 `msmpisetup.exe`；“安装 MS-MPI…”按钮会打开该页面 |
-| Multiwfn | macOS：`brew install multiwfn`；Windows 和 Linux——从 sobereva.com/multiwfn 下载 noGUI 版本 |
+| Multiwfn | 随“Azimuth”安装程序附带（自 0.293.0 起）：程序使用自带的 Multiwfn，不在计算机上查找；可在“设置”中指定其他版本。从 GitHub 获取的代码副本——macOS：`brew install multiwfn`；Windows 和 Linux——从 sobereva.com/multiwfn 下载 noGUI 版本 |
 | CP2K | Linux 和 Windows——“安装计算程序…”（Windows 上为 MSYS2 构建，下载约 390 MB）；macOS——`brew install cp2k`；服务器上——cp2k 模块 |
 | Gaussian、GAMESS (US) | 商业或单独分发的程序；按其作者的说明安装 |
 

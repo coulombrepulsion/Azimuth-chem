@@ -1,0 +1,35 @@
+name: Multiwfn — a new version
+# 0.293.0, the owner: «стоит тогда иногда смотреть за последней версией мультивфн». Every Monday the version of the
+# download page of Multiwfn is compared with the one that came with the last release of Azimuth (packaging/multiwfn.txt);
+# a newer one opens an issue (once). Then: a new release (a tag v*) — its builds take the latest Multiwfn
+# (packaging/fetch_multiwfn.py), their check counts the charges of water with it — and packaging/multiwfn.txt is
+# brought up to it.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Compare the versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(python packaging/fetch_multiwfn.py --latest-version)
+          shipped=$(tr -d '[:space:]' < packaging/multiwfn.txt)
+          echo "Multiwfn: на сайте $latest, в Азимуте $shipped" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$latest" != "$shipped" ]; then
+            title="Multiwfn $latest вышел (в Азимуте $shipped)"
+            if [ -z "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[].number')" ]; then
+              gh issue create --title "$title" --body "Новая версия Multiwfn: $latest (http://sobereva.com/multiwfn/download.html). Новый выпуск «Азимута» (тег v*) возьмёт её сам; после выпуска впишите $latest в packaging/multiwfn.txt."
+            fi
+          fi

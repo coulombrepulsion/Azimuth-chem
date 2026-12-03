@@ -41,6 +41,9 @@ jobs:
       - name: Version
         id: version
         run: echo "version=$(python -c 'import azimuth; print(azimuth.__version__)')" >> "$GITHUB_OUTPUT"
+      # 0.293.0: the Multiwfn that comes with Azimuth — the latest noGUI build of its author
+      - name: Multiwfn
+        run: python packaging/fetch_multiwfn.py --platform linux
       - name: PyInstaller
         run: pyinstaller --noconfirm --clean packaging/azimuth.spec
       # as the builds of Windows and macOS: no AppImage when the program does not start (without VTK: the built-in
@@ -56,6 +59,8 @@ jobs:
           code=$?
           cat "$AZIMUTH_LOG_DIR/startup.log" "$AZIMUTH_LOG_DIR/errors.log" "$AZIMUTH_LOG_DIR/crash.log" 2>/dev/null
           exit $code
+      - name: Check the Multiwfn that comes with it (the charges of water)
+        run: python tools/check_multiwfn.py dist/Azimuth
       - name: What was not checked
         run: |
           echo "Not checked by this build: the VTK view of Compass (the start was checked with AZIMUTH_NO_VTK), a start on the screen of a desktop, calculations by external programs." >> "$GITHUB_STEP_SUMMARY"

@@ -802,6 +802,12 @@ class SettingsDialog(QDialog):
         return chosen
 
     def _show_multiwfn(self):
+        from modules.spectrum.wavefunction import multiwfn
+
         found = self.studio.property_tool.multiwfn_found() if hasattr(self.studio, 'property_tool') else None
+        if found is not None and found == multiwfn.bundled():  # 0.293.0: the one that comes with Azimuth
+            self.multiwfn_path.setText(tr('встроенный, версия {}').format(multiwfn.bundled_version() or '?'))
+            self.multiwfn_path.setToolTip(str(found))
+            return
         self.multiwfn_path.setText(str(found) if found is not None else tr('не найдена (brew install multiwfn или '
                                                                            'Multiwfn.exe)'))

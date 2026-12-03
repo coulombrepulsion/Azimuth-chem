@@ -175,15 +175,55 @@ def windows_dirs(home, drives=None):
     return found
 
 
+BUNDLED = 'multiwfn'  # the folder of the Multiwfn that comes with Azimuth, next to its code (packaging/fetch_multiwfn.py)
+
+
+def frozen():
+    """The installed program (PyInstaller), not a checkout of the code."""
+    import sys
+
+    return bool(getattr(sys, 'frozen', False))
+
+
+def bundled(root=None):
+    """The Multiwfn that comes with Azimuth: <ROOT>/multiwfn of the installers, or .tools/multiwfn of a checkout (put
+    there by packaging/fetch_multiwfn.py), else None."""
+    from azimuth.paths import ROOT
+
+    base = Path(root) if root is not None else ROOT
+    names = tuple(n + '.exe' for n in NAMES) + NAMES if os.name == 'nt' else NAMES
+    for folder in (base / BUNDLED, base / '.tools' / BUNDLED):
+        for name in names:
+            if _runnable(folder / name):
+                return folder / name
+    return None
+
+
+def bundled_version(root=None):
+    """The version of the bundled Multiwfn (its file VERSION, written when it was fetched), or ''."""
+    program = bundled(root)
+    try:
+        return (program.parent / 'VERSION').read_text(encoding='utf-8').strip() if program is not None else ''
+    except OSError:
+        return ''
+
+
 def find(configured=None, path_env=None, home=None, search=None):
-    """The configured file, PATH, Multiwfnpath, Homebrew and the usual folders; the old 3.7 build in /Applications
-    last. Search=False (or the environment AZIMUTH_MULTIWFN_SEARCH=0, set by the window tests) — only the
-    configured file."""
+    """The configured file (chosen by the user in «Настройках»), then the Multiwfn that comes with Azimuth. The
+    installed program uses only these two (the owner, 2026-12-03: «чтоб программа не пыталась автоматически
+    подцепить мультивфн из компьютера а использовала свой»); a checkout without .tools/multiwfn still looks in PATH,
+    Multiwfnpath, Homebrew and the usual folders, the old 3.7 build in /Applications last. Search=False (or the
+    environment AZIMUTH_MULTIWFN_SEARCH=0, set by the window tests) — only the configured file."""
     if configured and _runnable(Path(configured)):
         return Path(configured)
     if search is None:
         search = os.environ.get('AZIMUTH_MULTIWFN_SEARCH', '1') != '0'
     if not search:
+        return None
+    own = bundled()
+    if own is not None:
+        return own
+    if frozen():
         return None
     path_env = os.environ.get('PATH', '') if path_env is None else path_env
     home = Path(home or Path.home())

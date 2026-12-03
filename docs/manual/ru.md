@@ -141,7 +141,7 @@
 | Quantum ESPRESSO | «Установить программы для расчёта…» (macOS, Linux, Windows) |
 | ORCA | Вручную с сайта разработчиков (см. ниже) |
 | MS-MPI (Windows) | Установщик `msmpisetup.exe` с сайта Microsoft; кнопка «Установить MS-MPI…» открывает страницу |
-| Multiwfn | macOS: `brew install multiwfn`; Windows и Linux – сборка noGUI с сайта sobereva.com/multiwfn |
+| Multiwfn | входит в установщик «Азимута» (с 0.293.0): программа пользуется своим Multiwfn и не ищет его на компьютере; другой можно указать в «Настройках». В копии кода с GitHub – macOS: `brew install multiwfn`, Windows и Linux – сборка noGUI с сайта sobereva.com/multiwfn |
 | CP2K | Linux и Windows – «Установить программы для расчёта…» (на Windows – сборка MSYS2, ≈ 390 МБ загрузки); macOS – `brew install cp2k`; на сервере – модуль cp2k |
 | Gaussian, GAMESS (US) | Коммерческая или отдельно распространяемая программа; ставится по инструкции её авторов |
 

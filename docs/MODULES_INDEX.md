@@ -548,6 +548,7 @@
 - `tools/bench_workloads.py` — A small reproducible set of workloads to measure before optimizing. What is measured (each R times; the median, the slowest and, where it matters, the peak memory):   start — a new process to the first window: imports, QApplication, Stud…
 - `tools/build_atlas_site.py` — The Atlas as a static web site.
 - `tools/build_compass_library.py` — Build modules/compass/chemistry/library.json: the molecules and fragments of the Compass menus.
+- `tools/check_multiwfn.py` — The Multiwfn of a build checked on a molecule: the ADCH and CM5 charges of water (MP2, tests/data/orbitals) — the step of the builds after PyInstaller (.github/workflows/build-*.yml): an installer is not made with a Multiwfn that does no…
 - `tools/check_programs.py` — Run the input files Sextant writes on the programs installed here: a short calculation for every task and the main options, on a small molecule; the table says which ran to a normal end and Spectrum read the result.
 - `tools/dialog_gallery.py` — Галерея окон «Азимута»: снимки всех диалогов, окон сообщений и меню в светлой и тёмной теме.
 - `tools/fit_sto.py` — Fit Slater-type radial functions with K Gaussians; writes modules/spectrum/analysis/sto_fits.py.

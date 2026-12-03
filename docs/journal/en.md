@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.293.0 — 3 December 2026
+
+### Program
+
+- ### 0.293.0 — Multiwfn inside «Azimuth»
+
+Multiwfn now comes with the installer of «Azimuth» for Windows, macOS and Linux: nothing needs to be downloaded separately, and the program uses its own Multiwfn rather than one it finds on the computer (another one can be chosen in «Settings»). Every new version of «Azimuth» takes the latest version of Multiwfn.
+
 ## 0.292.2 — 3 December 2026
 
 ### Sextant

@@ -42,6 +42,11 @@ if ! QT_QPA_PLATFORM=offscreen AZIMUTH_NO_VTK=1 AZIMUTH_LOG_DIR=$LOGS "$APP/Cont
 fi
 grep -h 'startup verified' "$LOGS"/startup.log || { cat "$LOGS"/*.log; echo "Нет записи о проверке запуска."; exit 1; }
 
+# 0.293.0: the Multiwfn that comes with it counts the charges of water (when it was put into .tools/multiwfn)
+if [[ -d .tools/multiwfn ]]; then
+    $PY tools/check_multiwfn.py "$APP" || { echo "Встроенный Multiwfn не работает — образ не сделан."; exit 1; }
+fi
+
 if [[ -n $IDENTITY ]]; then
     codesign --verify --deep --strict --verbose=2 "$APP"
 fi

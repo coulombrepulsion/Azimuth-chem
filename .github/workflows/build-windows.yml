@@ -36,6 +36,9 @@ jobs:
         run: |
           $v = python -c "import azimuth; print(azimuth.__version__)"
           "version=$v" >> $env:GITHUB_OUTPUT
+      # 0.293.0: the Multiwfn that comes with Azimuth — the latest build of its author (packaging/fetch_multiwfn.py)
+      - name: Multiwfn
+        run: python packaging/fetch_multiwfn.py --platform windows
       - name: PyInstaller
         run: pyinstaller --noconfirm --clean packaging/azimuth.spec
       # 0.108.30 (the review of 2026-11-09, §20): this check is required — an installer is not built when the program
@@ -52,6 +55,8 @@ jobs:
           Get-Content "$env:AZIMUTH_LOG_DIR\errors.log" -ErrorAction SilentlyContinue
           Get-Content "$env:AZIMUTH_LOG_DIR\crash.log" -ErrorAction SilentlyContinue
           exit $p.ExitCode
+      - name: Check the Multiwfn that comes with it (the charges of water)
+        run: python tools/check_multiwfn.py dist\Azimuth
       - name: What was not checked
         run: |
           "Not checked by this build: the VTK view of Compass (the start was checked with AZIMUTH_NO_VTK), an installation on a clean machine, calculations by external programs." >> $env:GITHUB_STEP_SUMMARY
