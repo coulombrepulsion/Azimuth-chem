@@ -307,7 +307,25 @@ class MoleculeView(ViewerDrawing, QWidget):
         distance = max(8.0, min(self.width(), self.height()) / (scale / self.zoom) * 1.5)
         return distance / max(distance * 0.15, distance - z)
 
+    def _frame_key(self):
+        """What the projection of the atoms depends on: the structure, the turn, the camera, the shift, the size and
+        the perspective (0.286.3: the projection and the radii of a frame are kept for it)."""
+        pan = self.pan
+        return (id(self.molecule), self.basis, self.yaw, self.pitch, self.roll, self.camera(), pan.x(), pan.y(),
+                self.width(), self.height(), self.perspective)
+
     def projected(self):
+        """The atoms on the widget: [(QPointF, depth z)]. 0.286.3: asked three times a frame (the model, its
+        silhouette and labels, the cover of the ornament) — kept for the frame (_frame_key) and given as a new list."""
+        key = self._frame_key()
+        kept = getattr(self, '_projected', None)
+        if kept is not None and kept[0] is self.molecule and kept[1] == key:
+            return list(kept[2])
+        result = self._project()
+        self._projected = (self.molecule, key, result)  # the structure itself kept: its id is not reused while kept
+        return list(result)
+
+    def _project(self):
         center, scale = self.camera()
         result = []
         if not self.molecule:
@@ -346,7 +364,20 @@ class MoleculeView(ViewerDrawing, QWidget):
         hidden = self.hidden_atoms() if hidden is None else hidden
         return [b for b in bonds if b[0] not in hidden and b[1] not in hidden] if hidden else bonds
 
+    def atom_radii(self):
+        """The radii of all the atoms on the widget, px (a new list). 0.286.3: kept for the frame — the model, its
+        silhouette, the labels and the cover of the ornament each asked every atom for its radius."""
+        key = (self._frame_key(), self.display_mode, self.atom_scale)
+        kept = getattr(self, '_radii', None)
+        if kept is None or kept[0] is not self.molecule or kept[1] != key:
+            kept = self._radii = (self.molecule, key, [self._atom_radius(k) for k in range(len(self.molecule.atoms))])
+        return list(kept[2])
+
     def atom_radius(self, index):
+        """The radius of atom index on the widget, px."""
+        return self._atom_radius(index)
+
+    def _atom_radius(self, index):
         center, scale = self.camera()
         z = self.to_view(tuple(self.molecule.atoms[index].position[k] - center[k] for k in range(3)))[2]
         symbol = self.molecule.atoms[index].symbol

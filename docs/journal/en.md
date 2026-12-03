@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.286.3 — 3 December 2026
+
+- ### 0.286.3 — Labels of a large molecule
+
+The atom labels of a large molecule and the background of the window are drawn faster, so a molecule of hundreds of atoms turns more smoothly while its labels stay in place.
+
 ## 0.286.2 — 3 December 2026
 
 - ### 0.286.2 — Large molecules turn smoothly

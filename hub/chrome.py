@@ -350,6 +350,24 @@ class Ornament(QWidget):
         w, h, z = self.width(), self.height(), self.ZONE
         return QRegion(w - z, 0, z, z).united(QRegion(0, h - z, z, z))
 
+    def _covering(self, host):
+        """[(widget, cover)] of the widgets under the host that hide the scales: those with ornament_cover and the
+        pictures of Quill. 0.286.3: kept while the number of the widgets stays the same — every frame looked at all
+        of them (two thousand) for the one field of Compass."""
+        widgets = host.findChildren(QWidget)
+        kept = getattr(self, '_covers', None)
+        if kept is not None and kept[0] is host and kept[1] == len(widgets):
+            return kept[2]
+        found = []
+        for widget in widgets:
+            cover = getattr(widget, 'ornament_cover', None)
+            if cover is None and QWidget.property(widget, 'quill'):  # a picture of Quill hides the scales
+                cover = lambda within, w=widget: QRegion(QWidget.contentsRect(w))  # noqa: E731
+            if cover is not None:
+                found.append((widget, cover))
+        self._covers = (host, len(widgets), found)
+        return found
+
     def opaque_region(self):
         """What hides the scales completely — the molecule drawn in Compass (MoleculeView.ornament_cover),
         in the ornament's coordinates, clipped to the visible part of the view. Also Quill — labels with the
@@ -358,11 +376,12 @@ class Ornament(QWidget):
         host = self.parentWidget()
         if host is None:
             return region
-        for widget in host.findChildren(QWidget):
-            cover = getattr(widget, 'ornament_cover', None)
-            if cover is None and QWidget.property(widget, 'quill'):  # a picture of Quill hides the scales
-                cover = lambda within, w=widget: QRegion(QWidget.contentsRect(w))  # noqa: E731
-            if cover is None or not QWidget.isVisible(widget) or QWidget.window(widget) is not self.window():
+        for widget, cover in self._covering(host):
+            try:
+                if not QWidget.isVisible(widget) or QWidget.window(widget) is not self.window():
+                    continue
+            except RuntimeError:  # a widget deleted while another took its place in the count: looked at anew
+                self._covers = None
                 continue
             origin = self.mapFrom(host, QWidget.mapTo(widget, host, QPoint(0, 0)))
             seen = QRect(origin, QWidget.size(widget))

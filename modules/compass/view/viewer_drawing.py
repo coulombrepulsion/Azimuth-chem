@@ -211,7 +211,7 @@ class ViewerDrawing:
         from PySide6.QtGui import QRegion
 
         points = points if points is not None else self.projected()
-        radii = radii if radii is not None else [self.atom_radius(k) for k in range(len(points))]
+        radii = radii if radii is not None else self.atom_radii()
         if covers is None:
             covers = self.label_covers(points, radii, rows=(i,))
         found = covers.get(i)
@@ -285,23 +285,36 @@ class ViewerDrawing:
         """The pixels of the model (atoms and bonds) as a QRegion of this widget: the hub's faint
         scales are not drawn there, so the molecule hides the picture behind it instead of showing it through.
         within: a QRect of this widget; atoms and bonds wholly outside it are skipped (only the corners with
-        scales are asked for, so a large crystal stays cheap)."""
-        from PySide6.QtCore import QPoint
-        from PySide6.QtGui import QPolygon, QRegion
+        scales are asked for, so a large crystal stays cheap). 0.286.3: the discs and the bands are painted into a
+        mask and the mask made a region at once — a region united disc by disc took 20 ms a frame of 492 atoms."""
+        from PySide6.QtCore import QPointF, QRect
+        from PySide6.QtGui import QBitmap, QBrush, QImage, QPainter, QPolygonF, QRegion
 
-        region = QRegion()
         if not self.molecule or not self.molecule.atoms:
-            return region
+            return QRegion()
+        area = QRect(within) if within is not None else QRect(self.rect())
+        area = area.intersected(QRect(-4096, -4096, 8192, 8192))
+        if area.isEmpty():
+            return QRegion()
         points = self.projected()
-        radii = [self.atom_radius(k) for k in range(len(points))]
-        def outside(x0, y0, x1, y1):
-            return within is not None and (x1 < within.left() or x0 > within.right() or y1 < within.top() or y0 > within.bottom())
+        radii = self.atom_radii()
 
+        def outside(x0, y0, x1, y1):
+            return x1 < area.left() or x0 > area.right() or y1 < area.top() or y0 > area.bottom()
+
+        mask = QImage(area.size(), QImage.Format.Format_ARGB32_Premultiplied)
+        mask.fill(0)
+        painter = QPainter(mask)
+        painter.translate(-area.left(), -area.top())
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(Qt.GlobalColor.black))
+        drawn = False
         hidden = self.hidden_atoms()
         for k, ((pt, _), r) in enumerate(zip(points, radii)):
             if k in hidden or outside(pt.x() - r, pt.y() - r, pt.x() + r, pt.y() + r):
                 continue
-            region = region.united(QRegion(round(pt.x() - r), round(pt.y() - r), round(2 * r), round(2 * r), QRegion.RegionType.Ellipse))
+            painter.drawEllipse(QRect(round(pt.x() - r), round(pt.y() - r), round(2 * r), round(2 * r)))
+            drawn = True
         if self.display_mode != 'spacefill' and self.show_bonds:
             half = max(1.0, self.bond_width * self.camera()[1] * 0.08) / 2 + 1
             for i, j, _ in self.drawn_bonds(hidden):
@@ -313,9 +326,13 @@ class ViewerDrawing:
                 if length < 1:
                     continue
                 ox, oy = -dy / length * half, dx / length * half
-                corners = [(a.x() + ox, a.y() + oy), (b.x() + ox, b.y() + oy), (b.x() - ox, b.y() - oy), (a.x() - ox, a.y() - oy)]
-                region = region.united(QRegion(QPolygon([QPoint(round(x), round(y)) for x, y in corners])))
-        return region
+                painter.drawPolygon(QPolygonF([QPointF(a.x() + ox, a.y() + oy), QPointF(b.x() + ox, b.y() + oy),
+                                               QPointF(b.x() - ox, b.y() - oy), QPointF(a.x() - ox, a.y() - oy)]))
+                drawn = True
+        painter.end()
+        if not drawn:
+            return QRegion()
+        return QRegion(QBitmap.fromImage(mask.createAlphaMask())).translated(area.topLeft())
 
     surface_triangles = _surface.surface_triangles
     draw_surface_veil = _surface.draw_surface_veil

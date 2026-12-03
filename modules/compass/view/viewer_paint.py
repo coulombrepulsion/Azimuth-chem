@@ -161,7 +161,7 @@ def _paint_over(self, p, points, shown):
     # front of it, so it does not lie over them (ring_clip).
     p.setBrush(Qt.BrushStyle.NoBrush)
     p.setPen(QPen(QColor('#6ea2f0' if self.dark else '#2a62b8'), 3))
-    ring_radii = [self.atom_radius(k) for k in range(len(atoms))] if self.selected else []
+    ring_radii = self.atom_radii() if self.selected else []
     for i in self.selected:
         if 0 <= i < len(atoms):
             r = ring_radii[i]
@@ -176,7 +176,7 @@ def _paint_over(self, p, points, shown):
     self.draw_surface_markers(p)
     # Labels remain centred and readable over front-facing bonds. A label is cut by the atoms
     # in front of its own (label_clip), so an atom hidden behind another no longer shows its label through.
-    radii = [self.atom_radius(i) for i in range(len(atoms))]
+    radii = self.atom_radii()
     hidden = self.hidden_atoms()
     from azimuth import defaults
 
@@ -184,20 +184,13 @@ def _paint_over(self, p, points, shown):
     chosen = set(self.selected)
     labelled = [i for i in range(len(atoms)) if i not in hidden and (not self.labels_selected_only or i in chosen)]
     covers = self.label_covers(points, radii, labelled) if labelled else {}  # once per frame
-    for i in sorted(labelled, key=lambda i: points[i][1]):
-        atom = atoms[i]
-        point = points[i][0]
-        r = radii[i]
-        clip = self.label_clip(i, points, radii, covers)
-        if clip is not None and clip.isEmpty():
-            continue  # entirely behind nearer atoms
-        p.save()
-        if clip is not None:
-            p.setClipRegion(clip)
-        text = self.atom_label(i)
-        self.draw_atom_label(p, point, r, text, atom.symbol, grow)
-        p.restore()
+    self._label_style = label_style(self)  # the style once for the labels of this frame
+    try:
+        _draw_labels(self, p, points, radii, labelled, covers, atoms, grow)
+    finally:
+        self._label_style = None
     self.draw_dummies(p, points, radii)
+
     self.draw_custom_labels(p, points, radii)
     if self.bond_labels:
         self.draw_bond_labels(p, points)
@@ -221,26 +214,61 @@ def _paint_over(self, p, points, shown):
         p.drawRect(self.band)
 
 
+def _draw_labels(self, p, points, radii, labelled, covers, atoms, grow):
+    """The labels of the atoms, the farthest first; each cut by the atoms in front of its own (label_clip). The
+    state of the painter is kept once for them all (0.286.3: it was saved and restored for every label)."""
+    p.save()
+    try:
+        _draw_label_loop(self, p, points, radii, labelled, covers, atoms, grow)
+    finally:
+        p.restore()
+
+
+def _draw_label_loop(self, p, points, radii, labelled, covers, atoms, grow):
+    for i in sorted(labelled, key=lambda i: points[i][1]):
+        atom = atoms[i]
+        point = points[i][0]
+        r = radii[i]
+        clip = self.label_clip(i, points, radii, covers)
+        if clip is not None and clip.isEmpty():
+            continue  # entirely behind nearer atoms
+        if clip is not None:
+            p.save()
+            p.setClipRegion(clip)
+        self.draw_atom_label(p, point, r, self.atom_label(i), atom.symbol, grow)
+        if clip is not None:
+            p.restore()
+
+
+def label_style(self):
+    """The style of the labels of «Стиль подписей…» read once (0.286.3: read for every label of every frame)."""
+    from azimuth import defaults
+
+    family = defaults.get('label_font') or 'Arial'
+    style = (family, defaults.get('label_place') == 'beside', defaults.get('label_color'), defaults.get('label_bold'),
+             defaults.get('label_italic'), defaults.get('label_outline'))
+    font = QFont(family)
+    font.setBold(style[3])
+    font.setItalic(style[4])
+    return {'style': style, 'font': font, 'ink': QColor(style[2]) if style[2] else None,
+            'hydrogen': QColor('#344354'), 'white': QColor('white')}
+
+
 def draw_atom_label(self, p, point, r, text, symbol, grow):
     """The label of an atom in the style of «Стиль подписей…»: its font (Arial by default), bold,
     italic, colour (by default white on a coloured atom, dark on hydrogen; beside the atom — the ink of the
     theme), an outline of the other colour, on the atom (shrunk to fit it) or beside it (up to the right)."""
     from PySide6.QtGui import QPainterPath, QPen
 
-    from azimuth import defaults
-
-    family = defaults.get('label_font') or 'Arial'
-    beside = defaults.get('label_place') == 'beside'
-    chosen = defaults.get('label_color')
+    style = getattr(self, '_label_style', None) or label_style(self)
+    family, beside, chosen, bold, italic, outline = style['style']
     if chosen:
-        ink = QColor(chosen)
+        ink = style['ink']
     elif beside:
         ink = QColor('#e7eaf0' if self.dark else '#1b2230')
     else:
-        ink = QColor('#344354') if symbol == 'H' else QColor('white')
-    font = QFont(family)
-    font.setBold(defaults.get('label_bold'))
-    font.setItalic(defaults.get('label_italic'))
+        ink = style['hydrogen'] if symbol == 'H' else style['white']
+    font = QFont(style['font'])  # a copy of the font of the frame (family, bold, italic set once)
     font.setPixelSize(max(8, int(r * 0.9 * grow)))
     p.setFont(font)
     if beside:
@@ -267,7 +295,7 @@ def draw_atom_label(self, p, point, r, text, symbol, grow):
             font.setPixelSize(fitted)
             p.setFont(font)
         box = QRectF(point.x() - r, point.y() - r, 2 * r, 2 * r)
-    if defaults.get('label_outline'):
+    if outline:
         metrics = p.fontMetrics()
         x = box.center().x() - metrics.horizontalAdvance(text) / 2
         y = box.center().y() + (metrics.ascent() - metrics.descent()) / 2
@@ -289,7 +317,7 @@ def paint_silhouette(self, p, points, radii=None):
     from PySide6.QtCore import QPointF as _P
     from PySide6.QtGui import QPolygonF
 
-    radii = radii if radii is not None else [self.atom_radius(k) for k in range(len(points))]
+    radii = radii if radii is not None else self.atom_radii()
     hidden = self.hidden_atoms()
     for k, ((pt, _), r) in enumerate(zip(points, radii)):
         if k not in hidden:

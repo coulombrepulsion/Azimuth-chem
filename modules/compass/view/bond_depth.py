@@ -46,6 +46,7 @@ def model_scene(view, points, colors, ratio=1.0):
     atoms = []
     tints = getattr(view, 'atom_tints', None)  # (molecule, {index: colour}) of the crystal coloured by symmetry
     tints = tints[1] if tints and tints[0] is view.molecule else {}
+    radii = view.atom_radii() if hasattr(view, 'atom_radii') else None
     for i in shown:
         point, z = points[i]
         symbol = view.molecule.atoms[i].symbol
@@ -54,7 +55,7 @@ def model_scene(view, points, colors, ratio=1.0):
                 point.x() * ratio,
                 point.y() * ratio,
                 z * scale * view.depth_factor(z) * ratio,
-                view.atom_radius(i) * ratio,
+                (radii[i] if radii is not None else view.atom_radius(i)) * ratio,
                 _rgb(tints[i] if i in tints else colors.get(symbol, '#b9c1cc' if symbol == 'X' else UNKNOWN)),  # X
             )
         )
