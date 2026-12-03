@@ -242,7 +242,7 @@ def _simplify(graph):
 
 NONMETALS = {'H', 'He', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Si', 'P', 'S', 'Cl', 'Ar', 'As', 'Se', 'Br', 'Kr', 'Te', 'I',
              'Xe', 'At', 'Rn'}
-NODES = ('atoms', 'ligands', 'clusters')
+NODES = ('atoms', 'ligands', 'clusters', 'chosen')
 
 
 def _components(graph, chosen):
@@ -398,7 +398,8 @@ def name(period, kinds):
     return ''
 
 
-def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, shells=SHELLS, nodes='atoms'):
+def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, shells=SHELLS, nodes='atoms',
+             chosen=()):
     import numpy as np
 
     from modules.compass.chemistry import crystal as cr
@@ -430,8 +431,21 @@ def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, she
                             '«только связи между разными элементами» или другой множитель связей.'))
     names = {k: (atoms[k][0], atoms[k][4]) for k in graph}
     made = {}
-    if nodes in ('ligands', 'clusters'):
-        light = {k for k in graph if atoms[k][0] in NONMETALS}
+    if nodes == 'chosen':  # the groups the user chose (each place of a fragment, crystal_fragments) — one node each
+        taken = set()
+        groups = []
+        for group in chosen:
+            members = sorted({k for k in group if k in graph})
+            if len(members) >= 2 and not taken & set(members):  # two places sharing atoms: the first one
+                groups.append(members)
+                taken |= set(members)
+        if not groups:
+            raise ValueError(tr('Выделите на модели связанные атомы узла (два и больше) — например, кластер металла.'))
+        made.update(contract(graph, groups))
+        if not made:
+            raise ValueError(tr('Выделенная группа продолжается в соседней ячейке — это цепь или слой, не узел.'))
+    if nodes in ('ligands', 'clusters', 'chosen'):
+        light = {k for k in graph if atoms[k][0] in NONMETALS and k not in made}  # a chosen node stays one
         parts = _components(graph, light)
         organic = [m for m in parts if any(atoms[k][0] == 'C' for k in m)]
         made.update(contract(graph, organic))

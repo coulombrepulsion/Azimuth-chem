@@ -15,7 +15,8 @@
     moved so that its least member has no shift — the same place reached by another order of the atoms of the fragment
     (a ring turned or mirrored) or in another cell is one. The places are grouped by the labels of their atoms (places
     equal by symmetry have the same labels) with their number in the cell.
-    On the model (a block of cells, a shell…): the same search on the graph of the model (builder.connections), each
+    On the model (a block of cells, a shell…): the same search on the graph of the model (bonds by the radii of the
+    crystal, _model_bonds), each
     place named by the labels of its atoms — the atom of the cell at the same fractional position modulo 1.
 §4 SPECIFICATION
     Fragment(name, elements, bonds, degrees=None); GROUPS — the groups offered; from_model(molecule, indices) ->
@@ -244,17 +245,35 @@ def _formula(atoms, component, which):
     return _formula_text(_count(atoms[i][0] for i, c in enumerate(component) if c == which))
 
 
+def _model_bonds(molecule, factor=None):
+    """The bonds of the model as the crystal has them (crystal_symmetry.walk: the radii of coordination.radius, the
+    factor of «Настройки»), so that a fragment chosen on the model is the one searched in the cell — the radii of the
+    molecule builder know a few elements only, and a Zn–O of 1.94 Å was no bond there. Bonds given with the model are
+    taken as they are."""
+    import numpy as np
+
+    from modules.compass.chemistry.crystal_symmetry import _radius
+
+    if molecule.bonds is not None:
+        return [(a, b) for a, b, *_ in molecule.bonds]
+    if factor is None:
+        from azimuth import defaults
+
+        factor = defaults.get('bond_factor')
+    xyz = np.array([a.position for a in molecule.atoms], dtype=float)
+    radii = np.array([_radius(a.symbol) if a.symbol != 'X' else 0.0 for a in molecule.atoms])
+    d = np.linalg.norm(xyz[:, None, :] - xyz[None, :, :], axis=2)
+    hit = (d <= factor * (radii[:, None] + radii[None, :])) & (d > 0.1) & (radii[:, None] > 0) & (radii[None, :] > 0)
+    return [(int(i), int(j)) for i, j in zip(*np.nonzero(np.triu(hit, 1)))]
+
+
 def from_model(molecule, indices):
     """The fragment of the atoms chosen on the model: their elements and the bonds between them (any number of bonds
     to other atoms)."""
-    from dataclasses import replace
-
-    from modules.compass.chemistry.builder import connections
-
     chosen = sorted({int(i) for i in indices})
     where = {k: n for n, k in enumerate(chosen)}
     bonds = tuple(sorted({(min(where[a], where[b]), max(where[a], where[b]))
-                          for a, b, *_ in connections(replace(molecule, bonds=None)) if a in where and b in where}))
+                          for a, b in _model_bonds(molecule) if a in where and b in where}))
     elements = tuple(molecule.atoms[k].symbol for k in chosen)
     fragment = Fragment(tr('Выделенные атомы ({})').format(_formula_text_of(elements)), elements, bonds)
     _order(fragment)  # one piece, two atoms or more
@@ -276,12 +295,11 @@ def on_model(molecule, crystal, fragment, allowed=None):
     import numpy as np
 
     from modules.compass.chemistry import crystal as cr
-    from modules.compass.chemistry.builder import connections
 
     if molecule is None or not molecule.atoms:
         return {}
     near = [[] for _ in molecule.atoms]
-    for a, b, *_ in connections(replace(molecule, bonds=None)):
+    for a, b in _model_bonds(molecule):
         near[a].append(b)
         near[b].append(a)
     free = replace(fragment, degrees=None)

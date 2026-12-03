@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.299.0 — 3 December 2026
+
+### Compass
+
+- ### 0.299.0 — The node of the net of your choice
+
+In «Topology of the net…» the atoms selected on the model — for example a metal cluster of a metal–organic framework — can be made a node; the same groups all over the crystal become nodes too.
+
 ## 0.298.0 — 3 December 2026
 
 ### Compass

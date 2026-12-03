@@ -20,9 +20,9 @@ PERIODS = {1: 'цепочка (1D)', 2: 'слой (2D)', 3: 'каркас (3D)'}
 
 
 class TopologyWindow(QDialog):
-    def __init__(self, parent, crystal):
+    def __init__(self, parent, crystal, studio=None):
         super().__init__(parent)
-        self.crystal = crystal
+        self.crystal, self.studio = crystal, studio
         self.setWindowTitle(tr('Топология сетки · ') + (crystal.title or 'CIF'))
         layout = QVBoxLayout(self)
         row = QHBoxLayout()
@@ -36,7 +36,7 @@ class TopologyWindow(QDialog):
         self.skip.setToolTip(tr('Элементы через пробел, которые не будут узлами сетки'))
         self.nodes = QComboBox()
         for key, text in (('atoms', 'Узлы — атомы'), ('ligands', 'Лиганды — узлы'),
-                          ('clusters', 'Лиганды и кластеры — узлы')):
+                          ('clusters', 'Лиганды и кластеры — узлы'), ('chosen', 'Выделенные атомы — узел')):
             self.nodes.addItem(tr(text), key)
         self.nodes.setToolTip(tr('Для металл-органических каркасов: органический лиганд или неорганический кластер '
                                  '(атомы металла с мостиковыми O, OH, галогенами) сворачивается в один узел'))
@@ -55,7 +55,8 @@ class TopologyWindow(QDialog):
             'убираются, с двумя заменяются связью их соседей (мостиковый O между двумя Si). Для металл-органических '
             'каркасов: «Лиганды — узлы» сворачивает каждый органический лиганд в точку, «Лиганды и кластеры — узлы» — '
             'ещё и каждый неорганический кластер (металлы с мостиковыми O, OH, галогенами): так MOF сводится к '
-            'базовой сетке, как в ToposPro.')))
+            'базовой сетке, как в ToposPro. «Выделенные атомы — узел»: группа атомов, выделенная на модели (кластер, '
+            'вторичная структурная единица), и все такие же группы кристалла становятся узлами, лиганды — тоже.')))
         row.addWidget(action_button(tr('Найти'), self.find, 'search'))
         layout.addLayout(row)
         self.info = QLabel()
@@ -76,11 +77,16 @@ class TopologyWindow(QDialog):
         layout.addLayout(bottom)
         self.resize(760, 360)
 
+    def chosen_groups(self):
+        return chosen_groups_of(self.studio, self.crystal)
+
     def find(self):
         try:
             skip = self.skip.text().replace(',', ' ').split()
+            nodes = self.nodes.currentData()
             found = ct.topology(self.crystal, hetero=self.hetero.isChecked(), skip=skip,
-                                simplify=self.simplify.isChecked(), nodes=self.nodes.currentData())
+                                simplify=self.simplify.isChecked(), nodes=nodes,
+                                chosen=self.chosen_groups() if nodes == 'chosen' else ())
         except ValueError as exc:
             self.table.setRowCount(0)
             self.info.setText(str(exc))
@@ -104,13 +110,27 @@ class TopologyWindow(QDialog):
         return found
 
 
+def chosen_groups_of(studio, crystal):
+    """The groups of atoms of the cell that are the group chosen on the model and all its copies in the crystal
+    (crystal_fragments: the same elements and bonds) — the nodes of «Выделенные атомы — узел»."""
+    from modules.compass.chemistry import crystal_fragments as cf
+
+    viewer = getattr(studio, 'viewer', None) if studio is not None else None
+    molecule = getattr(viewer, 'molecule', None) if viewer is not None else None
+    selected = sorted(getattr(viewer, 'selected', ()) or ()) if viewer is not None else []
+    if molecule is None or len(selected) < 2:
+        raise ValueError(tr('Выделите на модели связанные атомы узла (два и больше) — например, кластер металла.'))
+    found = cf.find(crystal, cf.from_model(molecule, selected))
+    return [sorted({atom for atom, _ in place}) for place in found.places]
+
+
 def show(studio):
     shown = getattr(studio, 'crystal', None)
     crystal = shown[0] if isinstance(shown, tuple) and shown else shown
     if crystal is None:
         studio.notify(tr('Откройте файл CIF: «Файл → Открыть…».'), 6000)
         return None
-    window = TopologyWindow(studio if isinstance(studio, QWidget) else None, crystal)
+    window = TopologyWindow(studio if isinstance(studio, QWidget) else None, crystal, studio)
     studio._topology_window = window
     window.show()
     window.find()

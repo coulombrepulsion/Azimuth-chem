@@ -261,3 +261,36 @@ def test_the_net_on_the_model():
     import numpy as np
 
     assert all(abs(np.linalg.norm(np.subtract(p, q)) - a / 2) < 1e-6 for p, q in segments)
+
+
+def test_the_node_chosen_by_hand():
+    # «Выделенные атомы — узел»: the Zn₄O cluster of MOF-5 chosen (the five atoms of the cell, as the window gets them
+    # from the atoms selected on the model) — the same pcu as «Лиганды и кластеры — узлы»
+    crystal = mof5()
+    cluster = [0, 1, 2, 3, 4]  # O and the four Zn
+    found = ct.topology(crystal, nodes='chosen', chosen=[cluster])
+    assert found.net == 'pcu'
+    (kind,) = found.kinds
+    assert kind.symbol == 'OZn4' and kind.cn == 6
+    with pytest.raises(ValueError, match='Выделите'):
+        ct.topology(crystal, nodes='chosen', chosen=[[0]])
+
+
+def test_the_node_from_the_atoms_selected_on_the_model():
+    # the window takes the atoms selected on the model: a Zn₄O cluster drawn whole (as on a block of cells) is found in
+    # the crystal (crystal_fragments; Zn–O 1.94 Å is a bond by the radii of the crystal) and becomes the node — pcu
+    from types import SimpleNamespace
+
+    from azimuth.core import Atom, Molecule
+    from modules.compass.actions.topology_window import chosen_groups_of
+
+    crystal = mof5()
+    s = 1.12
+    model = Molecule('cluster', (Atom('O', 0.0, 0.0, 0.0),) + tuple(
+        Atom('Zn', *p) for p in ((s, s, s), (s, -s, -s), (-s, s, -s), (-s, -s, s))), None)
+    groups = chosen_groups_of(SimpleNamespace(viewer=SimpleNamespace(molecule=model, selected=[0, 1, 2, 3, 4])),
+                              crystal)
+    assert len(groups) == 1 and len(groups[0]) == 5
+    assert ct.topology(crystal, nodes='chosen', chosen=groups).net == 'pcu'
+    with pytest.raises(ValueError, match='Выделите'):
+        chosen_groups_of(SimpleNamespace(viewer=SimpleNamespace(molecule=model, selected=[0])), crystal)
