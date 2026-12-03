@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.286.2 — 3 December 2026
+
+- ### 0.286.2 — Large molecules turn smoothly
+
+A molecule of hundreds of atoms in Compass no longer stalls when turned, zoomed or moved: the background of the window measured the whole molecule anew for each of its atoms every frame.
+
 ## 0.286.1 — 3 December 2026
 
 - ### 0.286.1 — Large molecules in VTK

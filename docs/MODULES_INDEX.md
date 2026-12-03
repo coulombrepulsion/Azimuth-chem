@@ -300,6 +300,7 @@
 ## modules/compass/view
 
 - `modules/compass/view/bond_depth.py` — Atoms and bonds of the Compass model drawn with a per-pixel depth test.
+- `modules/compass/view/frame_watch.py` — The frames of a movement of the model timed, whatever draws it — written to slow.log when the movement is slow.
 - `modules/compass/view/gif.py` — Animated GIF of Compass pictures: rotation of the molecule, optimization steps.
 - `modules/compass/view/label_places.py` — Where the labels of the critical points go on the model (drawn by viewer.MoleculeView.draw_aim).
 - `modules/compass/view/nci_plot.py` — The plot RDG (or IRI) — sign(λ₂)ρ of an NCI analysis from Multiwfn.

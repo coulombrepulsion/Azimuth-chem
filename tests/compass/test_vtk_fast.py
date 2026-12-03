@@ -50,20 +50,68 @@ def test_a_moving_view_draws_coarser_spheres_and_tubes():
 
 def test_a_slow_movement_is_written_down(monkeypatch, tmp_path):
     from azimuth import crash_report
-    from modules.compass.view.vtk_view import FrameWatch
+    from modules.compass.view.frame_watch import FrameWatch
 
     monkeypatch.setattr(crash_report, 'log_dir', lambda: tmp_path)
-    watch = FrameWatch(None)
-    for _ in range(10):  # ten frames of a drag: 30 + 20 + 40 + 25 ms
-        watch.cpu(0.030, 0.020, 492, True)
-        watch.gl(0.040)
-        watch.overlay(0.025)
-    assert watch.report().startswith('Компас · VTK: 492 атомов, кадров 10, кадр 115 мс')
-    watch.cpu(0.001, 0.001, 492, False)  # the movement ended: the full frame
+    now = [0.0]
+    watch = FrameWatch()
+    watch.clock = lambda: now[0]
+    for _ in range(11):  # eleven frames of a drag, 0.125 s apart: 8 frames a second
+        watch.frame(True, 492, 'VTK в окне')
+        watch.part('сцена', 0.030)
+        watch.part('OpenGL', 0.040)
+        now[0] += 0.125
+    assert watch.rate() == pytest.approx(8.0)
+    assert watch.report() == ('Компас · VTK в окне: 492 атомов, кадров 11, 8.0 кадра/с, рисование кадра 70 мс '
+                              '(сцена 30, OpenGL 40)')
+    watch.frame(False, 492, 'VTK в окне')  # the movement ended: the full frame
     text = (tmp_path / 'slow.log').read_text(encoding='utf-8')
-    assert 'кадр 115 мс (сцена 30, объекты VTK 20, OpenGL 40, слой подписей 25)' in text
-    quick = FrameWatch(None)
-    quick.cpu(0.005, 0.005, 10, True)
-    quick.gl(0.005)
-    quick.cpu(0.005, 0.005, 10, False)
-    assert (tmp_path / 'slow.log').read_text(encoding='utf-8') == text  # a quick one is not written
+    assert 'Компас · VTK в окне: 492 атомов, кадров 11, 8.0 кадра/с' in text
+
+    quick = FrameWatch()
+    quick.clock = lambda: now[0]
+    for _ in range(30):  # 50 frames a second, 5 ms each: not written
+        quick.frame(True, 10, 'встроенная графика')
+        quick.part('рисование', 0.005)
+        now[0] += 0.02
+    quick.frame(False, 10, 'встроенная графика')
+    assert (tmp_path / 'slow.log').read_text(encoding='utf-8') == text
+
+    # fast drawing but few frames a second (the time goes between the frames): slow too
+    sparse = FrameWatch()
+    sparse.clock = lambda: now[0]
+    for _ in range(5):
+        sparse.frame(True, 492, 'VTK в окне')
+        sparse.part('сцена', 0.010)
+        now[0] += 0.2
+    assert sparse.slow()
+
+
+def test_the_fit_of_the_camera_is_computed_once_for_a_structure(monkeypatch):
+    # 0.286.2: the cover of the ornament asked camera() for every atom, and camera() measured every atom — O(n²) a
+    # frame, 320 ms for 492 atoms; the centre and the spread are kept for the structure now
+    from PySide6.QtWidgets import QApplication
+
+    from azimuth.core import Atom, Molecule
+    from modules.compass.view import viewer
+    from modules.compass.view.viewer import MoleculeView
+
+    QApplication.instance() or QApplication([])
+    view = MoleculeView()
+    view.resize(600, 400)
+    atoms = tuple(Atom('C', 1.5 * i, 0.3 * (i % 3), 0.0) for i in range(60))
+    view.set_molecule(Molecule('chain', atoms))
+    measured = []
+    real = viewer.dist
+    monkeypatch.setattr(viewer, 'dist', lambda a, b: measured.append(1) or real(a, b))
+    first = view.camera()
+    for k in range(len(atoms)):
+        view.atom_radius(k)
+    assert len(measured) == len(atoms)  # one measuring of the structure, not one per atom
+    assert view.camera() == first
+    view.set_molecule(Molecule('shorter', atoms[:30]))
+    assert view.camera() != first and len(measured) == len(atoms) + 30  # a new structure — measured again
+    view.display_mode = 'spacefill'
+    view.camera()
+    assert len(measured) == len(atoms) + 60  # the radii of spacefill change the spread
+    view.close()

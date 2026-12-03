@@ -248,15 +248,22 @@ class MoleculeView(ViewerDrawing, QWidget):
             return self.locked_camera[0], self.locked_camera[1] * self.zoom
         if not self.molecule or not self.molecule.atoms:
             return (0.0, 0.0, 0.0), min(self.width(), self.height()) * 0.17 * self.zoom
-        atoms = self.molecule.atoms
-        center = tuple(sum(a.position[k] for a in atoms) / len(atoms) for k in range(3))
-        spread = max(
-            self.FIT_MIN_SPREAD,
-            max(
-                dist(a.position, center) + (VDW_RADII.get(a.symbol, 1.8) if self.display_mode == 'spacefill' else 0)
-                for a in atoms
-            ),
-        )
+        # 0.286.2: the centre and the spread of the structure kept for it (the Molecule is frozen: the same object, the
+        # same atoms) — asked for every atom (atom_radius, depth_factor) by the cover of the ornament under the field,
+        # they were O(n²) a frame: 320 ms of a frame of 492 atoms (the owner: «заметно подвисает»)
+        fit = getattr(self, '_fit', None)
+        if fit is None or fit[0] is not self.molecule or fit[1] != self.display_mode:
+            atoms = self.molecule.atoms
+            center = tuple(sum(a.position[k] for a in atoms) / len(atoms) for k in range(3))
+            spread = max(
+                self.FIT_MIN_SPREAD,
+                max(
+                    dist(a.position, center) + (VDW_RADII.get(a.symbol, 1.8) if self.display_mode == 'spacefill' else 0)
+                    for a in atoms
+                ),
+            )
+            fit = self._fit = (self.molecule, self.display_mode, center, spread)
+        _, _, center, spread = fit
         return center, min(self.width(), self.height()) * self.FIT / spread * self.zoom
 
     def keep_camera(self):

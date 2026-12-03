@@ -76,6 +76,7 @@ from PySide6.QtWidgets import QWidget
 
 from modules.compass.view import vtk_model
 from modules.compass.view.bond_depth import model_scene
+from modules.compass.view.frame_watch import watch_of
 
 
 # On again (after tools/vtk_window_check*.py on the user's Mac). The two failures of the first trials:
@@ -185,9 +186,9 @@ class VTKGLWidget(QOpenGLWidget):
                 self.window.Render()
             finally:
                 state.Pop()
-                watch = getattr(self, 'frames', None)
+                watch = getattr(self, 'frames', None)  # the watch of the view (NativeModel gives it)
                 if watch is not None:
-                    watch.gl(time.perf_counter() - start)
+                    watch.part('OpenGL', time.perf_counter() - start)
             f = self.context().functions()
             GL_DRAW_FRAMEBUFFER, GL_SCISSOR_TEST, GL_COLOR_BUFFER_BIT, GL_LINEAR = 0x8CA9, 0x0C11, 0x4000, 0x2601
             f.glBindFramebuffer(GL_DRAW_FRAMEBUFFER, self.defaultFramebufferObject())
@@ -206,64 +207,6 @@ class VTKGLWidget(QOpenGLWidget):
             self._fail(exc)
 
 
-class FrameWatch:
-    """0.286.1: the frames of a movement of the view (a drag, a wheel, a slide) timed — the scene of the model in
-    Python, the actors of VTK, the drawing by OpenGL, the overlay; when the movement ends and its frames took more than
-    SLOW on average, one line is written to slow.log (azimuth/slow_switch.py): the slowness of a large molecule is seen
-    only on the screen of the user."""
-
-    SLOW = 0.060  # s a frame on average: about 16 frames a second
-
-    def __init__(self, view):
-        self.view = view
-        self.parts = {}
-        self.frames = 0
-        self.atoms = 0
-        self.moving = False
-
-    def _add(self, name, seconds):
-        self.parts[name] = self.parts.get(name, 0.0) + seconds
-
-    def cpu(self, scene, actors, atoms, fast):
-        if fast and not self.moving:
-            self.parts, self.frames, self.moving = {}, 0, True
-        if not fast and self.moving:
-            self.moving = False
-            self.write()
-        if fast:
-            self.frames += 1
-            self.atoms = atoms
-            self._add('сцена', scene)
-            self._add('объекты VTK', actors)
-
-    def gl(self, seconds):
-        if self.moving:
-            self._add('OpenGL', seconds)
-
-    def overlay(self, seconds):
-        if self.moving:
-            self._add('слой подписей', seconds)
-
-    def report(self):
-        if not self.frames:
-            return ''
-        total = sum(self.parts.values()) / self.frames
-        parts = ', '.join(f'{name} {value / self.frames * 1000:.0f}' for name, value in self.parts.items())
-        return f'Компас · VTK: {self.atoms} атомов, кадров {self.frames}, кадр {total * 1000:.0f} мс ({parts})'
-
-    def write(self):
-        if not self.frames or sum(self.parts.values()) / self.frames < self.SLOW:
-            return None
-        try:
-            from azimuth.slow_switch import SwitchWatch
-
-            watch = SwitchWatch(self.report())
-            watch.done = sum(self.parts.values()) / self.frames
-            return watch.write()
-        except Exception:  # noqa: BLE001 — a watch never breaks the window
-            return None
-
-
 class _Overlay(QWidget):
     """Transparent, over the VTK widget: the view paints its labels, rings, measurements … here."""
 
@@ -278,9 +221,7 @@ class _Overlay(QWidget):
     def paintEvent(self, event):
         start = time.perf_counter()
         self.view.paint_over_native(self)
-        native = getattr(self.view, '_native', None)
-        if native is not None and getattr(native, 'frames', None) is not None:
-            native.frames.overlay(time.perf_counter() - start)
+        watch_of(self.view).part('слой подписей', time.perf_counter() - start)
 
 
 class NativeModel:
@@ -314,7 +255,7 @@ class NativeModel:
         gl.window.SetAlphaBitPlanes(1)
         self._surfaces = (None, [])  # (the meshes, [(actor, polydata, mesh)]) — built once per surface
         self._scene = vtk_model.SceneActors()  # 0.286.1: the actors of the model kept from frame to frame
-        self.frames = FrameWatch(view)
+        gl.frames = watch_of(view)  # the frames of a movement timed (frame_watch.py)
         self.light = vtk_model.make_light()
         self.renderer.AddLight(self.light)
         gl.window.AddRenderer(self.renderer)
@@ -365,7 +306,10 @@ class NativeModel:
         self.renderer.RemoveAllViewProps()
         for actor in self._scene.update(spheres, rods, H, fast):
             self.renderer.AddActor(actor)
-        self.frames.cpu(made - start, time.perf_counter() - made, len(spheres), fast)
+        watch = watch_of(view)
+        watch.frame(fast, len(spheres), 'VTK в окне')
+        watch.part('сцена', made - start)
+        watch.part('объекты VTK', time.perf_counter() - made)
         for actor in self._surface_actors(ratio, H):
             self.renderer.AddActor(actor)
         vtk_model.place_camera(self.renderer, self.light, W, H, spheres, rods)

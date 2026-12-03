@@ -5,6 +5,7 @@ to make viewer.py shorter; the model itself is drawn by viewer_drawing.py and bo
 Split off modules/compass/view/viewer.py (0.222.29).
 """
 
+import time
 from math import hypot
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QColor, QPainter, QPen, QFont
@@ -58,11 +59,22 @@ def paintEvent(self, event):
     theme_dark = self.dark
     if self.background != 'theme':
         self.dark = self.background == 'black'
+    # 0.286.2: the frames of a movement timed whatever draws the model (modules/compass/view/frame_watch.py)
+    timed = not self.capture
+    if timed:
+        from modules.compass.view.frame_watch import watch_of
+
+        watch = watch_of(self)
+        engine = 'VTK скрытым окном' if getattr(self, 'engine', '') == 'vtk' else 'встроенная графика'
+        watch.frame(self.interactive(), len(self.molecule.atoms) if self.molecule else 0, engine)
+        start = time.perf_counter()
     try:
         self._paint(event)
     finally:
         self.dark = theme_dark
         self._paint_camera = None
+        if timed:
+            watch.part('рисование', time.perf_counter() - start)
 
 
 def field_color(self):
