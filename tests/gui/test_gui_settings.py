@@ -817,6 +817,23 @@ def test_settings_window(window, tmp_path):
         dialog.grid.setCurrentIndex(dialog.grid.findData('medium'))
         assert window.surface_tool.nci_grid() == 'medium'
         assert dialog.choose_jobs_folder(str(tmp_path)) == tmp_path and dialog.jobs_folder.text() == str(tmp_path)
+        # «Выбрать…» pressed opens the folder window over the settings (its parent) and takes the folder chosen —
+        # clicked(bool) gave False to the path and the button did nothing (a student on Windows, 2026-12-03)
+        from unittest import mock
+
+        from PySide6.QtWidgets import QFileDialog
+
+        asked = []
+        for folder, press, key in ((tmp_path / 'calcs2', dialog.jobs_button, 'jobs_folder'),
+                                   (tmp_path / 'projects2', dialog.projects_button, 'projects_folder')):
+            folder.mkdir()
+            with mock.patch.object(QFileDialog, 'getExistingDirectory',
+                                   side_effect=lambda parent, *a, f=folder, **k: asked.append(parent) or str(f)):
+                press.click()
+            # kept in the settings (the tests keep their projects in a folder of their own, AZIMUTH_PROJECTS)
+            assert window.preferences.value(key) == str(folder) and asked[-1] is dialog
+        window.preferences.remove('projects_folder')
+        dialog.choose_jobs_folder(str(tmp_path))  # back to the folder of the checks below
         assert window.run_tool.jobs_root() == tmp_path
         dialog.theme.setCurrentIndex(1 - theme)
         assert window.theme.currentIndex() == 1 - theme

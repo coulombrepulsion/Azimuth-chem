@@ -607,3 +607,43 @@ def test_a_mopac_that_refused_the_geometry_did_not_finish_normally():
     assert 'JOB ENDED NORMALLY' in refused and not runner.finished_normally('mopac', refused, 0)
     assert [what for what, _ in runner.diagnose('mopac', refused, 0)] == [
         'MOPAC не стал считать частоты: геометрия не оптимизирована.']
+
+
+def test_a_folder_of_calculations_that_cannot_be_made(tmp_path):
+    # Windows of a student (2026-12-03): «Документы» in OneDrive or closed by Defender — the folder of the calculations
+    # could not be made and ORCA said the folder was not found; now the first fallback that can be written is taken
+    from modules.sextant import runner
+
+    blocker = tmp_path / 'file'
+    blocker.write_text('x', encoding='utf-8')
+    asked = blocker / 'Azimuth' / 'Calculations'  # under a file: mkdir fails
+    spare = tmp_path / 'spare'
+    assert runner.usable_root(asked, [blocker / 'no', spare]) == spare
+    asked_back, used, problem = runner.last_fallback
+    assert asked_back == asked and used == spare and isinstance(problem, OSError)
+    assert runner.usable_root(tmp_path / 'fine') == tmp_path / 'fine' and runner.last_fallback is None
+    with pytest.raises(OSError):
+        runner.usable_root(asked, [blocker / 'no'])
+    assert all(str(p).isascii() for p in runner.fallback_roots(windows=True, environ={
+        'PUBLIC': 'C:\\Users\\Public', 'SystemDrive': 'C:', 'LOCALAPPDATA': 'C:\\Users\\Иван\\AppData\\Local'}))
+
+
+def test_documents_of_windows():
+    from azimuth import project_folders
+
+    assert project_folders.documents_folder('/home/x', windows=True) == Path('/home/x') / 'Documents'
+    assert project_folders.known_documents() is None or project_folders.known_documents().is_absolute()
+
+
+def test_orca_cannot_write_its_files():
+    # the end of the output of ORCA 6.1.1 on a student's Windows 11 (2026-12-03), «Документы» guarded by Controlled
+    # folder access: the folder is named first, not the MPI failure that follows
+    from modules.sextant import runner
+
+    tail = ('[file orca_tools/qcmat1.cpp, line 2789, Process 0]: Unable to open file CH4.SHARK.KPRSCR.tmp in '
+            'TMatrix<T>::Store(const char *fname)!\n\njob aborted:\n[0] process exited without calling finalize\n'
+            'D:\\Orca\\orca_startup_mpi.exe ended prematurely and may have crashed. exit code 0xc0000409\n'
+            'ORCA finished by error termination in Startup\nCalling Command: mpiexec -np 2  D:\\Orca\\orca_startup_mpi.exe\n')
+    found = runner.problem_keys('orca', tail, 1)
+    assert found and found[0][0] == 'ORCA не может записать свои файлы в папку расчёта.'
+    assert all(not what.startswith('Сбой параллельного') for what, _ in found)

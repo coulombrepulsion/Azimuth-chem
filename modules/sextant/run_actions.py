@@ -299,11 +299,14 @@ class RunTool:
         if self.w.has('jobs_folder_button'):
             self.w.jobs_folder_button.setToolTip(tr('Папка для расчётов: ') + str(self.jobs_root()) + tr(' · щелчок — выбрать другую'))
 
-    def choose_jobs_folder(self, path=None):
-        """Where the folders of the calculations are made (the same as before until changed; kept)."""
+    def choose_jobs_folder(self, path=None, parent=None):
+        """Where the folders of the calculations are made (the same as before until changed; kept). parent — the
+        window the folder window belongs to: «Настройки» give themselves (Windows put a folder window of the main
+        window under the window of the settings, and the settings stopped answering — a student, 2026-12-03)."""
         if path is None:
             start = self.jobs_root()
-            path = QFileDialog.getExistingDirectory(self.w.widget, tr('Папка для расчётов'), str(start if start.exists() else Path.home()))
+            path = QFileDialog.getExistingDirectory(parent or self.w.widget, tr('Папка для расчётов'),
+                                                    str(start if start.exists() else Path.home()))
         if not path:
             return None
         if not runner.latin_path(path):
@@ -516,6 +519,15 @@ class RunTool:
                 kind, program, self.w.calculation_molecule(), calc, self.w.calculation_constraints(), self.jobs_root(), mpirun=mpirun,
                 neb=self.w.input_tool.neb_settings(), text=edited,
             )
+            from azimuth.project_folders import take_notice
+
+            notice = take_notice()  # Windows does not let the program write to «Документы»: the folders replaced
+            if notice:
+                self.w.notify(notice, 20000)
+            if runner.last_fallback is not None:  # the folder of the calculations could not be made: another one
+                asked, used, problem = runner.last_fallback
+                self.w.notify(tr('Папку {} создать не удалось ({}). Расчёт идёт в {} — другую папку можно выбрать '
+                                 'значком папки.').format(asked, problem, used), 15000)
             job = runner.Job(spec).start()
         except (ValueError, OSError) as exc:
             self.w.error(exc)

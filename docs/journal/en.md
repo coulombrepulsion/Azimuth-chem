@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.292.1 — 3 December 2026
+
+### Program
+
+- ### 0.292.1 — Windows: closed «Documents»
+
+If Windows does not allow writing to «Documents» (as «Controlled folder access» of Defender does), projects and calculations move to C:\Azimuth by themselves, and the program says so once. The calculation doctor explains the ORCA error «Unable to open file». The «Choose…» buttons for the folders of projects and calculations in «Settings» work again.
+
 ## 0.292.0 — 3 December 2026
 
 ### Compass

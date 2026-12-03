@@ -612,7 +612,8 @@ class SettingsDialog(QDialog):
         self.jobs_folder = QLabel()
         self.jobs_folder.setWordWrap(True)
         self.jobs_folder.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.jobs_button = button(tr('Выбрать…'), self.choose_jobs_folder)
+        # a lambda: clicked(bool) gave False to the path, and «Выбрать…» did nothing (a student, 2026-12-03)
+        self.jobs_button = button(tr('Выбрать…'), lambda: self.choose_jobs_folder())
         row = QHBoxLayout()
         row.addWidget(self.jobs_folder, 1)
         row.addWidget(self.jobs_button)
@@ -622,7 +623,7 @@ class SettingsDialog(QDialog):
         self.projects_folder = QLabel()
         self.projects_folder.setWordWrap(True)
         self.projects_folder.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.projects_button = button(tr('Выбрать…'), self.choose_projects_folder)
+        self.projects_button = button(tr('Выбрать…'), lambda: self.choose_projects_folder())
         row = QHBoxLayout()
         row.addWidget(self.projects_folder, 1)
         row.addWidget(self.projects_button)
@@ -771,12 +772,13 @@ class SettingsDialog(QDialog):
         self.decimal.model().item(0).setEnabled(separator != ',')
 
     def choose_jobs_folder(self, path=None):
-        chosen = self.studio.run_tool.choose_jobs_folder(path) if hasattr(self.studio, 'run_tool') else None
+        # the folder window belongs to this window — under the main window Windows hid it behind the settings
+        chosen = self.studio.run_tool.choose_jobs_folder(path, self) if hasattr(self.studio, 'run_tool') else None
         self._show_jobs_folder()
         return chosen
 
     def choose_projects_folder(self, path=None):
-        chosen = self.studio.choose_projects_folder(path) if hasattr(self.studio, 'choose_projects_folder') else None
+        chosen = self.studio.choose_projects_folder(path, self) if hasattr(self.studio, 'choose_projects_folder') else None
         self._show_projects_folder()
         return chosen
 

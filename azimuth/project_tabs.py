@@ -264,15 +264,17 @@ def projects_root(self, kind=None):
     return kind_root(root, kind) if kind else root
 
 
-def choose_projects_folder(self, path=None):
-    """The root of the new projects (the projects made already stay where they are)."""
+def choose_projects_folder(self, path=None, parent=None):
+    """The root of the new projects (the projects made already stay where they are). parent — the window the folder
+    window belongs to («Настройки»: see run_actions.choose_jobs_folder)."""
     from PySide6.QtWidgets import QFileDialog
 
     from modules.sextant.runner import latin_path
 
     if path is None:
         start = self.projects_root()
-        path = QFileDialog.getExistingDirectory(self, tr('Папка проектов'), str(start if start.exists() else Path.home()))
+        path = QFileDialog.getExistingDirectory(parent or self, tr('Папка проектов'),
+                                                str(start if start.exists() else Path.home()))
     if not path:
         return None
     if not latin_path(path):
@@ -297,6 +299,11 @@ def new_project_tab(self, name=None, include_current=False):
     # a draft gets its permanent folder at once — «Проекты/<name>»,
     # « (2)» on a clash — not a temporary folder of the recovery data that «Сохранить» copied (two folders, one id)
     folder = new_project_folder(self.projects_root('molecule'), name or tr('Новый проект'))
+    from azimuth.project_folders import take_notice
+
+    notice = take_notice()  # the folder of the projects replaced: Windows does not let the program write there
+    if notice and hasattr(self, 'notify'):
+        self.notify(notice, 20000)
     project = projects.Project.create(folder)
     project.data.update(name=name or tr('Новый проект'), draft=True)
     project.save()

@@ -284,18 +284,25 @@ def default_jobs_root(home=None, windows=None, environ=None):
     with letters outside Latin, so the folder is «Documents\\Azimuth\\Calculations», and when the home folder itself
     has such letters (a user name in Cyrillic) — «C:\\Users\\Public\\Documents\\Azimuth\\Calculations», or the
     root of the system drive."""
+    from azimuth.project_folders import documents_folder
+
     windows = os.name == 'nt' if windows is None else windows
     environ = os.environ if environ is None else environ
-    home = Path(home or Path.home())
     if not windows:
-        return home / 'Documents' / 'Azimuth' / 'Расчёты'
-    first = home / 'Documents' / 'Azimuth' / 'Calculations'
-    if str(first).isascii():
-        return first
+        return documents_folder(home, False) / 'Azimuth' / 'Расчёты'
+    first = documents_folder(home, True) / 'Azimuth' / 'Calculations'  # the real «Документы» (OneDrive …)
     public = environ.get('PUBLIC', '')
-    if public and public.isascii():
-        return Path(public) / 'Documents' / 'Azimuth' / 'Calculations'
-    return Path(environ.get('SystemDrive', 'C:') + '\\') / 'Azimuth' / 'Calculations'
+    if str(first).isascii():
+        found = first
+    elif public and public.isascii():
+        found = Path(public) / 'Documents' / 'Azimuth' / 'Calculations'
+    else:
+        found = Path(environ.get('SystemDrive', 'C:') + '\\') / 'Azimuth' / 'Calculations'
+    if home is None:  # the real one: written to, else a folder Windows allows (project_folders.writable_root)
+        from azimuth.project_folders import writable_root
+
+        return writable_root(found, fallback_roots(windows, environ))
+    return found
 
 
 def latin_path(path, windows=None):
@@ -328,9 +335,59 @@ def copy_start_orbitals(path, folder):
     return target
 
 
-def job_folder(root, molecule, kind, now):
+def fallback_roots(windows=None, environ=None):
+    """Where the folders of the calculations go when the chosen one cannot be made (Windows: «Документы» in OneDrive
+    not synced, closed by «Контролируемый доступ к папкам» of Defender, a folder of another disk gone): the root of the
+    system drive, the local application data, the temporary folder — Latin paths only on Windows."""
+    import tempfile
+
+    windows = os.name == 'nt' if windows is None else windows
+    environ = os.environ if environ is None else environ
+    found = []
+    if windows:  # not the public «Документы»: Controlled folder access guards them as well
+        found.append(Path(environ.get('SystemDrive', 'C:') + '\\') / 'Azimuth' / 'Calculations')
+        if environ.get('LOCALAPPDATA'):
+            found.append(Path(environ['LOCALAPPDATA']) / 'Azimuth' / 'Calculations')
+    found.append(Path(tempfile.gettempdir()) / 'Azimuth' / 'Calculations')
+    return [p for p in found if not windows or str(p).isascii()] or found
+
+
+# the root really used by the last job_folder when the asked one could not be made: (asked, used, the error), for
+# the message of Sextant (run_actions); None — the asked one
+last_fallback = None
+
+
+def usable_root(root, fallbacks=None):
+    """root made (with its parents), or the first of fallbacks (fallback_roots()) that can be made and written to;
+    last_fallback tells which and why. OSError when none can."""
+    global last_fallback
+
     root = Path(root)
-    root.mkdir(parents=True, exist_ok=True)
+    last_fallback = None
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        if root.is_dir():
+            return root
+        problem = OSError(tr('папка не появилась'))
+    except OSError as exc:
+        problem = exc
+    for other in fallbacks if fallbacks is not None else fallback_roots():
+        try:
+            other = Path(other)
+            other.mkdir(parents=True, exist_ok=True)
+            probe = other / '.azimuth-write-test'
+            probe.write_text('ok', encoding='utf-8')
+            probe.unlink()
+        except OSError:
+            continue
+        last_fallback = (root, other, problem)
+        return other
+    raise OSError(tr('Не удалось создать папку для расчётов {}: {}. Выберите другую папку значком папки в '
+                     'Секстанте.').format(root, problem))
+
+
+def job_folder(root, molecule, kind, now, fallbacks=None):
+    root = usable_root(root, fallbacks)
     base = f'{now:%Y-%m-%d_%H-%M-%S}_{_safe(molecule.formula)}_{kind}'
     folder, n = root / base, 1
     while folder.exists():
@@ -726,6 +783,16 @@ def crest_window_broken(text):
 
 
 PROBLEMS = (
+    # ORCA 6.1.1 on a student's Windows 11 (2026-12-03): «Unable to open file CH4_B3LYP_def2-SVP.SHARK.KPRSCR.tmp in
+    # TMatrix<T>::Store», orca_startup_mpi.exe 0xc0000409 — the folder of the calculation in «Документы», where
+    # «Контролируемый доступ к папкам» of Defender lets no unknown program write; first, so that the MPI failure that
+    # follows is not taken for the cause
+    ({'orca': ('Unable to open file',)},
+     'ORCA не может записать свои файлы в папку расчёта.',
+     'Программе расчёта запрещено писать в эту папку. На Windows так бывает в «Документах» и на «Рабочем столе», '
+     'когда включён «Контролируемый доступ к папкам» Защитника. Выключите его («Безопасность Windows → Защита от '
+     'вирусов и угроз → Защита от программ-шантажистов») или выберите в «Настройках» папки проектов и расчётов вне '
+     '«Документов», например C:\\Azimuth\\Projects и C:\\Azimuth\\Calculations. Ещё причина — нет места на диске.'),
     # ORCA 6.1.1 (Windows run of 2026-11-02) stops an excited-state optimization with B3LYP at once (code 55):
     # «Third functional derivative of a B88 exchange-containing functional requested ... not available natively ...
     # use the LibXC version». ORCA 6.0.1 ran the same input. With «! LibXC(B3LYP)» ORCA 6.1.1 converged in 7 cycles to
