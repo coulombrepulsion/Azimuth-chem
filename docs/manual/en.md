@@ -655,7 +655,7 @@ Theory – in the Atlas: [«Atomic charges: comparing the schemes»](https://www
 
 ### VTK 3D graphics
 
-«Display → 3D graphics by VTK (trial)»: atoms, bonds and surfaces are drawn by the VTK library (OpenGL) on the graphics card – a surface passes between the atoms by real depth, the transparency is honest. The choice is remembered and acts after the program restarts. If VTK does not work, Compass says so and returns to the built-in graphics.
+«Display → 3D graphics by VTK (trial)»: atoms, bonds and surfaces are drawn by the VTK library (OpenGL) on the graphics card – a surface passes between the atoms by real depth, the transparency is honest. The choice is remembered and acts after the program restarts. If VTK does not work, Compass says so and returns to the built-in graphics. While the model is turned, zoomed or moved, the atoms and bonds are drawn coarser (0.286.1) – a molecule of hundreds of atoms then moves smoothly; the full picture comes as soon as the model stops. If the movement is still slow, the log slow.log («Help → Folder of the program logs») says where the time of a frame went – send it to the author.
 
 ## Compass · Crystal
 

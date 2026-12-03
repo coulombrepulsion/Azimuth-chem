@@ -69,6 +69,10 @@ from modules.compass.view.raster import AMBIENT, MAX_PIXELS, SHININESS, SPECULAR
 
 SPHERE_THETA, SPHERE_PHI = 48, 32
 TUBE_SIDES = 32
+# 0.286.1: while the view moves (view.interactive()) — coarser spheres and tubes: 492 atoms of 48 × 32 were 1.5 million
+# triangles a frame, and the tubes of 32 sides were made anew by the CPU every frame; the full ones when it stops
+FAST_THETA, FAST_PHI = 20, 14
+FAST_TUBE_SIDES = 12
 SPLIT = 1e-3  # half width of a "sharp" colour split along a rod, as a fraction of its length
 LIGHT = np.array([-1.0, 1.0, 1.6]) / np.sqrt(1.0 + 1.0 + 1.6 * 1.6)  # raster.LIGHT with y up
 DIFFUSE = (1.0 - AMBIENT) / LIGHT[2]
@@ -164,8 +168,7 @@ def _colours(v, rgb):
     return array
 
 
-def _sphere_actor(s, spheres, H):
-    v = s['v']
+def _sphere_data(v, spheres, H):
     xyz = np.array([(x, H - y, z) for x, y, z, _, _ in spheres], dtype=np.float64)
     radius = v['numpy_to_vtk'](np.array([r for *_, r, _ in spheres], dtype=np.float64), deep=True)
     radius.SetName('radius')
@@ -175,8 +178,13 @@ def _sphere_actor(s, spheres, H):
     data.SetPoints(points)
     data.GetPointData().AddArray(radius)
     data.GetPointData().AddArray(_colours(v, [c for *_, c in spheres]))
+    return data
+
+
+def _sphere_actor(s, spheres, H):
+    v = s['v']
     mapper = v['vtkGlyph3DMapper']()
-    mapper.SetInputData(data)
+    mapper.SetInputData(_sphere_data(v, spheres, H))
     mapper.SetSourceConnection(s['sphere'].GetOutputPort())
     mapper.SetScaleArray('radius')
     mapper.SetScaleModeToScaleByMagnitude()
@@ -197,8 +205,7 @@ def _sphere_actor(s, spheres, H):
     return actor
 
 
-def _rod_actor(s, rods, H):
-    v = s['v']
+def _rod_data(v, rods, H):
     xyz, rad, rgb = [], [], []
     lines = v['vtkCellArray']()
     for a, b, rho, ca, cb, (u0, u1) in rods:
@@ -225,8 +232,13 @@ def _rod_actor(s, rods, H):
     radius.SetName('radius')
     data.GetPointData().SetScalars(radius)  # the tube filter reads the radius from the active scalars
     data.GetPointData().AddArray(_colours(v, rgb))
+    return data
+
+
+def _rod_actor(s, rods, H):
+    v = s['v']
     tube = v['vtkTubeFilter']()
-    tube.SetInputData(data)
+    tube.SetInputData(_rod_data(v, rods, H))
     tube.SetNumberOfSides(TUBE_SIDES)
     tube.SetVaryRadiusToVaryRadiusByAbsoluteScalar()
     tube.CappingOn()
@@ -246,6 +258,7 @@ def _rod_actor(s, rods, H):
     prop.SetSpecular(SPECULAR)
     prop.SetSpecularPower(SHININESS)
     prop.SetSpecularColor(1.0, 1.0, 1.0)
+    actor.tube = tube  # SceneActors gives it the data of the next frame
     return actor
 
 
@@ -337,15 +350,49 @@ def render(width, height, spheres, rods, supersample=1, outline=True, surfaces=(
 
 # -- the pieces for drawing straight into the window (modules/compass/view/vtk_view.py) -------------
 def kit():
-    """The VTK classes and the shared unit sphere (no window is made here)."""
-    if 'v' not in _state:
-        v = _vtk()
-        sphere = v['vtkSphereSource']()
-        sphere.SetRadius(1.0)
-        sphere.SetThetaResolution(SPHERE_THETA)
-        sphere.SetPhiResolution(SPHERE_PHI)
-        _state.update(v=v, sphere=sphere)
+    """The VTK classes and the shared unit spheres, the full one and that of the moving view (no window is made)."""
+    if 'fast_sphere' not in _state:  # _window() of the hidden window may have made 'v' and 'sphere' before
+        v = _state.get('v') or _vtk()
+        spheres = {}
+        for name, theta, phi in (('sphere', SPHERE_THETA, SPHERE_PHI), ('fast_sphere', FAST_THETA, FAST_PHI)):
+            sphere = v['vtkSphereSource']()
+            sphere.SetRadius(1.0)
+            sphere.SetThetaResolution(theta)
+            sphere.SetPhiResolution(phi)
+            spheres[name] = sphere
+        spheres['sphere'] = _state.get('sphere') or spheres['sphere']  # one full sphere for both paths
+        _state.update(v=v, **spheres)
     return _state
+
+
+class SceneActors:
+    """The two actors of the model (spheres, rods) kept from frame to frame (0.286.1): their data are replaced, the
+    mappers, the tube filter and the actors are made once — and made anew they cost a fifth of a frame of 492
+    atoms. fast: the coarse sphere and tubes of a moving view."""
+
+    def __init__(self):
+        self.spheres = None
+        self.rods = None
+
+    def update(self, spheres, rods, H, fast=False):
+        s = kit()
+        out = []
+        if spheres:
+            if self.spheres is None:
+                self.spheres = _sphere_actor(s, spheres, H)
+            else:
+                mapper = self.spheres.GetMapper()
+                mapper.SetInputData(_sphere_data(s['v'], spheres, H))
+            self.spheres.GetMapper().SetSourceConnection(s['fast_sphere' if fast else 'sphere'].GetOutputPort())
+            out.append(self.spheres)
+        if rods:
+            if self.rods is None:
+                self.rods = _rod_actor(s, rods, H)
+            else:
+                self.rods.tube.SetInputData(_rod_data(s['v'], rods, H))
+            self.rods.tube.SetNumberOfSides(FAST_TUBE_SIDES if fast else TUBE_SIDES)
+            out.append(self.rods)
+        return out
 
 
 def make_light():

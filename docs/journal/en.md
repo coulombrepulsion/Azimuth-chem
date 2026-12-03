@@ -1,5 +1,11 @@
 # What’s new — Quail’s notes
 
+## 0.286.1 — 3 December 2026
+
+- ### 0.286.1 — Large molecules in VTK
+
+While a molecule of hundreds of atoms is turned or zoomed, the VTK 3D graphics draws it a little coarser and so more smoothly; the full picture comes as soon as the model stops.
+
 ## 0.286.0 — 3 December 2026
 
 - ### 0.286.0 — Links from the manual
