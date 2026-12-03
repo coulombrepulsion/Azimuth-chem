@@ -20,7 +20,10 @@
 §4 SPECIFICATION
     Fragment(name, elements, bonds, degrees=None); GROUPS — the groups offered; from_model(molecule, indices) ->
     Fragment; find(crystal, fragment, factor=None) -> Found(places, rows); rows: (labels text, number in the cell,
-    formula of the molecule or '' in a framework); on_model(molecule, crystal, fragment) -> {labels text: [[i, …], …]}.
+    formula of the molecule or '' in a framework); on_model(molecule, crystal, fragment) -> {labels text: [[i, …], …]};
+    pairs(crystal, found, d_max) -> (Pair(first, second, shift, distance, atoms), …) by distance — two places nearer
+    than d_max Å by their nearest atoms (the second moved by the lattice vector shift), each pair once in the cell
+    (the carboxylic dimers: two COOH, O···O 2.6 Å; the stacking of rings).
 §7 TESTS tests/compass/test_crystal_fragments.py.
 §8' ROBUSTNESS / ERRORS
     ValueError: a fragment of one atom, in two pieces or of more than MAX_ATOMS atoms; more than MAX_PLACES places stop
@@ -175,6 +178,64 @@ def find(crystal, fragment, factor=None):
         groups[(text, formula)] += 1
     rows = tuple((text, n, formula) for (text, formula), n in sorted(groups.items(), key=lambda kv: _natural(kv[0][0])))
     return Found(places, rows, full)
+
+
+@dataclass(frozen=True)
+class Pair:
+    first: int  # the places of found.places
+    second: int
+    shift: tuple  # the lattice vector the second is moved by
+    distance: float  # Å, between the nearest atoms of the two
+    atoms: tuple  # (cell atom of the first, cell atom of the second) at that distance
+
+
+def pairs(crystal, found, d_max):
+    """§4: the places of found nearer to each other than d_max Å, each pair once in the cell."""
+    import numpy as np
+
+    from modules.compass.chemistry import crystal as cr
+
+    if not found.places or d_max <= 0:
+        return ()
+    cell = cr.unit_cell(crystal)
+    vectors = np.array(crystal.cell.vectors(), dtype=float)
+    frac = np.array([a[1:4] for a in cell], dtype=float)
+
+    def xyz(place):
+        return np.array([(frac[a] + np.array(s, dtype=float)) @ vectors for a, s in place])
+
+    points = [xyz(place) for place in found.places]
+    centres = [p.mean(axis=0) for p in points]
+    reach = [float(np.max(np.linalg.norm(p - c, axis=1))) for p, c in zip(points, centres)]
+    shortest = float(min(np.linalg.norm(vectors, axis=1)))
+    span = int(np.ceil((2 * max(reach) + d_max) / shortest)) + 1
+    shifts = [(i, j, k) for i in range(-span, span + 1) for j in range(-span, span + 1) for k in range(-span, span + 1)]
+    out, seen = [], set()
+    for a, (pa, ca) in enumerate(zip(points, centres)):
+        own_a = {(atom, tuple(sh)) for atom, sh in found.places[a]}
+        for b, (pb, cb) in enumerate(zip(points, centres)):
+            if b < a:
+                continue
+            for shift in shifts:
+                if a == b and shift == (0, 0, 0):
+                    continue
+                move = np.array(shift, dtype=float) @ vectors
+                if np.linalg.norm(cb + move - ca) > reach[a] + reach[b] + d_max:
+                    continue
+                own_b = {(atom, tuple(sh[k] + shift[k] for k in range(3))) for atom, sh in found.places[b]}
+                if own_a & own_b:  # places sharing atoms (two rings of naphthalene) are not a pair
+                    continue
+                d = np.linalg.norm(pa[:, None, :] - (pb + move)[None, :, :], axis=2)
+                k = np.unravel_index(int(np.argmin(d)), d.shape)
+                if d[k] > d_max:
+                    continue
+                # the same pair seen from its other end: a place with itself moved by −shift
+                key = (a, a, max(shift, tuple(-x for x in shift))) if a == b else (a, b, shift)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append(Pair(a, b, shift, float(d[k]), (found.places[a][k[0]][0], found.places[b][k[1]][0])))
+    return tuple(sorted(out, key=lambda p: p.distance))
 
 
 def _formula(atoms, component, which):

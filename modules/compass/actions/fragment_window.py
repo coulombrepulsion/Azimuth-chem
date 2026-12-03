@@ -5,12 +5,13 @@ the labels of their atoms with their number in the cell; the row chosen is selec
 §4 SPECIFICATION
     show(studio) -> FragmentWindow | None; FragmentWindow(parent, crystal, studio): kind (QComboBox: 'chosen' — the atoms
     chosen on the model, or the number of a group of crystal_fragments.GROUPS); fragment() -> Fragment; search() ->
-    rows | None; mark_chosen() -> the number of atoms selected on the model.
+    rows | None; mark_chosen() -> the number of atoms selected on the model; near (QDoubleSpinBox, Å) and
+    find_pairs() -> the pairs of places nearer than it (crystal_fragments.pairs), told in pairs_info.
 §7 TESTS tests/gui/test_gui_files.py::test_a_fragment_searched_in_a_crystal.
 """
 
-from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QHeaderView, QLabel, QTableWidget, QTableWidgetItem,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel, QTableWidget,
+                               QTableWidgetItem, QVBoxLayout, QWidget)
 
 from azimuth.i18n import tr
 from azimuth.ui import action_button, help_button
@@ -50,6 +51,22 @@ class FragmentWindow(QDialog):
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.itemSelectionChanged.connect(self.mark_chosen)
         layout.addWidget(self.table, 1)
+        # two places near each other — the carboxylic dimers, rings stacked (Mercury: a contact between fragments)
+        near = QHBoxLayout()
+        near.addWidget(QLabel(tr('Пары мест ближе')))
+        self.near = QDoubleSpinBox()
+        self.near.setRange(0.5, 6.0)
+        self.near.setDecimals(2)
+        self.near.setSingleStep(0.1)
+        self.near.setSuffix(' Å')
+        self.near.setValue(2.5)
+        near.addWidget(self.near)
+        near.addWidget(action_button(tr('Найти пары'), self.find_pairs, 'search'))
+        near.addStretch(1)
+        layout.addLayout(near)
+        self.pairs_info = QLabel()
+        self.pairs_info.setWordWrap(True)
+        layout.addWidget(self.pairs_info)
         bottom = QHBoxLayout()
         bottom.addStretch(1)
         bottom.addWidget(action_button(tr('Закрыть'), self.accept, 'close'))
@@ -94,6 +111,22 @@ class FragmentWindow(QDialog):
             self.info.setText(tr('{}: {} в ячейке, {} разных по симметрии.').format(name, total, len(found.rows))
                               + (tr(' Поиск остановлен на {} местах.').format(cf.MAX_PLACES) if found.full else ''))
         return list(found.rows)
+
+    def find_pairs(self):
+        if self.found is None and self.search() is None:
+            return None
+        found = cf.pairs(self.crystal, self.found, self.near.value())
+        if not found:
+            self.pairs_info.setText(tr('Пар мест ближе {} Å нет.').format(f'{self.near.value():.2f}'))
+            return ()
+        from modules.compass.chemistry import crystal as cr
+
+        cell = cr.unit_cell(self.crystal)
+        first = found[0]
+        self.pairs_info.setText(tr('Пар мест ближе {} Å: {} в ячейке; ближайшая — {} Å, {}···{}.').format(
+            f'{self.near.value():.2f}', len(found), f'{first.distance:.3f}', cell[first.atoms[0]][4],
+            cell[first.atoms[1]][4]))
+        return found
 
     def mark_chosen(self):
         rows = sorted({index.row() for index in self.table.selectedIndexes()})

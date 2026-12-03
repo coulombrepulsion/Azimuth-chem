@@ -133,6 +133,7 @@ class HubMenus:
                                     lambda: studio.picture_tool.save_screenshot(defaults.get('picture_scale'))),
                        own('Рисунок SVG (подписи — векторами)', lambda: studio.view_tool.save_document('.svg')),
                        own('Рисунок PDF (подписи — векторами)', lambda: studio.view_tool.save_document('.pdf')),
+                       own('Сцена POV-Ray…', lambda: studio.view_tool.save_povray()),  # a picture for the cover
                        own(gif, studio.picture_tool.save_rotation_gif))
             clear = own('Прозрачный фон', studio.picture_tool.set_transparent_pictures, checkable=True)
             box.addSeparator()

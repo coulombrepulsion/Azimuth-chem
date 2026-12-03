@@ -3657,7 +3657,22 @@ def test_a_fragment_searched_in_a_crystal(window):
     assert [r[:2] for r in rows] == [('C7, H2A, O1, O2', 4)] and '4 в ячейке' in shown.info.text()
     shown.table.selectRow(0)
     assert shown.mark_chosen() >= 0
+    shown.near.setValue(2.2)  # the two carboxylic dimers of the cell, H2A···O1
+    assert len(shown.find_pairs()) == 2 and '2 в ячейке' in shown.pairs_info.text()
     shown.kind.setCurrentIndex(shown.kind.findData('chosen'))
     window.viewer.set_selection([])
     assert shown.search() is None and 'два атома' in shown.info.text()
     shown.close()
+
+
+def test_the_model_as_a_povray_scene(window, tmp_path):
+    # «Сохранить рисунок → Сцена POV-Ray…»: the molecule as seen — a sphere for each atom, two halves for each bond;
+    # a crystal — the edges of its cell too
+    window.opening_tool.load_smiles('O')
+    path = window.view_tool.save_povray(tmp_path / 'water.pov')
+    text = path.read_text(encoding='utf-8')
+    assert text.count('sphere {') == 3 and text.count('cylinder {') == 4 and 'camera { orthographic' in text
+    window.opening_tool.open_path(str(Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' /
+                                      'NaCl_rock_salt.cif'))
+    text = window.view_tool.save_povray(tmp_path / 'salt.pov').read_text(encoding='utf-8')
+    assert text.count('sphere {') == len(window.viewer.molecule.atoms) and 'rgb <0.8392, 0.3294, 0.3294>' in text

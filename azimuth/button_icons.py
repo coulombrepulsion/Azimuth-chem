@@ -873,6 +873,7 @@ TEXT_ICONS = {
     'Программа Multiwfn…': 'choose-program',
     'Разорвать связь': 'disconnect',
     'Рисунок PDF (подписи — векторами)': 'figure-pdf',
+    'Сцена POV-Ray…': 'figure-pdf',
     'Рисунок SVG (подписи — векторами)': 'figure-svg',
     'Сбросить свои цвета элементов': 'reset-colors',
     'Снимок PNG': 'camera',

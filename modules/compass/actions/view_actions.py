@@ -463,6 +463,54 @@ class ViewTool:
             self.w.error(exc)
             return None
 
+    def save_povray(self, path=None):
+        """The model as a scene of POV-Ray (modules/compass/view/povray.py) as it is seen now; returns the path or
+        None."""
+        from datetime import datetime
+
+        from azimuth.ui import ask_picture_path
+        from modules.compass.chemistry.builder import connections
+        from modules.compass.view import povray
+        from modules.compass.view.viewer_drawing import VDW_RADII
+
+        viewer = self.w.viewer
+        molecule = viewer.molecule
+        if molecule is None or not molecule.atoms:
+            self.w.notify(tr('Модели нет — сохранять нечего.'), 6000)
+            return None
+        if path is None:
+            name = 'Azimuth-' + datetime.now().strftime('%Y%m%d-%H%M%S')
+            path = ask_picture_path(self.w.widget, tr('Сцена POV-Ray'), name, '.pov', getattr(self.w, 'preferences', None))
+            if path is None:
+                return None
+        mode = viewer.display_mode
+        radii = []
+        for atom in molecule.atoms:  # as on the model (viewer._atom_radius), Å
+            if atom.symbol == 'X':
+                radius = 0.06 if mode == 'sticks' else 0.11
+            elif mode == 'spacefill':
+                radius = VDW_RADII.get(atom.symbol, 1.8)
+            else:
+                radius = 0.09 if mode == 'sticks' else (0.17 if atom.symbol == 'H' else 0.24)
+            radii.append(radius * viewer.atom_scale)
+        bonds = [] if mode == 'spacefill' else [(i, j) for i, j, *_ in connections(molecule)]
+        centre, _ = viewer.camera()
+        colors = viewer.palette if isinstance(viewer.palette, dict) else {}
+        background = None if viewer.transparent else ('#10141c' if viewer.dark else '#ffffff')
+        width, height = max(viewer.width(), 1), max(viewer.height(), 1)
+        size = (1600, max(1, round(1600 * height / width)))
+        text = povray.scene([(a.symbol, a.position) for a in molecule.atoms], bonds, colors, radii, viewer.to_view,
+                            centre, 0.04 * viewer.bond_width * 2, getattr(viewer, 'cell_lines', None) or (),
+                            background, size, molecule.title or '')
+        try:
+            Path(path).write_text(text, encoding='utf-8')
+        except OSError as exc:
+            self.w.error(exc)
+            return None
+        self.w.notify(tr('Сцена POV-Ray сохранена: {} — нарисуйте её в POV-Ray (povray.org): «povray +W2400 +H1800 '
+                         '+A {}».').format(path, Path(path).name), 15000)
+        return Path(path)
+
     def drop_paths(self, paths):
         files = [Path(p) for p in paths if Path(p).is_file()]
         if not files:

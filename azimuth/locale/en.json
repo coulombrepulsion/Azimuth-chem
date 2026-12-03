@@ -7348,5 +7348,13 @@
   "DCD: {} кадров, {} атомов, атомы — из {}": "DCD: {} frames, {} atoms, the atoms from {}",
   "В файле PSF нет раздела !NATOM.": "The PSF file has no !NATOM section.",
   "В файле PSF меньше атомов, чем в !NATOM.": "The PSF file has fewer atoms than !NATOM says.",
-  "В DCD нет элементов: положите рядом PSF, PDB или GRO той же системы (с тем же именем, что у DCD) — из него берутся атомы.": "A DCD has no elements: put a PSF, PDB or GRO of the same system next to it (with the same name as the DCD) — the atoms are taken from it."
+  "В DCD нет элементов: положите рядом PSF, PDB или GRO той же системы (с тем же именем, что у DCD) — из него берутся атомы.": "A DCD has no elements: put a PSF, PDB or GRO of the same system next to it (with the same name as the DCD) — the atoms are taken from it.",
+  "Сцена POV-Ray…": "POV-Ray scene…",
+  "Сцена POV-Ray": "POV-Ray scene",
+  "Модели нет — сохранять нечего.": "There is no model — nothing to save.",
+  "Сцена POV-Ray сохранена: {} — нарисуйте её в POV-Ray (povray.org): «povray +W2400 +H1800 +A {}».": "The POV-Ray scene is saved: {} — render it in POV-Ray (povray.org): «povray +W2400 +H1800 +A {}».",
+  "Пары мест ближе": "Pairs of places nearer than",
+  "Найти пары": "Find pairs",
+  "Пар мест ближе {} Å нет.": "No pairs of places nearer than {} Å.",
+  "Пар мест ближе {} Å: {} в ячейке; ближайшая — {} Å, {}···{}.": "Pairs of places nearer than {} Å: {} in the cell; the nearest — {} Å, {}···{}."
 }

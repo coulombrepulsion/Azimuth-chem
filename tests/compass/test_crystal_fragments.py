@@ -81,3 +81,21 @@ def test_the_fragment_of_the_atoms_chosen_on_the_model_and_its_places_there():
     assert list(shown) == ['C7, H2A, O1, O2'] and len(shown['C7, H2A, O1, O2']) == 4
     with pytest.raises(ValueError):
         cf.from_model(model, [o])
+
+
+def test_the_carboxylic_dimers_as_pairs_of_places():
+    # benzoic acid: the four COOH make two centrosymmetric dimers in the cell — two pairs, their nearest atoms the
+    # H2A···O1 of the hydrogen bonds (O···O 2.617 Å, so H···O well under 2.2 Å); nothing nearer than 1 Å
+    crystal = benzoic()
+    found = cf.find(crystal, group('Карбоксильная'))
+    near = cf.pairs(crystal, found, 2.2)
+    assert len(near) == 2 and all(1.4 < p.distance < 2.2 for p in near)
+    labels = {crystal_label(crystal, a) for p in near for a in p.atoms}
+    assert labels == {'H2A', 'O1'}
+    assert cf.pairs(crystal, found, 1.0) == ()
+
+
+def crystal_label(crystal, atom):
+    from modules.compass.chemistry import crystal as cr
+
+    return cr.unit_cell(crystal)[atom][4]

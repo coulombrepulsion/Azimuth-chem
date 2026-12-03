@@ -1740,7 +1740,12 @@ def test_the_card_of_the_molecule_does_not_jump_while_the_panel_of_structures_sl
             assert set(sliding) == {before}, (opened, str(heights), st.calc_card_glide.held)  # held while the panel slides
             # afterwards one way only — up or down, no jump back
             steps = [b - a for a, b in zip(heights, heights[1:]) if b != a]
-            assert all(x > 0 for x in steps) or all(x < 0 for x in steps), (opened, str(frames))
+            if not (all(x > 0 for x in steps) or all(x < 0 for x in steps)):
+                # every frame where something changed, whole: pytest cuts a long message of an assert (GitHub,
+                # windows-latest, 0.293.3: the card went narrow, 643 → 317 px, and its height back and forth)
+                changed = [f for k, f in enumerate(frames) if k == 0 or f != frames[k - 1]]
+                pytest.fail(f'opened={opened}: (height, width, target, wide, shown, held, gliding) {changed}',
+                            pytrace=False)
             assert _until(lambda: st.preview_card.geometry().top() > st.calc_card.geometry().bottom()), (
                 opened, st.preview_card.geometry().top(), st.calc_card.geometry().bottom())
     finally:

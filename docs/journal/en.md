@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.298.0 — 3 December 2026
+
+### Compass
+
+- ### 0.298.0 — A POV-Ray scene
+
+«Save picture → POV-Ray scene…» writes the model as it is seen for the program POV-Ray: there a picture with shadows and highlights of any size is made — for a cover or a poster.
+
 ## 0.297.0 — 3 December 2026
 
 ### Program

@@ -315,6 +315,7 @@
 - `modules/compass/view/nci_plot.py` — The plot RDG (or IRI) — sign(λ₂)ρ of an NCI analysis from Multiwfn.
 - `modules/compass/view/occlusion.py` — Which atoms are drawn in front of an atom — for its selection ring (the rubber band takes every atom inside it, seen or not).
 - `modules/compass/view/opengl_setup.py` — Compass: the whole program composes its windows with OpenGL when VTK is to draw straight into the window.
+- `modules/compass/view/povray.py` — The model as a scene of POV-Ray — a picture «for the cover»: shadows, highlights and depth that a drawing of the window does not have (as Avogadro and Chemcraft export it).
 - `modules/compass/view/raster.py` — Per-pixel depth renderer of balls and sticks for the Compass model.
 - `modules/compass/view/result_overlay.py` — What Compass draws over the model from a calculation result: atom values, Mayer bond orders, the dipole and the forces, in the frame of the structure on screen.
 - `modules/compass/view/schemes.py` — Display schemes of the Compass model: ready looks and the user's own.
