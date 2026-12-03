@@ -622,6 +622,10 @@ class StructurePage:
         self.drawer.conformerAdoptRequested.connect(self.trajectory_tool.adopt_conformer)
         self.drawer.modeFrame.connect(self.trajectory_tool.show_mode_frame)
         self.density_tool.build_density_drawer(self.drawer)
+        from modules.compass.panels.crystal_overlays import CrystalOverlays
+
+        self.crystal_overlays = CrystalOverlays(self)  # the page «На модели» of a crystal tab
+        self.drawer.set_overlays(self.crystal_overlays)
         # 0.247.0: no Quill with her bubble in the empty field (the owner: «убрать совсем») — the field itself says how
         # to begin, in a molecule and in a crystal (Workspace.update_side_quill, viewer.empty_parts)
         self.quill_hint = self.crystal_hint = None

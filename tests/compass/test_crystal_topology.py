@@ -249,3 +249,15 @@ def test_mof5_is_pcu():
     assert found.net == 'pcu' and found.groups == 4
     (kind,) = found.kinds
     assert kind.symbol == 'OZn4' and kind.cn == 6  # the carboxylate O belong to the linkers
+
+
+def test_the_net_on_the_model():
+    # rock salt, bonds Na–Cl only, the cell 0…1: the 27 nodes of a cubic grid of a/2 and its 54 edges
+    found = ct.topology(rock_salt(), hetero=True)
+    rows = rock_salt().cell.vectors()
+    points, segments = ct.model_lines(found, rows, (0, 0, 0), (1, 1, 1))
+    assert len(points) == 27 and len(segments) == 54
+    a = 5.6402
+    import numpy as np
+
+    assert all(abs(np.linalg.norm(np.subtract(p, q)) - a / 2) < 1e-6 for p, q in segments)

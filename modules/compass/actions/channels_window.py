@@ -127,31 +127,40 @@ class ChannelsWindow(QDialog):
     def show_on_model(self):
         """The surface of the places the centre of the ion reaches on its way through the crystal
         (crystal_channels.reachable) over the model, as the voids; False when it passes nowhere."""
-        import numpy as np
-
-        from modules.compass.chemistry import crystal as cr
-        from modules.compass.chemistry import crystal_field
-
         if self.result is None:
             self.find()
-        molecule = getattr(self.studio, 'molecule', None)
-        if self.result is None or molecule is None or not getattr(molecule, 'atoms', None):
+        if self.result is None:
             return False
         r = self.radius.value()
-        field = ch.reachable(self.result, r)
-        if not field.any():
+        shown = show_path(self.studio, self.crystal, self.result, r)
+        if shown is None:
             self.info.setText(tr('Ион радиуса {} Å не проходит — показывать нечего.').format(f'{r:.2f}'))
-            return False
-        smooth = np.zeros(field.shape)
-        for i in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                for k in (-1, 0, 1):
-                    smooth += np.roll(field, (i, j, k), axis=(0, 1, 2))
-        rows = np.array(cr.main_part(self.crystal).cell.vectors(), dtype=float)
-        title = tr('Путь иона · r = {} Å').format(f'{r:.2f}'.replace('.', ','))
-        cube = crystal_field.model_cube(smooth / 27.0, rows, molecule, title, '')
-        return bool(self.studio.surface_tool.show_surface(cube, 'void', SimpleNamespace(molecule=molecule),
-                                                          title=title))
+        return bool(shown)
+
+
+def show_path(studio, crystal, found, r):
+    """The surface of the places the centre of an ion of radius r reaches on its way through the crystal over the
+    model of studio (crystal_channels.reachable); None when it passes nowhere, False when the model is not there."""
+    import numpy as np
+
+    from modules.compass.chemistry import crystal as cr
+    from modules.compass.chemistry import crystal_field
+
+    molecule = getattr(studio, 'molecule', None)
+    if molecule is None or not getattr(molecule, 'atoms', None):
+        return False
+    field = ch.reachable(found, r)
+    if not field.any():
+        return None
+    smooth = np.zeros(field.shape)
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            for k in (-1, 0, 1):
+                smooth += np.roll(field, (i, j, k), axis=(0, 1, 2))
+    rows = np.array(cr.main_part(crystal).cell.vectors(), dtype=float)
+    title = tr('Путь иона · r = {} Å').format(f'{r:.2f}'.replace('.', ','))
+    cube = crystal_field.model_cube(smooth / 27.0, rows, molecule, title, '')
+    return bool(studio.surface_tool.show_surface(cube, 'void', SimpleNamespace(molecule=molecule), title=title))
 
 
 def show(studio):

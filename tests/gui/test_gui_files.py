@@ -2556,6 +2556,37 @@ def test_the_channels_of_a_crystal(window):
     shown.close()
 
 
+def test_the_page_on_the_model_of_a_crystal(window):
+    # «На модели» of the left panel on rock salt: offered with ☰; the polyhedra, symmetry, the net (pcu with the
+    # bonds Na–Cl only) and the path of a small ion are drawn on the model; a molecule tab has no such page
+    folder = Path(__file__).resolve().parents[2] / 'examples' / '10-crystals'
+    window.opening_tool.open_path(str(folder / 'NaCl_rock_salt.cif'))
+    window.trajectory_tool.update_result_button()
+    assert window.drawer.overlays_on and not window.trajectory_button.isHidden()
+    window.trajectory_tool.set_trajectory_open(True, 'overlays')
+    page = window.crystal_overlays
+    assert window.drawer.page() == 'overlays' and page.voronoi.count() == 2
+    page.coord.setChecked(True)
+    coordination = len(window.viewer.polyhedra[1])
+    assert coordination > 0
+    page.voronoi.item(0).setCheckState(Qt.CheckState.Checked)
+    assert len(window.viewer.polyhedra[1]) == coordination + 1
+    page.symmetry.setChecked(True)
+    assert window.viewer.symmetry_items is not None and window.crystal_tool.symmetry_shown
+    page.hetero.setChecked(True)
+    page.net.setChecked(True)
+    assert window.viewer.net_lines and 'pcu' in page.net_info.text()
+    page.mobile.setCurrentIndex(page.mobile.findData('Na'))
+    page.radius.setValue(0.3)
+    page.path.setChecked(True)
+    assert window.surface_source is not None
+    page.voids.setChecked(True)  # rock salt has no voids: the switch goes back, no surface
+    assert not page.voids.isChecked() and not page.path.isChecked() and window.surface_source is None
+    page.net.setChecked(False)
+    assert window.viewer.net_lines is None
+    window.trajectory_tool.set_trajectory_open(False)
+
+
 def test_packing_similarity_window(window, tmp_path):
     # benzoic acid against itself in another setting (another CIF)
     from modules.compass.actions import packing_window

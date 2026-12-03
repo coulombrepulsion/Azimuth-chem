@@ -222,6 +222,42 @@ def draw_energy_frame(self, p):
     p.setBrush(Qt.BrushStyle.NoBrush)
 
 
+NET_INK = '#c08a1e'  # the underlying net: the gold of the program, darker to stand out over the atoms
+
+
+def draw_net(self, p):
+    """The underlying net of the crystal (crystal_topology.model_lines): its edges as gold lines, its nodes as
+    gold dots — over the atoms, the far lines first."""
+    molecule, points, segments = self.net_lines
+    if molecule is not self.molecule:
+        return
+    center, scale = self.camera()
+
+    def spot(r):
+        x, y, z = self.to_view(tuple(r[k] - center[k] for k in range(3)))
+        f = self.depth_factor(z)
+        return QPointF(self.width() / 2 + self.pan.x() + x * scale * f,
+                       self.height() / 2 + self.pan.y() - y * scale * f), z
+
+    ink = QColor(NET_INK)
+    ink.setAlpha(225)
+    pen = QPen(ink, 3.0)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    lines = []
+    for a, b in segments:
+        (pa, za), (pb, zb) = spot(a), spot(b)
+        lines.append(((za + zb) / 2, pa, pb))
+    p.setPen(pen)
+    for _, pa, pb in sorted(lines, key=lambda item: item[0]):
+        p.drawLine(pa, pb)
+    p.setPen(QPen(QColor(NET_INK).darker(140), 1.0))
+    p.setBrush(QColor(NET_INK))
+    for r in points:
+        point, _ = spot(r)
+        p.drawEllipse(point, 4.5, 4.5)
+    p.setBrush(Qt.BrushStyle.NoBrush)
+
+
 def draw_polyhedra(self, p):
     """The coordination polyhedra (crystal_symmetry.polyhedra) as faces in the colour of the centre atom,
     translucent, the far faces first; under the atoms."""

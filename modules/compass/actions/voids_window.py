@@ -97,15 +97,22 @@ class VoidsWindow(QDialog):
     def show_on_model(self):
         if self.result is None or self.studio is None or not self.result.volume:
             return False
-        import numpy as np
+        return show_voids(self.studio, self.crystal, self.result)
 
-        from modules.compass.chemistry import crystal_field
 
-        molecule = self.studio.molecule
-        rows = np.array(self.crystal.cell.vectors(), dtype=float)
-        title = tr('Пустоты кристалла · проба {} Å').format(f'{self.result.probe:g}'.replace('.', ','))
-        cube = crystal_field.model_cube(self.result.field, rows, molecule, title, '')
-        return bool(self.studio.surface_tool.show_surface(cube, 'void', SimpleNamespace(molecule=molecule), title=title))
+def show_voids(studio, crystal, result):
+    """The surface of the voids (crystal_voids.Voids) over the model of studio; False when there are none."""
+    import numpy as np
+
+    from modules.compass.chemistry import crystal_field
+
+    molecule = getattr(studio, 'molecule', None)
+    if result is None or not result.volume or molecule is None or not getattr(molecule, 'atoms', None):
+        return False
+    rows = np.array(crystal.cell.vectors(), dtype=float)
+    title = tr('Пустоты кристалла · проба {} Å').format(f'{result.probe:g}'.replace('.', ','))
+    cube = crystal_field.model_cube(result.field, rows, molecule, title, '')
+    return bool(studio.surface_tool.show_surface(cube, 'void', SimpleNamespace(molecule=molecule), title=title))
 
 
 def show(studio):

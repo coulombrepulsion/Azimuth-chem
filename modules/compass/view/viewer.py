@@ -192,6 +192,7 @@ class MoleculeView(ViewerDrawing, QWidget):
         self.atom_tints = None  # (molecule, {atom index: colour}) — the molecules coloured by symmetry
         self.polyhedra = None  # (molecule, [(symbol, faces)]) — coordination polyhedra of the crystal
         self.energy_frame = None  # (molecule, [(a, b, width 0–1, attractive)]) — the energy framework
+        self.net_lines = None  # (molecule, points, segments) — the underlying net (crystal_topology.model_lines)
         self.atom_scale = 1.0
         self.background = 'theme'
         self.grid = True

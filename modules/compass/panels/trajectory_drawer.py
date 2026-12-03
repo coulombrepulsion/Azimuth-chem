@@ -66,7 +66,8 @@ def conformer_delta(kcal):
 WIDTH = 372  # four pages (was 296); a list of the pages, not tabs — the width of before
 WIDE = 468  # with the tab «Конформеры»
 EXTRA_TAB = 96  # the drawer grows by this much for each extra tab shown («Конформеры»)
-PAGES = ('steps', 'modes', 'orbitals', 'surfaces', 'aim', 'conformers')  # no «Структуры» — the list of the project
+PAGES = ('steps', 'modes', 'orbitals', 'surfaces', 'aim', 'conformers', 'overlays')  # no «Структуры» — the list of
+# the project; 'overlays' — «На модели» of a crystal (panels/crystal_overlays.py)
 DENSITY_PAGES = ('orbitals', 'surfaces', 'aim')  # the pages of the orbitals of the result
 MODE_MS = 40  # a frame of the vibration on the model
 SLIDE_MS = 320  # was 220 — as the sidebar of the Hub (hub/window.SLIDE_MS); the model moves in step (viewer.INSET_MS)
@@ -238,7 +239,8 @@ class TrajectoryDrawer(QFrame):
         # a drop-down list of the pages instead of the row of tabs (the user's wish), only those with something
         # in them; the drawer keeps its width
         self.tab_bar = PageChooser(self._has_content)
-        for title in (tr('Оптимизация'), tr('Частоты'), tr('Орбитали'), tr('Поверхности'), tr('QTAIM'), tr('Конформеры')):
+        for title in (tr('Оптимизация'), tr('Частоты'), tr('Орбитали'), tr('Поверхности'), tr('QTAIM'), tr('Конформеры'),
+                      tr('На модели')):
             self.tab_bar.addTab(title)
         column.addWidget(self.tab_bar)
         rule = QFrame()
@@ -311,6 +313,12 @@ class TrajectoryDrawer(QFrame):
         self.surfaces_host, self.surfaces_message = self._host_page(tr('В результате этой вкладки нет орбиталей.'))
         self.aim_host, self.aim_message = self._host_page(tr('QTAIM считается по орбиталям результата — в этой вкладке их нет.'))
         self.pages.addWidget(self._conformers_page())
+        self.overlays_on = False  # a crystal is shown: the page «На модели» is offered
+        self.overlays_widget = None
+        overlays_page = QWidget()
+        self.overlays_column = QVBoxLayout(overlays_page)
+        self.overlays_column.setContentsMargins(0, 0, 0, 0)
+        self.pages.addWidget(overlays_page)
         from azimuth.ui import StatusEcho
 
         # the messages of the orbitals and QTAIM pages (DensityPanel.status); told over the model for a while, not a
@@ -605,9 +613,12 @@ class TrajectoryDrawer(QFrame):
         if name != 'modes':
             self.set_mode_playing(False)
         titles = {'steps': self.steps_title, 'modes': tr('Колебания'), 'orbitals': tr('Электронная плотность'),
-                  'surfaces': tr('Электронная плотность'), 'aim': tr('Электронная плотность'), 'conformers': tr('Конформеры')}
+                  'surfaces': tr('Электронная плотность'), 'aim': tr('Электронная плотность'), 'conformers': tr('Конформеры'),
+                  'overlays': tr('На модели')}
         self.title.setText(titles[name])
         self.density_status.setVisible(name in DENSITY_PAGES and bool(self.density_status.text()))
+        if name == 'overlays' and self.overlays_widget is not None:
+            self.overlays_widget.refresh()
         self.pageChanged.emit(name)
 
     def best_page(self, orbitals=False):
@@ -698,7 +709,24 @@ class TrajectoryDrawer(QFrame):
             return bool(getattr(self, 'modes', ()))
         if name == 'conformers':
             return bool(getattr(self, 'conformers', ()))
+        if name == 'overlays':
+            return bool(getattr(self, 'overlays_on', False))
         return True
+
+    # -- «На модели» of a crystal -----------------------------------------------------------
+    def set_overlays(self, widget):
+        """The page «На модели» (modules/compass/panels/crystal_overlays.CrystalOverlays)."""
+        self.overlays_widget = widget
+        self.overlays_column.addWidget(widget)
+
+    def set_overlays_on(self, on):
+        """Offer the page «На модели» (a crystal is shown) or not; leaving it when it goes."""
+        self.overlays_on = bool(on)
+        self.tab_bar.refresh()
+        if not on and self.page() == 'overlays':
+            self.set_page('steps')
+        elif on and self.page() == 'overlays' and self.overlays_widget is not None:
+            self.overlays_widget.refresh()
 
     @property
     def geometry_of_conformer(self):

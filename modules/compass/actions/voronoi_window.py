@@ -94,7 +94,9 @@ class VoronoiWindow(QDialog):
 
     def show_on_model(self):
         """The polyhedron of the atom chosen on its copy nearest the centre of the model (as the coordination
-        polyhedra: translucent faces in the colour of the atom); False when there is nothing to show."""
+        polyhedra: translucent faces in the colour of the atom), added to those already drawn
+        (crystal_tool.set_voronoi_labels; the page «На модели» of the left panel lists them); False when there is
+        nothing to show."""
         from modules.compass.chemistry import crystal as cr
 
         row = self.atoms.currentRow()
@@ -102,12 +104,16 @@ class VoronoiWindow(QDialog):
         molecule = getattr(viewer, 'molecule', None)
         if not 0 <= row < len(self.found) or molecule is None or not molecule.atoms:
             return False
-        faces = cv.model_faces(self.found[row], molecule, cr.model_sites(self.crystal, molecule))
-        if not faces:
+        if not cv.model_faces(self.found[row], molecule, cr.model_sites(self.crystal, molecule)):
             self.info.setText(tr('Атома {} нет на модели.').format(self.found[row].label))
             return False
-        viewer.polyhedra = (molecule, faces)
-        viewer.update()
+        tool = getattr(self.studio, 'crystal_tool', None)
+        if tool is None:
+            return False
+        tool.set_voronoi_labels(set(getattr(tool, 'voronoi_labels', set())) | {self.found[row].label})
+        overlays = getattr(self.studio, 'crystal_overlays', None)
+        if overlays is not None:
+            overlays.refresh()
         return True
 
 

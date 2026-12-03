@@ -80,6 +80,7 @@ class CrystalTool:
         'structure_tabs',
         'symmetry_tool',
         'sync_view_tabs',
+        'trajectory_tool',  # ☰ and the page «На модели» follow the crystal
         'update_side_quill',
         'viewer',
     )
@@ -254,6 +255,10 @@ class CrystalTool:
         self.network_on = False  # build_network turns it on after this (the lit «Показать сеть»)
         self._update_tints()
         self._update_ring_marks()
+        self._update_contacts()
+        self._update_net()
+        if self.w.has('trajectory_tool'):
+            self.w.trajectory_tool.update_result_button()
         if self.w.has('symmetry_tool'):
             self.w.symmetry_tool.update_symmetry()
 
@@ -390,6 +395,11 @@ class CrystalTool:
     build_range = _marks.build_range
     build_slice = _marks.build_slice
     _update_polyhedra = _marks._update_polyhedra
+    set_voronoi_labels = _marks.set_voronoi_labels
+    set_contacts_shown = _marks.set_contacts_shown
+    _update_contacts = _marks._update_contacts
+    set_net_shown = _marks.set_net_shown
+    _update_net = _marks._update_net
     _update_ellipsoids = _marks._update_ellipsoids
     build_network = _marks.build_network
     build_shell = _marks.build_shell
@@ -584,4 +594,8 @@ class CrystalTool:
         self.w.viewer.lattice_points = None
         self.w.viewer.ellipsoids = None
         self.w.viewer.polyhedra = None
+        self.w.viewer.net_lines = None
+        self.w.viewer.found_contacts = None
         self.w.viewer.update()
+        if self.w.has('trajectory_tool'):
+            self.w.trajectory_tool.update_result_button()

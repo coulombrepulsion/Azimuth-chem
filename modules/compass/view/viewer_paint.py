@@ -123,6 +123,8 @@ def _paint_under(self, p):
         self.draw_ring_marks(p)
     if self.energy_frame and self.molecule and self.molecule.atoms:
         self.draw_energy_frame(p)
+    if getattr(self, 'net_lines', None) and self.molecule and self.molecule.atoms:
+        self.draw_net(p)
     if self.ellipsoids and self.molecule and self.molecule.atoms:
         self.draw_ellipsoids(p)
     if self.ghost is not None and self.molecule and self.molecule.atoms:

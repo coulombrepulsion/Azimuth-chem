@@ -779,6 +779,7 @@ class ViewerDrawing:
 
     draw_energy_frame = _crystal.draw_energy_frame
     draw_polyhedra = _crystal.draw_polyhedra
+    draw_net = _crystal.draw_net
 
     def draw_compare(self, p, points):
         """The compared structure over the model: rings and dashed bonds in one colour, dotted lines from

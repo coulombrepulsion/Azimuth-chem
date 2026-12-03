@@ -34,7 +34,10 @@
         (Kind(label, symbol, count, cn, cs, td, point), …), period 1–3, parts (the number of parts with a period),
         net — the RCSR name or '', removed — the atoms left out by simplification, edges — the number in the cell,
         groups — the building units contracted; Kind.symbol of a unit — its formula, 'Cu2O8').
-    contract(graph, groups) -> {node: members}; formula(symbols) -> 'C8O4'; NODES; NONMETALS.
+    Topology.nodes, Topology.links — the net for the model (model_lines).
+    model_lines(found, rows, low, high) -> (points, segments) — the nodes and edges of the net in the cells low…high
+        (fractional bounds of the model), Cartesian Å.
+    contract(graph, groups) -> {node: (members, shifts)}; formula(symbols) -> 'C8O4'; NODES; NONMETALS.
     point_text(point) -> '4¹²·6³'; total_text(kinds) -> '{4¹²·6³}' or '{6³}₂{6⁶}₃' for several kinds;
     NETS {name: (period, cn, cs[:10], point)}; NETS2 {name: (period, ((share, cn, cs[:10], point), …))}.
 §7 TESTS tests/compass/test_crystal_topology.py — dia (diamond), lon, qtz (α-quartz with its O contracted), sod,
@@ -109,6 +112,8 @@ class Topology:
     removed: int
     edges: int
     groups: int = 0  # the groups of atoms contracted into one node each (nodes='ligands' or 'clusters')
+    nodes: tuple = ()  # ((node, fractional position), …) of the nodes left — an atom, or the centre of a unit
+    links: tuple = ()  # ((node, node, lattice shift), …) — each edge once: from the first node to the second + shift
 
 
 def point_text(point):
@@ -290,7 +295,8 @@ def formula(symbols):
 def contract(graph, groups):
     """The graph with each group of atoms (finite: no period of its own) made one node — the smallest atom of the group;
     a bond from atom i of one group to (j, s) of another becomes a bond between the groups shifted by s + tᵢ − tⱼ (t —
-    the shift of the atom in the connected copy of its group). Returns {node: members} of the groups contracted."""
+    the shift of the atom in the connected copy of its group). Returns {node: (members, {atom: shift})} of the groups
+    contracted."""
     made = {}
     where = {}
     for members in groups:
@@ -300,7 +306,7 @@ def contract(graph, groups):
         if shift is None:
             continue
         node = min(members)
-        made[node] = sorted(members)
+        made[node] = (sorted(members), shift)
         for i in members:
             where[i] = (node, shift[i])
     if not made:
@@ -433,7 +439,7 @@ def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, she
             inorganic = {k for k in graph if k not in made and atoms[k][0] not in NONMETALS}
             inorganic |= {k for m in parts if not any(atoms[x][0] == 'C' for x in m) for k in m}
             made.update(contract(graph, _components(graph, inorganic)))
-        for node, members in made.items():
+        for node, (members, _shift) in made.items():
             names[node] = (formula([atoms[k][0] for k in members]), atoms[node][4])
     elif nodes != 'atoms':
         raise ValueError(nodes)
@@ -454,4 +460,40 @@ def topology(crystal, factor=None, hetero=False, skip=('H',), simplify=True, she
     kinds.sort(key=lambda k: (-k.count, k.label))
     edges = sum(len(b) for b in graph.values()) // 2
     assert before - removed == len(graph)
-    return Topology(tuple(kinds), period, len(parts), name(period, kinds), removed, edges, len(made))
+    where = {}
+    for k in graph:
+        if k in made:
+            members, shift = made[k]
+            where[k] = tuple(sum(atoms[m][1 + a] + shift[m][a] for m in members) / len(members) for a in range(3))
+        else:
+            where[k] = tuple(atoms[k][1:4])
+    links = sorted({(i, j, s) if (i, s) < (j, _sub((0, 0, 0), s)) else (j, i, _sub((0, 0, 0), s))
+                    for i, bonds in graph.items() for j, s in bonds})
+    return Topology(tuple(kinds), period, len(parts), name(period, kinds), removed, edges, len(made),
+                    tuple(sorted(where.items())), tuple(links))
+
+
+def model_lines(found, rows, low, high, margin=0.05):
+    """The net over the model: (points [(x, y, z)], segments [((x, y, z), (x, y, z))]) — every copy of a node in the
+    fractional box low…high (± margin) and every edge with both ends in it."""
+    import numpy as np
+    from math import ceil, floor
+
+    rows = np.asarray(rows, dtype=float)
+    lo = np.array(low, dtype=float) - margin
+    hi = np.array(high, dtype=float) + margin
+    where = dict(found.nodes)
+    inside = lambda f: bool(np.all(f >= lo - 1e-9) and np.all(f <= hi + 1e-9))  # noqa: E731
+    cells = [range(int(floor(lo[a])) - 1, int(ceil(hi[a])) + 1) for a in range(3)]
+    points, segments = [], []
+    for t in ((i, j, k) for i in cells[0] for j in cells[1] for k in cells[2]):
+        for node, f in where.items():
+            g = np.array(f) + t
+            if inside(g):
+                points.append(tuple(g @ rows))
+        for i, j, s in found.links:
+            a = np.array(where[i]) + t
+            b = np.array(where[j]) + t + np.array(s)
+            if inside(a) and inside(b):
+                segments.append((tuple(a @ rows), tuple(b @ rows)))
+    return points, segments

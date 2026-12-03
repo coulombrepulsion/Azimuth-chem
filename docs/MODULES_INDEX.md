@@ -329,6 +329,7 @@
 
 ## modules/compass/panels
 
+- `modules/compass/panels/crystal_overlays.py` — The page «На модели» of the left panel of a crystal tab: everything drawn over the model of the crystal, in one place — polyhedra, symmetry, contacts, the experiment, channels and the underlying net.
 - `modules/compass/panels/density_drawer.py` — Compass: the orbitals and the electron density of the result — pages of the left drawer.
 - `modules/compass/panels/density_orbitals.py` — The page «Орбитали» of the density panel of Compass: the table of the canonical orbitals or of the LMOs, their localization, the composition by atoms. Methods of DensityDrawer (self is the panel), kept here to make density_drawer.py shor…
 - `modules/compass/panels/density_surfaces.py` — The page «Поверхности» of the density panel of Compass: the tree of the surfaces of Multiwfn, the one chosen put on the model or taken away. Methods of DensityDrawer (self is the panel), kept here to make density_drawer.py shorter.

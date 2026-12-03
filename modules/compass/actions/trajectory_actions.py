@@ -65,6 +65,8 @@ class TrajectoryTool:
         if opened and ((d.page() == 'steps' and not d.steps) or (d.page() == 'modes' and not d.modes)):
             available = self.w.density_tool.density_available() if self.w.has('density_tool') else False
             page = d.best_page(available)  # open on a page with something in it
+            if page == 'steps' and not d.steps and getattr(d, 'overlays_on', False):
+                page = 'overlays'  # a crystal without a result: what is drawn on its model
         self.set_trajectory_open(opened, page, keep=True)
 
     def set_trajectory_open(self, opened, page=None, keep=False):
@@ -198,7 +200,10 @@ class TrajectoryTool:
         if hasattr(d, 'open_button'):  # «Открыть папку расчёта» — when the shown result has a folder
             d.open_button.setEnabled(self.calculation_folder() is not None)
         available = self.w.density_tool.density_available() if self.w.has('density_tool') else False
-        shown = bool(d.steps or d.modes or d.conformers or available)
+        crystal = getattr(self.w, 'crystal', None) is not None and getattr(self.w, 'compass_mode', 'molecule') == 'crystal'
+        if hasattr(d, 'set_overlays_on'):  # «На модели» of a crystal (panels/crystal_overlays.py)
+            d.set_overlays_on(crystal)
+        shown = bool(d.steps or d.modes or d.conformers or available or crystal)
         if not shown and self.w.trajectory_button.isChecked():
             self.set_trajectory_open(False)
         self.w.trajectory_button.setVisible(shown)

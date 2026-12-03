@@ -606,6 +606,7 @@ The «Tools» menu of Compass: «Table of internal coordinates…» (all lengths
 - **«Conformers»** – after a conformer search.
 - **«Frequencies»** – frequencies and IR intensities (imaginary ones in orange); the chosen vibration moves right on the model (space – pause, arrows – another vibration).
 - **«Orbitals»**, **«Surfaces»** and **«QTAIM»** – wavefunction analysis (section «Properties and electron density on the model»).
+- **«On the model»** – on a crystal tab (then ☰ is always shown): everything drawn over the model of the crystal, in one place. «Polyhedra» – the coordination polyhedra of metals and the Voronoi – Dirichlet polyhedra of the ticked atoms (several at once); «Symmetry» – symmetry elements, Bravais lattice nodes, molecules coloured by symmetry; «Contacts» – hydrogen bonds and short contacts as dashed lines, rings with π–π and C–H···π; «Experiment» – displacement ellipsoids; «Channels» – the voids for a probe of a given radius or the path of an ion (the moving ion and its radius), one surface at a time; «Net of the crystal» – the nodes and edges of the underlying net as gold lines over the atoms, with its RCSR name and point symbol (nodes – atoms, ligands, or ligands and clusters, as in «Topology of the net…»).
 
 The header of the panel has the «Go to Spectrum» icon: Spectrum opens on the tab with the same content (convergence, vibrations, maps, topology). A click on an empty place of the field collapses the panel.
 

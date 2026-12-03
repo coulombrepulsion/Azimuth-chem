@@ -276,13 +276,100 @@ def build_slice(self, data, hkl, start, thickness, n=(2, 2, 2), whole=False):
     return found
 
 def _update_polyhedra(self):
+    """The polyhedra over the model: the coordination polyhedra of the metals (polyhedra_shown) and the
+    Voronoi – Dirichlet polyhedra of the atoms named in voronoi_labels (crystal_voronoi.model_faces)."""
     molecule = self.w.viewer.molecule
-    if getattr(self, 'polyhedra_shown', False) and molecule is not None and molecule.atoms:
-        found = cs.polyhedra(molecule)
-        self.w.viewer.polyhedra = (molecule, [(symbol, faces) for _, symbol, faces in found])
-    else:
-        self.w.viewer.polyhedra = None
+    drawn = []
+    if molecule is not None and molecule.atoms:
+        if getattr(self, 'polyhedra_shown', False):
+            drawn += [(symbol, faces) for _, symbol, faces in cs.polyhedra(molecule)]
+        labels = getattr(self, 'voronoi_labels', set())
+        crystal = getattr(self.w, 'crystal', None)
+        if labels and crystal:
+            from modules.compass.chemistry import crystal_voronoi as cv
+
+            kept = getattr(self, '_voronoi_kept', None)  # the polyhedra of the crystal, kept while it is the same
+            if kept is None or kept[0] is not crystal[0]:
+                try:
+                    kept = (crystal[0], cv.polyhedra(crystal[0]))
+                except ValueError:
+                    kept = (crystal[0], ())
+                self._voronoi_kept = kept
+            found = kept[1]
+            sites = cr.model_sites(crystal[0], molecule)
+            for p in found:
+                if p.label in labels:
+                    drawn += cv.model_faces(p, molecule, sites)
+    self.w.viewer.polyhedra = (molecule, drawn) if drawn else None
     self.w.viewer.update()
+
+
+def set_voronoi_labels(self, labels):
+    """The atoms (labels of the file) whose Voronoi – Dirichlet polyhedra are drawn on the model."""
+    self.voronoi_labels = set(labels or ())
+    self._update_polyhedra()
+
+
+def set_contacts_shown(self, on):
+    """The hydrogen bonds and the other short contacts of the crystal (crystal_contacts.contacts) on the model."""
+    self.contacts_shown = bool(on)
+    return self._update_contacts()
+
+
+def _update_contacts(self):
+    crystal = getattr(self.w, 'crystal', None)
+    if not getattr(self, 'contacts_shown', False) or not crystal:
+        if getattr(self, 'contacts_drawn', False):
+            self.w.viewer.found_contacts = None
+            self.w.viewer.update()
+        self.contacts_drawn = False
+        return 0
+    try:
+        found = cc.contacts(crystal[0])
+    except ValueError:
+        found = []
+    self.contacts_drawn = True
+    return self.show_contacts_on_model(crystal[0], found)
+
+
+def set_net_shown(self, on, nodes=None, hetero=None):
+    """The underlying net (crystal_topology) over the model: nodes 'atoms' | 'ligands' | 'clusters'; hetero — bonds only
+    between different elements. Returns the Topology drawn, or None (the reason told)."""
+    self.net_shown = bool(on)
+    if nodes is not None:
+        self.net_nodes = nodes
+    if hetero is not None:
+        self.net_hetero = bool(hetero)
+    return self._update_net()
+
+
+def _update_net(self):
+    import numpy as np
+
+    from modules.compass.chemistry import crystal_topology as ct
+
+    molecule = self.w.viewer.molecule
+    crystal = getattr(self.w, 'crystal', None)
+    self.net_found = None
+    if not getattr(self, 'net_shown', False) or not crystal or molecule is None or not molecule.atoms:
+        self.w.viewer.net_lines = None
+        self.w.viewer.update()
+        return None
+    data = crystal[0]
+    try:
+        found = ct.topology(data, hetero=getattr(self, 'net_hetero', False), nodes=getattr(self, 'net_nodes', 'atoms'))
+    except ValueError as exc:
+        self.w.viewer.net_lines = None
+        self.w.viewer.update()
+        self.w.notify(str(exc), 8000)
+        return None
+    rows = np.array(data.cell.vectors(), dtype=float)
+    frac = np.array([a.position for a in molecule.atoms], dtype=float) @ np.linalg.inv(rows)
+    points, segments = ct.model_lines(found, rows, frac.min(axis=0), frac.max(axis=0))
+    self.w.viewer.net_lines = (molecule, points, segments)
+    self.w.viewer.update()
+    self.net_found = found
+    return found
 
 
 def _update_ellipsoids(self, data):

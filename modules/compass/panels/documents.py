@@ -89,6 +89,7 @@ class Document:
     lattice_points: object = None
     ellipsoids: object = None
     polyhedra: object = None
+    net_lines: object = None
     atom_tints: object = None
     ring_marks: object = None
     result: bool = False
@@ -188,6 +189,7 @@ class DocumentActions:
         d.lattice_points = getattr(self.viewer, 'lattice_points', None)
         d.ellipsoids = getattr(self.viewer, 'ellipsoids', None)
         d.polyhedra = getattr(self.viewer, 'polyhedra', None)
+        d.net_lines = getattr(self.viewer, 'net_lines', None)
         d.atom_tints = getattr(self.viewer, 'atom_tints', None)
         d.ring_marks = getattr(self.viewer, 'ring_marks', None)
         d.iupac, d.symmetry_asked = getattr(self, '_iupac', None), getattr(self, '_symmetry_asked', None)
@@ -260,6 +262,7 @@ class DocumentActions:
             self.viewer.lattice_points = getattr(d, 'lattice_points', None)
             self.viewer.ellipsoids = getattr(d, 'ellipsoids', None)
             self.viewer.polyhedra = getattr(d, 'polyhedra', None)
+            self.viewer.net_lines = getattr(d, 'net_lines', None)
             self.viewer.atom_tints = getattr(d, 'atom_tints', None)
             self.viewer.ring_marks = getattr(d, 'ring_marks', None)
             self.trajectory_initial = d.initial

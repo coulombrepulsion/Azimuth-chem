@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.292.0 — 3 December 2026
+
+### Compass
+
+- ### 0.292.0 — «On the model» for crystals
+
+A crystal tab now has the page «On the model» in the left panel (☰): everything drawn over a crystal is in one place — polyhedra (including Voronoi – Dirichlet polyhedra of several atoms at once), symmetry elements, contacts, ellipsoids, voids and the path of an ion. You can also switch on the underlying net of the crystal: its nodes and edges are drawn as gold lines right over the atoms, with the name of the net.
+
 ## 0.291.0 — 3 December 2026
 
 ### Compass
