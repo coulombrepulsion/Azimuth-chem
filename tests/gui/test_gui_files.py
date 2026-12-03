@@ -2533,6 +2533,24 @@ def test_the_voronoi_polyhedra_of_a_crystal(window):
     shown.close()
 
 
+def test_the_channels_of_a_crystal(window):
+    # rock salt of the examples without Na, ionic radii: the Na site is the largest cavity (Di/2 = a/2 − 1.81 Å) and
+    # a Na⁺ of 1.02 Å does not pass; a sphere of 0.3 Å does, along all three axes
+    from modules.compass.actions import channels_window
+
+    window.opening_tool.open_path(str(Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' /
+                                      'NaCl_rock_salt.cif'))
+    shown = channels_window.show(window)
+    shown.mobile.setCurrentIndex(shown.mobile.findData('Na'))
+    assert abs(shown.radius.value() - 1.02) < 1e-9 and shown.ionic.currentData() is True
+    found = shown.find()
+    assert found is not None and 'не проходит' in shown.info.text() and shown.table.rowCount() == 3
+    shown.radius.setValue(0.3)
+    shown.find()
+    assert 'a, b, c' in shown.info.text()
+    shown.close()
+
+
 def test_packing_similarity_window(window, tmp_path):
     # benzoic acid against itself in another setting (another CIF)
     from modules.compass.actions import packing_window

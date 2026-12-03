@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.289.0 — 3 December 2026
+
+### Compass
+
+- ### 0.289.0 — Channels for ions
+
+«Crystal → Structure and packing» has «Channels for ions…»: the window finds the largest cavity in the crystal and, for each axis, the largest sphere that passes through the crystal along it. This shows whether an ion, for example Li in a battery cathode, can move through the crystal and in which directions.
+
 ## 0.288.0 — 3 December 2026
 
 ### Compass

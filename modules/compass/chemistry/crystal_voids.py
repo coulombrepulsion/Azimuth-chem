@@ -55,8 +55,9 @@ def _grid(rows, step):
         step *= 1.1
 
 
-def _gaps(atoms, rows, points, reach):
-    """min over the atoms and their images of |r − R| − r_vdW at points (Cartesian Å)."""
+def _gaps(atoms, rows, points, reach, radii=None):
+    """min over the atoms and their images of |r − R| − r at points (Cartesian Å); r — van der Waals radii, or
+    radii given per atom (crystal_channels: ionic radii)."""
     from modules.spectrum.analysis.contacts import VDW
 
     volume = abs(np.linalg.det(rows))
@@ -65,7 +66,7 @@ def _gaps(atoms, rows, points, reach):
     shifts = np.array([(i, j, k) for i in range(-m[0], m[0] + 1) for j in range(-m[1], m[1] + 1)
                        for k in range(-m[2], m[2] + 1)], dtype=float) @ rows
     centres = (np.array([a[1:4] for a in atoms], dtype=float) @ rows)
-    radii = np.array([VDW.get(a[0], DEFAULT_RADIUS) for a in atoms])
+    radii = np.array([VDW.get(a[0], DEFAULT_RADIUS) for a in atoms] if radii is None else radii, dtype=float)
     images = (centres[None, :, :] + shifts[:, None, :]).reshape(-1, 3)
     image_radii = np.tile(radii, len(shifts))
     # only the images that can come within reach of the cell

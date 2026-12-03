@@ -140,6 +140,7 @@
 - `modules/compass/actions/adsorption_window.py` — «Кристалл → Ячейка и решётка → Адсорбция на поверхности…»: the adsorption sites of the slab shown (crystal_adsorption) — top, bridge, the hollows fcc, hcp and four-fold — an atom or a small molecule put over the one chosen and opened as …
 - `modules/compass/actions/brillouin_window.py` — «Кристалл → Зона Бриллюэна…»: the first Brillouin zone of the crystal shown, its points of high symmetry and the path of its band structure (modules/compass/chemistry/brillouin.py), turned with the mouse.
 - `modules/compass/actions/calculation_tools.py` — «Расчёт» of Compass: a quick xtb, the charge and the multiplicity, the steps as data, the modes of atoms.
+- `modules/compass/actions/channels_window.py` — «Кристалл → Структура и упаковка → Каналы для ионов…»: the largest sphere in the crystal and the largest sphere passing along a, b, c (crystal_channels.channels) — whether an ion of a given radius migrates and along which axes.
 - `modules/compass/actions/cod_window.py` — «Файл → Найти кристалл в COD…»: a search of the Crystallography Open Database and its CIF opened in «Компас · Кристалл» (cod.py).
 - `modules/compass/actions/conformer_actions.py` — Compass: «Правка → Поиск конформеров…» — candidates by turns, then GFN2-xTB energies.
 - `modules/compass/actions/constraint_actions.py` — Compass: optimization constraints. No longer a mixin of the window — ConstraintTool, a part of its own with an explicit port (the roadmap of 2026-11-09, stage 5); the rules are modules/compass/constraints.py.
@@ -226,6 +227,7 @@
 - `modules/compass/chemistry/crystal.py` — Crystals for Compass: CIF files, the unit cell, supercells.
 - `modules/compass/chemistry/crystal_adp.py` — Atomic displacement ellipsoids of a crystal.
 - `modules/compass/chemistry/crystal_adsorption.py` — An adsorbate on a slab — an atom or a small molecule over a top, bridge or hollow site of the upper face — and the adsorption energy from three calculations: «Кристалл → Ячейка и решётка → Адсорбция на поверхности…».
+- `modules/compass/chemistry/crystal_channels.py` — Channels for a moving ion: the largest sphere in a crystal and the largest sphere that passes through it along a, b, c (as the channels of ToposPro and Di, Df of Zeo++).
 - `modules/compass/chemistry/crystal_contacts.py` — Short contacts and hydrogen bonds of a crystal; the molecules they join.
 - `modules/compass/chemistry/crystal_defects.py` — Point defects in a supercell — a vacancy, a substituted atom, an interstitial atom — and the formation energy of a defect from the energies of two calculations: «Кристалл → Ячейка и решётка → Дефект в суперячейке…».
 - `modules/compass/chemistry/crystal_energetics.py` — The ionic picture of a crystal: oxidation states, the Madelung energy, bond valence sums, Shannon radii and Pauling's rules, the packing of the ions, the cell computed against the cell of the file.

@@ -329,7 +329,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
                   own('Блок 2 × 2 × 2', lambda: block((2, 2, 2))),
                   own('Блок 3 × 3 × 3', lambda: block((3, 3, 3))))
     from modules.compass.actions import (brillouin_window, crystal_code_window, crystal_dynamics, crystal_structure,
-                                        adsorption_window, defects_window, motif_window,
+                                        adsorption_window, channels_window, defects_window, motif_window,
                                         morphology_window,
                                         packing_window,
                                         hirshfeld_window, pairs_window, planes_window, setting_window,
@@ -395,6 +395,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
                      own('Расчёт и эксперимент…', analysis('compare')),
                      None,
                      own('Пустоты…', lambda: voids_window.show(studio)),  # «Display Voids» of Mercury
+                     own('Каналы для ионов…', lambda: channels_window.show(studio)),  # Di, Df as Zeo++
                      own('Форма кристалла (BFDH)…', lambda: morphology_window.show(studio)),  # «BFDH Morphology»
                      own('Сравнить упаковку…', lambda: packing_window.show(studio)),  # Crystal Packing Similarity
                      own('Топология сетки…', lambda: topology_window.show(studio)),  # ToposPro: RCSR name of the net
