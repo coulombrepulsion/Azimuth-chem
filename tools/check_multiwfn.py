@@ -24,6 +24,7 @@ def main(argv=None):
     found = sorted(p for p in base.rglob('*') if p.parent.name == multiwfn.BUNDLED and p.name in names
                    and multiwfn._runnable(p)) if base.is_dir() else []
     program = found[0] if found else multiwfn.bundled(base)
+    program = program.resolve() if program is not None else None  # Multiwfn runs in a folder of its own
     if program is None:
         print(f'Multiwfn в {base} не найден')
         return 1

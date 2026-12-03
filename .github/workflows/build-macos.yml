@@ -62,7 +62,11 @@ jobs:
           brew install gcc openblas cmake flint
           git clone --depth 1 --branch source_dist https://github.com/digital-chemistry-laboratory/multiwfn-mac-build.git "$RUNNER_TEMP/mwfn"
           export LDFLAGS="-L$(brew --prefix openblas)/lib" PKG_CONFIG_PATH="$(brew --prefix openblas)/lib/pkgconfig"
-          cmake -S "$RUNNER_TEMP/mwfn" -B "$RUNNER_TEMP/mwfn/build" -DCMAKE_BUILD_TYPE=Release -DWITH_OpenMP=ON
+          # the C of the project with the gcc of Homebrew too: AppleClang has no OpenMP («Could NOT find OpenMP_C», the
+          # build of v0.293.0)
+          GCC=$(ls "$(brew --prefix gcc)"/bin/gcc-[0-9]* | sort -V | tail -1)
+          cmake -S "$RUNNER_TEMP/mwfn" -B "$RUNNER_TEMP/mwfn/build" -DCMAKE_BUILD_TYPE=Release -DWITH_OpenMP=ON \
+            -DCMAKE_C_COMPILER="$GCC"
           cmake --build "$RUNNER_TEMP/mwfn/build" -j 3
           .venv/bin/python packaging/fetch_multiwfn.py --from-build "$RUNNER_TEMP/mwfn/build/multiwfn" --source "$RUNNER_TEMP/mwfn"
       - name: Build, check the start, make the image
