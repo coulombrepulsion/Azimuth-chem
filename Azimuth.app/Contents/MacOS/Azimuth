@@ -23,4 +23,22 @@ if [[ $needs_check == 1 ]]; then
         exec /usr/bin/open -a Terminal "$app_root/Launch-macOS.command"
     fi
 fi
+# The links azimuth:// (the manual, the site) and the files opened from Finder come from macOS to the application of
+# the bundle the process belongs to. .venv/bin/python of a framework Python becomes Python.app (org.python.python):
+# the system waited for Azimuth, never saw it, beeped and dropped the link (the owner, 2026-12-03: «только звук ошибки
+# слышен и все»). The same small binary of Python.app, copied into this bundle and signed for this machine, is
+# Azimuth (org.quail.qccstudio); __PYVENV_LAUNCHER__ gives it the environment of .venv, as the binary of .venv does.
+here="$(cd "$(dirname "$0")" && pwd)"
+home=""
+[[ -f .venv/pyvenv.cfg ]] && home="$(sed -n 's/^home *= *//p' .venv/pyvenv.cfg | head -1)"
+framework="$home/../Resources/Python.app/Contents/MacOS/Python"
+own="$here/Azimuth-python"
+if [[ -n $home && -x $framework ]]; then
+    if [[ ! -x $own || $framework -nt $own ]]; then
+        cp -p "$framework" "$own.new" && /usr/bin/codesign -f -s - "$own.new" >/dev/null 2>&1 && mv -f "$own.new" "$own"
+    fi
+    if [[ -x $own ]]; then
+        __PYVENV_LAUNCHER__="$app_root/.venv/bin/python" exec "$own" -B gui_launcher.py "$@"
+    fi
+fi
 exec .venv/bin/python -B gui_launcher.py "$@"

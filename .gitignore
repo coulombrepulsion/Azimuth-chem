@@ -32,6 +32,8 @@ Azimuth-*.gif
 
 # 0.55.0: the custom icon macOS writes into the bundle when the theme changes (hub/dock_icon.py)
 Azimuth.app/Icon?
+Azimuth.app/Contents/MacOS/Azimuth-python
+Azimuth.app/Contents/MacOS/Azimuth-python.new
 setup-log.txt
 launch-check.txt
 # the pictures of tools/dialog_gallery.py

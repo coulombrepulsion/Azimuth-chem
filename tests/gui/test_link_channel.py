@@ -143,6 +143,41 @@ def test_a_file_opened_in_finder_goes_to_the_file_handler(app, name, tmp_path):
         closed(listener, app)
 
 
+def test_a_link_that_comes_before_the_window_is_kept_for_it(app, name, tmp_path):
+    # the owner, 2026-12-03: a link of the manual with the program closed — macOS starts the program and gives the
+    # address as an event while the window is being built, before the Listener: it was lost
+    early = link_channel.Early(app)
+    project = tmp_path / 'hexane.qcc'
+    project.write_text('{}', encoding='utf-8')
+    address = 'azimuth://menu/compass/%D0%A4%D0%B0%D0%B9%D0%BB/' + '%D0%90' * 150  # a long one: 1225 characters
+    try:
+        QCoreApplication.sendEvent(app, QFileOpenEvent(QUrl(address)))
+        QCoreApplication.sendEvent(app, QFileOpenEvent(QUrl.fromLocalFile(str(project))))
+    except TypeError:
+        app.removeEventFilter(early)
+        pytest.skip('QFileOpenEvent cannot be made here')
+    assert [k for k, _ in early.kept] == ['link', 'file']
+    got, files = [], []
+    listener = link_channel.Listener(app, got.append, name, file_handler=files.append, early=early)
+    try:
+        assert got == [] and pump(app, lambda: got == [address] and files == [str(project)])
+        QCoreApplication.sendEvent(app, QFileOpenEvent(QUrl('azimuth://compass/water')))  # the early one is gone
+        assert got == [address, 'azimuth://compass/water'] and early.kept == []
+    finally:
+        closed(listener, app)
+
+
+def test_a_long_link_of_the_manual_goes_through_the_socket_whole(app, name):
+    # Windows and Linux hand the link to the running copy by the socket: 400 bytes cut the links of the manual
+    got = []
+    listener = link_channel.Listener(app, got.append, name)
+    address = 'azimuth://menu/compass/' + '%D0%90' * 190  # 1163 characters, under the 1200 of links.py
+    try:
+        assert send(app, address, name) and pump(app, lambda: got == [address])
+    finally:
+        closed(listener, app)
+
+
 def test_the_application_declares_its_documents():
     # Azimuth.app owns .qcc (its own type) and is offered for the files of structures and results
     import plistlib

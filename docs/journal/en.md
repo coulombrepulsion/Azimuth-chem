@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.293.2 — 3 December 2026
+
+### Program
+
+- ### 0.293.2 — The links of the manual work on Mac
+
+The links to the items of the menus in the manual open «Azimuth» on Mac again — both when the program is already open and when it is closed: instead of an error sound the program shows the section and the item of the menu.
+
 ## 0.293.1 — 3 December 2026
 
 ### Sextant

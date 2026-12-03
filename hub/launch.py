@@ -95,10 +95,12 @@ def main(default=None):
 
         if args.link and links.parse(args.link) and link_channel.send(args.link):
             return 0
+        early = link_channel.Early(app)  # the link that started the program comes while the window is built (macOS)
         use_fusion(app)  # once: the window does not set it again (azimuth/app.py use_fusion)
         app.setStyleSheet(theme_style_sheet())  # both themes, before the windows
         window = HubWindow(initial=args.module)
-        app.link_listener = link_channel.Listener(app, window.open_link, file_handler=window.open_file)
+        app.link_listener = link_channel.Listener(app, window.open_link, file_handler=window.open_file,
+                                                 early=early)
         # a language model of this computer shows in the open window what it built (azimuth/window_control.py)
         from azimuth.window_control import Control
 

@@ -269,6 +269,40 @@ def test_the_mac_launcher_checks_the_environment_once(tmp_path):
     assert gui_launcher.CHECK_STAMP == '.venv/.azimuth-checked' and stamp.is_file()
 
 
+@pytest.mark.skipif(sys.platform != 'darwin', reason='Azimuth.app and codesign: macOS')
+def test_the_mac_launcher_runs_python_as_azimuth(tmp_path):
+    # the owner, 2026-12-03: the links of the manual gave a beep only — .venv/bin/python of a framework Python became
+    # Python.app (org.python.python) and macOS never saw Azimuth take the link; the launcher runs a copy of the
+    # binary of Python.app inside the bundle, signed for this machine, with the environment of .venv
+    import os
+    import subprocess
+
+    root = Path(__file__).resolve().parents[2]
+    app = tmp_path / 'Azimuth.app' / 'Contents' / 'MacOS'
+    app.mkdir(parents=True)
+    shutil.copy(root / 'Azimuth.app' / 'Contents' / 'MacOS' / 'Azimuth', app / 'Azimuth')
+    (app / 'Azimuth').chmod(0o755)
+    log = tmp_path / 'calls.log'
+    framework = tmp_path / 'Python.framework' / 'Versions' / '3.13'
+    (framework / 'bin').mkdir(parents=True)
+    binary = framework / 'Resources' / 'Python.app' / 'Contents' / 'MacOS' / 'Python'
+    binary.parent.mkdir(parents=True)
+    binary.write_text(f'#!/bin/sh\necho "$0 $1 $__PYVENV_LAUNCHER__" >> {log}\nexit 0\n')
+    binary.chmod(0o755)
+    venv = tmp_path / '.venv'
+    (venv / 'bin').mkdir(parents=True)
+    (venv / 'bin' / 'python').write_text('#!/bin/sh\nexit 0\n')
+    (venv / 'bin' / 'python').chmod(0o755)
+    (venv / '.azimuth-checked').write_text('')
+    (venv / 'pyvenv.cfg').write_text(f'home = {framework / "bin"}\nversion = 3.13.3\n')
+    done = subprocess.run([str(app / 'Azimuth')], capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert (app / 'Azimuth-python').is_file() and not (app / 'Azimuth-python.new').exists()
+    called, flag, launcher = log.read_text().split()
+    assert Path(called) == app / 'Azimuth-python' and flag == '-B' and launcher == str(venv / 'bin' / 'python')
+    assert 'Azimuth.app/Contents/MacOS/Azimuth-python' in (root / '.gitignore').read_text(encoding='utf-8')
+
+
 def test_the_launcher_checks_what_the_installation_verifies():
     """Launch-Windows.bat runs setup.ps1 again when its import check fails: it imported QtWebEngineWidgets, which the
     program no longer uses and verify_install does not check — on a Windows with a sound installation every start

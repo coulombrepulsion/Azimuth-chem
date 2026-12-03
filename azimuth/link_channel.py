@@ -15,10 +15,14 @@
        The handler checks it (links.parse) — the channel carries text and trusts nothing.
     4. macOS: an event QEvent.FileOpen with an address of the scheme goes to the same handler; one with a file of this
        computer goes to file_handler (the types of documents of Azimuth.app/Contents/Info.plist).
+    6. Early(app): made right after QApplication, before the window — macOS gives the address of the link that started
+       the program as an event while the window is still being built, and that event was lost; the Listener made
+       later (early=…) takes the addresses and files kept and passes them on, in order, on the next turn.
     5. Windows: before sending, the new copy lets the running one come to the front
        (AllowSetForegroundWindow) — a window may not raise itself there otherwise.
 §3 INTERFACE
-    send(address) -> bool; Listener(app, handler, name=None, file_handler=None) — .listening: bool.
+    send(address) -> bool; Early(app) — .kept: [(kind, text)]; Listener(app, handler, name=None, file_handler=None,
+    early=None) — .listening: bool.
 §4 TESTS
     tests/gui/test_link_channel.py — an address sent arrives at the handler of a listener of the same process, a
     second listener does not take the place of the first, nothing is sent when nobody listens, a long line is cut."""
@@ -34,7 +38,7 @@ from azimuth import links
 
 NAME = 'azimuth-links-'
 WAIT_MS = 700
-LIMIT = 400
+LIMIT = 1300  # an address of the manual may have 1200 characters (azimuth/links.py §2.6); 400 cut them on Windows
 
 
 def _name():
@@ -65,8 +69,53 @@ def send(address, name=None):
     return bool(done)
 
 
+def _note(kind, text):
+    """links.log in the folder of the logs: what came and how — the links of the manual gave only a beep on macOS and
+    nothing told whether the program had received them (the owner, 2026-12-03). Kept short: the last 200 lines."""
+    try:
+        import time
+
+        from azimuth.crash_report import log_dir
+
+        path = log_dir() / 'links.log'
+        lines = path.read_text(encoding='utf-8').splitlines()[-199:] if path.is_file() else []
+        lines.append(f'{time.strftime("%Y-%m-%d %H:%M:%S")} {kind} {str(text)[:300]}')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    except Exception:  # a log that cannot be written stops nothing
+        pass
+
+
+def _opened(event):
+    """(kind, text) of an event FileOpen: ('link', address) for the scheme, ('file', path), or None."""
+    # fully encoded: a «pretty» address decodes the titles of a link of the manual (azimuth/links.py §2.6)
+    address = bytes(event.url().toEncoded()).decode('ascii', 'replace')
+    if links.link_in([address]) is not None:
+        return ('link', address)
+    path = event.file() or (event.url().toLocalFile() if event.url().isLocalFile() else '')
+    return ('file', str(Path(path))) if path else None  # Qt gives «C:/…» on Windows: the separators of the system
+
+
+class Early(QObject):
+    """§2.6: the events FileOpen that come before the Listener, kept."""
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.kept = []
+        app.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if event.type() == QEvent.Type.FileOpen:
+            found = _opened(event)
+            if found is not None:
+                _note('early ' + found[0], found[1])
+                self.kept.append(found)
+                return True
+        return False
+
+
 class Listener(QObject):
-    def __init__(self, app, handler, name=None, file_handler=None):
+    def __init__(self, app, handler, name=None, file_handler=None, early=None):
         super().__init__(app)
         self.handler = handler
         self.file_handler = file_handler
@@ -81,6 +130,20 @@ class Listener(QObject):
             QLocalServer.removeServer(self.name)  # §2.2: left by a program that crashed, if anything is left
             self.listening = self.server.listen(self.name)
         app.installEventFilter(self)
+        if early is not None:
+            app.removeEventFilter(early)
+            kept, early.kept = list(early.kept), []
+            if kept:
+                from PySide6.QtCore import QTimer
+
+                QTimer.singleShot(0, lambda: [self._pass(kind, text) for kind, text in kept])
+
+    def _pass(self, kind, text):
+        _note(kind, text)
+        if kind == 'link':
+            self.handler(text)
+        elif self.file_handler is not None:  # §2.4: a document opened from Finder
+            self.file_handler(text)
 
     def _alive(self):
         probe = QLocalSocket()
@@ -107,17 +170,13 @@ class Listener(QObject):
                 line = line[:LIMIT]
             text = line.decode('utf-8', 'replace').strip()
             if text:
+                _note('socket', text)
                 self.handler(text)
 
     def eventFilter(self, watched, event):  # §2.4
         if event.type() == QEvent.Type.FileOpen:
-            # fully encoded: a «pretty» address decodes the titles of a link of the manual (azimuth/links.py §2.6)
-            address = bytes(event.url().toEncoded()).decode('ascii', 'replace')
-            if links.link_in([address]) is not None:
-                self.handler(address)
-                return True
-            path = event.file() or (event.url().toLocalFile() if event.url().isLocalFile() else '')
-            if path and self.file_handler is not None:  # §2.4: a document opened from Finder
-                self.file_handler(str(Path(path)))  # Qt gives «C:/…» on Windows: the separators of the system
+            found = _opened(event)
+            if found is not None and (found[0] == 'link' or self.file_handler is not None):
+                self._pass(*found)
                 return True
         return False
