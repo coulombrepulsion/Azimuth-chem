@@ -114,7 +114,9 @@ def sources_hash(lang):
     for path in sources(lang):
         digest.update(path.relative_to(ROOT).as_posix().encode('utf-8') + b'\0')
         data = path.read_bytes()
-        if path.suffix in ('.md', '.py'):  # the same text on Windows (a checkout with CRLF) and on macOS
+        # the same text on Windows (a checkout with CRLF) and on macOS — places.json too (GitHub, windows-latest: the
+        # book was said to be older than its sources)
+        if path.suffix in ('.md', '.py', '.json'):
             data = data.replace(b'\r\n', b'\n')
         digest.update(hashlib.sha256(data).digest())
     return digest.hexdigest()

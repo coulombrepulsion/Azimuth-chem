@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.292.2 — 3 December 2026
+
+### Sextant
+
+- ### 0.292.2 — The molecule card without a jump
+
+When the panel of structures in Sextant folds or unfolds, the card of the molecule changes its height smoothly and no longer jumps back at the very end.
+
 ## 0.292.1 — 3 December 2026
 
 ### Program

@@ -70,8 +70,11 @@ def collect(lang):
 def gather():
     data = {}
     for lang in LANGUAGES:
+        # the child prints the menus in UTF-8 on every system: on Windows its stdout was cp1252 and the Russian paths
+        # could not be printed (GitHub, windows-latest: «menu_places ru» failed)
+        env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONUTF8='1')
         done = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--one', lang], cwd=ROOT,
-                              capture_output=True, text=True, encoding='utf-8', timeout=600)
+                              capture_output=True, text=True, encoding='utf-8', timeout=600, env=env)
         if done.returncode != 0:
             raise RuntimeError(f'menu_places {lang}: {done.stderr[-2000:]}')
         data[lang] = json.loads(done.stdout.strip().splitlines()[-1])

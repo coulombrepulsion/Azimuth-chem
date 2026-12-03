@@ -556,6 +556,10 @@ def calculation_page(self):
             owner.calc_picture_fold.set(wide)
 
         def need(self):
+            # measured anew at each frame: the picture folds while the card glides, and the lines beside it get wider —
+            # a layout not invalidated answered with the height of before, and after the glide the card jumped back
+            # (GitHub, macOS and Linux: 397 → 437 → 417)
+            self.card.layout().invalidate()
             height = self.card.layout().heightForWidth(self.card.width())
             return max(height, self.card.minimumSizeHint().height()) if height > 0 else self.card.height()
 
