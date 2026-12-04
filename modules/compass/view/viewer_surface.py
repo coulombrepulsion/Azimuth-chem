@@ -78,6 +78,59 @@ def project_vertices(self, vertices, ratio=1.0):
     return np.column_stack((x, y, v[:, 2] * scale * factor)) * ratio
 
 
+def coarse_mesh(mesh, target):
+    """The surface with about target triangles, for the frames of a movement: its vertices gathered in cubes of a side
+    chosen for that number (vertex clustering — each cube one vertex, the mean of its own; a triangle whose corners
+    fell into fewer than three cubes goes). The coarse surface stays whole: it has no holes where the fine one had
+    none. Before 0.309.3 a moving view drew every n-th fine triangle grown about its centre to cover the gaps — they
+    lay over each other (darker, the colour twice) and left holes (lighter): spots on the orbital while the molecule
+    turned (the owner, 2026-12-04: «при движении молекулы с орбиталью появляются какие-то артефакты на орбитали»)."""
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    vertices = np.asarray(mesh.vertices, float)
+    triangles = np.asarray(mesh.triangles)
+    if len(triangles) <= target or target <= 0:
+        return mesh
+    a, b, c = vertices[triangles[:, 0]], vertices[triangles[:, 1]], vertices[triangles[:, 2]]
+    area = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1).sum()
+    side = float(np.sqrt(2.0 * area / target)) if area > 0 else 0.0
+    if side <= 0:
+        return mesh
+    cubes = np.floor(vertices / side).astype(np.int64)
+    _, label = np.unique(cubes, axis=0, return_inverse=True)
+    label = label.reshape(-1)
+    count = np.bincount(label).astype(float)
+    merged = np.column_stack([np.bincount(label, weights=vertices[:, k]) for k in range(3)]) / count[:, None]
+    corners = label[triangles]
+    whole = (corners[:, 0] != corners[:, 1]) & (corners[:, 1] != corners[:, 2]) & (corners[:, 0] != corners[:, 2])
+    corners = corners[whole]
+    if not len(corners):
+        return mesh
+    _, first = np.unique(np.sort(corners, axis=1), axis=0, return_index=True)
+    corners = corners[np.sort(first)]
+    colours = getattr(mesh, 'colors', None)
+    if colours is not None:
+        colours = np.asarray(colours, float)
+        colours = np.column_stack([np.bincount(label, weights=colours[:, k]) for k in range(colours.shape[1])]) \
+            / count[:, None]
+    return SimpleNamespace(vertices=merged, triangles=corners, colors=colours, color=getattr(mesh, 'color', None))
+
+
+def moving_meshes(surface):
+    """The coarse meshes of a surface (coarse_mesh), SURFACE_MOVING triangles shared by the meshes as their fine
+    ones; made at the first frame of a movement and kept with the surface."""
+    meshes = surface['meshes']
+    kept = surface.get('_moving')
+    if kept is not None and kept[0] is meshes:
+        return kept[1]
+    total = max(1, sum(len(m.triangles) for m in meshes))
+    coarse = [coarse_mesh(m, max(1, round(SURFACE_MOVING * len(m.triangles) / total))) for m in meshes]
+    surface['_moving'] = (meshes, coarse)
+    return coarse
+
+
 def surface_triangles(self):
     """[(screen polygon (3, 2), depth, shade, (r, g, b))] of the surface for this frame, or None.
     The surface belongs to one structure: drawn only while the atoms are those it was built for."""
@@ -89,7 +142,10 @@ def surface_triangles(self):
     center, scale = self.camera()
     T = self.view_matrix()
     out = []
-    for mesh in s['meshes']:
+    meshes = s['meshes']
+    if self.interactive() and sum(len(m.triangles) for m in meshes) > SURFACE_MOVING:
+        meshes = moving_meshes(s)
+    for mesh in meshes:
         v = (mesh.vertices - np.asarray(center, float)) @ T
         if self.perspective:
             factor = np.array([self.depth_factor(z) for z in v[:, 2]])
@@ -238,18 +294,9 @@ def draw_surface(self, p, shown, front):
     alpha = int(255 * self.surface.get('opacity', 0.55))
     p.save()
     p.setPen(Qt.PenStyle.NoPen)
-    picked = range(len(depth))
-    # while the view moves, an even share of them, each grown about its centre to close the gaps; the whole surface
-    # when it stops
-    if len(depth) > SURFACE_MOVING and self.interactive():
-        import numpy as np
-
-        picked = np.linspace(0, len(depth) - 1, SURFACE_MOVING).astype(int)
-        grow = min(3.0, (len(depth) / SURFACE_MOVING) ** 0.5)
-        centres = polygons[picked].mean(axis=1, keepdims=True)
-        polygons = polygons.copy()
-        polygons[picked] = centres + (polygons[picked] - centres) * grow
-    for k in picked:
+    # while the view moves the triangles are those of the coarse surface (moving_meshes): whole, not a share of the
+    # fine ones grown over each other
+    for k in range(len(depth)):
         if (depth[k] >= 0) != front:
             continue
         r, g, b = (min(1.0, c * shade[k]) for c in rgb[k])

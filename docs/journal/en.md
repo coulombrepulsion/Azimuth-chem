@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.309.3 — 4 December 2026
+
+### Compass
+
+- ### 0.309.3 — an orbital without spots while turning
+
+While the molecule turns, an orbital and the other surfaces no longer get light and dark triangles over them: a simpler but whole surface is drawn during the movement.
+
 ## 0.309.2 — 4 December 2026
 
 ### Sextant
