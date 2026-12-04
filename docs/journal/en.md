@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.300.0 — 4 December 2026
+
+### Compass
+
+- ### 0.300.0 — The bonds of metals on the model
+
+Bonds to metals are now seen on the model of structures from files without bonds too: ferrocene has all ten Fe–C bonds, complexes of zinc, copper and other metals their bonds to the ligands.
+
 ## 0.299.0 — 3 December 2026
 
 ### Compass

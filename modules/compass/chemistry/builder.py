@@ -5,7 +5,13 @@ from math import cos, sin, pi, sqrt, dist
 from azimuth.core import MAX_ATOMS, Atom, Molecule, Z, near_pairs, read_xyz
 from azimuth.i18n import tr
 
-RADII = {'H': 0.31, 'C': 0.76, 'N': 0.71, 'O': 0.66, 'F': 0.57, 'Cl': 1.02, 'Br': 1.20, 'I': 1.39, 'S': 1.05, 'P': 1.07}
+from modules.spectrum.analysis.contacts import COVALENT, HEAVY
+
+# the covalent radii of all elements, Å (Cordero et al., Dalton Trans. 2008, 2832): the bonds by distance and the lengths
+# of new bonds. Until 0.300.0 only H, C, N, O, halogens, S and P had theirs and every other element 0.8 Å — a Fe–C of
+# ferrocene (2.05 Å) or a Zn–O (1.94 Å) was no bond on the model and a new bond to a metal was built too short (the
+# owner, 2026-12-04: «давай» — check and fix the bonds of metals). An element without a radius still counts as 0.8 Å.
+RADII = {**HEAVY, **COVALENT}
 
 
 def add(a, b):

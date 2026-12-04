@@ -317,7 +317,7 @@ Table: Sections of the «Settings» window
 |---|---|
 | Appearance | Language; theme – light, dark or as in the system |
 | Files | «Add hydrogens to files without H» |
-| Bonds and steps | The factor applied to the sum of covalent radii for bonds by distance (1.22; «Find bonds again» applies it to the open structure); the order threshold for «Bonds by Mayer bond orders» (0.5); «Optimization and scan steps in one orientation» |
+| Bonds and steps | The factor applied to the sum of covalent radii (Cordero 2008, of all elements; of metals too since 0.300.0) for bonds by distance (1.22; «Find bonds again» applies it to the open structure); the order threshold for «Bonds by Mayer bond orders» (0.5); «Optimization and scan steps in one orientation» |
 | Model view | The display scheme at start («As last time» or any from the menu); fast drawing of big models – from N atoms |
 | Snapshots | The magnification of the «High-resolution snapshot» (×2–×6), transparent background, cropping to the molecule |
 | Spectra | IR as sticks or a curve, the width of IR and UV-Vis bands, the frequency scaling factor on at once |
