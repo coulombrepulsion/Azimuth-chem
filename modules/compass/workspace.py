@@ -918,9 +918,9 @@ class CompassWorkspace(
             self.error(exc)
 
     OPEN_FILTER = (
-        'Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd);;'
+        'Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;'
         'XYZ (*.xyz);;Проект «Азимута» (*.qcc);;Результат расчёта (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;'
-        'MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS, DCD (*.gro *.lammpstrj *.dump *.dcd);;Все файлы (*)'
+        'MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS, DCD (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;Все файлы (*)'
     )
 
     STRUCTURE_KINDS = ('xyz', 'xyz_frames', 'mol', 'mol2', 'pdb', 'orca_input', 'gaussian_input', 'cdxml')

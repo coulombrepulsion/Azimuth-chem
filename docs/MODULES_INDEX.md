@@ -271,6 +271,7 @@
 - `modules/compass/chemistry/formats_md.py` — Trajectories of molecular dynamics programs: GROMACS .gro and LAMMPS dump — frames for the steps drawer of Compass.
 - `modules/compass/chemistry/formats_outputs.py` — Structures read from the inputs and outputs of calculation programs and from trajectories: Gaussian and ORCA inputs, the orientations of a Gaussian log, Molden, XYZ with many frames (Trajectory, Step).
 - `modules/compass/chemistry/formats_smiles.py` — A structure from SMILES (from_smiles): the graph made into coordinates, the hydrogens put in, the bonds written as double kept so, the chalcogens turned.
+- `modules/compass/chemistry/formats_xdr.py` — Trajectories of GROMACS in XTC (compressed) and TRR (full precision) for the steps drawer of Compass, the atoms named by a GRO or PDB file of the same system.
 - `modules/compass/chemistry/geometry_tools.py` — Coordinate blocks and ordered geometric measurements. Internal lengths are Å.
 - `modules/compass/chemistry/guides.py` — Vectors and planes on the model, as «Operations with vectors and planes» of Chemcraft.
 - `modules/compass/chemistry/identity.py` — Compass: the same molecule? — a key of a structure by its atoms and bonds, not its coordinates.

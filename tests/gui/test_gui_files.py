@@ -1784,6 +1784,31 @@ def test_trajectories_of_gromacs_and_lammps(window, app, tmp_path, monkeypatch):
         window.trajectory_tool.set_trajectory_open(False)
 
 
+def test_xtc_of_gromacs_in_the_steps_drawer(window, app, tmp_path, monkeypatch):
+    # 0.315.0: the XTC of a real MD of GROMACS 2026.3 (216 SPC waters, tests/data/gromacs) with its .gro beside opens in
+    # the steps drawer; RDF O–O of liquid water peaks at 2.7–2.9 Å (the first shell)
+    import shutil
+
+    data = Path(__file__).resolve().parents[1] / 'data' / 'gromacs'
+    for name in ('md.xtc', 'md.gro'):
+        shutil.copy(data / name, tmp_path / name)
+    notes = []
+    monkeypatch.setattr(window, 'notify', lambda text, ms=0: notes.append(text))
+    window.confirm_replace = lambda: True
+    assert window.opening_tool.file_kind(str(tmp_path / 'md.xtc')) == 'xtc'
+    assert window.opening_tool.file_kind(str(tmp_path / 'md.trr')) == 'trr'
+    window.opening_tool.open_path(str(tmp_path / 'md.xtc'))
+    assert window.browsing and window.drawer.table.rowCount() == 6 and window.drawer.page() == 'steps'
+    assert any('XTC: 6 кадров, 648 атомов' in text for text in notes)
+    shown = window.calculation_tool.md_analysis()
+    shown.a.setCurrentText('O')
+    shown.b.setCurrentText('O')
+    peak, _ = shown.show_rdf()
+    assert 2.6 < peak < 3.0
+    shown.close()
+    window.trajectory_tool.set_trajectory_open(False)
+
+
 def test_sdf_tabs_pdb_frames_and_line_formats(window, app, tmp_path, monkeypatch):
     # an SDF file with several molecules (listed on «Структуры» of the drawer); a PDB file with
     # several MODEL frames opens in the steps drawer; the coordinates tab shows SMILES and InChI (from PubChem)

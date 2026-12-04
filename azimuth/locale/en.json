@@ -7584,5 +7584,17 @@
   "ион анилиния": "anilinium ion",
   "заряд основания ({}) должен быть на единицу меньше заряда кислоты ({})": "the charge of the base ({}) must be one less than that of the acid ({})",
   "основание должно отличаться от кислоты ровно одним атомом водорода": "the base must differ from the acid by exactly one hydrogen atom",
-  "фенол": "phenol"
+  "фенол": "phenol",
+  "Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;XYZ (*.xyz);;Проект «Азимута» (*.qcc);;Результат расчёта (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS, DCD (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;Все файлы (*)": "Molecule, project or result (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;XYZ (*.xyz);;Azimuth project (*.qcc);;Calculation result (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Gaussian input (*.gjf *.com *.gjc);;ORCA input (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;CIF crystal (*.cif);;GROMACS, LAMMPS, DCD trajectory (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;All files (*)",
+  "Точность кадра XTC не положительна.": "The precision of the XTC frame is not positive.",
+  "Повреждён кадр XTC.": "The XTC frame is damaged.",
+  "В файле XTC нет кадров.": "The XTC file has no frames.",
+  "В файле TRR нет кадров с координатами.": "The TRR file has no frames with coordinates.",
+  "{}: {} кадров, {} атомов, атомы — из {}, время {}–{} пс": "{}: {} frames, {} atoms, the atoms from {}, time {}–{} ps",
+  "Кадр XTC обрезан.": "The XTC frame is cut off.",
+  "В {} нет элементов: положите рядом GRO или PDB той же системы (с тем же именем) — из него берутся атомы.": "{} has no elements: put a GRO or PDB of the same system beside it (with the same name) — the atoms are taken from it.",
+  "В {} {} атомов, в {} — {}.": "{} has {} atoms, the {} has {}.",
+  "Это не файл XTC (нет числа 1995 в начале кадра).": "This is not an XTC file (no number 1995 at the start of a frame).",
+  "Это не файл TRR (нет числа 1993 в начале кадра).": "This is not a TRR file (no number 1993 at the start of a frame).",
+  "Кадр TRR обрезан.": "The TRR frame is cut off."
 }

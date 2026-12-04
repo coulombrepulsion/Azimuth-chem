@@ -424,17 +424,21 @@ class OpeningTool:
             return
         if getattr(self.w, 'compass_mode', 'molecule') == 'crystal':
             self.w.crystal_tool.set_compass_mode('molecule')  # molecules and results open among the molecule tabs
-        if kind not in ('output', 'gaussian_log', 'xyz_frames', 'gro', 'lammps', 'dcd'):  # a result goes to its own tab
+        if kind not in ('output', 'gaussian_log', 'xyz_frames', 'gro', 'lammps', 'dcd', 'xtc', 'trr'):  # a result: its own tab
             self.w.crystal_tool.clear_crystal()
         if kind == 'project':
             self.w.open_project_path(path)
             return
-        if kind in ('gro', 'lammps', 'dcd'):  # a trajectory of GROMACS, LAMMPS (formats_md) or DCD (formats_dcd)
-            from modules.compass.chemistry import formats_dcd, formats_md
+        if kind in ('gro', 'lammps', 'dcd', 'xtc', 'trr'):  # a trajectory: GROMACS, LAMMPS (formats_md), DCD
+            from modules.compass.chemistry import formats_dcd, formats_md, formats_xdr  # (formats_dcd), XTC/TRR (formats_xdr)
 
             try:
-                traj = formats_dcd.dcd_trajectory(path) if kind == 'dcd' else \
-                    formats_md.md_trajectory(formats.read_text(path), kind)
+                if kind == 'dcd':
+                    traj = formats_dcd.dcd_trajectory(path)
+                elif kind in ('xtc', 'trr'):
+                    traj = formats_xdr.xdr_trajectory(path)
+                else:
+                    traj = formats_md.md_trajectory(formats.read_text(path), kind)
             except (OSError, ValueError, UnicodeError) as exc:
                 self.w.error(exc)
                 return
@@ -523,6 +527,8 @@ class OpeningTool:
             '.cif': 'cif',
             '.gro': 'gro',  # GROMACS (formats_md.py)
             '.dcd': 'dcd',  # CHARMM, NAMD, OpenMM, LAMMPS — binary; its atoms from a PDB or GRO beside it (formats_dcd.py)
+            '.xtc': 'xtc',  # GROMACS, compressed; its atoms from a GRO or PDB beside it (formats_xdr.py)
+            '.trr': 'trr',  # GROMACS, full precision
             '.lammpstrj': 'lammps',
             '.nwout': 'output',  # NWChem, Q-Chem, GAMESS outputs (modules/spectrum/readers/outputs.py)
             '.qcout': 'output',

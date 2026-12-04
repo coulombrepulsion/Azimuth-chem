@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.315.0 — 4 December 2026
+
+### Compass
+
+- ### 0.315.0 — GROMACS trajectories
+
+Compass opens the binary trajectories of GROMACS — the compressed XTC and the full TRR: the frames of molecular dynamics play as steps, like an optimization, with the radial distribution function and displacements. Checked on a real water trajectory written by GROMACS itself.
+
 ## 0.314.1 — 4 December 2026
 
 ### Program

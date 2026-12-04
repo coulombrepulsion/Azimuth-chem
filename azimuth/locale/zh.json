@@ -7584,5 +7584,17 @@
   "ион анилиния": "苯胺鎓离子",
   "заряд основания ({}) должен быть на единицу меньше заряда кислоты ({})": "碱的电荷（{}）应比酸的电荷（{}）少一",
   "основание должно отличаться от кислоты ровно одним атомом водорода": "碱与酸应恰好相差一个氢原子",
-  "фенол": "苯酚"
+  "фенол": "苯酚",
+  "Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;XYZ (*.xyz);;Проект «Азимута» (*.qcc);;Результат расчёта (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS, DCD (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;Все файлы (*)": "分子、项目或结果 (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;XYZ (*.xyz);;Azimuth 项目 (*.qcc);;计算结果 (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Gaussian 输入文件 (*.gjf *.com *.gjc);;ORCA 输入文件 (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;CIF 晶体 (*.cif);;GROMACS、LAMMPS、DCD 轨迹 (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;所有文件 (*)",
+  "Точность кадра XTC не положительна.": "XTC 帧的精度不是正数。",
+  "Повреждён кадр XTC.": "XTC 帧已损坏。",
+  "В файле XTC нет кадров.": "XTC 文件中没有帧。",
+  "В файле TRR нет кадров с координатами.": "TRR 文件中没有含坐标的帧。",
+  "{}: {} кадров, {} атомов, атомы — из {}, время {}–{} пс": "{}：{} 帧，{} 个原子，原子取自 {}，时间 {}–{} ps",
+  "Кадр XTC обрезан.": "XTC 帧被截断。",
+  "В {} нет элементов: положите рядом GRO или PDB той же системы (с тем же именем) — из него берутся атомы.": "{} 中没有元素：请在旁边放置同一体系的 GRO 或 PDB（同名）——原子取自该文件。",
+  "В {} {} атомов, в {} — {}.": "{} 中有 {} 个原子，{} 中有 {} 个。",
+  "Это не файл XTC (нет числа 1995 в начале кадра).": "这不是 XTC 文件（帧开头没有数字 1995）。",
+  "Это не файл TRR (нет числа 1993 в начале кадра).": "这不是 TRR 文件（帧开头没有数字 1993）。",
+  "Кадр TRR обрезан.": "TRR 帧被截断。"
 }
