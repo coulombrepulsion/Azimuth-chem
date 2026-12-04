@@ -1452,3 +1452,12 @@ def test_nbo_computed_here(window, app, tmp_path):
     assert analysis is not None and analysis.version == 'Азимут' and not panel.compute_button.isVisibleTo(panel)
     assert panel.interactions.item(0, 2).text() == '23.46' and 'Азимут' in panel.summary.text()
     assert window.output.properties.charges['npa'] == analysis.charges
+    # an NBO on the model as an orbital: the π bond C1=C3 (number 12), then the acceptor of the strongest E(2)
+    row = next(r for r in range(panel.orbitals.rowCount()) if panel.orbitals.item(r, 0).text() == '12')
+    panel.orbitals.selectRow(row)
+    assert panel.model_button.isVisibleTo(panel) and not panel.acceptor_button.isVisibleTo(panel)
+    assert panel.show_on_model() and window.surface_source['kind'] == 'orbital'
+    assert 'BD(2) C1–C3' in window.surface_source['title']
+    panel.interactions.selectRow(0)
+    assert panel.acceptor_button.isVisibleTo(panel) and panel.chosen_number('acceptor') == 37
+    assert panel.show_on_model('acceptor') and 'BD*(2) C1–C3' in window.surface_source['title']

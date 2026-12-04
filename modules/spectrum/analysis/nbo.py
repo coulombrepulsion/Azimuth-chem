@@ -106,6 +106,7 @@ class Part:
     spin: str
     orbitals: dict
     interactions: tuple
+    vectors: object = None  # NBO computed here (natural_bonds.py): the orbitals in the basis of the file, a column each
 
 
 @dataclass(frozen=True)

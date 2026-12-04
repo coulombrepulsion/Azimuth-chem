@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.305.0 — 4 December 2026
+
+### Spectrum
+
+- ### 0.305.0 — NBOs on the model
+
+The NBOs computed by Azimuth can now be seen on the model: a bond, a lone pair or an antibond, and for a donor–acceptor interaction both the donor and the acceptor, to see where the density flows.
+
 ## 0.304.0 — 4 December 2026
 
 ### Spectrum

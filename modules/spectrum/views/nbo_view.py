@@ -49,12 +49,13 @@ def centres(orbital):
 
 
 class NboPanel(QWidget):
-    def __init__(self, select=None, loader=None, computed=None):
+    def __init__(self, select=None, loader=None, computed=None, on_model=None):
         super().__init__()
         self.analysis = None
         self.select = select  # (atoms from 0) -> None: marks them on the model
         self.loader = loader  # () -> (OrbitalSet, name) | None: the orbitals of the result
         self.computed = computed  # (nbo.Analysis) -> None: an analysis computed here
+        self.on_model = on_model  # (part, number, symbols) -> bool: an NBO computed here drawn on the model
         column = QVBoxLayout(self)
         column.setContentsMargins(0, 8, 0, 0)
         controls = QHBoxLayout()
@@ -83,6 +84,17 @@ class NboPanel(QWidget):
         self.compute_button.clicked.connect(lambda: self.compute())
         self.compute_button.setVisible(False)
         controls.addWidget(self.compute_button)
+        # an NBO computed here on the model, as an orbital: the one chosen in the table of orbitals or the donor of
+        # the interaction chosen — and its acceptor (n → σ*, π → π*: where the density flows)
+        self.model_button = QPushButton(tr('На модели'))
+        self.model_button.setToolTip(tr('Орбиталь NBO, выбранная в таблице (у взаимодействия — донор), поверхностью '
+                                        'на модели Компаса'))
+        self.model_button.clicked.connect(lambda: self.show_on_model('donor'))
+        self.acceptor_button = QPushButton(tr('Акцептор на модели'))
+        self.acceptor_button.clicked.connect(lambda: self.show_on_model('acceptor'))
+        for button in (self.model_button, self.acceptor_button):
+            button.setVisible(False)
+            controls.addWidget(button)
         controls.addWidget(self.copy_button)
         column.addLayout(controls)
         self.summary = QLabel()
@@ -109,6 +121,7 @@ class NboPanel(QWidget):
         self.spin.currentIndexChanged.connect(lambda *_: self.refresh())
         self.threshold.valueChanged.connect(lambda *_: self.refresh())
         self.all_orbitals.toggled.connect(lambda *_: self.refresh())
+        self.last_table = None
         self.interactions.itemSelectionChanged.connect(lambda: self._chosen(self.interactions))
         self.orbitals.itemSelectionChanged.connect(lambda: self._chosen(self.orbitals))
 
@@ -169,6 +182,9 @@ class NboPanel(QWidget):
 
     def show_analysis(self, analysis):
         self.analysis = analysis
+        self.model_button.setVisible(False)
+        self.acceptor_button.setVisible(False)
+        self.last_table = None
         self.spin.blockSignals(True)
         self.spin.clear()
         parts = self.analysis.parts if self.analysis else ()
@@ -249,11 +265,34 @@ class NboPanel(QWidget):
 
     def _chosen(self, table):
         rows = table.selectionModel().selectedRows()
+        if rows:
+            self.last_table = table
+        drawable = bool(rows) and self.part() is not None and self.part().vectors is not None \
+            and self.on_model is not None
+        self.model_button.setVisible(drawable)
+        self.acceptor_button.setVisible(drawable and table is self.interactions)
         if not rows or self.select is None:
             return
         atoms = table.item(rows[0].row(), 0).data(Qt.ItemDataRole.UserRole)
         if atoms:
             self.select(list(atoms))
+
+    def chosen_number(self, which='donor'):
+        """The number of the NBO of the row chosen (of an interaction: its donor or acceptor)."""
+        table = self.last_table
+        rows = table.selectionModel().selectedRows() if table is not None else []
+        if not rows:
+            return None
+        row = rows[0].row()
+        column = 1 if table is self.interactions and which == 'acceptor' else 0
+        text = table.item(row, column).text()
+        return int(text.split('.')[0]) if table is self.interactions else int(text)
+
+    def show_on_model(self, which='donor'):
+        number = self.chosen_number(which)
+        if number is None or self.on_model is None or self.part() is None:
+            return False
+        return self.on_model(self.part(), number, self.analysis.symbols)
 
     def text(self):
         out = []

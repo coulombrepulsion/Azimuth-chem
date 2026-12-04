@@ -201,3 +201,26 @@ def nbo_computed(self, analysis):
     if analysis.spins is not None:
         props.spins['npa'] = tuple(analysis.spins)
     return True
+
+
+def nbo_on_model(self, part, number, symbols):
+    """An NBO computed here (tab «NBO») on the model: the NBOs of its spin as the orbitals of the drawer of Compass
+    (natural_bonds.orbital_set — made once per analysis), the row of that NBO chosen and shown, as an NTO."""
+    from modules.spectrum.analysis import natural_bonds
+
+    kept = getattr(self, '_nbo_sets', {})
+    found = kept.get(id(part))
+    if found is None:
+        source = self.dos_orbitals()
+        if not source:
+            return False
+        found = natural_bonds.orbital_set(source[0], part, symbols, tr('NBO (посчитано Азимутом)'))
+        self._nbo_sets = {id(part): found}
+    index = next((k for k, o in enumerate(found.orbitals) if o.number == number), None)
+    if index is None:
+        return False
+    drawer = self.density_tool.open_density_drawer(found, found.title, tab=0)
+    if drawer is None or drawer.orbitals_table is None:
+        return False
+    drawer.orbitals_table.selectRow(index)
+    return drawer.show_orbital()

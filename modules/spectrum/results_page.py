@@ -488,7 +488,9 @@ def results_page(self):
     from modules.spectrum.views.nbo_view import NboPanel  # the natural bond orbitals and their E(2)
 
     self.nbo_panel = NboPanel(lambda atoms: self.nbo_select(atoms), loader=lambda: self.dos_orbitals(),
-                              computed=lambda analysis: self.nbo_computed(analysis))
+                              computed=lambda analysis: self.nbo_computed(analysis),
+                              on_model=(lambda part, number, symbols: self.nbo_on_model(part, number, symbols))
+                              if hasattr(self, 'density_tool') else None)
     self.nbo_tab = self.result_tabs.addTab(self.nbo_panel, tr('NBO'))
     self.result_tabs.setTabVisible(self.nbo_tab, False)
     self.nci_panel = NciPanel()

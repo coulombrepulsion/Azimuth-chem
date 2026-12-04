@@ -565,6 +565,8 @@ TEXT_ICONS = {
     'Орбитали…': 'orbital-levels',
     'Орбиталь': 'orbital',
     'Орбиталь на модели': 'orbital-model',
+    'На модели': 'orbital-model',  # an NBO of the tab «NBO» on the model
+    'Акцептор на модели': 'orbital-model',
     'Оси': 'axes',
     'Остановить': 'stop',
     'Открыть CUBE…': 'open-cube',

@@ -23,7 +23,9 @@ of Spectrum shows either.
     large molecule is long); a pair gives up to three bonds (σ, π, π). The numbering of the orbitals: CR, LP, BD, then
     BD*, then RY*, each by atom (as NBO 7).
 §4 SPECIFICATION
-    analyse(orbital_set, npa=None, scheme='nbo7' | 'nbo3' (natural.analyse)) -> nbo.Analysis (version 'Азимут'); the parts '' (closed shell) or 'alpha', 'beta'.
+    analyse(orbital_set, npa=None, scheme='nbo7' | 'nbo3' (natural.analyse)) -> nbo.Analysis (its parts carry the
+    NBOs in the basis of the file: Part.vectors); orbital_set(source, part, symbols, title='') -> OrbitalSet of the NBOs
+    of a part (drawn on the model as any orbital) (version 'Азимут'); the parts '' (closed shell) or 'alpha', 'beta'.
 §6 NOTES
     No three-centre bonds (3C, B–H–B) and no resonance structures; a Lewis structure the search finds differently
     from NBO (another Kekulé structure of a ring) gives other orbitals of the same total. Checked against NBO 7.0.10
@@ -311,7 +313,22 @@ def _part(npa, dens, fock, spin, symbols, molecule, scale):  # noqa: C901 — on
                     interactions.append(nbo.Interaction(i + 1, j + 1, round(float(e2), 2), round(float(gap), 2),
                                                         round(float(abs(f[i, j])), 3), 'within unit 1'))
     interactions.sort(key=lambda x: -x.e2)
-    return nbo.Part(spin, orbitals, tuple(interactions))
+    return nbo.Part(spin, orbitals, tuple(interactions), npa.basis @ vectors)
+
+
+def orbital_set(source, part, symbols, title=''):
+    """The NBOs of a part as an OrbitalSet of the result (the same basis and atoms): number, the spin ('alpha' for a
+    closed shell), the NBO energy, its occupancy, the label as the symmetry — drawn on the model as any orbital."""
+    from dataclasses import replace
+
+    from modules.spectrum.analysis.orbitals import Orbital
+
+    if part.vectors is None:
+        raise ValueError('these NBOs have no coefficients (read from an output, not computed here)')
+    orbitals = tuple(Orbital(o.number, part.spin or 'alpha', o.energy if o.energy is not None else 0.0,
+                             o.occupancy, nbo.label(o, symbols)) for o in part.orbitals.values())
+    return replace(source, title=title or 'NBO', orbitals=orbitals, coefficients=np.asarray(part.vectors),
+                   source='NBO', unlisted=None, point_group='', symmetry_source='program')
 
 
 def analyse(orbital_set, npa=None, scheme='nbo7'):

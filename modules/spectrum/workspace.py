@@ -345,6 +345,7 @@ class SpectrumWorkspace:
     dos_shown = _analyses.dos_shown
     nbo_select = _analyses.nbo_select
     nbo_computed = _analyses.nbo_computed
+    nbo_on_model = _analyses.nbo_on_model
 
     def result_orbitals(self):
         """Where the orbitals of the shown result are: a Molden/fchk file, the output itself or an ORCA .gbw."""

@@ -105,7 +105,10 @@ def _fill_table(self, lmo=None):
 
     table, orbital_set = self.orbitals_table, self.table_set
     orbitals = orbital_set.orbitals
-    labels = frontier_labels(orbital_set) if lmo is None else {}
+    if getattr(orbital_set, 'source', '') == 'NBO':  # the NBOs computed here (natural_bonds): their labels, no ВЗМО
+        labels = {k: o.symmetry for k, o in enumerate(orbital_set.orbitals)}
+    else:
+        labels = frontier_labels(orbital_set) if lmo is None else {}
     table.clearContents()
     table.setRowCount(len(orbitals))
     table.lit_rows = set()  # the rows made anew are not lit (density_drawer.refresh_lights)
