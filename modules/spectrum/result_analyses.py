@@ -188,3 +188,16 @@ def nbo_select(self, atoms):
         return False
     viewer.set_selection(list(atoms))
     return True
+
+
+def nbo_computed(self, analysis):
+    """NBO computed here (tab «NBO»): its natural charges (and spin densities) go to the properties of the result —
+    on the model of Compass as «Заряды NBO (натуральные)», as when they are read from the output of NBO."""
+    output = getattr(self, 'output', None)
+    props = getattr(output, 'properties', None)
+    if props is None or analysis.charges is None or len(analysis.charges) != len(props.geometry.atoms):
+        return False
+    props.charges['npa'] = tuple(analysis.charges)
+    if analysis.spins is not None:
+        props.spins['npa'] = tuple(analysis.spins)
+    return True

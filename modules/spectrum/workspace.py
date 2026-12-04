@@ -315,6 +315,8 @@ class SpectrumWorkspace:
         self.result_tabs.setTabVisible(self.deloc_tab, self.result_orbitals() is not None)
         if self.result_orbitals() is not None:
             self.deloc_panel.show_result()
+        if hasattr(self, 'nbo_panel'):  # «! NBO», «Pop=NBO» read; or computed here by the orbitals (natural_bonds.py)
+            self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(text, self.result_orbitals() is not None))
         self.dos_shown(self.result_tabs.currentIndex())
         geometry = self.result_geometry()
         self.field_panel.set_atoms(len(geometry.atoms) if geometry is not None else 1,
@@ -342,6 +344,7 @@ class SpectrumWorkspace:
     dos_orbitals = _analyses.dos_orbitals
     dos_shown = _analyses.dos_shown
     nbo_select = _analyses.nbo_select
+    nbo_computed = _analyses.nbo_computed
 
     def result_orbitals(self):
         """Where the orbitals of the shown result are: a Molden/fchk file, the output itself or an ORCA .gbw."""
@@ -389,8 +392,6 @@ class SpectrumWorkspace:
         if hasattr(self, 'measured_panel'):  # one of the 30 molecules of the course: its measured values beside
             self.result_tabs.setTabVisible(self.measured_tab, self.measured_panel.load(output, level))
         self.result_tabs.setTabVisible(self.convergence_tab, self.convergence_panel.load(history(output, text, path)))
-        if hasattr(self, 'nbo_panel'):  # «! NBO», «Pop=NBO»: the natural bond orbitals and E(2)
-            self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(text))
 
     def show_empty_quill(self, empty):
         """The picture stands next to «В этой вкладке результата ещё нет» only. Both in the middle of

@@ -1435,3 +1435,20 @@ def test_nbo_tab(window, app):
     other = data / 'psi4' / 'dvb_ir_rhf_psi4-1.7.out'
     window.display_output(other.read_text(encoding='utf-8'), other.name, False, str(other))
     assert not tabs.isTabVisible(window.nbo_tab)
+
+
+def test_nbo_computed_here(window, app, tmp_path):
+    # an ORCA output with its orbitals printed and no NBO: the tab «NBO» offers «Посчитать NBO по орбиталям»; the
+    # tables are those of NBO 7 for the same input (tests/spectrum/test_natural.py), the natural charges go to the model
+    # ORCA 5 with its orbitals printed; its own NBO analysis made unreadable (the banner changed)
+    text = (Path(__file__).parents[1] / 'data' / 'nbo' / 'dvb_sp.out').read_text(encoding='utf-8')
+    path = tmp_path / 'dvb_sp.out'
+    path.write_text(text.replace('N A T U R A L', 'N.A.T.U.R.A.L'), encoding='utf-8')
+    window.display_output(path.read_text(encoding='utf-8'), path.name, False, str(path))
+    tabs, panel = window.result_tabs, window.nbo_panel
+    assert tabs.isTabVisible(window.nbo_tab) and panel.compute_button.isVisibleTo(panel)
+    assert panel.interactions.rowCount() == 0
+    analysis = panel.compute()
+    assert analysis is not None and analysis.version == 'Азимут' and not panel.compute_button.isVisibleTo(panel)
+    assert panel.interactions.item(0, 2).text() == '23.46' and 'Азимут' in panel.summary.text()
+    assert window.output.properties.charges['npa'] == analysis.charges

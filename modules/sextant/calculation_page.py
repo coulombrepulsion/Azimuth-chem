@@ -605,8 +605,13 @@ def calculation_page(self):
             # 397 → 437 → 417) and so another height of its lines: it glides there too, instead of jumping
             holder = self.card.parentWidget()
             if self.target is None and self.card.isVisible() and holder is not None and holder.layout() is not None:
+                # the height the column really gives it, not only the one its lines ask for: on GitHub the column had
+                # less room (a window of 700 px) and laid the card out 20 px lower than measured — 437 → 417
+                need = self.need()
+                self.card.setMaximumHeight(need)  # as FitHeight will set it
+                holder.layout().invalidate()
                 holder.layout().activate()
-                final = self.need()
+                final = self.card.height()
                 if final != now:
                     self.target = final
                     self.card.setFixedHeight(now)

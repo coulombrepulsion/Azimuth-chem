@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.304.0 — 4 December 2026
+
+### Spectrum
+
+- ### 0.304.0 — NBO without the NBO program
+
+The natural bond orbital analysis can now be computed right in Azimuth — for any result with orbitals, without the commercial NBO program: the button «Compute NBO from the orbitals» on the «NBO» tab gives the natural charges, the Lewis structure with its hybrids and the energies of the donor–acceptor interactions E(2). The results are checked against real NBO outputs.
+
 ## 0.303.0 — 4 December 2026
 
 ### Spectrum

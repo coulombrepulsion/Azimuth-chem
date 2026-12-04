@@ -7401,6 +7401,12 @@
   "β": "β",
   "все электроны": "all electrons",
   "E(2) = −q·F(i,j)²/(E(j) − E(i)) — энергия перетекания плотности с занятой орбитали льюисовой структуры (донор) на пустую (акцептор): σ → σ* 2–5 ккал/моль (гиперконъюгация), π → π* 15–30, n → π* амида 50 и больше. Натуральные заряды — на модели в Компасе: «Атомы → Заряды → Заряды NBO (натуральные)». Строка таблицы выделяет свои атомы на модели.": "E(2) = −q·F(i,j)²/(E(j) − E(i)) is the energy of the flow of density from a filled orbital of the Lewis structure (donor) to an empty one (acceptor): σ → σ* 2–5 kcal/mol (hyperconjugation), π → π* 15–30, n → π* of an amide 50 and more. The natural charges are on the model in Compass: «Atoms → Charges → NBO charges (natural)». A row of a table marks its atoms on the model.",
-  "NBO {}: льюисова структура — {}; на ней {:.4f} e из {:.4f} ({:.2f}%), взаимодействий в таблице программы: {}.": "NBO {}: the Lewis structure — {}; it holds {:.4f} e of {:.4f} ({:.2f}%), interactions in the table of the program: {}.",
-  "Гибриды и поляризация": "Hybrids and polarization"
+  "Гибриды и поляризация": "Hybrids and polarization",
+  "Посчитать NBO по орбиталям": "Compute NBO from the orbitals",
+  "Натуральные орбитали атомов и связей, заряды NPA и взаимодействия E(2) — здесь, без программы NBO, по орбиталям результата": "Natural atomic and bond orbitals, NPA charges and the E(2) interactions — here, without the NBO program, from the orbitals of the result",
+  "Орбитали результата не прочитаны: нужен файл Molden, fchk или .gbw рядом с выводом.": "The orbitals of the result were not read: a Molden, fchk or .gbw file next to the output is needed.",
+  "NBO не посчитан: ": "NBO not computed: ",
+  "посчитано Азимутом": "computed by Azimuth",
+  "{}: льюисова структура — {}; на ней {:.4f} e из {:.4f} ({:.2f}%), взаимодействий в таблице программы: {}.": "{}: the Lewis structure — {}; it holds {:.4f} e of {:.4f} ({:.2f}%), interactions in the table of the program: {}.",
+  "В выводе нет анализа NBO — его можно посчитать здесь по орбиталям результата («Посчитать NBO по орбиталям»).": "The output has no NBO analysis — it can be computed here from the orbitals of the result («Compute NBO from the orbitals»)."
 }

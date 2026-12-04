@@ -7,6 +7,9 @@ with an occupancy of 0.01 and more, or all) with the occupancy, the energy and t
 polarization of a bond, spⁿ). An open shell — the spin chosen (α or β). A row chosen marks the atoms of its orbitals
 on the model of Compass (select, when the model is the structure of the result). The natural charges are shown on
 the model by Compass («Атомы → Заряды → Заряды NBO»). «Копировать» — both tables as tab-separated text.
+0.304.0: a result with orbitals and without the output of NBO shows the tab with «Посчитать NBO по орбиталям» — NAO,
+NPA, NBO and E(2) computed here (analysis/natural.py, natural_bonds.py; loader — the orbitals of the result), the same
+tables; the natural charges then go to the model too (computed).
 """
 
 from PySide6.QtCore import Qt
@@ -24,6 +27,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+import numpy as np
 
 from azimuth.i18n import tr
 from azimuth.ui import card
@@ -44,10 +49,12 @@ def centres(orbital):
 
 
 class NboPanel(QWidget):
-    def __init__(self, select=None):
+    def __init__(self, select=None, loader=None, computed=None):
         super().__init__()
         self.analysis = None
         self.select = select  # (atoms from 0) -> None: marks them on the model
+        self.loader = loader  # () -> (OrbitalSet, name) | None: the orbitals of the result
+        self.computed = computed  # (nbo.Analysis) -> None: an analysis computed here
         column = QVBoxLayout(self)
         column.setContentsMargins(0, 8, 0, 0)
         controls = QHBoxLayout()
@@ -70,6 +77,12 @@ class NboPanel(QWidget):
         controls.addStretch()
         self.copy_button = QPushButton(tr('Копировать'))
         self.copy_button.clicked.connect(self.copy)
+        self.compute_button = QPushButton(tr('Посчитать NBO по орбиталям'))
+        self.compute_button.setToolTip(tr('Натуральные орбитали атомов и связей, заряды NPA и взаимодействия E(2) — '
+                                          'здесь, без программы NBO, по орбиталям результата'))
+        self.compute_button.clicked.connect(lambda: self.compute())
+        self.compute_button.setVisible(False)
+        controls.addWidget(self.compute_button)
         controls.addWidget(self.copy_button)
         column.addLayout(controls)
         self.summary = QLabel()
@@ -114,12 +127,48 @@ class NboPanel(QWidget):
         table.verticalHeader().hide()
         return table
 
-    def load(self, text):
-        """The NBO analysis of the output text; True when there is one (the tab is shown)."""
+    def load(self, text, orbitals=False):
+        """The NBO analysis of the output text; True when there is one or the result has orbitals to compute it from
+        (orbitals: the tab is shown with «Посчитать NBO по орбиталям»)."""
         try:
             self.analysis = nbo.read(text or '') if text and 'N A T U R A L' in text else None
         except (ValueError, IndexError):  # a broken printout: no tab rather than wrong rows
             self.analysis = None
+        offered = bool(orbitals) and self.analysis is None and self.loader is not None
+        self.compute_button.setVisible(offered)
+        self.show_analysis(self.analysis)
+        if offered:
+            self.summary.setText(tr('В выводе нет анализа NBO — его можно посчитать здесь по орбиталям результата '
+                                    '(«Посчитать NBO по орбиталям»).'))
+        return self.analysis is not None or offered
+
+    def compute(self):
+        """NAO, NPA, NBO and E(2) here, by the orbitals of the result (natural.py, natural_bonds.py)."""
+        from PySide6.QtCore import Qt as _Qt
+
+        from modules.spectrum.analysis import natural_bonds
+
+        found = self.loader() if self.loader is not None else None
+        if not found:
+            self.summary.setText(tr('Орбитали результата не прочитаны: нужен файл Molden, fchk или .gbw рядом с '
+                                    'выводом.'))
+            return None
+        QApplication.setOverrideCursor(_Qt.CursorShape.WaitCursor)
+        try:
+            analysis = natural_bonds.analyse(found[0])
+        except (ValueError, np.linalg.LinAlgError) as exc:
+            self.summary.setText(tr('NBO не посчитан: ') + str(exc))
+            return None
+        finally:
+            QApplication.restoreOverrideCursor()
+        self.compute_button.setVisible(False)
+        self.show_analysis(analysis)
+        if self.computed is not None:
+            self.computed(analysis)  # the natural charges onto the model
+        return analysis
+
+    def show_analysis(self, analysis):
+        self.analysis = analysis
         self.spin.blockSignals(True)
         self.spin.clear()
         parts = self.analysis.parts if self.analysis else ()
@@ -130,7 +179,7 @@ class NboPanel(QWidget):
         self.spin.setVisible(open_shell)
         self.spin_label.setVisible(open_shell)
         self.refresh()
-        return self.analysis is not None and bool(parts)
+        return analysis is not None and bool(parts)
 
     def part(self):
         if not self.analysis or not self.analysis.parts:
@@ -176,9 +225,11 @@ class NboPanel(QWidget):
         for o in part.orbitals.values():
             if nbo.lewis(o.kind):
                 kinds[o.kind] = kinds.get(o.kind, 0) + 1
-        text = tr('NBO {}: льюисова структура — {}; на ней {:.4f} e из {:.4f} ({:.2f}%), взаимодействий в таблице '
+        version = self.analysis.version
+        version = tr('посчитано Азимутом') if version == 'Азимут' else 'NBO ' + (version or '?')
+        text = tr('{}: льюисова структура — {}; на ней {:.4f} e из {:.4f} ({:.2f}%), взаимодействий в таблице '
                   'программы: {}.').format(
-            self.analysis.version or '?', ', '.join(f'{k} {n}' for k, n in kinds.items()), lewis, total,
+            version, ', '.join(f'{k} {n}' for k, n in kinds.items()), lewis, total,
             100 * lewis / total if total else 0.0, len(part.interactions))
         return text
 

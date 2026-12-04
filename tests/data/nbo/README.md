@@ -8,5 +8,6 @@ Source: the cclib test data, https://github.com/cclib/cclib, folder `data/NBO/ba
 | `water_mp2.out`, `water_mp2.inp` | the same names (whole files) | water, MP2/STO-3G with `! NBO`: ORCA output with the NBO 7.0.10 analysis |
 | `dvb_sp.nbo.out` | the same name (whole file) | divinylbenzene, closed shell: the NBO 7.0.10 analysis alone |
 | `dvb_sp_un.nbo.out` | the same name (whole file) | divinylbenzene cation, open shell: α and β parts |
+| `dvb_sp.out`, `dvb_sp.inp`, `dvb_sp_un.out`, `dvb_sp_un.inp` | the same names (whole files) | the ORCA 5.0.4 outputs of those two runs with the basis and the orbitals printed (`print[p_basis] 2`, `print[p_mos] 1`): the wavefunction NBO 7 analysed — the oracle of the NBO computed here (tests/spectrum/test_natural.py) |
 
-Used by tests/spectrum/test_nbo.py and the tab «NBO» of Spectrum (tests/gui/test_gui_spectrum.py).
+Used by tests/spectrum/test_nbo.py, tests/spectrum/test_natural.py and the tab «NBO» of Spectrum (tests/gui/test_gui_spectrum.py).
