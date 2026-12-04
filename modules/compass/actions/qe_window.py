@@ -527,6 +527,8 @@ class QePanel(QWidget):
     band_data = _results.band_data
     dos_data = _results.dos_data
     phonon_data = _results.phonon_data
+    optics_data = _results.optics_data
+    show_optics = _results.show_optics
     eos_data = _results.eos_data
     thermo_data = _results.thermo_data
     show_thermo = _results.show_thermo

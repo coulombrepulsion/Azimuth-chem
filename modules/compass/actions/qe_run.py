@@ -496,7 +496,11 @@ def poll(self):
     self.open_button.setEnabled(result.atoms != () and getattr(self, 'steps_run', None) is not None
                                 and len(self.steps_run) == 1)
     branches = self.phonon_data()
-    if branches is not None:
+    if branches is None and self.optics_data() is not None:  # 0.312.0
+        self.plot_button.setText(tr('Показать ε(ω)'))
+        self.plot_button.show()
+        self.plot_button.setEnabled(True)
+    elif branches is not None:
         self.plot_button.setText(tr('Показать фононные ветви'))
         self.plot_button.show()
         self.plot_button.setEnabled(True)

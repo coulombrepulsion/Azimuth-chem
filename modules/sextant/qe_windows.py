@@ -72,7 +72,8 @@ PINNED = {PACKAGE: ('7.5-6', 'mingw-w64-ucrt-x86_64-quantum-espresso-7.5-6-any.p
 BIN = 'ucrt64/bin/'
 # the programs the tasks of Azimuth run (qe_inputs.STEPS) and their names in this build
 PROGRAMS = {'pw.x': 'pw.exe', 'ph.x': 'ph.exe', 'dos.x': 'dos.exe', 'projwfc.x': 'projwfc.exe', 'bands.x': 'bands.exe',
-            'q2r.x': 'q2r.exe', 'matdyn.x': 'matdyn.exe', 'dynmat.x': 'dynmat.exe', 'pp.x': 'pp.exe'}
+            'q2r.x': 'q2r.exe', 'matdyn.x': 'matdyn.exe', 'dynmat.x': 'dynmat.exe', 'pp.x': 'pp.exe',
+            'epsilon.x': 'epsilon.exe'}
 STACK = 512 * 1024 * 1024  # bytes: the stack reserved for the main thread of a program
 OMP_STACK = '512M'  # OMP_STACKSIZE of a run: the stack of each thread of OpenMP
 

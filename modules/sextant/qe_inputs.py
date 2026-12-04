@@ -69,7 +69,7 @@ TASKS = {'Энергия': 'scf', 'Оптимизация атомов': 'relax'
 # the steps that may fail without failing the job (projwfc.x — the PDOS: its output goes to projwfc.out,
 # not to pw.out, and an error of it leaves the DOS of dos.x)
 # a key is the program or the name of the input: 'ae.in' — the density with the cores of pp.x, of PAW only (Bader)
-OPTIONAL = {'projwfc.x': 'projwfc.out', 'ae.in': 'pp-ae.out'}
+OPTIONAL = {'projwfc.x': 'projwfc.out', 'ae.in': 'pp-ae.out', 'ph-eps.in': 'ph-eps.out'}
 
 
 def optional_output(name, tool):
@@ -81,6 +81,12 @@ def optional_output(name, tool):
 # cores as the reference of the basins (ae.in) — as Gaussian cubes (BADER_CUBES) for modules/compass/chemistry/bader.py
 BADER_TASK = 'Заряды Бейдера'
 BADER_CUBES = ('azimuth.rho.cube', 'azimuth.ae.cube')
+# the optical properties (0.312.0): scf; for an insulator ph.x — ε∞ by the linear response (ph-eps.in, its error its
+# own), the check of the scale of epsilon.x (modules/compass/chemistry/optics.py); nscf on a denser grid with empty
+# bands up to ~3 times the occupied ones; epsilon.x — ε₁(ω), ε₂(ω) of the independent particles (EPS_FILES)
+OPTICS_TASK = 'Оптические свойства'
+EPS_FILES = ('epsr_azimuth.dat', 'epsi_azimuth.dat')
+OPTICS_BANDS = 3  # the bands of nscf: this many times the occupied ones (transitions up to ~20 eV)
 BANDS_TASK, DOS_TASK = 'Зонная структура', 'Плотность состояний'  # steps of one job (STEPS)
 PHONON_TASK = 'Частоты (точка Γ)'  # pw.x, ph.x at q = 0, dynmat.x — the modes in Molden format (PHONON_FILE)
 # pw.x, ph.x on a grid of q, q2r.x (the force constants), matdyn.x along the path of qe_paths and matdyn.x for the DOS
@@ -115,6 +121,7 @@ STEPS = {EOS_TASK: tuple((f'eos{n + 1}.in', 'pw.x') for n in range(len(EOS_FACTO
          BANDS_TASK: (('scf.in', 'pw.x'), ('bands.in', 'pw.x')),
          DOS_TASK: (('scf.in', 'pw.x'), ('nscf.in', 'pw.x'), ('dos.in', 'dos.x'), ('projwfc.in', 'projwfc.x')),
          BADER_TASK: (('scf.in', 'pw.x'), ('rho.in', 'pp.x'), ('ae.in', 'pp.x')),
+         OPTICS_TASK: (('scf.in', 'pw.x'), ('ph-eps.in', 'ph.x'), ('nscf.in', 'pw.x'), ('eps.in', 'epsilon.x')),
          PHONON_TASK: (('scf.in', 'pw.x'), ('ph.in', 'ph.x'), ('dynmat.in', 'dynmat.x')),
          DISPERSION_TASK: (('scf.in', 'pw.x'), ('ph.in', 'ph.x'), ('q2r.in', 'q2r.x'), ('matdyn.in', 'matdyn.x'),
                            ('phdos.in', 'matdyn.x'))}
@@ -323,6 +330,31 @@ def valence(path):
     return float(m.group(1).replace('D', 'E').replace('d', 'e')) if m else None
 
 
+def occupied_count(crystal, pseudo, pseudo_dir):
+    """The occupied bands of a closed shell (⌈N_val/2⌉); None when a z_valence is not found."""
+    count = bands_count(crystal, pseudo, pseudo_dir)
+    if count is None:
+        return None
+    occupied = count
+    while occupied + max(4, ceil(occupied / 8)) > count:
+        occupied -= 1
+    return occupied
+
+
+def eps_input(prefix='azimuth', metal=False):
+    """epsilon.x: ε₁ and ε₂ of the independent particles (Drude–Lorentz broadening intersmear, eV) from 0 to 30 eV in
+    steps of 0.02 eV; for a metal the intraband (Drude) term with intrasmear."""
+    return '\n'.join(['&INPUTPP', f"  prefix = '{prefix}'", "  outdir = './out'", "  calculation = 'eps'", '/',
+                       '&ENERGY_GRID', "  smeartype = 'gauss'", '  intersmear = 0.1',
+                       f'  intrasmear = {0.1 if metal else 0.0}', '  wmin = 0.0', '  wmax = 30.0', '  nw = 1501', '/', ''])
+
+
+def ph_eps_input(prefix='azimuth'):
+    """ph.x at Γ, ε∞ only (epsil, no phonons): the check of the scale of epsilon.x."""
+    return '\n'.join(['dielectric constant', '&INPUTPH', f"  prefix = '{prefix}'", "  outdir = './out'",
+                       '  tr2_ph = 1.0d-14', '  epsil = .true.', '  trans = .false.', '/', '0.0 0.0 0.0', ''])
+
+
 def bands_count(crystal, pseudo, pseudo_dir):
     """nbnd: the occupied bands and at least 4 (or ⅛ more) empty ones; None when a z_valence is not found."""
     from collections import Counter
@@ -516,6 +548,31 @@ def steps(crystal, task, pseudo, pseudo_dir='.', prefix='azimuth', spacing=SPACI
         return [('scf.in', 'pw.x', scf), ('ph.in', 'ph.x', ph_grid_input(qgrid(crystal.cell), prefix, epsil=not metal)),
                 ('q2r.in', 'q2r.x', q2r_input(prefix)), ('matdyn.in', 'matdyn.x', matdyn_path_input(p.fractions, prefix)),
                 ('phdos.in', 'matdyn.x', matdyn_dos_input(prefix))]
+    if task == OPTICS_TASK:
+        o = options or Options()
+        if o.functional in HYBRIDS:
+            raise ValueError(tr('epsilon.x не считает спектр с гибридным функционалом — выберите PBE, PBEsol или LDA.'))
+        scf = pw_input(crystal, 'scf', pseudo, pseudo_dir, prefix, spacing, options=options)
+        metal = "occupations = 'smearing'" in scf
+        occupied = occupied_count(crystal, pseudo, pseudo_dir)
+        if occupied is None:
+            raise ValueError(tr('Не найдено число валентных электронов псевдопотенциалов — пустые зоны не задать.'))
+        dense = None
+        if options is not None and options.grid:
+            from dataclasses import replace
+
+            dense = replace(options, grid=tuple(max(1, ceil(k / DOS_DENSER)) for k in options.grid))
+        nscf = pw_input(crystal, 'nscf', pseudo, pseudo_dir, prefix, spacing * DOS_DENSER,
+                        nbnd=max(occupied + 8, OPTICS_BANDS * occupied), options=dense or options)
+        # epsilon.x reads the occupations of nscf: those of scf, not the tetrahedra of the density of states (a
+        # tetrahedron run is a metal to it)
+        smear = [line for line in scf.splitlines() if line.strip().startswith(('occupations', 'smearing', 'degauss'))]
+        nscf = nscf.replace("  occupations = 'tetrahedra_opt'", '\n'.join(smear)) if smear else \
+            nscf.replace("  occupations = 'tetrahedra_opt'\n", '')
+        steps = [('scf.in', 'pw.x', scf)]
+        if not metal:  # ph.x stops on a metal (no ε∞ there)
+            steps.append(('ph-eps.in', 'ph.x', ph_eps_input(prefix)))
+        return steps + [('nscf.in', 'pw.x', nscf), ('eps.in', 'epsilon.x', eps_input(prefix, metal))]
     if task == BADER_TASK:
         return [('scf.in', 'pw.x', pw_input(crystal, 'scf', pseudo, pseudo_dir, prefix, spacing, options=options)),
                 ('rho.in', 'pp.x', pp_input(0, BADER_CUBES[0], prefix)),

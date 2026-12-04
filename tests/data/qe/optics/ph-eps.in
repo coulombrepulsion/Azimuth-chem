@@ -1,0 +1,9 @@
+dielectric constant
+&INPUTPH
+  prefix = 'azimuth'
+  outdir = './out'
+  tr2_ph = 1.0d-14
+  epsil = .true.
+  trans = .false.
+/
+0.0 0.0 0.0

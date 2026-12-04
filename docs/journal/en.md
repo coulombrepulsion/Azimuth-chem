@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.312.0 — 4 December 2026
+
+### Sextant and Compass
+
+- ### 0.312.0 — optics of crystals
+
+A new Quantum ESPRESSO task «Optical properties»: the dielectric function ε(ω), the refractive index, the absorption and the reflectivity of a crystal. Silicon gives ε∞ = 13.6 (11.7 measured), NaCl 2.7 (2.34 measured). On the way an error of Quantum ESPRESSO 7.6 itself turned up: its epsilon.x overestimates the spectrum exactly four times. The program checks it against an independent calculation of ph.x and corrects it only when that check confirms the error.
+
 ## 0.311.0 — 4 December 2026
 
 ### Sextant and Compass

@@ -77,3 +77,9 @@
   primitive cells of tests/data/qe/nacl_phonon_gamma_scf.in; MgO a = 4.211 Å, ecutwfc 45 / ecutrho 360 Ry) on the
   owner's Mac, 2026-12-04: `*_pw76.out` (the table of the valences), `*_rho.cube.gz` (pp.x plot_num 0, e/bohr³) and
   `mgo_ae.cube.gz` (plot_num 21, the density with the cores of PAW); `mgo_scf.in` — the input of MgO.
+
+- `optics/` (0.312.0) — the task «Оптические свойства» of silicon (examples/10-crystals/Si_diamond.cif, the primitive
+  cell, SSSP 1.3 efficiency, PBE) run on the owner's Mac, 2026-12-04: the inputs written by the program (`scf.in`,
+  `ph-eps.in`, `nscf.in`, `eps.in`), `ph-eps.out.gz` (ph.x 7.6: ε∞ = 13.56), `epsr_azimuth.dat.gz` and
+  `epsi_azimuth.dat.gz` (epsilon.x 7.6: ε₁(0) = 51.36 — four times too far from 1), `pw_programs.out` — the «Program …
+  v.7.6» lines of its pw.out.

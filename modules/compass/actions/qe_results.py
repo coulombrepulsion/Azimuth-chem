@@ -462,6 +462,9 @@ def show_plot(self):
     phonons = self.phonon_data()
     if phonons is not None:
         return self.show_phonons(phonons)
+    found = self.optics_data()
+    if found is not None:
+        return self.show_optics(found)
     strained = self.elastic_data()
     if strained is not None:
         return self.show_elastic(strained)
@@ -640,7 +643,49 @@ def summary_text(self, r):
         if found is not None:
             lines += phonon_lines(found)
         lines += bader_lines(self.folder)
+        found = self.optics_data()
+        if found is not None:
+            from modules.compass.chemistry import optics
+
+            lines += optics.lines(found, optics.measured_for(measured_entry(self)))
     return '<br>'.join(lines)
+
+
+def optics_data(self):
+    """optics.Optics of a finished job of «Оптические свойства», or None."""
+    from modules.compass.chemistry import optics
+
+    folder = getattr(self, 'folder', None)
+    if folder is None:
+        return None
+    try:
+        return optics.read(folder)
+    except (OSError, ValueError):
+        return None
+
+
+def show_optics(self, found):
+    """ε₁ and ε₂ (the mean of x, y, z) of epsilon.x on their scale (optics.read); the CSV with n, k, α and R."""
+    from modules.compass.actions import qe_plots
+    from modules.compass.chemistry import optics
+
+    eps1, eps2 = optics.isotropic(found)
+    more = optics.derived(found.energy, eps1, eps2)
+    shown = found.energy <= 20.0
+    plot = qe_plots.CurvesPlot()
+    plot.x_axis, plot.y_axis = 'ħω, эВ', 'ε'
+    plot.series = [(tr('ε₁ — действительная часть'), '#2a62b8', [], list(zip(found.energy[shown], eps1[shown]))),
+                   (tr('ε₂ — мнимая часть (поглощение)'), '#c0504d', [], list(zip(found.energy[shown], eps2[shown])))]
+    rows = [(e, a, b, n, k, alpha, r, *x1, *x2) for e, a, b, n, k, alpha, r, x1, x2 in zip(
+        found.energy, eps1, eps2, more['n'], more['k'], more['alpha'], more['reflectivity'], found.eps1, found.eps2)]
+    header = ['E, eV', 'eps1', 'eps2', 'n', 'k', 'alpha, 1/cm', 'R', 'eps1_x', 'eps1_y', 'eps1_z', 'eps2_x', 'eps2_y',
+              'eps2_z']
+    window = qe_plots.QePlotWindow(self, tr('Оптические свойства · ') + self.name, plot, rows, header, 'optics.csv')
+    window.note.setText(' '.join(optics.lines(found, optics.measured_for(measured_entry(self)))) + ' ' + tr(
+        'Показатель преломления n, экстинкция k, поглощение α и отражение R — в «Сохранить данные…».'))
+    self.plot_window = window
+    window.show()
+    return window
 
 
 def bader_lines(folder):

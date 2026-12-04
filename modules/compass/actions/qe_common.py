@@ -23,7 +23,7 @@ def task_title(title, kind='qe'):
 
     words = ({k: v for k, v in cp2k_inputs.TASKS.items()} if kind == 'cp2k' else
              {**qe_inputs.TASKS, qe_inputs.BANDS_TASK: 'bands', qe_inputs.DOS_TASK: 'dos', qe_inputs.EOS_TASK: 'E(V)', qe_inputs.ELASTIC_TASK: 'E(ε)', qe_inputs.CUTOFF_TASK: 'ecutwfc', qe_inputs.KGRID_TASK: 'K_POINTS', qe_inputs.VACUUM_TASK: 'CELL_PARAMETERS', qe_inputs.HUBBARD_TASK: 'HUBBARD', qe_inputs.MAGNETIC_TASK: 'nspin',
-              qe_inputs.PHONON_TASK: 'ph.x', qe_inputs.DISPERSION_TASK: 'ph.x, matdyn.x', qe_inputs.BADER_TASK: 'pp.x'})
+              qe_inputs.PHONON_TASK: 'ph.x', qe_inputs.DISPERSION_TASK: 'ph.x, matdyn.x', qe_inputs.BADER_TASK: 'pp.x', qe_inputs.OPTICS_TASK: 'epsilon.x'})
     word = words.get(title)
     return f'{tr(title)} ({word})' if word else tr(title)
 

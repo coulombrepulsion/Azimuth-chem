@@ -1,0 +1,29 @@
+&CONTROL
+  calculation = 'scf'
+  prefix = 'azimuth'
+  pseudo_dir = '/Users/aperturescience/Projects/Azimuth-программа/.tools/qe/pseudo/SSSP_1.3.0_PBE_efficiency'
+  outdir = './out'
+  tprnfor = .true.
+  tstress = .true.
+/
+&SYSTEM
+  ibrav = 0
+  nat = 2
+  ntyp = 1
+  ecutwfc = 30
+  ecutrho = 240
+/
+&ELECTRONS
+  conv_thr = 2.0e-08
+/
+ATOMIC_SPECIES
+  Si 28.0850 Si.pbe-n-rrkjus_psl.1.0.0.UPF
+CELL_PARAMETERS angstrom
+      3.84008480     0.00000000     0.00000000
+      1.92004240     3.32561099     0.00000000
+      1.92004240     1.10853700     3.13541611
+ATOMIC_POSITIONS crystal
+  Si 0.00000000 0.00000000 0.00000000
+  Si 0.75000000 0.75000000 0.75000000
+K_POINTS automatic
+  9 9 9 0 0 0

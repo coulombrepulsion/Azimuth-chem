@@ -283,6 +283,7 @@
 - `modules/compass/chemistry/names.py` — Names of common molecules for the Compass status line.
 - `modules/compass/chemistry/nanotube.py` — Carbon nanotubes by their chiral indices (n, m): «Правка → Геометрия → Нанотрубка…».
 - `modules/compass/chemistry/nucleic.py` — Nucleic acids built from a sequence: «Правка → Построить нуклеиновую кислоту…» — DNA as the B form, RNA as the A form, one strand or the double helix with its complementary strand.
+- `modules/compass/chemistry/optics.py` — The optical properties of a crystal of Quantum ESPRESSO (qe_inputs.OPTICS_TASK): ε₁(ω), ε₂(ω) of epsilon.x, the check of their scale by ε∞ of ph.x, n, k, the absorption and the reflectivity.
 - `modules/compass/chemistry/optimade.py` — Calculated crystal structures from Materials Project and OQMD — the search through OPTIMADE and the CIF of an entry.
 - `modules/compass/chemistry/overlay.py` — Overlay of two structures with the atoms in any order: matching, alignment, deviations.
 - `modules/compass/chemistry/packing_similarity.py` — How alike two crystals of one compound are packed — a cluster of molecules compared, as «Crystal Packing Similarity» (COMPACK, Chisholm & Motherwell 2005) of Mercury.

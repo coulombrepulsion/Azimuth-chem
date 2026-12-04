@@ -1,0 +1,13 @@
+&INPUTPP
+  prefix = 'azimuth'
+  outdir = './out'
+  calculation = 'eps'
+/
+&ENERGY_GRID
+  smeartype = 'gauss'
+  intersmear = 0.1
+  intrasmear = 0.0
+  wmin = 0.0
+  wmax = 30.0
+  nw = 1501
+/
