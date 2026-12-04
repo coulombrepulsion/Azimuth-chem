@@ -999,8 +999,11 @@ def build_advanced(self):
     self.solvent_model = QComboBox()
     self.solvent_model.addItem('CPCM', 'cpcm')
     self.solvent_model.addItem('SMD', 'smd')
+    self.solvent_model.addItem('COSMO-RS', 'cosmors')
     self.solvent_model.setToolTip(tr('CPCM — электростатика растворителя; SMD добавляет неэлектростатические вклады — '
-                                     'для энергий сольватации, pKa (ORCA, Gaussian)'))
+                                     'для энергий сольватации, pKa (ORCA, Gaussian). COSMO-RS (ORCA 6) — свободная '
+                                     'энергия сольватации на готовой геометрии, задача «Энергия»: ORCA сама берёт '
+                                     'BP86/def2-TZVPD, метод и базис формы не используются.'))
     self.stability = QCheckBox(tr('Проверить устойчивость волновой функции'))
     self.stability.setToolTip(tr('Ищет решение SCF ниже найденного (радикалы, бирадикалы, металлы) и переходит к '
                                  'нему: ORCA %scf STABPerform, Gaussian Stable=Opt'))

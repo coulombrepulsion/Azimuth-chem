@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.313.0 — 4 December 2026
+
+### Sextant and Compass
+
+- ### 0.313.0 — COSMO-RS
+
+A new solvent model for ORCA — COSMO-RS: the free energy of solvation of a molecule, more accurate than CPCM and SMD for energies in solution. The ORCA build for macOS lacks the last program of this calculation, so Azimuth does that step itself — with its own implementation of openCOSMO-RS, checked against the authors' program to the sixth digit. The ΔG of solvation is shown in the result line in Spectrum.
+
 ## 0.312.1 — 4 December 2026
 
 ### Spectrum

@@ -180,6 +180,11 @@ def test_what_is_downloaded():
     phonons = ['pw.out', 'azimuth.mold', 'azimuth.freq', 'azimuth.freq.gp', 'azimuth.phdos', 'azimuth.fc', 'azimuth.dyn1',
                'azimuth.dos', 'scf.in']
     assert wanted(phonons) == ['pw.out', 'azimuth.mold', 'azimuth.freq', 'azimuth.phdos', 'azimuth.dos']
+    # «! COSMORS» of ORCA (0.313.0): the surfaces and ORCA's own job .json; not the other .json of the folder
+    cosmo = ['a.out', 'a.solute.orcacosmo', 'a.solvent.orcacosmo', 'a.json', 'job.json', 'observed.json',
+             'a.solute_cpcm.densities', 'a.solute_cpcm.gbw']
+    assert wanted(cosmo) == ['a.out', 'a.solute.orcacosmo', 'a.solvent.orcacosmo', 'a.json', 'a.solute_cpcm.gbw']
+    assert 'job.json' not in wanted(['job.json', 'job.solvent.orcacosmo'])
 
 
 def test_resumed_after_the_program_was_closed(server, tmp_path):

@@ -182,6 +182,8 @@ def gaussian_input(molecule, calculation, constraints=()):
         if options:
             task = task.replace('Opt', 'Opt=' + (options[0] if len(options) == 1 else '(' + ','.join(options) + ')'), 1)
     solvent = solvent_name('gaussian', c)
+    if solvent and c.solvent_model == 'cosmors':
+        raise ValueError(tr('COSMO-RS здесь — только в ORCA 6 («! COSMORS»); в Gaussian выберите CPCM или SMD.'))
     method, basis = program_names('gaussian', c)
     general = _gaussian_gen(molecule, c)  # the own basis sets of elements
     if general:

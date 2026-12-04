@@ -36,6 +36,21 @@ def test_orca_keywords_for_solvent_dispersion_tddft_and_nmr():
     assert orca_input(WATER, Calculation(task=NMR)).splitlines()[1] == '! B3LYP def2-SVP NMR TightSCF'
 
 
+def test_cosmors_of_orca_is_its_own_job():
+    # ORCA 6 «! COSMORS(water)» runs its own BP86/def2-TZVPD whatever the method and basis (checked on ORCA 6.0.1 with
+    # «! B3LYP def2-SVP COSMORS(water)»): the input is the keyword alone; only the task «Энергия»; Gaussian refuses
+    calc = Calculation(task='Энергия', solvent='water', solvent_model='cosmors', cores=2, memory_mb=1500)
+    text = orca_input(WATER, calc)
+    lines = text.splitlines()
+    assert lines[1] == '! COSMORS(Water)' and lines[2:4] == ['%pal nprocs 2 end', '%maxcore 1500']
+    assert '* xyz 0 1\n' in text and text.endswith('\n*\n') and 'B3LYP' not in text.split('\n', 1)[1]
+    with pytest.raises(ValueError, match='Энергия'):
+        orca_input(WATER, replace(calc, task='Оптимизация'))
+    with pytest.raises(ValueError, match='COSMO-RS'):
+        inputs.gaussian_input(WATER, calc)
+    assert 'CPCM(Water)' in orca_input(WATER, replace(calc, solvent_model='cpcm'))
+
+
 def test_gaussian_golden():
     calc = Calculation(task='Оптимизация + частоты', cores=4, memory_mb=1000, solvent='water', dispersion='D3BJ')
     assert inputs.gaussian_input(WATER, calc) == (

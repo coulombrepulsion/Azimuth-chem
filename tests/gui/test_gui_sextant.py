@@ -1664,6 +1664,8 @@ def test_sextant_tasks_and_their_settings_follow_the_program(window, app):
         assert window.solvent_model.isVisibleTo(window)
         window.solvent_model.setCurrentIndex(window.solvent_model.findData('smd'))
         assert 'smd true' in window.preview.toPlainText()
+        # COSMO-RS (0.313.0): ORCA 6 only — the entry is disabled for the other programs (update_solvent_model)
+        assert window.solvent_model.model().item(window.solvent_model.findData('cosmors')).isEnabled()
         window.solvent.setCurrentIndex(0)
         app.processEvents()
         assert not window.solvent_model.isVisibleTo(window)

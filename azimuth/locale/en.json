@@ -7539,5 +7539,13 @@
   "вода": "water",
   "метанол": "methanol",
   "этанол": "ethanol",
-  "ацетонитрил": "acetonitrile"
+  "ацетонитрил": "acetonitrile",
+  "COSMO-RS считает энергию сольватации на готовой геометрии — выберите задачу «Энергия» (геометрию оптимизируйте отдельным расчётом).": "COSMO-RS computes the solvation energy on a ready geometry — choose the task «Energy» (optimize the geometry in a separate calculation).",
+  "COSMO-RS здесь — только в ORCA 6 («! COSMORS»); в Gaussian выберите CPCM или SMD.": "COSMO-RS is available here only in ORCA 6 («! COSMORS»); for Gaussian choose CPCM or SMD.",
+  "CPCM — электростатика растворителя; SMD добавляет неэлектростатические вклады — для энергий сольватации, pKa (ORCA, Gaussian). COSMO-RS (ORCA 6) — свободная энергия сольватации на готовой геометрии, задача «Энергия»: ORCA сама берёт BP86/def2-TZVPD, метод и базис формы не используются.": "CPCM — the electrostatics of the solvent; SMD adds the non-electrostatic terms — for solvation energies, pKa (ORCA, Gaussian). COSMO-RS (ORCA 6) — the free energy of solvation on a ready geometry, task «Energy»: ORCA itself uses BP86/def2-TZVPD, the method and basis of the form are not used.",
+  "\nCOSMO-RS: рядом с файлом нет задания ORCA (.json) и поверхностей .orcacosmo — ΔG не посчитать": "\nCOSMO-RS: no ORCA job (.json) and .orcacosmo surfaces beside the file — ΔG cannot be computed",
+  "\nΔG сольватации (openCOSMO-RS 24a, {}; 1 моль/л → 1 моль/л): {} ккал/моль = {} кДж/моль": "\nΔG of solvation (openCOSMO-RS 24a, {}; 1 mol/L → 1 mol/L): {} kcal/mol = {} kJ/mol",
+  " — последний шаг посчитан Азимутом (в этой сборке ORCA нет программы openCOSMORS)": " — the last step computed by Azimuth (this build of ORCA has no program openCOSMORS)",
+  "\nCOSMO-RS: ΔG не посчитан — ": "\nCOSMO-RS: ΔG not computed — ",
+  " · ORCA: {} ккал/моль": " · ORCA: {} kcal/mol"
 }

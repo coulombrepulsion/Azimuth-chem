@@ -555,6 +555,11 @@ class SextantWorkspace:
         """The model is shown for ORCA and Gaussian and only with a solvent."""
         if hasattr(self, 'solvent_model'):
             self.solvent_model.setVisible(self.program_kind() in ('orca', 'gaussian') and bool(self.solvent.currentData()))
+            # COSMO-RS — ORCA 6 only («! COSMORS»)
+            cosmors = self.solvent_model.model().item(self.solvent_model.findData('cosmors'))
+            cosmors.setEnabled(self.program_kind() == 'orca')
+            if self.program_kind() != 'orca' and self.solvent_model.currentData() == 'cosmors':
+                self.solvent_model.setCurrentIndex(self.solvent_model.findData('cpcm'))
 
     TASK_ROWS = (  # (caption, keys of inputs.TASK_OPTIONS in the row) — the settings shown under the task;
         # two short fields share a row, so that ORCA's «Оптимизация + частоты» fits the card of a laptop

@@ -81,6 +81,9 @@ class Output:
     cas: tuple | None = None
     broken_symmetry: dict | None = None
     scf_cycles: int | None = None  # the iterations of the last SCF (ORCA «SCF CONVERGED AFTER 10 CYCLES»)
+    # ORCA «! COSMORS(solvent)»: {'solvent', 'gas', 'cpcm', 'solvent_cpcm', 'orca' (its ΔG or None), 'missing' (no
+    # program openCOSMORS)} — orca.read_cosmors; ΔG is computed from the files beside (analysis/cosmors.py)
+    cosmors: dict | None = None
     dynamics: bool = False  # the steps are the frames of molecular dynamics (readers/dynamics.py), not an optimization
 
     @property

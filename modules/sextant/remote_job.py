@@ -147,8 +147,14 @@ def _ssh_detail(exc):
 
 
 def wanted(names):
-    """The files of a finished job worth bringing back: outputs, orbitals, geometries, Hessian (§2.4)."""
-    return [n for n in names if n and not _SKIP.search(n) and (_KEEP.match(n) or n in XTB_FILES)]
+    """The files of a finished job worth bringing back: outputs, orbitals, geometries, Hessian (§2.4); of a run of
+    «! COSMORS» of ORCA the surfaces (.orcacosmo) and its job <name>.json beside <name>.solute.orcacosmo — Spectrum
+    computes ΔG of solvation from them (0.313.0; they stayed on the server, 2026-12-04) — not the other .json (job.json
+    of the folder is this computer's)."""
+    names = [n for n in names if n]
+    cosmo = {n[:-len('.solute.orcacosmo')] + '.json' for n in names if n.endswith('.solute.orcacosmo')}
+    return [n for n in names if not _SKIP.search(n) and (_KEEP.match(n) or n in XTB_FILES or n.endswith('.orcacosmo')
+                                                          or n in cosmo)]
 
 
 def submit(spec, profile, connection, after=None):

@@ -262,7 +262,10 @@ POPULATIONS = {'mulliken': 'Малликен (по умолчанию)', 'hirshf
 NBO_HERE_MARK = 'Azimuth: NBO'
 # empirical dispersion: key -> ORCA keyword (the other programs: modules/sextant/inputs.py)
 DISPERSIONS = {'': '', 'D3BJ': 'D3BJ', 'D3ZERO': 'D3ZERO', 'D4': 'D4'}  # + D3 with zero damping, «D3(0)»
-SOLVENT_MODELS = ('cpcm', 'smd')  # SMD — for solvation free energies (ORCA, Gaussian)
+SOLVENT_MODELS = ('cpcm', 'smd', 'cosmors')  # SMD — for solvation free energies (ORCA, Gaussian)
+# COSMO-RS — ORCA 6 «! COSMORS(solvent)»: the free energy of solvation by openCOSMO-RS on the geometry given; ORCA runs
+# its own BP86/def2-TZVPD (gas, CPCM, the solvent) whatever the method and basis — checked with «! B3LYP def2-SVP
+# COSMORS(water)» on ORCA 6.0.1; the last step is computed by Spectrum (modules/spectrum/analysis/cosmors.py)
 # implicit solvent; key -> (name shown, ORCA CPCM, Gaussian SCRF, xtb ALPB, Psi4 PCMSolver);
 # None: the program (its model) has no such solvent
 SOLVENTS = {
@@ -376,6 +379,9 @@ class Calculation:
             raise ValueError(tr('Модель растворителя или анализ устойчивости заданы неверно.'))
         if not (type(self.solvent) is str and self.solvent in SOLVENTS and type(self.dispersion) is str and self.dispersion in DISPERSIONS):
             raise ValueError(tr('Растворитель или дисперсионная поправка не поддерживаются этой версией.'))
+        if self.solvent and self.solvent_model == 'cosmors' and self.task != 'Энергия':
+            raise ValueError(tr('COSMO-RS считает энергию сольватации на готовой геометрии — выберите задачу «Энергия» '
+                                '(геометрию оптимизируйте отдельным расчётом).'))
         if self.dispersion and self.method not in DISPERSION_METHODS:
             raise ValueError(
                 tr(f'Поправку D3(BJ)/D4 к {self.method} здесь не добавить (HF, MP2 или своя дисперсия, нет параметров) — выберите «нет».')
@@ -777,6 +783,8 @@ def qm_block(chosen, c):
 def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8):
     calculation.validate(molecule)
     c = calculation
+    if c.solvent and c.solvent_model == 'cosmors':
+        return orca_cosmors_input(molecule, c)
     if c.method == XTB_ORCA:
         return orca_xtb_input(molecule, c, constraints, neb_end, neb_images)
     if c.task == EXCITED_OPT_TASK and c.method in META_GGA:
@@ -894,6 +902,15 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         f'%pal nprocs {c.cores} end\n%maxcore {c.memory_mb}\n' + (blocks and '\n' + blocks) + '\n'
         f'* xyz {charge} {mult}\n' + coordinate_lines(molecule, c) + '\n*\n'
     ) + (nmr_couplings_block(molecule) if couplings else '')
+
+
+def orca_cosmors_input(molecule, c):
+    """«! COSMORS(solvent)» of ORCA 6 alone: its BP86/def2-TZVPD single points of the solute (gas, CPCM) and of the
+    solvent, the surfaces <name>.solute.orcacosmo, <name>.solvent.orcacosmo and the job <name>.json for openCOSMORS
+    (ORCA 6.0.1, artifacts of 2026-12-04: acetic acid, water). The method and basis of the form are not used."""
+    return (f'# {calculation_title(molecule, c)}\n! COSMORS({SOLVENTS[c.solvent][1]})\n'
+            f'%pal nprocs {c.cores} end\n%maxcore {c.memory_mb}\n\n'
+            f'* xyz {c.charge} {c.multiplicity}\n' + coordinate_lines(molecule, c) + '\n*\n')
 
 
 def coordinate_lines(molecule, c=None):

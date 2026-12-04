@@ -251,7 +251,32 @@ class SpectrumWorkspace:
             )
             + self.property_text(output)
             + self.scan_summary(output.scan)
+            + self.cosmors_text(output, getattr(self, 'output_path', None))
         ).replace('\n', '   ·   ')  # one line
+
+    @staticmethod
+    def cosmors_text(output, path):
+        """ΔG of solvation of a run of «! COSMORS» of ORCA, computed from its files (analysis/cosmors.py); ORCA's own
+        value beside it when it printed one."""
+        found = getattr(output, 'cosmors', None)
+        if not found:
+            return ''
+        from modules.spectrum.analysis import cosmors
+
+        job = cosmors.find_job(Path(path).parent, Path(path).stem) if path else None
+        if job is None:
+            return tr('\nCOSMO-RS: рядом с файлом нет задания ORCA (.json) и поверхностей .orcacosmo — ΔG не посчитать')
+        try:
+            value = cosmors.solvation_of_job(cosmors.job(job))
+        except (ValueError, OSError, KeyError) as exc:
+            return tr('\nCOSMO-RS: ΔG не посчитан — ') + str(exc)
+        text = tr('\nΔG сольватации (openCOSMO-RS 24a, {}; 1 моль/л → 1 моль/л): {} ккал/моль = {} кДж/моль').format(
+            found['solvent'] or '?', f'{value:.2f}'.replace('-', '−'), f'{value * 4.184:.1f}'.replace('-', '−'))
+        if found.get('orca') is not None:
+            text += tr(' · ORCA: {} ккал/моль').format(f"{found['orca']:.2f}".replace('-', '−'))
+        elif found.get('missing'):
+            text += tr(' — последний шаг посчитан Азимутом (в этой сборке ORCA нет программы openCOSMORS)')
+        return text
 
     @staticmethod
     def property_text(output):

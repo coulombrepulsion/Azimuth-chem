@@ -188,6 +188,24 @@ def final_energies(text):
     return re.findall(r'FINAL SINGLE POINT ENERGY\s+(' + NUMBER + ')', text)
 
 
+def read_cosmors(text):
+    """The run of «! COSMORS(solvent)» (ORCA 6): the solvent, the BP86/def2-TZVPD energies of its three single points
+    (hartree), ORCA's own ΔG if it printed one and whether the program openCOSMORS was missing (the build of ORCA 6.0.1
+    for macOS: «ORCA finished by error termination in OpenCOSMO-RS», «openCOSMORS: No such file or directory»)."""
+    if 'OPENCOSMO-RS CALCULATION' not in text:
+        return None
+    from modules.spectrum.analysis import cosmors
+
+    def energy(label):
+        found = re.findall(r'FINAL SINGLE POINT ENERGY \(' + label + r'\)\s+(' + NUMBER + ')', text)
+        return number(found[-1]) if found else None
+
+    solvent = re.findall(r'COSMORS\(([^)]*)\)', text, re.I)
+    return {'solvent': solvent[0].strip() if solvent else '', 'gas': energy('Solute-gas-phase'),
+            'cpcm': energy('Solute-CPCM'), 'solvent_cpcm': energy('Solvent-CPCM'), 'orca': cosmors.orca_value(text),
+            'missing': 'error termination in OpenCOSMO-RS' in text}
+
+
 def read_output(text):
     if len(text) > MAX_BYTES:
         raise too_large()
@@ -220,7 +238,10 @@ def read_output(text):
             elif started and line.strip():
                 break
     geometry = None
-    for block in re.split(r'CARTESIAN COORDINATES\s*\(ANGSTROE?M\)', text)[1:]:
+    blocks = re.split(r'CARTESIAN COORDINATES\s*\(ANGSTROE?M\)', text)[1:]
+    if 'OPENCOSMO-RS CALCULATION' in text:  # «! COSMORS»: the solute first, then the solvent (water) — the solute's
+        blocks = blocks[:1]
+    for block in blocks:
         atoms = []
         for line in block.splitlines():
             if re.fullmatch(r'\s*[A-Z][a-z]?\s+' + NUMBER + r'\s+' + NUMBER + r'\s+' + NUMBER + r'\s*', line):
@@ -270,4 +291,5 @@ def read_output(text):
         cas=read_cas(text),
         broken_symmetry=read_broken_symmetry(text),
         scf_cycles=int(cycles[-1]) if (cycles := re.findall(r'SCF CONVERGED AFTER\s+(\d+)\s+CYCLES', text)) else None,
+        cosmors=read_cosmors(text),
     )

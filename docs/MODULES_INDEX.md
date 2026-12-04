@@ -484,6 +484,7 @@
 - `modules/spectrum/analysis/comparison.py` — Rigid geometry alignment (Kabsch); contract: docs/features/GEOMETRY_COMPARISON.md.
 - `modules/spectrum/analysis/contacts.py` — Weak (noncovalent) interactions named after a QTAIM search: hydrogen, halogen, chalcogen, pnictogen, tetrel bonds and van der Waals contacts.
 - `modules/spectrum/analysis/convergence.py` — The course of a geometry optimization: energy and gradient step by step, the convergence criteria.
+- `modules/spectrum/analysis/cosmors.py` — The free energy of solvation by openCOSMO-RS from the surface files of ORCA (.orcacosmo), computed here.
 - `modules/spectrum/analysis/delocalization.py` — Electron delocalization between atoms and the aromaticity of rings.
 - `modules/spectrum/analysis/density.py` — Electron density analysis from the orbitals of a calculation: ∇ρ, ∇²ρ, Δρ, QTAIM critical points, bond paths and slices.
 - `modules/spectrum/analysis/descriptors.py` — Descriptors of the calculations of a queue against the constants of its structures — logK and the like.
