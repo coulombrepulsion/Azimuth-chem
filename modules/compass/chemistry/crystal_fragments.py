@@ -20,7 +20,8 @@
     place named by the labels of its atoms — the atom of the cell at the same fractional position modulo 1.
 §4 SPECIFICATION
     Fragment(name, elements, bonds, degrees=None); GROUPS — the groups offered; from_model(molecule, indices) ->
-    Fragment; find(crystal, fragment, factor=None) -> Found(places, rows); rows: (labels text, number in the cell,
+    Fragment; from_smiles(text, hydrogens=False) -> Fragment (0.317.0: heavy atoms as a substructure, or all atoms with
+    their numbers of bonds); find(crystal, fragment, factor=None) -> Found(places, rows); rows: (labels text, number in the cell,
     formula of the molecule or '' in a framework); on_model(molecule, crystal, fragment) -> {labels text: [[i, …], …]};
     pairs(crystal, found, d_max) -> (Pair(first, second, shift, distance, atoms), …) by distance — two places nearer
     than d_max Å by their nearest atoms (the second moved by the lattice vector shift), each pair once in the cell
@@ -276,6 +277,34 @@ def from_model(molecule, indices):
                           for a, b in _model_bonds(molecule) if a in where and b in where}))
     elements = tuple(molecule.atoms[k].symbol for k in chosen)
     fragment = Fragment(tr('Выделенные атомы ({})').format(_formula_text_of(elements)), elements, bonds)
+    _order(fragment)  # one piece, two atoms or more
+    return fragment
+
+
+def from_smiles(text, hydrogens=False):
+    """A fragment drawn as SMILES (Mercury: a query drawn apart from the crystal). Without hydrogens — its heavy
+    atoms and their bonds, any number of further bonds (a substructure: «CC(=O)O» finds the carboxyl with the carbon
+    it is on); with hydrogens — all its atoms, the implicit H of SMILES too, each atom with exactly its number of
+    bonds (the whole molecule, its hydrogens found in the crystal)."""
+    from modules.compass.chemistry.names import smiles_graph
+
+    try:
+        symbols, links, _orders = smiles_graph(str(text).strip(), strict=True)
+    except ValueError:
+        raise ValueError(tr('Не удалось разобрать SMILES фрагмента.')) from None
+    keep = [k for k, s in enumerate(symbols) if hydrogens or s != 'H']
+    where = {k: n for n, k in enumerate(keep)}
+    bonds = tuple(sorted({(min(where[a], where[b]), max(where[a], where[b])) for a, b in links
+                          if a in where and b in where}))
+    elements = tuple(symbols[k] for k in keep)
+    degrees = None
+    if hydrogens:
+        counts = [0] * len(symbols)
+        for a, b in links:
+            counts[a] += 1
+            counts[b] += 1
+        degrees = tuple(counts[k] for k in keep)
+    fragment = Fragment(tr('SMILES {}').format(str(text).strip()), elements, bonds, degrees)
     _order(fragment)  # one piece, two atoms or more
     return fragment
 

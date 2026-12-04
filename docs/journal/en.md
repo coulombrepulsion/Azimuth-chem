@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.317.0 — 4 December 2026
+
+### Compass
+
+- ### 0.317.0 — a fragment by SMILES
+
+In «Find a fragment…» of a crystal the fragment can be given as a SMILES string: a substructure of heavy atoms (a carboxyl or a pyridine ring, say) or a whole molecule with its hydrogens — like a drawn query in Mercury.
+
 ## 0.316.1 — 4 December 2026
 
 ### Program

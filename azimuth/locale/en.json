@@ -7597,5 +7597,11 @@
   "Это не файл XTC (нет числа 1995 в начале кадра).": "This is not an XTC file (no number 1995 at the start of a frame).",
   "Это не файл TRR (нет числа 1993 в начале кадра).": "This is not a TRR file (no number 1993 at the start of a frame).",
   "Кадр TRR обрезан.": "The TRR frame is cut off.",
-  "\nВ октаноле: {} ккал/моль; logP (октанол/вода) = {}": "\nIn octanol: {} kcal/mol; logP (octanol/water) = {}"
+  "\nВ октаноле: {} ккал/моль; logP (октанол/вода) = {}": "\nIn octanol: {} kcal/mol; logP (octanol/water) = {}",
+  "Не удалось разобрать SMILES фрагмента.": "The SMILES of the fragment could not be read.",
+  "SMILES {}": "SMILES {}",
+  "По SMILES": "By SMILES",
+  "SMILES фрагмента: CC(=O)O, c1ccncc1…": "SMILES of the fragment: CC(=O)O, c1ccncc1…",
+  "с атомами H": "with H atoms",
+  "Без H — тяжёлые атомы и связи между ними, у атомов могут быть и другие связи (подструктура). С H — все атомы SMILES, у каждого ровно столько связей (молекула целиком; в CIF должны быть атомы водорода).": "Without H — the heavy atoms and the bonds between them, the atoms may have other bonds too (a substructure). With H — all the atoms of the SMILES, each with exactly that many bonds (the whole molecule; the CIF must have its hydrogen atoms)."
 }

@@ -99,3 +99,23 @@ def crystal_label(crystal, atom):
     from modules.compass.chemistry import crystal as cr
 
     return cr.unit_cell(crystal)[atom][4]
+
+
+def test_a_fragment_drawn_as_smiles():
+    # 0.317.0 (Mercury: a query drawn apart from the crystal). Oracles — the groups of benzoic acid counted by hand
+    # above: without hydrogens a SMILES is a substructure of heavy atoms — the ring c1ccccc1 is the benzene ring of the
+    # list (C1–C6, 4 in the cell), «OC=O» the carboxyl C7, O1, O2 (4); with hydrogens it is the whole molecule with
+    # exactly its bonds — C₇H₆O₂, 4 in the cell, every atom of the molecule in the row.
+    crystal = benzoic()
+    ring = cf.from_smiles('c1ccccc1')
+    assert ring.elements == ('C',) * 6 and ring.degrees is None and len(ring.bonds) == 6
+    assert [r[:2] for r in cf.find(crystal, ring).rows] == [r[:2] for r in cf.find(crystal, group('Бензольное')).rows]
+    assert [r[:2] for r in cf.find(crystal, cf.from_smiles('OC=O')).rows] == [('C7, O1, O2', 4)]
+    whole = cf.from_smiles('OC(=O)c1ccccc1', hydrogens=True)
+    assert len(whole.elements) == 15 and whole.elements.count('H') == 6 and whole.degrees[0] == 2  # the O of O–H
+    rows = cf.find(crystal, whole).rows
+    assert len(rows) == 1 and rows[0][1] == 4 and rows[0][0].count(',') == 14
+    assert cf.find(crystal, cf.from_smiles('OC(=O)c1ccncc1')).rows == ()  # no nitrogen in benzoic acid
+    for bad in ('O', 'C(', 'C.C'):
+        with pytest.raises(ValueError):
+            cf.from_smiles(bad)

@@ -4,14 +4,15 @@ the labels of their atoms with their number in the cell; the row chosen is selec
 
 §4 SPECIFICATION
     show(studio) -> FragmentWindow | None; FragmentWindow(parent, crystal, studio): kind (QComboBox: 'chosen' — the atoms
-    chosen on the model, or the number of a group of crystal_fragments.GROUPS); fragment() -> Fragment; search() ->
+    chosen on the model, 'smiles' — smiles (QLineEdit) and hydrogens (QCheckBox), or the number of a group of
+    crystal_fragments.GROUPS); fragment() -> Fragment; search() ->
     rows | None; mark_chosen() -> the number of atoms selected on the model; near (QDoubleSpinBox, Å) and
     find_pairs() -> the pairs of places nearer than it (crystal_fragments.pairs), told in pairs_info.
 §7 TESTS tests/gui/test_gui_files.py::test_a_fragment_searched_in_a_crystal.
 """
 
-from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel, QTableWidget,
-                               QTableWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel,
+                               QLineEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from azimuth.i18n import tr
 from azimuth.ui import action_button, help_button
@@ -27,10 +28,11 @@ class FragmentWindow(QDialog):
         row = QHBoxLayout()
         self.kind = QComboBox()
         self.kind.addItem(tr('Атомы, выделенные на модели'), 'chosen')
+        self.kind.addItem(tr('По SMILES'), 'smiles')  # 0.317.0: a fragment drawn apart from the crystal
         for k, group in enumerate(cf.GROUPS):
             self.kind.addItem(tr(group.name), k)
         selected = self._selected()
-        self.kind.setCurrentIndex(0 if len(selected) >= 2 else 1)
+        self.kind.setCurrentIndex(0 if len(selected) >= 2 else 2)
         row.addWidget(self.kind, 1)
         row.addWidget(help_button(tr(
             'Фрагмент ищется во всём кристалле — по элементам и связям, как связи нарисованы на модели. Выделите на '
@@ -39,6 +41,22 @@ class FragmentWindow(QDialog):
             'ячейке; выбранная строка выделяется на модели.')))
         row.addWidget(action_button(tr('Найти'), self.search, 'search'))
         layout.addLayout(row)
+        drawn = QHBoxLayout()
+        self.smiles = QLineEdit()
+        self.smiles.setPlaceholderText(tr('SMILES фрагмента: CC(=O)O, c1ccncc1…'))
+        self.smiles.returnPressed.connect(self.search)
+        drawn.addWidget(self.smiles, 1)
+        self.hydrogens = QCheckBox(tr('с атомами H'))
+        self.hydrogens.setToolTip(tr('Без H — тяжёлые атомы и связи между ними, у атомов могут быть и другие связи '
+                                     '(подструктура). С H — все атомы SMILES, у каждого ровно столько связей '
+                                     '(молекула целиком; в CIF должны быть атомы водорода).'))
+        drawn.addWidget(self.hydrogens)
+        self.drawn = QWidget()
+        self.drawn.setLayout(drawn)
+        drawn.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.drawn)
+        self.kind.currentIndexChanged.connect(lambda *_: self.drawn.setVisible(self.kind.currentData() == 'smiles'))
+        self.drawn.setVisible(False)
         self.info = QLabel()
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
@@ -88,6 +106,8 @@ class FragmentWindow(QDialog):
             if molecule is None:
                 raise ValueError(tr('Модели нет: откройте кристалл в Компасе.'))
             return cf.from_model(molecule, self._selected())
+        if key == 'smiles':
+            return cf.from_smiles(self.smiles.text(), self.hydrogens.isChecked())
         return cf.GROUPS[key]
 
     def search(self):

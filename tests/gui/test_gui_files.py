@@ -3693,6 +3693,14 @@ def test_a_fragment_searched_in_a_crystal(window):
     shown.kind.setCurrentIndex(shown.kind.findData('chosen'))
     window.viewer.set_selection([])
     assert shown.search() is None and 'два атома' in shown.info.text()
+    # 0.317.0: a fragment drawn as SMILES — the whole molecule with its hydrogens, one per molecule
+    shown.kind.setCurrentIndex(shown.kind.findData('smiles'))
+    assert shown.smiles.isVisibleTo(shown)
+    shown.smiles.setText('OC(=O)c1ccccc1')
+    shown.hydrogens.setChecked(True)
+    assert [r[1] for r in shown.search()] == [4] and 'SMILES OC(=O)c1ccccc1' in shown.info.text()
+    shown.smiles.setText('C(')
+    assert shown.search() is None and 'SMILES' in shown.info.text()
     shown.close()
 
 
