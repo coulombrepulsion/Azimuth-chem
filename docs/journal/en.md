@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.306.1 — 4 December 2026
+
+### Compass
+
+- ### 0.306.1 — Dashes without flicker
+
+Dashed bonds (of metals, partial, long) no longer change the number of their dashes as the model turns and no longer slow the frame — ferrocene turns smoothly.
+
 ## 0.306.0 — 4 December 2026
 
 ### Spectrum

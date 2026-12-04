@@ -211,23 +211,30 @@ def test_the_types_of_bonds_are_drawn_their_own_way():
     _, plain = build_scene(atoms, [(0, 1, 1, 4.0)])
     assert len(plain) == 1
     _, aromatic = build_scene(atoms, [(0, 1, 1, 4.0, {'kind': 'aromatic'})])
-    full = [r for r in aromatic if r[0][0] == 0.0 and r[1][0] == 100.0]
-    dashes = [r for r in aromatic if r not in full]
-    assert len(full) == 1 and len(dashes) >= 3 and all(r[2] < full[0][2] for r in dashes)
-    assert {r[0][1] for r in dashes} != {full[0][0][1]}  # beside the line, not on it
+    # a dashed line is one rod with the stops ('dashes', count): render draws the dashes of it
+    dashes = [r for r in aromatic if r[5][0] == 'dashes']
+    full = [r for r in aromatic if r not in dashes]
+    assert len(full) == 1 and len(dashes) == 1 and dashes[0][5][1] >= 3 and dashes[0][2] < full[0][2]
+    assert dashes[0][0][1] != full[0][0][1]  # beside the line, not on it
     _, double = build_scene(atoms, [(0, 1, 1, 4.0, {'kind': 'aromatic'})], aromatic='double')
     assert len(double) == 2
     _, single = build_scene(atoms, [(0, 1, 1, 4.0, {'kind': 'aromatic'})], aromatic='single')
     assert len(single) == 1
     _, partial = build_scene(atoms, [(0, 1, 2, 4.0, {'kind': 'partial'})])
-    assert len(partial) >= 3 and all(r[0][1] == 0.0 for r in partial)  # one row of dashes, whatever the order
-    assert partial[0][3] == (200, 0, 0) and partial[-1][3] == (0, 0, 200)  # each dash in the colour of its half
+    (row,) = partial  # one row of dashes, whatever the order
+    assert row[0][1] == 0.0 and row[5][0] == 'dashes' and row[5][1] >= 3
+    assert row[3] == (200, 0, 0) and row[4] == (0, 0, 200)  # each dash in the colour of its half (render)
     _, tinted = build_scene(atoms, [(0, 1, 1, 4.0, {'color': (10, 200, 10)})])
     assert tinted[0][3] == tinted[0][4] == (10, 200, 10)
     picture = render(120, 20, *build_scene([(10.0, 10.0, 0.0, 4.0, (200, 0, 0)), (110.0, 10.0, 0.0, 4.0, (0, 0, 200))],
                                            [(0, 1, 1, 3.0, {'dashed': True})]))
     row = picture[10, 20:100, 3]
     assert (row > 0).any() and (row == 0).any()  # dashes and the gaps between them
+    seen = picture[10, 16:104]  # B, G, R, A: red dashes on the left half, blue on the right, the gaps empty
+    pieces = np.flatnonzero(np.diff((seen[:, 3] > 0).astype(int)) == 1)
+    assert len(pieces) >= 3
+    assert seen[20, 2] > seen[20, 0] or seen[20, 3] == 0  # the left half red
+    assert seen[-20, 0] > seen[-20, 2] or seen[-20, 3] == 0  # the right half blue
 
 
 def test_a_delocalized_bond_is_drawn_aromatic():

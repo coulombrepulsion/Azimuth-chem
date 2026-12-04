@@ -76,11 +76,26 @@ def model_scene(view, points, colors, ratio=1.0):
             dashed = mark.get('kind') == 'partial' or (long_factor is not None and is_long(view.molecule, i, j, long_factor)) \
                 or (metal_dashed and not mark.get('kind') and is_metal_ligand(view.molecule, i, j))
             colour = mark.get('color') or (partial if dashed and partial else '')
-            style = {'kind': mark.get('kind'), 'dashed': dashed, 'color': _rgb(colour) if colour else None}
+            style = {'kind': mark.get('kind'), 'dashed': dashed, 'color': _rgb(colour) if colour else None,
+                     'dashes': dash_count(view.molecule, i, j, view.bond_width)}
             bonds.append((number[i], number[j], order, width * ratio, style))
     uniform = defaults.get('bond_uniform_color') or UNIFORM[bool(view.dark)]
     return build_scene(atoms, bonds, view.bond_color, _rgb(uniform), view.multiple_bonds,
                        defaults.get('bond_aromatic_style'))
+
+
+def dash_count(molecule, i, j, bond_width):
+    """The dashes of a dashed bond (and of the dashed line of an aromatic one): by its length in Å and the width of
+    the bonds — the same as the model turns or zooms (by the length on the screen a bond seen end-on lost its dashes
+    and got them back, and the depth of the atoms changed the width: the dashes of ferrocene flickered as it turned).
+    As many as the screen gave for a bond seen side-on: length / (width × DASH_STEP), the width 0.08 × bond_width Å."""
+    from math import dist
+
+    from modules.compass.view.raster import DASH_STEP
+
+    a, b = molecule.atoms[i], molecule.atoms[j]
+    length = dist(a.position, b.position)
+    return max(3, int(round(length / max(1e-6, 0.08 * bond_width * DASH_STEP))))
 
 
 def is_metal_ligand(molecule, i, j):

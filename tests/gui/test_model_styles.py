@@ -109,7 +109,7 @@ def test_the_style_and_the_types_of_bonds(window, app, monkeypatch):
         assert tools.colour_bonds(a, b) == '#0000ff'
         window.viewer.resize(500, 400)
         spheres, rods = model_scene(window.viewer, window.viewer.projected(), {}, 1.0)
-        assert len(rods) > 12 and window.viewer.grab() is not None  # the ring dashed
+        assert sum(r[5][0] == 'dashes' for r in rods) == 6 and window.viewer.grab() is not None  # the ring dashed
         tools.mark_bonds(a, b, kind='', color='')
         assert not window.viewer.bond_marks
         # the marks follow the atoms through an edit; the long bonds dashed
@@ -123,7 +123,7 @@ def test_the_style_and_the_types_of_bonds(window, app, monkeypatch):
         tool.bond_style({'bond_long_dashed': True, 'bond_long_factor': 1.1, 'bond_color': 'smooth'})
         window.load_molecule(stretched)
         spheres, rods = model_scene(window.viewer, window.viewer.projected(), {}, 1.0)
-        assert len(rods) > bonds * 2  # every bond 1.4 times longer: dashed
+        assert sum(r[5][0] == 'dashes' for r in rods) == bonds  # every bond 1.4 times longer: dashed
     finally:
         for key, value in kept.items():
             defaults.put(key, value)
@@ -613,7 +613,16 @@ def test_the_bonds_of_a_metal_are_dashed(window):
         _, dashed = model_scene(window.viewer, window.viewer.projected(), {}, 1.0)
         defaults.put('bond_metal_dashed', False)
         _, solid = model_scene(window.viewer, window.viewer.projected(), {}, 1.0)
-        assert len(dashed) > len(solid)  # the dashes of the ten Fe–C
+        dashes = lambda rods: [r[5][1] for r in rods if r[5][0] == 'dashes']  # noqa: E731
+        assert len(dashes(dashed)) == 10 and not dashes(solid)  # the ten Fe–C dashed, each one rod of its dashes
+        # turned, the bonds keep their dashes (by the length on the screen they came and went: the owner, 2026-12-04,
+        # «при вращении ферроцена пунктирные линии … меняют количество черточек»)
+        defaults.put('bond_metal_dashed', True)
+        counts = set()
+        for axis, angle in (('y', 0.0), ('y', 0.4), ('x', 0.7), ('y', 0.9), ('x', 1.3), ('y', 1.57)):
+            window.viewer.rotate_view(axis, angle)
+            counts.add(tuple(sorted(dashes(model_scene(window.viewer, window.viewer.projected(), {}, 1.0)[1]))))
+        assert counts == {tuple(sorted(dashes(dashed)))}
     finally:
         defaults.put('bond_metal_dashed', kept)
         window.dirty = False

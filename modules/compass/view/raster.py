@@ -200,7 +200,7 @@ def _shade(items, ss, X0, X1, Y0, Y1, outline):
             colours = colour
             radius = r
         else:
-            A, B, rho, length, k, ca, cb, (u0, u1) = data
+            A, B, rho, length, k, ca, cb, stops = data
             # Cheap 2D test first: the silhouette of a rod is the projected segment widened by rho.
             ex, ey = B[0] - A[0], B[1] - A[1]
             s = np.clip(((px - A[0]) * ex + (py - A[1]) * ey) / (ex * ex + ey * ey), 0.0, 1.0)
@@ -219,7 +219,15 @@ def _shade(items, ss, X0, X1, Y0, Y1, outline):
             ok = (disc >= 0) & (u >= 0) & (u <= 1)
             keep, t, u = keep[ok], t[ok], u[ok]
             n = (w_perp[ok] + t[:, None] * e_perp) / rho
-            f = np.clip((u - u0) / (u1 - u0), 0.0, 1.0) if u1 > u0 else (u >= u0).astype(float)
+            u0, u1 = stops
+            if u0 == 'dashes':  # a dashed rod: the middle DASH of each of its u1 stretches, each in one colour
+                place = u * u1
+                stretch = np.floor(place)
+                inner = np.abs(place - stretch - 0.5) <= DASH / 2
+                keep, t, u, n, place, stretch = keep[inner], t[inner], u[inner], n[inner], place[inner], stretch[inner]
+                f = ((stretch + 0.5) / u1 >= 0.5).astype(float)
+            else:
+                f = np.clip((u - u0) / (u1 - u0), 0.0, 1.0) if u1 > u0 else (u >= u0).astype(float)
             colours = ca * (1 - f[:, None]) + cb * f[:, None]
             zz = t
             radius = rho
@@ -274,19 +282,17 @@ DASH = 0.62  # the share of a stretch of a dashed bond its dash takes
 DASH_STEP = 2.6  # widths of the rod a stretch (a dash and its gap) is long
 
 
-def _dashes(a, b, rho, ca, cb, width):
-    """A dashed rod from a to b — short rods, each in the colour of its half."""
-    length = sqrt(sum((b[k] - a[k]) ** 2 for k in range(2)))
-    count = max(3, int(length / max(1e-6, width * DASH_STEP)))
-    out = []
-    for n in range(count):
-        u0 = (n + (1 - DASH) / 2) / count
-        u1 = (n + (1 + DASH) / 2) / count
-        p0 = tuple(a[k] + (b[k] - a[k]) * u0 for k in range(3))
-        p1 = tuple(a[k] + (b[k] - a[k]) * u1 for k in range(3))
-        colour = ca if (u0 + u1) / 2 < 0.5 else cb
-        out.append((p0, p1, rho, colour, colour, (0.5, 0.5)))
-    return out
+def _dashes(a, b, rho, ca, cb, width, count=None):
+    """A dashed rod from a to b: one rod whose stops are ('dashes', count) — render draws only the middle DASH of each
+    of its count stretches, each in the colour of the half it is in (one rod, not count short ones: a frame of
+    ferrocene with its ten dashed Fe–C took 34 ms against 26 without them; each rod costs its own pass). count — from
+    the bond itself (style 'dashes': its length in Å, bond_depth.dash_count); without it, by the length on the
+    screen — which changes as the model turns, so the dashes of a bond came and went (ferrocene turned: its Fe–C
+    flickered)."""
+    if count is None:
+        length = sqrt(sum((b[k] - a[k]) ** 2 for k in range(2)))
+        count = int(length / max(1e-6, width * DASH_STEP))
+    return [(a, b, rho, ca, cb, ('dashes', max(3, int(count))))]
 
 
 def build_scene(atoms, bonds, bond_color='smooth', uniform=None, multiple=True, aromatic='dashed'):
@@ -328,7 +334,7 @@ def build_scene(atoms, bonds, bond_color='smooth', uniform=None, multiple=True, 
             ox, oy = (-dy / length * offset, dx / length * offset) if length > 1e-6 and offset else (0.0, 0.0)
             a, b = (xa + ox, ya + oy, za), (xb + ox, yb + oy, zb)
             if dashed:
-                rods.extend(_dashes(a, b, width * thin / 2, ca, cb, width))
+                rods.extend(_dashes(a, b, width * thin / 2, ca, cb, width, style.get('dashes')))
             else:
                 rods.append((a, b, width * thin / 2, ca, cb, stops))
     return spheres, rods
