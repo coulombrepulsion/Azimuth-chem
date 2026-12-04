@@ -586,3 +586,36 @@ def test_a_frozen_ornament_puts_the_glass_where_the_panels_are_now(app):
         assert worst <= 3
     finally:
         page.close()
+
+
+def test_the_bonds_of_a_metal_are_dashed(window):
+    # «Стиль связей → связи металла с лигандами — пунктиром» (on by default): ferrocene of the tests — its ten Fe–C
+    # dashed (more pieces of rods than bonds), the C–C and C–H not; off — every bond one rod or two halves
+    import re
+
+    from azimuth import defaults
+    from azimuth.core import Atom, Molecule
+    from modules.compass.view.bond_depth import is_metal_ligand, model_scene
+
+    text = (Path(__file__).resolve().parents[2] / 'tests' / 'data' / 'orbital_symmetry_groups' /
+            'Fc_eclipsed_D5h_HF_def2-SVP.inp').read_text()
+    atoms = tuple(Atom(m.group(1), *(float(m.group(k)) for k in (2, 3, 4)))
+                  for m in re.finditer(r'^\s*([A-Z][a-z]?)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s*$', text, re.M))
+    ferrocene = Molecule('ferrocene', atoms, None)
+    iron = next(k for k, a in enumerate(atoms) if a.symbol == 'Fe')
+    carbon = next(k for k, a in enumerate(atoms) if a.symbol == 'C')
+    assert is_metal_ligand(ferrocene, iron, carbon) and not is_metal_ligand(ferrocene, carbon, carbon + 1)
+    kept = defaults.get('bond_metal_dashed')
+    try:
+        window.load_molecule(ferrocene)
+        window.viewer.resize(500, 400)
+        defaults.put('bond_metal_dashed', True)
+        _, dashed = model_scene(window.viewer, window.viewer.projected(), {}, 1.0)
+        defaults.put('bond_metal_dashed', False)
+        _, solid = model_scene(window.viewer, window.viewer.projected(), {}, 1.0)
+        assert len(dashed) > len(solid)  # the dashes of the ten Fe–C
+    finally:
+        defaults.put('bond_metal_dashed', kept)
+        window.dirty = False
+        for d in window.all_documents():
+            d.dirty = False

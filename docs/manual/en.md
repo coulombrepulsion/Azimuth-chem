@@ -651,7 +651,7 @@ Theory – in the Atlas: [«Atomic charges: comparing the schemes»](https://www
 «Display → Display scheme» changes at once the model, bonds, labels, projection, axes, atom size, colours, background and grid. The built-in schemes: «Azimuth», «Publication · white background», «Black and white», «Jmol colours», «Sticks», «Space filling», «Presentation». The white or black background of a scheme goes into snapshots too. «Save the current look as a scheme…» adds a scheme of your own.
 
 - **«Display → Display scheme → Own look…»** – all view parameters in one window, each change at once on the model: the model kind, atom size and bond thickness, bond colour, double bonds, labels, perspective, axes, background, grid, palette and your own element colours. «Save the scheme» – under your own name (a check box – start the program with it); «Export schemes…» and «Import schemes…» – as a `.json` file for colleagues.
-- **«Bond style…»** («Display → Bond display»): bond colour (by atoms smoothly, with a sharp border or in one colour), thickness, multiple bonds as several cylinders or one, the look of aromatic bonds, long bonds dashed, hydrogen bonds.
+- **«Bond style…»** («Display → Bond display»): bond colour (by atoms smoothly, with a sharp border or in one colour), thickness, multiple bonds as several cylinders or one, the look of aromatic bonds, long bonds dashed, bonds of a metal to its ligands dashed (on by default: the Fe–C of ferrocene, Zn–O, Cu–N are told from covalent bonds without QTAIM; metal–metal stays a stick), hydrogen bonds.
 - The colour of one element – «Element colour…» in the atom menu.
 
 ### VTK 3D graphics

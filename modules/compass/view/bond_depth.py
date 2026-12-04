@@ -66,19 +66,30 @@ def model_scene(view, points, colors, ratio=1.0):
         marks = getattr(view, 'bond_marks', None) or {}  # the type and the colour of a bond of its own
         partial = defaults.get('bond_partial_color')
         long_factor = defaults.get('bond_long_factor') if defaults.get('bond_long_dashed') else None
+        metal_dashed = defaults.get('bond_metal_dashed')
         for i, j, order in connections(view.molecule):
             if i in hidden or j in hidden:
                 continue
             fa, fb = view.depth_factor(points[i][1]), view.depth_factor(points[j][1])
             width = max(1.0, view.bond_width * scale * 0.08 * (fa + fb) / 2)
             mark = marks.get((min(i, j), max(i, j))) or {}
-            dashed = mark.get('kind') == 'partial' or (long_factor is not None and is_long(view.molecule, i, j, long_factor))
+            dashed = mark.get('kind') == 'partial' or (long_factor is not None and is_long(view.molecule, i, j, long_factor)) \
+                or (metal_dashed and not mark.get('kind') and is_metal_ligand(view.molecule, i, j))
             colour = mark.get('color') or (partial if dashed and partial else '')
             style = {'kind': mark.get('kind'), 'dashed': dashed, 'color': _rgb(colour) if colour else None}
             bonds.append((number[i], number[j], order, width * ratio, style))
     uniform = defaults.get('bond_uniform_color') or UNIFORM[bool(view.dark)]
     return build_scene(atoms, bonds, view.bond_color, _rgb(uniform), view.multiple_bonds,
                        defaults.get('bond_aromatic_style'))
+
+
+def is_metal_ligand(molecule, i, j):
+    """A bond of a metal to a non-metal — drawn dashed when «Стиль связей → связи металла с лигандами пунктиром» is
+    on (the default): told from the covalent bonds on the model without QTAIM; metal–metal is not one."""
+    from modules.spectrum.analysis.contacts import METALS
+
+    a, b = molecule.atoms[i].symbol in METALS, molecule.atoms[j].symbol in METALS
+    return a != b
 
 
 def is_long(molecule, i, j, factor):

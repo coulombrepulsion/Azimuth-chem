@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.301.0 — 4 December 2026
+
+### Compass
+
+- ### 0.301.0 — The bonds of metals dashed
+
+The bonds of a metal to its ligands are now drawn dashed and are told from ordinary covalent bonds at once — in ferrocene, complexes of zinc, copper and other metals. They can be turned off in «Bond style».
+
 ## 0.300.0 — 4 December 2026
 
 ### Compass

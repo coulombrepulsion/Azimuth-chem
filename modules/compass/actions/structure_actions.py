@@ -600,7 +600,7 @@ class StructureTool:
                      'measure_color', 'measure_line_color', 'measure_plate')
 
     BOND_STYLE = ('bond_uniform_color', 'bond_aromatic_style', 'bond_partial_color', 'bond_long_dashed',
-                  'bond_long_factor', 'hbond_color', 'hbond_width', 'hbond_style')
+                  'bond_metal_dashed', 'bond_long_factor', 'hbond_color', 'hbond_width', 'hbond_style')
 
     set_view_option = _styles.set_view_option
     bond_style = _styles.bond_style
