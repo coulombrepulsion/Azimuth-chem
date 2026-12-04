@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.310.0 — 4 December 2026
+
+### Compass
+
+- ### 0.310.0 — crystals from Materials Project and OQMD
+
+«File → Find a crystal in Materials Project / OQMD…»: type a formula such as TiO2 and see all the calculated phases with their formation energy and distance to the convex hull, and for OQMD the band gap too. The stable ones come first. A double click opens the structure in Compass, handy for checking your own calculation.
+
 ## 0.309.3 — 4 December 2026
 
 ### Compass

@@ -175,6 +175,7 @@
 - `modules/compass/actions/nanotube_actions.py` — Compass: «Правка → Геометрия → Нанотрубка…» — a single-walled carbon nanotube by (n, m) (modules/compass/chemistry/nanotube.py): an open tube with hydrogens on its ends as the structure shown (after confirm_replace, as the peptide), or t…
 - `modules/compass/actions/nucleic_actions.py` — Compass: «Правка → Геометрия → Построить нуклеиновую кислоту…» — DNA (B form) or RNA (A form) from a sequence, one strand or the double helix (modules/compass/chemistry/nucleic.py). The structure replaces the one shown (after confirm_rep…
 - `modules/compass/actions/opening_actions.py` — OpeningTool (window.opening_tool, a part of the window; was the mixin OpeningActions of CompassWorkspace, split from it on 2026-11-08): opening structures in Compass — files of every format (open_path, file_kind, read_structures), a file…
+- `modules/compass/actions/optimade_window.py` — «Файл → Найти кристалл в Materials Project / OQMD…»: calculated structures with their energies (optimade.py), the chosen one opened in «Компас · Кристалл».
 - `modules/compass/actions/overlay_actions.py` — Compass: overlay of another structure for comparison, atoms in any order.
 - `modules/compass/actions/packing_window.py` — «Кристалл → Сравнить упаковку…»: the packing of the crystal shown against another CIF or the last optimization of the project (packing_similarity) — as «Crystal Packing Similarity» of Mercury.
 - `modules/compass/actions/pairs_window.py` — «Кристалл → Энергии пар и каркас (xtb)…»: the interaction energies of a molecule with its neighbours, the lattice energy and the energy framework on the model (crystal_pairs), as CrystalExplorer.
@@ -281,6 +282,7 @@
 - `modules/compass/chemistry/names.py` — Names of common molecules for the Compass status line.
 - `modules/compass/chemistry/nanotube.py` — Carbon nanotubes by their chiral indices (n, m): «Правка → Геометрия → Нанотрубка…».
 - `modules/compass/chemistry/nucleic.py` — Nucleic acids built from a sequence: «Правка → Построить нуклеиновую кислоту…» — DNA as the B form, RNA as the A form, one strand or the double helix with its complementary strand.
+- `modules/compass/chemistry/optimade.py` — Calculated crystal structures from Materials Project and OQMD — the search through OPTIMADE and the CIF of an entry.
 - `modules/compass/chemistry/overlay.py` — Overlay of two structures with the atoms in any order: matching, alignment, deviations.
 - `modules/compass/chemistry/packing_similarity.py` — How alike two crystals of one compound are packed — a cluster of molecules compared, as «Crystal Packing Similarity» (COMPACK, Chisholm & Motherwell 2005) of Mercury.
 - `modules/compass/chemistry/peptide.py` — Peptides built from a sequence: «Правка → Построить пептид…».

@@ -168,6 +168,7 @@ Table: The folders of Azimuth
 | Calculations | `~/Documents/Azimuth/Расчёты` | `Documents\Azimuth\Calculations` |
 | Projects | `~/Documents/Azimuth/Проекты` | `Documents\Azimuth\Projects` |
 | Crystals from COD | `~/Documents/Azimuth/COD` | `Documents\Azimuth\COD` |
+| Crystals from Materials Project and OQMD | `~/Documents/Azimuth/Materials` | `Documents\Azimuth\Materials` |
 | Logs | `~/Library/Logs/Azimuth` (Linux – `~/.local/state/Azimuth`) | `%LOCALAPPDATA%\Azimuth\Logs` |
 | Programs installed by Sextant | the `.tools` folder of the program | the `.tools` folder of the program |
 
@@ -679,6 +680,8 @@ Theory – in the Atlas: [«Atomic charges: comparing the schemes»](https://www
 While the field is empty, it tells you to open a crystal from a CIF file («File → Open CIF…») or take an example («Open example…»).
 
 **Crystals from COD.** «File → Find a crystal in COD…» searches the Crystallography Open Database – an open database of about half a million structures. The search conditions: words (the name of a substance or mineral, authors, the title of a paper), a formula (C7H6O2, TiO2 – the program puts the elements in Hill order), elements separated by spaces and «only these elements»; the second line has the cell parameters with a tolerance (±1 % of the length and ±1° by default). «As the open one» fills in the cell of the crystal from Compass – this is how the same structure is found in other works, and close phases. The result is up to 500 records: the COD number, formula, name, group, cell and year. «Open in Compass» (or a double click) downloads the CIF into the folder «Documents/Azimuth/COD» and opens it. The internet is needed; COD receives only the search conditions.
+
+**Crystals from Materials Project and OQMD** (0.310.0). «File → Find a crystal in Materials Project / OQMD…» searches calculated structures: both databases hold crystals relaxed by DFT (PBE, PBE+U) with their formation energy ΔHf (eV/atom) and the distance to the convex hull – 0 for a stable phase, a few hundredths of eV/atom for a metastable one (such phases can often be made), more – the phase decomposes into its neighbours. OQMD also gives the band gap (PBE underestimates it) and the structure prototype. The conditions are a formula (TiO2, SrTiO3) or elements, «only these elements»; the results come stable first, and «Stable only» keeps the phases within 0.05 eV/atom of the hull. A double click opens the structure in «Compass · Crystal» (a CIF in space group P 1 – Compass finds the symmetry itself) and saves it to the «Materials» folder; «Page in the database» opens its page on the site. This is handy for checking your own calculation: the lattice constant, the gap, which polymorph is more stable. The requests use the open OPTIMADE standard, no key is needed; only the formula and the elements are sent. Materials Project gives no space group through OPTIMADE – the table shows «—» for it.
 
 ### The «Crystal» panel
 

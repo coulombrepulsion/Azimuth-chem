@@ -220,6 +220,11 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
 
         return module
 
+    def optimade_window():  # the window of Materials Project and OQMD, imported when asked
+        from modules.compass.actions import optimade_window as module
+
+        return module
+
     # 0.249.36: as «Компас · Молекула» — the project, open (the examples in a submenu), save and «Экспорт», the tab;
     # rebuilding the crystal and the monolayer are in «Кристалл»
     files = menu(
@@ -231,6 +236,8 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         None,
         own('Открыть CIF…', studio.crystal_tool.open_cif),
         own('Найти кристалл в COD…', lambda: cod_window().show(studio)),  # the open database
+        # calculated structures with their energies (OPTIMADE, 0.310.0)
+        own('Найти кристалл в Materials Project / OQMD…', lambda: optimade_window().show(studio)),
         studio.recent_menu,
         'Перечитать файл',  # as in «Компас · Молекула»
         'Открыть пример…',

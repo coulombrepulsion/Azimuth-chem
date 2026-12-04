@@ -168,6 +168,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 | 计算 | `~/Documents/Azimuth/Расчёты` | `Documents\Azimuth\Calculations` |
 | 项目 | `~/Documents/Azimuth/Проекты` | `Documents\Azimuth\Projects` |
 | 来自 COD 的晶体 | `~/Documents/Azimuth/COD` | `Documents\Azimuth\COD` |
+| 来自 Materials Project 和 OQMD 的晶体 | `~/Documents/Azimuth/Materials` | `Documents\Azimuth\Materials` |
 | 日志 | `~/Library/Logs/Azimuth`（Linux——`~/.local/state/Azimuth`） | `%LOCALAPPDATA%\Azimuth\Logs` |
 | 六分仪安装的程序 | 程序的 `.tools` 文件夹 | 程序的 `.tools` 文件夹 |
 
@@ -681,6 +682,8 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 视野为空时，它会提示：从 CIF 文件打开晶体（“文件 → 打开 CIF…”）或使用示例（“打开示例…”）。
 
 **来自 COD 的晶体。** “文件 → 在 COD 中查找晶体…”在 Crystallography Open Database（一个约有五十万个结构的开放数据库）中搜索。搜索条件：关键词（物质或矿物名称、作者、论文标题）、分子式（C7H6O2、TiO2——程序会把元素按 Hill 顺序排列）、以空格分隔的元素以及“仅限这些元素”；第二行是晶胞参数及容差（默认长度 ±1 %、角度 ±1°）。“与已打开的相同”会填入罗盘中晶体的晶胞——这样可以找到其他研究中的同一结构以及相近的物相。结果最多 500 条：COD 编号、分子式、名称、空间群、晶胞和年份。“在罗盘中打开”（或双击）把 CIF 下载到“Documents/Azimuth/COD”文件夹并打开。需要联网；COD 只会收到搜索条件。
+
+**来自 Materials Project 和 OQMD 的晶体**（0.310.0）。“文件 → 在 Materials Project / OQMD 中查找晶体…”搜索计算得到的结构：两个数据库都收录用 DFT（PBE、PBE+U）优化的晶体，并给出生成能 ΔHf（eV/原子）和到凸包的距离——稳定相为 0，亚稳相为百分之几 eV/原子（这类相常常可以合成），更大则会分解为相邻的相。OQMD 还给出带隙（PBE 会低估）和结构原型。搜索条件是化学式（TiO2、SrTiO3）或元素，以及“仅这些元素”；结果按稳定性排序，勾选“仅稳定相”只保留距凸包不超过 0.05 eV/原子的相。双击即可在“罗盘 · 晶体”中打开结构（P 1 空间群的 CIF——罗盘会自行确定对称性），并保存到“Materials”文件夹；“数据库中的页面”打开网站上的条目页面。这便于核对自己的计算：晶格常数、带隙、哪种多晶型更稳定。查询使用开放的 OPTIMADE 标准，无需密钥；只发送化学式和元素。Materials Project 不通过 OPTIMADE 提供空间群——表中显示为“—”。
 
 ### “晶体”面板
 

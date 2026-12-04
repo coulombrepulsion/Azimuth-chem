@@ -431,6 +431,8 @@ BUTTON_GLYPHS = {
     'charge-transfer': '<circle cx="5.5" cy="12" r="3"/><circle cx="18.5" cy="12" r="3"/><path d="M9 12h6M13 10l2 2-2 2"/><path d="M4 12h3M17 12h3M18.5 10.5v3"/>',
     'param-steps': '<path d="M3.5 3.5v17h17"/><path d="M6 16h3v-4h3v2h3V8h3"/>',
     'hide-selected': '<rect x="3.5" y="3.5" width="17" height="17" rx="2" stroke-dasharray="2.2 2.2"/><circle cx="12" cy="12" r="2.5"/><path d="M5 19L19 5"/>',
+    # a calculated crystal: the cell, its levels of energy, the magnifier (Materials Project / OQMD, 0.310.0)
+    'materials-search': '<path d="M8.5 3l5 2.7v5.8l-5 2.8-5-2.8V5.7zM3.5 5.7l5 2.8 5-2.8M8.5 8.5v5.8"/><path d="M15.5 3.5h5M17 6.5h3.5"/><circle cx="16.5" cy="16.5" r="2.8"/><path d="M18.6 18.6l2.6 2.6"/>',
     'cod-search': '<path d="M8.5 3l5 2.7v5.8l-5 2.8-5-2.8V5.7zM3.5 5.7l5 2.8 5-2.8M8.5 8.5v5.8"/><circle cx="16.5" cy="16.5" r="2.8"/><path d="M18.6 18.6l2.6 2.6"/>',
     'peptide': '<path d="M3 15l3-5 3 5 3-5 3 5"/><circle cx="3" cy="15" r="1"/><circle cx="9" cy="15" r="1"/><circle cx="15" cy="15" r="1"/><path d="M19 5v6M16 8h6"/>',
     'gamma-freq': '<path d="M2.5 8.5c1.2-3 2.3-3 3.5 0s2.3 3 3.5 0 2.3-3 3.5 0"/><path d="M15 21v-7h5"/>',
@@ -914,6 +916,7 @@ TEXT_ICONS = {
     'Контакты и водородные связи…': 'contacts',
     'Молекулярная оболочка…': 'shell',
     'Найти кристалл в COD…': 'cod-search',
+    'Найти кристалл в Materials Project / OQMD…': 'materials-search',
     'Поверхность Хиршфельда…': 'hirshfeld',
     'Энергии пар и каркас (xtb)…': 'energy-frame',
     'Посчитать в xtb': 'run-xtb',
