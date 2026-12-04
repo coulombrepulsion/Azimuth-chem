@@ -79,12 +79,28 @@ def gather():
             done = subprocess.run([sys.executable, '-X', 'faulthandler', str(Path(__file__).resolve()), '--one', lang],
                                   cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace',
                                   timeout=600, env=env)
-            if done.returncode == 0 and done.stdout.strip():
+            found = _printed(done.stdout)
+            # the menus printed whole count even when the process fell after them: on GitHub (windows-latest, 0.309.0)
+            # «menu_places en» printed all its places and then ended with an access violation in an event filter of
+            # the window as Windows took the process down (os._exit) — nothing of the result was lost
+            if found is not None:
                 break
         else:
             raise RuntimeError(f'menu_places {lang}: code {done.returncode:#x}\n{done.stdout[-500:]}\n{done.stderr[-2000:]}')
-        data[lang] = json.loads(done.stdout.strip().splitlines()[-1])
+        data[lang] = found
     return data
+
+
+def _printed(stdout):
+    """The places printed by a child (its last line, a whole JSON object), or None."""
+    lines = (stdout or '').strip().splitlines()
+    if not lines:
+        return None
+    try:
+        found = json.loads(lines[-1])
+    except ValueError:
+        return None
+    return found if isinstance(found, dict) and found else None
 
 
 def text_of(data):

@@ -31,3 +31,16 @@ def test_the_books_link_their_paths_and_every_link_is_taken():
             link = links.parse(address)
             assert link is not None and link.action == 'menu', address
             assert link.name in known[lang][link.key], (lang, link)
+
+
+def test_the_places_printed_count_even_when_the_child_fell_after_them():
+    # 0.309.2: GitHub, windows-latest — «menu_places en» printed all its places, then an access violation as Windows
+    # took the process down; the places were all there
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location('menu_places', ROOT / 'tools' / 'menu_places.py')
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    assert tool._printed('qt: noise\n{"hub": {"Файл": "File"}}\n') == {'hub': {'Файл': 'File'}}
+    assert tool._printed('{"hub": {"Файл": "Fi') is None  # cut in the middle
+    assert tool._printed('') is None and tool._printed('{}') is None

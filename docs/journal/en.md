@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.309.2 — 4 December 2026
+
+### Sextant
+
+- ### 0.309.2 — the card in a low window
+
+When the window is low and the panel of structures is out, the input file now gives way, and the lines about the molecule no longer run into each other.
+
 ## 0.309.1 — 4 December 2026
 
 ### Compass

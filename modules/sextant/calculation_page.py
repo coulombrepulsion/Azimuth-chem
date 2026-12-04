@@ -704,6 +704,11 @@ def calculation_page(self):
 
     self.preview = CodeEdit()
     self.preview.setFont(QFont('Menlo', 12))
+    # the input file is what yields when the column is short (a window of 700 px with the panel of structures out):
+    # its editor may go down to a line, not the card of the molecule — its lines were squeezed into each other there,
+    # the state over «Примерное время расчёта» (GitHub, Ubuntu, Windows and macOS: the lines asked 437 px of a column of
+    # 602, the input file kept 167 of them; 0.309.2). «Развернуть» gives the file the whole column.
+    self.preview.setMinimumHeight(20)
     self.preview.help_at = lambda line, column: keyword_card(self.program.currentData(), line, column)
     # Ctrl+S saves the file as it is in the editor, of the program chosen (export_program_input; the edit kept)
     self.preview_pane = EditorPane(self.preview, save=lambda: self.input_tool.export_program_input(),
