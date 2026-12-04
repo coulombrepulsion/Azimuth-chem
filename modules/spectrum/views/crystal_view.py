@@ -523,11 +523,16 @@ class CrystalResultsView(QWidget):
             self.charges_button.setText(tr('Посчитать заряды в Multiwfn'))
             return
         symbols, charges = kept
-        _fill(self.charges_table, [(k + 1, s, f"{charges['hirshfeld'][k]:+.4f}", f"{charges['cm5'][k]:+.4f}")
-                                   for k, s in enumerate(symbols)])
+        bader = charges.get('bader')
+        self.charges_table.setColumnCount(5 if bader else 4)
+        if bader:
+            self.charges_table.setHorizontalHeaderItem(4, QTableWidgetItem(tr('Бейдер')))
+        _fill(self.charges_table, [(k + 1, s, f"{charges['hirshfeld'][k]:+.4f}", f"{charges['cm5'][k]:+.4f}") +
+                                   ((f'{bader[k]:+.4f}',) if bader else ()) for k, s in enumerate(symbols)])
         summary = crystal_aim.charge_rows([(s, None) for s in symbols], charges)
         self.charges_note.setText((tr('По элементам: ') + '; '.join(
-            tr('{}: {} (Хиршфельд), {} (CM5)').format(s, h, c) for s, _n, h, c, _d in summary)).replace('-', '−'))
+            tr('{}: {} (Хиршфельд), {} (CM5)').format(r[0], r[2], r[3]) + (tr(', {} (Бейдер)').format(r[5]) if len(r) > 5 else '')
+            for r in summary)).replace('-', '−'))
         self.charges_button.setText(tr('Посчитать заново'))
 
     def show_aim(self, run):

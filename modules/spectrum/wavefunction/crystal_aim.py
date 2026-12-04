@@ -177,6 +177,67 @@ def run_charges(program, path, cores=1, step=None, timeout=3600):
     return charges, text, multiwfn.version(text)
 
 
+# the charges of Bader of a CP2K run (0.311.0): Multiwfn writes the density of the cell on its medium grid (0.25 bohr)
+# twice — the valence one (settings.ini of the folder: isupplyEDF= 0, no densities of the cores) and the one with the
+# cores of its EDF library as the reference of the basins; modules/compass/chemistry/bader.py divides it. Its own basin
+# analysis (17) of a periodic wave function ran more than ten minutes on two atoms of CsCl (2026-12-04)
+BADER_GRID = ('5', '1', '2', '2', '0', 'q')  # a function of a grid: ρ, the medium grid of the cell, a cube, back, quit
+NO_EDF = '  isupplyEDF= 0  // Azimuth: the valence density, no core densities of the EDF library\n'
+
+
+def valence_counts(text):
+    """{element: Z_val} of the [Nval] block of the file for Multiwfn (cp2k.for_multiwfn)."""
+    block = re.search(r'\[Nval\]\s*\n(.*?)(?=^\s*\[)', text, re.S | re.M)
+    found = {}
+    for line in (block.group(1).splitlines() if block else []):
+        words = line.split()
+        if len(words) >= 2:
+            try:
+                found[words[0][:1].upper() + words[0][1:].lower()] = float(words[1])
+            except ValueError:
+                continue
+    return found
+
+
+def run_bader(program, path, cores=1, step=None, timeout=1800):
+    """(charges per atom, bader.Basins, the output of the second run). The valence density is normalized to the
+    valence electrons of [Nval]: the sum of the grid of 0.25 bohr misses a few hundredths of e (CsCl: 15.93 of 16)."""
+    import shutil
+    from pathlib import Path
+
+    from modules.compass.chemistry import bader
+    from modules.spectrum.wavefunction import multiwfn
+
+    path = Path(path)
+    text = path.read_text(encoding='utf-8', errors='replace')
+    _cell, atoms = geometry(text)
+    z = valence_counts(text)
+    if any(s not in z for s, _ in atoms):
+        raise ValueError('в файле для Multiwfn нет [Nval] для всех элементов')
+    cubes, output = [], ''
+    for edf in (False, True):
+        def write(folder, edf=edf):
+            name = multiwfn.wavefunction_name(path)
+            shutil.copyfile(path, Path(folder) / name)
+            if not edf:
+                (Path(folder) / 'settings.ini').write_text(NO_EDF, encoding='utf-8')
+            return name
+
+        write.key = (str(path), path.stat().st_mtime_ns, 'bader', edf)
+        output, kept = multiwfn._run(program, write, BADER_GRID, cores, step, timeout, keep=('density.cub',))
+        if 'density.cub' not in kept:
+            raise ValueError('Multiwfn не записал плотность ячейки. Конец его вывода:\n' + multiwfn._tail(output))
+        cubes.append(bader.read_cube(kept['density.cub']))
+    valence, total = cubes
+    if len(valence.atoms) != len(atoms) or valence.values.shape != total.values.shape:
+        raise ValueError('сетки плотности Multiwfn не совпадают с атомами файла')
+    found = bader.partition(valence.values, valence.axes, valence.atoms, reference=total.values, origin=valence.origin)
+    zval = [z[s] for s, _ in atoms]
+    scale = sum(zval) / found.total if found.total > 0 else 1.0
+    charges = tuple(float(zv - n * scale) for zv, n in zip(zval, found.electrons))
+    return charges, found, output
+
+
 def charge_rows(atoms, charges):
     """Per element: the number of atoms, the mean Hirshfeld and CM5 charges and the spread (max − min) of CM5 — the
     atoms equal by symmetry have the same charge, a spread shows they are not (or the grid is coarse)."""
@@ -185,6 +246,8 @@ def charge_rows(atoms, charges):
         index = [k for k, (s, _) in enumerate(atoms) if s == symbol]
         hirshfeld = [charges['hirshfeld'][k] for k in index]
         cm5 = [charges['cm5'][k] for k in index]
-        rows.append((symbol, str(len(index)), f'{np.mean(hirshfeld):+.3f}', f'{np.mean(cm5):+.3f}',
-                     f'{max(cm5) - min(cm5):.3f}'))
+        row = (symbol, str(len(index)), f'{np.mean(hirshfeld):+.3f}', f'{np.mean(cm5):+.3f}', f'{max(cm5) - min(cm5):.3f}')
+        if charges.get('bader'):  # 0.311.0
+            row += (f"{np.mean([charges['bader'][k] for k in index]):+.3f}",)
+        rows.append(row)
     return rows

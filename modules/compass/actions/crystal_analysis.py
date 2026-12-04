@@ -71,8 +71,15 @@ def compute_charges(parent, run, program, cores=1, path=None):
 
     path = _ready(run, program, path)
     _cell, atoms = crystal_aim.geometry(Path(path).read_text(encoding='utf-8', errors='replace'))
-    charges, _text, version = run_waiting(parent, tr('Заряды атомов в Multiwfn…'), lambda step: crystal_aim.run_charges(
-        program, path, cores, step))
+    def both(step):
+        charges, _text, version = crystal_aim.run_charges(program, path, cores, step)
+        try:  # the charges of Bader (0.311.0): Multiwfn's densities divided here; CM5 stays without them
+            charges = dict(charges, bader=crystal_aim.run_bader(program, path, cores, step)[0])
+        except ValueError:
+            pass
+        return charges, _text, version
+
+    charges, _text, version = run_waiting(parent, tr('Заряды атомов в Multiwfn…'), both)
     if len(charges['cm5']) != len(atoms):
         raise ValueError(tr('Другое число атомов, чем у результата — заряды не взяты.'))
     try:

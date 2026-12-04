@@ -56,7 +56,7 @@ def test_the_steps_of_the_bands_and_of_the_density_of_states(tmp_path):
     assert "calculation = 'bands'" in bands[1][2] and 'nbnd = 8' in bands[1][2] and 'tstress' not in bands[1][2]
     dos = qe_inputs.steps(prim, qe_inputs.DOS_TASK, pseudo, str(tmp_path))
     assert [s[1] for s in dos] == ['pw.x', 'pw.x', 'dos.x', 'projwfc.x'] and "fildos = 'azimuth.dos'" in dos[2][2]
-    assert "filpdos = 'azimuth'" in dos[3][2] and qe_inputs.OPTIONAL == {'projwfc.x': 'projwfc.out'}
+    assert "filpdos = 'azimuth'" in dos[3][2] and qe_inputs.optional_output('projwfc.in', 'projwfc.x') == 'projwfc.out'
     assert "occupations = 'tetrahedra_opt'" in dos[1][2] and 'smearing' not in dos[1][2]
 
 
@@ -109,3 +109,23 @@ def test_the_path_of_a_body_centred_tetragonal_lattice():
     index = next(k for k, x in enumerate(p.x) if abs(x - p.ticks[5][0]) < 1e-9)
     assert np.allclose(np.array(p.fractions[index]) * 2, np.round(np.array(p.fractions[index]) * 2), atol=1e-9)
     assert [label for _, label in qe_paths.path(anatase(4.0, 3.0)).ticks][:4] == ['Γ', 'X', 'M', 'Γ']
+
+
+def test_the_steps_of_the_charges_of_bader(tmp_path):
+    # 0.311.0: scf, then pp.x — the valence density (an error of it ends the job) and the density with the cores (PAW
+    # only: its error is its own, ae.in → pp-ae.out), each a Gaussian cube of the whole FFT grid
+    from modules.sextant import cluster, qe_local
+
+    (tmp_path / 'Si.upf').write_text('<PP_HEADER z_valence="4.000000000000000E+000" />', encoding='utf-8')
+    steps = qe_inputs.steps(cr.primitive(silicon()), qe_inputs.BADER_TASK, {'Si': ('Si.upf', 30.0, 240.0)}, str(tmp_path))
+    assert [s[:2] for s in steps] == [('scf.in', 'pw.x'), ('rho.in', 'pp.x'), ('ae.in', 'pp.x')]
+    assert "calculation = 'scf'" in steps[0][2]
+    for (_name, _tool, text), plot, cube in zip(steps[1:], (0, 21), qe_inputs.BADER_CUBES):
+        assert f'plot_num = {plot}' in text and 'output_format = 6' in text and 'iflag = 3' in text
+        assert f"fileout = '{cube}'" in text and "outdir = './out'" in text
+    assert qe_inputs.optional_output('rho.in', 'pp.x') is None and qe_inputs.optional_output('ae.in', 'pp.x') == 'pp-ae.out'
+    lines = cluster.qe_lines(4, [s[:2] for s in steps])
+    assert any('-in rho.in >> pw.out 2>&1 || exit $?' in line for line in lines)
+    assert any('-in ae.in > pp-ae.out 2>&1 || true' in line for line in lines)
+    _argv, script, _env = qe_local.posix_command(steps, '/opt/qe/bin/pw.x', 2, environ={})
+    assert '/opt/qe/bin/pp.x -in ae.in > pp-ae.out 2>&1 || true' in script and '/opt/qe/bin/pp.x -in rho.in\n' in script

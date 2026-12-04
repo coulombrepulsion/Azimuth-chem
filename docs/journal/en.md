@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.311.0 — 4 December 2026
+
+### Sextant and Compass
+
+- ### 0.311.0 — Bader charges
+
+What charge do the atoms of a crystal carry? The new Quantum ESPRESSO task «Bader charges» divides the electron density of the cell into atomic basins by the theory of atoms in molecules and shows the charges in the summary and right on the model. NaCl gives ±0.86, MgO ±1.60. For CP2K the Bader charges are now computed together with CM5 and Hirshfeld.
+
 ## 0.310.0 — 4 December 2026
 
 ### Compass

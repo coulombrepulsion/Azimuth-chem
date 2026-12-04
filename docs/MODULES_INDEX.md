@@ -219,6 +219,7 @@
 ## modules/compass/chemistry
 
 - `modules/compass/chemistry/abc_search.py` — Conformer search by an Artificial Bee Colony (ABC) over the torsions of the rotatable bonds.
+- `modules/compass/chemistry/bader.py` — Bader charges of a crystal: the electron density on the grid of its cell divided into the basins of its maxima.
 - `modules/compass/chemistry/band_gap.py` — The band gap of a band structure: the top of the valence band, the bottom of the conduction band, the direct and the indirect gap.
 - `modules/compass/chemistry/bond_lengths.py` — The lengths of the bonds of a molecule against the mean lengths of the same bonds in crystal structures — the check of a geometry «как Mogul», without the CSD: «Инструменты → Длины связей по CSD…» — the organic bonds after Allen et al. 1…
 - `modules/compass/chemistry/brillouin.py` — The first Brillouin zone of a crystal and the path of its band structure.

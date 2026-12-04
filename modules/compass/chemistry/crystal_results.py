@@ -206,9 +206,11 @@ def multiwfn_file(run):
 def write_charges(folder, atoms, charges):
     with open(Path(folder) / CHARGES_CSV, 'w', newline='', encoding='utf-8') as out:
         writer = csv.writer(out)
-        writer.writerow(['atom', 'element', 'Hirshfeld', 'CM5'])
+        bader = charges.get('bader')
+        writer.writerow(['atom', 'element', 'Hirshfeld', 'CM5'] + (['Bader'] if bader else []))
         for k, (symbol, _) in enumerate(atoms):
-            writer.writerow([k + 1, symbol, f"{charges['hirshfeld'][k]:.6f}", f"{charges['cm5'][k]:.6f}"])
+            writer.writerow([k + 1, symbol, f"{charges['hirshfeld'][k]:.6f}", f"{charges['cm5'][k]:.6f}"] +
+                            ([f'{bader[k]:.6f}'] if bader else []))
 
 
 def read_charges(folder):
@@ -218,10 +220,121 @@ def read_charges(folder):
         return None
     try:
         rows = list(csv.DictReader(path.read_text(encoding='utf-8').splitlines()))
-        return (tuple(r['element'] for r in rows), {'hirshfeld': tuple(float(r['Hirshfeld']) for r in rows),
-                                                   'cm5': tuple(float(r['CM5']) for r in rows)})
+        charges = {'hirshfeld': tuple(float(r['Hirshfeld']) for r in rows), 'cm5': tuple(float(r['CM5']) for r in rows)}
+        if rows and rows[0].get('Bader'):  # 0.311.0
+            charges['bader'] = tuple(float(r['Bader']) for r in rows)
+        return tuple(r['element'] for r in rows), charges
     except (KeyError, ValueError):
         return None
+
+
+# -- the charges of Bader of a run of Quantum ESPRESSO (qe_inputs.BADER_TASK, modules/compass/chemistry/bader.py) -------
+BADER_CSV, BADER_JSON = 'bader.csv', 'bader.json'
+BADER_SPREAD = 0.05  # e: the atoms of an element differing more are not one label of it on the model
+
+
+@dataclass(frozen=True)
+class Bader:
+    symbols: tuple  # per atom of the cell of the run
+    charges: tuple  # e
+    volumes: tuple  # Å³ of the basins
+    maxima: int
+    non_nuclear: int
+    reference: bool  # the basins of the density with the cores (PAW), not of the valence one
+    grid: tuple
+    electrons: float  # Σ ρ dV of the cell
+
+    def per_element(self):
+        """[(element, atoms, mean charge, spread of the charges, mean volume Å³)] in the order of the cell."""
+        import numpy as np
+
+        rows = []
+        for symbol in dict.fromkeys(self.symbols):
+            index = [k for k, s in enumerate(self.symbols) if s == symbol]
+            q = [self.charges[k] for k in index]
+            rows.append((symbol, len(index), float(np.mean(q)), float(max(q) - min(q)),
+                         float(np.mean([self.volumes[k] for k in index]))))
+        return rows
+
+
+def bader_of(folder, compute=True):
+    """The charges of Bader of a run (bader.csv kept beside it), computed from its cubes when asked; None without them."""
+    from modules.sextant import qe_inputs
+
+    folder = Path(folder)
+    kept = _read_bader(folder)
+    if kept is not None or not compute or not (folder / qe_inputs.BADER_CUBES[0]).is_file():
+        return kept
+    found = compute_bader(folder)
+    try:
+        _write_bader(folder, found)
+    except OSError:
+        pass
+    return found
+
+
+def compute_bader(folder):
+    from azimuth.core import SYMBOLS
+    from modules.compass.chemistry import bader
+    from modules.sextant import qe_inputs
+
+    folder = Path(folder)
+    cube = bader.read_cube(_text(folder / qe_inputs.BADER_CUBES[0]))
+    reference = None
+    if (folder / qe_inputs.BADER_CUBES[1]).is_file():
+        try:
+            reference = bader.read_cube(_text(folder / qe_inputs.BADER_CUBES[1])).values
+        except ValueError:
+            reference = None
+        if reference is not None and reference.shape != cube.values.shape:
+            reference = None
+    z = bader.valences(_text(folder / 'pw.out'))
+    symbols = tuple(SYMBOLS[n - 1] if 0 < n <= len(SYMBOLS) else 'X' for n, _ in cube.atoms)
+    if any(s not in z for s in symbols):
+        raise ValueError('в pw.out нет валентностей псевдопотенциалов для всех элементов')
+    found = bader.partition(cube.values, cube.axes, cube.atoms, reference=reference, origin=cube.origin)
+    charges = bader.charges(found.electrons, [z[s] for s in symbols])
+    volumes = found.volumes * bader.BOHR ** 3
+    return Bader(symbols, tuple(round(q, 6) for q in charges), tuple(round(float(v), 4) for v in volumes),
+                 found.maxima, found.non_nuclear, reference is not None, tuple(int(n) for n in cube.values.shape),
+                 round(float(found.total), 6))
+
+
+def _write_bader(folder, found):
+    with open(Path(folder) / BADER_CSV, 'w', newline='', encoding='utf-8') as out:
+        writer = csv.writer(out)
+        writer.writerow(['atom', 'element', 'Bader charge', 'volume, A3'])
+        for k, (symbol, q, v) in enumerate(zip(found.symbols, found.charges, found.volumes)):
+            writer.writerow([k + 1, symbol, f'{q:.6f}', f'{v:.4f}'])
+    meta = {'maxima': found.maxima, 'non_nuclear': found.non_nuclear, 'reference': found.reference,
+            'grid': list(found.grid), 'electrons': found.electrons}
+    (Path(folder) / BADER_JSON).write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
+
+
+def _read_bader(folder):
+    path, meta = Path(folder) / BADER_CSV, Path(folder) / BADER_JSON
+    if not path.is_file() or not meta.is_file():
+        return None
+    try:
+        rows = list(csv.DictReader(path.read_text(encoding='utf-8').splitlines()))
+        m = json.loads(meta.read_text(encoding='utf-8'))
+        return Bader(tuple(r['element'] for r in rows), tuple(float(r['Bader charge']) for r in rows),
+                     tuple(float(r['volume, A3']) for r in rows), int(m['maxima']), int(m['non_nuclear']),
+                     bool(m['reference']), tuple(m['grid']), float(m['electrons']))
+    except (KeyError, ValueError, TypeError):
+        return None
+
+
+def bader_model(found, points):
+    """The charge of each atom of the model [(symbol, position)]: the mean charge of its element in the cell of the
+    run — the cell of the run may be the primitive one in other axes, so the atoms are matched by their element only;
+    an element whose atoms differ more than BADER_SPREAD (sites not equal by symmetry) gets no label."""
+    by_element = {symbol: (q, spread) for symbol, _n, q, spread, _v in found.per_element()}
+    shown = []
+    for symbol, _position in points:
+        q, spread = by_element.get(symbol, (None, 0.0))
+        shown.append(q if q is not None and spread <= BADER_SPREAD else None)
+    return shown
 
 
 AIM_META = 'aim-bonds.json'  # the count of the points (Poincaré–Hopf), the atoms, the version of Multiwfn

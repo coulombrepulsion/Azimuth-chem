@@ -602,12 +602,13 @@ class PropertyTool:
     # the last CP2K run of its project as labels on its atoms
     # (crystal_results.model_charges: the supercell computed onto the atoms of the model), the bonds by AIM as a table;
     # computed when asked, kept beside the run (charges.csv, aim-bonds.csv) and shown again from there.
-    CRYSTAL_CHARGES = {'cm5': 'Заряды CM5', 'hirshfeld': 'Заряды Хиршфельда'}
+    CRYSTAL_CHARGES = {'cm5': 'Заряды CM5', 'hirshfeld': 'Заряды Хиршфельда', 'bader': 'Заряды Бейдера'}
     # the labels of the structure (crystal_energetics.model_labels), no calculation needed
     STRUCTURE_LABELS = {'oxidation': 'Степени окисления', 'bvs': 'Суммы валентностей связей',
                         'fractional': 'Дробные координаты', 'site': 'Позиции: метка, кратность, симметрия'}
 
     crystal_run = _crystal.crystal_run
+    bader_run = _crystal.bader_run
     fill_crystal_menu = _crystal.fill_crystal_menu
     show_crystal_charges = _crystal.show_crystal_charges
     crystal_overlay = _crystal.crystal_overlay

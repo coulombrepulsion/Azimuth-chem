@@ -68,7 +68,19 @@ from azimuth.i18n import tr
 TASKS = {'Энергия': 'scf', 'Оптимизация атомов': 'relax', 'Оптимизация с ячейкой': 'vc-relax'}
 # the steps that may fail without failing the job (projwfc.x — the PDOS: its output goes to projwfc.out,
 # not to pw.out, and an error of it leaves the DOS of dos.x)
-OPTIONAL = {'projwfc.x': 'projwfc.out'}
+# a key is the program or the name of the input: 'ae.in' — the density with the cores of pp.x, of PAW only (Bader)
+OPTIONAL = {'projwfc.x': 'projwfc.out', 'ae.in': 'pp-ae.out'}
+
+
+def optional_output(name, tool):
+    """The output file of a step that may fail (OPTIONAL), or None for a step whose error ends the job."""
+    return OPTIONAL.get(name) or OPTIONAL.get(tool)
+
+
+# the charges of Bader (0.311.0): scf, then pp.x — the valence density (rho.in) and, with PAW, the density with the
+# cores as the reference of the basins (ae.in) — as Gaussian cubes (BADER_CUBES) for modules/compass/chemistry/bader.py
+BADER_TASK = 'Заряды Бейдера'
+BADER_CUBES = ('azimuth.rho.cube', 'azimuth.ae.cube')
 BANDS_TASK, DOS_TASK = 'Зонная структура', 'Плотность состояний'  # steps of one job (STEPS)
 PHONON_TASK = 'Частоты (точка Γ)'  # pw.x, ph.x at q = 0, dynmat.x — the modes in Molden format (PHONON_FILE)
 # pw.x, ph.x on a grid of q, q2r.x (the force constants), matdyn.x along the path of qe_paths and matdyn.x for the DOS
@@ -102,6 +114,7 @@ STEPS = {EOS_TASK: tuple((f'eos{n + 1}.in', 'pw.x') for n in range(len(EOS_FACTO
          MAGNETIC_TASK: tuple((f'mag{n + 1}.in', 'pw.x') for n in range(len(MAGNETIC_STATES))),
          BANDS_TASK: (('scf.in', 'pw.x'), ('bands.in', 'pw.x')),
          DOS_TASK: (('scf.in', 'pw.x'), ('nscf.in', 'pw.x'), ('dos.in', 'dos.x'), ('projwfc.in', 'projwfc.x')),
+         BADER_TASK: (('scf.in', 'pw.x'), ('rho.in', 'pp.x'), ('ae.in', 'pp.x')),
          PHONON_TASK: (('scf.in', 'pw.x'), ('ph.in', 'ph.x'), ('dynmat.in', 'dynmat.x')),
          DISPERSION_TASK: (('scf.in', 'pw.x'), ('ph.in', 'ph.x'), ('q2r.in', 'q2r.x'), ('matdyn.in', 'matdyn.x'),
                            ('phdos.in', 'matdyn.x'))}
@@ -334,6 +347,15 @@ def dos_input(prefix='azimuth'):
                        '  DeltaE = 0.01', '/', ''])
 
 
+def pp_input(plot_num, cube, prefix='azimuth'):
+    """pp.x: a density of the scf (plot_num 0 — the valence one; 21 — with the cores, PAW only) on the whole FFT grid
+    of the cell (iflag 3) as a Gaussian cube (output_format 6), e/bohr³."""
+    data = cube.replace('.cube', '.dat')
+    return '\n'.join(['&INPUTPP', f"  prefix = '{prefix}'", "  outdir = './out'", f"  filplot = '{data}'",
+                       f'  plot_num = {int(plot_num)}', '/', '&PLOT', '  nfile = 1', f"  filepp(1) = '{data}'",
+                       '  weight(1) = 1.0', '  iflag = 3', '  output_format = 6', f"  fileout = '{cube}'", '/', ''])
+
+
 def projwfc_input(prefix='azimuth'):
     """The projected DOS (Löwdin projections on the atomic wave functions of the pseudopotentials):
     <prefix>.pdos_tot and <prefix>.pdos_atm#N(El)_wfc#M(l), on the grid of dos.x (crystal_pdos.qe_curves)."""
@@ -494,6 +516,10 @@ def steps(crystal, task, pseudo, pseudo_dir='.', prefix='azimuth', spacing=SPACI
         return [('scf.in', 'pw.x', scf), ('ph.in', 'ph.x', ph_grid_input(qgrid(crystal.cell), prefix, epsil=not metal)),
                 ('q2r.in', 'q2r.x', q2r_input(prefix)), ('matdyn.in', 'matdyn.x', matdyn_path_input(p.fractions, prefix)),
                 ('phdos.in', 'matdyn.x', matdyn_dos_input(prefix))]
+    if task == BADER_TASK:
+        return [('scf.in', 'pw.x', pw_input(crystal, 'scf', pseudo, pseudo_dir, prefix, spacing, options=options)),
+                ('rho.in', 'pp.x', pp_input(0, BADER_CUBES[0], prefix)),
+                ('ae.in', 'pp.x', pp_input(21, BADER_CUBES[1], prefix))]
     nbnd = bands_count(crystal, pseudo, pseudo_dir)
     scf = pw_input(crystal, 'scf', pseudo, pseudo_dir, prefix, spacing, options=options)
     if task == BANDS_TASK:

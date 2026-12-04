@@ -52,8 +52,8 @@ def posix_command(steps, program, processes, prefix=None, environ=None):
         # a script of sh: the path as POSIX writes it, whatever system builds it (the tests on Windows)
         exe = PurePosixPath(program).with_name(tool) if tool != 'pw.x' else PurePosixPath(program)
         line = ' '.join(shlex.quote(w) for w in [*(parallel if tool in qe_inputs.PARALLEL else []), str(exe), '-in', name])
-        if tool in qe_inputs.OPTIONAL:
-            line += f' > {qe_inputs.OPTIONAL[tool]} 2>&1 || true'
+        if qe_inputs.optional_output(name, tool):
+            line += f' > {qe_inputs.optional_output(name, tool)} 2>&1 || true'
         lines.append(line)
     return ['/bin/sh', POSIX_SCRIPT], '\n'.join(lines) + '\n', changes
 
@@ -70,8 +70,8 @@ def windows_command(steps, program, processes, environ=None):
     lines = ['@echo off']
     for name, tool, _ in steps:
         line = f'{qe_windows.exe_name(tool)} -in {name}'
-        if tool in qe_inputs.OPTIONAL:
-            lines.append(f'{line} > {qe_inputs.OPTIONAL[tool]} 2>&1')
+        if qe_inputs.optional_output(name, tool):
+            lines.append(f'{line} > {qe_inputs.optional_output(name, tool)} 2>&1')
         else:
             lines.append(f'{line} || exit /b 1')
     return ['cmd', '/d', '/c', WINDOWS_SCRIPT], '\n'.join(lines) + '\n', changes

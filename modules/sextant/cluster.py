@@ -576,7 +576,7 @@ def qe_lines(processes, steps):
     """The body of a job of Quantum ESPRESSO: pw.x found in PATH (after the setup lines), the steps one after
     another (pw.x through mpirun -np N, else srun, else serial; dos.x next to pw.x, serial), each only when the one
     before ended well; everything printed into pw.out, as on this computer."""
-    from modules.sextant.qe_inputs import OPTIONAL, PARALLEL
+    from modules.sextant.qe_inputs import PARALLEL, optional_output
 
     n = int(processes)
     lines = [
@@ -594,8 +594,8 @@ def qe_lines(processes, steps):
     for name, tool in steps:
         exe = '"$PW"' if tool == 'pw.x' else f'"$BIN/{tool}"'
         run = '$RUN ' if tool in PARALLEL else ''  # ph.x in parallel as pw.x
-        if tool in OPTIONAL:  # projwfc.x — its own output, its error not the job's
-            lines.append(f'{exe} -in {shlex.quote(name)} > {OPTIONAL[tool]} 2>&1 || true')
+        if optional_output(name, tool):  # projwfc.x — its own output, its error not the job's
+            lines.append(f'{exe} -in {shlex.quote(name)} > {optional_output(name, tool)} 2>&1 || true')
             continue
         lines.append(f'{run}{exe} -in {shlex.quote(name)} >> pw.out 2>&1 || exit $?')
     lines.append('rm -rf out')  # the wave functions of the run: large, not brought back

@@ -7498,5 +7498,18 @@
   "Формула «{}» не читается: напишите её как TiO2 или SrTiO3.": "The formula «{}» cannot be read: write it as TiO2 or SrTiO3.",
   "Неверный номер записи: «{}».": "Invalid entry id: «{}».",
   "Элемент «{}» не читается: пишите символы через пробел, например Ti O.": "The element «{}» cannot be read: write the symbols separated by spaces, e.g. Ti O.",
-  "Найти кристалл в Materials Project / OQMD…": "Find a crystal in Materials Project / OQMD…"
+  "Найти кристалл в Materials Project / OQMD…": "Find a crystal in Materials Project / OQMD…",
+  "Заряды Бейдера (по атомам элемента): ": "Bader charges (per element): ",
+  "Бейдер": "Bader",
+  "Заряды Бейдера (QTAIM) — по бассейнам плотности ячейки на сетке 0,25 бохр (Multiwfn, разбиение — Азимут): бассейны по плотности с остовами, электроны по валентной.": "Bader charges (QTAIM) — from the basins of the density of the cell on a grid of 0.25 bohr (Multiwfn; the partition — Azimuth): the basins from the density with the cores, the electrons from the valence one.",
+  " (от разных позиций, разброс {})": " (from different sites, spread {})",
+  "Бассейны — по плотности с остовами (PAW, pp.x), заряды — по валентной; сетка {}.": "Basins from the density with the cores (PAW, pp.x), charges from the valence one; grid {}.",
+  "Бассейны — по валентной плотности (опорной плотности с остовами нет: нужны псевдопотенциалы PAW); заряд катиона, отдавшего валентные электроны, может быть завышен; сетка {}.": "Basins from the valence density (no reference density with the cores: PAW pseudopotentials are needed); the charge of a cation that gave away its valence electrons may be too high; grid {}.",
+  "Максимумов плотности вне ядер: {} — их электроны отданы ближайшим атомам.": "Density maxima away from nuclei: {} — their electrons were given to the nearest atoms.",
+  "Заряды Бейдера не посчитаны: {}": "Bader charges not computed: {}",
+  ", бассейн {} Å³": ", basin {} Å³",
+  "Заряды Бейдера (Quantum ESPRESSO) на модели": "Bader charges (Quantum ESPRESSO) on the model",
+  "Расчёт «Заряды Бейдера»: {}": "Calculation «Bader charges»: {}",
+  ", {} (Бейдер)": ", {} (Bader)",
+  "Заряды Бейдера": "Bader charges"
 }

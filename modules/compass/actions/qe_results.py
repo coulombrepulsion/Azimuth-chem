@@ -7,6 +7,8 @@ Split off modules/compass/actions/qe_window.py (0.222.29).
 
 from datetime import datetime
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QVBoxLayout
+from pathlib import Path
+
 from azimuth.i18n import tr
 from azimuth.ui import action_button
 from modules.compass.actions.qe_common import RY_EV, phonon_lines
@@ -637,7 +639,39 @@ def summary_text(self, r):
         found = qe.phonons(self.folder)
         if found is not None:
             lines += phonon_lines(found)
+        lines += bader_lines(self.folder)
     return '<br>'.join(lines)
+
+
+def bader_lines(folder):
+    """The charges of Bader of a run of «Заряды Бейдера» (crystal_results.bader_of, computed once and kept in bader.csv):
+    the mean charge and the volume of the basin per element; what limits them."""
+    from modules.compass.chemistry import crystal_results
+    from modules.sextant import qe_inputs
+
+    if folder is None or not (Path(folder) / qe_inputs.BADER_CUBES[0]).is_file():
+        return []
+    try:
+        found = crystal_results.bader_of(folder)
+    except (OSError, ValueError) as exc:
+        return [tr('Заряды Бейдера не посчитаны: {}').format(exc)]
+    if found is None:
+        return []
+    parts = []
+    for symbol, n, q, spread, volume in found.per_element():
+        text = f'{symbol} {q:+.3f}'.replace('-', '−')
+        if n > 1 and spread > crystal_results.BADER_SPREAD:
+            text += tr(' (от разных позиций, разброс {})').format(f'{spread:.2f}')
+        parts.append(text + tr(', бассейн {} Å³').format(f'{volume:.2f}'))
+    lines = [tr('Заряды Бейдера (по атомам элемента): ') + '; '.join(parts)]
+    grid = '×'.join(str(n) for n in found.grid)
+    lines.append(tr('Бассейны — по плотности с остовами (PAW, pp.x), заряды — по валентной; сетка {}.').format(grid)
+                 if found.reference else
+                 tr('Бассейны — по валентной плотности (опорной плотности с остовами нет: нужны псевдопотенциалы PAW); '
+                    'заряд катиона, отдавшего валентные электроны, может быть завышен; сетка {}.').format(grid))
+    if found.non_nuclear:
+        lines.append(tr('Максимумов плотности вне ядер: {} — их электроны отданы ближайшим атомам.').format(found.non_nuclear))
+    return lines
 
 
 def measured_entry(self):
@@ -774,6 +808,9 @@ class ChargesWindow(TableWindow):
 
     def __init__(self, parent, name, rows, version=None):
         heads = [tr('Элемент'), tr('Атомов в ячейке'), tr('Хиршфельд'), 'CM5', tr('Разброс CM5')]
+        bader = bool(rows) and len(rows[0]) > len(heads)
+        if bader:  # 0.311.0
+            heads.append(tr('Бейдер'))
         lines = [tr('Заряды атомов по разбиению Хиршфельда (на свободные атомы) и CM5 (Хиршфельд с поправкой, '
                     'воспроизводящей дипольные моменты; Marenich и др., 2012) — среднее по атомам элемента в ячейке '
                     'расчёта. Атомы, одинаковые по симметрии, имеют одинаковый заряд; заметный разброс — атомы разные '
@@ -781,4 +818,7 @@ class ChargesWindow(TableWindow):
                  tr('Для кристалла Multiwfn не считает ADCH; интегрирование — на равномерной сетке ячейки (шаг 0,4 бохр).'),
                  tr('Multiwfn {} — T. Lu, F. Chen, J. Comput. Chem. 33, 580 (2012). По атомам — charges.csv в папке '
                     'расчёта.').format(version or '')]
+        if bader:
+            lines.insert(2, tr('Заряды Бейдера (QTAIM) — по бассейнам плотности ячейки на сетке 0,25 бохр (Multiwfn, '
+                               'разбиение — Азимут): бассейны по плотности с остовами, электроны по валентной.'))
         super().__init__(parent, tr('Заряды атомов · ') + name, heads, rows, lines)

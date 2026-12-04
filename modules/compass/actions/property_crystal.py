@@ -22,6 +22,20 @@ def crystal_run(self):
         return None
 
 
+def bader_run(self):
+    """The last run of «Заряды Бейдера» (Quantum ESPRESSO) of the project of the crystal shown, or None."""
+    from modules.compass.chemistry import crystal_results
+    from modules.sextant import qe_inputs
+
+    own = getattr(self.w.document(), 'research_project_path', '')
+    if not own:
+        return None
+    try:
+        return crystal_results.last(own, 'qe', having=qe_inputs.BADER_CUBES[0])
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def fill_crystal_menu(self, menu, part):
     from modules.compass.chemistry import crystal_results
 
@@ -45,6 +59,14 @@ def fill_crystal_menu(self, menu, part):
                 item.setToolTip(problem)
             item.triggered.connect(lambda on, k=key: self.show_crystal_charges(k if on else None))
         menu.addSeparator()
+        qe = self.bader_run()  # the charges of Bader of Quantum ESPRESSO (0.311.0)
+        if qe is not None:
+            item = menu.addAction(tr('Заряды Бейдера (Quantum ESPRESSO) на модели'))
+            item.setCheckable(True)
+            item.setChecked(bool(shown) and shown[1] == 'bader-qe')
+            item.setToolTip(tr('Расчёт «Заряды Бейдера»: {}').format(qe.folder.name))
+            item.triggered.connect(lambda on: self.show_crystal_charges('bader-qe' if on else None))
+            menu.addSeparator()
     run = self.crystal_run()
     if run is None:
         item = menu.addAction(tr('Нет расчёта CP2K этого кристалла — посчитайте его в Секстанте (CP2K).'))
@@ -58,7 +80,7 @@ def fill_crystal_menu(self, menu, part):
             item = menu.addAction(tr(title) + tr(' на модели'))
             item.setCheckable(True)
             item.setChecked(bool(shown) and shown[1] == key)
-            item.setEnabled(kept is not None)
+            item.setEnabled(kept is not None and key in kept[1])  # Bader: the charges computed since 0.311.0
             item.triggered.connect(lambda on, k=key: self.show_crystal_charges(k if on else None))
         menu.addSeparator()
         menu.addAction(tr('Посчитать заряды в Multiwfn…') if kept is None else tr('Посчитать заряды заново…'),
@@ -96,7 +118,7 @@ def show_crystal_charges(self, key):
         self._crystal_cache = None
         self.w.viewer.update()
         return document.crystal_labels
-    run = self.crystal_run()
+    run = self.bader_run() if key == 'bader-qe' else self.crystal_run()
     document.crystal_labels = (str(run.folder), key) if (run is not None and key) else None
     self._crystal_cache = None
     self.w.viewer.update()
@@ -126,14 +148,24 @@ def crystal_overlay(self, molecule):
             result = {'atom': (key, values), 'bonds': [], 'dipole': None, 'forces': None}
         self._crystal_cache = ((id(molecule), folder, key), result)
         return result
+    if key == 'bader-qe':
+        try:
+            found = crystal_results.bader_of(folder)
+        except (OSError, ValueError):
+            found = None
+        values = crystal_results.bader_model(found, [(a.symbol, a.position) for a in molecule.atoms]) if found else []
+        if any(v is not None for v in values):
+            result = {'atom': ('aim', values), 'bonds': [], 'dipole': None, 'forces': None}  # «Заряды AIM (бассейны Бейдера)»
+        self._crystal_cache = ((id(molecule), folder, key), result)
+        return result
     kept = crystal_results.read_charges(folder)
     path = crystal_results.multiwfn_file(crystal_results.Run(Path(folder), 'cp2k'))
-    if kept is not None and path is not None:
+    if kept is not None and path is not None and key in kept[1]:
         values = crystal_results.model_charges(Path(path).read_text(encoding='utf-8', errors='replace'),
                                                kept[1][key], shown[0].cell.vectors(),
                                                [(a.symbol, a.position) for a in molecule.atoms])
-        if any(v is not None for v in values):
-            result = {'atom': (key, values), 'bonds': [], 'dipole': None, 'forces': None}
+        if any(v is not None for v in values):  # Bader's under the legend of the AIM charges
+            result = {'atom': ('aim' if key == 'bader' else key, values), 'bonds': [], 'dipole': None, 'forces': None}
     self._crystal_cache = ((id(molecule), folder, key), result)
     return result
 

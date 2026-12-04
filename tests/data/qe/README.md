@@ -72,3 +72,8 @@
   signalling» of each process after «JOB DONE». The scf run has no final coordinates — the crystal is taken from the
   table «positions (alat units)» of the start. Used by `tests/spectrum/test_qe_open.py` and
   `tests/gui/test_gui_files.py::test_an_output_of_pw_x_opens_as_its_crystal` (it was read as ORCA before 0.249.1).
+
+- `bader/` (0.311.0) — the charges of Bader: NaCl and MgO of pw.x 7.6 (SSSP 1.3 efficiency, PBE, 8×8×8 k, the
+  primitive cells of tests/data/qe/nacl_phonon_gamma_scf.in; MgO a = 4.211 Å, ecutwfc 45 / ecutrho 360 Ry) on the
+  owner's Mac, 2026-12-04: `*_pw76.out` (the table of the valences), `*_rho.cube.gz` (pp.x plot_num 0, e/bohr³) and
+  `mgo_ae.cube.gz` (plot_num 21, the density with the cores of PAW); `mgo_scf.in` — the input of MgO.

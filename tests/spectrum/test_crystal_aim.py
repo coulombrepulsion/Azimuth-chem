@@ -11,6 +11,7 @@ exactly 17. The charges (7 → 16 CM5 on the even grid of 0.4 bohr): Hirshfeld C
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from modules.spectrum.wavefunction import crystal_aim, multiwfn
 
@@ -72,3 +73,29 @@ def test_the_charges_of_cscl():
                                                        ('Cl', '27', '-0.299', '-0.547', '0.000')]
     # the answers of a molecule end at the grid spacing («n» is no number): no table, no charges
     assert crystal_aim.parse_charges((DATA / 'crystal_cm5_cp2k-CsCl-20261112-144541.txt').read_text(encoding='utf-8')) == {}
+
+
+def test_the_valence_counts_and_the_rows_with_bader():
+    text = '[Cell]\n 1 0 0\n 0 1 0\n 0 0 1\n[Nval]\nCs 9\nCl 7\n [Molden Format]\n'
+    assert crystal_aim.valence_counts(text) == {'Cs': 9.0, 'Cl': 7.0} and crystal_aim.valence_counts('') == {}
+    charges = {'hirshfeld': (0.3, -0.3), 'cm5': (0.5, -0.5), 'bader': (0.9, -0.9)}
+    assert crystal_aim.charge_rows([('Cs', None), ('Cl', None)], charges) == [
+        ('Cs', '1', '+0.300', '+0.500', '0.000', '+0.900'), ('Cl', '1', '-0.300', '-0.500', '0.000', '-0.900')]
+
+
+@pytest.mark.skipif(multiwfn.find(search=True) is None, reason='Multiwfn is not installed')
+def test_the_charges_of_bader_of_cscl_of_cp2k(tmp_path, monkeypatch):
+    # 0.311.0: the CsCl of CP2K 2026.2 (GTH, one cell, tests/data/cp2k/cscl_cellopt); Multiwfn writes the valence
+    # density (no EDF) and the one with its EDF cores, the basins are divided here: Cs +0.9 (Bader charges of CsCl of
+    # PBE in the literature ≈ 0.8 … 0.9), the two densities on one grid, two maxima only with the cores
+    import shutil
+
+    from modules.spectrum.readers import cp2k
+
+    monkeypatch.setenv('AZIMUTH_MULTIWFN_SEARCH', '1')
+    folder = tmp_path / 'run'
+    shutil.copytree(Path(__file__).resolve().parents[1] / 'data' / 'cp2k' / 'cscl_cellopt', folder)
+    path, _why = cp2k.for_multiwfn(folder)
+    charges, found, _text = crystal_aim.run_bader(multiwfn.find(search=True), path, 4)
+    assert charges[0] == pytest.approx(0.9, abs=0.06) and abs(sum(charges)) < 1e-9
+    assert found.maxima == 2 and found.non_nuclear == 0 and 15.5 < found.total < 16.05
