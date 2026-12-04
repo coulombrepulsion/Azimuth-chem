@@ -506,8 +506,6 @@ TEXT_ICONS = {
     'Развернуть входной файл': 'expand',  # «Вид» Секстанта
     'Результат в Спектре': 'spectrum',
     'К результату в Спектре': 'spectrum',  # the corner of the card of Sextant (0.309.0)
-    'Акцептор': 'orbital-model',  # the page «NBO» of Compass (0.309.0)
-    'Заряды NBO на модели': 'charges',
     'Открыть шаги расчёта…': 'open-steps',
     'Пакетный расчёт…': 'queue',  # the panel of the molecules of the project
     'Бейдеровский анализ проекта': 'bader-project',

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.309.1 — 4 December 2026
+
+### Compass
+
+- ### 0.309.1 — NBO among the orbitals
+
+NBO is now just an item of the «Orbitals» list, next to the canonical and the localized ones: choose it, and the table shows the bonds and lone pairs; a double click puts an orbital on the model. A separate NBO page is no longer needed.
+
 ## 0.309.0 — 4 December 2026
 
 ### Program

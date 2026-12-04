@@ -1,4 +1,6 @@
-"""The page «Орбитали» of the density panel of Compass: the table of the canonical orbitals or of the LMOs, their
+"""The page «Орбитали» of the density panel of Compass: the table of the canonical orbitals, of the LMOs or of the NBOs
+(0.309.1: «NBO» in the list of the kinds — the natural bond orbitals of the result, computed by Azimuth; the owner,
+2026-12-04: «может NBO просто перенести в орбитали? Там же есть выпадающее меню с выбором типа орбитали»), their
 localization, the composition by atoms. Methods of DensityDrawer (self is the panel), kept here to make
 density_drawer.py shorter.
 
@@ -47,12 +49,15 @@ def _orbitals_page(self, column):
     owner = self._owner()
     known = owner is not None and hasattr(owner, 'property_tool') and owner.property_tool.orbitals_file(self.orbital_set) is not None
     found = known and hasattr(owner, 'property_tool') and owner.property_tool.multiwfn_found() is not None
-    kind.setEnabled(found)
+    for i in range(1, kind.count()):  # the LMOs need the file of the orbitals and Multiwfn; the NBOs (below) do not
+        kind.model().item(i).setEnabled(found)
+    self.lmo_found = found
     kind.setToolTip(tr('Локализованные орбитали — остовы, неподелённые пары (НП), связи. Пипек — Меззи быстрый; с '
                        'диффузными функциями базиса (aug-, -D) лучше «Беке» или Бойс') if found else
                     tr('Нужны файл этих орбиталей (Molden, fchk или .gbw ORCA) и программа Multiwfn'))
     kind.currentIndexChanged.connect(lambda *a: self.choose_orbitals(kind.currentData()))
     self.orbital_kind = kind
+    self.offer_nbo()
     column.addWidget(kind)
     table = QTableWidget(0, 5)  # «Состав» — the atoms of each orbital (Hirshfeld)
     table.setHorizontalHeaderLabels([tr('№'), tr('E, эВ'), tr('n'), '', tr('Состав')])
@@ -137,12 +142,18 @@ def choose_orbitals(self, key):
     if key in (None, 'canonical'):
         self.table_set = self.orbital_set
         self._fill_table()
+    elif str(key).startswith('nbo'):
+        found = self._nbo_set(key)
+        if found is None:
+            self._back_to_table()
+            return False
+        self.table_set = found
+        self._fill_table()
+        self.panel.status.setText(tr('NBO — натуральные орбитали связей (посчитано Азимутом): метки BD, LP, CR, BD*… '
+                                     'Двойной щелчок по строке — орбиталь на модели.'))
     else:
         if key not in self.lmos and not self._localize(key):
-            self.orbital_kind.blockSignals(True)  # back to what the table shows
-            self.orbital_kind.setCurrentIndex(max(0, self.orbital_kind.findData(
-                next((k for k, v in self.lmos.items() if v[0] is self.table_set), 'canonical'))))
-            self.orbital_kind.blockSignals(False)
+            self._back_to_table()
             return False
         lmo_set, named, texts = self.lmos[key]
         self.table_set = lmo_set
@@ -152,6 +163,78 @@ def choose_orbitals(self, key):
                                      f'{counts["связь"]}, делокализованных {counts["делок."]}.'))
     self.refresh_lights()
     return True
+
+
+def _back_to_table(self):
+    """The list of the kinds back to what the table shows (a choice that could not be made)."""
+    kind = self.orbital_kind
+    shown = 'canonical'
+    if self.table_set is not self.orbital_set:
+        shown = next((k for k, v in self.lmos.items() if v[0] is self.table_set),
+                     next((kind.itemData(i) for i in range(kind.count()) if str(kind.itemData(i)).startswith('nbo')
+                           and self._nbo_set(kind.itemData(i), compute=False) is self.table_set), 'canonical'))
+    kind.blockSignals(True)
+    kind.setCurrentIndex(max(0, kind.findData(shown)))
+    kind.blockSignals(False)
+
+
+def _nbo_spin(key):
+    spin = str(key).partition(':')[2]
+    return spin or None
+
+
+def _nbo_set(self, key, compute=True):
+    """The NBOs of the item key ('nbo' or 'nbo:alpha', 'nbo:beta') — result_analyses.nbo_orbitals of the window."""
+    owner = self._owner()
+    if owner is None or not hasattr(owner, 'nbo_orbitals'):
+        return None
+    if not compute and getattr(getattr(owner, 'nbo_panel', None), 'analysis', None) is None:
+        return None
+    return owner.nbo_orbitals(_nbo_spin(key))
+
+
+def offer_nbo(self):
+    """«NBO» in the list of the kinds (one item; «NBO · α» and «NBO · β» for an open shell) while the result has NBOs
+    with coefficients or orbitals to compute them from (result_analyses.nbo_spins); the choice kept."""
+    kind = getattr(self, 'orbital_kind', None)
+    if kind is None:
+        return []
+    owner = self._owner()
+    spins = owner.nbo_spins() if owner is not None and hasattr(owner, 'nbo_spins') else []
+    chosen = kind.currentData()
+    kind.blockSignals(True)
+    for i in reversed(range(kind.count())):
+        if str(kind.itemData(i)).startswith('nbo'):
+            kind.removeItem(i)
+    names = {'alpha': 'NBO · α', 'beta': 'NBO · β'}
+    for spin in spins:
+        kind.addItem(names.get(spin, 'NBO') if len(spins) > 1 else 'NBO', 'nbo' if spin in (None, 'all', 'total')
+                     or len(spins) == 1 else f'nbo:{spin}')
+    index = kind.findData(chosen)
+    if index < 0 and str(chosen).startswith('nbo'):  # «NBO» became «NBO · α» and «NBO · β»: the α ones
+        index = next((i for i in range(kind.count()) if str(kind.itemData(i)).startswith('nbo')), 0)
+    kind.setCurrentIndex(max(0, index))
+    kind.blockSignals(False)
+    kind.setEnabled(bool(getattr(self, 'lmo_found', False) or spins))
+    return spins
+
+
+def choose_nbo(self, spin=None):
+    """The NBOs of a spin in the table (from «На модели» of the tab «NBO» of Spectrum)."""
+    kind = getattr(self, 'orbital_kind', None)
+    if kind is None:
+        return False
+    self.offer_nbo()
+    keys = [kind.itemData(i) for i in range(kind.count()) if str(kind.itemData(i)).startswith('nbo')]
+    key = next((k for k in keys if _nbo_spin(k) == spin), keys[0] if keys else None)
+    if key is None:
+        return False
+    if kind.currentData() == key and self.table_set is not self.orbital_set and getattr(self.table_set, 'source', '') == 'NBO':
+        return True
+    kind.blockSignals(True)
+    kind.setCurrentIndex(kind.findData(key))
+    kind.blockSignals(False)
+    return self.choose_orbitals(key)
 
 
 def _localize(self, key):

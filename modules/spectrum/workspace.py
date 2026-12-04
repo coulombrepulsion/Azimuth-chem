@@ -319,9 +319,7 @@ class SpectrumWorkspace:
             self.deloc_panel.show_result()
         if hasattr(self, 'nbo_panel'):  # «! NBO», «Pop=NBO» read; or computed here by the orbitals (natural_bonds.py)
             self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(text, self.result_orbitals() is not None))
-            from modules.compass.panels import nbo_page
-
-            nbo_page.update(self)  # the page «NBO» of the drawer of Compass (0.309.0)
+            self.nbo_offer()  # «NBO» in the list «Орбитали» of Compass (0.309.1)
             from azimuth.core import NBO_HERE_MARK
 
             # «NBO (Азимут)» of Sextant: computed by itself when the tab is opened (nbo_shown)
@@ -356,6 +354,9 @@ class SpectrumWorkspace:
     nbo_select = _analyses.nbo_select
     nbo_computed = _analyses.nbo_computed
     nbo_on_model = _analyses.nbo_on_model
+    nbo_spins = _analyses.nbo_spins
+    nbo_orbitals = _analyses.nbo_orbitals
+    nbo_offer = _analyses.nbo_offer
     nbo_shown = _analyses.nbo_shown
 
     def result_orbitals(self):
@@ -460,9 +461,7 @@ class SpectrumWorkspace:
         self.result_tabs.setTabVisible(self.deloc_tab, False)
         if hasattr(self, 'nbo_panel'):
             self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(''))
-            from modules.compass.panels import nbo_page
-
-            nbo_page.update(self)
+            self.nbo_offer()
             self.nbo_auto = False
         self.dos_panel.clear()
         if hasattr(self, 'density_tool'):

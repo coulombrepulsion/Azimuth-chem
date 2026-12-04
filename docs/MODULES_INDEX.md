@@ -339,12 +339,11 @@
 
 - `modules/compass/panels/crystal_overlays.py` — The page «На модели» of the left panel of a crystal tab: everything drawn over the model of the crystal, in one place — polyhedra, symmetry, contacts, the experiment, channels and the underlying net.
 - `modules/compass/panels/density_drawer.py` — Compass: the orbitals and the electron density of the result — pages of the left drawer.
-- `modules/compass/panels/density_orbitals.py` — The page «Орбитали» of the density panel of Compass: the table of the canonical orbitals or of the LMOs, their localization, the composition by atoms. Methods of DensityDrawer (self is the panel), kept here to make density_drawer.py shor…
+- `modules/compass/panels/density_orbitals.py` — The page «Орбитали» of the density panel of Compass: the table of the canonical orbitals, of the LMOs or of the NBOs (0.309.1: «NBO» in the list of the kinds — the natural bond orbitals of the result, computed by Azimuth; the owner, 2026…
 - `modules/compass/panels/density_surfaces.py` — The page «Поверхности» of the density panel of Compass: the tree of the surfaces of Multiwfn, the one chosen put on the model or taken away. Methods of DensityDrawer (self is the panel), kept here to make density_drawer.py shorter.
 - `modules/compass/panels/documents.py` — Compass, Sextant and Spectrum: document tabs — several structures, their calculations and results side by side (one row of tabs for the three sections).
 - `modules/compass/panels/layout.py` — Compass: construction of the structure page (widgets, layout, signals; moved from workspace.py).
 - `modules/compass/panels/layout_parts.py` — Small parts of the page of Compass: a widget that matches the height of another (_MatchHeight), the Delete key of the field (DeleteKey), the box whose width slides for the side panel (side_slide_box), the pill of the chosen fragment or m…
-- `modules/compass/panels/nbo_page.py` — Compass: the page «NBO» of the left drawer — the natural bond orbitals of the result on the model, without Spectrum.
 - `modules/compass/panels/periodic.py` — Compact element picker; all elements remain available independently of export support.
 - `modules/compass/panels/scan_map_view.py` — Compass: the map of a two-dimensional scan — ΔE in colour with isolines, the points, the valley.
 - `modules/compass/panels/scheme_editor.py` — «Отображение → Свой вид…»: one window to make the look of the model one's own and keep it as a scheme.

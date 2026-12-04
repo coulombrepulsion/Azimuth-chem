@@ -341,6 +341,10 @@ class DensityDrawer:
     _orbitals_page = _orbitals._orbitals_page
     _fill_table = _orbitals._fill_table
     choose_orbitals = _orbitals.choose_orbitals
+    offer_nbo = _orbitals.offer_nbo
+    choose_nbo = _orbitals.choose_nbo
+    _nbo_set = _orbitals._nbo_set
+    _back_to_table = _orbitals._back_to_table
     _localize = _orbitals._localize
     _quiet = _orbitals._quiet
     show_composition = _orbitals.show_composition

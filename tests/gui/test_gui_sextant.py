@@ -227,7 +227,7 @@ def test_reaction_path_window_and_neb_input(window, app, tmp_path):
 
 
 def test_conformer_search_window(window, app, tmp_path, monkeypatch):
-    from modules.compass.panels.trajectory_drawer import PAGES  # «NBO» before «Конформеры» since 0.309.0
+    from modules.compass.panels.trajectory_drawer import PAGES
 
     # butane — three candidates in the table and the drawer, a fake xtb gives each an energy that
     # depends on the C–C–C–C dihedral (anti lowest), the ranking, the shares, «Взять выбранный», XYZ

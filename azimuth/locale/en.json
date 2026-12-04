@@ -7465,5 +7465,6 @@
   "{}: номер CAS — по SMILES из PubChem, затем страница молекулы в NIST CCCBDB.": "{}: the CAS number by the SMILES from PubChem, then the page of the molecule in NIST CCCBDB.",
   "В NIST CCCBDB нет этой молекулы (или PubChem не знает её номер CAS) — расчёт сравнить не с чем.": "NIST CCCBDB does not have this molecule (or PubChem does not know its CAS number) — there is nothing to compare the calculation with.",
   "У {} есть страница в NIST CCCBDB, но измерений на ней нет — ни частот, ни геометрии, ни энергий.": "{} has a page in NIST CCCBDB, but there are no measurements on it — no frequencies, no geometry, no energies.",
-  "<a href=\"{}\">Страница молекулы в CCCBDB</a>": "<a href=\"{}\">The page of the molecule in CCCBDB</a>"
+  "<a href=\"{}\">Страница молекулы в CCCBDB</a>": "<a href=\"{}\">The page of the molecule in CCCBDB</a>",
+  "NBO — натуральные орбитали связей (посчитано Азимутом): метки BD, LP, CR, BD*… Двойной щелчок по строке — орбиталь на модели.": "NBO — natural bond orbitals (computed by Azimuth): labels BD, LP, CR, BD*… Double-click a row for the orbital on the model."
 }

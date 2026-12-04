@@ -200,41 +200,76 @@ def nbo_computed(self, analysis):
     props.charges['npa'] = tuple(analysis.charges)
     if analysis.spins is not None:
         props.spins['npa'] = tuple(analysis.spins)
-    _nbo_page(self)  # «Заряды NBO на модели» of the page of Compass
+    nbo_offer(self)  # the NBOs of each spin in the list «Орбитали» of Compass
     return True
 
 
-def _nbo_page(self):
-    from modules.compass.panels import nbo_page
+def nbo_spins(self):
+    """The spins whose NBOs the list «Орбитали» of Compass offers (0.309.1): those of the analysis with coefficients
+    ('alpha', 'beta' or the one part of a closed shell), [None] while the analysis can still be computed from the
+    orbitals of the result, [] — no NBO (a result without orbitals, or the NBOs of the output of the program NBO)."""
+    panel = getattr(self, 'nbo_panel', None)
+    if panel is None:
+        return []
+    analysis = panel.analysis
+    if analysis is not None:
+        return [p.spin for p in analysis.parts if p.vectors is not None]
+    return [None] if panel.compute_button.isVisibleTo(panel) else []
 
-    return nbo_page.update(self)
 
-
-def nbo_on_model(self, part, number, symbols, page=None):
-    """An NBO computed here (tab «NBO») on the model: the NBOs of its spin as the orbitals of the drawer of Compass
-    (natural_bonds.orbital_set — made once per analysis), the row of that NBO chosen and shown, as an NTO; page —
-    the page of the drawer shown after it (the page «NBO» of Compass stays, 0.309.0)."""
+def nbo_orbitals(self, spin=None):
+    """The NBOs of a spin of the result as orbitals of the table of Compass (natural_bonds.orbital_set, made once per
+    analysis) — the analysis computed first when there is none yet (as «Посчитать NBO по орбиталям» of Spectrum);
+    spin None — the first part. None when there are none."""
     from modules.spectrum.analysis import natural_bonds
 
+    panel = getattr(self, 'nbo_panel', None)
+    if panel is None:
+        return None
+    analysis = panel.analysis
+    if analysis is None:
+        if not panel.compute_button.isVisibleTo(panel):
+            return None
+        analysis = panel.compute()  # the tables of Spectrum and the natural charges too
+        if analysis is None:
+            return None
+    part = next((p for p in analysis.parts if p.vectors is not None and (spin is None or p.spin == spin)), None)
+    if part is None:
+        return None
     kept = getattr(self, '_nbo_sets', {})
     found = kept.get(id(part))
     if found is None:
         source = self.dos_orbitals()
         if not source:
-            return False
-        found = natural_bonds.orbital_set(source[0], part, symbols, tr('NBO (посчитано Азимутом)'))
-        self._nbo_sets = {id(part): found}
-    index = next((k for k, o in enumerate(found.orbitals) if o.number == number), None)
-    if index is None:
-        return False
-    drawer = self.density_tool.open_density_drawer(found, found.title, tab=0)
+            return None
+        found = natural_bonds.orbital_set(source[0], part, analysis.symbols, tr('NBO (посчитано Азимутом)'))
+        kept = {k: v for k, v in kept.items() if any(id(p) == k for p in analysis.parts)}
+        kept[id(part)] = found
+        self._nbo_sets = kept
+    return found
+
+
+def nbo_offer(self):
+    """The NBOs in the list of the kinds of orbitals of the drawer of Compass, when it shows this result."""
+    drawer = getattr(self, 'density_drawer', None)
+    if drawer is not None and drawer.panel is not None and getattr(drawer, 'orbital_kind', None) is not None:
+        drawer.offer_nbo()
+
+
+def nbo_on_model(self, part, number, symbols):
+    """An NBO computed here (tab «NBO» of Spectrum, «На модели» / «Акцептор на модели») on the model: «Орбитали» of
+    Compass with «NBO» of its spin chosen in the list of the kinds (0.309.1; it was a set of its own put in place of the
+    orbitals of the result), the row of that NBO chosen and shown."""
+    drawer = self.density_tool.open_density_drawer(tab=0)
     if drawer is None or drawer.orbitals_table is None:
         return False
+    if not drawer.choose_nbo(part.spin):
+        return False
+    index = next((k for k, o in enumerate(drawer.table_set.orbitals) if o.number == number), None)
+    if index is None:
+        return False
     drawer.orbitals_table.selectRow(index)
-    shown = drawer.show_orbital()
-    if page is not None and getattr(self, 'drawer', None) is not None:
-        self.drawer.set_page(page)
-    return shown
+    return drawer.show_orbital()
 
 
 def nbo_shown(self, index):

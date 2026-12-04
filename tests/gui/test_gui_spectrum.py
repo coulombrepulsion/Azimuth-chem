@@ -1458,6 +1458,9 @@ def test_nbo_computed_here(window, app, tmp_path):
     assert panel.model_button.isVisibleTo(panel) and not panel.acceptor_button.isVisibleTo(panel)
     assert panel.show_on_model() and window.surface_source['kind'] == 'orbital'
     assert 'BD(2) C1–C3' in window.surface_source['title']
+    drawer = window.density_drawer  # 0.309.1: «NBO» of the list «Орбитали», the orbitals of the result kept beside them
+    assert drawer.orbital_kind.currentData() == 'nbo' and getattr(drawer.orbital_set, 'source', '') != 'NBO'
+    assert window.drawer.page() == 'orbitals'
     panel.interactions.selectRow(0)
     assert panel.acceptor_button.isVisibleTo(panel) and panel.chosen_number('acceptor') == 37
     assert panel.show_on_model('acceptor') and 'BD*(2) C1–C3' in window.surface_source['title']
