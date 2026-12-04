@@ -55,11 +55,12 @@ NUMBER = r'[+-]?(?:\d+(?:\.\d*)?|\.\d+)'
 BANNER = re.compile(r'N A T U R A L\s+B O N D\s+O R B I T A L\s+A N A L Y S I S')
 SPIN = re.compile(r'\*+\s+(Alpha|Beta)\s+spin orbitals\s+\*+')
 ATOM = r'[A-Z][a-z]?\s*\d+'
-# «4. BD ( 1) O  1- H  2», «1. BD (   1) O   1 - H   2», «12. 3C ( 1) B  1- H  3- B  2», «7. LP*( 1) B  1»
-ITEM = rf'(\d+)\.\s*([A-Z0-9]{{2}}\*?)\s*\(\s*(\d+)\)\s*((?:{ATOM})(?:\s*-\s*{ATOM})*)'
+# «4. BD ( 1) O  1- H  2», «1. BD (   1) O   1 - H   2», «12. 3C ( 1) B  1- H  3- B  2», «7. LP*( 1) B  1»,
+# «57. 3Cn( 1)C1-C12-C16» (a three-centre orbital in the table of E(2): no spaces)
+ITEM = rf'(\d+)\.\s*([A-Z0-9]{{2}}[*n]?)\s*\(\s*(\d+)\)\s*((?:{ATOM})(?:\s*-\s*{ATOM})*)'
 INTERACTION = re.compile(rf'^\s*{ITEM}\s*/?\s*{ITEM}\s+({NUMBER})\s+({NUMBER})\s+({NUMBER})\s*$')
 SUMMARY = re.compile(rf'^\s*{ITEM}\s+({NUMBER})\s+({NUMBER})\b')
-HEADER = re.compile(rf'^\s*(\d+)\.\s*\(\s*({NUMBER})\)\s*([A-Z0-9]{{2}}\*?)\s*\(\s*(\d+)\)\s*((?:{ATOM})(?:\s*-\s*{ATOM})*)'
+HEADER = re.compile(rf'^\s*(\d+)\.\s*\(\s*({NUMBER})\)\s*([A-Z0-9]{{2}}[*n]?)\s*\(\s*(\d+)\)\s*((?:{ATOM})(?:\s*-\s*{ATOM})*)'
                     r'\s*(.*)$')
 CENTER = re.compile(rf'^\s*\(\s*({NUMBER})%\)\s+-?{NUMBER}\*\s*([A-Z][a-z]?)\s*(\d+)\s+(s\(.*)$')
 # the charge, core, valence, Rydberg, total and, for an open shell, the natural spin density
@@ -120,7 +121,8 @@ class Analysis:
 
 
 def lewis(kind):
-    return not kind.endswith('*') and kind not in ('LV', 'RY')
+    """A Lewis orbital: CR, LP, BD, 3C — not the antibonds (BD*, 3C*), the non-bonding 3Cn, LV, RY*."""
+    return not kind.endswith('*') and kind not in ('LV', 'RY', '3Cn')
 
 
 def _atoms(text):

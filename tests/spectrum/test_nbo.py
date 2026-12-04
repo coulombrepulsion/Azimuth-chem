@@ -112,6 +112,10 @@ def test_open_shell_parts():
     assert sum(analysis.charges) == pytest.approx(1.0, abs=1e-3)
     assert all(o.occupancy <= 1.0 + 1e-6 for p in analysis.parts for o in p.orbitals.values())
     assert all(p.interactions for p in analysis.parts)
+    beta = analysis.parts[1]  # the three-centre orbitals and their rows of E(2) («57. 3Cn( 1)C1-C12-C16», no spaces)
+    assert sorted(x.kind for x in beta.orbitals.values() if x.kind.startswith('3C')) == ['3C', '3C', '3C*', '3C*',
+                                                                                        '3Cn', '3Cn']
+    assert len(beta.interactions) == 152 and not nbo.lewis('3Cn') and nbo.lewis('3C')
 
 
 def test_layout_of_gaussian():

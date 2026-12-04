@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.306.0 — 4 December 2026
+
+### Spectrum
+
+- ### 0.306.0 — Three-centre bonds in NBO
+
+Azimuth's own NBO now finds three-centre bonds too — such as the bridging B–H–B of boranes or the allyl fragments of radicals — as the real NBO program does.
+
 ## 0.305.0 — 4 December 2026
 
 ### Spectrum

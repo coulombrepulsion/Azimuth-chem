@@ -70,7 +70,7 @@ def test_divinylbenzene_as_nbo_7():
     assert [i.e2 for i in mine.interactions[:3]] == pytest.approx([23.46, 23.36, 21.58], abs=0.05)
 
 
-def test_open_shell_alpha_as_nbo_7():
+def test_open_shell_as_nbo_7():
     ours = natural_bonds.analyse(orbitals('nbo/dvb_sp_un.out'))
     reference = nbo.read((DATA / 'nbo' / 'dvb_sp_un.nbo.out').read_text(encoding='utf-8'))
     assert [p.spin for p in ours.parts] == ['alpha', 'beta']
@@ -78,13 +78,18 @@ def test_open_shell_alpha_as_nbo_7():
     assert sum(ours.charges) == pytest.approx(1.0, abs=1e-4) and sum(ours.spins) == pytest.approx(1.0, abs=1e-4)
     assert ours.spins == pytest.approx(reference.spins, abs=2e-5)
     assert ours.charges == pytest.approx(reference.charges, abs=2e-5)
-    alpha, theirs = ours.parts[0], reference.parts[0]
-    assert sorted(key(x) for x in alpha.orbitals.values() if nbo.lewis(x.kind)) == \
-        sorted(key(x) for x in theirs.orbitals.values() if nbo.lewis(x.kind))
-    assert [i.e2 for i in alpha.interactions[:2]] == pytest.approx([11.27, 11.19], abs=0.05)
-    e2 = {(key(alpha.orbitals[i.donor]), key(alpha.orbitals[i.acceptor])): i.e2 for i in alpha.interactions}
-    for i in theirs.interactions:  # one spin: printed from 0.25 kcal/mol
-        assert e2[(key(theirs.orbitals[i.donor]), key(theirs.orbitals[i.acceptor]))] == pytest.approx(i.e2, abs=0.07)
+    for mine, theirs in zip(ours.parts, reference.parts):  # α; β with two three-centre allyls C1–C12–C16, C2–C11–C15
+        assert sorted(key(x) for x in mine.orbitals.values() if nbo.lewis(x.kind)) == \
+            sorted(key(x) for x in theirs.orbitals.values() if nbo.lewis(x.kind))
+        e2 = {(key(mine.orbitals[i.donor]), key(mine.orbitals[i.acceptor])): i.e2 for i in mine.interactions}
+        for i in theirs.interactions:  # one spin: printed from 0.25 kcal/mol (four of 0.26–0.27 here are just below)
+            found = e2.get((key(theirs.orbitals[i.donor]), key(theirs.orbitals[i.acceptor])))
+            assert found == pytest.approx(i.e2, abs=0.07) or (found is None and i.e2 < 0.3)
+    assert [i.e2 for i in ours.parts[0].interactions[:2]] == pytest.approx([11.27, 11.19], abs=0.05)
+    three = {nbo.label(x, ours.symbols): x.occupancy for x in ours.parts[1].orbitals.values() if x.kind.startswith('3C')}
+    assert three == pytest.approx({'3C(1) C1–C12–C16': 0.92591, '3C(1) C2–C11–C15': 0.92591,
+                                   '3Cn(1) C1–C12–C16': 0.16708, '3Cn(1) C2–C11–C15': 0.16708,
+                                   '3C*(1) C1–C12–C16': 0.00015, '3C*(1) C2–C11–C15': 0.00015}, abs=2e-5)
     assert all(x.occupancy <= 1.0 + 1e-9 for p in ours.parts for x in p.orbitals.values())
 
 
@@ -119,3 +124,14 @@ def test_symmetric_hybrids_and_ecp():
                                                                                            (2, 1), (3, 1), (3, 2)])])
 def test_minimal_basis(z, shells):
     assert natural.minimal_shells(z) == shells
+
+
+def test_no_three_centre_bonds_in_a_conjugated_ring():
+    # three-centre bonds only when the two-centre structure leaves an empty valence orbital with a quarter of a pair:
+    # benzaldehyde keeps its Kekulé ring and C=O (an earlier search put three allyls 3C in place of its π bonds)
+    import gzip
+
+    text = gzip.open(DATA / 'multiwfn' / 'benzaldehyde_cam-b3lyp_def2-svpd.molden.gz', 'rt').read()
+    (part,) = natural_bonds.analyse(read_orbitals(text)).parts
+    kinds = [x.kind for x in part.orbitals.values()]
+    assert kinds.count('3C') == 0 and kinds.count('BD') == 18 and kinds.count('LP') == 2

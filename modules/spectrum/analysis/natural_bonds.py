@@ -27,7 +27,10 @@ of Spectrum shows either.
     NBOs in the basis of the file: Part.vectors); orbital_set(source, part, symbols, title='') -> OrbitalSet of the NBOs
     of a part (drawn on the model as any orbital) (version 'Азимут'); the parts '' (closed shell) or 'alpha', 'beta'.
 §6 NOTES
-    No three-centre bonds (3C, B–H–B) and no resonance structures; a Lewis structure the search finds differently
+    Three-centre bonds 3C (B–H–B, an allyl of one spin) over chains A–B–C of neighbours, searched on the density the
+    two-centre bonds leave; the structure with them is kept when it holds more (the bonding 3C, the non-bonding 3Cn
+    and the antibonding 3C* — the eigenvectors of the 3 × 3 block of the three hybrids). No resonance structures; a
+    Lewis structure the search finds differently
     from NBO (another Kekulé structure of a ring) gives other orbitals of the same total. Checked against NBO 7.0.10
     (ORCA 5.0.4, cclib test data: the same wavefunctions — charges to 2e-5 e, occupancies of the NBOs to 3e-4 e, every
     E(2) to 0.07 kcal/mol) and NBO 3.1 (Gaussian 16, water): tests/spectrum/test_natural.py.
@@ -64,7 +67,7 @@ def _hybrid_name(s, p, d):
     return name
 
 
-def _search(dens, atoms_of, pairs, cores, full, threshold):
+def _search(dens, atoms_of, pairs, cores, full, threshold, triples=()):
     """One search of a Lewis structure at a threshold: [(kind, atoms, occupancy, vector in NAO)] of the Lewis orbitals
     and the density left."""
     d = dens.copy()
@@ -104,7 +107,12 @@ def _search(dens, atoms_of, pairs, cores, full, threshold):
     # the atoms can hold — a Kekulé structure of a ring, not the first π bond found blocking the others
     sigma = [c for c in candidates if c[4] == 0]
     pi = _kekule([c for c in candidates if c[4] > 0])
-    found += _choose(sigma + pi, d, atoms_of, threshold)
+    # without and with three-centre bonds (B–H–B; NBO 7 found two 3C allyls in the β part of the cation of
+    # divinylbenzene): the structure holding more
+    variants = [_choose(sigma + pi, d, atoms_of, threshold)]
+    if triples:
+        variants.append(_choose(sigma + pi, d, atoms_of, threshold, triples))
+    found += max(variants, key=lambda chosen: sum(f[2] for f in chosen) + 1e-6 * (len(chosen) == len(variants[0])))
     lewis = sum(f[2] for f in found)
     return found, full - lewis
 
@@ -148,7 +156,7 @@ def _kekule(pi, limit=20000):
     return [pi[k] for k in sorted(best[1])]
 
 
-def _choose(candidates, d, atoms_of, threshold):
+def _choose(candidates, d, atoms_of, threshold, triples=()):
     """The bonds of the candidates in this order, each kept while the density without the ones kept before (D
     projected off their space Q) still holds the threshold on it; then the one-centre orbitals that density leaves
     above the threshold — the lone electron of a radical, a lone pair weaker than the threshold before the bonds."""
@@ -169,6 +177,19 @@ def _choose(candidates, d, atoms_of, threshold):
         if w @ d @ w < threshold:
             continue
         keep('BD', atoms, occ, v)
+    for triple in triples:  # three-centre bonds on the density the two-centre ones left (B–H–B, an allyl of one spin)
+        columns = [i for a in triple for i in atoms_of[a]]
+        m = -q @ q[columns].T
+        m[columns] += np.eye(len(columns))
+        w, c = np.linalg.eigh(m.T @ d @ m)
+        k = int(np.argmax(w))
+        if w[k] < threshold:
+            continue
+        v = np.zeros(n)
+        v[columns] = c[:, k]
+        if min(np.linalg.norm(v[atoms_of[a]]) ** 2 for a in triple) < 0.05:
+            continue  # on two of the atoms: a bond, not three-centre
+        keep('3C', triple, float(w[k]), v)
     for atom, columns in atoms_of.items():
         while True:
             m = -q @ q[columns].T
@@ -188,7 +209,7 @@ def _orthogonal(vectors, weights):
     return natural._owso(vectors, np.eye(vectors.shape[0]), weights)
 
 
-def _part(npa, dens, fock, spin, symbols, molecule, scale):  # noqa: C901 — one search, as §2
+def _part(npa, dens, fock, spin, symbols, molecule, scale, three=False):  # noqa: C901 — one search, as §2
     """One spin (or the whole closed shell): the NBOs, their occupancies, energies and the E(2)."""
     n = len(dens)
     ls = np.array([l for _, l, _ in npa.labels])
@@ -205,9 +226,16 @@ def _part(npa, dens, fock, spin, symbols, molecule, scale):  # noqa: C901 — on
     pairs = [(a, b) for a in range(natoms) for b in range(a + 1, natoms)
              if np.linalg.norm(positions[a] - positions[b]) <= REACH * (_covalent(symbols[a]) + _covalent(symbols[b]))]
     full = float(np.trace(dens))
+    near = {a: set() for a in range(natoms)}
+    for a, b in pairs:
+        near[a].add(b)
+        near[b].add(a)
+    # chains A–B–C of neighbours (the atoms of a three-centre bond, in the order of their numbers)
+    triples = sorted({tuple(sorted((a, b, c))) for b in range(natoms) for a in near[b] for c in near[b] if a < c}) \
+        if three else []
     best = None
     for threshold in (1.90, 1.80, 1.70, 1.60, 1.50):
-        found, left = _search(dens, atoms_of, pairs, cores, full, threshold * scale)
+        found, left = _search(dens, atoms_of, pairs, cores, full, threshold * scale, triples)
         if best is None or left < best[1] - 1e-6:
             best = (found, left)
     found = best[0]
@@ -265,15 +293,22 @@ def _part(npa, dens, fock, spin, symbols, molecule, scale):  # noqa: C901 — on
             lewis.append(('BD', ats, basis @ c[:, 1], c[:, 1], k))
             anti = c[:, 0] * (1 if c[0, 0] > 0 else -1)
             star.append(('BD*', ats, basis @ anti, anti, k))
+        elif kind == '3C':  # three hybrids: the bonding 3C, the non-bonding 3Cn and the antibonding 3C*
+            basis = np.array([nho[(k, a)] for a in ats]).T
+            w, c = np.linalg.eigh(basis.T @ dens @ basis)
+            c = c * np.where(c.sum(axis=0) < 0, -1.0, 1.0)
+            lewis.append(('3C', ats, basis @ c[:, 2], c[:, 2], k))
+            star.append(('3Cn', ats, basis @ c[:, 1], c[:, 1], k))
+            star.append(('3C*', ats, basis @ c[:, 0], c[:, 0], k))
         else:
             lewis.append((kind, ats, nho[(k, ats[0])], None, k))
-    order = {'CR': 0, 'LP': 1, 'BD': 2}
+    order = {'CR': 0, 'LP': 1, 'BD': 2, '3C': 3}
     lewis.sort(key=lambda t: (order[t[0]], t[1], -float(t[2] @ dens @ t[2])))
     index_of, counter = {}, {}
     for kind, ats, _, _, k in lewis:  # BD(1), BD(2) … of a pair; LP(1), LP(2) … of an atom
         counter[(kind, ats)] = counter.get((kind, ats), 0) + 1
         index_of[k] = counter[(kind, ats)]
-    star.sort(key=lambda t: (t[1], index_of[t[4]]))
+    star.sort(key=lambda t: ({'BD*': 0, '3Cn': 1, '3C*': 2}[t[0]], t[1], index_of[t[4]]))
     rydberg_index = {}
     tail = []
     for a, v, kind in sorted(rydberg, key=lambda t: (t[2] != 'LV', t[0])):
@@ -316,6 +351,19 @@ def _part(npa, dens, fock, spin, symbols, molecule, scale):  # noqa: C901 — on
     return nbo.Part(spin, orbitals, tuple(interactions), npa.basis @ vectors)
 
 
+def _with_three(npa, dens, fock, spin, symbols, molecule, scale):
+    """The structure of one- and two-centre orbitals; three-centre bonds are searched only when it leaves an empty
+    valence orbital LV holding a quarter of a pair or more (as NBO goes on to three centres only when the two-centre
+    structure has low-occupancy Lewis orbitals) — a conjugated ring does not turn into allyls (benzaldehyde with them
+    lost its π bonds)."""
+    part = _part(npa, dens, fock, spin, symbols, molecule, scale)
+    if max((o.occupancy for o in part.orbitals.values() if o.kind == 'LV'), default=0.0) < 0.5 * scale:
+        return part
+    other = _part(npa, dens, fock, spin, symbols, molecule, scale, three=True)
+    held = lambda p: sum(o.occupancy for o in p.orbitals.values() if nbo.lewis(o.kind))  # noqa: E731
+    return other if held(other) > held(part) + 1e-6 else part
+
+
 def orbital_set(source, part, symbols, title=''):
     """The NBOs of a part as an OrbitalSet of the result (the same basis and atoms): number, the spin ('alpha' for a
     closed shell), the NBO energy, its occupancy, the label as the symmetry — drawn on the model as any orbital."""
@@ -346,11 +394,11 @@ def analyse(orbital_set, npa=None, scheme='nbo7'):
             dens = b.T @ s_ao @ ((c * occ) @ c.T) @ s_ao @ b
             sc = s_ao @ c
             fock = b.T @ ((sc * e) @ sc.T) @ b if len(own) == s_ao.shape[0] else None
-            parts.append(_part(npa, dens, fock, spin, symbols, orbital_set.molecule, 0.5))
+            parts.append(_with_three(npa, dens, fock, spin, symbols, orbital_set.molecule, 0.5))
     else:
         c, w = orbital_set.occupied()
         dens = b.T @ s_ao @ ((c * w) @ c.T) @ s_ao @ b
         fock_ao = natural._fock(orbital_set, s_ao)
         fock = b.T @ fock_ao @ b if fock_ao is not None else None
-        parts.append(_part(npa, dens, fock, '', symbols, orbital_set.molecule, 1.0))
+        parts.append(_with_three(npa, dens, fock, '', symbols, orbital_set.molecule, 1.0))
     return nbo.Analysis(npa.charges, symbols, npa.configurations, tuple(parts), 'Азимут', npa.spins)
