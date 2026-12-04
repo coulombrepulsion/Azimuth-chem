@@ -83,7 +83,7 @@ def test_sidebar_follows_registry(hub):
 
 def test_atlas_stands_apart_with_an_arrow(hub, app):
     # a line under the Atlas, «↗» on its button — in the open panel and on the narrow rail
-    from hub.chrome import SiteArrow
+    from hub.sidebar_widgets import SiteArrow
 
     atlas = hub.buttons['atlas']
     others = [b for ident, b in hub.buttons.items() if ident != 'atlas']
@@ -919,7 +919,7 @@ def test_ornament_picture_follows_the_section(hub, app):
     assert ink('atlas') == 0  # the book of the Atlas went with it (the Atlas is no section of the window)
     hub.show_section('crystal', animate=False)
     assert ornament.section == 'crystal'
-    from hub.chrome import PanelGlass
+    from hub.sidebar_widgets import PanelGlass
 
     assert isinstance(hub.panel_art, PanelGlass) and hub.panel_art.source() is ornament and hub.panel_art.offset() is not None
     assert hub.panel_art.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -1290,7 +1290,7 @@ def test_the_molecules_of_the_panel_background(app):
     from PySide6.QtGui import QColor, QImage, QPainter, QPen
     from PySide6.QtWidgets import QFrame, QPushButton, QVBoxLayout
 
-    from hub.chrome import MoleculeArt
+    from hub.molecule_art import MoleculeArt
 
     bar = QFrame()
     column = QVBoxLayout(bar)
@@ -1350,11 +1350,11 @@ def test_the_molecules_of_the_panel_background(app):
 def test_the_panel_of_the_site_has_the_background_of_the_program(app):
     # molecules and cells in thin lines behind the icons
     # of the panel, under the line of the name — the drawings, their order and the scatter of the narrow rail of the
-    # program (hub/chrome.py, MoleculeArt); not on the bar of a phone
+    # program (hub/molecule_art.py, MoleculeArt); not on the bar of a phone
     import re
     from pathlib import Path
 
-    from hub.chrome import MoleculeArt
+    from hub.molecule_art import MoleculeArt
 
     rail = (Path(__file__).resolve().parents[2] / 'site' / 'rail.js').read_text(encoding='utf-8')
     art = re.search(r'const ART = \{row: (\d+), edge: (\d+), reach: (\d+), jy: (\d+), jx: (\d+), cellTurn: (\d+), order: \[([\d, ]+)\]\}', rail)

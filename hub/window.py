@@ -24,7 +24,7 @@
 §5 PROCEDURES -- below.
 §6 IMPLEMENTATION The hub theme is the Studio theme (QSettings 'theme'). Studio keeps its own menus; its standalone
     sidebar and header stay hidden. Parts of the window live next to it: texts.py, branding.py, about.py, header.py,
-    home.py, chrome.py; their names are imported here.
+    home.py, chrome.py, sidebar_widgets.py; their names are imported here.
 §7 TESTS
     tests/hub/test_hub_registry.py (registry contract, no display), tests/hub/test_hub.py
     (offscreen window: sections, titles, Studio pages, theme, fade, shortcuts).
@@ -61,7 +61,8 @@ from hub.branding import glyph_logo, wordmark_cuts, wordmark_pixmap, zh_wordmark
 from hub.about import AboutDialog
 from hub.header import SectionHeader
 from hub.home import HomePage
-from hub.chrome import Ornament, Scrim
+from hub.chrome import Ornament
+from hub.sidebar_widgets import Scrim
 from hub import window_sidebar as _sidebar
 from hub.window_sidebar import LANGUAGES, NARROW, WIDE  # noqa: F401 — also named from here
 from hub import window_sections as _sections

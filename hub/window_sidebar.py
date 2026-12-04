@@ -10,7 +10,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
 from hub import registry
 from hub.branding import SvgIconEngine, glyph_logo, sidebar_family
-from hub.chrome import BrandMark, NavGroup, PanelGlass, SiteArrow
+from hub.sidebar_widgets import BrandMark, NavGroup, PanelGlass, SiteArrow
 
 
 SLIDE_MS = 320  # the sidebar slides over the page (full travel; a partial one takes its share)

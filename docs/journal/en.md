@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.314.1 — 4 December 2026
+
+### Program
+
+- ### 0.314.1 — Tidier window code
+
+The code of the window decorations — the scales, the side panel and the molecule drawings — is split into three parts, easier to read and check. Everything works as before.
+
 ## 0.314.0 — 4 December 2026
 
 ### Spectrum

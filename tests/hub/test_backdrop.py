@@ -157,7 +157,8 @@ def test_the_glass_shows_the_background_moved(app):
 def test_the_window_turns_the_gyroscope_on_the_home_page_only(app, tmp_path):
     from PySide6.QtCore import QSettings
 
-    from hub.chrome import Ornament, PanelGlass
+    from hub.chrome import Ornament
+    from hub.sidebar_widgets import PanelGlass
     from hub.window import HubWindow
     import hub.window_sections as sections
 
