@@ -7603,5 +7603,13 @@
   "По SMILES": "By SMILES",
   "SMILES фрагмента: CC(=O)O, c1ccncc1…": "SMILES of the fragment: CC(=O)O, c1ccncc1…",
   "с атомами H": "with H atoms",
-  "Без H — тяжёлые атомы и связи между ними, у атомов могут быть и другие связи (подструктура). С H — все атомы SMILES, у каждого ровно столько связей (молекула целиком; в CIF должны быть атомы водорода).": "Without H — the heavy atoms and the bonds between them, the atoms may have other bonds too (a substructure). With H — all the atoms of the SMILES, each with exactly that many bonds (the whole molecule; the CIF must have its hydrogen atoms)."
+  "Без H — тяжёлые атомы и связи между ними, у атомов могут быть и другие связи (подструктура). С H — все атомы SMILES, у каждого ровно столько связей (молекула целиком; в CIF должны быть атомы водорода).": "Without H — the heavy atoms and the bonds between them, the atoms may have other bonds too (a substructure). With H — all the atoms of the SMILES, each with exactly that many bonds (the whole molecule; the CIF must have its hydrogen atoms).",
+  "Открыть папку скриптов": "Open the scripts folder",
+  "show() ждёт azimuth.core.Molecule": "show() expects azimuth.core.Molecule",
+  "Скрипты Python": "Python scripts",
+  "Скриптов нет — положите файл .py в папку": "No scripts — put a .py file into the folder",
+  "Скрипт {} выполнен.": "The script {} is done.",
+  "В скрипте {} нет функции run(azimuth).": "The script {} has no function run(azimuth).",
+  "Скрипт {} остановился с ошибкой: {}": "The script {} stopped with an error: {}",
+  "Папка скриптов недоступна: ": "The scripts folder is not available: "
 }

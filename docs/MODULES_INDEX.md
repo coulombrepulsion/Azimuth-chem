@@ -199,6 +199,7 @@
 - `modules/compass/actions/qe_run.py` — Running a crystal calculation from QePanel: the steps and their input, the SSSP library, the start here (Quantum ESPRESSO, CP2K through mpirun) or on the server, a batch of crystals, the progress and the stop. Methods of QePanel (self is…
 - `modules/compass/actions/qe_window.py` — «Расчёт в Quantum ESPRESSO» of a crystal of Compass.
 - `modules/compass/actions/scheme_actions.py` — Compass: «Вид → Схема отображения» — ready looks, the user's own, element colours.
+- `modules/compass/actions/script_actions.py` — «Инструменты → Скрипты Python» of Compass: the user's own scripts in Python run on the structure of the tab.
 - `modules/compass/actions/selection_actions.py` — Compass: selection, copy/paste and mirroring of atoms (moved from workspace.py).
 - `modules/compass/actions/setting_window.py` — «Кристалл → Установка ячейки…»: the cell of the crystal in another setting of its group or as the reduced cell (crystal_setting) — the crystal shown again in the cell chosen.
 - `modules/compass/actions/shell_window.py` — «Кристалл → Молекулярная оболочка…»: a molecule of the crystal and all the molecules near it (crystal_shell), as «Molecular Shell» of Mercury.

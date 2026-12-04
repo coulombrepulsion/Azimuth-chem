@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.318.0 — 4 December 2026
+
+### Compass
+
+- ### 0.318.0 — Python scripts
+
+The «Tools» of Compass now run your own Python scripts, like the macros of Chemcraft: a file in the folder «Scripts» gets the structure of the tab and the selected atoms, can compute anything and show a new structure. The example moves the centre of mass to the origin.
+
 ## 0.317.0 — 4 December 2026
 
 ### Compass

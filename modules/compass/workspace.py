@@ -68,6 +68,8 @@ class CompassWorkspace(
     crystal_tool = property(lambda self: self._tool('crystal_tool', 'modules.compass.actions.crystal_actions',
                                                     'CrystalTool'))
     view_tool = property(lambda self: self._tool('view_tool', 'modules.compass.actions.view_actions', 'ViewTool'))
+    # «Инструменты → Скрипты Python» (0.318.0)
+    script_tool = property(lambda self: self._tool('script_tool', 'modules.compass.actions.script_actions', 'ScriptTool'))
     # and five more — the surfaces and fields, the properties of a result, the opening of files, «Файл»
     # (recent files, saving many), the menus of the structure (as in Chemcraft)
     surface_tool = property(lambda self: self._tool('surface_tool', 'modules.compass.actions.surface_actions', 'SurfaceTool'))

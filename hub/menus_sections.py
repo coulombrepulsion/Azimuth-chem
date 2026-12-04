@@ -174,6 +174,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['isotopes'],
         None,
         compare_menu(),  # the structure from a file, its settings and «Сравнить с вкладкой» in one
+        studio.script_tool.menu(),  # the user's own scripts in Python (0.318.0)
     )
     tools_of_calc, menus_of_calc = studio.calc_tool_actions, studio.calc_tool_menus
     calc = menu(
