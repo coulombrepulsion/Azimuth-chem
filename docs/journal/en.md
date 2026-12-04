@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.315.1 — 4 December 2026
+
+### Program
+
+- ### 0.315.1 — Tidier Sextant code
+
+The code of the Sextant page and of running calculations is split into smaller parts: the page, the launch card, the further settings, the reading of a calculation output. Everything works as before.
+
 ## 0.315.0 — 4 December 2026
 
 ### Compass

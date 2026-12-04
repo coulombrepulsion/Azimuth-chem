@@ -371,7 +371,8 @@
 - `modules/sextant/batch_server.py` — A queue on a server: opening the server for it, sending the waiting calculations at once or before the exit, picking up a calculation left there, cancelling what was sent, asking about an uncertain row. Methods of BatchTool (self is the …
 - `modules/sextant/batch_tasks.py` — The queues a task makes by itself: the Fukui functions (N, N+1, N−1), CDA, the interaction energy with BSSE, a chain of calculations and its end, and the search of conformers before a queue. Methods of BatchTool (self is the tool; the wi…
 - `modules/sextant/binding.py` — Binding of a metal ion by a set of ligands: the ion, every ligand and its complex in one queue, the binding energies and, for ORCA, the counterpoise correction of the basis set superposition error.
-- `modules/sextant/calculation_page.py` — The building of the page of Sextant: the page itself, the card «Запуск расчёта», the further settings and the box of the task. Methods of SextantWorkspace (self is the window), kept here to make workspace.py shorter.
+- `modules/sextant/calculation_options.py` — The further settings of Sextant (SCF, grid, population, the solvent model, the element basis sets, charge and multiplicity, resources, the advice) and the box «Настройки задачи». Methods of SextantWorkspace (self is the window).
+- `modules/sextant/calculation_page.py` — The building of the page of Sextant: the page itself with the card of the molecule and of the input file. Methods of SextantWorkspace (self is the window), kept here to make workspace.py shorter.
 - `modules/sextant/chain.py` — A chain of calculations. §1 PURPOSE     The calculations made one after another on one molecule by hand — an optimization with frequencies, then the UV-Vis     spectrum, the NMR or the energy with a larger basis at the geometry it gave —…
 - `modules/sextant/chain_steps.py` — The steps of a chain in «Постановка задачи» of Sextant, each with its own method and basis set.
 - `modules/sextant/cluster.py` — Sextant: a SLURM server — its cores and memory, the job script, the job number and its state.
@@ -413,7 +414,9 @@
 - `modules/sextant/remote_job.py` — Sextant: a calculation on a SLURM server, watched like one on this computer.
 - `modules/sextant/remote_prepare.py` — Sextant: the folder of a calculation for a SLURM server, before it is sent (modules/sextant/remote_job.py sends and watches it).
 - `modules/sextant/run_actions.py` — RunTool (window.run_tool, a part of the window with a PORT): running a calculation of Sextant — where it runs (this computer or a server), the program found or chosen, the folder of the calculations, the start, the progress, the end and …
+- `modules/sextant/run_card.py` — The card «Запуск расчёта» of Sextant under the molecule: where the calculation runs (this computer or a server), the start and the stop, the job window. A method of SextantWorkspace (self is the window).
 - `modules/sextant/runner.py` — Run ORCA, Gaussian, Psi4 or xtb from Sextant: find the program, prepare a job folder, start, watch, stop.
+- `modules/sextant/runner_diagnosis.py` — What the output of a running or finished calculation says (moved from modules/sextant/runner.py, 0.315.1 — the split of large files): the optimization cycles and the last energy (progress), the stages passed (MILESTONES, milestones, Outp…
 - `modules/sextant/server_access.py` — Sextant: opening a server for a calculation — the password, the VPN and what the server has now.
 - `modules/sextant/server_browser.py` — Sextant: «Файлы на сервере» — a two-pane file manager, this computer and the server, as Total Commander.
 - `modules/sextant/server_browser_extras.py` — The extras of «Файлы на сервере»: the favourite folders (Ctrl+D), the search by a mask, the keys (F1), dragging files between the panes and from the window. Methods of ServerBrowser (self is the window), kept here to make server_browser.…

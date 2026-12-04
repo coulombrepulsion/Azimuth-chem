@@ -11,8 +11,9 @@ docs/MODULES.md.
     настройки…» (job_window.OptionsDialog), summed up under the button. The advice of Sextant (advice.py) proposes the
     method, the basis set and the dispersion for the task and the molecule.
 §2 ALGORITHM
-    The page is built by calculation_page.py (the card of the input file, the card «Запуск расчёта», «Где считать»:
-    «Этот компьютер» / «Сервер»); the texts and the defaults are in workspace_texts.py, small widgets in
+    The page is built by calculation_page.py (the card of the input file), run_card.py (the card «Запуск расчёта»,
+    «Где считать»: «Этот компьютер» / «Сервер») and calculation_options.py (the further settings and «Настройки
+    задачи»); the texts and the defaults are in workspace_texts.py, small widgets in
     workspace_widgets.py, the scan in workspace_scan.py, the molecule of the calculation (charge and multiplicity of its
     structure, basis sets of its elements) in workspace_molecule.py. The work is done by parts of the window with a PORT
     of their own (azimuth/window_port.py), made when first used: run_tool (run_actions — the start, the watching, the
@@ -65,7 +66,7 @@ from modules.sextant.workspace_texts import (
     COMMENT_SIGNS,
 )
 from modules.sextant.workspace_widgets import fill_grouped, WrappedNote
-from modules.sextant import calculation_page as _page
+from modules.sextant import calculation_options as _options, calculation_page as _page, run_card as _run
 from modules.sextant import workspace_scan as _scan
 from modules.sextant import workspace_molecule as _molecule
 
@@ -213,7 +214,7 @@ class SextantWorkspace:
             return True
         return False
 
-    run_card = _page.run_card
+    run_card = _run.run_card
 
     def toggle_input_expanded(self, *args):
         from azimuth.icons import icon
@@ -522,7 +523,7 @@ class SextantWorkspace:
             qm_mult=self.qm_mult.value(),
         )
 
-    build_advanced = _page.build_advanced
+    build_advanced = _options.build_advanced
 
     def solvent_row(self):
         """The solvent and its model (CPCM / SMD) in one row of the form."""
@@ -576,7 +577,7 @@ class SextantWorkspace:
     )  # the number of states and the state to optimize share a row — the excited-state optimization had
     # 8 rows and squeezed the whole form
 
-    build_task_box = _page.build_task_box
+    build_task_box = _options.build_task_box
 
     def update_task_box(self):
         """Show the rows of inputs.task_options(program, task); returns the keys shown."""
