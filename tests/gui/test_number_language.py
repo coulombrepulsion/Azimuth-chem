@@ -36,7 +36,8 @@ def test_the_fields_write_numbers_in_the_language_of_the_program(app):
 
 def test_the_hints_of_sextant_name_no_folder():
     for path in ('modules/sextant/workspace.py', 'modules/sextant/calculation_page.py', 'modules/sextant/run_card.py',
-                 'modules/sextant/calculation_options.py', 'modules/sextant/crystal_mode.py'):
+                 'modules/sextant/calculation_options.py', 'modules/sextant/workspace_calculation.py',
+                 'modules/sextant/crystal_mode.py'):
         assert 'Документы/Azimuth/Расчёты)' not in (ROOT / path).read_text(encoding='utf-8'), path
     for language in ('en', 'zh'):
         table = json.loads((ROOT / 'azimuth' / 'locale' / f'{language}.json').read_text(encoding='utf-8'))

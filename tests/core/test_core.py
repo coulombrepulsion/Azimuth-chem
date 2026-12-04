@@ -2,6 +2,7 @@ from dataclasses import replace
 from pathlib import Path
 import pytest
 from azimuth.core import *
+from azimuth.core_orca import *  # noqa: F401,F403 — orca_input and its blocks moved there in 0.316.1
 from modules.spectrum.readers.orca import read_output
 
 WATER = next(iter(EXAMPLES.values()))

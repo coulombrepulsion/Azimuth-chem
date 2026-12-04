@@ -21,6 +21,7 @@
 - `azimuth/core.py` — Chemistry data and validation; no GUI or external calculation dependencies.
 - `azimuth/core_bases.py` — The elements (SYMBOLS, Z, the dummy atom X), the tables of methods and basis sets of the programs (METHOD_TABLE, BASIS_TABLE, the names of GAMESS and NWChem) and the basis sets of a calculation: those of an element (its own basis), the r…
 - `azimuth/core_isotopes.py` — Isotopes of the atoms of a calculation: the table of the isotopes, their abundance, names, masses and the text of them in an input.
+- `azimuth/core_orca.py` — The input files of ORCA (moved from azimuth/core.py, 0.316.1 — the split of large files): orca_input and its blocks — the intrinsic reaction coordinate (irc_block), the nudged elastic band (neb_block), GFN2-xTB through ORCA (orca_xtb_inp…
 - `azimuth/crash_report.py` — Errors of the program written down and handed to the author.
 - `azimuth/crystal_projects.py` — A crystal as a project of its own.
 - `azimuth/defaults.py` — Defaults of the whole program chosen in «Файл → Настройки»: bonds, the steps of an optimization, pictures, spectra.
@@ -430,6 +431,7 @@
 - `modules/sextant/unfinished.py` — Sextant at the start: a queue of calculations and a calculation on a server left unfinished when the program was closed are offered again.
 - `modules/sextant/vpn.py` — Sextant: OpenVPN Connect (or, on Windows, OpenVPN GUI) switched on by the program for a server that needs a VPN.
 - `modules/sextant/workspace.py` — SextantWorkspace: the page of a molecular calculation in Sextant and the state of its calculations. Contract: docs/MODULES.md.
+- `modules/sextant/workspace_calculation.py` — The form of Sextant and the calculation (moved from modules/sextant/workspace.py, 0.316.1 — the split of large files): calculation() reads the fields into azimuth.core.Calculation, apply_calculation(calc, program, state_formula) and appl…
 - `modules/sextant/workspace_molecule.py` — The molecule of a calculation in Sextant: the charge and multiplicity following its structure, a basis set of an element, the fragments of CDA and of the interaction energy, the structure and constraints that go to the program. Methods o…
 - `modules/sextant/workspace_scan.py` — The scan of Sextant: the coordinates of the constraints of Compass offered, the second coordinate, the end of a scan chosen. Methods of SextantWorkspace (self is the window), kept here to make workspace.py shorter.
 - `modules/sextant/workspace_texts.py` — The texts and names of the page of Sextant: the programs, the notes of their input files, the defaults.

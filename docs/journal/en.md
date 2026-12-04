@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.316.1 — 4 December 2026
+
+### Program
+
+- ### 0.316.1 — Tidier core
+
+The writing of ORCA input files and the calculation form of Sextant moved to files of their own — almost no code file of the program is longer than a thousand lines now. Everything works as before.
+
 ## 0.316.0 — 4 December 2026
 
 ### Spectrum
