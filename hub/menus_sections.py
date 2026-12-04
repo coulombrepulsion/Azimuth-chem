@@ -90,6 +90,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
             'Геометрия',
             studio.make_3d_action,  # build
             studio.peptide_action,
+            studio.nucleic_action,
             studio.coordination_action,
             studio.nanotube_action,
             None,

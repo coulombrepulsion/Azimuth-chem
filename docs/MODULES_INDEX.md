@@ -172,6 +172,7 @@
 - `modules/compass/actions/motif_window.py` — «Кристалл → Межмолекулярные взаимодействия → Найти контакт…»: the contacts of a pair of elements up to a chosen distance (crystal_motifs.pair_contacts) — a table grouped by symmetry as in the contacts window, the rows chosen drawn on the…
 - `modules/compass/actions/naming_actions.py` — Compass: the «IUPAC» button next to the molecule summary.
 - `modules/compass/actions/nanotube_actions.py` — Compass: «Правка → Геометрия → Нанотрубка…» — a single-walled carbon nanotube by (n, m) (modules/compass/chemistry/nanotube.py): an open tube with hydrogens on its ends as the structure shown (after confirm_replace, as the peptide), or t…
+- `modules/compass/actions/nucleic_actions.py` — Compass: «Правка → Геометрия → Построить нуклеиновую кислоту…» — DNA (B form) or RNA (A form) from a sequence, one strand or the double helix (modules/compass/chemistry/nucleic.py). The structure replaces the one shown (after confirm_rep…
 - `modules/compass/actions/opening_actions.py` — OpeningTool (window.opening_tool, a part of the window; was the mixin OpeningActions of CompassWorkspace, split from it on 2026-11-08): opening structures in Compass — files of every format (open_path, file_kind, read_structures), a file…
 - `modules/compass/actions/overlay_actions.py` — Compass: overlay of another structure for comparison, atoms in any order.
 - `modules/compass/actions/packing_window.py` — «Кристалл → Сравнить упаковку…»: the packing of the crystal shown against another CIF or the last optimization of the project (packing_similarity) — as «Crystal Packing Similarity» of Mercury.
@@ -278,6 +279,7 @@
 - `modules/compass/chemistry/molecular_size.py` — The size of a molecule: the van der Waals volume, the surface areas, the effective diameter.
 - `modules/compass/chemistry/names.py` — Names of common molecules for the Compass status line.
 - `modules/compass/chemistry/nanotube.py` — Carbon nanotubes by their chiral indices (n, m): «Правка → Геометрия → Нанотрубка…».
+- `modules/compass/chemistry/nucleic.py` — Nucleic acids built from a sequence: «Правка → Построить нуклеиновую кислоту…» — DNA as the B form, RNA as the A form, one strand or the double helix with its complementary strand.
 - `modules/compass/chemistry/overlay.py` — Overlay of two structures with the atoms in any order: matching, alignment, deviations.
 - `modules/compass/chemistry/packing_similarity.py` — How alike two crystals of one compound are packed — a cluster of molecules compared, as «Crystal Packing Similarity» (COMPACK, Chisholm & Motherwell 2005) of Mercury.
 - `modules/compass/chemistry/peptide.py` — Peptides built from a sequence: «Правка → Построить пептид…».
@@ -562,6 +564,7 @@
 - `tools/menu_places.py` — docs/manual/places.json — the items of the menus of every section in every language, for the links of the manual.
 - `tools/mixin_to_tool.py` — Turn a mixin of the window into a tool with a declared port (the second version — what was done by hand in 0.108.24 is done here; the roadmap of 2026-11-09, stage 5).
 - `tools/modules_index.py` — The index of the modules of the program: docs/MODULES_INDEX.md — every module with the first line of its docstring (the audit: docs/MODULES.md named about a third of the 184 modules).
+- `tools/nucleic_templates.py` — modules/compass/chemistry/nucleic_templates.json — the base pairs and the helical step of B-DNA and A-RNA for the builder of nucleic acids (modules/compass/chemistry/nucleic.py), taken from two crystal structures of the PDB.
 - `tools/publish_site.py` — Publish the site to both places at once: the main site (www.azimuth-chem.com, Cloudflare Pages) and the mirror for Russia (ru.azimuth-chem.com, Yandex Object Storage — the providers of Russia slow down Cloudflare).
 - `tools/pytest_timing.py` — The timing of a test run (internal; TEST_FEEDBACK_PLAN.md, stage 1): phases of every test, collection apart, the environment of the run, a line while one test lasts long, a summary for the developer and a JSON report.
 - `tools/quill_ground.py` — Quill stands on a surface: a hand-drawn hatched ground around her feet and the things that stand by her.

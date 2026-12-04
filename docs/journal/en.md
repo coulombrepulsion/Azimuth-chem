@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.302.0 — 4 December 2026
+
+### Compass
+
+- ### 0.302.0 — DNA and RNA from a sequence
+
+«Edit → Geometry» has «Build a nucleic acid…»: type a sequence and get a single strand or the double helix of DNA (B form) or RNA (A form) with Watson–Crick pairs. The geometry follows crystal structures; the phosphates can be neutral or charged.
+
 ## 0.301.0 — 4 December 2026
 
 ### Compass
