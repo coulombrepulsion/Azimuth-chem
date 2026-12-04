@@ -27,6 +27,8 @@ os.environ.setdefault('AZIMUTH_LOG_DIR', tempfile.mkdtemp(prefix='azimuth-test-l
 # the projects made by the tests (drafts of opened files) go to a folder of their own, not to
 # ~/Documents/Azimuth/Проекты of the user
 os.environ.setdefault('AZIMUTH_PROJECTS_DIR', tempfile.mkdtemp(prefix='azimuth-test-projects-'))
+# the pictures saved at once (azimuth/picture_folder.py, 0.309.0) — not into the documents of the user
+os.environ.setdefault('AZIMUTH_PICTURES_DIR', tempfile.mkdtemp(prefix='azimuth-test-pictures-'))
 
 
 def pytest_configure(config):

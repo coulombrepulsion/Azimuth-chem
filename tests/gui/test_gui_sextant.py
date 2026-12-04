@@ -227,6 +227,8 @@ def test_reaction_path_window_and_neb_input(window, app, tmp_path):
 
 
 def test_conformer_search_window(window, app, tmp_path, monkeypatch):
+    from modules.compass.panels.trajectory_drawer import PAGES  # «NBO» before «Конформеры» since 0.309.0
+
     # butane — three candidates in the table and the drawer, a fake xtb gives each an energy that
     # depends on the C–C–C–C dihedral (anti lowest), the ranking, the shares, «Взять выбранный», XYZ
     import sys
@@ -268,7 +270,7 @@ def test_conformer_search_window(window, app, tmp_path, monkeypatch):
         # the conformers on their own page of the drawer, its tab appears with them
         assert not window.drawer.steps and window.drawer.page() == 'conformers'
         assert len(rows) == 3 and w.table.rowCount() == 3 and window.browsing and len(window.drawer.conformers) == 3
-        assert window.drawer.tab_bar.isTabVisible(5) and window.drawer.width() == 372  # a list of the pages
+        assert window.drawer.tab_bar.isTabVisible(PAGES.index('conformers')) and window.drawer.width() == 372  # a list of the pages
         assert w.refine()
         end = time.monotonic() + 60
         while w.timer.isActive():
@@ -292,7 +294,7 @@ def test_conformer_search_window(window, app, tmp_path, monkeypatch):
             pytest.approx(x.position, abs=1e-7) for x in window.drawer.conformers[1][0].atoms]
         tab = window.current_document
         window.new_document()  # another tab has no conformers: no tab «Конформеры»
-        assert not window.drawer.tab_bar.isTabVisible(5) and not window.drawer.conformers
+        assert not window.drawer.tab_bar.isTabVisible(PAGES.index('conformers')) and not window.drawer.conformers
         window.switch_document(tab)  # back: they are kept, the chosen one too
         assert len(window.drawer.conformers) == 2 and window.drawer.conformer_current == 1
         window.close_document(len(window.documents) - 1)

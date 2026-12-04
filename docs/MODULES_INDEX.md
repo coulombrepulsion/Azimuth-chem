@@ -46,6 +46,7 @@
 - `azimuth/links.py` — Links azimuth://: a page of the site asks the installed program to open a molecule in Compass; the user manual asks it to open a section and show an item of its menus.
 - `azimuth/paths.py` — Shared resource root, independent of the current working directory.
 - `azimuth/picture_export.py` — The picture of a plot or a drawing for a report: one way in every window of the program.
+- `azimuth/picture_folder.py` — The folder of the pictures of Azimuth: snapshots of the model and pictures of plots go there at once, no window.
 - `azimuth/polish.py` — The finishing touches of every window of the program.
 - `azimuth/project_actions.py` — Project workflow for Studio: portable folders, explicit membership and single/batch attempt recording.
 - `azimuth/project_crystals.py` — The crystal projects in the project tabs — a part of ProjectNavigation (azimuth/project_navigation.py), a mixin of Studio.
@@ -343,11 +344,12 @@
 - `modules/compass/panels/documents.py` — Compass, Sextant and Spectrum: document tabs — several structures, their calculations and results side by side (one row of tabs for the three sections).
 - `modules/compass/panels/layout.py` — Compass: construction of the structure page (widgets, layout, signals; moved from workspace.py).
 - `modules/compass/panels/layout_parts.py` — Small parts of the page of Compass: a widget that matches the height of another (_MatchHeight), the Delete key of the field (DeleteKey), the box whose width slides for the side panel (side_slide_box), the pill of the chosen fragment or m…
+- `modules/compass/panels/nbo_page.py` — Compass: the page «NBO» of the left drawer — the natural bond orbitals of the result on the model, without Spectrum.
 - `modules/compass/panels/periodic.py` — Compact element picker; all elements remain available independently of export support.
 - `modules/compass/panels/scan_map_view.py` — Compass: the map of a two-dimensional scan — ΔE in colour with isolines, the points, the valley.
 - `modules/compass/panels/scheme_editor.py` — «Отображение → Свой вид…»: one window to make the look of the model one's own and keep it as a scheme.
 - `modules/compass/panels/trajectory_drawer.py` — Optimization steps in Compass: a drawer over the left edge of the model field.
-- `modules/compass/panels/widgets.py` — Small Compass widgets: the element tile and the expanding arrow button (moved from workspace.py).
+- `modules/compass/panels/widgets.py` — Small Compass widgets: the element tile, the expanding arrow button (moved from workspace.py) and the tree with the lines of its branches (TreeLines, 0.309.0).
 
 ## modules/sextant
 

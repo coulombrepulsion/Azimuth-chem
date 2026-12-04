@@ -1344,7 +1344,7 @@ def test_a_molecule_of_the_course_next_to_experiment(window, app):
         app.processEvents()
         time.sleep(0.01)
     app.processEvents()
-    assert found and 'нет' in panel.state.text() and panel.search_button.isEnabled()
+    assert found and panel.empty.kind == 'none' and 'нет' in panel.empty.headline.text() and panel.search_button.isEnabled()
 
 
 def test_the_search_of_critical_points_says_why(window, monkeypatch):

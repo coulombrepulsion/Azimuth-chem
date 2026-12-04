@@ -88,7 +88,7 @@ def test_density_panel_in_compass(window, app):
         offered = [chooser.tabText(k) for k in chooser.offered_pages()]
         assert {'Орбитали', 'Поверхности', 'QTAIM'} <= set(offered) and window.drawer.width() == 372
         assert ('Частоты' in offered) == bool(window.drawer.modes) and ('Оптимизация' in offered) == bool(window.drawer.steps)
-        assert chooser.count() == 7 and chooser.findData(3) >= 0  # 7: «На модели» of a crystal (0.292.0)
+        assert chooser.count() == 8 and chooser.findData(3) >= 0  # 7: «На модели» of a crystal (0.292.0); 8: «NBO» (0.309.0)
         super(type(chooser), chooser).setCurrentIndex(chooser.findData(3))  # the user picks «Поверхности» in the list
         assert window.drawer.page() == 'surfaces'
         window.drawer.set_page('orbitals')

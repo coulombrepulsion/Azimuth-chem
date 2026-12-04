@@ -1,4 +1,5 @@
-"""Small Compass widgets: the element tile and the expanding arrow button (moved from workspace.py)."""
+"""Small Compass widgets: the element tile, the expanding arrow button (moved from workspace.py) and the tree with the
+lines of its branches (TreeLines, 0.309.0)."""
 
 from PySide6.QtCore import QEasingCurve, QRectF, Qt, QVariantAnimation
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
@@ -6,6 +7,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QPushButton,
     QSizePolicy,
+    QTreeWidget,
 )
 from azimuth.core import SYMBOLS
 
@@ -179,3 +181,78 @@ class ExpandButton(QPushButton):
                 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                 self.full,
             )
+
+
+class TreeLines(QTreeWidget):
+    """A tree whose leaves hang on lines from their branch — │ ├ └ (the owner, 2026-12-04: «в левой панели с
+    результатами в компасе, где поверхности, сделать соединения по типу дерева между подразделами»); the branch has
+    its chevron (▸ folded, ▾ open) and a line from it down to its first leaf. Drawn here (drawBranches): the style of
+    macOS draws no lines, and the arrows of the style sheet differ from system to system."""
+
+    LINE = {False: '#c4cbd5', True: '#4a5568'}  # light, dark theme
+    MARK = {False: '#6b7686', True: '#9aa6b8'}
+
+    def _dark(self):
+        from PySide6.QtGui import QPalette
+
+        return self.palette().color(QPalette.ColorRole.Base).lightness() < 128
+
+    def drawBranches(self, painter, rect, index):  # noqa: N802 — Qt's name
+        from PySide6.QtCore import QPointF
+        from PySide6.QtGui import QPainterPath, QPen
+
+        model = index.model()
+        depth, parent = 0, index.parent()
+        while parent.isValid():
+            depth += 1
+            parent = parent.parent()
+        step = self.indentation()
+        left = rect.right() + 1 - step * (depth + 1)  # the column of the item itself is the last one
+        top, bottom, middle = rect.top(), rect.bottom() + 1, rect.center().y() + 0.5
+        dark = self._dark()
+        painter.save()
+        # the frame of the row chosen or under the mouse (drawRow paints it under the branches too) — only round the
+        # text: the lines stand on the background of the tree
+        from PySide6.QtGui import QPalette
+
+        painter.fillRect(rect, self.viewport().palette().color(QPalette.ColorRole.Base))
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+        painter.setPen(QPen(QColor(self.LINE[dark]), 1))
+
+        def x_of(column):
+            return left + column * step + step // 2
+
+        def has_next(item_index):
+            return item_index.sibling(item_index.row() + 1, 0).isValid()
+
+        ancestor, column = index.parent(), depth - 2  # the lines of the ancestors that have more below
+        while ancestor.isValid() and column >= 0:
+            if has_next(ancestor):
+                painter.drawLine(x_of(column), top, x_of(column), bottom)
+            ancestor, column = ancestor.parent(), column - 1
+        if depth > 0:  # the item hangs on its branch: ├ or └
+            x = x_of(depth - 1)
+            painter.drawLine(x, top, x, bottom if has_next(index) else int(middle))
+            painter.drawLine(x, int(middle), x + step // 2 + (step // 2 if not model.hasChildren(index) else 0) - 2,
+                             int(middle))
+        if model.hasChildren(index):  # the chevron of the branch, and a line from it to the first leaf when open
+            x = x_of(depth)
+            opened = self.isExpanded(index)
+            if opened:
+                painter.drawLine(x, int(middle) + 5, x, bottom)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            pen = QPen(QColor(self.MARK[dark]), 1.6)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            painter.setPen(pen)
+            path = QPainterPath()
+            if opened:
+                path.moveTo(QPointF(x - 3.5, middle - 1.5))
+                path.lineTo(QPointF(x, middle + 2))
+                path.lineTo(QPointF(x + 3.5, middle - 1.5))
+            else:
+                path.moveTo(QPointF(x - 1.5, middle - 3.5))
+                path.lineTo(QPointF(x + 2, middle))
+                path.lineTo(QPointF(x - 1.5, middle + 3.5))
+            painter.drawPath(path)
+        painter.restore()

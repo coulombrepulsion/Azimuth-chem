@@ -200,12 +200,20 @@ def nbo_computed(self, analysis):
     props.charges['npa'] = tuple(analysis.charges)
     if analysis.spins is not None:
         props.spins['npa'] = tuple(analysis.spins)
+    _nbo_page(self)  # «Заряды NBO на модели» of the page of Compass
     return True
 
 
-def nbo_on_model(self, part, number, symbols):
+def _nbo_page(self):
+    from modules.compass.panels import nbo_page
+
+    return nbo_page.update(self)
+
+
+def nbo_on_model(self, part, number, symbols, page=None):
     """An NBO computed here (tab «NBO») on the model: the NBOs of its spin as the orbitals of the drawer of Compass
-    (natural_bonds.orbital_set — made once per analysis), the row of that NBO chosen and shown, as an NTO."""
+    (natural_bonds.orbital_set — made once per analysis), the row of that NBO chosen and shown, as an NTO; page —
+    the page of the drawer shown after it (the page «NBO» of Compass stays, 0.309.0)."""
     from modules.spectrum.analysis import natural_bonds
 
     kept = getattr(self, '_nbo_sets', {})
@@ -223,7 +231,10 @@ def nbo_on_model(self, part, number, symbols):
     if drawer is None or drawer.orbitals_table is None:
         return False
     drawer.orbitals_table.selectRow(index)
-    return drawer.show_orbital()
+    shown = drawer.show_orbital()
+    if page is not None and getattr(self, 'drawer', None) is not None:
+        self.drawer.set_page(page)
+    return shown
 
 
 def nbo_shown(self, index):

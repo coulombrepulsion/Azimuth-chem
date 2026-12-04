@@ -151,6 +151,10 @@ def test_cancelled_picture_dialog_writes_nothing(window, app, tmp_path, monkeypa
 
 
 def test_picture_dialog_starts_in_the_last_folder_and_adds_the_suffix(app, tmp_path, monkeypatch):
+    from azimuth import picture_folder
+
+    # 0.309.0: the window of saving only when asked for («Спрашивать, куда сохранять»; else the folder of pictures)
+    monkeypatch.setattr(picture_folder, 'ask_each_time', lambda: True)
     from azimuth import ui
     from azimuth.paths import ROOT
 

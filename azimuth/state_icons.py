@@ -75,6 +75,12 @@ PICTURES = {
      '<path d="M38.5 19A15.5 15.5 0 0 0 10.6 15"/><path d="M10 7.5v8h8"/><path d="M9.5 29A15.5 15.5 0 0 0 37.4 33"/><path d="M38 40.5v-8h-8"/><path d="M24 31V17M18.5 22.5L24 17l5.5 5.5" stroke="#c99a3a"/>'),
     'reset': ('Сбросить настройки',
      '<path d="M11.5 15A16 16 0 1 1 8.4 27.5"/><path d="M11 6.5V15h8.5"/><path d="M17 21h14M17 29h14" stroke-opacity="0.5"/><circle cx="21" cy="21" r="2.2"/><circle cx="28" cy="29" r="2.2"/><path d="M37 5l4.5 4.5M41.5 5L37 9.5" stroke="#d0603a"/>'),
+    # «Опыт» of Spectrum (0.310.0): the computed spectrum (ink) and the measured lines (gold, dashed); none measured —
+    # the lines empty and the sign of an empty set
+    'measured': ('Расчёт и опыт',
+     '<path d="M7 40h34M7 40V8" stroke-opacity="0.5"/><path d="M9 39c3 0 4-1 6-7s3-8 4-8 2 5 3 9 2 6 4 6 3-3 4-10 2-13 3-13 2 7 3 13 2 10 4 10" /><path d="M18 40V23M31 40V13M38 40V27" stroke="#c99a3a" stroke-dasharray="1.6 2"/>'),
+    'measured-none': ('Опытных данных нет',
+     '<path d="M7 40h34M7 40V8" stroke-opacity="0.5"/><path d="M9 39c3 0 4-1 6-7s3-8 4-8 2 5 3 9 2 6 4 6 3-3 4-10 2-13 3-13 2 7 3 13 2 10 4 10" stroke-opacity="0.8"/><path d="M18 40V30M31 40V30M38 40V30" stroke-opacity="0.3" stroke-dasharray="1.6 2"/><circle cx="38" cy="12" r="4.5" stroke="#c99a3a"/><path d="M34.8 15.2l6.4-6.4" stroke="#c99a3a"/>'),
     'info': ('Справка',
      '<circle cx="24" cy="24" r="21" stroke-opacity="0.35"/><circle cx="24" cy="14.5" r="1.6" fill="currentColor" stroke="none"/><path d="M21 21h3v13" stroke-width="1.4"/><path d="M19.5 34h9"/><path d="M38 6l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" stroke="#c99a3a"/>'),
 }

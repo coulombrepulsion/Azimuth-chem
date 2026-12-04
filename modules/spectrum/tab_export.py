@@ -80,12 +80,12 @@ def save_plot(owner, plot, path=None):
     if plot is None:
         return None
     if path is None:
-        path, chosen = QFileDialog.getSaveFileName(owner, tr('Сохранить график'), 'plot.svg',
-                                                   'SVG (*.svg);;PDF (*.pdf);;PNG (*.png)')
+        from azimuth import picture_export
+
+        # the folder of the pictures of Azimuth at once, or the window (picture_export.ask, 0.309.0)
+        path = picture_export.ask(owner, 'plot.svg', title='Сохранить график')
         if not path:
             return None
-        if not Path(path).suffix:
-            path += '.pdf' if 'pdf' in chosen.lower() else '.png' if 'png' in chosen.lower() else '.svg'
     path = str(path)
     if path.lower().endswith('.pdf'):  # vectors on a page of its size (0.308.0)
         from azimuth import picture_export

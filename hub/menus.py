@@ -141,6 +141,8 @@ class HubMenus:
             clear = own('Прозрачный фон', studio.picture_tool.set_transparent_pictures, checkable=True)
             box.addSeparator()
             box.addAction(clear)
+            box.addSeparator()
+            box.addAction(own('Открыть папку картинок', studio.picture_tool.open_pictures_folder))  # 0.309.0
 
             def shown():
                 clear.blockSignals(True)

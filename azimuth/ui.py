@@ -469,8 +469,16 @@ def pictures_folder(preferences=None):
 def ask_picture_path(parent, title, name, suffix, preferences=None):
     """Ask where to save a picture; returns a Path ending in suffix ('.png', '.gif'), or None if cancelled.
 
-    name is the suggested file name without the suffix; the chosen folder is remembered in preferences.
+    name is the suggested file name without the suffix; the chosen folder is remembered in preferences. 0.309.0: no
+    window — the picture goes into the folder of the pictures of Azimuth (azimuth/picture_folder.py), unless
+    «Настройки → Снимки → Спрашивать, куда сохранять» is on.
     """
+    from azimuth import picture_folder
+
+    if not picture_folder.ask_each_time():
+        path = picture_folder.target(name, suffix)
+        picture_folder.announce(parent, path)
+        return path
     pattern = f'{suffix[1:].upper()} (*{suffix})'
     chosen, _ = QFileDialog.getSaveFileName(parent, title, str(pictures_folder(preferences) / (name + suffix)), pattern)
     if not chosen:

@@ -5,8 +5,9 @@ Split off modules/compass/panels/density_drawer.py (0.222.30).
 """
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QTreeWidget, QTreeWidgetItem
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QTreeWidgetItem
 from azimuth.i18n import tr
+from modules.compass.panels.widgets import TreeLines
 
 
 # -- «Поверхности» --------------------------------------------------------------------------------------------
@@ -17,8 +18,9 @@ def _surfaces_page(self, column, delta):
     self.surfaces_hint.setObjectName('subtitle')
     self.surfaces_hint.setWordWrap(True)
     column.addWidget(self.surfaces_hint)
-    # the groups are branches that fold, the surfaces their leaves (was a flat list with bold rows)
-    listing = QTreeWidget()
+    # the groups are branches that fold, the surfaces their leaves (was a flat list with bold rows); the leaves hang on
+    # the lines of their branch (TreeLines, 0.309.0)
+    listing = TreeLines()
     # a frame of the program (QTreeWidget#surfacesTree, azimuth/app.py), roomier rows, a height of its own
     listing.setObjectName('surfacesTree')
     listing.setHeaderHidden(True)

@@ -240,6 +240,13 @@ class SextantWorkspace:
             self.calc_thumb.set_dark(getattr(viewer, 'dark', False))
         formula = mol.formula.translate(str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')) if mol.atoms else tr('Атомов пока нет')
         self.calc_formula.setText(formula)
+        self.sync_spectrum_arrow()
+
+    def sync_spectrum_arrow(self):
+        """«К результату в Спектре» in the corner of the card — when the tab has a result (0.309.0)."""
+        arrow = getattr(self, 'to_spectrum_button', None)
+        if arrow is not None:
+            arrow.setVisible(getattr(self, 'output', None) is not None)
 
     def sextant_shown(self):
         """The page of Sextant is what the user sees now (in the hub: the Studio is the shown section)."""

@@ -14,7 +14,8 @@ pictures, spectra.
 §4 SPECIFICATION KEYS; get(key); put(key, value, store=None) -> the value kept; load(store=None) -> dict; reset() — the
     defaults. Users: modules/compass/chemistry/builder.connections (bond_factor), result_overlay.mayer_structure
     (bond_order_min), trajectory_actions.show_trajectory_step (common_orientation), pictures / viewer (picture_scale,
-    picture_transparent, picture_crop), spectrum.vibrations (ir_style, ir_width, ir_scale_on), spectrum.spectra_view
+    picture_transparent, picture_crop), picture_folder (pictures_folder,
+    pictures_ask, pictures_plot_format), spectrum.vibrations (ir_style, ir_width, ir_scale_on), spectrum.spectra_view
     (uv_fwhm); compass.layout (coordinate_unit), compass.trajectory_drawer and spectrum.reaction_view (energy_unit;
     energy_factor(), energy_name()), compass.bond_depth.draw_model (quick_atoms); compass.viewer (label_scale,
     measure_size, measure_decimals).
@@ -26,6 +27,7 @@ import re
 
 COLOR = 'color'  # the choices of a colour: '' or #rrggbb (valid)
 FONT = 'font'  # the choices of a font: '' (that of the program) or the name of a family (printable, ≤ 80 letters)
+FOLDER = 'folder'  # the choices of a folder: '' (the default one) or a path (printable, ≤ 1024 letters)
 KEYS = {
     'bond_factor': (float, 1.22, (1.05, 1.50)),  # bond if d <= factor × (r1 + r2), covalent radii
     'bond_order_min': (float, 0.5, (0.1, 1.0)),  # «Связи по порядкам Майера»: a bond where B >= this
@@ -33,6 +35,11 @@ KEYS = {
     'picture_scale': (int, 3, (2, 6)),  # «Снимок высокого разрешения (×N)»
     'picture_transparent': (bool, False, None),
     'picture_crop': (bool, True, None),  # a PNG cut to the molecule (else the whole field)
+    # the folder of the pictures (azimuth/picture_folder.py, 0.309.0): '' — «Документы/Azimuth/Картинки»; the pictures go
+    # there at once, or the window of saving asks (pictures_ask); the plots in this format
+    'pictures_folder': (str, '', FOLDER),
+    'pictures_ask': (bool, False, None),
+    'pictures_plot_format': (str, 'svg', ('svg', 'pdf', 'png')),
     'ir_style': (str, 'sticks', ('sticks', 'gauss')),
     'ir_width': (float, 20.0, (2.0, 200.0)),  # FWHM of the IR bands, cm⁻¹
     'ir_scale_on': (bool, False, None),  # the frequency factor of NIST CCCBDB switched on when a result opens
@@ -85,7 +92,7 @@ KEYS = {
     # a bond of a metal to a non-metal (to its ligand) — dashed, told from the covalent bonds without QTAIM (the owner,
     # 2026-12-04: «А связи как обозначаются?» → «Да»); metal–metal stays a stick
     'bond_metal_dashed': (bool, True, None),
-    # «Отображение → Мягкие тени» (0.307.0): ambient occlusion of the built-in renderer (raster.OCCLUSION)
+    # «Отображение → Мягкие тени» (0.308.0): ambient occlusion of the built-in renderer (raster.OCCLUSION)
     'model_occlusion': (bool, False, None),
     'bond_long_factor': (float, 1.12, (1.02, 1.6)),  # «much longer»: d > this × (r1 + r2), covalent radii
     'hbond_color': (str, '', COLOR),  # the hydrogen bonds on the model ('' — the blue of the theme)
@@ -110,6 +117,9 @@ def valid(key, value):
         if kind is str and choices == FONT:
             text = str(value).strip()
             return text if len(text) <= 80 and text.isprintable() else default
+        if kind is str and choices == FOLDER:
+            text = str(value).strip()
+            return text if len(text) <= 1024 and text.isprintable() else default
         if kind is str and choices == COLOR:
             text = str(value).strip()
             return text.lower() if text == '' or re.fullmatch(r'#[0-9a-fA-F]{6}', text) else default

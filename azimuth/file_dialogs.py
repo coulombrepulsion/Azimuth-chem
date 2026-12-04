@@ -13,10 +13,11 @@
     name in the home folder (a suggested name to save), the folder of the settings value KEY is used instead (a file
     name keeps its name there); a folder given on purpose (the programs, the examples) stays. After the window, the
     folder of the file chosen (or the folder chosen) is kept in KEY. Nothing changes when KEY names no folder that
-    exists any more.
+    exists any more. A picture to save (its suggested name ends in .svg, .pdf, .png, .gif…) starts in the folder of the
+    pictures of Azimuth instead (azimuth/picture_folder.py, 0.309.0) — the exports that offer a table too.
 §4 SPECIFICATION KEY = 'last_open_folder'; install(settings, root=None) -> None (again: only the settings change);
-    wrap(original, settings, kind ('open' | 'open-many' | 'folder' | 'save')) -> function; start(given, settings) ->
-    str; remember(settings, chosen, kind).
+    wrap(original, settings, kind ('open' | 'open-many' | 'folder' | 'save')) -> function; start(given, settings,
+    kind='open') -> str; remember(settings, chosen, kind).
 §7 TESTS
     tests/core/test_file_dialogs.py."""
 
@@ -49,9 +50,20 @@ def _folder(settings):
     return _root()  # nothing opened yet (or the folder is gone) — the projects of Azimuth
 
 
-def start(given, settings):
-    """The folder (or file path) the window starts in."""
+def start(given, settings, kind='open'):
+    """The folder (or file path) the window starts in. A picture to save (a suggested name ending in .svg, .png…) —
+    in the folder of the pictures of Azimuth (azimuth/picture_folder.py, 0.309.0)."""
     folder = _folder(settings)
+    if kind == 'save' and given:
+        from azimuth import picture_folder
+
+        if picture_folder.is_picture(given):
+            try:
+                pictures = picture_folder.folder()
+                pictures.mkdir(parents=True, exist_ok=True)
+                folder = pictures
+            except OSError:  # a folder that cannot be made: the folder of the files, as before
+                pass
     if folder is None:
         return given
     home = Path.home()
@@ -81,9 +93,9 @@ def remember(settings, chosen, kind):
 def wrap(original, settings=None, kind='open'):
     def call(parent=None, caption='', dir='', *args, **kwargs):  # noqa: A002 — the name of Qt's argument
         if 'directory' in kwargs:  # the keyword of getExistingDirectory
-            kwargs['directory'] = start(kwargs['directory'], _state['settings'] if settings is None else settings)
+            kwargs['directory'] = start(kwargs['directory'], _state['settings'] if settings is None else settings, kind)
         else:
-            dir = start(dir, _state['settings'] if settings is None else settings)
+            dir = start(dir, _state['settings'] if settings is None else settings, kind)
         result = original(parent, caption, dir, *args, **kwargs)
         chosen = result[0] if isinstance(result, tuple) else result
         remember(_state['settings'] if settings is None else settings, chosen, kind)

@@ -121,6 +121,8 @@ class SpectrumWorkspace:
         output, text, source, path = record
         self.output = output
         self.output_text, self.output_path = text, path  # for the reaction diagram
+        if hasattr(self, 'sync_spectrum_arrow'):  # «К результату в Спектре» of Sextant
+            self.sync_spectrum_arrow()
         self.show_empty_quill(False)
         if hasattr(self, 'trajectory_tool'):  # the page «Частоты» of the drawer of Compass
             self.trajectory_tool.load_result_modes(output)
@@ -317,6 +319,9 @@ class SpectrumWorkspace:
             self.deloc_panel.show_result()
         if hasattr(self, 'nbo_panel'):  # «! NBO», «Pop=NBO» read; or computed here by the orbitals (natural_bonds.py)
             self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(text, self.result_orbitals() is not None))
+            from modules.compass.panels import nbo_page
+
+            nbo_page.update(self)  # the page «NBO» of the drawer of Compass (0.309.0)
             from azimuth.core import NBO_HERE_MARK
 
             # «NBO (Азимут)» of Sextant: computed by itself when the tab is opened (nbo_shown)
@@ -424,6 +429,8 @@ class SpectrumWorkspace:
         empty = Output(False, False, False, (), (), None, False)
         self.output = None
         self.output_text, self.output_path = '', None
+        if hasattr(self, 'sync_spectrum_arrow'):
+            self.sync_spectrum_arrow()
         self.vibrations.set_playing(False)
         self.output_source.setText('')  # the hint is next to Quill, in the status
         self.result_summary.setText(tr(EMPTY_RESULT))
@@ -453,6 +460,9 @@ class SpectrumWorkspace:
         self.result_tabs.setTabVisible(self.deloc_tab, False)
         if hasattr(self, 'nbo_panel'):
             self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(''))
+            from modules.compass.panels import nbo_page
+
+            nbo_page.update(self)
             self.nbo_auto = False
         self.dos_panel.clear()
         if hasattr(self, 'density_tool'):

@@ -1,8 +1,9 @@
 """Compass: PNG snapshots and GIF animations of the model (moved from workspace.py).
 
-Since 2026-10-22 every picture is saved where the user chooses in a save dialog (azimuth.ui.ask_picture_path):
-first the folder used last time, else the system Pictures folder. Nothing is written into the program folder,
-and a cancelled dialog writes nothing and renders no frames.
+Since 0.309.0 every picture goes at once into the folder of the pictures of Azimuth (azimuth/picture_folder.py,
+«Документы/Azimuth/Картинки»; «Открыть папку картинок» at the foot of the menu of snapshots); with «Настройки → Снимки
+→ Спрашивать, куда сохранять» the save dialog asks (azimuth.ui.ask_picture_path), as since 2026-10-22. Nothing is
+written into the program folder, and a cancelled dialog writes nothing and renders no frames.
 """
 
 from datetime import datetime
@@ -89,7 +90,22 @@ class PictureTool:
         item.triggered.connect(self.save_steps_gif)
         if not self.w.browsing:
             item.setToolTip(tr('Откройте шаги оптимизации (☰), чтобы записать их'))
+        menu.addSeparator()
+        # the snapshots go there at once (azimuth/picture_folder.py, 0.309.0)
+        folder = menu.addAction(tr('Открыть папку картинок'))
+        folder.setToolTip(tr('Сюда сразу сохраняются снимки и картинки графиков; папка и формат — «Настройки → Снимки»'))
+        folder.triggered.connect(self.open_pictures_folder)
         return menu
+
+    def open_pictures_folder(self):
+        """The folder of the pictures of Azimuth in Finder / Explorer (0.309.0)."""
+        from azimuth import picture_folder
+
+        try:
+            return picture_folder.open_folder()
+        except OSError as exc:
+            self.w.error(exc)
+            return None
 
     def set_transparent_pictures(self, on):
         """The switch of the menu and of «Настройки → Снимки» — one choice, kept until the next start."""

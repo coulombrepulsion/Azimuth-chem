@@ -9,7 +9,8 @@
     theme and check_updates — azimuth/updates.py CHECK_KEY), «Файлы» (hydrogens), «Таблицы анализа (CSV)» (separator, decimal, sample), «Расчёты» (folder), «Multiwfn»
     (grid, program), «Ошибки» (the folder of the logs, report_button, logs_button); as Tools → Preferences of Chemcraft
     (values in azimuth/defaults.py, the open windows follow by studio.apply_default): «Связи и шаги» (bond_factor,
-    bond_order, common_orientation), «Снимки» (picture_scale, picture_transparent, picture_crop), «Спектры» (ir_style,
+    bond_order, common_orientation), «Снимки» (picture_scale, picture_transparent, picture_crop; the folder of the pictures — pictures_folder,
+    pictures_button, pictures_open, pictures_plot_format, pictures_ask; choose_pictures_folder(path=None), 0.309.0), «Спектры» (ir_style,
     ir_width, ir_scale_on, uv_fwhm); each with reset_buttons[section] «По умолчанию»; the icon of each section at its heading (nav
     {section: QToolButton}, the glyphs of SECTION_ICONS; a row of them over the window till 0.222.26). «Вид модели» (start_scheme — '' «как в
     прошлый раз» or a scheme; quick_atoms), «Единицы» (coordinate_unit, energy_unit), «Программы» (program_paths {kind:
@@ -39,7 +40,8 @@ SECTION_ICONS = {'look': ('palette', 'Оформление'), 'files': ('file-op
                  'view': ('model-look', 'Вид модели'), 'units': ('units', 'Единицы'),
                  'programs': ('programs', 'Программы'), 'all': ('settings-file', 'Все настройки')}
 RESET = {'model': ('bond_factor', 'bond_order_min', 'common_orientation'),
-         'pictures': ('picture_scale', 'picture_transparent', 'picture_crop'),
+         'pictures': ('picture_scale', 'picture_transparent', 'picture_crop', 'pictures_folder', 'pictures_plot_format',
+                      'pictures_ask'),
          'spectra': ('ir_style', 'ir_width', 'ir_scale_on', 'uv_fwhm'),
          'units': ('coordinate_unit', 'energy_unit'), 'view': ('quick_atoms',)}
 EXPORT_MARK = 'azimuth-settings'  # the first key of a file of «Сохранить в файл…»
@@ -278,6 +280,28 @@ class SettingsDialog(QDialog):
         self.picture_crop = self._switch('picture_crop', 'Обрезать снимок по молекуле',
                                          'Выключено — сохраняется всё поле, как на экране')
         form.addRow(self.picture_crop)
+        # the folder of the pictures (azimuth/picture_folder.py, 0.309.0): snapshots and plots go there at once
+        self.pictures_folder = QLabel()
+        self.pictures_folder.setWordWrap(True)
+        self.pictures_folder.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.pictures_button = button(tr('Выбрать…'), lambda: self.choose_pictures_folder())
+        self.pictures_open = button(tr('Открыть'), lambda: self.open_pictures_folder())
+        self.pictures_open.setToolTip(tr('Папка картинок в Finder или Проводнике'))
+        row = QHBoxLayout()
+        row.addWidget(self.pictures_folder, 1)
+        row.addWidget(self.pictures_button)
+        row.addWidget(self.pictures_open)
+        form.addRow(tr('Папка картинок'), row)
+        self._show_pictures_folder()
+        self.pictures_plot_format = self._choice('pictures_plot_format', [
+            ('svg', 'SVG (векторный)'), ('pdf', 'PDF (векторный)'), ('png', 'PNG')])
+        self.pictures_plot_format.setToolTip(tr('В каком формате «Сохранить картинку» кладёт графики в папку картинок'))
+        form.addRow(tr('Графики'), self.pictures_plot_format)
+        self.pictures_ask = self._switch(
+            'pictures_ask', 'Спрашивать, куда сохранять',
+            'Выключено — снимки и картинки графиков сразу ложатся в папку картинок под своим именем и временем; '
+            'включено — каждый раз окно «Сохранить»')
+        form.addRow(self.pictures_ask)
         self._reset_row('pictures', form)
         column.addWidget(box)
 
@@ -563,11 +587,15 @@ class SettingsDialog(QDialog):
         fields = {'bond_factor': self.bond_factor, 'bond_order_min': self.bond_order, 'ir_width': self.ir_width,
                   'uv_fwhm': self.uv_fwhm, 'quick_atoms': self.quick_atoms}
         switches = {'common_orientation': self.common_orientation, 'picture_transparent': self.picture_transparent,
-                    'picture_crop': self.picture_crop, 'ir_scale_on': self.ir_scale_on}
+                    'picture_crop': self.picture_crop, 'ir_scale_on': self.ir_scale_on, 'pictures_ask': self.pictures_ask}
         lists = {'picture_scale': self.picture_scale, 'ir_style': self.ir_style,
+                 'pictures_plot_format': self.pictures_plot_format,
                  'coordinate_unit': self.coordinate_unit, 'energy_unit': self.energy_unit}
         for key in RESET[section]:
             value = defaults.get(key)
+            if key == 'pictures_folder':  # a line of text, not a field
+                self._show_pictures_folder()
+                continue
             widget = fields.get(key) or switches.get(key) or lists.get(key)
             widget.blockSignals(True)
             if key in fields:
@@ -781,6 +809,36 @@ class SettingsDialog(QDialog):
         chosen = self.studio.choose_projects_folder(path, self) if hasattr(self.studio, 'choose_projects_folder') else None
         self._show_projects_folder()
         return chosen
+
+    def choose_pictures_folder(self, path=None):
+        """«Снимки → Папка картинок → Выбрать…» (0.309.0); path — without the window (tests)."""
+        from PySide6.QtWidgets import QFileDialog
+
+        from azimuth import picture_folder
+
+        if path is None:
+            path = QFileDialog.getExistingDirectory(self, tr('Папка картинок'), str(picture_folder.folder()))
+        if not path:
+            return None
+        self.put('pictures_folder', str(path))
+        self._show_pictures_folder()
+        return path
+
+    def open_pictures_folder(self):
+        from azimuth import picture_folder
+
+        try:
+            return picture_folder.open_folder()
+        except OSError as exc:
+            self.studio.error(exc) if hasattr(self.studio, 'error') else None
+            return None
+
+    def _show_pictures_folder(self):
+        from azimuth import picture_folder
+
+        folder = picture_folder.folder()
+        self.pictures_folder.setText(str(folder))
+        self.pictures_folder.setToolTip(str(folder))
 
     def _show_projects_folder(self):
         folder = self.studio.projects_root() if hasattr(self.studio, 'projects_root') else ''

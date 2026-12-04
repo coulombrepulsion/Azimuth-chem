@@ -497,9 +497,17 @@ TEXT_ICONS = {
     'Сохранённые очереди…': 'batches',
     'Очереди…': 'batches',
     'QTAIM для очереди…': 'qtaim-queue',
+    # found by the check of the live window (0.309.0): the QTAIM of a queue (Sextant, the job window), of the marked
+    # molecules (Compass, TopologyPanel), the search of the critical points (Spectrum, «Топология ЭП»)
+    'QTAIM для всех': 'qtaim-queue',
+    'QTAIM отмеченных молекул': 'qtaim-queue',
+    'Найти критические точки': 'target',
     'Прозрачный фон': 'transparent',
     'Развернуть входной файл': 'expand',  # «Вид» Секстанта
     'Результат в Спектре': 'spectrum',
+    'К результату в Спектре': 'spectrum',  # the corner of the card of Sextant (0.309.0)
+    'Акцептор': 'orbital-model',  # the page «NBO» of Compass (0.309.0)
+    'Заряды NBO на модели': 'charges',
     'Открыть шаги расчёта…': 'open-steps',
     'Пакетный расчёт…': 'queue',  # the panel of the molecules of the project
     'Бейдеровский анализ проекта': 'bader-project',
@@ -581,6 +589,7 @@ TEXT_ICONS = {
     # «Правка» of Sextant — the editor of the input
     'Найти…': 'search',
     'Найти в CCCBDB': 'search',  # the measured values of a molecule (Spectrum, «Опыт»)
+    'Искать снова': 'search-again',  # «Опыт»: nothing found, or a page without values (0.309.0)
     'Заменить…': 'swap',
     'Перейти к строке…': 'forward',
     'Закомментировать / раскомментировать': 'edit',

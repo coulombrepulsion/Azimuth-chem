@@ -1,5 +1,25 @@
 # What’s new — Quail’s notes
 
+## 0.309.0 — 4 December 2026
+
+### Program
+
+- ### 0.309.0 — The pictures folder
+
+Snapshots of the model and pictures of plots now go straight into «Documents/Azimuth/Pictures» — no save window. It opens from the snapshot menu; another folder, the format of plots or the save window again — in «Settings → Snapshots».
+
+### Compass
+
+- ### 0.309.0 — NBO right in Compass
+
+The left panel of a result has an «NBO» page: the natural bond orbitals and the E(2) interactions can be computed and shown on the model without going to Spectrum. And the tree of surfaces has branch lines.
+
+### Spectrum
+
+- ### 0.309.0 — «Experiment» searches by itself
+
+The «Experiment» tab looks for the measured data of the molecule as soon as it is opened, with an animation; if there are none, it says so in the middle of the tab.
+
 ## 0.308.0 — 4 December 2026
 
 ### Compass

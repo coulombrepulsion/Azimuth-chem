@@ -21,6 +21,8 @@ A fifth page «Конформеры» (load_conformers(rows, source): (Molecule,
 None) per conformer, the lowest first) — its tab is shown only once a search has found conformers; the chosen one is on
 the model (conformerChanged(row)), «Взять этот конформер» (conformerAdoptRequested). With the tab the drawer is
 WIDE px wide, so five tabs fit.
+«NBO» after «QTAIM» (nbo_host, filled by modules/compass/panels/nbo_page.py, 0.309.0) — offered while the result has an
+analysis of NBO or orbitals to compute it from (set_nbo_on).
 «Поверхности» is a page of its own between «Орбитали» and «QTAIM» (surfaces_host); the model moves right by
 half the width of the drawer while it is open (viewer.set_inset, modules/compass/actions/trajectory_actions.py).
 The pages are chosen in a drop-down list (PageChooser, under the name tab_bar) that offers only the pages with
@@ -66,7 +68,7 @@ def conformer_delta(kcal):
 WIDTH = 372  # four pages (was 296); a list of the pages, not tabs — the width of before
 WIDE = 468  # with the tab «Конформеры»
 EXTRA_TAB = 96  # the drawer grows by this much for each extra tab shown («Конформеры»)
-PAGES = ('steps', 'modes', 'orbitals', 'surfaces', 'aim', 'conformers', 'overlays')  # no «Структуры» — the list of
+PAGES = ('steps', 'modes', 'orbitals', 'surfaces', 'aim', 'nbo', 'conformers', 'overlays')  # no «Структуры» — the list of
 # the project; 'overlays' — «На модели» of a crystal (panels/crystal_overlays.py)
 DENSITY_PAGES = ('orbitals', 'surfaces', 'aim')  # the pages of the orbitals of the result
 MODE_MS = 40  # a frame of the vibration on the model
@@ -239,7 +241,7 @@ class TrajectoryDrawer(QFrame):
         # a drop-down list of the pages instead of the row of tabs (the user's wish), only those with something
         # in them; the drawer keeps its width
         self.tab_bar = PageChooser(self._has_content)
-        for title in (tr('Оптимизация'), tr('Частоты'), tr('Орбитали'), tr('Поверхности'), tr('QTAIM'), tr('Конформеры'),
+        for title in (tr('Оптимизация'), tr('Частоты'), tr('Орбитали'), tr('Поверхности'), tr('QTAIM'), tr('NBO'), tr('Конформеры'),
                       tr('На модели')):
             self.tab_bar.addTab(title)
         column.addWidget(self.tab_bar)
@@ -312,6 +314,10 @@ class TrajectoryDrawer(QFrame):
         self.orbitals_host, self.orbitals_message = self._host_page(tr('В результате этой вкладки нет орбиталей.'))
         self.surfaces_host, self.surfaces_message = self._host_page(tr('В результате этой вкладки нет орбиталей.'))
         self.aim_host, self.aim_message = self._host_page(tr('QTAIM считается по орбиталям результата — в этой вкладке их нет.'))
+        # the natural bond orbitals of the result on the model (panels/nbo_page.py, 0.309.0)
+        self.nbo_host, self.nbo_message = self._host_page(tr('В результате этой вкладки нет NBO: нужен вывод с анализом '
+                                                             'NBO или орбитали результата (Molden, fchk, .gbw).'))
+        self.nbo_on = False
         self.pages.addWidget(self._conformers_page())
         self.overlays_on = False  # a crystal is shown: the page «На модели» is offered
         self.overlays_widget = None
@@ -613,7 +619,8 @@ class TrajectoryDrawer(QFrame):
         if name != 'modes':
             self.set_mode_playing(False)
         titles = {'steps': self.steps_title, 'modes': tr('Колебания'), 'orbitals': tr('Электронная плотность'),
-                  'surfaces': tr('Электронная плотность'), 'aim': tr('Электронная плотность'), 'conformers': tr('Конформеры'),
+                  'surfaces': tr('Электронная плотность'), 'aim': tr('Электронная плотность'),
+                  'nbo': tr('Натуральные орбитали связей'), 'conformers': tr('Конформеры'),
                   'overlays': tr('На модели')}
         self.title.setText(titles[name])
         self.density_status.setVisible(name in DENSITY_PAGES and bool(self.density_status.text()))
@@ -711,7 +718,17 @@ class TrajectoryDrawer(QFrame):
             return bool(getattr(self, 'conformers', ()))
         if name == 'overlays':
             return bool(getattr(self, 'overlays_on', False))
+        if name == 'nbo':
+            return bool(getattr(self, 'nbo_on', False))
         return True
+
+    def set_nbo_on(self, on):
+        """Offer the page «NBO» (the result has an analysis of NBO or orbitals to compute it from) or not; leaving it
+        when it goes."""
+        self.nbo_on = bool(on)
+        self.tab_bar.refresh()
+        if not self.nbo_on and self.page() == 'nbo':
+            self.set_page(self.best_page())
 
     # -- «На модели» of a crystal -----------------------------------------------------------
     def set_overlays(self, widget):

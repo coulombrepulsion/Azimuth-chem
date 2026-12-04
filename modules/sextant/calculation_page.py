@@ -428,6 +428,10 @@ def calculation_page(self):
     calc_layout.removeWidget(calc_title)
     calc_title.deleteLater()
     self.to_compass_button = icon_button(tr('К молекуле в Компасе'), lambda: self.navigate(0), 'back')
+    # and to its result in Spectrum, when the tab has one (the owner, 2026-12-04: «в Секстанте после расчета сейчас
+    # надпись перейти в Компас, но в спектр кнопки нет»; 0.309.0)
+    self.to_spectrum_button = icon_button(tr('К результату в Спектре'), lambda: self.navigate(2), 'spectrum')
+    self.to_spectrum_button.hide()
     calc_row = QHBoxLayout()
     calc_row.setSpacing(0)  # the gap after the picture is its own (it folds with it), 16 before the arrow
     self.calc_thumb = MoleculeThumb()
@@ -470,7 +474,12 @@ def calculation_page(self):
     info.addWidget(self.time_estimate)  # from under the settings — the card had empty room
     calc_row.addLayout(info, 1)
     calc_row.addSpacing(16)
-    calc_row.addWidget(self.to_compass_button, 0, Qt.AlignmentFlag.AlignTop)
+    arrows = QVBoxLayout()  # the corner: to Compass, under it to Spectrum
+    arrows.setSpacing(6)
+    arrows.addWidget(self.to_compass_button)
+    arrows.addWidget(self.to_spectrum_button)
+    arrows.addStretch(1)
+    calc_row.addLayout(arrows)
     calc_layout.addLayout(calc_row)
     self.batch_banner = self.batch_tool.build_batch_banner()  # the queue chosen — seen in the card of the
     # calculation
@@ -579,10 +588,27 @@ def calculation_page(self):
             self.until = time.monotonic() + (PictureFold.MS + 120) / 1000
             self.timer.start()
 
+        def room(self, need):
+            """The height the column really gives the card asking for need (its lines may ask more than the column has
+            room for — a window of 700 px on GitHub: they asked 437, the column gave 417). The card glided to what its
+            lines asked and, let go, back down to what it got (397 → 437 → 417): it glides to what it gets instead."""
+            holder = self.card.parentWidget()
+            if holder is None or holder.layout() is None:
+                return need
+            now = self.card.height()
+            self.card.setMinimumHeight(0)
+            self.card.setMaximumHeight(need)  # as FitHeight will set it
+            holder.layout().invalidate()
+            holder.layout().activate()
+            got = self.card.height()
+            self.card.setFixedHeight(now)
+            holder.layout().activate()
+            return min(need, got) if got > 0 else need
+
         def step(self):
             import time
 
-            need = self.need() if self.target is None else self.target
+            need = self.room(self.need()) if self.target is None else self.target
             now = self.card.height()
             if now != need:
                 way = need - now

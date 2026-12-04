@@ -106,12 +106,21 @@ def save(widget, path, title=''):
 
 
 def ask(parent, name, table=False, title=None):
-    """Where to put the picture (or, table, the picture or the table); -> path or None."""
+    """Where to put the picture (or, table, the picture or the table); -> path or None. 0.309.0: a picture goes into the
+    folder of the pictures of Azimuth at once (azimuth/picture_folder.py), in the format of «Настройки → Снимки»;
+    the window — when a table may be chosen too, or «Спрашивать, куда сохранять» is on (it starts in that folder)."""
     from PySide6.QtWidgets import QFileDialog
 
+    from azimuth import picture_folder
     from azimuth.i18n import tr
 
+    if not table and not picture_folder.ask_each_time():
+        path = picture_folder.target(name, picture_folder.plot_suffix())
+        picture_folder.announce(parent, path)
+        return str(path)
     name = Path(str(name))
+    if not name.is_absolute():
+        name = picture_folder.folder() / name.name
     if name.suffix.lower() == '.png':  # the vector picture first (0.308.0)
         name = name.with_suffix(DEFAULT)
     path, _ = QFileDialog.getSaveFileName(parent, tr(title or TITLE), str(name), FILTER_TABLE if table else FILTER)
