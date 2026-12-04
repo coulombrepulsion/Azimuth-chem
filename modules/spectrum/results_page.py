@@ -470,6 +470,7 @@ def results_page(self):
     self.result_tabs.currentChanged.connect(self.topology_shown)  # the points kept, when it is opened
     self.result_tabs.currentChanged.connect(self.deloc_shown)  # the indices kept, when it is opened
     self.result_tabs.currentChanged.connect(self.field_shown)  # the last map and profile kept
+    self.result_tabs.currentChanged.connect(self.nbo_shown)  # «NBO (Азимут)»: computed when the tab is opened
     # the tables and plots of the analysis live in Spectrum — the detailed table of the critical points (the
     # short list stays next to the model) and the plot of NCI (it was a window over Compass)
     from modules.compass.view.nci_plot import NciPanel

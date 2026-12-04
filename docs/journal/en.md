@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.307.0 — 4 December 2026
+
+### Sextant
+
+- ### 0.307.0 — NBO without the NBO program, right from the calculation
+
+«Properties and output» has «NBO (Azimuth)»: the calculation runs as usual, and Azimuth does the natural bond orbital analysis itself as soon as you open the «NBO» tab in Spectrum. Azimuth's own NBO is also checked against the example of the manual of the NBO program — the charges agree to the fifth digit.
+
 ## 0.306.1 — 4 December 2026
 
 ### Compass

@@ -1018,7 +1018,7 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **Relativistic corrections** – DKH2, ZORA or X2C (ORCA; Gaussian – DKH2). Sextant substitutes the recontracted basis set itself: def2-TZVP becomes DKH-def2-TZVP, ZORA-def2-TZVP or x2c-TZVPall; heavy atoms (Rb–Rn, Ac–Lr) with DKH and ZORA get all-electron SARC.
 - **Basis sets by element** – a basis set of its own for some elements, for example `Fe=def2-TZVP; Cl=def2-SVP`; the other atoms take the basis set of the calculation.
 - **Initial guess** – the orbitals of a previous ORCA calculation (MORead) or, without them, how the SCF starts (0.250.0): the default start of ORCA (PModel), the Hückel method, atoms (PAtom) or the core only (HCore). The default is almost always the best; HCore is the crudest and may converge to another solution – this is how the ways to start the SCF are compared.
-- **Properties and output** – charges (Mulliken, Hirshfeld, NBO), orbitals in the output.
+- **Properties and output** – charges (Mulliken, Hirshfeld, NBO – the NBO program is needed), orbitals in the output. «NBO (Azimuth, without the NBO program)» (0.307.0): ORCA and Gaussian compute as usual (Gaussian with its orbitals in the output), and Azimuth itself does the NBO analysis from the orbitals of the result – the «NBO» tab of Spectrum computes it as soon as it is opened.
 
 Theory – in the Atlas: [«Solvent models»](https://www.azimuth-chem.com/atlas/?lang=en#solv), [«Intermolecular interactions»](https://www.azimuth-chem.com/atlas/?lang=en#disp), [«Heavy elements»](https://www.azimuth-chem.com/atlas/?lang=en#rel).
 

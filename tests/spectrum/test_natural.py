@@ -135,3 +135,25 @@ def test_no_three_centre_bonds_in_a_conjugated_ring():
     (part,) = natural_bonds.analyse(read_orbitals(text)).parts
     kinds = [x.kind for x in part.orbitals.values()]
     assert kinds.count('3C') == 0 and kinds.count('BD') == 18 and kinds.count('LP') == 2
+
+
+def test_methylamine_as_the_manual_of_nbo():
+    # a split-valence basis (3-21G): Rydberg NAOs — the numbers of the sample output of the manual of NBO (CH3NH2,
+    # RHF/3-21G, the same geometry; here ORCA 6.0.1)
+    o = orbitals('nbo/methylamine_rhf_321g.molden.input')
+    npa = natural.analyse(o)
+    assert npa.charges == pytest.approx((-0.44588, -0.89847, 0.18579, 0.21898, 0.21898, 0.36030, 0.36030), abs=2e-5)
+    nitrogen = {n.label: n.occupancy for n in npa.naos if n.atom == 1}
+    assert nitrogen['Val( 2s)'] == pytest.approx(1.43044, abs=1e-4)
+    assert nitrogen['Ryd( 3p)'] == pytest.approx(0.00108 + 0.00186 + 0.00067, abs=1e-4)
+    (part,) = natural_bonds.analyse(o, npa).parts
+    by = {nbo.label(x, npa.symbols): x for x in part.orbitals.values()}
+    assert by['LP(1) N2'].occupancy == pytest.approx(1.97846, abs=2e-5)
+    bond = by['BD(1) C1–N2']
+    assert bond.occupancy == pytest.approx(1.99839, abs=5e-5)
+    assert [c.share for c in bond.centers] == pytest.approx([40.06, 59.94], abs=0.01)
+    assert bond.centers[1].hybrid == 'sp2.26'
+    e2 = {(nbo.label(part.orbitals[i.donor], npa.symbols), nbo.label(part.orbitals[i.acceptor], npa.symbols)): i.e2
+          for i in part.interactions}
+    assert e2[('LP(1) N2', 'BD*(1) C1–H3')] == pytest.approx(7.98, abs=0.05)
+    assert e2[('LP(1) N2', 'BD*(1) C1–H4')] == pytest.approx(1.51, abs=0.02)

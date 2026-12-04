@@ -59,7 +59,7 @@
 
 from azimuth.core import (
     QM_TASKS, BASIS_TABLE, CDA_TASK, FIELD_TASK, MD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
-    calculation_title, file_base,
+    NBO_HERE_MARK, calculation_title, file_base,
     orca_input, program_names,
     validate_constraints,
 )
@@ -190,8 +190,8 @@ def gaussian_input(molecule, calculation, constraints=()):
         population = 'Pop=NBO'
     elif c.population == 'hirshfeld':
         population = 'Pop=Hirshfeld'
-    else:
-        population = 'Pop=Full GFInput' if c.orbitals else ''
+    else:  # «NBO (Азимут)»: the orbitals printed (Spectrum computes the NBO from them)
+        population = 'Pop=Full GFInput' if c.orbitals or c.population == 'nbo_azimuth' else ''
     route = ' '.join(filter(None, (
         f'#P {method}/{basis}',
         task,
@@ -207,7 +207,8 @@ def gaussian_input(molecule, calculation, constraints=()):
         ' '.join(c.extra.split()),
     )))
     text = (
-        f'%nprocshared={c.cores}\n%mem={c.memory_mb * c.cores}MB\n{route}\n\n{calculation_title(molecule, c, "gaussian")}\n\n'
+        f'%nprocshared={c.cores}\n%mem={c.memory_mb * c.cores}MB\n{route}\n\n{calculation_title(molecule, c, "gaussian")}'
+        f'{" (" + NBO_HERE_MARK + ")" if c.population == "nbo_azimuth" else ""}\n\n'
         f'{c.charge} {c.multiplicity}\n{_atoms(molecule, c, "gaussian")}\n\n'
     )
     if fixed or scan:

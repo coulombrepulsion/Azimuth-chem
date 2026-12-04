@@ -1020,7 +1020,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 - **相对论校正**——DKH2、ZORA 或 X2C（ORCA；Gaussian 为 DKH2）。六分仪会自动替换为重新收缩的基组：def2-TZVP 变为 DKH-def2-TZVP、ZORA-def2-TZVP 或 x2c-TZVPall；使用 DKH 和 ZORA 时，重原子（Rb–Rn、Ac–Lr）使用全电子 SARC 基组。
 - **按元素指定基组**——为某些元素指定单独的基组，例如 `Fe=def2-TZVP; Cl=def2-SVP`；其余原子使用计算的基组。
 - **初始猜测**——先前 ORCA 计算的轨道（MORead），或在没有这些轨道时 SCF 如何开始（0.250.0）：ORCA 的默认初猜（PModel）、Hückel 方法、原子（PAtom）或仅芯哈密顿量（HCore）。默认初猜几乎总是最好的；HCore 最粗糙，可能收敛到另一个解——比较 SCF 起点的不同方式正是这样做的。
-- **性质与输出**——电荷（Mulliken、Hirshfeld、NBO）、在输出中打印轨道。
+- **性质与输出**——电荷（Mulliken、Hirshfeld、NBO——需要 NBO 程序）、在输出中打印轨道。“NBO（Azimuth，无需 NBO 程序）”（0.307.0）：ORCA 和 Gaussian 照常计算（Gaussian 在输出中打印轨道），NBO 分析由 Azimuth 根据结果的轨道自行完成——光谱的“NBO”选项卡一打开就会计算。
 
 理论——见图谱：[“溶剂模型”](https://www.azimuth-chem.com/atlas/?lang=zh#solv)、[“分子间相互作用”](https://www.azimuth-chem.com/atlas/?lang=zh#disp)、[“重元素”](https://www.azimuth-chem.com/atlas/?lang=zh#rel)。
 

@@ -11,3 +11,8 @@ Source: the cclib test data, https://github.com/cclib/cclib, folder `data/NBO/ba
 | `dvb_sp.out`, `dvb_sp.inp`, `dvb_sp_un.out`, `dvb_sp_un.inp` | the same names (whole files) | the ORCA 5.0.4 outputs of those two runs with the basis and the orbitals printed (`print[p_basis] 2`, `print[p_mos] 1`): the wavefunction NBO 7 analysed — the oracle of the NBO computed here (tests/spectrum/test_natural.py) |
 
 Used by tests/spectrum/test_nbo.py, tests/spectrum/test_natural.py and the tab «NBO» of Spectrum (tests/gui/test_gui_spectrum.py).
+
+`methylamine_rhf_321g.inp`, `methylamine_rhf_321g.molden.input` — methylamine RHF/3-21G at the geometry of the example
+of the manual of NBO (nbo.chem.wisc.edu/nboman.pdf, the sample output CH3NH2), run here with ORCA 6.0.1 (orca_2mkl):
+the oracle of the Rydberg part of the NAOs computed here — the natural charges, the N lone pair and the C–N bond, E(2)
+printed in that manual (tests/spectrum/test_natural.py).

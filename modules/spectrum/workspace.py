@@ -317,6 +317,11 @@ class SpectrumWorkspace:
             self.deloc_panel.show_result()
         if hasattr(self, 'nbo_panel'):  # «! NBO», «Pop=NBO» read; or computed here by the orbitals (natural_bonds.py)
             self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(text, self.result_orbitals() is not None))
+            from azimuth.core import NBO_HERE_MARK
+
+            # «NBO (Азимут)» of Sextant: computed by itself when the tab is opened (nbo_shown)
+            self.nbo_auto = NBO_HERE_MARK in (text or '') and self.nbo_panel.compute_button.isVisibleTo(self.nbo_panel)
+            self.nbo_shown(self.result_tabs.currentIndex())
         self.dos_shown(self.result_tabs.currentIndex())
         geometry = self.result_geometry()
         self.field_panel.set_atoms(len(geometry.atoms) if geometry is not None else 1,
@@ -346,6 +351,7 @@ class SpectrumWorkspace:
     nbo_select = _analyses.nbo_select
     nbo_computed = _analyses.nbo_computed
     nbo_on_model = _analyses.nbo_on_model
+    nbo_shown = _analyses.nbo_shown
 
     def result_orbitals(self):
         """Where the orbitals of the shown result are: a Molden/fchk file, the output itself or an ORCA .gbw."""
@@ -447,6 +453,7 @@ class SpectrumWorkspace:
         self.result_tabs.setTabVisible(self.deloc_tab, False)
         if hasattr(self, 'nbo_panel'):
             self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(''))
+            self.nbo_auto = False
         self.dos_panel.clear()
         if hasattr(self, 'density_tool'):
             self.density_tool.update_density_button()

@@ -254,7 +254,12 @@ GUESS_FILE = 'start-orbitals.gbw'  # the copy of the orbitals to start from, in 
 TDDFT_STATES = 10
 # convergence of the SCF and population analyses (names shown in «Дополнительные настройки…»)
 SCF_LEVELS = {'normal': 'Обычная', 'tight': 'Строгая (Tight)', 'verytight': 'Очень строгая (VeryTight)'}
-POPULATIONS = {'mulliken': 'Малликен (по умолчанию)', 'hirshfeld': 'Хиршфельд', 'nbo': 'NBO (нужна программа NBO)'}
+POPULATIONS = {'mulliken': 'Малликен (по умолчанию)', 'hirshfeld': 'Хиршфельд', 'nbo': 'NBO (нужна программа NBO)',
+               'nbo_azimuth': 'NBO (Азимут, без программы NBO)'}
+# 0.307.0: «NBO (Азимут)» — no keyword for the program; the input carries this mark (ORCA: a comment line, Gaussian:
+# the title), the output echoes it, and Spectrum computes the NBO from the orbitals of the result by itself
+# (modules/spectrum/analysis/natural_bonds.py) when its tab «NBO» is opened
+NBO_HERE_MARK = 'Azimuth: NBO'
 # empirical dispersion: key -> ORCA keyword (the other programs: modules/sextant/inputs.py)
 DISPERSIONS = {'': '', 'D3BJ': 'D3BJ', 'D3ZERO': 'D3ZERO', 'D4': 'D4'}  # + D3 with zero damping, «D3(0)»
 SOLVENT_MODELS = ('cpcm', 'smd')  # SMD — for solvation free energies (ORCA, Gaussian)
@@ -884,6 +889,8 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
     charge, mult = (c.qm_charge, c.qm_mult) if layers else (c.charge, c.multiplicity)
     return (
         f'# {calculation_title(molecule, c)}\n! {keywords}\n'
+        + (f'# {NBO_HERE_MARK} (the natural bond orbitals computed by Azimuth from the orbitals)\n'
+           if c.population == 'nbo_azimuth' else '') +
         f'%pal nprocs {c.cores} end\n%maxcore {c.memory_mb}\n' + (blocks and '\n' + blocks) + '\n'
         f'* xyz {charge} {mult}\n' + coordinate_lines(molecule, c) + '\n*\n'
     ) + (nmr_couplings_block(molecule) if couplings else '')

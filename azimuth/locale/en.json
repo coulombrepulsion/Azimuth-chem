@@ -7411,5 +7411,6 @@
   "В выводе нет анализа NBO — его можно посчитать здесь по орбиталям результата («Посчитать NBO по орбиталям»).": "The output has no NBO analysis — it can be computed here from the orbitals of the result («Compute NBO from the orbitals»).",
   "Орбиталь NBO, выбранная в таблице (у взаимодействия — донор), поверхностью на модели Компаса": "The NBO chosen in the table (of an interaction — the donor) as a surface on the model of Compass",
   "Акцептор на модели": "Acceptor on the model",
-  "NBO (посчитано Азимутом)": "NBO (computed by Azimuth)"
+  "NBO (посчитано Азимутом)": "NBO (computed by Azimuth)",
+  "NBO (Азимут, без программы NBO)": "NBO (Azimuth, without the NBO program)"
 }

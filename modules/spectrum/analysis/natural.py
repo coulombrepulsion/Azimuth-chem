@@ -11,8 +11,10 @@ the NBO program: the natural charges and electron configurations of any result w
     O = W (W S W)^−1/2 (the occupancy-weighted symmetric orthogonalization, OWSO: the well occupied orbitals change
     least) — in NBO 5–7 the cores first and the valence orbitals, made orthogonal to them, after (scheme 'nbo7', by
     default: divinylbenzene as NBO 7.0.10 to 1e-5 e), in NBO 3.1 the whole NMB at once ('nbo3': water as NBO 3.1 of
-    Gaussian 16 to 1e-5 e; the two differ by 0.004 e); the rest — the natural Rydberg basis (NRB) — is first made orthogonal to the NMB (Gram–Schmidt) and then
-    among itself by OWSO with its occupancies. In the orthonormal set so made, the averaged blocks of P are
+    Gaussian 16 to 1e-5 e; the two differ by 0.004 e); the rest — the natural Rydberg basis (NRB) — is first made
+    orthogonal to the NMB (Gram–Schmidt), its natural character restored (its m-averaged atomic blocks diagonalized
+    again) and then made orthogonal among itself by OWSO with those occupancies (methylamine RHF/3-21G: the natural
+    charges of the manual of NBO to 1e-5 e). In the orthonormal set so made, the averaged blocks of P are
     diagonalized once more (the «restoration of natural character»): the NAOs and their occupancies, which add up to N.
     The natural population of an atom is the sum of the occupancies of its NAOs, its natural charge Z_A − that (Z_A
     effective with an ECP: the electrons of the core are not counted, as NBO). An open shell: the NAOs of the total
@@ -179,6 +181,27 @@ def _blocks(groups, p, s):
     return np.array(columns).T, np.array(occupancies), keys
 
 
+def _restored(vectors, keys, p, s):
+    """The columns (one per m of an (atom, l) group, in the order of keys) made natural again within each group: the
+    m-averaged blocks of P and S over them diagonalized (_blocks); the same number of columns, in the same order of
+    groups, and their occupancies."""
+    groups, count = {}, {}
+    for position, key in enumerate(keys):
+        k = count.get(key, 0) % (2 * key[1] + 1)
+        count[key] = count.get(key, 0) + 1
+        groups.setdefault(key, [[] for _ in range(2 * key[1] + 1)])[k].append(position)
+    t, w, order = _blocks(groups, vectors.T @ p @ vectors, vectors.T @ s @ vectors)
+    where = {}
+    for column, key in enumerate(order):
+        where.setdefault(key, []).append(column)
+    used, take = {}, []
+    for key in keys:
+        k = used.get(key, 0)
+        used[key] = k + 1
+        take.append(where[key][k])
+    return vectors @ t[:, take], w[take]
+
+
 def _fock(orbital_set, s):
     """F = S C ε Cᵀ S of the α (or restricted) orbitals — all of them, the empty ones too; None when the file lists
     only some (the occupied ones of MOPAC)."""
@@ -250,8 +273,10 @@ def analyse(orbital_set, scheme='nbo7'):
     rydberg = t1[:, ~nmb]
     if rydberg.shape[1]:
         rydberg = rydberg - minimal @ (minimal.T @ s @ rydberg)
-        norm = np.einsum('ij,jk,ki->i', rydberg.T, s, rydberg)
-        occupancy = np.einsum('ij,jk,ki->i', rydberg.T, p, rydberg) / np.clip(norm, 1e-14, None)
+        # their natural character restored before the OWSO: the m-averaged blocks of each atom and l diagonalized
+        # again, the occupancies the weights (with the plain ⟨r|P|r⟩ the charges of methylamine RHF/3-21G were off
+        # those of the manual of NBO by 1e-3 e; so they are as printed there)
+        rydberg, occupancy = _restored(rydberg, [keys1[k] for k in np.flatnonzero(~nmb)], p, s)
         rydberg = _owso(rydberg, s, occupancy)
     n = np.zeros_like(t1)
     n[:, nmb], n[:, ~nmb] = minimal, rydberg

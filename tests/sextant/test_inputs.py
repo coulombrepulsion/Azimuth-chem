@@ -203,6 +203,13 @@ def test_advanced_settings_in_every_program():
     td = orca_input(WATER, Calculation(task=TDDFT, states=25))
     assert '%tddft\n  nroots 25\nend\n' in td
     assert 'NBO' in orca_input(WATER, Calculation(population='nbo')).splitlines()[1]
+    # «NBO (Азимут)»: no NBO for the program, the mark for Spectrum; Gaussian prints its orbitals
+    here = orca_input(WATER, Calculation(population='nbo_azimuth')).splitlines()
+    assert 'NBO' not in here[1].split() and here[2].startswith('# Azimuth: NBO')
+    from modules.sextant.inputs import gaussian_input
+
+    text = gaussian_input(WATER, Calculation(population='nbo_azimuth'))
+    assert 'Pop=Full GFInput' in text and '(Azimuth: NBO)' in text
     g = inputs.gaussian_input(WATER, adv, (('B', (0, 1)),))
     route = g.splitlines()[2]
     assert route == ('#P B3LYP/def2SVP Opt=(TS,CalcFC,NoEigenTest,Tight,MaxCycles=150,ModRedundant) Freq SCF=VeryTight '

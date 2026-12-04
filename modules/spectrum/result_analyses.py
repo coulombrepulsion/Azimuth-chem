@@ -224,3 +224,14 @@ def nbo_on_model(self, part, number, symbols):
         return False
     drawer.orbitals_table.selectRow(index)
     return drawer.show_orbital()
+
+
+def nbo_shown(self, index):
+    """The tab «NBO» opened for a result of «NBO (Азимут)» of Sextant (azimuth.core.NBO_HERE_MARK in its output): the
+    NBO computed from its orbitals at once, without «Посчитать NBO по орбиталям» (once per result)."""
+    if index != getattr(self, 'nbo_tab', -1) or not getattr(self, 'nbo_auto', False):
+        return None
+    if not self.result_tabs.isTabVisible(index):
+        return None
+    self.nbo_auto = False
+    return self.nbo_panel.compute()

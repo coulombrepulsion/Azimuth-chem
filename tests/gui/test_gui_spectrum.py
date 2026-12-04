@@ -1461,3 +1461,11 @@ def test_nbo_computed_here(window, app, tmp_path):
     panel.interactions.selectRow(0)
     assert panel.acceptor_button.isVisibleTo(panel) and panel.chosen_number('acceptor') == 37
     assert panel.show_on_model('acceptor') and 'BD*(2) C1–C3' in window.surface_source['title']
+    # «NBO (Азимут)» of Sextant: the mark in the output — the tab computes the NBO itself when it is opened
+    marked = tmp_path / 'dvb_marked.out'
+    marked.write_text(path.read_text(encoding='utf-8').replace('! rks b3lyp', '# Azimuth: NBO\n! rks b3lyp', 1),
+                      encoding='utf-8')
+    window.display_output(marked.read_text(encoding='utf-8'), marked.name, False, str(marked))
+    assert panel.analysis is None and window.nbo_auto
+    tabs.setCurrentIndex(window.nbo_tab)
+    assert panel.analysis is not None and panel.interactions.item(0, 2).text() == '23.46' and not window.nbo_auto
