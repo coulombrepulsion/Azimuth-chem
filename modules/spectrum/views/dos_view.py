@@ -277,8 +277,8 @@ class DosPanel(QWidget):
         return data
 
     def choose_export(self):
-        path, _ = QFileDialog.getSaveFileName(self, tr('Экспорт плотности состояний'), str(Path.home() / 'dos.png'),
-                                              tr('PNG (*.png);;SVG (*.svg);;CSV (*.csv)'))
+        path, _ = QFileDialog.getSaveFileName(self, tr('Экспорт плотности состояний'), str(Path.home() / 'dos.svg'),
+                                              tr('SVG (*.svg);;PDF (*.pdf);;PNG (*.png);;CSV (*.csv)'))
         if path:
             self.export(Path(path))
         return path

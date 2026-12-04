@@ -393,7 +393,7 @@ class ReactionWindow(QWidget):
         self.save_button = QPushButton(tr('Сохранить диаграмму…'))
         self.save_button.clicked.connect(self.choose_save)
         self.picture_button = QPushButton(tr('Картинка или таблица…'))
-        self.picture_button.setToolTip(tr('PNG или SVG — рисунок, CSV — таблица'))
+        self.picture_button.setToolTip(tr('SVG, PDF или PNG — рисунок, CSV — таблица'))
         self.picture_button.clicked.connect(self.choose_export)
         self.copy_button = QPushButton(tr('Копировать таблицу'))
         self.copy_button.clicked.connect(self.copy)
@@ -747,7 +747,7 @@ class ReactionWindow(QWidget):
         path = Path(path)
         if self.result is None:
             raise ValueError(tr('Нечего сохранять: диаграмма пуста.'))
-        if path.suffix.lower() in ('.png', '.svg'):
+        if path.suffix.lower() in ('.png', '.svg', '.pdf'):
             with picture_export.on_white(self.view):
                 return self._save_picture(path)
         return self._save_picture(path)
@@ -757,14 +757,23 @@ class ReactionWindow(QWidget):
         if suffix == '.png':
             if not self.picture().save(str(path)):
                 raise OSError(tr('Не удалось сохранить PNG.'))
-        elif suffix == '.svg':
-            from PySide6.QtSvg import QSvgGenerator
-
+        elif suffix in ('.svg', '.pdf'):  # vectors (PDF — 0.308.0)
             size = QSize(max(self.view.width(), 900), max(self.view.height(), 520))
-            device = QSvgGenerator()
-            device.setFileName(str(path))
-            device.setSize(size)
-            device.setViewBox(QRectF(0, 0, size.width(), size.height()))
+            if suffix == '.svg':
+                from PySide6.QtSvg import QSvgGenerator
+
+                device = QSvgGenerator()
+                device.setFileName(str(path))
+                device.setSize(size)
+                device.setViewBox(QRectF(0, 0, size.width(), size.height()))
+            else:
+                from PySide6.QtCore import QMarginsF, QSizeF
+                from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter
+
+                device = QPdfWriter(str(path))
+                device.setResolution(72)
+                device.setPageLayout(QPageLayout(QPageSize(QSizeF(size.width(), size.height()), QPageSize.Unit.Point),
+                                                 QPageLayout.Orientation.Portrait, QMarginsF(0, 0, 0, 0)))
             device.setTitle(tr('Диаграмма реакции'))
             painter = QPainter(device)
             if not painter.isActive():
@@ -774,7 +783,7 @@ class ReactionWindow(QWidget):
         elif suffix == '.csv':
             self.save_table(path)
         else:
-            raise ValueError(tr('Поддерживаются PNG, SVG и CSV.'))
+            raise ValueError(tr('Поддерживаются SVG, PDF, PNG и CSV.'))
 
     def save_table(self, path):
         header, body = self.table()
@@ -825,8 +834,8 @@ class ReactionWindow(QWidget):
                 quill.warning(self, tr('Не удалось выполнить действие'), str(exc))
 
     def choose_export(self):
-        path, _ = QFileDialog.getSaveFileName(self, tr('Экспорт диаграммы реакции'), str(Path.home() / 'reaction.png'),
-                                              tr('PNG (*.png);;SVG (*.svg);;CSV (*.csv)'))
+        path, _ = QFileDialog.getSaveFileName(self, tr('Экспорт диаграммы реакции'), str(Path.home() / 'reaction.svg'),
+                                              tr('SVG (*.svg);;PDF (*.pdf);;PNG (*.png);;CSV (*.csv)'))
         if path:
             try:
                 self.save_picture(path)

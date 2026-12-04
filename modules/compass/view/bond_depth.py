@@ -142,11 +142,18 @@ def draw_model(view, painter, points, colors):
         ratio = device_ratio * (0.75 if fair else 0.5)
     else:
         ratio = device_ratio
+    if getattr(view, 'vector_export', False):  # SVG / PDF: the model as vectors (vector_model.py, 0.308.0)
+        from modules.compass.view import vector_model
+
+        spheres, rods = model_scene(view, points, colors, 1.0)
+        vector_model.draw(painter, spheres, rods)
+        return
     spheres, rods = model_scene(view, points, colors, ratio)
     width, height = ceil(view.width() * ratio), ceil(view.height() * ratio)
     supersample = 1 if ratio >= 2 or fast else 2
     engine = getattr(view, 'engine', 'raster')
-    key = (width, height, supersample, tuple(spheres), tuple(rods), engine)
+    occlusion = bool(defaults.get('model_occlusion'))
+    key = (width, height, supersample, tuple(spheres), tuple(rods), engine, occlusion)
     cached = getattr(view, '_model_image', None)
     if cached is None or cached[0] != key:
         pixels = None
@@ -157,13 +164,13 @@ def draw_model(view, painter, points, colors):
                 pixels = vtk_model.render(width, height, spheres, rods, supersample=supersample)
             except (ImportError, RuntimeError) as exc:
                 view.engine = 'raster'  # back to the built-in renderer for this session
-                key = key[:-1] + ('raster',)
+                key = key[:-2] + ('raster', occlusion)
                 failed = getattr(view, 'engineFailed', None)
                 if failed is not None:
                     failed.emit(str(exc))
         if pixels is None:
             started = perf_counter()
-            pixels = render(width, height, spheres, rods, supersample=supersample)
+            pixels = render(width, height, spheres, rods, supersample=supersample, occlusion=occlusion)
             if not fast:
                 view._full_seconds = perf_counter() - started  # the cost of a full-quality frame
         image = QImage(pixels.data, width, height, 4 * width, QImage.Format.Format_ARGB32_Premultiplied).copy()

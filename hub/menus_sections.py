@@ -148,6 +148,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['hide_h'],
         None,
         studio.scheme_menu,  # «Свой вид…» is in it (it stood here a second time)
+        studio.occlusion_action,  # soft shadows of the built-in renderer
         studio.engine_action,  # also in «Компас · Молекула»
     )
     tools = menu(
@@ -300,6 +301,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['hide_h'],
         None,
         studio.scheme_menu,  # «Свой вид…» is in it
+        studio.occlusion_action,
         studio.engine_action,
     )
     # «Кристалл»: everything the panel buttons do; «Расчёт»: the calculation and its results

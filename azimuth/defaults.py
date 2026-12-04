@@ -85,6 +85,8 @@ KEYS = {
     # a bond of a metal to a non-metal (to its ligand) — dashed, told from the covalent bonds without QTAIM (the owner,
     # 2026-12-04: «А связи как обозначаются?» → «Да»); metal–metal stays a stick
     'bond_metal_dashed': (bool, True, None),
+    # «Отображение → Мягкие тени» (0.307.0): ambient occlusion of the built-in renderer (raster.OCCLUSION)
+    'model_occlusion': (bool, False, None),
     'bond_long_factor': (float, 1.12, (1.02, 1.6)),  # «much longer»: d > this × (r1 + r2), covalent radii
     'hbond_color': (str, '', COLOR),  # the hydrogen bonds on the model ('' — the blue of the theme)
     'hbond_width': (float, 1.6, (0.5, 6.0)),  # px

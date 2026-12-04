@@ -24,7 +24,7 @@
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPen
-from PySide6.QtWidgets import (QAbstractItemView, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QPushButton,
+from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLabel, QPushButton,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from modules.compass.view import surfaces
@@ -327,7 +327,16 @@ class NciPanel(QWidget):
         if self.plot is None:
             return None
         if not path:
-            path, _ = QFileDialog.getSaveFileName(self, tr('Сохранить PNG…'), 'nci.png', tr('PNG (*.png)'))
+            from azimuth import picture_export
+
+            path = picture_export.ask(self, 'nci.svg')  # SVG, PDF — vectors (0.308.0) — or PNG
         if path:
-            self.plot.grab().save(str(path), 'PNG')
+            from pathlib import Path as _Path
+
+            if _Path(str(path)).suffix.lower() in ('.svg', '.pdf'):
+                from azimuth import picture_export
+
+                picture_export.save(self.plot, path, 'Azimuth · NCI')
+            else:
+                self.plot.grab().save(str(path), 'PNG')
         return path or None

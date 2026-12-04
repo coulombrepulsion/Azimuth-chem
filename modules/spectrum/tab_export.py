@@ -80,13 +80,17 @@ def save_plot(owner, plot, path=None):
     if plot is None:
         return None
     if path is None:
-        path, chosen = QFileDialog.getSaveFileName(owner, tr('Сохранить график'), 'plot.png',
-                                                   'PNG (*.png);;SVG (*.svg)')
+        path, chosen = QFileDialog.getSaveFileName(owner, tr('Сохранить график'), 'plot.svg',
+                                                   'SVG (*.svg);;PDF (*.pdf);;PNG (*.png)')
         if not path:
             return None
         if not Path(path).suffix:
-            path += '.svg' if 'svg' in chosen.lower() else '.png'
+            path += '.pdf' if 'pdf' in chosen.lower() else '.png' if 'png' in chosen.lower() else '.svg'
     path = str(path)
+    if path.lower().endswith('.pdf'):  # vectors on a page of its size (0.308.0)
+        from azimuth import picture_export
+
+        return str(picture_export.save(plot, path, type(plot).__name__))
     if path.lower().endswith('.svg'):
         from PySide6.QtCore import QPoint, QRect, QSize
         from PySide6.QtGui import QPainter

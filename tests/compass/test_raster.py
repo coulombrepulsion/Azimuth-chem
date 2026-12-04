@@ -244,3 +244,16 @@ def test_a_delocalized_bond_is_drawn_aromatic():
     spheres, rods = build_scene(atoms, [(0, 1, 1.5, 10.0)], 'smooth')
     _, marked = build_scene(atoms, [(0, 1, 1, 10.0, {'kind': 'aromatic'})], 'smooth')
     assert len(rods) == len(marked) > 1
+
+
+def test_soft_shadows_darken_the_crevice_only():
+    # ambient occlusion (0.308.0): a point of an atom facing its neighbour is darker with it; the far side of an atom
+    # and an atom alone are as without it
+    atoms = [(40.0, 40.0, 0.0, 20.0, (180, 180, 180)), (76.0, 40.0, 0.0, 20.0, (180, 180, 180))]
+    plain = render(120, 80, atoms, [])
+    soft = render(120, 80, atoms, [], occlusion=True)
+    near, far = (40, 56), (40, 24)  # (row, column): beside the neighbour, and on the far side of the first atom
+    assert soft[near][:3].sum() < plain[near][:3].sum() - 20
+    assert abs(int(soft[far][:3].sum()) - int(plain[far][:3].sum())) <= 6
+    lone = [atoms[0]]
+    assert np.array_equal(render(120, 80, lone, []), render(120, 80, lone, [], occlusion=True))

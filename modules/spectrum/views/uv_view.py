@@ -892,8 +892,8 @@ class UVVisPanel(ExtrasMixin, QWidget):
 
     def export(self):
         if self.emission_plot.isVisibleTo(self) and self.emission is not None:  # emission
-            path, _ = QFileDialog.getSaveFileName(self, tr('Экспорт излучения'), str(Path.home() / 'emission.png'),
-                                                  tr('PNG (*.png);;SVG (*.svg);;CSV (*.csv)'))
+            path, _ = QFileDialog.getSaveFileName(self, tr('Экспорт излучения'), str(Path.home() / 'emission.svg'),
+                                                  tr('SVG (*.svg);;PDF (*.pdf);;PNG (*.png);;CSV (*.csv)'))
             if path:
                 x, absorbed, emitted = self.emission_plot.curves()
                 _export_widget(self.emission_plot, Path(path), 'Azimuth · emission', zip(x, absorbed, emitted),
@@ -901,8 +901,8 @@ class UVVisPanel(ExtrasMixin, QWidget):
             return path
         cd = self.plot.mode == 'cd'
         path, _ = QFileDialog.getSaveFileName(
-            self, tr('Экспорт ЭКД') if cd else tr('Экспорт UV-Vis'), str(Path.home() / ('ecd.png' if cd else 'uv-vis.png')),
-            tr('PNG (*.png);;SVG (*.svg);;CSV (*.csv)')
+            self, tr('Экспорт ЭКД') if cd else tr('Экспорт UV-Vis'), str(Path.home() / ('ecd.svg' if cd else 'uv-vis.svg')),
+            tr('SVG (*.svg);;PDF (*.pdf);;PNG (*.png);;CSV (*.csv)')
         )
         if not path:
             return

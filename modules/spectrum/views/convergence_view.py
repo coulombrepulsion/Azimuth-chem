@@ -308,7 +308,7 @@ class ConvergencePanel(QWidget):
         if self.history is None:
             return
         path, _ = QFileDialog.getSaveFileName(
-            self, tr('Экспорт сходимости'), str(Path.home() / 'convergence.png'), tr('PNG (*.png);;SVG (*.svg);;CSV (*.csv)')
+            self, tr('Экспорт сходимости'), str(Path.home() / 'convergence.svg'), tr('SVG (*.svg);;PDF (*.pdf);;PNG (*.png);;CSV (*.csv)')
         )
         if not path:
             return

@@ -329,11 +329,11 @@ class IRSpectrum(QWidget):
             rows = ([float(a), float(b)] for a, b in zip(*self.curve())) if self.smooth else (
                 [m.frequency, m.intensity] for _, m in self._lines(self.modes))
             field_tables.write_csv(path, header, list(rows))
-        elif suffix in ('.png', '.svg'):  # on white, whatever the theme (azimuth.picture_export, 0.249.2)
+        elif suffix in ('.svg', '.pdf', '.png'):  # on white, whatever the theme (azimuth.picture_export, 0.249.2)
             from azimuth import picture_export
 
             self.grab()  # Settle pending widget layout before sizing the picture.
             picture_export.save(self, path, 'Azimuth · IR spectrum' if self.kind == 'ir' else 'Azimuth · VCD spectrum'
                                 if self.signed else 'Azimuth · Raman spectrum')
         else:
-            raise ValueError(tr('Поддерживаются PNG, SVG и CSV.'))
+            raise ValueError(tr('Поддерживаются SVG, PDF, PNG и CSV.'))

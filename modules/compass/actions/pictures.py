@@ -68,8 +68,15 @@ class PictureTool:
         large = defaults.get('picture_scale')  # «Настройки → Снимки» (was ×3)
         menu.addAction(tr('Снимок высокого разрешения') + f' (×{large})').triggered.connect(
             lambda: self.save_screenshot(large))
-        menu.addAction(tr('Рисунок SVG (подписи — векторами)')).triggered.connect(lambda: self.w.view_tool.save_document('.svg'))
-        menu.addAction(tr('Рисунок PDF (подписи — векторами)')).triggered.connect(lambda: self.w.view_tool.save_document('.pdf'))
+        # vectors: the atoms, the bonds and everything over them (0.308.0, vector_model.py) — enlarged without pixels
+        menu.addAction(tr('Рисунок SVG (векторный)')).triggered.connect(lambda: self.w.view_tool.save_document('.svg'))
+        menu.addAction(tr('Рисунок PDF (векторный)')).triggered.connect(lambda: self.w.view_tool.save_document('.pdf'))
+        raster = smooth(QMenu(tr('Модель картинкой (как на экране)'), menu))
+        raster.setToolTip(tr('Атомы и связи — изображением рендера (точные пересечения сфер, мягкие тени), подписи — '
+                             'векторами'))
+        raster.addAction(tr('Рисунок SVG')).triggered.connect(lambda: self.w.view_tool.save_document('.svg', vector=False))
+        raster.addAction(tr('Рисунок PDF')).triggered.connect(lambda: self.w.view_tool.save_document('.pdf', vector=False))
+        menu.addMenu(raster)
         item = menu.addAction(tr('Прозрачный фон'))
         item.setCheckable(True)
         item.setChecked(self.w.viewer.transparent)

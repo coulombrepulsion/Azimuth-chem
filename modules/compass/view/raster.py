@@ -95,7 +95,15 @@ def _prepare(spheres, rods, ss, W, H):
     return items
 
 
-def render(width, height, spheres, rods, supersample=1, outline=True):
+# soft shadows (ambient occlusion, 0.307.0): a point of a surface is darkened by the atoms near it, each by the share of
+# the sky it hides — (r/d)² cos θ for a sphere of radius r at a distance d seen at θ from the normal (the solid angle of
+# a small sphere); the sum s darkens it by OCCLUSION · (1 − e^−s) — the crevices between atoms, the inside of a ring,
+# the niche at a metal; an open side stays as it was. Only atoms within OCCLUSION_REACH of the sum of the radii count.
+OCCLUSION = 0.55
+OCCLUSION_REACH = 3.0
+
+
+def render(width, height, spheres, rods, supersample=1, outline=True, occlusion=False):
     ss = int(supersample)
     if type(width) is not int or type(height) is not int or width < 1 or height < 1 or ss < 1:
         raise ValueError('render: width, height and supersample must be positive integers')
@@ -106,6 +114,9 @@ def render(width, height, spheres, rods, supersample=1, outline=True):
     items = _prepare(spheres, rods, ss, W, H)
     if not items:
         return out
+    occluders = None
+    if occlusion and spheres:  # every atom, also those off the picture, can shade a point on it
+        occluders = np.array([(x * ss, y * ss, z * ss, r * ss) for x, y, z, r, _ in spheres], dtype=np.float64)
     # Work only inside the union of the boxes, aligned to whole output pixels, in bands of rows
     # (BAND_PIXELS supersampled pixels at most) so that large pictures need bounded memory.
     X0 = max(0, (min(b[0] for _, b, _ in items) - 1) // ss * ss)
@@ -117,7 +128,7 @@ def render(width, height, spheres, rods, supersample=1, outline=True):
         y1 = min(Y1, y0 + rows)
         r0, r1 = max(0, y0 - ss), min(H, y1 + ss)  # margin rows: contours across band edges
         band = [item for item in items if item[1][2] < r1 and item[1][3] > r0]
-        rgb, alpha = _shade(band, ss, X0, X1, r0, r1, outline)
+        rgb, alpha = _shade(band, ss, X0, X1, r0, r1, outline, occluders)
         rgb, alpha = rgb[y0 - r0 : y1 - r0], alpha[y0 - r0 : y1 - r0]
         if ss > 1:  # the box filter as a sum of strided views — 2.5x faster than mean over a 5-D reshape
             rgb, alpha = _box(rgb, ss), _box(alpha, ss)
@@ -163,7 +174,27 @@ def _strip(A, B, rho, i0, i1, j0, j1):
     return (along, across) if swap else (across, along)
 
 
-def _shade(items, ss, X0, X1, Y0, Y1, outline):
+def _occlusion(points, normals, occluders, centre, reach, own=None):
+    """The darkening factor (1 − OCCLUSION (1 − e^−s)) of the points with their normals by the atoms (x, y, z, r) of
+    occluders within reach of centre; own — the index of the sphere the points are on (it does not shade itself)."""
+    d = np.linalg.norm(occluders[:, :3] - centre, axis=1)
+    near = np.flatnonzero(d <= reach + OCCLUSION_REACH * occluders[:, 3])
+    if own is not None:
+        near = near[near != own]
+    if near.size == 0:
+        return None
+    total = np.zeros(len(points), np.float64)
+    for j in near:
+        v = occluders[j, :3] - points
+        dist2 = np.einsum('ij,ij->i', v, v)
+        r = occluders[j, 3]
+        dist2 = np.maximum(dist2, r * r)  # a point inside an atom (a rod entering it) — as if on its surface
+        cos = np.einsum('ij,ij->i', v, normals) / np.sqrt(dist2)
+        total += (r * r / dist2) * np.clip(cos, 0.0, None)
+    return 1.0 - OCCLUSION * (1.0 - np.exp(-total))
+
+
+def _shade(items, ss, X0, X1, Y0, Y1, outline, occluders=None):
     """Depth test and shading of the supersampled rectangle [X0, X1) x [Y0, Y1); returns (rgb, alpha).
 
     Colours are computed per object for the pixels it wins, not for the whole
@@ -246,6 +277,18 @@ def _shade(items, ss, X0, X1, Y0, Y1, outline):
         shade = AMBIENT + DIFFUSE * lambert - 1.0
         shade = np.sign(shade) * np.maximum(np.abs(shade) - FLAT, 0.0)  # plateau: the element colour itself
         colour = base * (1.0 + shade)[..., None]
+        if occluders is not None:  # soft shadows: the atoms near this point hide part of the sky
+            points = np.stack([cols + X0 + 0.5, rows + Y0 + 0.5, zz[win]], axis=-1).astype(np.float64)
+            if kind == 's':
+                own = np.flatnonzero((occluders[:, 0] == data[0]) & (occluders[:, 1] == data[1]) &
+                                     (occluders[:, 2] == data[2]))
+                factor = _occlusion(points, normal.astype(np.float64), occluders, np.array(data[:3]), data[3],
+                                    own[0] if own.size else None)
+            else:
+                factor = _occlusion(points, normal.astype(np.float64), occluders, (A + B) / 2,
+                                    float(np.linalg.norm(B - A)) / 2 + rho)
+            if factor is not None:
+                colour = colour * factor[:, None].astype(np.float32)
         if kind == 'r':  # the highlight: rods only, atoms are matte
             colour = colour + (255.0 * (SPECULAR * np.clip(normal @ half, 0.0, None) ** SHININESS))[..., None]
         depth[rows, cols] = zz[win]

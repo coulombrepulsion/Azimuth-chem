@@ -221,6 +221,19 @@ def build_menus(self):
     self.cell_action = action(view, tr('Показывать ячейку'), lambda checked: self.crystal_tool.set_cell_shown(checked))
     self.cell_action.setCheckable(True)
     self.cell_action.setChecked(True)
+    # soft shadows of the built-in renderer (raster.OCCLUSION): the crevices between atoms darker
+    from azimuth import defaults as _defaults
+
+    def occlusion(checked):
+        _defaults.put('model_occlusion', bool(checked))
+        self.viewer._model_image = None
+        self.viewer.update()
+
+    self.occlusion_action = action(view, tr('Мягкие тени'), occlusion)
+    self.occlusion_action.setCheckable(True)
+    self.occlusion_action.setChecked(bool(_defaults.get('model_occlusion')))
+    self.occlusion_action.setToolTip(tr('Впадины между атомами, внутренность колец и ниши темнее — объём модели виден '
+                                        'лучше; и на сохранённых картинках. Встроенная графика, не VTK'))
     # atoms and bonds drawn by VTK (OpenGL) — a trial next to the built-in renderer
     self.engine_action = action(view, tr('Трёхмерная графика VTK (проба)'), lambda checked: self.view_tool.set_engine(checked))
     self.engine_action.setCheckable(True)

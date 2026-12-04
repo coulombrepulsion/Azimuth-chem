@@ -63,9 +63,11 @@ def look_along(self, direction, right=None):
     return True
 
 
-def export_document(self, path, scale=4):
-    """The field as SVG or PDF: labels, measurements and lines as vectors, the shaded model as
-    an image of scale × the field resolution; no grid. Returns the path."""
+def export_document(self, path, scale=4, vector=True):
+    """The field as SVG or PDF: labels, measurements and lines as vectors; the model as vectors too (vector=True,
+    vector_model.py, 0.308.0: circles and bonds with gradients, scaled without pixels) or, vector=False, as the
+    picture of the renderer at scale × the field resolution (the exact cuts of spheres, the soft shadows); no grid.
+    Returns the path."""
     from pathlib import Path as _Path
 
     from PySide6.QtCore import QMarginsF, QSize, QSizeF
@@ -74,41 +76,61 @@ def export_document(self, path, scale=4):
 
     path = _Path(path)
     suffix = path.suffix.lower()
-    if suffix == '.svg':
-        device = QSvgGenerator()
-        device.setFileName(str(path))
-        device.setSize(QSize(self.width(), self.height()))
-        device.setViewBox(self.rect())
-        device.setTitle('Azimuth · Compass')
-    elif suffix == '.pdf':
-        device = QPdfWriter(str(path))
-        device.setResolution(72)  # one point per pixel of the field
-        device.setPageLayout(
-            QPageLayout(
-                QPageSize(QSizeF(self.width(), self.height()), QPageSize.Unit.Point),
-                QPageLayout.Orientation.Portrait,
-                QMarginsF(0, 0, 0, 0),
-            )
-        )
-        device.setTitle('Azimuth · Compass')
-    else:
+    if suffix not in ('.svg', '.pdf'):
         raise ValueError(tr('Поддерживаются SVG и PDF.'))
     self.capture = True
     self.export_ratio = scale
-    painter = QPainter(device)
+    self.vector_export = vector
+    painter = None
     try:
-        if not painter.isActive():
-            raise OSError(tr('Не удалось создать файл: ') + str(path))
         with self._without_native():
+            if not self.isVisible():  # 0.308.0: a hidden window is laid out by QWidget.render (prepareToRender) — it is
+                # laid out here first, as Qt does, and the page takes the size the field is painted at (it was 467 × 376
+                # with the model of the field of 1055 × 574 off it)
+                _lay_out(self)
+            if suffix == '.svg':
+                device = QSvgGenerator()
+                device.setFileName(str(path))
+                device.setSize(QSize(self.width(), self.height()))
+                device.setViewBox(self.rect())
+                device.setTitle('Azimuth · Compass')
+            else:
+                device = QPdfWriter(str(path))
+                device.setResolution(72)  # one point per pixel of the field
+                device.setPageLayout(
+                    QPageLayout(
+                        QPageSize(QSizeF(self.width(), self.height()), QPageSize.Unit.Point),
+                        QPageLayout.Orientation.Portrait,
+                        QMarginsF(0, 0, 0, 0),
+                    )
+                )
+                device.setTitle('Azimuth · Compass')
+            painter = QPainter(device)
+            if not painter.isActive():
+                raise OSError(tr('Не удалось создать файл: ') + str(path))
             self.render(painter, QPointF(0, 0).toPoint())  # PySide6 wants the offset with a painter
     finally:
-        if painter.isActive():
+        if painter is not None and painter.isActive():
             painter.end()
         self.capture = False
         self.export_ratio = None
+        self.vector_export = False
         self._model_image = None
         self.update()
     return path
+
+
+def _lay_out(widget):
+    """The hidden window laid out as QWidget.render lays it out before it paints (prepareToRender and the pending
+    resizes): one pass of render into a QPicture — commands recorded, no pixels."""
+    from PySide6.QtGui import QPicture
+
+    picture = QPicture()
+    painter = QPainter(picture)
+    try:
+        widget.render(painter, QPointF(0, 0).toPoint())
+    finally:
+        painter.end()
 
 
 def zoom_view(self, factor):

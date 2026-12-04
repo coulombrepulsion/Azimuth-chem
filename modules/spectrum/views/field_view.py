@@ -31,7 +31,6 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen
 from PySide6.QtWidgets import (
     QComboBox,
-    QFileDialog,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -751,10 +750,15 @@ class FieldPanel(QWidget):
         view = view or self.views.currentWidget()
         if not path:
             name = 'profile.png' if view is self.line_view else 'map.png'
-            path, _ = QFileDialog.getSaveFileName(self, tr('Сохранить рисунок'), name, tr('PNG (*.png)'))
+            from azimuth import picture_export
+
+            path = picture_export.ask(self, name)  # SVG, PDF (vectors — the profile, the lines of a map) or PNG
         if path:
             from azimuth import picture_export
 
-            with picture_export.on_white(view):  # the ground white whatever the theme (0.249.2)
-                view.picture().save(str(path), 'PNG')  # without the pad of the arrows and the scale
+            if Path(str(path)).suffix.lower() in ('.svg', '.pdf'):
+                picture_export.save(view, path, tr('Карты и профили'))
+            else:
+                with picture_export.on_white(view):  # the ground white whatever the theme (0.249.2)
+                    view.picture().save(str(path), 'PNG')  # without the pad of the arrows and the scale
         return path or None

@@ -1596,7 +1596,9 @@ def test_standard_views_zmatrix_editor_and_documents(window, app, tmp_path):
 
     svg = window.view_tool.save_document('.svg', tmp_path / 'model.svg')
     text = svg.read_text(encoding='utf-8')
-    assert text.lstrip().startswith('<?xml') and '<image' in text  # the model as an image, the rest vector
+    assert text.lstrip().startswith('<?xml') and '<image' not in text and 'radialGradient' in text  # all vectors (0.308.0)
+    image = window.view_tool.save_document('.svg', tmp_path / 'model_image.svg', vector=False)
+    assert '<image' in image.read_text(encoding='utf-8')  # «Модель картинкой»: the model as an image, the rest vector
     pdf = window.view_tool.save_document('.pdf', tmp_path / 'model.pdf')
     assert pdf.read_bytes()[:5] == b'%PDF-' and pdf.stat().st_size > 2000
 

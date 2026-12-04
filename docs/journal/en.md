@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.308.0 — 4 December 2026
+
+### Compass
+
+- ### 0.308.0 — Vector pictures and soft shadows
+
+SVG and PDF of the model are now vector throughout: atoms and bonds are drawn with lines and gradients, so the picture stays sharp at any magnification and can be edited in Illustrator or Inkscape. The plots of Spectrum and other windows are saved as SVG and PDF too. And «Display → Soft shadows» makes the volume of the model easier to see.
+
 ## 0.307.0 — 4 December 2026
 
 ### Sextant

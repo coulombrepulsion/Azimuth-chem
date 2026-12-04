@@ -445,8 +445,9 @@ class ViewTool:
         window.show()
         return window
 
-    def save_document(self, suffix, path=None):
-        """The model as SVG or PDF; returns the path or None."""
+    def save_document(self, suffix, path=None, vector=True):
+        """The model as SVG or PDF — the model as vectors (vector) or as the picture of the renderer; returns the path
+        or None."""
         from azimuth.ui import ask_picture_path
         from datetime import datetime
 
@@ -456,7 +457,7 @@ class ViewTool:
                 path = ask_picture_path(self.w.widget, tr('Сохранить рисунок'), name, suffix, getattr(self.w, 'preferences', None))
                 if path is None:
                     return None
-            self.w.viewer.export_document(path)
+            self.w.viewer.export_document(path, vector=vector)
             self.w.notify(tr('Рисунок сохранён: ') + str(path), 12000)
             return Path(path)
         except (OSError, ValueError) as exc:

@@ -131,8 +131,11 @@ class HubMenus:
                        own('Снимок PNG', lambda: studio.picture_tool.save_screenshot(1)),
                        large := own('Снимок высокого разрешения',  # ×N of «Настройки → Снимки»
                                     lambda: studio.picture_tool.save_screenshot(defaults.get('picture_scale'))),
-                       own('Рисунок SVG (подписи — векторами)', lambda: studio.view_tool.save_document('.svg')),
-                       own('Рисунок PDF (подписи — векторами)', lambda: studio.view_tool.save_document('.pdf')),
+                       own('Рисунок SVG (векторный)', lambda: studio.view_tool.save_document('.svg')),
+                       own('Рисунок PDF (векторный)', lambda: studio.view_tool.save_document('.pdf')),
+                       menu('Модель картинкой (как на экране)',
+                            own('Рисунок SVG', lambda: studio.view_tool.save_document('.svg', vector=False)),
+                            own('Рисунок PDF', lambda: studio.view_tool.save_document('.pdf', vector=False))),
                        own('Сцена POV-Ray…', lambda: studio.view_tool.save_povray()),  # a picture for the cover
                        own(gif, studio.picture_tool.save_rotation_gif))
             clear = own('Прозрачный фон', studio.picture_tool.set_transparent_pictures, checkable=True)

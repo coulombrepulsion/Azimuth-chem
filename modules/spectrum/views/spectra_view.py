@@ -557,7 +557,7 @@ class NMRPanel(QWidget):
 
     def export(self):
         path, _ = QFileDialog.getSaveFileName(
-            self, tr('Экспорт ЯМР'), str(Path.home() / 'nmr.csv'), tr('CSV (*.csv);;PNG (*.png);;SVG (*.svg)')
+            self, tr('Экспорт ЯМР'), str(Path.home() / 'nmr.csv'), tr('CSV (*.csv);;SVG (*.svg);;PDF (*.pdf);;PNG (*.png)')
         )
         if not path:
             return

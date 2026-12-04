@@ -165,7 +165,7 @@ class VibrationPanel(ExtrasMixin, QWidget):
         self.ir_width.setEnabled(self.ir_style.currentIndex() == 1)
         self.ir_width.setMaximumWidth(124)
         self.ir_export = QPushButton(tr('Экспорт'))
-        self.ir_export.setToolTip(tr('Сохранить только график: PNG, SVG или данные CSV'))
+        self.ir_export.setToolTip(tr('Сохранить только график: SVG, PDF, PNG или данные CSV'))
         self.ir_compare = QPushButton(tr('Сравнить с…'))  # a second IR spectrum
         self.ir_compare.setToolTip(tr('Наложить ИК-спектр другого результата (ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS)'))
         self.ir_compare.clicked.connect(self.choose_reference)
@@ -188,7 +188,7 @@ class VibrationPanel(ExtrasMixin, QWidget):
         # in the card the row did not fit (the list of the view went under the width field) — the comparison
         # and the export are icons, their words in the tooltips
         iconify(self.ir_compare, 'overlay', tr('Сравнить с… · наложить ИК-спектр другого результата'))
-        iconify(self.ir_export, 'download', tr('Экспорт графика: PNG, SVG или данные CSV'))
+        iconify(self.ir_export, 'download', tr('Экспорт графика: SVG, PDF, PNG или данные CSV'))
         irtools.addWidget(self.ir_kind)
         irtools.addWidget(self.ir_style)
         irtools.addWidget(self.ir_width)
@@ -493,13 +493,15 @@ class VibrationPanel(ExtrasMixin, QWidget):
 
     def export_ir(self):
         name, kind = QFileDialog.getSaveFileName(
-            self, tr('Экспорт ИК-спектра'), str(Path.home() / 'Azimuth-IR.png'), 'PNG (*.png);;SVG (*.svg);;CSV (*.csv)'
+            self, tr('Экспорт ИК-спектра'), str(Path.home() / 'Azimuth-IR.svg'),
+            'SVG (*.svg);;PDF (*.pdf);;PNG (*.png);;CSV (*.csv)'
         )
         if not name:
             return
         path = Path(name)
         if not path.suffix:
-            path = path.with_suffix('.csv' if kind.startswith('CSV') else '.svg' if kind.startswith('SVG') else '.png')
+            path = path.with_suffix('.csv' if kind.startswith('CSV') else '.pdf' if kind.startswith('PDF')
+                                    else '.png' if kind.startswith('PNG') else '.svg')
         try:
             self.spectrum.export(path)
         except (ValueError, OSError) as exc:
