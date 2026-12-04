@@ -84,6 +84,7 @@ def test_the_output_of_orca_and_the_line_of_spectrum(tmp_path):
     value = cosmors.solvation_of_job(cosmors.job(DATA / 'acoh.json'))
     assert f'{value:.2f}'.replace('-', '−') + ' ккал/моль' in line and 'water' in line
     assert 'нет программы openCOSMORS' in line
+    assert 'В октаноле: ' in line and 'logP (октанол/вода) = ' in line  # 0.316.0
 
 
 def test_against_orca_611_with_its_own_opencosmors():
@@ -104,3 +105,24 @@ def test_against_orca_611_with_its_own_opencosmors():
         assert abs(ours - orca) < ours_bound
         assert len(output.geometry.atoms) == (8 if name == 'acoh' else 7)  # the solute, not the solvent after it
     assert orca == -85.020279
+
+
+def test_log_p_of_octanol_and_water():
+    # 0.316.0: one run of «! COSMORS(water)» (ORCA 6.0.1 here, 2026-12-04; geometries of MMFF from SMILES) and the
+    # surfaces of water and dry 1-octanol kept with the program (modules/spectrum/analysis/data/cosmors). Measured logP
+    # (Sangster 1989; Hansch, Leo): methanol −0.77, phenol 1.46, hexane 3.90, chloroform 1.97; measured ΔG of hydration
+    # (Minnesota Solvation Database): methanol −5.11, phenol −6.62, hexane 2.48, chloroform −1.07 kcal/mol. Ours at the
+    # time of writing: logP −0.66, 1.47, 3.86, 2.28 (eight molecules: mean error 0.10).
+    measured = {'methanol': (-0.77, -5.11), 'phenol': (1.46, -6.62), 'hexane': (3.90, 2.48), 'chloroform': (1.97, -1.07)}
+    ours = {'methanol': -0.66, 'phenol': 1.47, 'hexane': 3.86, 'chloroform': 2.28}
+    for name, (log_p, hydration) in measured.items():
+        job = cosmors.job(DATA / f'logp_{name}.json')
+        found, water, octanol = cosmors.log_p(job)
+        assert found == pytest.approx(ours[name], abs=0.01)
+        assert abs(found - log_p) < 0.35 and abs(water - hydration) < 1.0
+        assert water == pytest.approx(cosmors.solvation_of_job(job), abs=1e-9)  # the water kept = that of the run
+    assert cosmors.job(DATA / 'logp_phenol.json').rings == 6  # the atoms in rings — ORCA's count in the job
+    octanol = cosmors.solvent_surface('octanol')
+    assert len(octanol.numbers) == 27 and 155 < cosmors.molar_volume(octanol, cosmors.ORCA_24A) < 165  # measured 158.4
+    with pytest.raises(ValueError):
+        cosmors.solvent_surface('hexane')

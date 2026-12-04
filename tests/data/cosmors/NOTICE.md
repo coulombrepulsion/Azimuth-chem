@@ -9,3 +9,7 @@
   the C++ program openCOSMO-RS_cpp and by the Python program) are used; no code of openCOSMO-RS is in Azimuth.
 - `acoh_orca611.out.gz`, `aco_orca611.out.gz` — the same two runs on the server (ORCA 6.1.1 for Linux, with its
   own openCOSMORS): «Free energy of solvation (dGsolv)» −7.396343 and −85.020279 kcal/mol.
+- `logp_*` — ORCA 6.0.1 `! COSMORS(water)` here (2026-12-04; 7 cores; geometries of MMFF from SMILES by
+  `azimuth.headless.molecule`): the surfaces of methanol, phenol, hexane, chloroform and of water (the solvent; the
+  same file as `modules/spectrum/analysis/data/cosmors/water.orcacosmo.gz`), the jobs with `componentPaths` renamed.
+  The surface of dry 1-octanol of the program came from `! COSMORS(octanol)` of a water molecule the same way.

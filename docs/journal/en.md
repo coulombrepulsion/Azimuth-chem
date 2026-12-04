@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.316.0 — 4 December 2026
+
+### Spectrum
+
+- ### 0.316.0 — logP
+
+A COSMO-RS calculation now also gives the octanol/water partition coefficient logP — the main measure of the lipophilicity of drugs. On eight molecules from methanol to hexane it differs from experiment by 0.1 on average.
+
 ## 0.315.1 — 4 December 2026
 
 ### Program

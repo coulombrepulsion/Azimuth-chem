@@ -276,7 +276,12 @@ class SpectrumWorkspace:
             text += tr(' · ORCA: {} ккал/моль').format(f"{found['orca']:.2f}".replace('-', '−'))
         elif found.get('missing'):
             text += tr(' — последний шаг посчитан Азимутом (в этой сборке ORCA нет программы openCOSMORS)')
-        return text
+        try:  # the same surface of the solute in the solvents kept with the program (0.316.0)
+            log_p, _water, octanol = cosmors.log_p(cosmors.job(job))
+        except (ValueError, OSError, KeyError):
+            return text
+        return text + tr('\nВ октаноле: {} ккал/моль; logP (октанол/вода) = {}').format(
+            f'{octanol:.2f}'.replace('-', '−'), f'{log_p:.2f}'.replace('-', '−'))
 
     @staticmethod
     def property_text(output):

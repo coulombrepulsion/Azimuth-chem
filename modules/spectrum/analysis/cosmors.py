@@ -30,11 +30,16 @@ HEADER «! COSMORS(water)» of ORCA 6 runs BP86/def2-TZVPD single points of the 
     A_el — the area of the segments of element el, n_ring — the atoms in rings, V_ig = RT/101325 Pa, V_solvent — the
     molar volume of the solvent at 25 °C (water 18.0686 cm³/mol; others the QSPR of the C++ program of TUHH from the
     number of atoms, the cavity area and the second and fourth moments of σ; for BP86/def2-TZVPD only).
+    The surface of the solute is that of a perfect conductor and E_COSMO, E_gas do not depend on the solvent: one run
+    gives ΔG in every solvent whose surface is known. The partition between two solvents at equal concentrations:
+    log K = (ΔG_1 − ΔG_2) / (RT ln 10); logP (octanol/water) with 1 = water, 2 = dry 1-octanol (measured logP is for
+    water-saturated octanol — a few tenths for polar molecules).
 §2 ALGORITHM
     read(path) -> Surface; segments(surface, model) -> (keys of the types, their areas); activity(surfaces, x, T,
     model) -> (ln γ residual, ln γ combinatorial) in the conductor reference; solvation(solutes, solvent, e_gas,
     rings, T, model) -> [ΔG kcal/mol]; job(path of <name>.json) -> Job (the files, the energies in the gas, the
-    rings, the model with ORCA's numbers) and solvation_of_job(job) -> the ΔG of the solute.
+    rings, the model with ORCA's numbers) and solvation_of_job(job) -> the ΔG of the solute; solvation_in(job, solvent)
+    — in another solvent kept here (SOLVENTS: water, octanol), log_p(job) -> (logP, ΔG water, ΔG octanol).
 §3 PARAMETERS
     ORCA_24A — openCOSMO-RS 24a as ORCA 6 writes it into its job (a_eff 5.925 Å², ln of α and c_hb over the original
     5950 and 36700 kJ/mol Å² e², σ_hb 0.009611, A_std 41.624 Å², z 10, τ, η, ω_ring); any element may donate or accept.
@@ -377,6 +382,33 @@ def find_job(folder, stem=None):
         except (ValueError, OSError):
             continue
     return None
+
+
+SOLVENT_DATA = Path(__file__).resolve().parent / 'data' / 'cosmors'
+SOLVENTS = ('water', 'octanol')  # the surfaces kept here: ORCA 6.0.1 «! COSMORS(water)» and «! COSMORS(octanol)»
+
+
+def solvent_surface(name):
+    """The surface of a solvent kept with the program (SOLVENT_DATA/<name>.orcacosmo.gz)."""
+    if name not in SOLVENTS:
+        raise ValueError(f'нет поверхности растворителя «{name}»')
+    return read(SOLVENT_DATA / f'{name}.orcacosmo.gz')
+
+
+def solvation_in(found, solvent, temperature=None):
+    """ΔG of solvation (kcal/mol) of the solute of a job in another solvent: the surface of the solute is that of the
+    conductor and does not depend on the solvent (§1), so one run of ORCA serves every solvent kept here."""
+    surface = solvent if isinstance(solvent, Surface) else solvent_surface(solvent)
+    return solvation([read(found.solute)], surface, [found.e_gas], [found.rings], temperature or found.temperature,
+                     found.model)[0]
+
+
+def log_p(found):
+    """(logP of octanol/water, ΔG in water, ΔG in octanol): logP = (ΔG_water − ΔG_octanol) / (RT ln 10) — the
+    partition between water and dry 1-octanol, both 1 mol/L (§1)."""
+    water, octanol = solvation_in(found, 'water'), solvation_in(found, 'octanol')
+    rt = R * found.temperature / 1000 / KCAL
+    return (water - octanol) / (rt * math.log(10)), water, octanol
 
 
 def orca_value(text):
