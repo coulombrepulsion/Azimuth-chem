@@ -341,6 +341,7 @@ class SpectrumWorkspace:
     show_nto = _analyses.show_nto
     dos_orbitals = _analyses.dos_orbitals
     dos_shown = _analyses.dos_shown
+    nbo_select = _analyses.nbo_select
 
     def result_orbitals(self):
         """Where the orbitals of the shown result are: a Molden/fchk file, the output itself or an ORCA .gbw."""
@@ -388,6 +389,8 @@ class SpectrumWorkspace:
         if hasattr(self, 'measured_panel'):  # one of the 30 molecules of the course: its measured values beside
             self.result_tabs.setTabVisible(self.measured_tab, self.measured_panel.load(output, level))
         self.result_tabs.setTabVisible(self.convergence_tab, self.convergence_panel.load(history(output, text, path)))
+        if hasattr(self, 'nbo_panel'):  # «! NBO», «Pop=NBO»: the natural bond orbitals and E(2)
+            self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(text))
 
     def show_empty_quill(self, empty):
         """The picture stands next to «В этой вкладке результата ещё нет» only. Both in the middle of
@@ -440,6 +443,8 @@ class SpectrumWorkspace:
         self.result_tabs.setTabVisible(self.topology_tab, False)
         self.result_tabs.setTabVisible(self.dos_tab, False)
         self.result_tabs.setTabVisible(self.deloc_tab, False)
+        if hasattr(self, 'nbo_panel'):
+            self.result_tabs.setTabVisible(self.nbo_tab, self.nbo_panel.load(''))
         self.dos_panel.clear()
         if hasattr(self, 'density_tool'):
             self.density_tool.update_density_button()

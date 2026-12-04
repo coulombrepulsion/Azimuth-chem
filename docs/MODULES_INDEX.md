@@ -495,6 +495,7 @@
 - `modules/spectrum/analysis/measured.py` — The measured values of the molecules of the course next to a result: frequencies, bonds, dipole moment, ionization energy, enthalpy of formation.
 - `modules/spectrum/analysis/measured_nmr.py` — The measured ¹H and ¹³C shifts of the molecules of the course — filled into «Сравнить с экспериментом…» of the NMR tab when the structure of the result is one of them (analysis/measured.py tells the molecule).
 - `modules/spectrum/analysis/methods_text.py` — «Методика расчёта»: the paragraph of the computational details of a result, and the archive of its input files.
+- `modules/spectrum/analysis/nbo.py` — Natural bond orbital analysis (NBO) from an output: the natural charges, the natural bond orbitals with their hybrids and the donor–acceptor interactions of second order E(2).
 - `modules/spectrum/analysis/nci_domains.py` — Weak interactions told apart by NCI: the regions of low RDG split into domains, each named and measured.
 - `modules/spectrum/analysis/nmr_compare.py` — Computed chemical shifts against the measured ones: the errors, the linear correction, the assignment.
 - `modules/spectrum/analysis/nmr_multiplets.py` — NMR multiplets from computed spin-spin couplings: the first-order splitting of every signal.
@@ -526,6 +527,7 @@
 - `modules/spectrum/views/kinetics_view.py` — «Кинетика…» of the reaction diagram of Spectrum: the concentrations of its minima against time (kinetics.py) — the curves on a logarithmic time axis, the half-life of the start, the time to 99 % of the end, the rate-determining transitio…
 - `modules/spectrum/views/measured_view.py` — «Опыт» of Spectrum: the result of a molecule next to its measured values (analysis/measured.py, analysis/cccbdb.py).
 - `modules/spectrum/views/methods_view.py` — «Методика расчёта…»: the paragraph of the computational details of a calculation and the archive of its inputs.
+- `modules/spectrum/views/nbo_view.py` — Spectrum: the tab «NBO» (the group «Волновая функция») — the natural bond orbitals of a result and their donor–acceptor interactions E(2) (modules/spectrum/analysis/nbo.py).
 - `modules/spectrum/views/nist_window.py` — «Найти в NIST…» of the button «Эксперимент и конформеры»: a measured IR or UV-Vis spectrum from the NIST Chemistry WebBook laid over the computed one (modules/spectrum/readers/nist.py).
 - `modules/spectrum/views/nmr_compare_view.py` — «Сравнить с экспериментом…» of the NMR tab: the computed shifts of one nucleus beside the measured ones.
 - `modules/spectrum/views/nmr_conformers_view.py` — «Среднее по конформерам…» of the NMR tab: the shieldings of a flexible molecule averaged by the Boltzmann shares.

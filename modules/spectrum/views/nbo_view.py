@@ -1,0 +1,218 @@
+"""Spectrum: the tab «NBO» (the group «Волновая функция») — the natural bond orbitals of a result and their
+donor–acceptor interactions E(2) (modules/spectrum/analysis/nbo.py).
+
+Two tables side by side: the interactions (donor → acceptor, E(2) kcal/mol, E(j) − E(i) and F(i,j) a.u.), the largest
+first, only those of E(2) not less than the threshold chosen; the orbitals (the Lewis ones, then the non-Lewis ones
+with an occupancy of 0.01 and more, or all) with the occupancy, the energy and the hybrids of their centres (the
+polarization of a bond, spⁿ). An open shell — the spin chosen (α or β). A row chosen marks the atoms of its orbitals
+on the model of Compass (select, when the model is the structure of the result). The natural charges are shown on
+the model by Compass («Атомы → Заряды → Заряды NBO»). «Копировать» — both tables as tab-separated text.
+"""
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QDoubleSpinBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from azimuth.i18n import tr
+from azimuth.ui import card
+from modules.spectrum.analysis import nbo
+
+SMALL = 0.01  # e: a non-Lewis orbital emptier than this is left out of the list (unless «все»)
+
+
+def centres(orbital):
+    """'O sp5.01 59.9% · H s 40.1%'."""
+    parts = []
+    for c in orbital.centers:
+        text = f'{c.symbol}{c.atom + 1} {c.hybrid or ""}'.strip()
+        if c.share is not None:
+            text += f' {c.share:.1f}%'
+        parts.append(text)
+    return ' · '.join(parts)
+
+
+class NboPanel(QWidget):
+    def __init__(self, select=None):
+        super().__init__()
+        self.analysis = None
+        self.select = select  # (atoms from 0) -> None: marks them on the model
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 8, 0, 0)
+        controls = QHBoxLayout()
+        self.spin = QComboBox()
+        self.spin_label = QLabel(tr('Спин:'))
+        controls.addWidget(self.spin_label)
+        controls.addWidget(self.spin)
+        self.threshold = QDoubleSpinBox()
+        self.threshold.setRange(0.0, 500.0)
+        self.threshold.setDecimals(2)
+        self.threshold.setSingleStep(0.5)
+        self.threshold.setValue(1.0)
+        self.threshold.setSuffix(tr(' ккал/моль'))
+        self.threshold.setToolTip(tr('Показывать взаимодействия с E(2) не меньше этого; программа NBO печатает только '
+                                     'от 0,5 ккал/моль'))
+        controls.addWidget(QLabel(tr('E(2) от:')))
+        controls.addWidget(self.threshold)
+        self.all_orbitals = QCheckBox(tr('Все орбитали (и почти пустые)'))
+        controls.addWidget(self.all_orbitals)
+        controls.addStretch()
+        self.copy_button = QPushButton(tr('Копировать'))
+        self.copy_button.clicked.connect(self.copy)
+        controls.addWidget(self.copy_button)
+        column.addLayout(controls)
+        self.summary = QLabel()
+        self.summary.setObjectName('subtitle')
+        self.summary.setWordWrap(True)
+        column.addWidget(self.summary)
+        tables = QHBoxLayout()
+        tables.setSpacing(12)
+        self.interactions = self._table([tr('Донор'), tr('Акцептор'), tr('E(2), ккал/моль'), tr('ΔE, а. е.'),
+                                         tr('F(i,j), а. е.')], (0, 1))
+        self.orbitals = self._table([tr('№'), tr('NBO'), tr('Заселённость'), tr('Энергия, а. е.'),
+                                     tr('Гибриды и поляризация')], (4,))
+        for title, table, stretch in ((tr('Донорно-акцепторные взаимодействия E(2)'), self.interactions, 1),
+                                      (tr('Натуральные орбитали связей'), self.orbitals, 1)):
+            box_card, box = card(title)
+            box.setContentsMargins(14, 12, 14, 14)
+            box.addWidget(table, 1)
+            tables.addWidget(box_card, stretch)
+        column.addLayout(tables, 1)
+        self.notes = QLabel()
+        self.notes.setObjectName('notice')
+        self.notes.setWordWrap(True)
+        column.addWidget(self.notes)
+        self.spin.currentIndexChanged.connect(lambda *_: self.refresh())
+        self.threshold.valueChanged.connect(lambda *_: self.refresh())
+        self.all_orbitals.toggled.connect(lambda *_: self.refresh())
+        self.interactions.itemSelectionChanged.connect(lambda: self._chosen(self.interactions))
+        self.orbitals.itemSelectionChanged.connect(lambda: self._chosen(self.orbitals))
+
+    @staticmethod
+    def _table(headers, wide):
+        """wide — the columns that share the width left (the names); the numbers keep to their contents."""
+        table = QTableWidget(0, len(headers))
+        table.setHorizontalHeaderLabels(headers)
+        header = table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        for column in wide:
+            header.setSectionResizeMode(column, QHeaderView.ResizeMode.Stretch)
+        table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
+        table.verticalHeader().hide()
+        return table
+
+    def load(self, text):
+        """The NBO analysis of the output text; True when there is one (the tab is shown)."""
+        try:
+            self.analysis = nbo.read(text or '') if text and 'N A T U R A L' in text else None
+        except (ValueError, IndexError):  # a broken printout: no tab rather than wrong rows
+            self.analysis = None
+        self.spin.blockSignals(True)
+        self.spin.clear()
+        parts = self.analysis.parts if self.analysis else ()
+        for part in parts:
+            self.spin.addItem({'alpha': tr('α'), 'beta': tr('β')}.get(part.spin, tr('все электроны')), part.spin)
+        self.spin.blockSignals(False)
+        open_shell = len(parts) > 1
+        self.spin.setVisible(open_shell)
+        self.spin_label.setVisible(open_shell)
+        self.refresh()
+        return self.analysis is not None and bool(parts)
+
+    def part(self):
+        if not self.analysis or not self.analysis.parts:
+            return None
+        return self.analysis.parts[max(0, self.spin.currentIndex())]
+
+    def refresh(self):
+        part = self.part()
+        symbols = self.analysis.symbols if self.analysis else ()
+        rows, kept = [], []
+        if part is not None:
+            for x in part.interactions:
+                if x.e2 + 1e-9 < self.threshold.value():
+                    continue
+                donor, acceptor = part.orbitals.get(x.donor), part.orbitals.get(x.acceptor)
+                if donor is None or acceptor is None:
+                    continue
+                rows.append((f'{x.donor}. {nbo.label(donor, symbols)}', f'{x.acceptor}. {nbo.label(acceptor, symbols)}',
+                             f'{x.e2:.2f}', f'{x.gap:.2f}', f'{x.fock:.3f}'))
+                kept.append(tuple(dict.fromkeys(donor.atoms + acceptor.atoms)))
+        self._fill(self.interactions, rows, kept)
+        rows, kept = [], []
+        if part is not None:
+            for o in part.orbitals.values():
+                if not self.all_orbitals.isChecked() and not nbo.lewis(o.kind) and o.occupancy < SMALL:
+                    continue
+                rows.append((str(o.number), nbo.label(o, symbols), f'{o.occupancy:.5f}',
+                             '' if o.energy is None else f'{o.energy:.5f}', centres(o)))
+                kept.append(o.atoms)
+        self._fill(self.orbitals, rows, kept)
+        self.summary.setText(self._summary(part))
+        self.notes.setText(tr('E(2) = −q·F(i,j)²/(E(j) − E(i)) — энергия перетекания плотности с занятой орбитали '
+                              'льюисовой структуры (донор) на пустую (акцептор): σ → σ* 2–5 ккал/моль (гиперконъюгация), '
+                              'π → π* 15–30, n → π* амида 50 и больше. Натуральные заряды — на модели в Компасе: '
+                              '«Атомы → Заряды → Заряды NBO (натуральные)». Строка таблицы выделяет свои атомы на модели.'))
+
+    def _summary(self, part):
+        if part is None:
+            return ''
+        lewis = sum(o.occupancy for o in part.orbitals.values() if nbo.lewis(o.kind))
+        total = sum(o.occupancy for o in part.orbitals.values())
+        kinds = {}
+        for o in part.orbitals.values():
+            if nbo.lewis(o.kind):
+                kinds[o.kind] = kinds.get(o.kind, 0) + 1
+        text = tr('NBO {}: льюисова структура — {}; на ней {:.4f} e из {:.4f} ({:.2f}%), взаимодействий в таблице '
+                  'программы: {}.').format(
+            self.analysis.version or '?', ', '.join(f'{k} {n}' for k, n in kinds.items()), lewis, total,
+            100 * lewis / total if total else 0.0, len(part.interactions))
+        return text
+
+    def _fill(self, table, rows, atoms):
+        table.blockSignals(True)
+        table.clearSelection()
+        table.setRowCount(len(rows))
+        for i, row in enumerate(rows):
+            for j, value in enumerate(row):
+                item = QTableWidgetItem(value)
+                if j == 0:
+                    item.setData(Qt.ItemDataRole.UserRole, atoms[i])
+                if value and value[0] in '-0123456789' and j > 1:
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                table.setItem(i, j, item)
+        table.blockSignals(False)
+
+    def _chosen(self, table):
+        rows = table.selectionModel().selectedRows()
+        if not rows or self.select is None:
+            return
+        atoms = table.item(rows[0].row(), 0).data(Qt.ItemDataRole.UserRole)
+        if atoms:
+            self.select(list(atoms))
+
+    def text(self):
+        out = []
+        for table in (self.interactions, self.orbitals):
+            out.append('\t'.join(table.horizontalHeaderItem(j).text() for j in range(table.columnCount())))
+            for i in range(table.rowCount()):
+                out.append('\t'.join(table.item(i, j).text() if table.item(i, j) else ''
+                                     for j in range(table.columnCount())))
+            out.append('')
+        return '\n'.join(out)
+
+    def copy(self):
+        QApplication.clipboard().setText(self.text())

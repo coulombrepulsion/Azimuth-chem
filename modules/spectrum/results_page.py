@@ -485,14 +485,19 @@ def results_page(self):
     self.topology_panel.folder_source = self.result_folder  # the tables of the points, in «Анализ»
     self.topology_tab = self.result_tabs.addTab(self.topology_panel, tr('Топология ЭП'))
     self.result_tabs.setTabVisible(self.topology_tab, False)
+    from modules.spectrum.views.nbo_view import NboPanel  # the natural bond orbitals and their E(2)
+
+    self.nbo_panel = NboPanel(lambda atoms: self.nbo_select(atoms))
+    self.nbo_tab = self.result_tabs.addTab(self.nbo_panel, tr('NBO'))
+    self.result_tabs.setTabVisible(self.nbo_tab, False)
     self.nci_panel = NciPanel()
     self.nci_tab = self.result_tabs.addTab(self.nci_panel, tr('NCI'))
     self.result_tabs.setTabVisible(self.nci_tab, False)
     # the tabs under three common ones (a group with one tab shown is that tab)
     for title, tabs in ((tr('Результат'), (0, self.convergence_tab, self.thermo_tab, self.measured_tab)),
                         (tr('Спектры'), (self.vibrations_tab, self.uv_tab, self.nmr_tab)),
-                        (tr('Волновая функция'), (self.field_tab, self.dos_tab, self.deloc_tab, self.topology_tab,
-                                                  self.nci_tab))):
+                        (tr('Волновая функция'), (self.field_tab, self.dos_tab, self.deloc_tab, self.nbo_tab,
+                                                  self.topology_tab, self.nci_tab))):
         for index in tabs:
             self.result_tabs.set_group(index, title)
     self.refresh_result_tools()  # the tools of the group of the page shown

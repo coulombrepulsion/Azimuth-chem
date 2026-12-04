@@ -175,3 +175,16 @@ def dos_shown(self, index):
     if index == getattr(self, 'dos_tab', -1) and self.result_tabs.isTabVisible(index):
         return self.dos_panel.load()
     return False
+
+
+def nbo_select(self, atoms):
+    """A row of the tab «NBO» chosen: its atoms (from 0) marked on the model of Compass — only when the model is the
+    structure of the result (result_overlay.match), never on the atoms of another structure."""
+    from modules.compass.view.result_overlay import match
+
+    viewer = getattr(self, 'viewer', None)
+    props = getattr(getattr(self, 'output', None), 'properties', None)
+    if viewer is None or props is None or match(props, getattr(self, 'molecule', None)) is None:
+        return False
+    viewer.set_selection(list(atoms))
+    return True

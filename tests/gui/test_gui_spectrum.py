@@ -1414,3 +1414,24 @@ def test_the_thermochemistry_of_orca_in_its_own_scheme(window, app):
     assert abs(ours - (-308.35173860)) < 1e-5 and 'σ = 1' not in panel.notes.text().split('Программа взяла')[-1][:3]
     panel.qrrho.setChecked(False)
     assert 'Схема энтропии здесь не та' in panel.notes.text()
+
+
+def test_nbo_tab(window, app):
+    # «! NBO» of ORCA: the tab «NBO» shows the interactions E(2) above the threshold and the orbitals with their
+    # hybrids; a result without NBO hides it
+    data = Path(__file__).parents[1] / 'data'
+    path = data / 'nbo' / 'water_mp2.out'
+    window.display_output(path.read_text(encoding='utf-8'), path.name, False, str(path))
+    tabs, panel = window.result_tabs, window.nbo_panel
+    assert tabs.isTabVisible(window.nbo_tab)
+    assert panel.interactions.rowCount() == 2 and panel.interactions.item(0, 2).text() == '1.20'
+    assert panel.interactions.item(0, 0).text() == '4. BD(1) O1–H2'
+    assert panel.orbitals.rowCount() == 5  # the Lewis ones; the antibonds of 0.0013 e left out
+    panel.all_orbitals.setChecked(True)
+    assert panel.orbitals.rowCount() == 7 and 'O1 sp5.01 59.9%' in panel.orbitals.item(3, 4).text()
+    panel.threshold.setValue(2.0)
+    assert panel.interactions.rowCount() == 0
+    assert not panel.spin.isVisible() and 'NBO 7.0' in panel.summary.text() and 'BD*' in panel.text()
+    other = data / 'psi4' / 'dvb_ir_rhf_psi4-1.7.out'
+    window.display_output(other.read_text(encoding='utf-8'), other.name, False, str(other))
+    assert not tabs.isTabVisible(window.nbo_tab)

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.303.0 — 4 December 2026
+
+### Spectrum
+
+- ### 0.303.0 — NBO: donor–acceptor interactions
+
+When a calculation had an NBO analysis, Spectrum shows the tab «NBO»: which bonds and lone pairs give density to which antibonding orbitals and how much energy E(2) that brings, with the hybrids of the atoms (sp², sp³) and the polarization of the bonds. The natural charges can now be shown right on the model.
+
 ## 0.302.0 — 4 December 2026
 
 ### Compass

@@ -61,6 +61,8 @@ ATOM_VALUES = {
     'spin-loewdin': ('spins', 'loewdin', 'Спиновая заселённость (Лёвдин)'),
     'spin-hirshfeld': ('spins', 'hirshfeld', 'Спиновая заселённость (Хиршфельд)'),
     'cm5': ('charges', 'cm5', 'Заряды CM5'),
+    'npa': ('charges', 'npa', 'Заряды NBO (натуральные)'),  # analysis/nbo.py
+    'spin-npa': ('spins', 'npa', 'Спиновая плотность NBO (натуральная)'),
     'adch': ('charges', 'adch', 'Заряды ADCH'),
     'resp': ('charges', 'resp', 'Заряды RESP'),  # Multiwfn
     # the condensed Fukui functions of the queue «Функции Фукуи» (modules/spectrum/analysis/fukui.py)

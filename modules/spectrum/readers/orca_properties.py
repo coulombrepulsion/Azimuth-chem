@@ -24,7 +24,8 @@ valences, dipole moment, Cartesian gradient.
 §4 SPECIFICATION
     read_properties(text) -> Properties | None (None: no geometry or no property found).
     Properties fields (indices of atoms from 0, in the order of the geometry):
-        geometry: Molecule (A); charges: {'mulliken' | 'loewdin' | 'hirshfeld': tuple of floats (e)};
+        geometry: Molecule (A); charges: {'mulliken' | 'loewdin' | 'hirshfeld' | 'npa' (natural, of NBO —
+        analysis/nbo.py): tuple of floats (e)};
         spins: the same keys, spin populations (open shells); mayer_valence: tuple | None (VA);
         mayer_bonds: ((i, j, order), ...) as printed by ORCA (orders above its threshold, 0.1 by default);
         dipole: (x, y, z) in atomic units (e*bohr) or None; dipole_debye: float | None;
@@ -235,6 +236,9 @@ def read_properties(text):
                 rows.append(tuple(_number(v) for v in g.groups()[2:]))
             if rows and len(rows) == n:
                 gradient = tuple(rows)
+        from modules.spectrum.analysis.nbo import add_charges
+
+        add_charges(text[start:], symbols, charges, spins)  # «! NBO»: the natural charges
     except ValueError:
         return None
     result = Properties(geometry, charges, spins, valence, bonds, dipole, debye, gradient)

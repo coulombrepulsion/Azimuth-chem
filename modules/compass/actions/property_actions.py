@@ -351,8 +351,8 @@ class PropertyTool:
 
     # the values at the atoms by their kind, each kind a submenu; the analyses that give more — a submenu of their own
     ATOM_GROUPS = (
-        ('Заряды', ('mulliken', 'loewdin', 'hirshfeld', 'cm5', 'adch', 'resp', 'aim', 'apt', 'xtb', 'mopac')),
-        ('Спиновые заселённости', ('spin-mulliken', 'spin-loewdin', 'spin-hirshfeld', 'spin-aim')),
+        ('Заряды', ('mulliken', 'loewdin', 'hirshfeld', 'cm5', 'adch', 'resp', 'aim', 'npa', 'apt', 'xtb', 'mopac')),
+        ('Спиновые заселённости', ('spin-mulliken', 'spin-loewdin', 'spin-hirshfeld', 'spin-aim', 'spin-npa')),
         ('Функции Фукуи', ('fukui-plus', 'fukui-minus', 'fukui-zero', 'fukui-dual')),
     )
 

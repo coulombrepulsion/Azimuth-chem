@@ -393,6 +393,9 @@ def _population(text, orientations):
         m = found[-1]
         dipole = tuple(_number(m[i]) / DEBYE_GAUSSIAN for i in (1, 2, 3))
         dipole_debye = _number(m[4])
+    from modules.spectrum.analysis.nbo import add_charges
+
+    add_charges(tail, symbols, charges, spins)  # Pop=NBO: the natural charges
     props = Properties(geometry, charges, spins, None, (), dipole, dipole_debye, None)
     return None if props.empty else props
 
