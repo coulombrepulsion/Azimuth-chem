@@ -753,6 +753,7 @@ def spectrum_menus(self, studio, menu, own, help_menu, picture_menu, compare_men
         None,
         own('Доли по Больцману…', lambda: studio.spectrum_tools.boltzmann_dialog()),
         own('Равновесие двух форм…', lambda: studio.spectrum_tools.equilibrium_dialog()),
+        own('pKa в воде…', lambda: studio.spectrum_tools.pka_dialog()),
         own('Заторможенный ротатор…', lambda: studio.spectrum_tools.hindered_rotor_dialog()),
         own('Изотопный пик молекулярного иона…', lambda: studio.spectrum_tools.show_isotopes()),
         None,

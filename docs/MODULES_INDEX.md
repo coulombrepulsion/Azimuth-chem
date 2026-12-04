@@ -512,6 +512,7 @@
 - `modules/spectrum/analysis/nto.py` — Natural transition orbitals of an ORCA TD-DFT calculation.
 - `modules/spectrum/analysis/orbital_symmetry.py` — The irreducible representations of the orbitals, from the orbitals themselves: those ORCA with UseSym did not label (it labels in «ORBITAL ENERGIES» the occupied orbitals and the first ten virtual ones only) — complete; and, for any prog…
 - `modules/spectrum/analysis/orbitals.py` — Molecular orbitals of a calculation: the common part of all readers, fields on a grid.
+- `modules/spectrum/analysis/pka.py` — pKa of an acid in water from the thermodynamic cycle: G of the gas (a frequency calculation) and ΔG of solvation.
 - `modules/spectrum/analysis/quality.py` — What is known of a result and whether it is fit for an operation — codes, not texts (the roadmap of 2026-11-09, «A. Единая модель качества результата»).
 - `modules/spectrum/analysis/raman.py` — Raman spectra from the activities of a frequency calculation.
 - `modules/spectrum/analysis/reaction.py` — Spectrum: the energy diagram of a reaction from several calculation results.
@@ -541,6 +542,7 @@
 - `modules/spectrum/views/nmr_compare_view.py` — «Сравнить с экспериментом…» of the NMR tab: the computed shifts of one nucleus beside the measured ones.
 - `modules/spectrum/views/nmr_conformers_view.py` — «Среднее по конформерам…» of the NMR tab: the shieldings of a flexible molecule averaged by the Boltzmann shares.
 - `modules/spectrum/views/orbitals_view.py` — The orbital window of the Spectrum module: molecular orbitals of a Molden file, a Gaussian .fchk or an ORCA output (print[p_mos]).
+- `modules/spectrum/views/pka_view.py` — «Инструменты → pKa…» of Spectrum: pKa of an acid in water from G of the gas and ΔG of solvation (analysis/pka.py).
 - `modules/spectrum/views/plot_zoom.py` — Spectrum: moving and zooming a picture of «Карты и профили» — the map and the profile.
 - `modules/spectrum/views/reaction_view.py` — Spectrum: the window «Диаграмма реакции». Numbers: modules/spectrum/analysis/reaction.py.
 - `modules/spectrum/views/spectra_view.py` — Spectrum: the «UV-Vis» and «ЯМР» tabs. The numbers come from orca_spectra.py.

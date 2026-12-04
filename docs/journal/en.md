@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.314.0 — 4 December 2026
+
+### Spectrum
+
+- ### 0.314.0 — pKa in water
+
+A new Spectrum tool «pKa in water…»: the acidity from a calculation — the Gibbs energy of the acid and its anion in the gas and their solvation energy by COSMO-RS. Most accurate relative to a reference acid of known pKa: acetic acid relative to formic acid came out 5.3 against the measured 4.76.
+
 ## 0.313.0 — 4 December 2026
 
 ### Sextant and Compass

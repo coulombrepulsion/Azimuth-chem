@@ -8,7 +8,7 @@
     show(formula) -> pattern. EnergiesDialog(owner, paths=None, temperature=298.15) — table, note; fill(paths).
     BoltzmannDialog(owner) — text, unit, temperature, table; compute() -> rows. Each: save_csv(path) -> path.
     SpectrumToolsTool (window.spectrum_tools): show_isotopes(formula=None), energies_of_files(paths=None),
-    boltzmann_dialog(), equilibrium_dialog(paths=None), current_formula().
+    boltzmann_dialog(), equilibrium_dialog(paths=None), pka_dialog() (pka_view.py), current_formula().
     EquilibriumDialog(owner, read=None) — set_form(k, path), sigmas, mirrors, temperature, qrrho, table (K(T) at
     200–600 K and the chosen T), factors (what K is made of at the chosen T), compute(), copy(), save_csv(path).
     HinderedRotorDialog(owner) — set_scan(path), cover, sigma, wavenumber (0 — from the curvature of the scan),
@@ -654,6 +654,15 @@ class SpectrumToolsTool:
         dialog.show()
         for k, path in enumerate(paths or ()):
             dialog.set_form(k, path)
+        return dialog
+
+    def pka_dialog(self):
+        """«pKa…» (0.314.0): modules/spectrum/views/pka_view.py."""
+        from modules.spectrum.views.pka_view import PkaDialog
+
+        dialog = PkaDialog(self.w.widget)
+        self.pka_window = dialog
+        dialog.show()
         return dialog
 
     def hindered_rotor_dialog(self, path=None):
