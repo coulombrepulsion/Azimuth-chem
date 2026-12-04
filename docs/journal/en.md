@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.312.1 — 4 December 2026
+
+### Spectrum
+
+- ### 0.312.1 — the solvent as a reactant
+
+When water or another solvent itself takes part in a reaction (a hydrolysis), its standard state is the pure liquid, not 1 mol/L. In the reaction diagram right-click such a species and choose the solvent: RT·ln c is added to its G (2.38 kcal/mol for water).
+
 ## 0.312.0 — 4 December 2026
 
 ### Sextant and Compass

@@ -21,6 +21,9 @@ HEADER A reaction is a row of stages (reactants, intermediates, transition state
     Standard state 1 mol/L instead of the ideal gas at P (only for G): each species gets
     ΔG°(1 M) = RT ln(RT c° / P), c° = 1000 mol/m³ — 1.894 kcal/mol at 298.15 K and 1 atm; it matters only when the
     number of molecules changes along the reaction (A + B → C).
+    The solvent itself as a reactant or a product (water of a hydrolysis): its standard state is the pure liquid, not
+    1 mol/L — RT ln(c/1 M) more, c = ρ/M of the liquid (water 55.34 mol/L: +2.38 kcal/mol at 298.15 K; SOLVENTS);
+    Species.solvent holds c (0 — a solute). Only with the 1 M state (the shift is the step from 1 M to the liquid).
     Rate constant of transition-state theory (Eyring), transmission coefficient κ = 1, no tunnelling:
     k = (k_B T / h) · (c°)^(1 − n) · exp(−ΔG‡ / k_B T), n — the molecularity (the species of the start stage minus
     those of the TS stage, plus one), c° — the concentration of the standard state of ΔG‡: 1 mol/L for the 1 M
@@ -130,6 +133,7 @@ class Species:
     notes: tuple = ()
     marked_ts: bool = False  # typed in by hand as a transition state
     facts: tuple = ()  # the codes of modules/spectrum/analysis/quality.py (FACTS)
+    solvent: float = 0.0  # mol/L: the species is the solvent itself, standard state the pure liquid (0.312.1)
 
     @property
     def imaginary(self):
@@ -369,8 +373,21 @@ def value(species, quantity, temperature=298.15, pressure=ATM, qrrho=False, mola
         return None
     out = species.energy + c[index]
     if quantity == 'G' and molar:
-        out += molar_shift(temperature, pressure)
+        out += molar_shift(temperature, pressure) + solvent_shift(species, temperature)
     return out
+
+
+# the solvents as the pure liquid at 25 °C: c = ρ/M, mol/L (ρ of the CRC Handbook of Chemistry and Physics)
+SOLVENTS = {'вода': 55.34, 'метанол': 24.55, 'этанол': 17.04, 'ацетонитрил': 18.92, 'ДМСО': 14.02, 'ТГФ': 12.25}
+
+
+def solvent_shift(species, temperature=298.15):
+    """The solvent as a reactant or a product: its standard state is the pure liquid, c = species.solvent mol/L, not
+    1 mol/L — RT ln(c / 1 M) more (water: RT ln 55.34 = 2.38 kcal/mol at 298.15 K), in hartree; 0 for a solute."""
+    c = getattr(species, 'solvent', 0.0) or 0.0
+    if c <= 0:
+        return 0.0
+    return thermo.R * temperature * math.log(c) / (thermo.HARTREE * thermo.NA)
 
 
 def _balance(counts):
@@ -624,8 +641,20 @@ def save(stages, settings, folder=None):
                 })
             else:
                 items.append({'label': s.label, 'file': where(s.path)})
+            if s.solvent:
+                items[-1]['solvent'] = s.solvent
         data['stages'].append({'label': stage.label, 'species': items})
     return data
+
+
+def _as_solvent(species, concentration):
+    from dataclasses import replace
+
+    try:
+        c = float(concentration or 0.0)
+    except (TypeError, ValueError):
+        c = 0.0
+    return replace(species, solvent=c) if c > 0 else species
 
 
 def load(data, folder=None, read=read_species):
@@ -652,15 +681,15 @@ def load(data, folder=None, read=read_species):
                     problems.append(tr('Не найден файл: ') + str(where.get('relative') or where.get('absolute')))
                     continue
                 try:
-                    species.append(read(str(path), item.get('label')))
+                    species.append(_as_solvent(read(str(path), item.get('label')), item.get('solvent')))
                 except ValueError as exc:
                     problems.append(f'{path.name}: {exc}')
             else:
                 typed = item.get('typed') or [None, None, None]
-                species.append(typed_species(
+                species.append(_as_solvent(typed_species(
                     item.get('label', ''), item.get('energy'), *(list(typed) + [None] * 3)[:3],
                     formula=item.get('formula') or '', charge=item.get('charge'), ts=bool(item.get('ts')),
-                ))
+                ), item.get('solvent')))
         if species:
             stages.append(Stage(str(entry.get('label', '')), tuple(species)))
     settings = data.get('settings') if isinstance(data.get('settings'), dict) else {}

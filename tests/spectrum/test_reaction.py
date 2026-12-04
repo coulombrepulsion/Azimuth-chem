@@ -10,6 +10,7 @@ standard state ΔG‡ is given for — the physics, not the formula of the modul
 """
 
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -283,3 +284,28 @@ def test_the_tunnelling_coefficients_of_a_barrier():
 
 def wigner_at(nu, temperature=298.15):
     return 1 + (1.438776877 * nu / temperature) ** 2 / 24
+
+
+def test_the_solvent_as_a_reactant_is_the_pure_liquid():
+    # 0.312.1, the owner: «при расчёте с растворителями в орка нужно как-то корректировать энергию гиббса»: each species
+    # of a solution +RT ln(RT c°/P) (1.894 kcal/mol at 298.15 K, 1 atm); the solvent itself (water of a hydrolysis) —
+    # the pure liquid, RT ln 55.34 = 2.378 kcal/mol more (by hand: 1.987204 · 298.15 · ln 55.34 / 1000)
+    from dataclasses import replace
+
+    from modules.spectrum.analysis import reaction
+
+    kcal = 627.5094740631
+    water = typed_species('H2O', -76.4, 0.02, 0.025, 0.004, formula='H2O')
+    liquid = replace(water, solvent=reaction.SOLVENTS['вода'])
+    assert reaction.solvent_shift(water) == 0.0
+    assert reaction.solvent_shift(liquid) * kcal == pytest.approx(1.987204 * 298.15 * math.log(55.34) / 1000, rel=1e-4)
+    assert reaction.solvent_shift(liquid) * kcal == pytest.approx(2.378, abs=0.002)
+    g_1m = reaction.value(water, 'G', molar=True)
+    assert (reaction.value(liquid, 'G', molar=True) - g_1m) * kcal == pytest.approx(2.378, abs=0.002)
+    assert reaction.value(liquid, 'G') == reaction.value(water, 'G')  # the gas at 1 atm: nothing of it
+    assert reaction.value(liquid, 'E') == water.energy
+    # kept in the file of the diagram
+    data = reaction.save([Stage('R', (liquid,))], {})
+    assert data['stages'][0]['species'][0]['solvent'] == 55.34
+    stages, _, _ = reaction.load(data)
+    assert stages[0].species[0].solvent == 55.34

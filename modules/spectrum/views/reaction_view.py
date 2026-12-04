@@ -304,6 +304,9 @@ class ReactionWindow(QWidget):
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.tree.itemChanged.connect(self._renamed)
+        # a species marked as the solvent itself (0.312.1): its standard state the pure liquid (reaction.solvent_shift)
+        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.tree.customContextMenuRequested.connect(self._species_menu)
         self.tree.itemSelectionChanged.connect(self._selection)
         column.addWidget(self.tree, 1)
         grid = QVBoxLayout()
@@ -371,7 +374,7 @@ class ReactionWindow(QWidget):
         options = QHBoxLayout()
         self.qrrho = QCheckBox(tr('Квази-RRHO (Гримме) для мод ниже 100 см⁻¹'))
         self.molar = QCheckBox(tr('Стандартное состояние 1 моль/л (раствор)'))
-        self.molar.setToolTip(tr('К G каждого вещества добавляется RT·ln(RT·c°/P) — 1,89 ккал/моль при 298 K и 1 атм; важно, когда меняется число молекул'))
+        self.molar.setToolTip(tr('К G каждого вещества добавляется RT·ln(RT·c°/P) — 1,89 ккал/моль при 298 K и 1 атм; важно, когда меняется число молекул. Сам растворитель (правая кнопка по веществу) — чистая жидкость: вода ещё +2,38 ккал/моль'))
         for box in (self.qrrho, self.molar):
             box.toggled.connect(self.refresh)
             options.addWidget(box)
@@ -550,6 +553,51 @@ class ReactionWindow(QWidget):
                 text = item.text(0)
                 QTimer.singleShot(0, lambda: self.rename(k, text))  # not while the editor still holds the item
 
+    def _species_at(self, item):
+        """(stage, species) indices of a species row of the tree, or None."""
+        if item is None or item.parent() is None:
+            return None
+        return self.tree.indexOfTopLevelItem(item.parent()), item.parent().indexOfChild(item)
+
+    def _species_menu(self, point):
+        from PySide6.QtWidgets import QMenu
+
+        where = self._species_at(self.tree.itemAt(point))
+        if where is None:
+            return None
+        menu = QMenu(self)
+        self.fill_solvent_menu(menu, *where)
+        menu.exec(self.tree.viewport().mapToGlobal(point))
+        return menu
+
+    def fill_solvent_menu(self, menu, k, j):
+        """«Это растворитель …» for the species j of the stage k: the solvents of reaction.SOLVENTS and «не растворитель»."""
+        current = self.stages[k].species[j].solvent
+        title = menu.addAction(tr('Вещество — сам растворитель (стандартное состояние — чистая жидкость):'))
+        title.setEnabled(False)
+        for name, c in reaction.SOLVENTS.items():
+            item = menu.addAction(tr('{} ({} моль/л)').format(tr(name), f'{c:g}'.replace('.', ',')))
+            item.setCheckable(True)
+            item.setChecked(abs(current - c) < 1e-9)
+            item.triggered.connect(lambda _on=False, c=c: self.set_solvent(k, j, c))
+        none = menu.addAction(tr('Не растворитель (1 моль/л)'))
+        none.setCheckable(True)
+        none.setChecked(not current)
+        none.triggered.connect(lambda _on=False: self.set_solvent(k, j, 0.0))
+        return menu
+
+    def set_solvent(self, k, j, concentration):
+        from dataclasses import replace
+
+        stage = self.stages[k]
+        species = list(stage.species)
+        species[j] = replace(species[j], solvent=float(concentration))
+        self.stages[k] = reaction.Stage(stage.label, tuple(species))
+        if concentration and not self.molar.isChecked():
+            self.molar.setChecked(True)  # the liquid is counted from the 1 M state
+        self._fill(k)
+        return self.stages[k].species[j]
+
     def _selection(self):
         k = self.current_stage()
         for b in (self.into_button, self.up_button, self.down_button, self.remove_button):
@@ -566,7 +614,8 @@ class ReactionWindow(QWidget):
                     top.setToolTip(column, tr('Переходное состояние: одна мнимая частота'))
                     top.setForeground(column, QBrush(QColor('#c0392b')))
             for s in stage.species:
-                child = QTreeWidgetItem([s.label + (f' · {s.formula}' if s.formula else ''), f'{s.energy:.6f}'])
+                child = QTreeWidgetItem([s.label + (f' · {s.formula}' if s.formula else '') +
+                                         (tr(' · растворитель') if s.solvent else ''), f'{s.energy:.6f}'])
                 tip = [s.program or tr('введено вручную'), s.path] + list(s.notes)
                 if s.level:
                     tip.append(tr('уровень: ') + s.level)

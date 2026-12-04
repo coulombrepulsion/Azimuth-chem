@@ -558,6 +558,17 @@ def test_reaction_diagram_window(window, app, tmp_path):
         w.quantity.setCurrentIndex(w.quantity.findData('G'))
         app.processEvents()
         assert w.result.quantity == 'G' and w.result.values[2] == pytest.approx(0.0, abs=1e-9)
+        # the last species as the solvent itself (0.312.1): the menu of its row, the 1 M state on, +2.38 kcal/mol
+        from PySide6.QtWidgets import QMenu
+
+        menu = w.fill_solvent_menu(QMenu(w), 2, 0)
+        water = next(a for a in menu.actions() if a.text().startswith('вода'))
+        water.trigger()
+        assert w.stages[2].species[0].solvent == reaction.SOLVENTS['вода'] and w.molar.isChecked()
+        assert 'растворитель' in w.tree.topLevelItem(2).child(0).text(0)
+        assert w.refresh().values[2] == pytest.approx(2.378, abs=0.003)
+        w.set_solvent(2, 0, 0.0)
+        w.molar.setChecked(False)
         assert '‡' in w.summary.text()
         assert 'k прямой' in w.summary.text() and 't½' in w.summary.text() and w.rates_button.isEnabled()
         header, body = w.rate_rows()

@@ -7530,5 +7530,14 @@
   "Не найдено число валентных электронов псевдопотенциалов — пустые зоны не задать.": "The valence electrons of the pseudopotentials were not found — the empty bands cannot be set.",
   "Оптические свойства": "Optical properties",
   "ħω, эВ": "ħω, eV",
-  "ε": "ε"
+  "ε": "ε",
+  "К G каждого вещества добавляется RT·ln(RT·c°/P) — 1,89 ккал/моль при 298 K и 1 атм; важно, когда меняется число молекул. Сам растворитель (правая кнопка по веществу) — чистая жидкость: вода ещё +2,38 ккал/моль": "RT·ln(RT·c°/P) is added to G of every species — 1.89 kcal/mol at 298 K and 1 atm; it matters when the number of molecules changes. The solvent itself (right-click a species) is the pure liquid: water adds another +2.38 kcal/mol",
+  "Вещество — сам растворитель (стандартное состояние — чистая жидкость):": "The species is the solvent itself (standard state — the pure liquid):",
+  "Не растворитель (1 моль/л)": "Not the solvent (1 mol/L)",
+  "{} ({} моль/л)": "{} ({} mol/L)",
+  " · растворитель": " · solvent",
+  "вода": "water",
+  "метанол": "methanol",
+  "этанол": "ethanol",
+  "ацетонитрил": "acetonitrile"
 }
