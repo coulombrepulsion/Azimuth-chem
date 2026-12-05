@@ -194,6 +194,7 @@
 - `modules/compass/actions/property_multiwfn.py` — The analyses of Multiwfn on the result shown in Compass: bond orders, spins, Hirshfeld, RESP, AIM, ADCH and CM5 charges onto the model, and finding the program and the file of the orbitals. Methods of PropertyTool (self is the tool; the …
 - `modules/compass/actions/property_queues.py` — The properties computed from a queue of calculations: CDA of a complex and its fragments, the Fukui functions (N, N+1, N−1) and their surfaces. Methods of PropertyTool (self is the tool; the window only through its port self.w), kept her…
 - `modules/compass/actions/protein_actions.py` — Compass: «Вид → Ленты белка» — the ribbon of a protein over or instead of its atoms; «Правка → Геометрия → Построить пептид…» — a peptide from its sequence (modules/compass/chemistry/peptide.py).
+- `modules/compass/actions/protonation_dialog.py` — «Инструменты → Протоны → Протонировать при pH…» (0.331.0): the ionizable groups of the structure (protonation.py) at the pH chosen, their protons put on and taken off as one edit, the charge changed with them. A function of StructureTool…
 - `modules/compass/actions/qe_common.py` — What the parts of the crystal window share: the units, the headers of the steps, the notes of the programs, the names of the tasks and the lines of the phonons.
 - `modules/compass/actions/qe_controls.py` — The form of the crystal calculation (QePanel): its fields, the rows shown for the task and the program, the processes and memory of this computer. Methods of QePanel (self is the panel), kept here to make qe_window.py shorter.
 - `modules/compass/actions/qe_plots.py` — The plots of a band structure and of a density of states of Quantum ESPRESSO.
@@ -303,6 +304,7 @@
 - `modules/compass/chemistry/powder_match.py` — A measured powder pattern against the calculated one: the background, the zero shift, the agreement, the lines found and missing, the change of the cell — as the comparison of patterns in Mercury.
 - `modules/compass/chemistry/print3d.py` — A model of balls and sticks for 3D printing: STL and VRML (as Mercury's «Print 3D» / «Save as VRML»).
 - `modules/compass/chemistry/protein.py` — Proteins in Compass: the backbone found in the bonds, the secondary structure, the ribbon.
+- `modules/compass/chemistry/protonation.py` — The protonation states of a structure at a given pH: its ionizable groups, their typical pKa, which of them gain or lose a proton at that pH, and the structure with those protons put on and taken off.
 - `modules/compass/chemistry/pubchem.py` — SMILES of the built structure and its IUPAC name from PubChem, for what iupac.py cannot name.
 - `modules/compass/chemistry/rdkit_descriptors.py` — Run by a Python with RDKit (not imported by Azimuth): descriptors of the records of an SDF, one JSON line each.
 - `modules/compass/chemistry/rdkit_embed.py` — Run by a Python with RDKit (not imported by Azimuth): 3D coordinates for the records of an SDF.

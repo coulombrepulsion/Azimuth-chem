@@ -2325,3 +2325,23 @@ def test_a_new_crystal_from_its_space_group(window, app):
     assert built is not None and window.compass_mode == 'crystal'
     assert sorted(a.symbol for a in window.molecule.atoms).count('Ti') >= 2
     box.close()
+
+
+def test_protonation_at_a_ph(window, app):
+    # «Инструменты → Протоны → Протонировать при pH…»: glycine drawn neutral becomes the zwitterion at 7.4 (no
+    # change of charge), the cation at pH 1 (+1); undone as one edit
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    window.load_molecule(from_smiles('NCC(=O)O'))
+    window.charge.setValue(0)
+    assert window.chem_actions['proton_ph'].text() == 'Протонировать при pH…'
+    box = window.structure_tool.protonate_at_ph()
+    box.ph.setValue(7.4)
+    assert 'первичный амин, pKa 10.6' in box.view.toPlainText() and box.apply_button.isEnabled()
+    assert box.chosen()
+    assert window.molecule.formula == 'C2H5NO2' and window.charge.value() == 0
+    assert not box.apply_button.isEnabled()  # already the form of that pH
+    box.ph.setValue(1.0)
+    assert box.chosen()
+    assert window.molecule.formula == 'C2H6NO2' and window.charge.value() == 1
+    box.close()

@@ -36,6 +36,7 @@ PROTECTED_FILES = (
     'azimuth/handbook.py', 'modules/sextant/gromacs_inputs.py', 'modules/sextant/gromacs_results.py',
     'modules/compass/chemistry/stereo.py', 'modules/compass/chemistry/selection.py',
     'modules/compass/chemistry/series.py', 'modules/compass/chemistry/crystal_builder.py',
+    'modules/compass/chemistry/protonation.py',
 )
 EXCEPTIONS = {
     # file: reason

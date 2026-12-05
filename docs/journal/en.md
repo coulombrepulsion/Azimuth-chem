@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.331.0 — 5 December 2026
+
+### Compass
+
+- ### 0.331.0 — Protonation at a pH
+
+«Tools → Protons → Protonate at pH…» turns the acidic and basic groups into the form that prevails at the pH given: glycine at 7.4 is a zwitterion, amines are ammoniums, carboxylic acids carboxylates. The window shows each group with its pKa and warns when the pKa is close to the pH.
+
 ## 0.330.0 — 5 December 2026
 
 ### Compass

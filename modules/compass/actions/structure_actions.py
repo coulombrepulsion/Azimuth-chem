@@ -55,6 +55,7 @@ from modules.compass.actions import structure_editing as _editing
 from modules.compass.actions import structure_measures as _measures
 from modules.compass.actions import selection_dialog as _rules
 from modules.compass.actions import series_window as _series
+from modules.compass.actions import protonation_dialog as _ph
 
 
 class StructureTool:
@@ -295,8 +296,10 @@ class StructureTool:
              tip='Выделенный водород или водород выделенного атома')
         make('proton_move', 'Перенести протон к выделенному атому', self.move_proton,
              tip='Выделите водород и атом — таутомер, заряд не меняется')
+        make('proton_ph', 'Протонировать при pH…', self.protonate_at_ph,
+             tip='Кислотные и основные группы — в формы при заданном pH (типичные pKa групп); заряд следует')
         protons = smooth(QMenu(tr('Протоны'), self.w.widget))
-        for key in ('proton_add', 'proton_remove', None, 'proton_move'):
+        for key in ('proton_ph', None, 'proton_add', 'proton_remove', None, 'proton_move'):
             protons.addSeparator() if key is None else protons.addAction(acts[key])
         menus['protons'] = protons
         compare_tabs = smooth(QMenu(tr('Сравнить с вкладкой'), self.w.widget))
@@ -691,6 +694,7 @@ class StructureTool:
     select_by_rule = _rules.select_by_rule  # 0.328.0: the language of selection
     select_residues = _rules.select_residues
     show_series = _series.show_series  # 0.329.0: the table of a series
+    protonate_at_ph = _ph.protonate_at_ph  # 0.331.0: the protonation states at a pH
 
     def fill_compare_tabs(self, menu):
         """«Сравнить с вкладкой»: the other tabs with a structure; one of them overlaid on the model with its RMSD."""
