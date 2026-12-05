@@ -2299,3 +2299,29 @@ def test_selection_by_rule_and_residues_of_a_pdb(window, app):
                     residues=None)
     window.model_menu_tool.edit_structure(moved)
     assert window.molecule.residues is not None and window.molecule.residues[1].name == 'CA'
+
+
+def test_a_new_crystal_from_its_space_group(window, app):
+    # «Компас · Кристалл → Файл → Новый кристалл…»: the example NaCl, the fields the system fixes greyed, the
+    # multiplicities; a wrong group and two atoms at one point said; «Построить кристалл» opens the crystal
+    from modules.compass.actions import crystal_builder_window as module
+
+    box = module.show(window)
+    assert box.group.text() == '225' and box.table.rowCount() == 2
+    assert box.spins['a'].isEnabled() and not box.spins['b'].isEnabled() and not box.spins['gamma'].isEnabled()
+    assert [box.table.item(r, 5).text() for r in range(2)] == ['4', '4']
+    assert box.status.text().startswith('В ячейке: Na4 Cl4 (8 атомов)')
+    box.group.setText('xyz')
+    assert not box.build_button.isEnabled() and 'Не знаю' in box.about.text()
+    box.group.setText('P 63/m m c')
+    assert box.spins['c'].isEnabled() and box.spins['gamma'].value() == 120.0
+    box.group.setText('225')
+    box.table.item(1, 1).setText('0')  # Cl at 0, 1/2, 1/2 — on a copy of Na
+    box.table.item(1, 2).setText('1/2')
+    assert not box.build_button.isEnabled() and 'одной точке' in box.status.text()
+    box.example.setCurrentIndex(box.example.findData('Рутил TiO₂'))
+    assert box.status.text().startswith('В ячейке: Ti2 O4')
+    built = box.build()
+    assert built is not None and window.compass_mode == 'crystal'
+    assert sorted(a.symbol for a in window.molecule.atoms).count('Ti') >= 2
+    box.close()

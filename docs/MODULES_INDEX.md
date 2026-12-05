@@ -153,6 +153,7 @@
 - `modules/compass/actions/crystal_actions.py` — Compass: opening a CIF, the «Кристалл» window, the unit cell drawn on the model.
 - `modules/compass/actions/crystal_analysis.py` — Multiwfn on the wave function of a CP2K run of a crystal — for the panel of the calculation, for «Компас · Кристалл» and for Spectrum alike (was in the panel only, qe_window.QePanel.show_aim / show_charges of 0.141–0.142).
 - `modules/compass/actions/crystal_batch.py` — The batch of crystals of a project: one calculation of Quantum ESPRESSO or CP2K for each crystal with a tick, one after another, with the settings of the window.
+- `modules/compass/actions/crystal_builder_window.py` — «Компас · Кристалл → Файл → Новый кристалл…» (0.330.0): the space group, the cell and the atoms of the asymmetric unit (crystal_builder.py) → the crystal in its own tab, as a CIF file opened. show(studio) as the windows of COD and OPTIMADE.
 - `modules/compass/actions/crystal_code_window.py` — «Расчёт → Входной файл CRYSTAL…» of «Компас · Кристалл» and the outputs of CRYSTAL opened in Compass. §1 PURPOSE     CRYSTAL (Dovesi et al.) is not run by the program (a licence of its own, usually on a cluster): its input is made     he…
 - `modules/compass/actions/crystal_contacts_window.py` — Compass: the «Контакты» window of a crystal — the short contacts and hydrogen bonds of the structure, their table (HydrogenBondTable) and «Показать сеть». Opened from the «Кристалл» window (crystal_window.CrystalWindow).
 - `modules/compass/actions/crystal_dynamics.py` — The frequencies at Γ and the critical points of a crystal on its model.
@@ -239,6 +240,7 @@
 - `modules/compass/chemistry/crystal.py` — Crystals for Compass: CIF files, the unit cell, supercells.
 - `modules/compass/chemistry/crystal_adp.py` — Atomic displacement ellipsoids of a crystal.
 - `modules/compass/chemistry/crystal_adsorption.py` — An adsorbate on a slab — an atom or a small molecule over a top, bridge or hollow site of the upper face — and the adsorption energy from three calculations: «Кристалл → Ячейка и решётка → Адсорбция на поверхности…».
+- `modules/compass/chemistry/crystal_builder.py` — A crystal from scratch: the space group, the cell and the atoms of the asymmetric unit → the cell (as a CIF).
 - `modules/compass/chemistry/crystal_channels.py` — Channels for a moving ion: the largest sphere in a crystal and the largest sphere that passes through it along a, b, c (as the channels of ToposPro and Di, Df of Zeo++).
 - `modules/compass/chemistry/crystal_contacts.py` — Short contacts and hydrogen bonds of a crystal; the molecules they join.
 - `modules/compass/chemistry/crystal_defects.py` — Point defects in a supercell — a vacancy, a substituted atom, an interstitial atom — and the formation energy of a defect from the energies of two calculations: «Кристалл → Ячейка и решётка → Дефект в суперячейке…».

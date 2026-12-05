@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.330.0 — 5 December 2026
+
+### Compass
+
+- ### 0.330.0 — A new crystal from its space group
+
+«Compass · Crystal → File → New crystal…»: a space group, a cell and a few atoms — and Azimuth builds the whole cell. The crystal system fixes the parameters it should, each atom shows the multiplicity of its position, and the examples (NaCl, diamond, rutile, quartz, perovskite) show how it is filled in.
+
 ## 0.329.0 — 5 December 2026
 
 ### Compass

@@ -232,6 +232,11 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
 
         return module
 
+    def builder_window():  # a crystal from its space group, cell and atoms (0.330.0)
+        from modules.compass.actions import crystal_builder_window as module
+
+        return module
+
     # 0.249.36: as «Компас · Молекула» — the project, open (the examples in a submenu), save and «Экспорт», the tab;
     # rebuilding the crystal and the monolayer are in «Кристалл»
     files = menu(
@@ -242,6 +247,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         'Открыть проект…',
         None,
         own('Открыть CIF…', studio.crystal_tool.open_cif),
+        own('Новый кристалл…', lambda: builder_window().show(studio)),  # group, cell, asymmetric unit (0.330.0)
         own('Найти кристалл в COD…', lambda: cod_window().show(studio)),  # the open database
         # calculated structures with their energies (OPTIMADE, 0.310.0)
         own('Найти кристалл в Materials Project / OQMD…', lambda: optimade_window().show(studio)),
