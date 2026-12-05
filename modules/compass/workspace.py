@@ -138,7 +138,8 @@ class CompassWorkspace(
                 parent=self, viewer=lambda: self.viewer, molecule=lambda: self.coordinate_tool.table_molecule(),
                 notify=lambda text, ms: self.notify(text, ms), error=lambda exc: self.error(exc),
                 confirm_replace=lambda: self.confirm_replace() if hasattr(self, 'confirm_replace') else True,
-                edit_structure=lambda molecule, note: self.model_menu_tool.edit_structure(molecule, note)))
+                edit_structure=lambda molecule, note: self.model_menu_tool.edit_structure(molecule, note),
+                report=lambda title, text, extra=(): self.structure_tool._report(title, text, extra)))
         return tool
 
     @property

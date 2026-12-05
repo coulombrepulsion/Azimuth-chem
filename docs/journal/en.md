@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.338.0 — 5 December 2026
+
+### Compass
+
+- ### 0.338.0 — Protein surface
+
+«View» now shows the surface of a protein — molecular or solvent-accessible — coloured by hydrophobicity, Coulomb potential, residue type or chain; the area open to the solvent is counted for each residue and saved as a table.
+
 ## 0.337.0 — 5 December 2026
 
 ### Compass

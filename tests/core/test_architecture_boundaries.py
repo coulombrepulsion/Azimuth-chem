@@ -39,6 +39,7 @@ PROTECTED_FILES = (
     'modules/compass/chemistry/protonation.py', 'modules/compass/chemistry/md_protein.py',
     'modules/compass/chemistry/tautomers.py', 'modules/compass/chemistry/stereo_aux.py',
     'modules/compass/chemistry/protein_align.py',
+    'modules/compass/chemistry/protein_surface.py',
 )
 EXCEPTIONS = {
     # file: reason

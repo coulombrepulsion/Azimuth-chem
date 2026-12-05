@@ -2464,3 +2464,32 @@ def test_a_protein_superposed_on_another_tab(window, app):
     menu = window.chem_menus['align_tabs']
     window.structure_tool.fill_align_tabs(menu)
     assert any(a.text() == 'Убрать наложенный белок' for a in menu.actions())
+
+
+def test_the_surface_of_a_protein(window, app, tmp_path):
+    # 0.338.0: «Вид → Поверхность белка»: SES coloured by the hydrophobicity, then by the Coulomb potential (the
+    # grid kept), SAS; the areas by residue in a report and a CSV
+    from PySide6.QtWidgets import QTextBrowser
+
+    from tests.compass.test_protein_align import ubiquitin
+
+    window.load_molecule(ubiquitin())
+    tool = window.protein_tool
+    assert tool.show_protein_surface(kind='ses', mode='hydrophobic')
+    s = window.viewer.surface
+    assert s['kind'] == 'protein' and s['gradient'][3] == '+4,5' and len(s['meshes'][0].colors) > 1000
+    grid = tool._surface_grid[1]
+    assert tool.show_protein_surface(mode='coulomb') and tool._surface_grid[1] is grid
+    assert window.viewer.surface['gradient'][4] == 'ккал/(моль·e)'
+    window.viewer.grab()
+    assert tool.show_protein_surface(kind='sas', mode='chain') and tool._surface_grid[1] is not grid
+    assert tool.surface_kind_actions['sas'].isChecked() and tool.surface_mode_actions['chain'].isChecked()
+    areas = tool.protein_areas(path=tmp_path / 'a.csv')
+    assert len(areas.rows) == 76 and (tmp_path / 'a.csv').read_text(encoding='utf-8-sig').count('\n') == 77
+    text = window._report_box.findChild(QTextBrowser).toPlainText()
+    assert 'Самые открытые остатки' in text
+    window._report_box.close()
+    tool.clear_protein_surface()
+    assert window.viewer.surface is None
+    titles = [a.text() for a in window.protein_surface_menu.actions()]
+    assert 'Площадь по остаткам…' in titles and 'Убрать поверхность белка' in titles

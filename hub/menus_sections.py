@@ -134,6 +134,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         studio.stereo_action,  # R/S and E/Z (0.327.0)
         acts['vdw'],
         studio.ribbon_action,
+        studio.protein_surface_menu,
         None,
         menu('Скрыть атомы', acts['hide_selected'], acts['hide_dummies'], None, acts['show_all']),
         None,

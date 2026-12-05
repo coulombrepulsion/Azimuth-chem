@@ -362,6 +362,20 @@ def draw_surface_legend(self, p):
         p.drawText(QRectF(x, y + 12, 180, 16), Qt.AlignmentFlag.AlignHCenter, tr('sign(λ₂)ρ, а. е.'))
         p.drawText(QRectF(x - 40, y - 18, 260, 16), Qt.AlignmentFlag.AlignHCenter,
                    tr('Н-связь · ван-дер-Ваальс · отталкивание'))
+    if s.get('scale') == 'gradient' and s.get('gradient'):  # the surface of a protein: (left, right, texts, unit)
+        from PySide6.QtGui import QLinearGradient
+
+        left, right, low, high, unit = s['gradient']
+        gradient = QLinearGradient(x, 0, x + 180, 0)
+        gradient.setColorAt(0.0, QColor.fromRgbF(*left))
+        gradient.setColorAt(0.5, QColor('#ffffff'))
+        gradient.setColorAt(1.0, QColor.fromRgbF(*right))
+        p.setPen(QPen(ink, 1))
+        p.setBrush(gradient)
+        p.drawRect(QRectF(x, y, 180, 10))
+        p.drawText(QRectF(x - 20, y + 12, 80, 16), Qt.AlignmentFlag.AlignLeft, low)
+        p.drawText(QRectF(x + 120, y + 12, 80, 16), Qt.AlignmentFlag.AlignRight, high)
+        p.drawText(QRectF(x, y + 12, 180, 16), Qt.AlignmentFlag.AlignHCenter, unit)
     if text:
         p.setPen(ink)
         p.drawText(QRectF(10, 8, self.width() - 20, 18), Qt.AlignmentFlag.AlignRight, text)

@@ -990,6 +990,7 @@ class StructurePage:
         self.calculation_tool.build_calculation_tools()  # «Расчёт» — quick xtb, the steps as data, the modes of atoms
         # «Вид → Ленты белка»; the actions of ProteinTool, kept on the window for the menus
         self.ribbon_action, self.peptide_action = self.protein_tool.ribbon_action, self.protein_tool.peptide_action
+        self.protein_surface_menu = self.protein_tool.surface_menu  # «Вид → Поверхность белка» (0.338.0)
         self.coordination_action = self.coordination_tool.action
         self.nucleic_action = self.nucleic_tool.action
         self.nanotube_action = self.nanotube_tool.action
