@@ -2232,3 +2232,35 @@ def test_the_field_of_vtk_takes_the_theme_at_once(window, monkeypatch):
     finally:
         window.viewer._native = None
         window.theme.setCurrentIndex(theme)
+
+
+def test_stereochemistry_report_labels_and_the_warning_of_an_edit(window, app, monkeypatch):
+    # «Инструменты → Стереохимия (R/S, E/Z)…»: the report and the centres selected; «Вид → Стереодескрипторы»: the
+    # labels drawn on the model; an edit that turns a centre over (a mirror image) is said in the notice
+    from PySide6.QtWidgets import QTextBrowser
+
+    from azimuth.core import Atom, Molecule
+
+    def chfclbr(sign):
+        corners = ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))
+        return Molecule('CHFClBr', (Atom('C', 0.0, 0.0, 0.0), *(
+            Atom(s, 0.6 * x * sign, 0.6 * y, 0.6 * z) for s, (x, y, z) in zip(('H', 'F', 'Cl', 'Br'), corners))),
+                        ((0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1)))
+
+    window.load_molecule(chfclbr(1.0))
+    found = window.structure_tool.show_stereo()
+    assert set(found.centres) == {0} and set(window.viewer.selected) == {0}
+    text = window._report_box.findChild(QTextBrowser).toPlainText()
+    assert 'Стереоцентры (1)' in text and 'RDKit' in text
+    window._report_box.close()
+    assert window.chem_actions['stereo'].text() == 'Стереохимия (R/S, E/Z)…'
+    window.stereo_action.setChecked(True)
+    window.toggle_stereo()
+    assert window.viewer.show_stereo and window.viewer.stereo_labels().centres == found.centres
+    window.viewer.grab()  # drawn without an error
+    window.stereo_action.setChecked(False)
+    window.toggle_stereo()
+    said = []
+    monkeypatch.setattr(window, 'notify', lambda text, ms=8000: said.append(text))
+    window.model_menu_tool.edit_structure(chfclbr(-1.0), 'Оптимизировано.')
+    assert said and '⚠ Конфигурация изменилась: C1' in said[-1] and said[-1].startswith('Оптимизировано.')

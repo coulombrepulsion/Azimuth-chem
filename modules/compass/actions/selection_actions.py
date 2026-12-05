@@ -41,6 +41,8 @@ class SelectionTool:
         'select_all_action',
         'select_none_action',
         'toggle_hbonds',
+        'toggle_stereo',
+        'stereo_action',
         'toggle_lengths',
         'viewer',
     )
@@ -82,6 +84,7 @@ class SelectionTool:
         on = lambda key, default: str(self.w.preferences.value(key, default)).lower() in ('true', '1')
         self.w.viewer.show_lengths = on('show_lengths', 'false')
         self.w.viewer.show_hbonds = on('show_hbonds', 'true')
+        self.w.viewer.show_stereo = on('show_stereo', 'false')
         self.w.lengths_button.setChecked(self.w.viewer.show_lengths)
         self.w.lengths_action = make(
             tr('Длины связей на модели'),
@@ -92,6 +95,10 @@ class SelectionTool:
         self.w.hbonds_action = make(tr('Водородные связи пунктиром'), self.w.toggle_hbonds)
         self.w.hbonds_action.setCheckable(True)
         self.w.hbonds_action.setChecked(self.w.viewer.show_hbonds)
+        # 0.327.0: R/S and E/Z on the model (stereo.py), kept with the molecule as it is edited
+        self.w.stereo_action = make(tr('Стереодескрипторы R/S и E/Z'), self.w.toggle_stereo)
+        self.w.stereo_action.setCheckable(True)
+        self.w.stereo_action.setChecked(self.w.viewer.show_stereo)
         self.w.element_select_menu = rounded(QMenu(tr('Выделить по элементу'), self.w.widget))
         self.w.element_select_menu.aboutToShow.connect(self.fill_element_menu)
 

@@ -131,6 +131,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         menu('Измерения на модели', studio.lengths_action, acts['all_distances'], acts['all_angles'], None,
              acts['clear_pins'], None, acts['measure_style']),
         studio.hbonds_action,
+        studio.stereo_action,  # R/S and E/Z (0.327.0)
         acts['vdw'],
         studio.ribbon_action,
         None,
@@ -167,6 +168,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['internal'],
         acts['size'],
         acts['bond_lengths'],  # the geometry against the CSD (Allen 1987)
+        acts['stereo'],  # R/S and E/Z (0.327.0)
         acts['descriptors'],
         None,
         acts['check_structure'],  # before a calculation

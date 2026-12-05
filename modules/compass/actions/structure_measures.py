@@ -450,3 +450,26 @@ def show_masses(self):
     if m['missing']:
         lines += ['', tr('Нет данных для элементов: ') + ', '.join(m['missing'])]
     self._report(tr('Масса молекулы'), '\n'.join(lines))
+
+
+def show_stereo(self):
+    """«Инструменты → Стереохимия (R/S, E/Z)…»: the stereocentres and double bonds of the structure with their CIP
+    configurations (stereo.py); their atoms selected on the model. -> Stereo | None."""
+    from modules.compass.chemistry import stereo
+
+    molecule = self.w.molecule
+    if not molecule.atoms:
+        return None
+    if len(molecule.atoms) > stereo.LIMIT * 5:
+        self.w.notify(tr('Структура слишком велика для разметки стереоцентров ({} атомов).').format(len(molecule.atoms)))
+        return None
+    try:
+        found = stereo.assign(molecule)
+    except (ValueError, IndexError) as exc:
+        self.w.error(exc)
+        return None
+    chosen = sorted(set(found.centres) | {k for pair in found.bonds for k in pair})
+    if chosen:
+        self.w.viewer.set_selection(chosen)
+    self._report(tr('Стереохимия (R/S, E/Z)'), stereo.text(molecule, found))
+    return found

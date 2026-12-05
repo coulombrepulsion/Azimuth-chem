@@ -141,6 +141,8 @@ class MoleculeView(ViewerDrawing, QWidget):
         self.scan_pin = None  # the atoms of the scanned coordinate while the points of a scan are browsed
         self.show_lengths = False
         self.show_hbonds = True
+        self.show_stereo = False  # R/S and E/Z labels (viewer_drawing.draw_stereo, 0.327.0)
+        self._stereo_cache = None
         from azimuth import defaults
 
         self.transparent = defaults.get('picture_transparent')  # «Настройки → Снимки»

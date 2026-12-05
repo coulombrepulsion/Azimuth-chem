@@ -66,6 +66,49 @@ class ViewerDrawing:
             p.setPen(ink)
             p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
 
+    def stereo_labels(self):
+        """stereo.assign of the structure shown, kept until it changes; None for a large one (stereo.LIMIT)."""
+        from modules.compass.chemistry import stereo
+
+        molecule = self.molecule
+        if not molecule or not molecule.atoms or len(molecule.atoms) > stereo.LIMIT:
+            return None
+        key = (tuple(a.position for a in molecule.atoms), tuple(a.symbol for a in molecule.atoms), molecule.bonds)
+        if self._stereo_cache is None or self._stereo_cache[0] != key:
+            try:
+                found = stereo.assign(molecule)
+            except (ValueError, IndexError):
+                found = None
+            self._stereo_cache = (key, found)
+        return self._stereo_cache[1]
+
+    def draw_stereo(self, p, points, radii):
+        """R/S beside the stereocentres (down and to the right), E/Z at the middle of the double bonds — violet pills."""
+        if not getattr(self, 'show_stereo', False):
+            return
+        found = self.stereo_labels()
+        if found is None:
+            return
+        font = QFont('Arial')
+        font.setBold(True)
+        font.setPixelSize(11)
+        p.setFont(font)
+        metrics = p.fontMetrics()
+        pill = QColor(124, 77, 255, 215)
+        hidden = self.hidden_atoms()
+        places = [(points[i][0] + QPointF(radii[i] * 0.7, radii[i] * 0.7), c) for i, c in found.centres.items()
+                  if i < len(points) and i not in hidden]
+        places += [((points[i][0] + points[j][0]) / 2, c) for (i, j), c in found.bonds.items()
+                   if max(i, j) < len(points) and i not in hidden and j not in hidden]
+        for centre, text in places:
+            width, height = metrics.horizontalAdvance(text) + 8, metrics.height() + 1
+            box = QRectF(centre.x() - width / 2, centre.y() - height / 2, width, height)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(pill)
+            p.drawRoundedRect(box, height / 2, height / 2)
+            p.setPen(QColor('white'))
+            p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+
     AXES_CORNER = (52, 52)  # top right — the steps drawer covers the left edge
 
     def axes_origin(self):

@@ -239,10 +239,19 @@ class ModelMenuTool:
     def edit_structure(self, result, message='', centre=False):
         """One undoable edit of the structure; centre=True — an edit of building (an element changed, a group put on a
         hydrogen, atoms deleted): a drawn structure keeps the origin at its centre (Workspace.load_edit)."""
-        self.w.load_edit(self.w.molecule, result, centre=centre)
+        before = self.w.molecule
+        self.w.load_edit(before, result, centre=centre)
         self.w.dirty = True
+        if not centre:  # 0.327.0: an optimization or a move that turned a configuration over is said
+            from modules.compass.chemistry import stereo
+
+            turned = stereo.flipped(before, result)
+            if turned:
+                message = ((message + ' ') if message else '') + tr(
+                    '⚠ Конфигурация изменилась: {}. Проверьте структуру (Правка → Отменить вернёт прежнюю).').format(
+                    '; '.join(turned))
         if message:
-            self.w.notify(message, 8000)
+            self.w.notify(message, 12000 if '⚠' in message else 8000)
 
     def replace_element(self, index, symbol):
         try:

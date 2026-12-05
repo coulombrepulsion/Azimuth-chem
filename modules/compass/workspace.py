@@ -378,6 +378,12 @@ class CompassWorkspace(
         self.preferences.setValue('show_hbonds', self.viewer.show_hbonds)
         self.viewer.update()
 
+    def toggle_stereo(self):
+        """«Вид → Стереодескрипторы R/S и E/Z» (0.327.0): the labels of stereo.assign on the model."""
+        self.viewer.show_stereo = self.stereo_action.isChecked()
+        self.preferences.setValue('show_stereo', self.viewer.show_stereo)
+        self.viewer.update()
+
     def toggle_lengths(self):
         self.viewer.show_lengths = self.lengths_button.isChecked()
         self.preferences.setValue('show_lengths', self.viewer.show_lengths)

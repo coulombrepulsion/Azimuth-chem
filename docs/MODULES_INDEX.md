@@ -307,6 +307,7 @@
 - `modules/compass/chemistry/space_group_symbol.py` — What the Hermann–Mauguin symbol of a space group says, part by part, and the Bravais lattice.
 - `modules/compass/chemistry/space_groups.py` — The 230 space groups in their 530 settings: operations from a symbol.
 - `modules/compass/chemistry/step_tools.py` — The steps of a calculation and its normal modes as data — «Job tools» of Chemcraft for Compass.
+- `modules/compass/chemistry/stereo.py` — Stereo descriptors of a structure from its 3D geometry: R/S of stereocentres, E/Z of double bonds (the CIP rules), and the check that an edit or an optimization kept every configuration.
 - `modules/compass/chemistry/structure_check.py` — «Проверить структуру», явная сольватация и протоны.
 - `modules/compass/chemistry/structure_tools.py` — Compass: the structure tools of the menus «Правка» and «Инструменты», as in Chemcraft.
 - `modules/compass/chemistry/surface.py` — Surfaces (slabs) of a crystal by Miller indices and CIF files of crystals and slabs.

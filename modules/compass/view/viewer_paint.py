@@ -194,6 +194,7 @@ def _paint_over(self, p, points, shown):
     self.draw_dummies(p, points, radii)
 
     self.draw_custom_labels(p, points, radii)
+    self.draw_stereo(p, points, radii)
     if self.bond_labels:
         self.draw_bond_labels(p, points)
     if self.axes_place != 'corner' and self.show_axes:

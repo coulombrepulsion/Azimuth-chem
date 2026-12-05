@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.327.0 — 5 December 2026
+
+### Compass
+
+- ### 0.327.0 — Stereochemistry: R/S and E/Z
+
+«Tools» now has «Stereochemistry (R/S, E/Z)…»: the stereocentres and double bonds with their CIP configuration, straight from the 3D model. The labels can be shown on the model itself. And if an optimization or a dragged atom turns a centre over by accident, Compass warns at once — «Undo» puts it back.
+
 ## 0.326.0 — 5 December 2026
 
 ### Compass

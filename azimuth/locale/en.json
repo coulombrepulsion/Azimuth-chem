@@ -7719,5 +7719,16 @@
   "При построении новые атомы выравнивает MMFF94 из RDKit — лучше UFF для органики (нужен Python с RDKit; первый атом — около секунды на запуск)": "While building, new atoms are aligned by MMFF94 of RDKit — better than UFF for organic molecules (a Python with RDKit is needed; the first atom takes about a second to start)",
   "Процесс RDKit завершился.": "The RDKit process has ended.",
   "Процесс RDKit не принял запрос: ": "The RDKit process did not take the request: ",
-  "MMFF94 при построении: Python с RDKit не найден — выравнивает простое поле. Укажите его один раз через «Оптимизировать (MMFF94, RDKit)».": "MMFF94 while building: no Python with RDKit was found — the simple field tidies. Point to it once through «Optimize (MMFF94, RDKit)»."
+  "MMFF94 при построении: Python с RDKit не найден — выравнивает простое поле. Укажите его один раз через «Оптимизировать (MMFF94, RDKit)».": "MMFF94 while building: no Python with RDKit was found — the simple field tidies. Point to it once through «Optimize (MMFF94, RDKit)».",
+  "R/S и E/Z — по правилам CIP (1a: атомный номер по сферам, с дубликатами кратных связей и колец; 2: изотопы) из трёхмерной геометрии модели. Сверено с разметчиком CIP программы RDKit на 39 молекулах.": "R/S and E/Z by the CIP rules (1a: atomic number sphere by sphere, with duplicates of multiple bonds and rings; 2: isotopes) from the 3D geometry of the model. Checked against the CIP labeler of RDKit on 39 molecules.",
+  "Стереоцентров и двойных связей с E/Z нет.": "No stereocentres and no double bonds with E/Z.",
+  "Не определено правилами 1–2 CIP (нужны правила 3–5 или более глубокий обход): ": "Not determined by CIP rules 1–2 (rules 3–5 or a deeper search are needed): ",
+  "Стереоцентры ({}):": "Stereocentres ({}):",
+  "Двойные связи ({}):": "Double bonds ({}):",
+  "Стереохимия (R/S, E/Z)": "Stereochemistry (R/S, E/Z)",
+  "Структура слишком велика для разметки стереоцентров ({} атомов).": "The structure is too large to label its stereocentres ({} atoms).",
+  "Стереохимия (R/S, E/Z)…": "Stereochemistry (R/S, E/Z)…",
+  "Стереоцентры R/S и двойные связи E/Z по правилам CIP из геометрии модели; атомы выделяются": "R/S stereocentres and E/Z double bonds by the CIP rules from the geometry of the model; their atoms are selected",
+  "Стереодескрипторы R/S и E/Z": "R/S and E/Z stereodescriptors",
+  "⚠ Конфигурация изменилась: {}. Проверьте структуру (Правка → Отменить вернёт прежнюю).": "⚠ Configuration changed: {}. Check the structure (Edit → Undo brings the previous one back)."
 }
