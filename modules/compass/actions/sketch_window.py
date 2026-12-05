@@ -15,12 +15,13 @@ raised into a 3D structure of a tab and saved as a picture.
     template); a drag from an atom draws a bond to where it ends (to the atom there, or a new one at the angle of the
     grid of 30°); a click on an atom sets the element of the tool, on a bond — the order of the tool (clicking the
     same order again cycles 1 → 2 → 3 → 1); the eraser takes an atom with its bonds, or a bond. «Отменить» keeps the
-    last UNDO drawings. The structure of the drawing is made with the bonds as drawn: «В Компас» opens it in a new
+    last UNDO drawings. The structure of the drawing is made with the bonds as drawn: «В новую вкладку» opens it in a new
     tab, flat (z = 0) with the hydrogens completed, and the tidying of Compass or RDKit raises it.
 §4 SPECIFICATION
     Sketch(atoms [(symbol, x, y, charge)], bonds [(i, j, order, wedge)]); Canvas(sketch) — tool ('bond', 'erase',
     element symbol, 'ring6' …), order, .changed; SketchWindow(parent, molecule=None, to_tab=None): .canvas, .sketch,
-    from_tab(molecule), molecule_of() -> Molecule, to_compass(), save_picture(path=None), undo(). ELEMENTS, TEMPLATES.
+    from_tab(molecule), take_tab() («Из вкладки»), molecule_of() -> Molecule, to_compass() («В новую вкладку»),
+    save_picture(path=None), undo(). ELEMENTS, TEMPLATES.
 §7 TESTS tests/gui/test_sketch_window.py (a drawing made by its own methods: benzene from the template, an atom put,
     a bond drawn, the structure back; the structure of a tab flattened).
 """
@@ -470,10 +471,11 @@ class Canvas(QWidget):
 
 
 class SketchWindow(QDialog):
-    def __init__(self, parent, molecule=None, to_tab=None):
+    def __init__(self, parent, molecule=None, to_tab=None, of_tab=None):
+        """to_tab(molecule, formal) — a new tab of the drawing; of_tab() -> the structure of the tab shown."""
         super().__init__(parent)
         self.setWindowTitle(tr('Двумерный редактор формул'))
-        self.to_tab = to_tab
+        self.to_tab, self.of_tab = to_tab, of_tab
         lay = QVBoxLayout(self)
         head = QHBoxLayout()
         hint = label(tr('Клик — атом, протянуть от атома — связь, клик по связи — её кратность.'), 'subtitle')
@@ -503,7 +505,8 @@ class SketchWindow(QDialog):
         self.note = label('', 'subtitle')
         lay.addWidget(self.note)
         row = QHBoxLayout()
-        row.addWidget(button(tr('В Компас'), lambda: self.to_compass()))
+        row.addWidget(button(tr('Из вкладки'), lambda: self.take_tab()))
+        row.addWidget(button(tr('В новую вкладку'), lambda: self.to_compass()))
         row.addWidget(button(tr('Сохранить рисунок…'), lambda: self.save_picture()))
         row.addStretch(1)
         row.addWidget(button(tr('Закрыть'), self.close))
@@ -529,6 +532,14 @@ class SketchWindow(QDialog):
         self.canvas.update()
         self.refresh()
         return True
+
+    def take_tab(self):
+        """«Из вкладки»: the structure of the tab shown now as the drawing (the old one kept for «Отменить»)."""
+        molecule = self.of_tab() if self.of_tab is not None else None
+        if molecule is None or not molecule.atoms:
+            self.note.setText(tr('Во вкладке нет структуры.'))
+            return False
+        return self.from_tab(molecule)
 
     def clear(self):
         self.canvas.keep()
@@ -577,7 +588,7 @@ class SketchTool:
     def open_window(self):
         if self.window is None:
             molecule = self.w.molecule if self.w.molecule is not None and self.w.molecule.atoms else None
-            self.window = SketchWindow(self.w.widget, molecule, self.put_in_tab)
+            self.window = SketchWindow(self.w.widget, molecule, self.put_in_tab, lambda: self.w.molecule)
         self.window.show()
         self.window.raise_()
         return self.window

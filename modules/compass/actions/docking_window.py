@@ -8,7 +8,7 @@
 §2 ALGORITHM
     chemistry/docking.py writes the PDBQT files and runs Vina (vina_dock.py in the Python of .tools/vina); the poses
     come back as the ligand moved; the table — affinity, kcal/mol, and (a ligand of the PDB) its RMSD to the crystal
-    (heavy atoms in the same order, symmetry not minded). «Показать в Компасе» — a new tab: the protein (its waters and
+    (heavy atoms in the same order, symmetry not minded). «Открыть во вкладке» — a new tab: the protein (its waters and
     the group docked left out) with the best pose as the residue LIG; all poses in the steps drawer (energies in
     hartree there, as every step: affinity / 627.5).
 §4 SPECIFICATION
@@ -133,7 +133,7 @@ class DockingWindow(QDialog):
         row = QHBoxLayout()
         self.start_button = button(tr('Запустить'), lambda: self.start())
         row.addWidget(self.start_button)
-        self.show_button = button(tr('Показать в Компасе'), lambda: self.show_result())
+        self.show_button = button(tr('Открыть во вкладке'), lambda: self.show_result())
         self.show_button.setEnabled(False)
         row.addWidget(self.show_button)
         row.addStretch(1)

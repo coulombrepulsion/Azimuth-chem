@@ -55,4 +55,11 @@ def test_the_structure_of_the_tab_flattened_and_a_charge(window, app):
     molecule, formal = shown.molecule_of()
     assert formal[0] == 1
     assert canvas.undo() is True  # the drawing before «Сделать плоским» of the tab comes back
+    # 0.343.0: «Из вкладки» takes the structure of the tab shown now, not the one the window was opened with
+    window.load_molecule(from_smiles('c1ccccc1'))
+    assert shown.take_tab() and len(shown.sketch.atoms) == 6
+    from PySide6.QtWidgets import QPushButton
+
+    names = [b.text() for b in shown.findChildren(QPushButton)]
+    assert 'Из вкладки' in names and 'В новую вкладку' in names and 'В Компас' not in names
     shown.close()

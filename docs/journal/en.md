@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.343.0 — 5 December 2026
+
+### Compass
+
+- ### 0.343.0 — A check of the program
+
+The whole program was gone through: the menu items and buttons of the last versions got their icons, the manual now describes the «Structure analysis» window of a crystal (Madelung energy, bond valences, Shannon radii), the Brillouin zone, the cell setting and «Coordinate frame», and the two-dimensional editor got a «From the tab» button.
+
 ## 0.342.0 — 5 December 2026
 
 ### Compass
