@@ -152,10 +152,33 @@ class _Graph:
             entries.append((self.key(root), self.spheres(root)))
             cuts.append(self.cut)
         order = sorted(range(len(ligands)), key=lambda k: entries[k], reverse=True)
-        for a, b in zip(order, order[1:]):
-            if entries[a] == entries[b]:
-                return None, cuts[a] or cuts[b]  # a tie of branches explored to their ends is proved
+        self.tied = None
+        ties = [(a, b) for a, b in zip(order, order[1:]) if entries[a] == entries[b]]
+        if ties:
+            if len(ties) == 1 and not (cuts[ties[0][0]] or cuts[ties[0][1]]):
+                self.tied = ([ligands[k] for k in order], (ligands[ties[0][0]], ligands[ties[0][1]]))
+            return None, any(cuts[a] or cuts[b] for a, b in ties)  # a tie of branches explored to their ends is proved
         return [ligands[k] for k in order], False
+
+    def branch(self, centre, root, others):
+        """{atom: distance from centre} of the branch from root away from centre; None when it reaches another
+        ligand of centre (a ring — its auxiliary descriptors are not done here)."""
+        from collections import deque
+
+        seen = {root: 1}
+        queue = deque([root])
+        while queue:
+            a = queue.popleft()
+            for b in self.near[a]:
+                if b == centre and a != root:
+                    return None
+                if b == centre or b in seen:
+                    continue
+                if b in others:
+                    return None
+                seen[b] = seen[a] + 1
+                queue.append(b)
+        return seen
 
 
 def _chirality(xyz, centre, ranked):
@@ -197,7 +220,7 @@ def _ring_size(graph, i, j, limit=7):
 def assign(molecule, masses=None):
     graph = _Graph(molecule, masses)
     stereo = Stereo()
-    undetermined = []
+    undetermined, pending = [], []
     for i, symbol in enumerate(graph.symbols):
         near = graph.near[i]
         if len(near) == 4:
@@ -212,8 +235,11 @@ def assign(molecule, masses=None):
         if ranked is None:
             if cut:
                 undetermined.append(i)
+            elif graph.tied is not None:
+                pending.append((i, ligands, graph.tied))
             continue
         stereo.centres[i] = _chirality(graph.xyz, i, ranked)
+    undetermined += _rule_five(graph, stereo, pending)
     for (i, j), order in graph.order.items():
         if order != 2 or _ring_size(graph, i, j) or graph.symbols[i] not in ('C', 'N') or graph.symbols[j] not in ('C', 'N'):
             continue
@@ -234,6 +260,75 @@ def assign(molecule, masses=None):
         stereo.bonds[(i, j)] = 'Z' if abs(torsion) < 90.0 else 'E'
     stereo.undetermined = tuple(undetermined)
     return stereo
+
+
+def _signature(graph, stereo, branch):
+    """The descriptors of the stereocentres of a branch by their distance: ((distance, (labels, R first)), …)."""
+    found = {}
+    for atom, distance in branch.items():
+        label = stereo.centres.get(atom)
+        if label in ('R', 'S'):
+            found.setdefault(distance, []).append(label)
+    return tuple((d, tuple(sorted(found[d]))) for d in sorted(found))
+
+
+def _rule_five(graph, stereo, pending):
+    """Pseudoasymmetric centres (0.335.0): two ligands of the same constitution (tied by rules 1–2) whose branches
+    are mirror images — the descriptors of their stereocentres opposite, sphere by sphere: by rule 5 the branch whose
+    nearest centre is R ranks above the one with S, and the centre gets r or s (lowercase). Only branches that do not
+    close a ring (acyclic chains: pentane-2,3,4-triol, ribitol…); in a ring the auxiliary descriptors of the digraph
+    are needed — such a centre stays without a label."""
+    mirror = {'R': 'S', 'S': 'R'}
+    for _ in range(3):  # a centre resolved may resolve another one further out
+        left = []
+        for i, ligands, (order, (a, b)) in pending:
+            if i in stereo.centres:
+                continue
+            others = set(ligands) - {i}
+            first, second = graph.branch(i, a, others - {a}), graph.branch(i, b, others - {b})
+            if first is None or second is None:
+                left.append((i, ligands, (order, (a, b))))
+                continue
+            sa, sb = _signature(graph, stereo, first), _signature(graph, stereo, second)
+            flipped = tuple((d, tuple(sorted(mirror[x] for x in labels))) for d, labels in sb)
+            if not sa or sa == sb or sa != flipped:
+                left.append((i, ligands, (order, (a, b))))
+                continue
+            # 'R' < 'S' as text: the branch with more R at the first sphere that differs is the one whose sorted labels
+            # are smaller
+            higher = next((a if la < lb else b) for (_, la), (_, lb) in zip(sa, sb) if la != lb)
+            lower = b if higher == a else a
+            k = order.index(a) if order.index(a) < order.index(b) else order.index(b)
+            ranked = list(order)
+            ranked[k], ranked[k + 1] = higher, lower
+            stereo.centres[i] = _chirality(graph.xyz, i, ranked).lower()
+        if len(left) == len(pending):
+            break
+        pending = left
+    # centres left whose tied ligands close a ring with another stereocentre in it (trans-1,4-dimethylcyclohexane,
+    # inositol): stereogenic, but their r/s needs the auxiliary descriptors — said as not determined
+    waiting = {i for i, _, _ in pending}
+    out = []
+    for i, ligands, (order, (a, b)) in pending:
+        if graph.branch(i, a, set(ligands) - {i, a}) is not None:
+            continue  # an acyclic pair the same (R, R and R, R): not a stereocentre
+        if (_reach(graph, i, a) - {i}) & (waiting - {i} | set(stereo.centres)):
+            out.append(i)
+    return out
+
+
+def _reach(graph, centre, root):
+    from collections import deque
+
+    seen = {root}
+    queue = deque([root])
+    while queue:
+        a = queue.popleft()
+        for b in graph.near[a]:
+            if b != centre and b not in seen:
+                seen.add(b)
+                queue.append(b)
+    return seen
 
 
 def _dihedral(xyz, a, b, c, d):
@@ -300,7 +395,7 @@ def text(molecule, stereo):
         lines.append(tr('Двойные связи ({}):').format(len(stereo.bonds)))
         lines += [f'  {symbols[i]}{i + 1}={symbols[j]}{j + 1} — {c}' for (i, j), c in sorted(stereo.bonds.items())]
     if stereo.undetermined:
-        lines.append(tr('Не определено правилами 1–2 CIP (нужны правила 3–5 или более глубокий обход): ')
+        lines.append(tr('Не определено (в кольце нужны вспомогательные дескрипторы правил 4–5, или обход слишком глубок): ')
                      + ', '.join(f'{symbols[i]}{i + 1}' for i in stereo.undetermined))
     if not lines:
         lines.append(tr('Стереоцентров и двойных связей с E/Z нет.'))
@@ -308,3 +403,70 @@ def text(molecule, stereo):
     lines.append(tr('R/S и E/Z — по правилам CIP (1a: атомный номер по сферам, с дубликатами кратных связей и колец; 2: '
                     'изотопы) из трёхмерной геометрии модели. Сверено с разметчиком CIP программы RDKit на 39 молекулах.'))
     return '\n'.join(lines)
+
+
+def invert(molecule, centre):
+    """The structure with the configuration of centre turned over (0.335.0) and every other kept: the centre goes
+    through the plane of three of its neighbours to its mirror place, the fourth ligand — the smallest branch that
+    does not close a ring with the others (usually the H) — follows it, turned rigidly (its own stereocentres kept). A
+    centre of three ligands and a lone pair (S of a sulfoxide, P of a phosphine) goes through the plane of the three.
+    ValueError: not a centre of four (or three) ligands, or every ligand in a ring with another (a bridgehead).
+    -> the structure (Molecule, its bonds as they were)."""
+    from dataclasses import replace
+
+    graph = _Graph(molecule)
+    near = graph.near[centre]
+    xyz = graph.xyz.copy()
+    if len(near) == 3 and graph.symbols[centre] in LONE_PAIR_CENTRES:
+        moved, keep = None, list(near)
+    elif len(near) == 4:
+        choices = []
+        for j in near:
+            branch = graph.branch(centre, j, set(near) - {j})
+            if branch is not None:
+                choices.append((len(branch), graph.symbols[j] != 'H', j, branch))
+        if not choices:
+            raise ValueError(tr_('Все заместители атома в кольцах друг с другом — обратить центр нельзя без разрыва '
+                                 'кольца.'))
+        _, _, moved, branch = min(choices)
+        keep = [j for j in near if j != moved]
+    else:
+        raise ValueError(tr_('Обратить можно центр с четырьмя заместителями (или с тремя и неподелённой парой).'))
+    a, b, c = (xyz[k] for k in keep)
+    normal = np.cross(b - a, c - a)
+    normal /= np.linalg.norm(normal)
+    old = xyz[centre].copy()
+    new = old - 2.0 * np.dot(old - a, normal) * normal
+    xyz[centre] = new
+    if moved is not None:
+        u = xyz[moved] - old
+        target = u - 2.0 * np.dot(u, normal) * normal  # the bond mirrored through the plane, as the centre
+        rotation = _turn(u, target)
+        for k in branch:
+            xyz[k] = new + rotation @ (graph.xyz[k] - old)
+    atoms = tuple(replace(atom, x=float(p[0]), y=float(p[1]), z=float(p[2])) for atom, p in zip(molecule.atoms, xyz))
+    return replace(molecule, atoms=atoms)
+
+
+def _turn(u, v):
+    """The rotation (3 × 3) taking the direction of u to that of v (Rodrigues)."""
+    u = u / np.linalg.norm(u)
+    v = v / np.linalg.norm(v)
+    axis = np.cross(u, v)
+    s, c = np.linalg.norm(axis), float(np.dot(u, v))
+    if s < 1e-9:
+        if c > 0:
+            return np.eye(3)
+        other = np.array([1.0, 0.0, 0.0]) if abs(u[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+        axis = np.cross(u, other)
+        axis /= np.linalg.norm(axis)
+        return 2.0 * np.outer(axis, axis) - np.eye(3)
+    k = axis / s
+    kx = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + s * kx + (1 - c) * (kx @ kx)
+
+
+def tr_(text):
+    from azimuth.i18n import tr
+
+    return tr(text)

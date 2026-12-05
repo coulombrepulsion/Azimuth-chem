@@ -275,6 +275,8 @@ class StructureTool:
         make('bond_lengths', 'Длины связей по CSD…', self.show_bond_lengths,
              tip='Каждая связь против средней длины связи того же типа в кристаллах (CSD): органические — по '
                  'Аллену (1987), металл–лиганд — по Орпену (1989); z = (r − d)/σ, необычные выделяются на модели')
+        make('invert_centre', 'Обратить стереоцентр', lambda: self.invert_centre(),
+             tip='Выделенный центр R ⇄ S: центр и его наименьший заместитель — зеркально через плоскость трёх других')
         make('stereo', 'Стереохимия (R/S, E/Z)…', self.show_stereo,
              tip='Стереоцентры R/S и двойные связи E/Z по правилам CIP из геометрии модели; атомы выделяются')
         make('series', 'Таблица соединений проекта…', self.show_series,
@@ -693,6 +695,7 @@ class StructureTool:
     show_descriptors = _measures.show_descriptors
     show_bond_lengths = _measures.show_bond_lengths
     show_stereo = _measures.show_stereo
+    invert_centre = _measures.invert_centre  # 0.335.0
     select_by_rule = _rules.select_by_rule  # 0.328.0: the language of selection
     select_residues = _rules.select_residues
     show_series = _series.show_series  # 0.329.0: the table of a series

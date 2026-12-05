@@ -6,10 +6,8 @@ from math import dist
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QTableWidget,
-    QTableWidgetItem,
     QFileDialog,
 )
-from modules.compass.chemistry.geometry_tools import BOHR
 
 from azimuth.i18n import tr
 
@@ -328,14 +326,7 @@ class TrajectoryTool:
         self.w._loading = True
         self.w.molecule = molecule
         self.w.table.blockSignals(True)
-        self.w.table.setRowCount(len(molecule.atoms))
-        for i, atom in enumerate(molecule.atoms):
-            for j, value in enumerate((atom.symbol, *atom.position)):
-                self.w.table.setItem(
-                    i,
-                    j,
-                    QTableWidgetItem(str(value) if j == 0 else f'{value / (BOHR if self.w._coordinate_bohr else 1):.8f}'),
-                )
+        self.w.coordinate_tool.fill_table(molecule)  # 0.336.0: empty above 50 thousand atoms
         self.w.table.blockSignals(False)
         self.w.coordinate_tool.table_changed()
         self.w._loading = False

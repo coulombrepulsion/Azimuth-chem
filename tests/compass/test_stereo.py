@@ -77,3 +77,45 @@ def test_report_text():
     assert 'Стереоцентры (1)' in text and 'C1 — ' in text
     water = Molecule('water', (Atom('O', 0, 0, 0), Atom('H', 0.96, 0, 0), Atom('H', -0.24, 0.93, 0)))
     assert 'нет' in stereo.text(water, stereo.assign(water))
+
+
+PSEUDO = Path(__file__).resolve().parents[1] / 'data' / 'stereo' / 'cip_pseudo.sdf'
+
+
+def pseudo_records():
+    text = PSEUDO.read_text(encoding='utf-8')
+    return list(zip(read_sdf_records(text), sdf_properties(text)))
+
+
+@pytest.mark.parametrize('molecule,props', pseudo_records(), ids=[m.title for m, _ in pseudo_records()])
+def test_pseudoasymmetric_centres_by_rule_five(molecule, props):
+    # 0.335.0: r/s of an acyclic centre between mirror-image branches (rule 5), as the CIP labeler of RDKit; in a
+    # ring (inositol, trans-1,4-dimethylcyclohexane) no label is given — said as not determined — never a wrong one
+    centres, _ = expected(props)
+    found = stereo.assign(molecule)
+    for k, label in found.centres.items():
+        assert centres.get(k) == label
+    missing = set(centres) - set(found.centres)
+    assert missing == set(found.undetermined)
+    if 'inositol' not in molecule.title and '1,4' not in molecule.title:
+        assert found.centres == centres
+
+
+def test_a_centre_turned_over():
+    m = next(m for m, _ in records() if m.title == 'cholesterol')
+    before = stereo.assign(m).centres
+    for centre in sorted(before):
+        after = stereo.assign(stereo.invert(m, centre)).centres
+        assert after[centre] == {'R': 'S', 'S': 'R'}[before[centre]]
+        assert all(after[k] == v for k, v in before.items() if k != centre)
+    sulfoxide = next(m for m, _ in records() if m.title == 'methyl phenyl sulfoxide')
+    s = stereo.assign(sulfoxide).centres
+    assert stereo.assign(stereo.invert(sulfoxide, 1)).centres[1] != s[1]  # the lone pair side
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    spiro = from_smiles('C1CCC2(C1)CCCC2')  # spiro[4.4]nonane: every ligand of C4 in a ring with another
+    with pytest.raises(ValueError, match='кольц'):
+        stereo.invert(spiro, 3)
+    water = Molecule('water', (Atom('O', 0, 0, 0), Atom('H', 0.96, 0, 0), Atom('H', -0.24, 0.93, 0)))
+    with pytest.raises(ValueError):
+        stereo.invert(water, 0)

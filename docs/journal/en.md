@@ -1,12 +1,20 @@
 # What’s new — Quail’s notes
 
-## 0.334.0 — 5 December 2026
+## 0.335.0 — 5 December 2026
 
 ### Compass
 
+- ### 0.335.0 — r/s, inverting a centre, Wyckoff positions
+
+Compass opens up to 600 thousand atoms. In «New crystal» the atoms now show their Wyckoff positions (4a, 4b…). And stereochemistry now knows pseudoasymmetric r/s centres (the middle atom of pentane-2,3,4-triol), and any stereocentre can be inverted in one command — «Invert the centre (S → R)» in the menu of an atom; the other centres are left alone.
+
+## 0.334.0 — 5 December 2026
+
+### Sextant and Compass
+
 - ### 0.334.0 — Tautomers
 
-«Tools → Protons → Tautomers (RDKit)…» lists the tautomers of a molecule — keto and enol, pyridone and hydroxypyridine — and opens them as a set of 3D structures of the project, to compare them by a calculation.
+«Tools → Protons → Tautomers (RDKit)…» lists the tautomers of a molecule — keto and enol, pyridone and hydroxypyridine — and opens them as a set of 3D structures of the project, to compare them by a calculation: the whole set goes to Sextant as one queue, with a solvent.
 
 ## 0.333.0 — 5 December 2026
 

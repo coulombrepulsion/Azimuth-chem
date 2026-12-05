@@ -473,3 +473,30 @@ def show_stereo(self):
         self.w.viewer.set_selection(chosen)
     self._report(tr('Стереохимия (R/S, E/Z)'), stereo.text(molecule, found))
     return found
+
+
+def invert_centre(self, index=None):
+    """«Инструменты → Обратить стереоцентр» and the menu of an atom (0.335.0): the configuration of the chosen centre
+    turned over (stereo.invert), the others kept; one edit. -> the new label | None."""
+    from modules.compass.chemistry import stereo
+
+    if index is None:
+        chosen = list(self.w.viewer.selected)
+        if len(chosen) != 1:
+            self.w.notify(tr('Выделите один стереоцентр.'))
+            return None
+        index = chosen[0]
+    molecule = self.w.molecule
+    before = stereo.assign(molecule).centres.get(index)
+    try:
+        result = stereo.invert(self.w.coordinate_tool.table_molecule(), index)
+    except (ValueError, IndexError) as exc:
+        self.w.error(exc)
+        return None
+    after = stereo.assign(result).centres.get(index)
+    name = f'{molecule.atoms[index].symbol}{index + 1}'
+    said = tr('{}: {} → {}.').format(name, before or '—', after or '—')
+    self.w.model_menu_tool.edit_structure(result, said + ' ' + tr('Углы у центра стоит поправить оптимизацией.'),
+                                          turned=True)
+    self.w.viewer.set_selection([index])
+    return after

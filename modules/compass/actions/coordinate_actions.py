@@ -19,6 +19,7 @@ class CoordinateTool:
         'FILE_FORMATS',
         'LINE_FORMATS',
         '_coordinate_bohr',
+        '_table_skipped',  # 0.336.0: a structure too large for the table of coordinates
         '_loading',
         'charge',
         'coord_format',
@@ -343,7 +344,33 @@ class CoordinateTool:
             'geometry-' + suffix + '.' + extension,
         )
 
+    TABLE_ROWS = 50_000  # 0.336.0: atoms above which the table of coordinates is left empty (500 thousand rows of
+    # QTableWidgetItem — seconds and gigabytes; the structure is edited on the model then)
+
+    def fill_table(self, molecule):
+        """The rows of the table of coordinates (signals blocked by the caller); a structure of more than TABLE_ROWS
+        atoms leaves it empty and disabled — table_molecule gives the structure itself then."""
+        from PySide6.QtWidgets import QTableWidgetItem
+
+        table = self.w.table
+        big = len(molecule.atoms) > self.TABLE_ROWS
+        self.w._table_skipped = big
+        table.setEnabled(not big)
+        table.setToolTip(tr('{} атомов — таблица координат не заполняется (больше {}); координаты — «Файл → '
+                            'Сохранить XYZ…»').format(len(molecule.atoms), self.TABLE_ROWS) if big else '')
+        if big:
+            table.setRowCount(0)
+            return
+        bohr = BOHR if self.w._coordinate_bohr else 1
+        table.setRowCount(len(molecule.atoms))
+        for i, atom in enumerate(molecule.atoms):
+            table.setItem(i, 0, QTableWidgetItem(str(atom.symbol)))
+            for j, value in enumerate(atom.position, start=1):
+                table.setItem(i, j, QTableWidgetItem(f'{value / bohr:.8f}'))
+
     def table_molecule(self):
+        if getattr(self.w, '_table_skipped', False):  # 0.336.0: the structure itself, not its (empty) table
+            return self.w.molecule
         if self.w.table.rowCount() == 0:
             return Molecule(self.w.molecule.title, (), ())
         table = self.w.table  # 0.332.0: once, not through the port for every cell (200 thousand atoms: 18 million calls)

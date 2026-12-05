@@ -5636,7 +5636,7 @@
  "Заряды ионов:": "Ion charges:",
  "{}: E = {} эВ на формульную единицу ({} кДж/моль), {} на ячейку (Z = {}).": "{}: E = {} eV per formula unit ({} kJ/mol), {} per cell (Z = {}).",
  "Заряды расчёта — средние по атомам элемента, сдвинутые так, чтобы ячейка была нейтральна; ионы с зарядом меньше формального держатся слабее.": "The charges of the calculation are averaged over the atoms of each element and shifted to make the cell neutral; ions with less than their formal charge are held more weakly.",
- "Позиция": "Site",
+ "Позиция": "Position",
  "Заряд, e": "Charge, e",
  "Потенциал φ, В": "Potential φ, V",
  "заметные напряжения": "noticeable strain",
@@ -7886,5 +7886,15 @@
   "RDKit: таутомеры…": "RDKit: tautomers…",
   "Таутомеров: {} (первый — канонический по правилам RDKit). Энергии MMFF в свойствах — ориентир; какой таутомер устойчивее, покажет расчёт с растворителем.": "Tautomers: {} (the first is the canonical one by the rules of RDKit). The MMFF energies in the properties are a guide; which tautomer is more stable, a calculation with a solvent will tell.",
   "Нет файла rdkit_tautomers.py рядом с программой — переустановите Азимут.": "No rdkit_tautomers.py beside the program — reinstall Azimuth.",
-  "RDKit не нашёл таутомеров: ": "RDKit found no tautomers: "
+  "RDKit не нашёл таутомеров: ": "RDKit found no tautomers: ",
+  "Обратить стереоцентр": "Invert the stereocentre",
+  "Выделенный центр R ⇄ S: центр и его наименьший заместитель — зеркально через плоскость трёх других": "The selected centre R ⇄ S: the centre and its smallest substituent mirrored through the plane of the other three",
+  "Обратить центр ({} → {})": "Invert the centre ({} → {})",
+  "Выделите один стереоцентр.": "Select one stereocentre.",
+  "{}: {} → {}.": "{}: {} → {}.",
+  "Углы у центра стоит поправить оптимизацией.": "The angles at the centre are worth an optimization.",
+  "Все заместители атома в кольцах друг с другом — обратить центр нельзя без разрыва кольца.": "Every substituent of the atom is in a ring with another — the centre cannot be inverted without breaking a ring.",
+  "Обратить можно центр с четырьмя заместителями (или с тремя и неподелённой парой).": "Only a centre of four substituents (or three and a lone pair) can be inverted.",
+  "Не определено (в кольце нужны вспомогательные дескрипторы правил 4–5, или обход слишком глубок): ": "Not determined (in a ring the auxiliary descriptors of rules 4–5 are needed, or the search is too deep): ",
+  "{} атомов — таблица координат не заполняется (больше {}); координаты — «Файл → Сохранить XYZ…»": "{} atoms — the table of coordinates is not filled (more than {}); the coordinates — «File → Save XYZ…»"
 }

@@ -74,3 +74,22 @@ def test_mistakes_are_said():
         cb.multiplicities(cb.crystal(entry, cell, [cb.Atom('Na', 0, 0, 0), cb.Atom('Cl', 0, 0.5, 0.5)]))
     general = cb.crystal(entry, cell, [cb.Atom('C', 0.11, 0.23, 0.37)])
     assert cb.multiplicities(general) == {'C1': 192}  # the general position of F m -3 m
+
+
+@pytest.mark.parametrize('name,letters', [
+    ('NaCl — каменная соль', {'Na1': '4a', 'Cl1': '4b'}), ('CsCl', {'Cs1': '1a', 'Cl1': '1b'}),
+    ('Алмаз', {'C1': '8a'}), ('Рутил TiO₂', {'Ti1': '2a', 'O1': '4f'}), ('α-Кварц SiO₂', {'Si1': '3a', 'O1': '6c'}),
+    ('Перовскит SrTiO₃', {'Sr1': '1a', 'Ti1': '1b', 'O1': '3c'}),
+])
+def test_wyckoff_positions(name, letters):
+    # 0.336.0: the letters of the International Tables (the table of pyxtal, standard settings)
+    entry, cell, atoms = made(name)
+    assert cb.wyckoff(entry, cb.crystal(entry, cell, atoms)) == letters
+
+
+def test_wyckoff_of_points():
+    fm3m = cb.group('225')
+    assert cb.wyckoff_of(fm3m, (0.11, 0.23, 0.37)) == '192l' and cb.wyckoff_of(fm3m, (0.2, 0, 0)) == '24e'
+    assert cb.wyckoff_of(fm3m, (0.25, 0.25, 0.75)) == '8c'
+    assert cb.wyckoff_of(cb.group('227:1'), (0, 0, 0)) == ''  # origin choice 1: the table is of choice 2
+    assert cb.wyckoff_of(cb.group('47'), (0.5, 0.5, 0.5)) == '1h' and cb.wyckoff_of(cb.group('47'), (0.1, 0.2, 0.3)) == '8α'

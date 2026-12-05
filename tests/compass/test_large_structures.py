@@ -42,7 +42,7 @@ def test_bonds_by_cells_are_those_of_all_pairs():
 def test_two_thousand_atoms_open_fast():
     from azimuth.core import MAX_BUILT
 
-    assert MAX_ATOMS == 250_000 and MAX_BUILT == 2000  # 0.332.0: a protein in water opens; the builders keep 2000
+    assert MAX_ATOMS == 600_000 and MAX_BUILT == 2000  # 0.332.0: a protein in water opens; the builders keep 2000
     m = water_box(2000 // 3)
     start = time.perf_counter()
     read_xyz(m.xyz())

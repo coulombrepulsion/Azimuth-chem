@@ -603,6 +603,7 @@
 - `tools/fit_sto.py` — Fit Slater-type radial functions with K Gaussians; writes modules/spectrum/analysis/sto_fits.py.
 - `tools/make_crystal_tables.py` — Make the crystal data tables of Compass from spglib and xraydb.
 - `tools/make_keyword_help.py` — Writes modules/sextant/data/keyword_help.json and method_cards.json (run once; the JSON is what the program reads).
+- `tools/make_wyckoff_table.py` — Make modules/compass/chemistry/data/wyckoff.json — the Wyckoff positions of the 230 space groups in their standard settings (origin choice 2, hexagonal axes, unique axis b) from pyxtal 1.1.5 (MIT, © Scott Fredericks, Qiang Zhu; the text …
 - `tools/manual_pdf.py` — The user manual as one PDF: docs/manual/<lang>.md → docs/manual/Azimuth-manual-<lang>.pdf.
 - `tools/menu_places.py` — docs/manual/places.json — the items of the menus of every section in every language, for the links of the manual.
 - `tools/mixin_to_tool.py` — Turn a mixin of the window into a tool with a declared port (the second version — what was done by hand in 0.108.24 is done here; the roadmap of 2026-11-09, stage 5).

@@ -2309,7 +2309,7 @@ def test_a_new_crystal_from_its_space_group(window, app):
     box = module.show(window)
     assert box.group.text() == '225' and box.table.rowCount() == 2
     assert box.spins['a'].isEnabled() and not box.spins['b'].isEnabled() and not box.spins['gamma'].isEnabled()
-    assert [box.table.item(r, 5).text() for r in range(2)] == ['4', '4']
+    assert [box.table.item(r, 5).text() for r in range(2)] == ['4a', '4b']  # Wyckoff positions (0.336.0)
     assert box.status.text().startswith('В ячейке: Na4 Cl4 (8 атомов)')
     box.group.setText('xyz')
     assert not box.build_button.isEnabled() and 'Не знаю' in box.about.text()
@@ -2397,3 +2397,44 @@ def test_tautomers_open_as_a_set_of_structures(window, app, tmp_path, monkeypatc
     assert target is not None and opened == [str(target)]
     text = target.read_text(encoding='utf-8')
     assert 'O=c1cccc[nH]1' in text and text.count('$$$$') >= 2
+
+
+def test_a_stereocentre_turned_over_from_its_menu(window, app, monkeypatch):
+    # 0.335.0: the menu of a stereocentre offers «Обратить центр (S → R)»; done, the label changes, no warning of a
+    # configuration turned (it was asked), undone as one edit
+    from tests.compass.test_stereo import records
+
+    alanine = next(m for m, _ in records() if m.title == 'alanine')
+    window.load_molecule(alanine)
+    said = []
+    monkeypatch.setattr(window, 'notify', lambda text, ms=8000: said.append(text))
+    menu = window.model_menu_tool.atom_menu(1)
+    item = next(a for a in menu.actions() if a.text().startswith('Обратить центр'))
+    assert item.text() == 'Обратить центр (S → R)'
+    item.trigger()
+    menu.close()
+    from modules.compass.chemistry import stereo
+
+    assert stereo.assign(window.molecule).centres[1] == 'R'
+    assert said and said[-1].startswith('C2: S → R.') and '⚠' not in said[-1]
+    window.viewer.set_selection([0, 1])
+    assert window.structure_tool.invert_centre() is None and said[-1] == 'Выделите один стереоцентр.'
+
+
+def test_a_structure_too_large_for_the_table_of_coordinates(window, app, monkeypatch):
+    # 0.336.0: above TABLE_ROWS atoms the table of coordinates stays empty and disabled; the structure is edited on the
+    # model (table_molecule gives it); a small one fills the table again
+    from azimuth.core import Atom, Molecule
+    from modules.compass.actions.coordinate_actions import CoordinateTool
+
+    monkeypatch.setattr(CoordinateTool, 'TABLE_ROWS', 5)
+    atoms = tuple(Atom('O' if k % 3 == 0 else 'H', 3.1 * (k // 3) + (0.96 if k % 3 == 1 else -0.24 if k % 3 else 0),
+                       0.93 if k % 3 == 2 else 0, 0) for k in range(9))
+    window.load_molecule(Molecule('water', atoms))
+    assert window.table.rowCount() == 0 and not window.table.isEnabled() and '9 атомов' in window.table.toolTip()
+    assert window.coordinate_tool.table_molecule().atoms == atoms
+    window.viewer.set_selection([0])
+    window.remove_atom()
+    assert len(window.molecule.atoms) == 8 and window.table.rowCount() == 0  # edited on the model
+    window.load_molecule(Molecule('water', atoms[:3]))
+    assert window.table.rowCount() == 3 and window.table.isEnabled() and window.table.toolTip() == ''

@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QComboBox, QCompleter, QDialog, QDoubleSpinBox, Q
 from azimuth.i18n import tr
 from modules.compass.chemistry import crystal_builder as cb
 
-COLUMNS = ('Элемент', 'x', 'y', 'z', 'Заселённость', 'Кратность')
+COLUMNS = ('Элемент', 'x', 'y', 'z', 'Заселённость', 'Позиция')  # «4a»: multiplicity and Wyckoff letter (0.336.0)
 PARAMETERS = ('a', 'b', 'c', 'alpha', 'beta', 'gamma')
 
 
@@ -220,10 +220,11 @@ class CrystalBuilder(QDialog):
             self.status.setText(str(exc))
             self.build_button.setEnabled(False)
             return None
+        letters = cb.wyckoff(self.entry, made)  # '' in a setting other than the standard one
         self.table.blockSignals(True)
         for r, site in enumerate(made.sites):
             if r < self.table.rowCount() and self.table.item(r, 5) is not None:
-                self.table.item(r, 5).setText(str(counts.get(site.label, 0)))
+                self.table.item(r, 5).setText(letters.get(site.label) or str(counts.get(site.label, 0)))
         self.table.blockSignals(False)
         formula = {}
         for site in made.sites:

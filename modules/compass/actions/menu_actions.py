@@ -207,6 +207,14 @@ class ModelMenuTool:
             own.setChecked(bool(now) and not known)
             own.triggered.connect(lambda checked=False: self.w.structure_tool.own_isotope_mass(targets))
         menu.addAction(tr('Выделить фрагмент (всё связанное)')).triggered.connect(lambda: self.w.selection_tool.select_fragment(index))
+        if len(self.w.molecule.atoms) <= 400:  # 0.335.0: a stereocentre turned over from its menu
+            from modules.compass.chemistry import stereo as _stereo
+
+            label = _stereo.assign(self.w.molecule).centres.get(index)
+            if label:
+                other = {'R': 'S', 'S': 'R', 'r': 's', 's': 'r'}[label]
+                menu.addAction(tr('Обратить центр ({} → {})').format(label, other)).triggered.connect(
+                    lambda: self.w.structure_tool.invert_centre(index))
         if self.w.molecule.residues:  # 0.328.0: a structure of a PDB — its residue, its chain
             from modules.compass.chemistry import selection as _sel
 
@@ -254,13 +262,13 @@ class ModelMenuTool:
             menu.popup(where)
         return menu
 
-    def edit_structure(self, result, message='', centre=False):
+    def edit_structure(self, result, message='', centre=False, turned=False):
         """One undoable edit of the structure; centre=True — an edit of building (an element changed, a group put on a
         hydrogen, atoms deleted): a drawn structure keeps the origin at its centre (Workspace.load_edit)."""
         before = self.w.molecule
         self.w.load_edit(before, result, centre=centre)
         self.w.dirty = True
-        if not centre:  # 0.327.0: an optimization or a move that turned a configuration over is said
+        if not centre and not turned:  # 0.327.0: an optimization or a move that turned a configuration over is said
             from modules.compass.chemistry import stereo
 
             turned = stereo.flipped(before, result)

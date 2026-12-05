@@ -85,7 +85,7 @@ class Molecule:
             raise ValueError(tr(f'Электронов: {n}. Проверьте чётность мультиплетности ({multiplicity}).'))
 
 
-MAX_ATOMS = 250_000  # atoms of one structure (0.332.0: was 2000 — a protein in water); the searches by cells, not pairs
+MAX_ATOMS = 600_000  # atoms of one structure (0.332.0: 2000 → 250 000, a protein in water; 0.336.0: 600 000); by cells
 MAX_BUILT = 2000  # atoms a builder of Compass makes (a shell of a crystal, a nanotube): the old limit kept for them
 
 

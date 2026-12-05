@@ -213,3 +213,75 @@ EXAMPLES = {
     'Перовскит SrTiO₃': ('221', (3.905, 3.905, 3.905, 90, 90, 90), [('Sr', 0, 0, 0), ('Ti', 0.5, 0.5, 0.5),
                                                                      ('O', 0.5, 0.5, 0)]),
 }
+
+
+# -- Wyckoff letters (0.336.0) ---------------------------------------------------------------------------------------
+
+WYCKOFF = __import__('pathlib').Path(__file__).with_name('data') / 'wyckoff.json'
+_WYCKOFF = {}
+
+
+def _positions(number):
+    if not _WYCKOFF:
+        import json
+
+        _WYCKOFF.update(json.loads(WYCKOFF.read_text(encoding='utf-8'))['groups'])
+    return _WYCKOFF.get(str(number), [])
+
+
+def _affine(text):
+    """'-x+1/2, y, 1/4' -> (R 3 × 3, t) of the coordinates of a Wyckoff point in its free parameters x, y, z."""
+    import re
+    from fractions import Fraction
+
+    import numpy as np
+
+    rows, shifts = [], []
+    for part in text.replace(' ', '').split(','):
+        row, shift = [0.0, 0.0, 0.0], Fraction(0)
+        for sign, term in re.findall(r'([+-]?)([^+-]+)', part):
+            s = -1 if sign == '-' else 1
+            found = re.fullmatch(r'(\d+(?:/\d+)?)?\*?([xyz])?', term)
+            if not found or (found.group(1) is None and found.group(2) is None):
+                raise ValueError(text)
+            value = Fraction(found.group(1)) if found.group(1) else Fraction(1)
+            if found.group(2):
+                row['xyz'.index(found.group(2))] += s * float(value)
+            else:
+                shift += s * value
+        rows.append(row)
+        shifts.append(float(shift))
+    return np.array(rows), np.array(shifts)
+
+
+def standard(entry):
+    """Whether the setting is the standard one of its group (origin choice 2, hexagonal axes, unique axis b, the
+    first cell) — that of the table of Wyckoff positions."""
+    default = space_groups.find(number=entry['number'])
+    return default is not None and default['hall'] == entry['hall']
+
+
+def wyckoff_of(entry, point, tolerance=2e-3):
+    """'4a' — the Wyckoff position of a fractional point (the most special one it lies on), or '' in a setting other
+    than the standard one."""
+    import itertools
+
+    import numpy as np
+
+    if not standard(entry):
+        return ''
+    p = np.array(point, dtype=float) % 1.0
+    for letter, multiplicity, points in _positions(entry['number']):
+        for text in points:
+            r, t = _affine(text)
+            for n in itertools.product((-1, 0, 1), repeat=3):
+                b = p - t - np.array(n)
+                v = np.linalg.lstsq(r, b, rcond=None)[0] if r.any() else np.zeros(3)
+                if np.abs(r @ v - b).max() < tolerance:
+                    return f'{multiplicity}{letter}'
+    return ''
+
+
+def wyckoff(entry, crystal_):
+    """{label: '4a'} of the sites of a crystal made here (empty strings in another setting)."""
+    return {site.label: wyckoff_of(entry, (site.x, site.y, site.z)) for site in crystal_.sites}

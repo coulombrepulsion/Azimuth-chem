@@ -3,12 +3,12 @@
 from dataclasses import replace
 from math import radians
 from PySide6.QtCore import QEvent
-from PySide6.QtWidgets import QFrame, QTableWidgetItem
+from PySide6.QtWidgets import QFrame
 from modules.compass.panels.periodic import PeriodicTable
 from azimuth.icons import iconify
 from azimuth.controls import HoldButton
 from modules.compass.chemistry.transforms import bond_side, rotate_atoms, stretch_bond, set_measurement
-from modules.compass.chemistry.geometry_tools import BOHR, measurement
+from modules.compass.chemistry.geometry_tools import measurement
 from modules.compass.chemistry.builder import connections, delete_atoms
 from modules.compass.chemistry import library
 from modules.compass.chemistry.editing import add_hydrogens
@@ -829,14 +829,7 @@ class CompassWorkspace(
         self._loading = True
         self.molecule = molecule
         self.table.blockSignals(True)
-        self.table.setRowCount(len(molecule.atoms))
-        for i, atom in enumerate(molecule.atoms):
-            for j, value in enumerate((atom.symbol, *atom.position)):
-                self.table.setItem(
-                    i,
-                    j,
-                    QTableWidgetItem(str(value) if j == 0 else f'{value / (BOHR if self._coordinate_bohr else 1):.8f}'),
-                )
+        self.coordinate_tool.fill_table(molecule)  # 0.336.0: empty for a structure of more than 50 thousand atoms
         self.table.blockSignals(False)
         self.coordinate_tool.table_changed()
         self._loading = False
