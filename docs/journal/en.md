@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.325.0 — 5 December 2026
+
+### Spectrum
+
+- ### 0.325.0 — resonance structures
+
+The tab «NBO» has the item «Resonance (NRT)»: which Lewis structures the molecule is made of, with what weights, and the bond orders. For formamide — the amide and the zwitterion N⁺=C–O⁻ (about a quarter), hence the C–N bond order of about 1.25. It approximates the NRT of the NBO program: the same leading structures, the weights to a few percent.
+
 ## 0.324.0 — 5 December 2026
 
 ### Sextant and Compass

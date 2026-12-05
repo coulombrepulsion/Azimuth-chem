@@ -348,7 +348,8 @@ def _part(npa, dens, fock, spin, symbols, molecule, scale, three=False):  # noqa
                     interactions.append(nbo.Interaction(i + 1, j + 1, round(float(e2), 2), round(float(gap), 2),
                                                         round(float(abs(f[i, j])), 3), 'within unit 1'))
     interactions.sort(key=lambda x: -x.e2)
-    return nbo.Part(spin, orbitals, tuple(interactions), npa.basis @ vectors, vectors, dens, npa.basis, owners)
+    return nbo.Part(spin, orbitals, tuple(interactions), npa.basis @ vectors, vectors, dens, npa.basis, owners, cores,
+                    atoms_of)
 
 
 def _with_three(npa, dens, fock, spin, symbols, molecule, scale):

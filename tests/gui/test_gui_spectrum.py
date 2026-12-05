@@ -1485,6 +1485,15 @@ def test_nbo_computed_here(window, app, tmp_path):
     assert panel.show_on_model() and 'NLMO BD(2) C1–C3' in window.surface_source['title']
     assert drawer.orbital_kind.currentData() == 'nlmo' and drawer.table_set.source == 'NLMO'
     assert [drawer.orbital_kind.itemText(i) for i in range(drawer.orbital_kind.count())][-2:] == ['NBO', 'NLMO']
+    # 0.325.0: the resonance structures — the reference first, the bond orders in the summary; nothing on the model
+    panel.view.setCurrentIndex(panel.view.findData('nrt'))
+    assert panel.orbitals.horizontalHeaderItem(2).text() == 'Вес, %'
+    # divinylbenzene: the two Kekulé structures of the ring, half each — the bonds of the ring 1.5
+    assert [panel.orbitals.item(r, 2).text() for r in range(panel.orbitals.rowCount())] == ['50.00', '50.00']
+    assert 'основная' in [panel.orbitals.item(r, 3).text() for r in range(2)] and 'C1–C3 1.500' in panel.summary.text()
+    assert 'NRT (приближённо): порядки связей' in panel.summary.text() and panel.orbitals.rowCount() >= 2
+    panel.orbitals.selectRow(0)
+    assert not panel.model_button.isVisibleTo(panel) and panel.show_on_model() is False
     panel.view.setCurrentIndex(0)
     # «NBO (Азимут)» of Sextant: the mark in the output — the tab computes the NBO itself when it is opened
     marked = tmp_path / 'dvb_marked.out'

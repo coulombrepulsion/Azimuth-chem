@@ -7707,5 +7707,10 @@
   "Отметить, какие поля стоят в карточке «Постановка задачи», а какие — здесь": "Mark which fields stand in the card «Task setup» and which stay here",
   "Другое": "Other",
   "Эта программа или задача поле не использует; выбор сохранится до задачи, где оно есть": "This program or task does not use the field; the choice is kept for a task that has it",
-  " — не для этой задачи": " — not for this task"
+  " — не для этой задачи": " — not for this task",
+  "Резонанс (NRT)": "Resonance (NRT)",
+  "Вес, %": "Weight, %",
+  "Отличие от основной": "Difference from the reference",
+  " NRT (приближённо): порядки связей — {}; улучшение по сравнению с одной структурой {:.1%}.": " NRT (approximate): bond orders — {}; improvement over one structure {:.1%}.",
+  "основная": "reference"
 }

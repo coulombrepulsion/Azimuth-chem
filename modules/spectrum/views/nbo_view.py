@@ -79,12 +79,15 @@ class NboPanel(QWidget):
         self.view = QComboBox()
         self.view.addItem('NBO', 'nbo')
         self.view.addItem('NLMO', 'nlmo')
+        self.view.addItem(tr('Резонанс (NRT)'), 'nrt')  # 0.325.0: natural_resonance.py
         self.view.setToolTip(tr('NLMO — натуральные локализованные МО: каждая NBO льюисовой структуры со своим «хвостом» '
                                 'делокализации, заселённая ровно (2 e); «% от NBO» — сколько в ней от родительской NBO'))
         self.view.currentIndexChanged.connect(lambda *_: self.refresh())
         self.view.setVisible(False)
         controls.addWidget(self.view)
         self._nlmos = {}
+        self._nrt = {}
+        self.positions = None  # the atoms of the result (Å): the neighbours of the resonance structures
         controls.addStretch()
         self.copy_button = QPushButton(tr('Копировать'))
         self.copy_button.clicked.connect(self.copy)
@@ -185,7 +188,7 @@ class NboPanel(QWidget):
         finally:
             QApplication.restoreOverrideCursor()
         self.compute_button.setVisible(False)
-        self.show_analysis(analysis)
+        self.show_analysis(analysis, [a.position for a in found[0].molecule.atoms])
         if self.computed is not None:
             self.computed(analysis)  # the natural charges onto the model
         return analysis
@@ -204,9 +207,26 @@ class NboPanel(QWidget):
                 return None
         return self._nlmos[id(part)][1]
 
-    def show_analysis(self, analysis):
+    def resonance(self, part=None):
+        """The resonance structures of a part computed here (once per part), None for NBOs read from the output."""
+        from modules.spectrum.analysis import natural_resonance
+
+        part = part if part is not None else self.part()
+        if part is None or getattr(part, 'core_columns', None) is None or self.positions is None:
+            return None
+        if id(part) not in self._nrt:
+            try:
+                self._nrt[id(part)] = (part, natural_resonance.analyse(part, self.analysis.symbols, self.positions))
+            except (ValueError, np.linalg.LinAlgError):
+                return None
+        return self._nrt[id(part)][1]
+
+    def show_analysis(self, analysis, positions=None):
         self.analysis = analysis
+        if positions is not None:
+            self.positions = positions
         self._nlmos = {}
+        self._nrt = {}
         self.model_button.setVisible(False)
         self.acceptor_button.setVisible(False)
         self.last_table = None
@@ -248,10 +268,19 @@ class NboPanel(QWidget):
         self._fill(self.interactions, rows, kept)
         rows, kept = [], []
         nlmos = self.nlmos(part) if self.view.currentData() == 'nlmo' else None
+        resonance = self.resonance(part) if self.view.currentData() == 'nrt' else None
         self.orbitals.setHorizontalHeaderLabels(
             [tr('№'), 'NLMO', tr('Заселённость'), tr('% от NBO'), tr('Вклады атомов, %')] if nlmos is not None else
+            [tr('№'), tr('Структура'), tr('Вес, %'), tr('Отличие от основной'), ''] if resonance is not None else
             [tr('№'), tr('NBO'), tr('Заселённость'), tr('Энергия, а. е.'), tr('Гибриды и поляризация')])
-        if nlmos is not None:
+        if resonance is not None:
+            from modules.spectrum.analysis.natural_resonance import label_of
+
+            for k, s in enumerate(resonance.structures, 1):
+                rows.append((str(k), label_of(s, symbols), f'{s.weight * 100:.2f}', s.changes or tr('основная'), ''))
+                kept.append(tuple(sorted({a for pair in s.bonds for a in pair if s.bonds[pair] > 1}
+                                         | set(s.lone_pairs))))
+        elif nlmos is not None:
             for n in nlmos.items:
                 rows.append((str(n.number), nbo.label(n.parent, symbols), f'{n.occupancy:.5f}', f'{n.parent_share:.4f}',
                              ', '.join(f'{symbols[a]}{a + 1} {s:.2f}' for a, s in n.atoms if s >= 0.1)))
@@ -264,10 +293,16 @@ class NboPanel(QWidget):
                              '' if o.energy is None else f'{o.energy:.5f}', centres(o)))
                 kept.append(o.atoms)
         self._fill(self.orbitals, rows, kept)
-        self.summary.setText(self._summary(part) + (tr(' NLMO: наибольший внедиагональный элемент матрицы плотности '
-                                                         '{:.1e} (проходов {}).').format(nlmos.off_diagonal,
-                                                                                         nlmos.sweeps)
-                                                      if nlmos is not None else ''))
+        extra = ''
+        if nlmos is not None:
+            extra = tr(' NLMO: наибольший внедиагональный элемент матрицы плотности {:.1e} (проходов {}).').format(
+                nlmos.off_diagonal, nlmos.sweeps)
+        elif resonance is not None:
+            orders = ', '.join(f'{symbols[a]}{a + 1}–{symbols[b]}{b + 1} {v:.3f}'
+                               for (a, b), v in sorted(resonance.bond_orders.items()))
+            extra = tr(' NRT (приближённо): порядки связей — {}; улучшение по сравнению с одной структурой {:.1%}.').format(
+                orders, resonance.fit)
+        self.summary.setText(self._summary(part) + extra)
         self.notes.setText(tr('E(2) = −q·F(i,j)²/(E(j) − E(i)) — энергия перетекания плотности с занятой орбитали '
                               'льюисовой структуры (донор) на пустую (акцептор): σ → σ* 2–5 ккал/моль (гиперконъюгация), '
                               'π → π* 15–30, n → π* амида 50 и больше. Натуральные заряды — на модели в Компасе: '
@@ -309,7 +344,7 @@ class NboPanel(QWidget):
         if rows:
             self.last_table = table
         drawable = bool(rows) and self.part() is not None and self.part().vectors is not None \
-            and self.on_model is not None
+            and self.on_model is not None and not (self.view.currentData() == 'nrt' and table is self.orbitals)
         self.model_button.setVisible(drawable)
         self.acceptor_button.setVisible(drawable and table is self.interactions)
         if not rows or self.select is None:
@@ -333,6 +368,8 @@ class NboPanel(QWidget):
         number = self.chosen_number(which)
         if number is None or self.on_model is None or self.part() is None:
             return False
+        if self.view.currentData() == 'nrt' and self.last_table is self.orbitals:
+            return False  # a structure, not an orbital
         kind = 'nlmo' if self.view.currentData() == 'nlmo' and self.last_table is self.orbitals else 'nbo'
         if kind == 'nlmo':
             return self.on_model(self.part(), number, self.analysis.symbols, 'nlmo')

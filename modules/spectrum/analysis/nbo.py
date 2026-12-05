@@ -114,6 +114,8 @@ class Part:
     density: object = None
     basis: object = None
     owners: object = None
+    core_columns: object = None  # {atom: [NAO columns of its core]}, {atom: [the others]} — natural_resonance.py
+    valence_columns: object = None
 
 
 @dataclass(frozen=True)
