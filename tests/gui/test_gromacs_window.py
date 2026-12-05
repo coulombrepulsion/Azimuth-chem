@@ -50,6 +50,7 @@ elif command == 'mdrun':
         sys.exit(1)
     shutil.copy(os.path.join(DATA, 'md.gro'), name + '.gro')
     shutil.copy(os.path.join(DATA, 'md.xtc'), name + '.xtc')
+    open(name + '.log', 'w').write(':-) GROMACS - gmx mdrun, 2026.3-conda_forge (-:\\nFinished mdrun on rank 0\\n')
     for suffix in ('.cpt', '.edr'):
         open(name + suffix, 'w').write('x')
 elif command == 'energy':
@@ -128,9 +129,9 @@ def test_a_run_of_water_and_its_result(window, tmp_path, monkeypatch):
     assert md.plot.title.startswith('Температура, K')
     md.plot.grab()  # painted without an error
     assert md.trajectory_button.isEnabled() and md.open_trajectory_of_run()
-    assert opened == [str(folder / 'md_whole.xtc')]
-    window.opening_tool.open_path(opened[0])  # Compass opens it with the atoms of md_whole.gro beside
-    assert len(window.molecule.atoms) == 648
+    assert opened == [str(folder / 'md.log')]  # 0.322.0: the result — the frames in Compass, the plots in Spectrum
+    window.opening_tool.open_path(opened[0])  # the trajectory with the atoms of md_whole.gro beside
+    assert len(window.molecule.atoms) == 648 and window.result_tabs.isTabVisible(window.md_tab)
 
 
 @POSIX

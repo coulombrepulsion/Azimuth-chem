@@ -459,6 +459,7 @@
 - `modules/spectrum/readers/dynamics.py` — The trajectory of a molecular dynamics run of xtb or ORCA as the steps of its result.
 - `modules/spectrum/readers/gamess.py` — Read a GAMESS (US) or Firefly output into an Output.
 - `modules/spectrum/readers/gaussian.py` — Read a Gaussian log file (Gaussian 09/16) into the same Output as an ORCA output.
+- `modules/spectrum/readers/gromacs.py` — A run of GROMACS as a result of Spectrum: md.log of mdrun, with the energies, the RMSD and the trajectory beside it.
 - `modules/spectrum/readers/mopac.py` — MOPAC results: the output (.out) and its auxiliary file (.aux) — semiempirical PM7, PM6, AM1, RM1, MNDO.
 - `modules/spectrum/readers/mopac_orbitals.py` — MOPAC orbitals from the auxiliary file (.aux): Slater functions as fitted Gaussians.
 - `modules/spectrum/readers/nist.py` — Measured IR and UV-Vis spectra from the NIST Chemistry WebBook.
@@ -548,6 +549,7 @@
 - `modules/spectrum/views/fukui_view.py` — The window «Функции Фукуи» (the calculation: modules/spectrum/analysis/fukui.py).
 - `modules/spectrum/views/ir_plot.py` — The plot of an IR or Raman spectrum (a Qt widget; moved here from modules/spectrum/analysis/ir_spectrum.py, which keeps the broadening). Contract: docs/features/IR_SPECTRUM.md.
 - `modules/spectrum/views/kinetics_view.py` — «Кинетика…» of the reaction diagram of Spectrum: the concentrations of its minima against time (kinetics.py) — the curves on a logarithmic time axis, the half-life of the start, the time to 99 % of the end, the rate-determining transitio…
+- `modules/spectrum/views/md_view.py` — Spectrum: the tab «МД» — the series of a molecular dynamics run of GROMACS (readers/gromacs.py, Output.md_series).
 - `modules/spectrum/views/measured_view.py` — «Опыт» of Spectrum: the result of a molecule next to its measured values (analysis/measured.py, analysis/cccbdb.py).
 - `modules/spectrum/views/methods_view.py` — «Методика расчёта…»: the paragraph of the computational details of a calculation and the archive of its inputs.
 - `modules/spectrum/views/nbo_view.py` — Spectrum: the tab «NBO» (the group «Волновая функция») — the natural bond orbitals of a result and their donor–acceptor interactions E(2) (modules/spectrum/analysis/nbo.py).

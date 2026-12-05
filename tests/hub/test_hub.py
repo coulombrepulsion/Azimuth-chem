@@ -837,7 +837,7 @@ def test_section_menus_live_in_the_header(hub, app):
                                      'Методика расчёта…']
     tabs = hub.studio.result_tabs
     assert sorted(spectrum['Вид']) == sorted(to_source(tabs.tabText(i)) for i in range(tabs.count()))
-    assert spectrum['Вид'][:4] == ['Энергии и частоты', 'Термохимия', 'Сходимость', 'Опыт']  # the group «Результат»
+    assert spectrum['Вид'][:5] == ['Энергии и частоты', 'Термохимия', 'Сходимость', 'МД', 'Опыт']  # the group «Результат»
     view = next(b.menu() for b in hub.header.menu_buttons if to_source(b.text()) == 'Вид')
     view.aboutToShow.emit()  # only the tabs the result has
     assert {to_source(a.text()) for a in view.actions() if not a.isSeparator() and a.isVisible()} == {

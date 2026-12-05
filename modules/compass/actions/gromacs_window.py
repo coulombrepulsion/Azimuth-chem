@@ -14,8 +14,9 @@
     in PATH). The lines «[azimuth] <stage>» of run.sh move the stage shown; the output goes into the log (the last
     LOG_LINES lines). At the end (code 0) the result of the folder (gromacs_results.folder_result) is summed up —
     the averages with block errors — and drawn: one quantity of md_energy.xvg against the time (a combo box chooses
-    it); «Открыть траекторию» opens md_whole.xtc (its atoms from md_whole.gro beside) in Compass — the steps drawer
-    plays it. «Остановить» kills the run (the folder stays). A folder of an earlier run is opened by «Открыть папку
+    it); «Открыть результат» opens md.log as a result (0.322.0, modules/spectrum/readers/gromacs.py): the trajectory
+    md_whole.xtc (its atoms from md_whole.gro beside) in the steps drawer of Compass, the plots in the tab «МД» of
+    Spectrum. «Остановить» kills the run (the folder stays). A folder of an earlier run is opened by «Открыть папку
     расчёта…»: its result read the same way.
 §4 SPECIFICATION
     GromacsWindow(parent, gmx=None, open_trajectory=None, root=None, structure='', acpype=None, tab_molecule=None):
@@ -34,13 +35,13 @@ import os
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QPointF, QProcess, QProcessEnvironment, Qt
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PySide6.QtCore import QProcess, QProcessEnvironment, Qt
 from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
-                               QPlainTextEdit, QSpinBox, QVBoxLayout, QWidget)
+                               QPlainTextEdit, QSpinBox, QVBoxLayout)
 
 from azimuth.i18n import tr
 from azimuth.ui import button, help_button, label
+from modules.spectrum.views.md_view import SeriesPlot
 
 FOLDER = 'GROMACS'
 LOG_LINES = 400
@@ -58,56 +59,6 @@ HELP = ('Классическая молекулярная динамика в G
         'параметры GAFF2 даёт acpype (AmberTools: типы атомов antechamber, заряды AM1-BCC для заданного заряда '
         'молекулы); водороды должны быть на модели; вода и ионы — силового поля AMBER. GROMACS и acpype ставятся в '
         '«Секстант → Установить программы».')
-
-
-class SeriesPlot(QWidget):
-    """One quantity against the time: a line, the axes with the first and last values, the mean dashed."""
-
-    def __init__(self):
-        super().__init__()
-        self.time, self.values, self.title = (), (), ''
-        self.setMinimumSize(360, 170)
-
-    def set_series(self, time_, values, title=''):
-        self.time, self.values, self.title = tuple(time_), tuple(values), title
-        self.update()
-
-    def paintEvent(self, event):
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        text = self.palette().windowText().color()
-        if len(self.values) < 2:
-            p.setPen(text)
-            p.drawText(self.rect(), Qt.AlignCenter, tr('График появится после расчёта'))
-            return
-        left, right, top, bottom = 70, 12, 22, 26
-        width, height = max(1, self.width() - left - right), max(1, self.height() - top - bottom)
-        lo, hi = min(self.values), max(self.values)
-        span = (hi - lo) or 1.0
-        t0, t1 = self.time[0], self.time[-1]
-        tspan = (t1 - t0) or 1.0
-
-        def point(t, v):
-            return QPointF(left + (t - t0) / tspan * width, top + (hi - v) / span * height)
-
-        p.setPen(text)
-        p.drawText(left, 0, width, top, Qt.AlignLeft | Qt.AlignVCenter, self.title)
-        p.drawText(0, top - 8, left - 6, 16, Qt.AlignRight | Qt.AlignVCenter, f'{hi:.4g}')
-        p.drawText(0, top + height - 8, left - 6, 16, Qt.AlignRight | Qt.AlignVCenter, f'{lo:.4g}')
-        p.drawText(left, top + height + 4, width, 18, Qt.AlignLeft, f'{t0:g} {tr("пс")}')
-        p.drawText(left, top + height + 4, width, 18, Qt.AlignRight, f'{t1:g} {tr("пс")}')
-        frame = QColor(text)
-        frame.setAlpha(90)
-        p.setPen(QPen(frame, 1))
-        p.drawRect(left, top, width, height)
-        path = QPainterPath(point(self.time[0], self.values[0]))
-        for t, v in zip(self.time[1:], self.values[1:]):
-            path.lineTo(point(t, v))
-        p.setPen(QPen(QColor('#6ea2f0'), 1.2))
-        p.drawPath(path)
-        mean = sum(self.values) / len(self.values)
-        p.setPen(QPen(QColor('#ffb454'), 1.4, Qt.DashLine))
-        p.drawLine(point(t0, mean), point(t1, mean))
 
 
 class GromacsWindow(QDialog):
@@ -181,7 +132,9 @@ class GromacsWindow(QDialog):
         self.start_button = button(tr('Запустить'), self.start)
         self.stop_button = button(tr('Остановить'), self.stop)
         self.stop_button.setEnabled(False)
-        self.trajectory_button = button(tr('Открыть траекторию'), self.open_trajectory_of_run)
+        self.trajectory_button = button(tr('Открыть результат'), self.open_trajectory_of_run)
+        self.trajectory_button.setToolTip(tr('md.log расчёта: траектория — в панели шагов Компаса, графики энергии, '
+                                             'температуры, давления, плотности и RMSD — во вкладке «МД» Спектра'))
         self.trajectory_button.setEnabled(False)
         for widget in (self.start_button, self.stop_button, self.trajectory_button,
                        button(tr('Открыть папку расчёта…'), self.choose_folder)):
@@ -421,9 +374,12 @@ class GromacsWindow(QDialog):
         self.plot.set_series(found.time, values, f'{self.quantity.currentText()}, {unit}'.rstrip(', '))
 
     def open_trajectory_of_run(self):
+        """md.log of the run as a result (the steps in Compass, the plots in the tab «МД» of Spectrum —
+        modules/spectrum/readers/gromacs.py); without it, the trajectory alone."""
         if self.trajectory is None or self.open_trajectory is None:
             return False
-        self.open_trajectory(str(self.trajectory))
+        log = self.folder / 'md.log' if self.folder else None
+        self.open_trajectory(str(log if log is not None and log.is_file() else self.trajectory))
         return True
 
     def closeEvent(self, event):

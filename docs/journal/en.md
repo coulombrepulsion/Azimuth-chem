@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.322.0 — 5 December 2026
+
+### Spectrum
+
+- ### 0.322.0 — MD plots in Spectrum
+
+A GROMACS run now opens as an ordinary calculation result: Spectrum has a new tab «MD» with plots of the energies, temperature, pressure, density and the RMSD of a protein against time, a table of averages and export, and the trajectory goes to the steps panel of Compass. In the MD window it is the button «Open the result».
+
 ## 0.321.0 — 5 December 2026
 
 ### Compass

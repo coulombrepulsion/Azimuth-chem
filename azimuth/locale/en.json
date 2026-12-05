@@ -7676,5 +7676,14 @@
   "От растворённого до края ящика": "From the solute to the box edge",
   "Нет acpype: параметры GAFF2 молекулы даёт он — «Секстант → Установить программы» (macOS и Linux).": "No acpype: it gives the GAFF2 parameters of the molecule — «Sextant → Install programs» (macOS and Linux).",
   "Параметры GAFF2 органической молекулы для GROMACS: acpype с AmberTools (типы атомов, заряды AM1-BCC). Нужен для молекулярной динамики молекулы в воде. Для Windows сборки нет.": "GAFF2 parameters of an organic molecule for GROMACS: acpype with AmberTools (atom types, AM1-BCC charges). Needed for the molecular dynamics of a molecule in water. There is no build for Windows.",
-  "≈ 1,4 ГБ на диске (AmberTools)": "≈ 1.4 GB on disk (AmberTools)"
+  "≈ 1,4 ГБ на диске (AmberTools)": "≈ 1.4 GB on disk (AmberTools)",
+  "md.log расчёта: траектория — в панели шагов Компаса, графики энергии, температуры, давления, плотности и RMSD — во вкладке «МД» Спектра": "md.log of the run: the trajectory in the steps panel of Compass, the plots of the energy, temperature, pressure, density and RMSD in the tab «MD» of Spectrum",
+  "Экспорт графика МД": "Export the MD plot",
+  "Величина:": "Quantity:",
+  "Погрешность": "Error",
+  "mdrun не дошёл до конца: в журнале нет «Finished mdrun».": "mdrun did not reach its end: the log has no «Finished mdrun».",
+  "Траектория не прочитана: ": "The trajectory was not read: ",
+  "Траектория: {} кадров ({}) — в Компасе (☰ над моделью).": "Trajectory: {} frames ({}) — in Compass (☰ above the model).",
+  "GROMACS · МД, {} пс": "GROMACS · MD, {} ps",
+  "МД": "MD"
 }

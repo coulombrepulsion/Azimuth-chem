@@ -435,6 +435,8 @@ class SpectrumWorkspace:
         if hasattr(self, 'measured_panel'):  # one of the 30 molecules of the course: its measured values beside
             self.result_tabs.setTabVisible(self.measured_tab, self.measured_panel.load(output, level))
         self.result_tabs.setTabVisible(self.convergence_tab, self.convergence_panel.load(history(output, text, path)))
+        if hasattr(self, 'md_panel'):  # a run of GROMACS (readers/gromacs.py)
+            self.result_tabs.setTabVisible(self.md_tab, self.md_panel.load(output))
 
     def show_empty_quill(self, empty):
         """The picture stands next to «В этой вкладке результата ещё нет» only. Both in the middle of

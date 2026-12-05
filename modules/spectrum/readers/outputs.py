@@ -2,8 +2,9 @@
 
 read_any(text, path=None) -> orca.Output: Gaussian (gaussian.py), xtb (xtb.py; path: the output file, whose neighbours
 xtbopt.xyz, g98.out, charges, wbo are read), Psi4 (psi4.py), NWChem (nwchem.py), Q-Chem (qchem.py), GAMESS (US) and
-Firefly (gamess.py), MOPAC (mopac.py, with the .aux next to the output), else ORCA (orca.py, which raises ValueError for
-text it does not recognize). program(text) -> 'Gaussian' | 'xtb' | 'Psi4' | 'NWChem' | 'Q-Chem' | 'GAMESS' | 'ORCA'.
+Firefly (gamess.py), MOPAC (mopac.py, with the .aux next to the output), GROMACS (gromacs.py: md.log of mdrun with the
+energies and the trajectory beside it), else ORCA (orca.py, which raises ValueError for
+text it does not recognize). program(text) -> 'GROMACS' | 'Gaussian' | 'xtb' | 'Psi4' | 'NWChem' | 'Q-Chem' | 'GAMESS' | 'ORCA'.
 Recognition uses the banners of the first 20000 characters: «Entering Gaussian System» / «Gaussian, Inc.» / «Gaussian
 09|16:», «xtb version», «Psi4: An Open-Source Ab Initio Electronic Structure Package», «Northwest Computational
 Chemistry Package (NWChem)», «Welcome to Q-Chem», «GAMESS VERSION =» / «Firefly version», «MOPAC v<version>» with
@@ -13,6 +14,7 @@ Tests: tests/spectrum/test_outputs.py.
 
 from modules.spectrum.readers.gamess import is_gamess, read_gamess
 from modules.spectrum.readers.gaussian import is_gaussian, read_gaussian
+from modules.spectrum.readers.gromacs import is_gromacs, read_gromacs
 from modules.spectrum.readers.mopac import is_mopac, read_mopac
 from modules.spectrum.readers.nwchem import is_nwchem, read_nwchem
 from modules.spectrum.readers.orca import read_output
@@ -23,6 +25,8 @@ from modules.spectrum.readers.xtb import is_xtb, read_xtb
 
 
 def program(text):
+    if is_gromacs(text):
+        return 'GROMACS'
     if is_gaussian(text):
         return 'Gaussian'
     if is_xtb(text):
@@ -62,6 +66,8 @@ def _read_any(text, path=None):
         return read_psi4(text)
     if found == 'MOPAC':  # the .aux next to the output is read too
         return read_mopac(text, path)
+    if found == 'GROMACS':  # md.log of mdrun, the energies and the trajectory beside it (0.322.0)
+        return read_gromacs(text, path)
     if found in READERS:
         return READERS[found](text)
     return read_output(text)
