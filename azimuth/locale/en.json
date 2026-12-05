@@ -7880,5 +7880,11 @@
   "Число атомов меняется от кадра к кадру.": "The number of atoms changes from frame to frame.",
   "Для наложения кадров нужно хотя бы три атома.": "At least three atoms are needed to superpose the frames.",
   "Анализ белка — для траектории с остатками (PDB или .gro GROMACS) из двух и более кадров.": "The protein analysis is for a trajectory with residues (a PDB or a .gro of GROMACS) of two or more frames.",
-  "RMSF остатков, заселённость водородных связей, вторичная структура (DSSP) по кадрам, кластеры конформаций — для траектории белка (остатки из PDB или .gro)": "RMSF of the residues, occupancy of the hydrogen bonds, secondary structure (DSSP) frame by frame, clusters of conformations — for a trajectory of a protein (residues from a PDB or a .gro)"
+  "RMSF остатков, заселённость водородных связей, вторичная структура (DSSP) по кадрам, кластеры конформаций — для траектории белка (остатки из PDB или .gro)": "RMSF of the residues, occupancy of the hydrogen bonds, secondary structure (DSSP) frame by frame, clusters of conformations — for a trajectory of a protein (residues from a PDB or a .gro)",
+  "Таутомеры (RDKit)…": "Tautomers (RDKit)…",
+  "Таутомеры структуры по правилам RDKit — в 3D, набором структур проекта для расчёта и сравнения": "The tautomers of the structure by the rules of RDKit — in 3D, as a set of structures of the project to compute and compare",
+  "RDKit: таутомеры…": "RDKit: tautomers…",
+  "Таутомеров: {} (первый — канонический по правилам RDKit). Энергии MMFF в свойствах — ориентир; какой таутомер устойчивее, покажет расчёт с растворителем.": "Tautomers: {} (the first is the canonical one by the rules of RDKit). The MMFF energies in the properties are a guide; which tautomer is more stable, a calculation with a solvent will tell.",
+  "Нет файла rdkit_tautomers.py рядом с программой — переустановите Азимут.": "No rdkit_tautomers.py beside the program — reinstall Azimuth.",
+  "RDKit не нашёл таутомеров: ": "RDKit found no tautomers: "
 }

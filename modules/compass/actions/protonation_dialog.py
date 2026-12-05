@@ -85,3 +85,38 @@ def protonate_at_ph(self):
     refresh()
     box.show()
     return box
+
+
+def show_tautomers(self, folder=None):
+    """«Инструменты → Протоны → Таутомеры (RDKit)…» (0.334.0): the tautomers of the structure in 3D (tautomers.py),
+    opened as a set of structures — each its own tab of the project, to be computed and compared (Sextant). -> the
+    path of the SDF | None."""
+    import tempfile
+    from pathlib import Path
+
+    from azimuth.tasks import run_waiting
+    from modules.compass.chemistry import tautomers
+
+    molecule = self.w.molecule
+    if not molecule.atoms:
+        return None
+    python = self.w.opening_tool.rdkit_python()
+    if python is None:
+        return None
+    document = self.w.document() if self.w.has('document') else None
+    formal = getattr(document, 'file_formal', ()) or ()
+    formal = formal if len(formal) == len(molecule.atoms) else ()
+    name = ''.join(ch if ch.isalnum() or ch in '-_' else '_' for ch in (molecule.title or 'molecule'))[:40]
+    target = Path(folder or tempfile.mkdtemp(prefix='azimuth-tautomers-')) / f'{name or "molecule"}-tautomers.sdf'
+    try:
+        count = run_waiting(self.w.widget, tr('RDKit: таутомеры…'),
+                            lambda step: tautomers.run(python, molecule, target, formal))
+    except InterruptedError:
+        return None
+    except ValueError as exc:
+        self.w.error(exc)
+        return None
+    self.w.opening_tool.open_path(str(target))
+    self.w.notify(tr('Таутомеров: {} (первый — канонический по правилам RDKit). Энергии MMFF в свойствах — ориентир; '
+                     'какой таутомер устойчивее, покажет расчёт с растворителем.').format(count), 12000)
+    return target

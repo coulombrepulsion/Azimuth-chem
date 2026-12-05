@@ -311,6 +311,7 @@
 - `modules/compass/chemistry/rdkit_descriptors.py` — Run by a Python with RDKit (not imported by Azimuth): descriptors of the records of an SDF, one JSON line each.
 - `modules/compass/chemistry/rdkit_embed.py` — Run by a Python with RDKit (not imported by Azimuth): 3D coordinates for the records of an SDF.
 - `modules/compass/chemistry/rdkit_mmff.py` — Run by a Python with RDKit (not imported by Azimuth): MMFF94 (or MMFF94s) minimum of the first record of an SDF.
+- `modules/compass/chemistry/rdkit_tautomers.py` — Run by a Python with RDKit (not imported by Azimuth): the tautomers of the first record of an SDF in 3D.
 - `modules/compass/chemistry/reaction_path.py` — A path between two structures of the same atoms: linear and IDPP interpolation.
 - `modules/compass/chemistry/selection.py` — Residues, chains and atom names of a structure (PDB) and the language of selection: «цепь A и остатки 10–50», «в 5 Å от лиганда», «остов», «вода», «не водороды» — and the same words of PyMOL («chain A and resi 10-50», «within 5 of ligand…
 - `modules/compass/chemistry/series.py` — The table of a series of compounds (as DataWarrior): the molecules of a project as rows — their formula, mass, charge, the data items of their SDF file, the energies of their current results, the descriptors of RDKit, a substructure foun…
@@ -322,6 +323,7 @@
 - `modules/compass/chemistry/structure_tools.py` — Compass: the structure tools of the menus «Правка» and «Инструменты», as in Chemcraft.
 - `modules/compass/chemistry/surface.py` — Surfaces (slabs) of a crystal by Miller indices and CIF files of crystals and slabs.
 - `modules/compass/chemistry/symmetry.py` — Point group, symmetrisation and standard orientation of the Compass structure.
+- `modules/compass/chemistry/tautomers.py` — The tautomers of a structure by RDKit (rdkit_tautomers.py run by the Python with RDKit), in 3D, as an SDF.
 - `modules/compass/chemistry/torsion.py` — Rotation about a bond: the dihedral angle, a turn of one side, a conformer scan.
 - `modules/compass/chemistry/transforms.py` — Rigid fragment edits; cycles are rejected when cutting a bond cannot isolate a side.
 - `modules/compass/chemistry/uff.py` — UFF, the universal force field: energies in kcal/mol and an optimization for Compass.

@@ -47,6 +47,7 @@ datas = (
     # 0.98.0: run as a script by a Python with RDKit (modules/compass/chemistry/embed3d.py), not imported — its source is needed
     + [(str(ROOT / 'modules' / 'compass' / 'chemistry' / 'rdkit_embed.py'), 'modules/compass/chemistry')]
     + [(str(ROOT / 'modules' / 'compass' / 'chemistry' / 'rdkit_descriptors.py'), 'modules/compass/chemistry')]
+    + [(str(ROOT / 'modules' / 'compass' / 'chemistry' / 'rdkit_tautomers.py'), 'modules/compass/chemistry')]
     + [(str(ROOT / 'modules' / 'compass' / 'chemistry' / 'rdkit_mmff.py'), 'modules/compass/chemistry')]
     + [(str(ROOT / name), '.') for name in ('CHANGELOG.md', 'README.md', 'THIRD_PARTY.md', 'PROVENANCE.md',
                                             'assets-manifest.json') if (ROOT / name).is_file()]

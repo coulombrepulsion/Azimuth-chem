@@ -2373,3 +2373,27 @@ def test_a_large_structure_is_drawn_as_lines(window, app, monkeypatch):
                if abs(picture.pixelColor(x, y).red() - oxygen.red()) < 8
                and abs(picture.pixelColor(x, y).green() - oxygen.green()) < 8]
     assert reddish  # the O ends of the bonds drawn as lines in the colour of O
+
+
+def test_tautomers_open_as_a_set_of_structures(window, app, tmp_path, monkeypatch):
+    # «Инструменты → Протоны → Таутомеры (RDKit)…»: 2-hydroxypyridine — its tautomers in 3D opened as a set
+    # (2-pyridone among them); without RDKit nothing is done
+    import pytest
+
+    from modules.compass.chemistry import embed3d
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    assert window.chem_actions['tautomers'].text() == 'Таутомеры (RDKit)…'
+    monkeypatch.setattr(window.opening_tool, 'rdkit_python', lambda: None)
+    window.load_molecule(from_smiles('Oc1ccccn1'))
+    assert window.structure_tool.show_tautomers(tmp_path) is None
+    python = embed3d.find_python(None)
+    if python is None:
+        pytest.skip('no Python with RDKit on this computer')
+    monkeypatch.setattr(window.opening_tool, 'rdkit_python', lambda: python)
+    opened = []
+    monkeypatch.setattr(window.opening_tool, 'open_path', lambda path: opened.append(path))
+    target = window.structure_tool.show_tautomers(tmp_path)
+    assert target is not None and opened == [str(target)]
+    text = target.read_text(encoding='utf-8')
+    assert 'O=c1cccc[nH]1' in text and text.count('$$$$') >= 2

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.334.0 — 5 December 2026
+
+### Compass
+
+- ### 0.334.0 — Tautomers
+
+«Tools → Protons → Tautomers (RDKit)…» lists the tautomers of a molecule — keto and enol, pyridone and hydroxypyridine — and opens them as a set of 3D structures of the project, to compare them by a calculation.
+
 ## 0.333.0 — 5 December 2026
 
 ### Compass
