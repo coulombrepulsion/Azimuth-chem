@@ -13,3 +13,6 @@
   `azimuth.headless.molecule`): the surfaces of methanol, phenol, hexane, chloroform and of water (the solvent; the
   same file as `modules/spectrum/analysis/data/cosmors/water.orcacosmo.gz`), the jobs with `componentPaths` renamed.
   The surface of dry 1-octanol of the program came from `! COSMORS(octanol)` of a water molecule the same way.
+- `aco611.*`, `phenol611.*` — ORCA 6.1.1 for Linux on the server (2026-12-05, `! COSMORS(water)`, its own openCOSMORS):
+  the surfaces, the job (componentPaths renamed) and the output with «Free energy of solvation (dGsolv)» −85.020279
+  (acetate, the hand geometry of `aco`) and −5.739891 kcal/mol (phenol, MMFF from SMILES).

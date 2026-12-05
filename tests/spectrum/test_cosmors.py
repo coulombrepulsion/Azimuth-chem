@@ -88,33 +88,37 @@ def test_the_output_of_orca_and_the_line_of_spectrum(tmp_path):
 
 
 def test_against_orca_611_with_its_own_opencosmors():
-    # The same geometries on the server (ORCA 6.1.1 for Linux, 2026-12-04): its energies equal those of 6.0.1 here to
-    # 3e-6 Eh. Acetic acid: ORCA −7.396343, ours from the files of 6.0.1 −7.3929 — 0.003 kcal/mol. Acetate: ORCA
-    # −85.020279, ours −85.214 — 0.19 kcal/mol, the cause not found yet (the job .json of 6.1.1 stayed on the server:
-    # its parameters may differ from those of 6.0.1); neither the uncorrected charges, nor the other hydrogen-bond
-    # classes, nor σ_corr give both numbers.
+    # ORCA 6.1.1 for Linux on the server with its own openCOSMORS, on its own files (0.318.1, 2026-12-05): acetate
+    # (geometry by hand) −85.020279, phenol (MMFF) −5.739891 kcal/mol — ours within 0.0005 (as for acetic and formic
+    # acid, formate, hexane: 0.0002 at most). It takes σ_corr on the grid and the hydrogen-bond classes of the C++
+    # program: with σ⊥ and any element a donor or acceptor (the Python 24a of TUHH) acetate was 0.137 kcal/mol off.
     import gzip
+    from dataclasses import replace
 
     from modules.spectrum.readers.orca import read_output
 
-    for name, ours_bound in (('acoh', 0.01), ('aco', 0.25)):
-        output = read_output(gzip.decompress((DATA / f'{name}_orca611.out.gz').read_bytes()).decode('utf-8'))
-        assert output.normal_exit and not output.cosmors['missing']
-        orca = output.cosmors['orca']
-        ours = cosmors.solvation_of_job(cosmors.job(DATA / f'{name}.json'))
-        assert abs(ours - orca) < ours_bound
-        assert len(output.geometry.atoms) == (8 if name == 'acoh' else 7)  # the solute, not the solvent after it
-    assert orca == -85.020279
-
+    for name, atoms in (('aco611', 7), ('phenol611', 13)):
+        output = read_output(gzip.decompress((DATA / f'{name}.out.gz').read_bytes()).decode('utf-8'))
+        assert output.normal_exit and not output.cosmors['missing'] and len(output.geometry.atoms) == atoms
+        job = cosmors.job(DATA / f'{name}.json')
+        assert cosmors.solvation_of_job(job) == pytest.approx(output.cosmors['orca'], abs=5e-4)
+    assert output.cosmors['orca'] == -5.739891
+    aco = cosmors.job(DATA / 'aco611.json')
+    old = replace(aco.model, descriptor='orth', hb='any')
+    found = cosmors.solvation([cosmors.read(aco.solute)], cosmors.read(aco.solvent), [aco.e_gas], [0], model=old)[0]
+    assert found == pytest.approx(-85.020279 - 0.137, abs=0.01)
+    # the files of ORCA 6.0.1 here, the same geometries: acetic acid and acetate within 0.06 of 6.1.1
+    for name, orca in (('acoh', -7.396343), ('aco', -85.020279)):
+        assert abs(cosmors.solvation_of_job(cosmors.job(DATA / f'{name}.json')) - orca) < 0.06
 
 def test_log_p_of_octanol_and_water():
     # 0.316.0: one run of «! COSMORS(water)» (ORCA 6.0.1 here, 2026-12-04; geometries of MMFF from SMILES) and the
     # surfaces of water and dry 1-octanol kept with the program (modules/spectrum/analysis/data/cosmors). Measured logP
     # (Sangster 1989; Hansch, Leo): methanol −0.77, phenol 1.46, hexane 3.90, chloroform 1.97; measured ΔG of hydration
     # (Minnesota Solvation Database): methanol −5.11, phenol −6.62, hexane 2.48, chloroform −1.07 kcal/mol. Ours at the
-    # time of writing: logP −0.66, 1.47, 3.86, 2.28 (eight molecules: mean error 0.10).
+    # time of writing (0.318.1): logP −0.65, 1.46, 3.87, 2.28 (eight molecules: mean error 0.10).
     measured = {'methanol': (-0.77, -5.11), 'phenol': (1.46, -6.62), 'hexane': (3.90, 2.48), 'chloroform': (1.97, -1.07)}
-    ours = {'methanol': -0.66, 'phenol': 1.47, 'hexane': 3.86, 'chloroform': 2.28}
+    ours = {'methanol': -0.65, 'phenol': 1.46, 'hexane': 3.87, 'chloroform': 2.28}
     for name, (log_p, hydration) in measured.items():
         job = cosmors.job(DATA / f'logp_{name}.json')
         found, water, octanol = cosmors.log_p(job)

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.318.1 — 5 December 2026
+
+### Spectrum
+
+- ### 0.318.1 — COSMO-RS as in ORCA
+
+The own COSMO-RS calculation now agrees with ORCA 6.1.1 to ten-thousandths of a kcal/mol — for neutral molecules and for anions alike (acetate was 0.14 kcal/mol off before). Two settings that ORCA does not write into its job were found.
+
 ## 0.318.0 — 4 December 2026
 
 ### Compass

@@ -42,7 +42,10 @@ HEADER «! COSMORS(water)» of ORCA 6 runs BP86/def2-TZVPD single points of the 
     — in another solvent kept here (SOLVENTS: water, octanol), log_p(job) -> (logP, ΔG water, ΔG octanol).
 §3 PARAMETERS
     ORCA_24A — openCOSMO-RS 24a as ORCA 6 writes it into its job (a_eff 5.925 Å², ln of α and c_hb over the original
-    5950 and 36700 kJ/mol Å² e², σ_hb 0.009611, A_std 41.624 Å², z 10, τ, η, ω_ring); any element may donate or accept.
+    5950 and 36700 kJ/mol Å² e², σ_hb 0.009611, A_std 41.624 Å², z 10, τ, η, ω_ring), with what the job does not say
+    as the program openCOSMORS of ORCA does it: σ_corr (not σ⊥) on the grid and the hydrogen-bond classes of the C++
+    program (0.318.1: with σ⊥ and any element a donor or an acceptor, as the Python 24a of TUHH, the anions were 0.1–0.14
+    kcal/mol off ORCA 6.1.1, the neutral molecules a few thousandths).
     DEFAULT_ORCA — the first openCOSMO-RS parameters for ORCA files (σ⊥, hydrogen donors only, the classic acceptors).
     MODEL_25A_NO_POLARIZABILITY — 25a without the dispersion of the polarizabilities (σ_corr as the descriptor, the
     hydrogen-bond classes of the C++ program, Flory–Huggins); kept for the comparison with the C++ program in tests.
@@ -51,9 +54,9 @@ HEADER «! COSMORS(water)» of ORCA 6 runs BP86/def2-TZVPD single points of the 
     atoms (n,3 Å), positions (m,3 Å), areas (m Å²), charges (m e), owners (m)); Model (frozen dataclass); Job.
 §7 TESTS tests/spectrum/test_cosmors.py — the numbers of the C++ program (tests/data/cosmors).
 §8 ERROR ANALYSIS
-    Against ORCA 6.1.1 with its own openCOSMORS (the same geometries, 2026-12-04): acetic acid 0.003 kcal/mol,
-    acetate 0.19 kcal/mol — the cause for the anion not found yet (ORCA's job of 6.1.1 was not brought back). The model
-    itself: about 0.5 kcal/mol for neutral molecules (24a), several kcal/mol for ions.
+    Against ORCA 6.1.1 with its own openCOSMORS on its own files (2026-12-05; acetic and formic acid, acetate, formate,
+    phenol, hexane): within 0.0002 kcal/mol. The model itself: about 0.5 kcal/mol for neutral molecules (24a), several
+    kcal/mol for ions.
 """
 
 from __future__ import annotations
@@ -112,8 +115,8 @@ class Model:
 
 TAU_24A = {1: 0.02933803, 6: 0.02287904, 7: 0.0007007681, 8: 0.003545052, 9: 0.005608829, 14: 0.004215503,
            15: 0.003607977, 16: 0.034987, 17: 0.03414282, 35: 0.04085111}
-ORCA_24A = Model('24a', 5.925, 5950e3 * math.exp(0.202), 36700e3 * math.exp(0.166), 0.009611, a_std=41.624,
-                 tau={**TAU_24A, 53: 0.213}, eta=-4.448, omega_ring=0.263)
+ORCA_24A = Model('24a', 5.925, 5950e3 * math.exp(0.202), 36700e3 * math.exp(0.166), 0.009611, descriptor='corr',
+                 hb='cpp', a_std=41.624, tau={**TAU_24A, 53: 0.213}, eta=-4.448, omega_ring=0.263)
 DEFAULT_ORCA = Model('default_orca', 6.226, 7.579075e6, 2.7488747e7, 7.686e-3, hb='classic')
 MODEL_25A_NO_POLARIZABILITY = Model('25a', 4.90825, 7.876e6, 4.9318e7, 9.953e-3, descriptor='corr',
                                     differentiate_hydrogens=False, hb='cpp', z=0.0, a_std=1.0, tau=TAU_24A,

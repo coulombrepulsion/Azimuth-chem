@@ -60,6 +60,6 @@ def test_the_solvation_of_a_run(tmp_path):
     for name in ('acoh.out', 'acoh.json', 'acoh.solute.orcacosmo.gz', 'acoh.solvent.orcacosmo.gz'):
         shutil.copy(DATA / name, mac / name)
     assert solvation_of_run(mac / 'acoh.out') == pytest.approx(cosmors.solvation_of_job(cosmors.job(DATA / 'acoh.json')))
-    assert solvation_of_run(mac / 'acoh.json') == pytest.approx(-7.3929, abs=1e-3)
+    assert solvation_of_run(mac / 'acoh.json') == pytest.approx(-7.3899, abs=1e-3)  # 0.318.1: σ_corr, C++ classes
     with pytest.raises(ValueError):
         solvation_of_run(DATA / 'NOTICE.md')
