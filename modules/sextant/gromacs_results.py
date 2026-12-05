@@ -12,7 +12,7 @@
     the text of the summary. folder_result(folder) -> (series | None, trajectory path | None).
 §4 SPECIFICATION
     Series(time, columns, units); read_xvg(text); summary(series, blocks=BLOCKS); lines(series, settings=None);
-    folder_result(folder).
+    folder_result(folder); rmsd(folder) -> Series of 'RMSD' (nm) | None (a protein, 0.320.0).
 §7 TESTS tests/sextant/test_gromacs_results.py (an xvg of GROMACS 2026.3, tests/data/gromacs).
 """
 
@@ -74,7 +74,7 @@ def summary(series, blocks=BLOCKS):
     return out
 
 
-NAMES = {'Potential': 'Потенциальная энергия', 'Kinetic En.': 'Кинетическая энергия', 'Total Energy': 'Полная энергия',
+NAMES = {'RMSD': 'RMSD остова белка', 'Potential': 'Потенциальная энергия', 'Kinetic En.': 'Кинетическая энергия', 'Total Energy': 'Полная энергия',
          'Temperature': 'Температура', 'Pressure': 'Давление', 'Density': 'Плотность'}
 
 
@@ -87,9 +87,21 @@ def lines(series):
         shown = tr(NAMES.get(name, name))
         if name == 'Density':  # kg/m³ → g/cm³
             out.append(tr('{}: {} ± {} г/см³').format(shown, f'{mean / 1000:.4f}', f'{error / 1000:.4f}'))
+        elif math.isnan(error):  # fewer values than blocks: the mean alone
+            out.append(f'{shown}: {mean:.2f} {unit}'.rstrip())
         else:
             out.append(f'{shown}: {mean:.2f} ± {error:.2f} {unit}'.rstrip())
     return out
+
+
+def rmsd(folder):
+    """The RMSD of the backbone (md_rmsd.xvg of gmx rms, nm against ps) as a Series of one column 'RMSD', else None."""
+    path = Path(folder) / 'md_rmsd.xvg'
+    if not path.is_file():
+        return None
+    found = read_xvg(path.read_text(encoding='utf-8', errors='replace'))
+    values = next(iter(found.columns.values()))
+    return Series(found.time, {'RMSD': values}, {'RMSD': 'nm'})
 
 
 def folder_result(folder):

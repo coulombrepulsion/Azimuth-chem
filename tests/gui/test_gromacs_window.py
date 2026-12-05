@@ -26,7 +26,18 @@ command = args[0]
 def option(name):
     return args[args.index(name) + 1] if name in args else None
 print('fake gmx', command)
-if command == 'solvate':
+if command == 'pdb2gmx':
+    assert os.path.isfile(option('-f')) and option('-ff') and option('-water')
+    shutil.copy(os.path.join(DATA, 'md.gro'), option('-o'))
+    open(option('-p'), 'w').write('[ molecules ]\\nProtein_chain_A 1\\n')
+elif command in ('editconf', 'genion'):
+    if command == 'genion':
+        sys.stdin.read()
+    shutil.copy(os.path.join(DATA, 'md.gro'), option('-o'))
+elif command == 'rms':
+    sys.stdin.read()
+    open(option('-o'), 'w').write('@    title "RMSD"\\n0 0.0\\n1 0.08\\n2 0.1\\n')
+elif command == 'solvate':
     shutil.copy(os.path.join(DATA, 'md.gro'), option('-o'))
     with open(option('-p'), 'a') as top:
         top.write('SOL 216\\n')
@@ -99,6 +110,37 @@ def test_a_run_of_water_and_its_result(window, tmp_path, monkeypatch):
     assert opened == [str(folder / 'md_whole.xtc')]
     window.opening_tool.open_path(opened[0])  # Compass opens it with the atoms of md_whole.gro beside
     assert len(window.molecule.atoms) == 648
+
+
+@POSIX
+def test_a_protein_of_a_pdb_file(window, tmp_path):
+    # 0.320.0: crambin (tests/data/protein/1crn.pdb) — the run.sh of a protein run by the fake gmx; the window says the
+    # RMSD of the backbone beside the energies and plots it on its own time axis
+    from PySide6.QtWidgets import QApplication
+
+    from modules.compass.actions.gromacs_window import GromacsWindow
+
+    pdb = Path(__file__).resolve().parents[1] / 'data' / 'protein' / '1crn.pdb'
+    md = GromacsWindow(window, fake_gmx(tmp_path / 'bin'), None, root=tmp_path / 'runs', structure=pdb)
+    assert md.system.currentData() == 'protein' and md.structure_name.text() == '1crn.pdb'
+    assert md.form.isRowVisible(md.margin) and not md.form.isRowVisible(md.box)
+    md.salt.setValue(0.1)
+    folder = md.start()
+    assert folder.name.startswith('1crn-')
+    wait_for(md, QApplication.instance())
+    assert md.finished_code == 0, md.log.toPlainText()
+    run = (folder / 'run.sh').read_text()
+    assert '-ff oplsaa -water spce -ignh' in run and '-neutral -conc 0.1' in run
+    assert (folder / 'protein.pdb').read_text().count('\nATOM  ') + 1 == 327  # the 327 atoms of crambin
+    assert 'RMSD остова белка: 0.06 nm' in md.summary.text()  # three values: too few for blocks
+    md.quantity.setCurrentIndex(md.quantity.findData('RMSD'))
+    assert md.plot.values == (0.0, 0.08, 0.1) and md.plot.title == 'RMSD остова белка, nm'
+    md.system.setCurrentIndex(md.system.findData('water'))
+    assert md.form.isRowVisible(md.box) and not md.structure_button.isVisibleTo(md)
+    empty = GromacsWindow(window, fake_gmx(tmp_path / 'bin2'), None, root=tmp_path / 'runs2')
+    empty.system.setCurrentIndex(empty.system.findData('protein'))
+    assert empty.start() is None and 'нужен файл PDB' in empty.stage.text()
+    assert not (tmp_path / 'runs2').exists()  # nothing made for a refused run
 
 
 @POSIX

@@ -50,7 +50,42 @@ def test_the_topology_and_the_files():
     assert files['topol.top'].endswith('[ molecules ]\n')  # «SOL n» is added by gmx solvate
 
 
-@pytest.mark.parametrize('change', [dict(water='tip4p'), dict(forcefield='gromos'), dict(system='protein'),
+def test_a_protein(tmp_path):
+    # the chain of the tutorial of J. Lemkul (lysozyme in water): pdb2gmx → editconf → solvate → genion, the protein
+    # restrained in NVT and NPT, centred in its trajectory, the RMSD of its backbone
+    pdb = tmp_path / 'p.pdb'
+    pdb.write_text('HEADER x\nATOM      1  N   GLY A   1       1.000   2.000   3.000  1.00  0.00           N\n'
+                   'HETATM    2  O   HOH A 101       0.000   0.000   0.000  1.00  0.00           O\nTER\nEND\n')
+    s = gi.Settings(system='protein', structure=str(pdb), forcefield='amber99sb-ildn', water='tip3p', margin_nm=1.2,
+                    salt=0.15)
+    files = gi.files(s, 'gmx')
+    assert sorted(files) == ['em.mdp', 'ions.mdp', 'md.mdp', 'npt.mdp', 'nvt.mdp', 'protein.pdb', 'run.sh']
+    assert files['protein.pdb'] == 'ATOM      1  N   GLY A   1       1.000   2.000   3.000  1.00  0.00           N\nTER\nEND\n'
+    lines = files['run.sh'].splitlines()
+    for line in ('gmx pdb2gmx -f protein.pdb -o processed.gro -p topol.top -ff amber99sb-ildn -water tip3p -ignh',
+                 'gmx editconf -f processed.gro -o boxed.gro -c -d 1.2 -bt dodecahedron',
+                 'gmx solvate -cp boxed.gro -cs spc216.gro -o solvated.gro -p topol.top',
+                 "printf 'SOL\\n' | gmx genion -s ions.tpr -o system.gro -p topol.top -pname NA -nname CL -neutral "
+                 '-conc 0.15',
+                 "printf 'Protein\\nSystem\\n' | gmx trjconv -s md.tpr -f md.xtc -o md_whole.xtc -pbc mol -center",
+                 "printf 'Backbone\\nBackbone\\n' | gmx rms -s md.tpr -f md_whole.xtc -o md_rmsd.xvg -tu ps"):
+        assert line in lines
+    assert lines.index('gmx editconf -f processed.gro -o boxed.gro -c -d 1.2 -bt dodecahedron') < lines.index(
+        "echo '[azimuth] em'")
+    assert 'define = -DPOSRES' in files['nvt.mdp'] and 'define = -DPOSRES' in files['npt.mdp']
+    assert 'refcoord-scaling = com' in files['npt.mdp'] and 'POSRES' not in files['md.mdp']
+    assert 'POSRES' not in gi.files(gi.Settings())['nvt.mdp']  # water: nothing to hold
+    (tmp_path / 'ligand.pdb').write_text('HETATM    1  C   LIG A   1       0.0   0.0   0.0\n')
+    from dataclasses import replace
+
+    for change, said in ((dict(structure=''), 'нужен файл PDB'), (dict(structure=str(tmp_path / 'ligand.pdb')), 'нет строк ATOM'),
+                         (dict(structure=str(tmp_path / 'missing.pdb')), 'не читается'), (dict(margin_nm=0.5), 'края ящика'),
+                         (dict(salt=3.0), 'соли')):
+        with pytest.raises(ValueError, match=said):
+            gi.files(replace(s, **change))
+
+
+@pytest.mark.parametrize('change', [dict(water='tip4p'), dict(forcefield='gromos'), dict(system='membrane'),
                                     dict(box_nm=2.0), dict(dt_fs=5.0), dict(md_ps=0.0), dict(temperature=0.0),
                                     dict(threads=0)])
 def test_wrong_settings_are_refused(change):

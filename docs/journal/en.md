@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.320.0 — 5 December 2026
+
+### Compass
+
+- ### 0.320.0 — a protein in GROMACS
+
+GROMACS molecular dynamics now runs proteins too: choose a PDB file and the program makes the topology (pdb2gmx), puts the protein into water with NaCl, equilibrates it with restraints and shows the RMSD of the backbone. Checked on crambin: it stays folded over 100 ps (RMSD ≈ 0.07 nm).
+
 ## 0.319.0 — 5 December 2026
 
 ### Compass

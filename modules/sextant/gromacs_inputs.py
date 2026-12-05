@@ -5,11 +5,17 @@
     Jones and Coulomb), integrated with a step dt (leap-frog «md»; 2 fs with the bonds to hydrogen held by LINCS).
     Periodic box; Coulomb by particle-mesh Ewald (PME), cut-offs 1.0 nm. The chain of a usual simulation (the GROMACS
     tutorial of J. Lemkul): the system made — a box of water (gmx solvate with the equilibrated box spc216.gro of
-    three-site water: SPC/E, TIP3P), later a protein (pdb2gmx) or a molecule (GAFF2); minimisation of the energy
+    three-site water: SPC/E, TIP3P) or a protein of a PDB file (0.320.0: «gmx pdb2gmx» gives its topology in the force
+    field — the hydrogens of the file ignored and added again; «gmx editconf» a rhombic dodecahedron margin_nm around
+    it; the water; «gmx genion» replaces waters by Na⁺ and Cl⁻ — the charge neutralised and salt of `salt` mol/L),
+    later a molecule (GAFF2); minimisation of the energy
     (steepest descent with flexible water, until the largest force is below 1000 kJ/mol/nm); NVT — the temperature brought to T by the
     thermostat v-rescale (Bussi; τ 0.1 ps); NPT — the pressure brought to P by the barostat C-rescale (Bernetti, Bussi
     2020; τ 1 ps, compressibility of water 4.5e-5 bar⁻¹), the density settles; the production run, the frames written
-    every frame_ps (XTC, precision 1000) and the energies every 0.1 ps. Water SPC/E at 300 K and 1 bar: density about
+    every frame_ps (XTC, precision 1000) and the energies every 0.1 ps. A protein is held at its place by the position
+    restraints of pdb2gmx (posre.itp, «define = -DPOSRES», 1000 kJ/mol/nm²) during NVT and NPT only — the water settles
+    around it first; its trajectory is centred on it (trjconv -center) and the RMSD of the backbone from the start of
+    the production run is written (gmx rms → md_rmsd.xvg; a folded protein stays within about 0.1–0.2 nm). Water SPC/E at 300 K and 1 bar: density about
     0.997–1.00 g/cm³ (Berendsen et al. 1987 and later checks); TIP3P about 0.98–1.00.
 §2 ALGORITHM
     Settings → files(settings) → {name: text}: the .mdp of each stage, topol.top, run.sh. run.sh (sh, set -e) runs the
@@ -19,20 +25,23 @@
     its input are given by printf. gmx solvate adds the number of waters to topol.top itself.
 §4 SPECIFICATION
     Settings(system='water', water='spce', forcefield='oplsaa', box_nm=3.0, temperature=300.0, pressure=1.0,
-    dt_fs=2.0, em_steps=5000, nvt_ps=20.0, npt_ps=20.0, md_ps=100.0, frame_ps=1.0, threads=4); WATERS, FORCEFIELDS;
+    dt_fs=2.0, em_steps=5000, nvt_ps=20.0, npt_ps=20.0, md_ps=100.0, frame_ps=1.0, threads=4, structure='',
+    margin_nm=1.0, salt=0.15); SYSTEMS ('water', 'protein': structure — the PDB file); WATERS, FORCEFIELDS;
     validate(settings); mdp(stage, settings) -> text; topology(settings) -> text; script(settings, gmx='gmx') -> text;
-    files(settings, gmx='gmx') -> {name: text}; steps_of(settings) -> number of steps of each stage; STAGES;
+    files(settings, gmx='gmx') -> {name: text} (a protein: protein.pdb and ions.mdp, no topol.top);
+    protein_text(path) -> the ATOM lines of a PDB file; steps_of(settings) -> number of steps of each stage; STAGES;
     stage_of(line) -> the stage that line of the output of run.sh starts (MARK), else None.
 §7 TESTS tests/sextant/test_gromacs_inputs.py; a real run: tests/data/gromacs (GROMACS 2026.3).
 §8' ROBUSTNESS
     ValueError: an unknown water, force field or system; a box smaller than twice the cut-off; a time step above 4 fs;
-    stages of no length.
+    stages of no length; a protein without its PDB file (or one that cannot be read, or holds no ATOM lines), a margin
+    outside 0.7–3 nm, a salt outside 0–2 mol/L.
 """
 
 from dataclasses import dataclass
 
 STAGES = ('em', 'nvt', 'npt', 'md')
-SYSTEMS = ('water',)  # the protein (pdb2gmx) and a molecule (GAFF2) — the next stages of the plan
+SYSTEMS = ('water', 'protein')  # a molecule (GAFF2) — the next stage of the plan
 WATERS = {'spce': 'SPC/E', 'tip3p': 'TIP3P'}  # three-site waters: spc216.gro is their equilibrated box
 FORCEFIELDS = {'oplsaa': 'OPLS-AA/L', 'amber99sb-ildn': 'AMBER99SB-ILDN', 'charmm27': 'CHARMM27'}
 CUTOFF = 1.0  # nm, Coulomb and Lennard-Jones
@@ -54,6 +63,9 @@ class Settings:
     md_ps: float = 100.0
     frame_ps: float = 1.0
     threads: int = 4
+    structure: str = ''  # the PDB file of a protein
+    margin_nm: float = 1.0  # protein — the edge of the box: at least this far from it
+    salt: float = 0.15  # mol/L of NaCl, besides the ions that neutralise the protein
 
 
 def validate(s):
@@ -69,7 +81,29 @@ def validate(s):
         raise ValueError('у каждого этапа должна быть длина')
     if s.temperature <= 0 or s.pressure <= 0 or s.threads < 1:
         raise ValueError('температура, давление и число потоков должны быть положительными')
+    if s.system == 'protein':
+        if not s.structure:
+            raise ValueError('для белка нужен файл PDB')
+        if not 0.7 <= s.margin_nm <= 3.0:
+            raise ValueError('расстояние от белка до края ящика — от 0,7 до 3 нм')
+        if not 0.0 <= s.salt <= 2.0:
+            raise ValueError('концентрация соли — от 0 до 2 моль/л')
     return s
+
+
+def protein_text(path):
+    """The lines of a PDB file that pdb2gmx is given: ATOM (and TER, END) — no HETATM: ligands, water and ions of the
+    crystal are not in a force field of proteins."""
+    from pathlib import Path
+
+    try:
+        text = Path(path).read_text(encoding='utf-8', errors='replace')
+    except OSError as exc:
+        raise ValueError(f'файл PDB не читается: {exc}') from None
+    kept = [line for line in text.splitlines() if line.startswith(('ATOM  ', 'TER'))]
+    if not any(line.startswith('ATOM  ') for line in kept):
+        raise ValueError('в файле PDB нет строк ATOM — это не белок')
+    return '\n'.join(kept + ['END']) + '\n'
 
 
 def steps_of(s):
@@ -98,6 +132,10 @@ def mdp(stage, s):
              f'nstenergy = {energy}', f'nstlog = {every}', *common, 'constraints = h-bonds',
              'constraint-algorithm = lincs', 'tcoupl = V-rescale', 'tc-grps = System', 'tau-t = 0.1',
              f'ref-t = {s.temperature:g}']
+    if s.system == 'protein' and stage in ('nvt', 'npt'):
+        lines.insert(1, 'define = -DPOSRES')  # the protein held while the water settles (§1)
+        if stage == 'npt':
+            lines.append('refcoord-scaling = com')  # the restraints follow the box scaled by the barostat
     if stage == 'nvt':
         lines += ['pcoupl = no', 'gen-vel = yes', f'gen-temp = {s.temperature:g}', 'gen-seed = -1',
                   'continuation = no']
@@ -124,8 +162,17 @@ def script(s, gmx='gmx'):
 
     g = shlex.quote(str(gmx))
     box = f'{s.box_nm:g}'
-    lines = ['#!/bin/sh', 'set -e', f'# Azimuth: GROMACS, {WATERS[s.water]} in {FORCEFIELDS[s.forcefield]}',
-             f'{g} solvate -cs spc216.gro -box {box} {box} {box} -o system.gro -p topol.top']
+    lines = ['#!/bin/sh', 'set -e', f'# Azimuth: GROMACS, {WATERS[s.water]} in {FORCEFIELDS[s.forcefield]}']
+    protein = s.system == 'protein'
+    if protein:
+        lines += [f'{g} pdb2gmx -f protein.pdb -o processed.gro -p topol.top -ff {s.forcefield} -water {s.water} -ignh',
+                  f'{g} editconf -f processed.gro -o boxed.gro -c -d {s.margin_nm:g} -bt dodecahedron',
+                  f'{g} solvate -cp boxed.gro -cs spc216.gro -o solvated.gro -p topol.top',
+                  f'{g} grompp -f ions.mdp -c solvated.gro -p topol.top -o ions.tpr -maxwarn 1',
+                  f"printf 'SOL\\n' | {g} genion -s ions.tpr -o system.gro -p topol.top -pname NA -nname CL "
+                  f'-neutral -conc {s.salt:g}']
+    else:
+        lines.append(f'{g} solvate -cs spc216.gro -box {box} {box} {box} -o system.gro -p topol.top')
     previous = 'system.gro'
     for stage in STAGES:
         lines.append(f"echo '{MARK} {stage}'")
@@ -137,8 +184,13 @@ def script(s, gmx='gmx'):
     terms = '\\n'.join(ENERGY_TERMS) + '\\n\\n'
     lines.append(f"echo '{MARK} analysis'")
     lines.append(f"printf '{terms}' | {g} energy -f md.edr -o md_energy.xvg")
-    lines.append(f"printf 'System\\n' | {g} trjconv -s md.tpr -f md.xtc -o md_whole.xtc -pbc mol")
-    lines.append(f"printf 'System\\n' | {g} trjconv -s md.tpr -f md.gro -o md_whole.gro -pbc mol")
+    if protein:  # centred on the protein; the RMSD of its backbone
+        lines.append(f"printf 'Protein\\nSystem\\n' | {g} trjconv -s md.tpr -f md.xtc -o md_whole.xtc -pbc mol -center")
+        lines.append(f"printf 'Protein\\nSystem\\n' | {g} trjconv -s md.tpr -f md.gro -o md_whole.gro -pbc mol -center")
+        lines.append(f"printf 'Backbone\\nBackbone\\n' | {g} rms -s md.tpr -f md_whole.xtc -o md_rmsd.xvg -tu ps")
+    else:
+        lines.append(f"printf 'System\\n' | {g} trjconv -s md.tpr -f md.xtc -o md_whole.xtc -pbc mol")
+        lines.append(f"printf 'System\\n' | {g} trjconv -s md.tpr -f md.gro -o md_whole.gro -pbc mol")
     lines.append(f"echo '{MARK} done'")
     return '\n'.join(lines) + '\n'
 
@@ -159,6 +211,10 @@ def stage_before(stage):
 def files(s, gmx='gmx'):
     validate(s)
     out = {f'{stage}.mdp': mdp(stage, s) for stage in STAGES}
-    out['topol.top'] = topology(s)
+    if s.system == 'protein':  # topol.top is written by pdb2gmx; ions.mdp — the run file genion reads the atoms of
+        out['protein.pdb'] = protein_text(s.structure)
+        out['ions.mdp'] = mdp('em', s)
+    else:
+        out['topol.top'] = topology(s)
     out['run.sh'] = script(s, gmx)
     return out

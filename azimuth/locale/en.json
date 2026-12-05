@@ -7658,5 +7658,15 @@
   "Рабочая МД: {} кадров энергии, {}–{} пс.": "Production MD: {} energy frames, {}–{} ps.",
   "{}: {} ± {} г/см³": "{}: {} ± {} g/cm³",
   "Молекулярная динамика (GROMACS)…": "Molecular dynamics (GROMACS)…",
-  "≈ 450 МБ на диске (с ffmpeg)": "≈ 450 MB on disk (with ffmpeg)"
+  "≈ 450 МБ на диске (с ffmpeg)": "≈ 450 MB on disk (with ffmpeg)",
+  "Ящик воды": "A box of water",
+  "Белок из файла PDB в воде с NaCl": "A protein of a PDB file in water with NaCl",
+  "Классическая молекулярная динамика в GROMACS. Цепочка: ящик воды → минимизация энергии → NVT (термостат v-rescale доводит температуру) → NPT (баростат C-rescale доводит давление, устанавливается плотность) → рабочая МД. Средние берутся по рабочей МД, их погрешность — по блочным средним (5 блоков). Белок: топология — pdb2gmx (водороды файла заменяются своими, лиганды и вода кристалла отбрасываются), ящик — ромбододекаэдр, ионы Na⁺ и Cl⁻ нейтрализуют заряд и дают заданную концентрацию соли; при NVT и NPT белок удерживается на месте, траектория центрируется на нём, считается RMSD остова. GROMACS ставится в «Секстант → Установить программы».": "Classical molecular dynamics in GROMACS. The chain: a box of water → energy minimisation → NVT (the v-rescale thermostat brings the temperature) → NPT (the C-rescale barostat brings the pressure, the density settles) → production MD. The averages are taken over the production MD, their error from block averages (5 blocks). A protein: its topology by pdb2gmx (the hydrogens of the file replaced by its own, the ligands and the crystal water dropped), the box a rhombic dodecahedron, Na⁺ and Cl⁻ ions neutralise the charge and give the salt concentration asked; during NVT and NPT the protein is held in place, the trajectory is centred on it and the RMSD of the backbone is computed. GROMACS is installed in «Sextant → Install programs».",
+  "Файл PDB…": "PDB file…",
+  "Белок — файл PDB": "Protein — a PDB file",
+  "PDB (*.pdb *.ent);;Все файлы (*)": "PDB (*.pdb *.ent);;All files (*)",
+  "Система:": "System:",
+  "От белка до края ящика": "From the protein to the box edge",
+  "NaCl": "NaCl",
+  "RMSD остова белка": "RMSD of the protein backbone"
 }

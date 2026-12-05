@@ -4,7 +4,8 @@
     The request of the owner (2026-12-05): GROMACS worked with from Azimuth — its input files, the run, the result
     read, the trajectory into the steps drawer and, later, an MP4 of it; GROMACS installed by «Установить программы»
     (.tools/gromacs, with ffmpeg). The first system is a box of water (the chain checked on it: SPC/E at 300 K gives
-    a density of 0.9996 g/cm³); a protein (pdb2gmx) and a molecule in water (GAFF2) are the next stages.
+    a density of 0.9996 g/cm³); 0.320.0 — a protein of a PDB file (pdb2gmx, Na⁺ and Cl⁻, the RMSD of its backbone;
+    the PDB file chosen in the window); a molecule in water (GAFF2) is the next stage.
 §2 ALGORITHM
     The window takes the settings (water model, force field, box, T, P, the lengths of the stages, the frames, the
     threads), writes the files of modules/sextant/gromacs_inputs.files into a new folder of FOLDER under the folder of
@@ -16,7 +17,8 @@
     plays it. «Остановить» kills the run (the folder stays). A folder of an earlier run is opened by «Открыть папку
     расчёта…»: its result read the same way.
 §4 SPECIFICATION
-    GromacsWindow(parent, gmx=None, open_trajectory=None, root=None): settings() -> gromacs_inputs.Settings;
+    GromacsWindow(parent, gmx=None, open_trajectory=None, root=None, structure=''): system (QComboBox 'water' |
+    'protein'), structure (the PDB file; set_structure(path)), margin, salt; settings() -> gromacs_inputs.Settings;
     start() -> folder | None; stop(); stage (QLabel), log (QPlainTextEdit), summary (QLabel), plot (SeriesPlot),
     quantity (QComboBox), process (QProcess | None), folder (Path | None), finished_code; show_folder(folder) -> bool;
     open_trajectory_of_run() -> bool. SeriesPlot: set_series(time, values, title). STAGE_NAMES, FOLDER.
@@ -44,11 +46,14 @@ LOG_LINES = 400
 STAGE_NAMES = {'prepare': 'подготовка системы', 'em': 'минимизация энергии', 'nvt': 'NVT — температура',
                'npt': 'NPT — давление и плотность', 'md': 'рабочая МД', 'analysis': 'обработка результата',
                'done': 'готово'}
+SYSTEM_NAMES = {'water': 'Ящик воды', 'protein': 'Белок из файла PDB в воде с NaCl'}
 HELP = ('Классическая молекулярная динамика в GROMACS. Цепочка: ящик воды → минимизация энергии → NVT (термостат '
         'v-rescale доводит температуру) → NPT (баростат C-rescale доводит давление, устанавливается плотность) → '
-        'рабочая МД. Средние берутся по рабочей МД, их погрешность — по блочным средним (5 блоков). Пока система — '
-        'ящик воды; белок и молекула в воде будут следующими. GROMACS ставится в «Секстант → Установить '
-        'программы».')
+        'рабочая МД. Средние берутся по рабочей МД, их погрешность — по блочным средним (5 блоков). Белок: '
+        'топология — pdb2gmx (водороды файла заменяются своими, лиганды и вода кристалла отбрасываются), ящик — '
+        'ромбододекаэдр, ионы Na⁺ и Cl⁻ нейтрализуют заряд и дают заданную концентрацию соли; при NVT и NPT белок '
+        'удерживается на месте, траектория центрируется на нём, считается RMSD остова. GROMACS ставится в '
+        '«Секстант → Установить программы».')
 
 
 class SeriesPlot(QWidget):
@@ -102,7 +107,7 @@ class SeriesPlot(QWidget):
 
 
 class GromacsWindow(QDialog):
-    def __init__(self, parent=None, gmx=None, open_trajectory=None, root=None):
+    def __init__(self, parent=None, gmx=None, open_trajectory=None, root=None, structure=''):
         super().__init__(parent)
         from modules.sextant import gromacs_inputs as gi
 
@@ -111,14 +116,28 @@ class GromacsWindow(QDialog):
         self.open_trajectory = open_trajectory
         self.root = Path(root) if root else None
         self.process, self.folder, self.series, self.finished_code = None, None, None, None
+        self.curves, self.trajectory, self.structure = {}, None, ''
         self.started = 0.0
         self._lines = []
         lay = QVBoxLayout(self)
         head = QHBoxLayout()
-        head.addWidget(label(tr('Система: ящик воды'), 'title'))
+        head.addWidget(label(tr('Система:'), 'title'))
+        self.system = QComboBox()
+        for key, name in SYSTEM_NAMES.items():
+            self.system.addItem(tr(name), key)
+        self.system.currentIndexChanged.connect(lambda *_: self.system_changed())
+        head.addWidget(self.system, 1)
         head.addStretch(1)
         head.addWidget(help_button(tr(HELP)))
         lay.addLayout(head)
+        protein = QHBoxLayout()
+        self.structure_name = QLabel('—')
+        self.structure_name.setWordWrap(True)
+        self.structure_button = button(tr('Файл PDB…'), self.choose_structure)
+        protein.addWidget(self.structure_button)
+        protein.addWidget(self.structure_name, 1)
+        lay.addLayout(protein)
+        self.protein_row = (self.structure_button, self.structure_name)
         form = QFormLayout()
         self.water = QComboBox()
         for key, name in gi.WATERS.items():
@@ -132,16 +151,21 @@ class GromacsWindow(QDialog):
         self.equilibration = self._number(1.0, 10000.0, 20.0, tr(' пс'), 1)
         self.length = self._number(1.0, 1.0e6, 100.0, tr(' пс'), 1)
         self.frame = self._number(0.002, 1000.0, 1.0, tr(' пс'), 3)
+        self.margin = self._number(0.7, 3.0, 1.0, tr(' нм'), 2)
+        self.salt = self._number(0.0, 2.0, 0.15, tr(' моль/л'), 3)
         self.threads = QSpinBox()
         self.threads.setRange(1, max(1, os.cpu_count() or 1))
         self.threads.setValue(min(7, max(1, (os.cpu_count() or 2) - 1)))
         for title, widget in ((tr('Модель воды'), self.water), (tr('Силовое поле'), self.forcefield),
-                              (tr('Ребро ящика'), self.box), (tr('Температура'), self.temperature),
+                              (tr('Ребро ящика'), self.box),
+                              (tr('От белка до края ящика'), self.margin), (tr('NaCl'), self.salt),
+                              (tr('Температура'), self.temperature),
                               (tr('Давление'), self.pressure), (tr('Уравновешивание NVT и NPT, каждое'),
                                                                 self.equilibration),
                               (tr('Рабочая МД'), self.length), (tr('Кадр траектории каждые'), self.frame),
                               (tr('Потоки'), self.threads)):
             form.addRow(title, widget)
+        self.form = form
         lay.addLayout(form)
         buttons = QHBoxLayout()
         self.start_button = button(tr('Запустить'), self.start)
@@ -180,7 +204,29 @@ class GromacsWindow(QDialog):
             self.start_button.setEnabled(False)
         else:
             self.stage.setText(tr('GROMACS: ') + str(self.gmx))
-        self.resize(720, 760)
+        if structure:
+            self.set_structure(structure)
+            self.system.setCurrentIndex(self.system.findData('protein'))
+        self.system_changed()
+        self.resize(720, 800)
+
+    def system_changed(self):
+        protein = self.system.currentData() == 'protein'
+        for widget in self.protein_row:
+            widget.setVisible(protein)
+        for widget, shown in ((self.box, not protein), (self.margin, protein), (self.salt, protein)):
+            self.form.setRowVisible(widget, shown)
+
+    def choose_structure(self):
+        path, _ = QFileDialog.getOpenFileName(self, tr('Белок — файл PDB'), str(Path(self.structure).parent)
+                                              if self.structure else '', tr('PDB (*.pdb *.ent);;Все файлы (*)'))
+        return self.set_structure(path) if path else False
+
+    def set_structure(self, path):
+        self.structure = str(path)
+        self.structure_name.setText(Path(path).name)
+        self.structure_name.setToolTip(str(path))
+        return True
 
     @staticmethod
     def _number(lo, hi, value, suffix, decimals):
@@ -194,7 +240,9 @@ class GromacsWindow(QDialog):
     def settings(self):
         from modules.sextant import gromacs_inputs as gi
 
-        return gi.Settings(water=self.water.currentData(), forcefield=self.forcefield.currentData(),
+        return gi.Settings(system=self.system.currentData(), structure=self.structure,
+                           margin_nm=self.margin.value(), salt=self.salt.value(),
+                           water=self.water.currentData(), forcefield=self.forcefield.currentData(),
                            box_nm=self.box.value(), temperature=self.temperature.value(),
                            pressure=self.pressure.value(), nvt_ps=self.equilibration.value(),
                            npt_ps=self.equilibration.value(), md_ps=self.length.value(),
@@ -204,7 +252,8 @@ class GromacsWindow(QDialog):
         from azimuth import project_folders
 
         base = self.root or project_folders.default_projects_root() / FOLDER
-        name = 'water-' + time.strftime('%Y%m%d-%H%M%S')
+        stem = Path(self.structure).stem if self.system.currentData() == 'protein' and self.structure else 'water'
+        name = f'{stem}-' + time.strftime('%Y%m%d-%H%M%S')
         folder, k = base / name, 1
         while folder.exists():
             k += 1
@@ -221,7 +270,7 @@ class GromacsWindow(QDialog):
             self.stage.setText(tr('Расчёт уже идёт.'))
             return None
         try:
-            files = gi.files(self.settings(), self.gmx)
+            files = gi.files(self.settings(), self.gmx)  # a wrong setting is said before a folder is made
             folder = self.new_folder()
             for name, text in files.items():
                 (folder / name).write_text(text, encoding='utf-8')
@@ -306,6 +355,7 @@ class GromacsWindow(QDialog):
 
         try:
             series, trajectory = gr.folder_result(folder)
+            rmsd = gr.rmsd(folder)
         except (ValueError, OSError) as exc:
             self.summary.setText(tr('Результат не прочитан: ') + str(exc))
             return False
@@ -313,12 +363,16 @@ class GromacsWindow(QDialog):
         self.trajectory_button.setEnabled(trajectory is not None and self.open_trajectory is not None)
         self.quantity.blockSignals(True)
         self.quantity.clear()
+        self.curves = {}
         if series is None:
             self.summary.setText(tr('В папке нет md_energy.xvg — расчёт не закончен.'))
         else:
-            self.summary.setText('\n'.join(gr.lines(series)))
-            for name in series.columns:
-                self.quantity.addItem(tr(gr.NAMES.get(name, name)), name)
+            said = gr.lines(series) + (gr.lines(rmsd)[1:] if rmsd is not None else [])
+            self.summary.setText('\n'.join(said))
+            for found in (series, rmsd):
+                for name in (found.columns if found is not None else ()):
+                    self.curves[name] = found
+                    self.quantity.addItem(tr(gr.NAMES.get(name, name)), name)
             index = self.quantity.findData('Density')
             self.quantity.setCurrentIndex(max(0, index))
         self.quantity.blockSignals(False)
@@ -327,14 +381,15 @@ class GromacsWindow(QDialog):
 
     def draw(self):
         name = self.quantity.currentData()
-        if self.series is None or name is None:
+        found = self.curves.get(name)
+        if found is None:
             self.plot.set_series((), ())
             return
-        values = self.series.columns[name]
-        unit = self.series.units.get(name, '')
+        values = found.columns[name]
+        unit = found.units.get(name, '')
         if name == 'Density':
             values, unit = tuple(v / 1000.0 for v in values), tr('г/см³')
-        self.plot.set_series(self.series.time, values, f'{self.quantity.currentText()}, {unit}'.rstrip(', '))
+        self.plot.set_series(found.time, values, f'{self.quantity.currentText()}, {unit}'.rstrip(', '))
 
     def open_trajectory_of_run(self):
         if self.trajectory is None or self.open_trajectory is None:
