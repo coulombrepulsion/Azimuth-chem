@@ -14,7 +14,7 @@ from modules.sextant import runner
 
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'gromacs': 'GROMACS',
-         'acpype': 'acpype (GAFF2)'}
+         'acpype': 'acpype (GAFF2)', 'vina': 'AutoDock Vina'}
 
 
 def size_note(package):
@@ -57,14 +57,16 @@ def about(package, prefix):
                       'CHARMM). Вместе с ffmpeg — для видео MP4 траектории. Для Windows сборки нет.'),
         'acpype': tr('Параметры GAFF2 органической молекулы для GROMACS: acpype с AmberTools (типы атомов, заряды '
                      'AM1-BCC). Нужен для молекулярной динамики молекулы в воде. Для Windows сборки нет.'),
+        'vina': tr('Докинг лиганда в белок (Компас: «Расчёт → Докинг (AutoDock Vina)…»): позы и их оценки. '
+                   'Для Windows сборки нет.'),
         'orca': tr('ORCA не ставится отсюда: её лицензия разрешает скачивать программу только с форума авторов, '
                    'после регистрации (для учёбы и науки бесплатно). Скачайте архив для своей системы, распакуйте '
                    'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
                    'кнопкой «Указать…».'),
     }[package]
-    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'gromacs', 'acpype'):
+    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'gromacs', 'acpype', 'vina'):
         where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k',
-                 'gromacs': '.tools/gromacs', 'acpype': '.tools/acpype'}[package]
+                 'gromacs': '.tools/gromacs', 'acpype': '.tools/acpype', 'vina': '.tools/vina'}[package]
         if package == 'cp2k' and sys.platform == 'darwin':
             source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
                         'brew.sh.')
@@ -128,9 +130,10 @@ class InstallTool:
             packages += ('cp2k',)
             found['cp2k'] = install_tools.cp2k_program()
         if os.name != 'nt':  # molecular dynamics, with ffmpeg (0.319.0) — the last: not a quantum chemistry program
-            packages += ('gromacs', 'acpype')
+            packages += ('gromacs', 'acpype', 'vina')  # Vina — the docking of Compass (0.340.0)
             found['gromacs'] = install_tools.gromacs_program()
             found['acpype'] = install_tools.acpype_program()
+            found['vina'] = install_tools.vina_python()
         return [(p, names[p], found.get(p)) for p in packages]
 
     def choose_packages(self, chosen=None):

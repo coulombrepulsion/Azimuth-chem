@@ -1,0 +1,578 @@
+"""«Правка → Геометрия → Двумерный редактор формул…» of Compass (0.341.0): a skeletal formula drawn on the plane,
+raised into a 3D structure of a tab and saved as a picture.
+
+§1 PURPOSE
+    The owner (2026-12-05, «делай все»: ROADMAP, «Двумерные редакторы», 1). A flat drawing is how a chemist writes a
+    molecule: bonds of one length, no H on carbon, charges where they are. Here it is drawn with the mouse, the
+    structure of the tab can be flattened into it (chemistry/layout2d.py), and the drawing goes back as a 3D structure
+    («Сделать 3D (RDKit)…» or the tidying of the program raises it) or as a picture for a paper (SVG, PDF, PNG).
+§2 ALGORITHM
+    Sketch — the atoms (symbol, x, y in Å of the drawing, charge) and the bonds (order 1, 1.5, 2, 3, and the wedge
+    and the dash of a stereocentre: 'up', 'down'). The canvas draws them as a formula: a line per bond (two for a
+    double, a ring bond's second line inside the ring), the label of every atom that is not a carbon of the skeleton
+    and of a carbon with a charge, the hydrogens of a label counted by the usual valence (CH₃, NH, OH), a charge as
+    ⁺ or ⁻. A click on nothing puts the atom of the element chosen at 1.45 Å from nothing (or the ring of the
+    template); a drag from an atom draws a bond to where it ends (to the atom there, or a new one at the angle of the
+    grid of 30°); a click on an atom sets the element of the tool, on a bond — the order of the tool (clicking the
+    same order again cycles 1 → 2 → 3 → 1); the eraser takes an atom with its bonds, or a bond. «Отменить» keeps the
+    last UNDO drawings. The structure of the drawing is made with the bonds as drawn: «В Компас» opens it in a new
+    tab, flat (z = 0) with the hydrogens completed, and the tidying of Compass or RDKit raises it.
+§4 SPECIFICATION
+    Sketch(atoms [(symbol, x, y, charge)], bonds [(i, j, order, wedge)]); Canvas(sketch) — tool ('bond', 'erase',
+    element symbol, 'ring6' …), order, .changed; SketchWindow(parent, molecule=None, to_tab=None): .canvas, .sketch,
+    from_tab(molecule), molecule_of() -> Molecule, to_compass(), save_picture(path=None), undo(). ELEMENTS, TEMPLATES.
+§7 TESTS tests/gui/test_sketch_window.py (a drawing made by its own methods: benzene from the template, an atom put,
+    a bond drawn, the structure back; the structure of a tab flattened).
+"""
+
+from dataclasses import dataclass, field
+from math import atan2, cos, pi, sin
+
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtWidgets import QComboBox, QDialog, QHBoxLayout, QVBoxLayout, QWidget
+
+from azimuth.i18n import tr
+from azimuth.ui import button, help_button, label
+
+HELP = ('Скелетная формула, как в двумерных редакторах. Клик по пустому месту — атом выбранного элемента (по '
+        'умолчанию углерод), протянуть от атома — связь (её углы кратны 30°), клик по связи — её кратность (одна и '
+        'та же кратность подряд перебирает одинарную → двойную → тройную → ароматическую), шаблон — кольцо на месте '
+        'клика, у атома или на связи. Водороды у углерода не рисуются, у остальных атомов считаются по валентности и '
+        'заряду. «Клин» и «штрих» помечают стереоцентр. Колесо мыши — масштаб, «Отменить» — последние шаги. «В '
+        'Компас» делает из рисунка плоскую структуру в новой вкладке: её поднимает в 3D «Правка → Геометрия → '
+        'Сделать 3D (RDKit)…» или оптимизация. «Сохранить рисунок…» даёт SVG, PDF или PNG на белом — для статьи или '
+        'методички. Мостиковые системы (адамантан, норборнан) рисуются с длинным мостиком: шаблонов, как в ChemDraw, '
+        'здесь нет.')
+LENGTH = 1.45  # Å, the bond of the drawing
+SCALE = 42.0  # pixels per Å at the start
+GRID = pi / 6  # the angles a new bond snaps to
+NEAR = 0.5  # Å: nearer than this a click belongs to that atom
+UNDO = 32
+ELEMENTS = ('C', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I', 'Si', 'B', 'H')
+TEMPLATES = {'ring3': 3, 'ring4': 4, 'ring5': 5, 'ring6': 6, 'benzene': 6, 'ring7': 7}
+TOOL_NAMES = {'bond': 'Связь', 'erase': 'Стереть', 'chain': 'Цепь', 'charge+': 'Заряд +', 'charge-': 'Заряд −',
+              'wedge': 'Клин (к нам)', 'hash': 'Штрих (от нас)'}
+VALENCE = {'C': 4, 'N': 3, 'O': 2, 'S': 2, 'P': 3, 'F': 1, 'Cl': 1, 'Br': 1, 'I': 1, 'B': 3, 'Si': 4, 'H': 1}
+
+
+@dataclass
+class Sketch:
+    atoms: list = field(default_factory=list)  # [(symbol, x, y, charge)]
+    bonds: list = field(default_factory=list)  # [(i, j, order, wedge '' | 'up' | 'down')]
+
+    def copy(self):
+        return Sketch(list(self.atoms), list(self.bonds))
+
+    def add_atom(self, symbol, x, y, charge=0):
+        self.atoms.append((symbol, float(x), float(y), int(charge)))
+        return len(self.atoms) - 1
+
+    def add_bond(self, i, j, order=1, wedge=''):
+        if i == j:
+            return None
+        for k, (a, b, *_rest) in enumerate(self.bonds):
+            if {a, b} == {i, j}:
+                self.bonds[k] = (a, b, order, wedge)
+                return k
+        self.bonds.append((i, j, order, wedge))
+        return len(self.bonds) - 1
+
+    def remove_atom(self, k):
+        self.atoms.pop(k)
+        self.bonds = [(i - (i > k), j - (j > k), o, w) for i, j, o, w in self.bonds if k not in (i, j)]
+
+    def near(self, x, y, reach=NEAR):
+        found, best = None, reach
+        for k, (_s, ax, ay, _c) in enumerate(self.atoms):
+            d = ((ax - x) ** 2 + (ay - y) ** 2) ** 0.5
+            if d < best:
+                found, best = k, d
+        return found
+
+    def near_bond(self, x, y, reach=0.3):
+        found, best = None, reach
+        for k, (i, j, *_r) in enumerate(self.bonds):
+            ax, ay = self.atoms[i][1], self.atoms[i][2]
+            bx, by = self.atoms[j][1], self.atoms[j][2]
+            dx, dy = bx - ax, by - ay
+            length = dx * dx + dy * dy
+            if length < 1e-9:
+                continue
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / length))
+            d = ((ax + t * dx - x) ** 2 + (ay + t * dy - y) ** 2) ** 0.5
+            if d < best:
+                found, best = k, d
+        return found
+
+    def neighbours(self, k):
+        return [j if i == k else i for i, j, *_r in self.bonds if k in (i, j)]
+
+    def hydrogens(self, k):
+        """How many H the label of the atom k shows (by the usual valence and the charge)."""
+        symbol, _x, _y, charge = self.atoms[k]
+        used = sum(o if o != 1.5 else 1.5 for i, j, o, _w in self.bonds if k in (i, j))
+        normal = VALENCE.get(symbol)
+        if normal is None:
+            return 0
+        if symbol in ('N', 'O', 'S', 'P') and charge > 0:
+            normal += charge
+        elif charge:
+            normal -= abs(charge)
+        return max(0, int(round(normal - used)))
+
+
+def sketch_of(molecule, length=LENGTH):
+    """The drawing of a structure (layout2d): its flat places, its bonds, the H of carbons left out."""
+    from modules.compass.chemistry import layout2d
+
+    places, drawn = layout2d.layout(molecule, length)
+    index = {k: n for n, k in enumerate(drawn)}
+    sketch = Sketch()
+    for k in drawn:
+        a = molecule.atoms[k]
+        sketch.add_atom(a.symbol, *places[k])
+    graph = layout2d.Graph(molecule)
+    for (i, j), o in sorted(graph.order.items()):
+        if i in index and j in index:
+            sketch.add_bond(index[i], index[j], o)
+    return sketch
+
+
+def molecule_of(sketch, title='Рисунок'):
+    """The flat structure of the drawing (z = 0), its hydrogens completed by the labels."""
+    from azimuth.core import Atom, Molecule
+
+    atoms, bonds = [], []
+    for k, (symbol, x, y, _charge) in enumerate(sketch.atoms):
+        atoms.append(Atom(symbol, x, y, 0.0))
+    for i, j, o, _w in sketch.bonds:
+        bonds.append((i, j, o))
+    for k in range(len(sketch.atoms)):
+        count = sketch.hydrogens(k)
+        if not count:
+            continue
+        taken = [atan2(sketch.atoms[j][2] - sketch.atoms[k][2], sketch.atoms[j][1] - sketch.atoms[k][1])
+                 for j in sketch.neighbours(k)]
+        for n in range(count):
+            angle = (_free(taken) if taken else pi / 2) + (n * 2 * pi / 3 if count > 1 else 0.0)
+            atoms.append(Atom('H', sketch.atoms[k][1] + 1.0 * cos(angle), sketch.atoms[k][2] + 1.0 * sin(angle), 0.0))
+            bonds.append((k, len(atoms) - 1, 1))
+            taken.append(angle)
+    formal = tuple(c for _s, _x, _y, c in sketch.atoms) + tuple(0 for _ in range(len(atoms) - len(sketch.atoms)))
+    out = Molecule(title, tuple(atoms), tuple(bonds))
+    return out, formal
+
+
+def _free(taken):
+    angles = sorted(a % (2 * pi) for a in taken)
+    if len(angles) == 1:
+        return angles[0] + pi
+    gaps = [(angles[(k + 1) % len(angles)] - angles[k]) % (2 * pi) for k in range(len(angles))]
+    k = max(range(len(gaps)), key=lambda i: gaps[i])
+    return angles[k] + gaps[k] / 2
+
+
+class Canvas(QWidget):
+    changed = Signal()
+
+    def __init__(self, sketch=None, parent=None):
+        super().__init__(parent)
+        self.sketch = sketch or Sketch()
+        self.tool = 'bond'
+        self.order = 1
+        self.scale = SCALE
+        self.shift = (0.0, 0.0)
+        self.history = []
+        self.dragging = None  # (atom, (x, y) now)
+        self.setMinimumSize(420, 320)
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+    # -- the plane and the screen ---------------------------------------------------------------------------
+    def to_screen(self, x, y):
+        return QPointF(self.width() / 2 + (x + self.shift[0]) * self.scale,
+                       self.height() / 2 - (y + self.shift[1]) * self.scale)
+
+    def to_plane(self, point):
+        return ((point.x() - self.width() / 2) / self.scale - self.shift[0],
+                (self.height() / 2 - point.y()) / self.scale - self.shift[1])
+
+    def keep(self):
+        self.history.append(self.sketch.copy())
+        del self.history[:-UNDO]
+
+    def undo(self):
+        if not self.history:
+            return False
+        self.sketch = self.history.pop()
+        self.update()
+        self.changed.emit()
+        return True
+
+    # -- the drawing ----------------------------------------------------------------------------------------
+    def label_of(self, k):
+        symbol, _x, _y, charge = self.sketch.atoms[k]
+        if symbol == 'C' and not charge and self.sketch.neighbours(k):
+            return ''
+        count = self.sketch.hydrogens(k)
+        text = symbol + ('H' if count == 1 else f'H{count}' if count > 1 else '')
+        if charge:
+            text += ('⁺' if charge > 0 else '⁻') if abs(charge) == 1 else f'{abs(charge)}' + ('⁺' if charge > 0 else '⁻')
+        return text
+
+    def paintEvent(self, event):
+        dark = self.palette().window().color().lightness() < 128
+        ink = QColor('#e6edf3' if dark else '#1b2733')
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.fillRect(self.rect(), self.palette().window())
+        font = QFont(self.font())
+        font.setPixelSize(max(11, int(self.scale * 0.34)))
+        p.setFont(font)
+        labels = {k: self.label_of(k) for k in range(len(self.sketch.atoms))}
+        rings = self._ring_centres()
+        for n, (i, j, order, wedge) in enumerate(self.sketch.bonds):
+            a, b = self.to_screen(*self.sketch.atoms[i][1:3]), self.to_screen(*self.sketch.atoms[j][1:3])
+            a, b = self._shorten(a, b, bool(labels[i]), bool(labels[j]))
+            p.setPen(QPen(ink, max(1.4, self.scale * 0.038)))
+            if wedge:
+                self._wedge(p, a, b, ink, wedge)
+            elif order >= 3:
+                self._lines(p, a, b, (-1, 0, 1), 0.075)
+            elif order >= 1.5:
+                inside = rings.get(n)
+                if order == 1.5:
+                    p.drawLine(a, b)
+                    self._lines(p, a, b, (1,) if inside is None else (inside,), 0.09, dashed=True)
+                else:
+                    self._lines(p, a, b, (-0.5, 0.5) if inside is None else (0, inside), 0.085)
+            else:
+                p.drawLine(a, b)
+        p.setPen(ink)
+        for k, text in labels.items():
+            if not text:
+                continue
+            point = self.to_screen(*self.sketch.atoms[k][1:3])
+            box = QRectF(point.x() - 30, point.y() - 12, 60, 24)
+            p.fillRect(QRectF(point.x() - 0.26 * self.scale, point.y() - 0.26 * self.scale,
+                              0.52 * self.scale, 0.52 * self.scale), self.palette().window())
+            p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+        if self.dragging is not None:
+            start = self.to_screen(*self.sketch.atoms[self.dragging[0]][1:3])
+            p.setPen(QPen(QColor('#3f7fe0'), 2, Qt.PenStyle.DashLine))
+            p.drawLine(start, self.to_screen(*self.dragging[1]))
+        p.end()
+
+    def _shorten(self, a, b, left, right):
+        dx, dy = b.x() - a.x(), b.y() - a.y()
+        length = (dx * dx + dy * dy) ** 0.5 or 1.0
+        gap = 0.3 * self.scale
+        if left:
+            a = QPointF(a.x() + dx / length * gap, a.y() + dy / length * gap)
+        if right:
+            b = QPointF(b.x() - dx / length * gap, b.y() - dy / length * gap)
+        return a, b
+
+    def _lines(self, p, a, b, offsets, width, dashed=False):
+        dx, dy = b.x() - a.x(), b.y() - a.y()
+        length = (dx * dx + dy * dy) ** 0.5 or 1.0
+        nx, ny = -dy / length, dx / length
+        for t, offset in enumerate(offsets):
+            step = offset * width * self.scale * 2
+            first = QPointF(a.x() + nx * step, a.y() + ny * step)
+            second = QPointF(b.x() + nx * step, b.y() + ny * step)
+            if dashed or (offset and len(offsets) == 2 and offsets[0] == 0):  # the inner line of a ring: shorter
+                first = QPointF(first.x() + dx * 0.12, first.y() + dy * 0.12)
+                second = QPointF(second.x() - dx * 0.12, second.y() - dy * 0.12)
+            p.drawLine(first, second)
+
+    def _wedge(self, p, a, b, ink, kind):
+        dx, dy = b.x() - a.x(), b.y() - a.y()
+        length = (dx * dx + dy * dy) ** 0.5 or 1.0
+        nx, ny = -dy / length * self.scale * 0.11, dx / length * self.scale * 0.11
+        if kind == 'up':
+            from PySide6.QtGui import QPolygonF
+
+            p.setBrush(ink)
+            p.drawPolygon(QPolygonF([a, QPointF(b.x() + nx, b.y() + ny), QPointF(b.x() - nx, b.y() - ny)]))
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            return
+        steps = 6
+        for t in range(1, steps + 1):
+            share = t / steps
+            middle = QPointF(a.x() + dx * share, a.y() + dy * share)
+            p.drawLine(QPointF(middle.x() + nx * share, middle.y() + ny * share),
+                       QPointF(middle.x() - nx * share, middle.y() - ny * share))
+
+    def _ring_centres(self):
+        """{bond: +1 | −1} — the side the second line of a double bond of a ring goes to."""
+        out = {}
+        near = {}
+        for i, j, *_r in self.sketch.bonds:
+            near.setdefault(i, []).append(j)
+            near.setdefault(j, []).append(i)
+        for n, (i, j, order, _w) in enumerate(self.sketch.bonds):
+            if order < 1.5:
+                continue
+            ring = self._ring_through(i, j, near)
+            if not ring:
+                continue
+            cx = sum(self.sketch.atoms[k][1] for k in ring) / len(ring)
+            cy = sum(self.sketch.atoms[k][2] for k in ring) / len(ring)
+            ax, ay = self.sketch.atoms[i][1], self.sketch.atoms[i][2]
+            bx, by = self.sketch.atoms[j][1], self.sketch.atoms[j][2]
+            side = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+            out[n] = 1 if side > 0 else -1
+        return out
+
+    @staticmethod
+    def _ring_through(i, j, near):
+        parent = {j: None}
+        level = [j]
+        while level:
+            following = []
+            for x in level:
+                for y in near.get(x, ()):
+                    if (x, y) in ((i, j), (j, i)):
+                        continue
+                    if y == i:
+                        way, at = [i], x
+                        while at is not None:
+                            way.append(at)
+                            at = parent[at]
+                        return way if len(way) <= 8 else None
+                    if y not in parent:
+                        parent[y] = x
+                        following.append(y)
+            level = following
+        return None
+
+    # -- the mouse ------------------------------------------------------------------------------------------
+    def mousePressEvent(self, event):
+        x, y = self.to_plane(event.position())
+        atom = self.sketch.near(x, y)
+        bond = self.sketch.near_bond(x, y) if atom is None else None
+        self.keep()
+        if self.tool == 'erase':
+            if atom is not None:
+                self.sketch.remove_atom(atom)
+            elif bond is not None:
+                self.sketch.bonds.pop(bond)
+            else:
+                self.history.pop()
+        elif self.tool in TEMPLATES:
+            self._template(self.tool, atom, x, y)
+        elif self.tool.startswith('charge'):
+            if atom is not None:
+                symbol, ax, ay, charge = self.sketch.atoms[atom]
+                self.sketch.atoms[atom] = (symbol, ax, ay, charge + (1 if self.tool == 'charge+' else -1))
+            else:
+                self.history.pop()
+        elif self.tool in ELEMENTS:
+            if atom is not None:
+                symbol, ax, ay, charge = self.sketch.atoms[atom]
+                self.sketch.atoms[atom] = (self.tool, ax, ay, charge)
+            else:
+                self.sketch.add_atom(self.tool, x, y)
+        elif atom is not None:  # a bond: dragged from this atom
+            self.dragging = (atom, (x, y))
+            self.history.pop()
+        elif bond is not None:
+            i, j, order, wedge = self.sketch.bonds[bond]
+            if self.tool in ('wedge', 'hash'):
+                self.sketch.bonds[bond] = (i, j, 1, 'up' if self.tool == 'wedge' else 'down')
+            else:
+                nxt = {1: 2, 2: 3, 3: 1.5, 1.5: 1}.get(order, 1) if order == self.order else self.order
+                self.sketch.bonds[bond] = (i, j, nxt, '')
+        else:
+            self.sketch.add_atom('C', x, y)
+        self.update()
+        self.changed.emit()
+
+    def mouseMoveEvent(self, event):
+        if self.dragging is not None:
+            self.dragging = (self.dragging[0], self.to_plane(event.position()))
+            self.update()
+
+    def mouseReleaseEvent(self, event):
+        if self.dragging is None:
+            return
+        start, (x, y) = self.dragging
+        self.dragging = None
+        self.keep()
+        self.draw_bond(start, x, y)
+        self.update()
+        self.changed.emit()
+
+    def wheelEvent(self, event):
+        self.scale = max(14.0, min(140.0, self.scale * (1.1 if event.angleDelta().y() > 0 else 1 / 1.1)))
+        self.update()
+
+    def draw_bond(self, start, x, y, order=None):
+        """A bond from the atom start to (x, y): to the atom there, or to a new one at the nearest grid angle."""
+        order = self.order if order is None else order
+        wedge = 'up' if self.tool == 'wedge' else 'down' if self.tool == 'hash' else ''
+        target = self.sketch.near(x, y)
+        if target is None or target == start:
+            ax, ay = self.sketch.atoms[start][1], self.sketch.atoms[start][2]
+            far = ((x - ax) ** 2 + (y - ay) ** 2) ** 0.5
+            taken = [atan2(self.sketch.atoms[j][2] - ay, self.sketch.atoms[j][1] - ax)
+                     for j in self.sketch.neighbours(start)]
+            angle = atan2(y - ay, x - ax) if far > 0.3 else _free(taken) if taken else pi / 6
+            angle = round(angle / GRID) * GRID
+            element = self.tool if self.tool in ELEMENTS else 'C'
+            target = self.sketch.add_atom(element, ax + LENGTH * cos(angle), ay + LENGTH * sin(angle))
+        self.sketch.add_bond(start, target, 1 if wedge else order, wedge)
+        return target
+
+    def _template(self, name, atom, x, y):
+        """A ring of the template: on nothing — where the click is; on an atom — fused to it; on a bond — over it."""
+        n = TEMPLATES[name]
+        aromatic = name == 'benzene'
+        if atom is not None:
+            ax, ay = self.sketch.atoms[atom][1], self.sketch.atoms[atom][2]
+            taken = [atan2(self.sketch.atoms[j][2] - ay, self.sketch.atoms[j][1] - ax)
+                     for j in self.sketch.neighbours(atom)]
+            angle = _free(taken) if taken else pi / 2
+            radius = LENGTH / (2 * sin(pi / n))
+            cx, cy = ax + radius * cos(angle), ay + radius * sin(angle)
+            first = atom
+        else:
+            cx, cy = x, y
+            radius = LENGTH / (2 * sin(pi / n))
+            first = self.sketch.add_atom('C', cx + radius, cy)
+            ax, ay = self.sketch.atoms[first][1], self.sketch.atoms[first][2]
+        made = [first]
+        for k in range(1, n):
+            angle = 2 * pi * k / n
+            dx, dy = ax - cx, ay - cy
+            px = cx + dx * cos(angle) - dy * sin(angle)
+            py = cy + dx * sin(angle) + dy * cos(angle)
+            found = self.sketch.near(px, py, 0.4)
+            made.append(found if found is not None else self.sketch.add_atom('C', px, py))
+        for k in range(n):
+            self.sketch.add_bond(made[k], made[(k + 1) % n], 1.5 if aromatic else 1)
+        return made
+
+
+class SketchWindow(QDialog):
+    def __init__(self, parent, molecule=None, to_tab=None):
+        super().__init__(parent)
+        self.setWindowTitle(tr('Двумерный редактор формул'))
+        self.to_tab = to_tab
+        lay = QVBoxLayout(self)
+        head = QHBoxLayout()
+        hint = label(tr('Клик — атом, протянуть от атома — связь, клик по связи — её кратность.'), 'subtitle')
+        hint.setWordWrap(True)
+        head.addWidget(hint, 1)
+        head.addWidget(help_button(tr(HELP)))
+        lay.addLayout(head)
+        tools = QHBoxLayout()
+        self.tool = QComboBox()
+        for key, name in TOOL_NAMES.items():
+            self.tool.addItem(tr(name), key)
+        for element in ELEMENTS:
+            self.tool.addItem(tr('Атом {}').format(element), element)
+        for key in TEMPLATES:
+            self.tool.addItem({'benzene': tr('Бензол')}.get(key, tr('Кольцо {}').format(TEMPLATES[key])), key)
+        tools.addWidget(self.tool)
+        self.order = QComboBox()
+        for value, name in ((1, tr('одинарная')), (2, tr('двойная')), (3, tr('тройная')), (1.5, tr('ароматическая'))):
+            self.order.addItem(name, value)
+        tools.addWidget(self.order)
+        tools.addStretch(1)
+        tools.addWidget(button(tr('Отменить'), lambda: self.canvas.undo()))
+        tools.addWidget(button(tr('Очистить'), lambda: self.clear()))
+        lay.addLayout(tools)
+        self.canvas = Canvas(sketch_of(molecule) if molecule is not None and molecule.atoms else Sketch())
+        lay.addWidget(self.canvas, 1)
+        self.note = label('', 'subtitle')
+        lay.addWidget(self.note)
+        row = QHBoxLayout()
+        row.addWidget(button(tr('В Компас'), lambda: self.to_compass()))
+        row.addWidget(button(tr('Сохранить рисунок…'), lambda: self.save_picture()))
+        row.addStretch(1)
+        row.addWidget(button(tr('Закрыть'), self.close))
+        lay.addLayout(row)
+        self.tool.currentIndexChanged.connect(lambda _i: setattr(self.canvas, 'tool', self.tool.currentData()))
+        self.order.currentIndexChanged.connect(lambda _i: setattr(self.canvas, 'order', self.order.currentData()))
+        self.canvas.changed.connect(self.refresh)
+        self.resize(760, 620)
+        self.refresh()
+
+    @property
+    def sketch(self):
+        return self.canvas.sketch
+
+    def from_tab(self, molecule):
+        """The structure of the tab as the drawing (its own is replaced)."""
+        try:
+            self.canvas.keep()
+            self.canvas.sketch = sketch_of(molecule)
+        except ValueError as exc:
+            self.note.setText(str(exc))
+            return False
+        self.canvas.update()
+        self.refresh()
+        return True
+
+    def clear(self):
+        self.canvas.keep()
+        self.canvas.sketch = Sketch()
+        self.canvas.update()
+        self.refresh()
+
+    def refresh(self):
+        atoms, bonds = len(self.sketch.atoms), len(self.sketch.bonds)
+        hydrogens = sum(self.sketch.hydrogens(k) for k in range(atoms))
+        molecule, _formal = molecule_of(self.sketch)
+        self.note.setText(tr('Атомов: {} (и {} H), связей: {}. {}').format(atoms, hydrogens, bonds,
+                                                                          molecule.formula if atoms else ''))
+
+    def molecule_of(self, title=None):
+        return molecule_of(self.sketch, title or tr('Рисунок'))
+
+    def to_compass(self):
+        if not self.sketch.atoms or self.to_tab is None:
+            return None
+        molecule, formal = self.molecule_of()
+        self.to_tab(molecule, formal)
+        return molecule
+
+    def save_picture(self, path=None):
+        from azimuth import picture_export
+
+        if not path:
+            path = picture_export.ask(self, 'formula.svg')
+        if path:
+            picture_export.save(self.canvas, path, '')
+        return path
+
+
+class SketchTool:
+    """A part of the window of its own: it reaches the window only through the names of PORT."""
+
+    PORT = ('molecule', 'new_document', 'notify', 'widget')
+
+    def __init__(self, window):
+        from azimuth.window_port import WindowPort
+
+        self.w = WindowPort(window, self.PORT)
+        self.window = None
+
+    def open_window(self):
+        if self.window is None:
+            molecule = self.w.molecule if self.w.molecule is not None and self.w.molecule.atoms else None
+            self.window = SketchWindow(self.w.widget, molecule, self.put_in_tab)
+        self.window.show()
+        self.window.raise_()
+        return self.window
+
+    def put_in_tab(self, molecule, formal=()):
+        document = self.w.new_document(molecule.title or tr('Рисунок'), molecule)
+        if formal and document is not None:
+            document.file_formal = tuple(formal)
+        self.w.notify(tr('Рисунок — в новой вкладке, плоский. Поднять его в 3D: «Правка → Геометрия → Сделать 3D '
+                         '(RDKit)…» или оптимизация.'), 10000)
+        return document

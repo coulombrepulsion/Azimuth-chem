@@ -167,6 +167,7 @@
 - `modules/compass/actions/custom_bar_carry.py` — Carrying an item of the menus onto the panels of Compass: the picture that follows the mouse, the gap that opens where it would drop, the drop, the place and the slot of a point. Methods of CustomBar (self is the bar), kept here to make …
 - `modules/compass/actions/defects_window.py` — «Кристалл → Ячейка и решётка → Дефект в суперячейке…»: a vacancy, a substituted atom or an interstitial atom in a supercell of the crystal shown (crystal_defects), opened as a crystal of its own for a calculation, and the formation energ…
 - `modules/compass/actions/dialog_openers.py` — Compass: the openers of three windows of Compass — the reaction path, the rotation about a bond, the search of conformers (were the mixins PathActions, TorsionActions, ConformerActions of the window — the roadmap of 2026-11-09, stage 5).
+- `modules/compass/actions/docking_window.py` — «Расчёт → Докинг (AutoDock Vina)…» of Compass (0.340.0): a ligand docked into the protein of a tab.
 - `modules/compass/actions/file_actions.py` — Compass: «Файл → Недавние файлы», «Перечитать файл» and «Сохранить несколько файлов».
 - `modules/compass/actions/fragment_actions.py` — Compass: the user's own fragments — save a group of the model, reuse it, share it.
 - `modules/compass/actions/fragment_window.py` — «Кристалл → Межмолекулярные взаимодействия → Найти фрагмент…»: a group (COOH, amide, nitro, rings, water…) or the atoms chosen on the model searched in the whole crystal (crystal_fragments.find) — a table of its places grouped by the lab…
@@ -211,6 +212,7 @@
 - `modules/compass/actions/series_window.py` — «Инструменты → Таблица соединений проекта…» (0.329.0): the molecules of the project as rows (series.py) — sorted by a click on a column, filtered by conditions, searched by a substructure (SMARTS) and by similarity, with the descriptors …
 - `modules/compass/actions/setting_window.py` — «Кристалл → Установка ячейки…»: the cell of the crystal in another setting of its group or as the reduced cell (crystal_setting) — the crystal shown again in the cell chosen.
 - `modules/compass/actions/shell_window.py` — «Кристалл → Молекулярная оболочка…»: a molecule of the crystal and all the molecules near it (crystal_shell), as «Molecular Shell» of Mercury.
+- `modules/compass/actions/sketch_window.py` — «Правка → Геометрия → Двумерный редактор формул…» of Compass (0.341.0): a skeletal formula drawn on the plane, raised into a 3D structure of a tab and saved as a picture.
 - `modules/compass/actions/structure_actions.py` — Compass: the actions of the Chemcraft-like menus that Compass did not have.
 - `modules/compass/actions/structure_editing.py` — Changes of the content of a structure in Compass: «Проверить структуру…», the solvent round it, the isotopes, a proton added, removed or moved. Methods of StructureTool (self is the tool; the window only through its port self.w), kept he…
 - `modules/compass/actions/structure_measures.py` — Measuring and moving a structure in Compass: «Сдвинуть и повернуть…», the planes of groups of atoms, vectors and planes (guides), the internal coordinates, the size, the statistics, the masses, the inertia, the pinned distances and angle…
@@ -272,6 +274,7 @@
 - `modules/compass/chemistry/crystal_voids.py` — The voids of a crystal: where a probe sphere fits between the van der Waals spheres of the atoms — as «Display Voids» of Mercury (CCDC).
 - `modules/compass/chemistry/crystal_voronoi.py` — Voronoi – Dirichlet polyhedra of the atoms of a crystal: the coordination number by faces, the solid angles of the faces, the volume of an atom, G3 (as the «Voronoi – Dirichlet polyhedra» of ToposPro).
 - `modules/compass/chemistry/descriptors.py` — Descriptors of a molecule by RDKit, as Spartan gives them: logP by Crippen, the polar surface area (TPSA), the donors and acceptors of hydrogen bonds, the rotatable bonds and the rule of five of Lipinski.
+- `modules/compass/chemistry/docking.py` — Docking of a ligand into a protein by AutoDock Vina: the PDBQT files of both, the box, the run, the poses back.
 - `modules/compass/chemistry/editing.py` — Quick structure edits of Compass: hydrogens by valence, H → group, element change.
 - `modules/compass/chemistry/elastic.py` — The elastic constants of a cubic crystal from the energies of strained cells.
 - `modules/compass/chemistry/embed3d.py` — Flat (2D) structures of a file and their 3D coordinates by RDKit.
@@ -289,6 +292,7 @@
 - `modules/compass/chemistry/iupac.py` — Systematic (IUPAC) names of the structure built in Compass, in Russian, English or Chinese.
 - `modules/compass/chemistry/lattice_planes.py` — The lattice planes (hkl) drawn in a block of cells — the planes of a reflection of the powder pattern seen in the crystal, as Mercury shows «hkl planes».
 - `modules/compass/chemistry/layer.py` — A layer with vacuum (graphene, a slab): its vacuum axis, the series of vacuum, the Dirac cone of graphene.
+- `modules/compass/chemistry/layout2d.py` — The flat drawing of a structure — a skeletal formula: the places of the atoms on the plane, as a two-dimensional editor draws them (ChemDraw, MarvinSketch).
 - `modules/compass/chemistry/library.py` — Ready molecules and fragments of the Compass menus.
 - `modules/compass/chemistry/md_analysis.py` — Analysis of a trajectory of molecular dynamics in a periodic box: the radial distribution function g(r), the running coordination number and the mean square displacement with the diffusion coefficient.
 - `modules/compass/chemistry/md_protein.py` — Analysis of a trajectory of a protein: the fluctuations of its residues (RMSF), the occupancy of its hydrogen bonds, its secondary structure frame by frame (DSSP) and the clusters of its conformations.
@@ -336,6 +340,7 @@
 - `modules/compass/chemistry/uff_params.py` — The parameters of UFF: Rappé, Casewit, Colwell, Goddard, Skiff, J. Am. Chem. Soc. 114, 10024 (1992), Table 1, as RDKit keeps them (Code/ForceField/UFF/Params.cpp, release 2024.09.6, BSD licence; the GMP electronegativities Xi of the same…
 - `modules/compass/chemistry/user_fragments.py` — User fragments of Compass: a group cut from a model, kept and reused like the built-in ones.
 - `modules/compass/chemistry/user_molecules.py` — «Мои молекулы»: the user's own molecules kept by the program — as «Мои фрагменты» (user_fragments.py).
+- `modules/compass/chemistry/vina_dock.py` — Run by the Python of AutoDock Vina (install_tools: .tools/vina) — not by the program itself: the docking of one ligand into one receptor through the Python interface of Vina 1.2. Argument: a JSON file with receptor, ligand, out, centre, …
 - `modules/compass/chemistry/zmatrix.py` — Internal coordinates (Z-matrix) of the Compass structure.
 
 ## modules/compass/view

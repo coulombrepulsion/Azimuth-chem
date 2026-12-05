@@ -31,6 +31,8 @@
     on Windows; gromacs_program(root), ffmpeg_program(root); install_gromacs(tool, root) — checked by «gmx --version».
     ACPYPE_PACKAGES — acpype and AmberTools into .tools/acpype (acpype_prefix), not on Windows; acpype_program(root);
     install_acpype(tool, root) — checked by «acpype -v».
+    VINA_PACKAGES — AutoDock Vina 1.2 (its Python interface; conda-forge «vina») into .tools/vina (vina_prefix; its own
+    Python), not on Windows; vina_python(root); install_vina(tool, root) — checked by «import vina» (0.340.0).
     nwchem_environment(program) -> {OPAL_PREFIX, NWCHEM_BASIS_LIBRARY} of its conda prefix.
     PSI4_PACKAGES = {'psi4': 'psi4'} — Psi4 into .tools/psi4 (psi4_prefix; its own Python), not on Windows, with
     PSI4_EXTRAS (the D3 and D4 corrections it calls through QCEngine);
@@ -98,6 +100,9 @@ GROMACS_EXTRAS = ('ffmpeg',)
 # acpype with AmberTools (antechamber, sqm, parmchk2, tleap): GAFF2 of an organic molecule for GROMACS — into
 # .tools/acpype (≈ 1.4 GB, apart from GROMACS: one solver for both took an old GROMACS); no Windows build of AmberTools
 ACPYPE_PACKAGES = {'acpype': 'acpype'}
+# AutoDock Vina 1.2 for the docking of Compass (0.340.0): the conda-forge package is the Python interface (vina.Vina) —
+# the executable of the authors is not in it — so its prefix has a Python of its own, run with vina_dock.py
+VINA_PACKAGES = {'vina': 'vina'}
 # a helium atom in STO-3G: NWChem starts, finds its basis library and ends in a second
 # Psi4 (conda-forge 1.11: osx-arm64, osx-64, linux-64) — its own prefix with its own Python, so that its libraries never
 # meet those of the shared .tools/calc
@@ -263,6 +268,20 @@ def acpype_program(root=None):
     return Path(found) if found else None
 
 
+def vina_prefix(root):
+    """The prefix of AutoDock Vina (its own Python)."""
+    return Path(root) / '.tools' / 'vina'
+
+
+def vina_python(root=None):
+    """The Python of the prefix of Vina (of another version next to this one too), else None."""
+    for base in ([root] if root else tool_roots()):
+        path = vina_prefix(base) / 'bin' / 'python'
+        if _executable(path):
+            return path
+    return None
+
+
 def psi4_prefix(root):
     """The prefix of Psi4 (its own Python)."""
     return Path(root) / '.tools' / 'psi4'
@@ -286,7 +305,7 @@ def places(root, packages):
     """The folders the packages go to, in their order and each once: Quantum ESPRESSO, NWChem, Psi4 and CP2K have
     prefixes of their own, the rest share .tools/calc."""
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'gromacs': gromacs_prefix,
-           'acpype': acpype_prefix}
+           'acpype': acpype_prefix, 'vina': vina_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -434,6 +453,10 @@ def command(tool, root, packages, windows=None, darwin=None):
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 ACPYPE_PACKAGES['acpype']]
+    if list(packages) == ['vina']:  # AutoDock Vina (with its Python) into its own prefix
+        target = vina_prefix(root)
+        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL, VINA_PACKAGES['vina']]
     if list(packages) == ['psi4']:  # Psi4 into its own prefix
         target = psi4_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -610,6 +633,11 @@ def main(argv=None):
         packages.remove('acpype')
         if not packages:
             return 2
+    if windows and 'vina' in packages:  # ASSUMPTION: no win-64 build of «vina» seen on anaconda.org (2026-12-05)
+        print('[tools] AutoDock Vina is installed here on macOS and Linux only — skipped.', flush=True)
+        packages.remove('vina')
+        if not packages:
+            return 2
     if windows and 'psi4' in packages:  # ASSUMPTION: the win-64 build of conda-forge is not checked here
         print('[tools] Psi4 is installed here on macOS and Linux only — on Windows: a server or its own installer '
               '(psicode.org).', flush=True)
@@ -628,7 +656,7 @@ def main(argv=None):
             return 2
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
                and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in GROMACS_PACKAGES
-               and p not in ACPYPE_PACKAGES]
+               and p not in ACPYPE_PACKAGES and p not in VINA_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -647,9 +675,10 @@ def main(argv=None):
     psi4 = 'psi4' in packages
     gromacs = 'gromacs' in packages
     acpype = 'acpype' in packages
-    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'gromacs', 'acpype')]
-    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, GROMACS, acpype — each into its own prefix
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, gromacs, acpype)
+    vina = 'vina' in packages
+    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'gromacs', 'acpype', 'vina')]
+    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, GROMACS, acpype, Vina — each into its own prefix
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, gromacs, acpype, vina)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -704,13 +733,13 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, gromacs, acpype)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, gromacs, acpype, vina)
 
 
-def _separate(tool, root, qe, nwchem, cp2k, psi4=False, gromacs=False, acpype=False):
+def _separate(tool, root, qe, nwchem, cp2k, psi4=False, gromacs=False, acpype=False, vina=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
     for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (cp2k, install_cp2k),
-                            (gromacs, install_gromacs), (acpype, install_acpype)):
+                            (gromacs, install_gromacs), (acpype, install_acpype), (vina, install_vina)):
         if wanted:
             code = install(tool, root)
             if code != 0:
@@ -809,6 +838,34 @@ def install_acpype(tool, root):
         return 1
     print(f'[tools] {line}', flush=True)
     print('[tools] done: acpype and AmberTools are in ' + str(acpype_prefix(root)), flush=True)
+    return 0
+
+
+def install_vina(tool, root):
+    """AutoDock Vina into .tools/vina; checked by «import vina» of its Python (the version printed)."""
+    argv_ = command(tool, root, ['vina'])
+    print('[tools] vina: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    python = vina_prefix(root) / 'bin' / 'python'
+    if not _executable(python):
+        print('[tools] ERROR: the Python of Vina was not installed', flush=True)
+        return 1
+    try:
+        said = subprocess.run([str(python), '-I', '-c', 'import vina; print("Vina", vina.__version__)'],
+                              capture_output=True, text=True, env=env, timeout=300, encoding='utf-8', errors='replace')
+        text = said.stdout + said.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if s.startswith('Vina ')), '')
+    if not line:
+        print('[tools] ERROR: Vina does not start: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print(f'[tools] AutoDock {line}', flush=True)
+    print('[tools] done: AutoDock Vina is in ' + str(vina_prefix(root)), flush=True)
     return 0
 
 

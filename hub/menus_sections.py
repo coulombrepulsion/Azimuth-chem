@@ -88,6 +88,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
              acts['unbond_all']),
         menu(
             'Геометрия',
+            own('Двумерный редактор формул…', lambda: studio.sketch_tool.open_window()),  # 0.341.0
             studio.make_3d_action,  # build
             studio.peptide_action,
             studio.nucleic_action,
@@ -195,6 +196,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         'Путь между структурами…',
         'Поиск конформеров…',
         own('Молекулярная динамика (GROMACS)…', studio.gromacs_tool.open_window),  # 0.319.0
+        own('Докинг (AutoDock Vina)…', lambda: studio.docking_tool.open_window()),  # 0.340.0
         None,
         # «Открыть шаги расчёта…» and what is done with the steps — one submenu
         menu('Шаги расчёта', own('Открыть шаги расчёта…', studio.trajectory_tool.open_trajectory), None,

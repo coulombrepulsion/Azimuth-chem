@@ -1,5 +1,21 @@
 # What’s new — Quail’s notes
 
+## 0.341.0 — 5 December 2026
+
+### Compass
+
+- ### 0.341.0 — Two-dimensional editor of formulas
+
+A formula can now be drawn on the plane: «Edit → Geometry → Two-dimensional editor of formulas…» draws skeletal formulas with rings from templates, charges and wedges, lays the structure of the tab out on the plane, gives the drawing back to Compass as a structure and saves it as an SVG for a paper.
+
+## 0.340.0 — 5 December 2026
+
+### Compass
+
+- ### 0.340.0 — Docking with AutoDock Vina
+
+A ligand can now be put into the pocket of a protein: «Calculation → Docking (AutoDock Vina)…» searches the poses and gives their scores, opens the best one as a complex in a new tab and the rest in the panel of steps. Vina itself is installed from «Install the calculation programs…».
+
 ## 0.339.0 — 5 December 2026
 
 ### Compass and Spectrum

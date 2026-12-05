@@ -36,7 +36,8 @@ for name, text in (('mpirun', 'print("mpirun (Open MPI) {version}")'), ('xtb', '
                    ('gmx', 'print("GROMACS version:    2026.3")'),  # 0.319.0: what «gmx --version» prints
                    ('ffmpeg', 'print("ffmpeg version 7.1.1 Copyright (c) 2000-2025")'),
                    ('acpype', 'print("| ACPYPE: AnteChamber PYthon Parser interfacE v. 2026.11.25 (c) 2026 AWSdS |")'),
-                   ('antechamber', 'pass'), ('sqm', 'pass'), ('parmchk2', 'pass')):
+                   ('antechamber', 'pass'), ('sqm', 'pass'), ('parmchk2', 'pass'),
+                   ('python', 'print("Vina 1.2.7")')):  # 0.340.0: «import vina» of the prefix of Vina
     path = prefix / 'bin' / name
     path.write_text('#!{python}\\nimport os\\n' + text + '\\n')
     path.chmod(0o755)
@@ -495,3 +496,22 @@ def test_the_output_of_the_package_manager_goes_to_the_log(tmp_path, capsys):
     assert 'Collecting package metadata' in said and 'CONNECTION FAILED' in said
     assert it.run_manager([str(tmp_path / 'no-such-manager')], dict(os.environ)) == 1
     assert 'does not start' in capsys.readouterr().out
+
+
+@POSIX
+def test_vina_into_its_own_prefix(tmp_path):
+    # 0.340.0: AutoDock Vina (its Python interface) into .tools/vina; checked by «import vina» of its Python
+    root = tmp_path / 'azimuth'
+    root.mkdir()
+    log = tmp_path / 'conda.log'
+    tool = fake_conda(tmp_path / 'bin', log)
+    with Environment(PATH=str(tool.parent), HOME=str(tmp_path / 'home')):
+        assert it.main(['--root', str(root), 'vina']) == 0
+    assert log.read_text().splitlines()[0] == (f'create -y -p {root / ".tools" / "vina"} --override-channels '
+                                               '-c https://conda.anaconda.org/conda-forge vina')
+    assert it.vina_python(root) == root / '.tools' / 'vina' / 'bin' / 'python'
+    assert it.places(root, ('vina',)) == [root / '.tools' / 'vina']
+    broken = (tmp_path / 'bin' / 'conda').read_text().replace('Vina 1.2.7', 'ModuleNotFoundError')
+    (tmp_path / 'bin' / 'conda').write_text(broken)
+    with Environment(PATH=str(tool.parent), HOME=str(tmp_path / 'home')):
+        assert it.main(['--root', str(tmp_path / 'other'), 'vina']) == 1
