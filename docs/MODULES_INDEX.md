@@ -518,6 +518,7 @@
 - `modules/spectrum/analysis/methods_text.py` — «Методика расчёта»: the paragraph of the computational details of a result, and the archive of its input files.
 - `modules/spectrum/analysis/natural.py` — Natural atomic orbitals and the natural population analysis (NAO, NPA) of a wavefunction — computed here, without the NBO program: the natural charges and electron configurations of any result with orbitals.
 - `modules/spectrum/analysis/natural_bonds.py` — Natural bond orbitals (NBO) and their donor–acceptor interactions E(2), computed here from the natural atomic orbitals (natural.py) — without the NBO program; the result in the form of what nbo.py reads from its output, so the tab «NBO» …
+- `modules/spectrum/analysis/natural_nlmo.py` — Natural localized molecular orbitals (NLMO) of the NBO computed here (natural_bonds.py): each Lewis NBO with the «tail» of its delocalization — the semi-localized orbitals that are exactly occupied.
 - `modules/spectrum/analysis/nbo.py` — Natural bond orbital analysis (NBO) from an output: the natural charges, the natural bond orbitals with their hybrids and the donor–acceptor interactions of second order E(2).
 - `modules/spectrum/analysis/nci_domains.py` — Weak interactions told apart by NCI: the regions of low RDG split into domains, each named and measured.
 - `modules/spectrum/analysis/nmr_compare.py` — Computed chemical shifts against the measured ones: the errors, the linear correction, the assignment.

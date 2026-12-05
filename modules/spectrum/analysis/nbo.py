@@ -108,6 +108,12 @@ class Part:
     orbitals: dict
     interactions: tuple
     vectors: object = None  # NBO computed here (natural_bonds.py): the orbitals in the basis of the file, a column each
+    # computed here too: the NBOs in the NAO basis, the density there, the NAOs in the basis of the file, the atom of
+    # each NAO — what the NLMOs are made from (natural_nlmo.py)
+    nao: object = None
+    density: object = None
+    basis: object = None
+    owners: object = None
 
 
 @dataclass(frozen=True)

@@ -75,6 +75,16 @@ class NboPanel(QWidget):
         controls.addWidget(self.threshold)
         self.all_orbitals = QCheckBox(tr('Все орбитали (и почти пустые)'))
         controls.addWidget(self.all_orbitals)
+        # 0.323.0: the NLMOs of the NBOs computed here (natural_nlmo.py) in the table of orbitals
+        self.view = QComboBox()
+        self.view.addItem('NBO', 'nbo')
+        self.view.addItem('NLMO', 'nlmo')
+        self.view.setToolTip(tr('NLMO — натуральные локализованные МО: каждая NBO льюисовой структуры со своим «хвостом» '
+                                'делокализации, заселённая ровно (2 e); «% от NBO» — сколько в ней от родительской NBO'))
+        self.view.currentIndexChanged.connect(lambda *_: self.refresh())
+        self.view.setVisible(False)
+        controls.addWidget(self.view)
+        self._nlmos = {}
         controls.addStretch()
         self.copy_button = QPushButton(tr('Копировать'))
         self.copy_button.clicked.connect(self.copy)
@@ -180,8 +190,23 @@ class NboPanel(QWidget):
             self.computed(analysis)  # the natural charges onto the model
         return analysis
 
+    def nlmos(self, part=None):
+        """The NLMOs of a part computed here (once per part), None for NBOs read from the output of the NBO program."""
+        from modules.spectrum.analysis import natural_nlmo
+
+        part = part if part is not None else self.part()
+        if part is None or getattr(part, 'nao', None) is None:
+            return None
+        if id(part) not in self._nlmos:
+            try:
+                self._nlmos[id(part)] = (part, natural_nlmo.compute(part))
+            except (ValueError, np.linalg.LinAlgError):
+                return None
+        return self._nlmos[id(part)][1]
+
     def show_analysis(self, analysis):
         self.analysis = analysis
+        self._nlmos = {}
         self.model_button.setVisible(False)
         self.acceptor_button.setVisible(False)
         self.last_table = None
@@ -192,6 +217,10 @@ class NboPanel(QWidget):
             self.spin.addItem({'alpha': tr('α'), 'beta': tr('β')}.get(part.spin, tr('все электроны')), part.spin)
         self.spin.blockSignals(False)
         open_shell = len(parts) > 1
+        computed = any(getattr(p, 'nao', None) is not None for p in parts)
+        self.view.setVisible(computed)
+        if not computed:
+            self.view.setCurrentIndex(0)
         self.spin.setVisible(open_shell)
         self.spin_label.setVisible(open_shell)
         self.refresh()
@@ -218,7 +247,16 @@ class NboPanel(QWidget):
                 kept.append(tuple(dict.fromkeys(donor.atoms + acceptor.atoms)))
         self._fill(self.interactions, rows, kept)
         rows, kept = [], []
-        if part is not None:
+        nlmos = self.nlmos(part) if self.view.currentData() == 'nlmo' else None
+        self.orbitals.setHorizontalHeaderLabels(
+            [tr('№'), 'NLMO', tr('Заселённость'), tr('% от NBO'), tr('Вклады атомов, %')] if nlmos is not None else
+            [tr('№'), tr('NBO'), tr('Заселённость'), tr('Энергия, а. е.'), tr('Гибриды и поляризация')])
+        if nlmos is not None:
+            for n in nlmos.items:
+                rows.append((str(n.number), nbo.label(n.parent, symbols), f'{n.occupancy:.5f}', f'{n.parent_share:.4f}',
+                             ', '.join(f'{symbols[a]}{a + 1} {s:.2f}' for a, s in n.atoms if s >= 0.1)))
+                kept.append(tuple(a for a, s in n.atoms if s >= 1.0))
+        elif part is not None:
             for o in part.orbitals.values():
                 if not self.all_orbitals.isChecked() and not nbo.lewis(o.kind) and o.occupancy < SMALL:
                     continue
@@ -226,7 +264,10 @@ class NboPanel(QWidget):
                              '' if o.energy is None else f'{o.energy:.5f}', centres(o)))
                 kept.append(o.atoms)
         self._fill(self.orbitals, rows, kept)
-        self.summary.setText(self._summary(part))
+        self.summary.setText(self._summary(part) + (tr(' NLMO: наибольший внедиагональный элемент матрицы плотности '
+                                                         '{:.1e} (проходов {}).').format(nlmos.off_diagonal,
+                                                                                         nlmos.sweeps)
+                                                      if nlmos is not None else ''))
         self.notes.setText(tr('E(2) = −q·F(i,j)²/(E(j) − E(i)) — энергия перетекания плотности с занятой орбитали '
                               'льюисовой структуры (донор) на пустую (акцептор): σ → σ* 2–5 ккал/моль (гиперконъюгация), '
                               'π → π* 15–30, n → π* амида 50 и больше. Натуральные заряды — на модели в Компасе: '
@@ -292,6 +333,9 @@ class NboPanel(QWidget):
         number = self.chosen_number(which)
         if number is None or self.on_model is None or self.part() is None:
             return False
+        kind = 'nlmo' if self.view.currentData() == 'nlmo' and self.last_table is self.orbitals else 'nbo'
+        if kind == 'nlmo':
+            return self.on_model(self.part(), number, self.analysis.symbols, 'nlmo')
         return self.on_model(self.part(), number, self.analysis.symbols)
 
     def text(self):

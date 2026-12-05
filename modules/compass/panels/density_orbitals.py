@@ -142,15 +142,19 @@ def choose_orbitals(self, key):
     if key in (None, 'canonical'):
         self.table_set = self.orbital_set
         self._fill_table()
-    elif str(key).startswith('nbo'):
+    elif _natural(key):
         found = self._nbo_set(key)
         if found is None:
             self._back_to_table()
             return False
         self.table_set = found
         self._fill_table()
-        self.panel.status.setText(tr('NBO — натуральные орбитали связей (посчитано Азимутом): метки BD, LP, CR, BD*… '
-                                     'Двойной щелчок по строке — орбиталь на модели.'))
+        self.panel.status.setText(
+            tr('NLMO — натуральные локализованные орбитали (посчитано Азимутом): NBO льюисовой структуры с «хвостом» '
+               'делокализации, заселены ровно. Двойной щелчок по строке — орбиталь на модели.')
+            if str(key).startswith('nlmo') else
+            tr('NBO — натуральные орбитали связей (посчитано Азимутом): метки BD, LP, CR, BD*… '
+               'Двойной щелчок по строке — орбиталь на модели.'))
     else:
         if key not in self.lmos and not self._localize(key):
             self._back_to_table()
@@ -171,7 +175,7 @@ def _back_to_table(self):
     shown = 'canonical'
     if self.table_set is not self.orbital_set:
         shown = next((k for k, v in self.lmos.items() if v[0] is self.table_set),
-                     next((kind.itemData(i) for i in range(kind.count()) if str(kind.itemData(i)).startswith('nbo')
+                     next((kind.itemData(i) for i in range(kind.count()) if _natural(kind.itemData(i))
                            and self._nbo_set(kind.itemData(i), compute=False) is self.table_set), 'canonical'))
     kind.blockSignals(True)
     kind.setCurrentIndex(max(0, kind.findData(shown)))
@@ -183,14 +187,20 @@ def _nbo_spin(key):
     return spin or None
 
 
+def _natural(key):
+    """An item of the NBOs ('nbo', 'nbo:alpha' …) or of the NLMOs ('nlmo', 'nlmo:beta' …, 0.323.0)."""
+    return str(key).startswith(('nbo', 'nlmo'))
+
+
 def _nbo_set(self, key, compute=True):
-    """The NBOs of the item key ('nbo' or 'nbo:alpha', 'nbo:beta') — result_analyses.nbo_orbitals of the window."""
+    """The NBOs of the item key ('nbo' or 'nbo:alpha', 'nbo:beta'; the NLMOs: 'nlmo' …) — result_analyses.nbo_orbitals
+    of the window."""
     owner = self._owner()
     if owner is None or not hasattr(owner, 'nbo_orbitals'):
         return None
     if not compute and getattr(getattr(owner, 'nbo_panel', None), 'analysis', None) is None:
         return None
-    return owner.nbo_orbitals(_nbo_spin(key))
+    return owner.nbo_orbitals(_nbo_spin(key), 'nlmo' if str(key).startswith('nlmo') else 'nbo')
 
 
 def offer_nbo(self):
@@ -204,32 +214,32 @@ def offer_nbo(self):
     chosen = kind.currentData()
     kind.blockSignals(True)
     for i in reversed(range(kind.count())):
-        if str(kind.itemData(i)).startswith('nbo'):
+        if _natural(kind.itemData(i)):
             kind.removeItem(i)
-    names = {'alpha': 'NBO · α', 'beta': 'NBO · β'}
-    for spin in spins:
-        kind.addItem(names.get(spin, 'NBO') if len(spins) > 1 else 'NBO', 'nbo' if spin in (None, 'all', 'total')
-                     or len(spins) == 1 else f'nbo:{spin}')
+    for prefix, title in (('nbo', 'NBO'), ('nlmo', 'NLMO')):  # the NLMOs of the same NBOs (0.323.0)
+        for spin in spins:
+            kind.addItem(f'{title} · ' + {'alpha': 'α', 'beta': 'β'}.get(spin, '') if len(spins) > 1 else title,
+                         prefix if spin in (None, 'all', 'total') or len(spins) == 1 else f'{prefix}:{spin}')
     index = kind.findData(chosen)
-    if index < 0 and str(chosen).startswith('nbo'):  # «NBO» became «NBO · α» and «NBO · β»: the α ones
-        index = next((i for i in range(kind.count()) if str(kind.itemData(i)).startswith('nbo')), 0)
+    if index < 0 and _natural(chosen):  # «NBO» became «NBO · α» and «NBO · β»: the α ones
+        index = next((i for i in range(kind.count()) if str(kind.itemData(i)).startswith(str(chosen)[:3])), 0)
     kind.setCurrentIndex(max(0, index))
     kind.blockSignals(False)
     kind.setEnabled(bool(getattr(self, 'lmo_found', False) or spins))
     return spins
 
 
-def choose_nbo(self, spin=None):
-    """The NBOs of a spin in the table (from «На модели» of the tab «NBO» of Spectrum)."""
+def choose_nbo(self, spin=None, natural='nbo'):
+    """The NBOs (natural 'nlmo': the NLMOs) of a spin in the table (from «На модели» of the tab «NBO» of Spectrum)."""
     kind = getattr(self, 'orbital_kind', None)
     if kind is None:
         return False
     self.offer_nbo()
-    keys = [kind.itemData(i) for i in range(kind.count()) if str(kind.itemData(i)).startswith('nbo')]
+    keys = [kind.itemData(i) for i in range(kind.count()) if str(kind.itemData(i)).partition(':')[0] == natural]
     key = next((k for k in keys if _nbo_spin(k) == spin), keys[0] if keys else None)
     if key is None:
         return False
-    if kind.currentData() == key and self.table_set is not self.orbital_set and getattr(self.table_set, 'source', '') == 'NBO':
+    if kind.currentData() == key and self.table_set is not self.orbital_set and getattr(self.table_set, 'source', '') == natural.upper():
         return True
     kind.blockSignals(True)
     kind.setCurrentIndex(kind.findData(key))

@@ -1475,6 +1475,17 @@ def test_nbo_computed_here(window, app, tmp_path):
     panel.interactions.selectRow(0)
     assert panel.acceptor_button.isVisibleTo(panel) and panel.chosen_number('acceptor') == 37
     assert panel.show_on_model('acceptor') and 'BD*(2) C1–C3' in window.surface_source['title']
+    # 0.323.0: the NLMOs — the table of orbitals, then the π NLMO of C1=C3 on the model («NLMO» of the list of Compass)
+    assert panel.view.isVisibleTo(panel)
+    panel.view.setCurrentIndex(panel.view.findData('nlmo'))
+    assert panel.orbitals.horizontalHeaderItem(3).text() == '% от NBO' and 'NLMO' in panel.summary.text()
+    row = next(r for r in range(panel.orbitals.rowCount()) if panel.orbitals.item(r, 0).text() == '12')
+    assert panel.orbitals.item(row, 2).text() == '2.00000' and 70 < float(panel.orbitals.item(row, 3).text()) < 90  # aromatic π: 1.62 e
+    panel.orbitals.selectRow(row)
+    assert panel.show_on_model() and 'NLMO BD(2) C1–C3' in window.surface_source['title']
+    assert drawer.orbital_kind.currentData() == 'nlmo' and drawer.table_set.source == 'NLMO'
+    assert [drawer.orbital_kind.itemText(i) for i in range(drawer.orbital_kind.count())][-2:] == ['NBO', 'NLMO']
+    panel.view.setCurrentIndex(0)
     # «NBO (Азимут)» of Sextant: the mark in the output — the tab computes the NBO itself when it is opened
     marked = tmp_path / 'dvb_marked.out'
     marked.write_text(path.read_text(encoding='utf-8').replace('! rks b3lyp', '# Azimuth: NBO\n! rks b3lyp', 1),

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.323.0 — 5 December 2026
+
+### Spectrum
+
+- ### 0.323.0 — NLMO
+
+The tab «NBO» now has natural localized MOs (NLMO): each bond or lone pair with the «tail» of its delocalization. One sees, for example, that the amide lone pair of nitrogen is only 90 % its own — 10 % went onto the C=O bond. NLMOs can be shown on the model. Checked against the example of the NBO 7 manual.
+
 ## 0.322.0 — 5 December 2026
 
 ### Spectrum

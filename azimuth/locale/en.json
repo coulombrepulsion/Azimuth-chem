@@ -7685,5 +7685,11 @@
   "Траектория не прочитана: ": "The trajectory was not read: ",
   "Траектория: {} кадров ({}) — в Компасе (☰ над моделью).": "Trajectory: {} frames ({}) — in Compass (☰ above the model).",
   "GROMACS · МД, {} пс": "GROMACS · MD, {} ps",
-  "МД": "MD"
+  "МД": "MD",
+  "NLMO — натуральные локализованные МО: каждая NBO льюисовой структуры со своим «хвостом» делокализации, заселённая ровно (2 e); «% от NBO» — сколько в ней от родительской NBO": "NLMO — natural localized MOs: each NBO of the Lewis structure with its «tail» of delocalization, exactly occupied (2 e); «% of NBO» — how much of it is its parent NBO",
+  "% от NBO": "% of NBO",
+  "Вклады атомов, %": "Atomic contributions, %",
+  " NLMO: наибольший внедиагональный элемент матрицы плотности {:.1e} (проходов {}).": " NLMO: the largest off-diagonal element of the density matrix {:.1e} ({} sweeps).",
+  "NLMO — натуральные локализованные орбитали (посчитано Азимутом): NBO льюисовой структуры с «хвостом» делокализации, заселены ровно. Двойной щелчок по строке — орбиталь на модели.": "NLMO — natural localized orbitals (computed by Azimuth): the NBOs of the Lewis structure with their «tail» of delocalization, exactly occupied. Double-click a row — the orbital on the model.",
+  "NLMO (посчитано Азимутом)": "NLMO (computed by Azimuth)"
 }

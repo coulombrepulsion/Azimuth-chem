@@ -495,6 +495,8 @@ class DensityDrawer:
         o = self.table_set.orbitals[index]
         if getattr(self.table_set, 'source', '') == 'NBO' and o.symmetry:  # the NBOs computed here: their labels
             return f'NBO {o.number}. {o.symmetry}' + ('' if o.spin == 'alpha' else ' β')
+        if getattr(self.table_set, 'source', '') == 'NLMO' and o.symmetry:  # «NLMO BD(2) C1–C3» (0.323.0)
+            return f'{o.symmetry} ({o.number})' + ('' if o.spin == 'alpha' else ' β')
         return ((tr(f'Орбиталь {o.number}') if self.table_set is self.orbital_set else tr(f'ЛМО {o.number}'))
                 + ('' if o.spin == 'alpha' else ' β'))
 

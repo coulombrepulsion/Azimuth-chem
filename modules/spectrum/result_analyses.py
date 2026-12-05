@@ -217,10 +217,11 @@ def nbo_spins(self):
     return [None] if panel.compute_button.isVisibleTo(panel) else []
 
 
-def nbo_orbitals(self, spin=None):
+def nbo_orbitals(self, spin=None, kind='nbo'):
     """The NBOs of a spin of the result as orbitals of the table of Compass (natural_bonds.orbital_set, made once per
     analysis) — the analysis computed first when there is none yet (as «Посчитать NBO по орбиталям» of Spectrum);
-    spin None — the first part. None when there are none."""
+    spin None — the first part. None when there are none. kind 'nlmo' (0.323.0): the NLMOs of that part
+    (natural_nlmo.py, computed once by the tab «NBO»)."""
     from modules.spectrum.analysis import natural_bonds
 
     panel = getattr(self, 'nbo_panel', None)
@@ -237,14 +238,22 @@ def nbo_orbitals(self, spin=None):
     if part is None:
         return None
     kept = getattr(self, '_nbo_sets', {})
-    found = kept.get(id(part))
+    found = kept.get((id(part), kind))
     if found is None:
         source = self.dos_orbitals()
         if not source:
             return None
-        found = natural_bonds.orbital_set(source[0], part, analysis.symbols, tr('NBO (посчитано Азимутом)'))
-        kept = {k: v for k, v in kept.items() if any(id(p) == k for p in analysis.parts)}
-        kept[id(part)] = found
+        if kind == 'nlmo':
+            from modules.spectrum.analysis import natural_nlmo
+
+            nlmos = panel.nlmos(part)
+            if nlmos is None:
+                return None
+            found = natural_nlmo.orbital_set(source[0], nlmos, analysis.symbols, tr('NLMO (посчитано Азимутом)'))
+        else:
+            found = natural_bonds.orbital_set(source[0], part, analysis.symbols, tr('NBO (посчитано Азимутом)'))
+        kept = {k: v for k, v in kept.items() if any(id(p) == k[0] for p in analysis.parts)}
+        kept[(id(part), kind)] = found
         self._nbo_sets = kept
     return found
 
@@ -256,14 +265,14 @@ def nbo_offer(self):
         drawer.offer_nbo()
 
 
-def nbo_on_model(self, part, number, symbols):
+def nbo_on_model(self, part, number, symbols, kind='nbo'):
     """An NBO computed here (tab «NBO» of Spectrum, «На модели» / «Акцептор на модели») on the model: «Орбитали» of
     Compass with «NBO» of its spin chosen in the list of the kinds (0.309.1; it was a set of its own put in place of the
     orbitals of the result), the row of that NBO chosen and shown."""
     drawer = self.density_tool.open_density_drawer(tab=0)
     if drawer is None or drawer.orbitals_table is None:
         return False
-    if not drawer.choose_nbo(part.spin):
+    if not drawer.choose_nbo(part.spin, kind):
         return False
     index = next((k for k, o in enumerate(drawer.table_set.orbitals) if o.number == number), None)
     if index is None:

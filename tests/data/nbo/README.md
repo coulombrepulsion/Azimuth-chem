@@ -16,3 +16,8 @@ Used by tests/spectrum/test_nbo.py, tests/spectrum/test_natural.py and the tab �
 of the manual of NBO (nbo.chem.wisc.edu/nboman.pdf, the sample output CH3NH2), run here with ORCA 6.0.1 (orca_2mkl):
 the oracle of the Rydberg part of the NAOs computed here — the natural charges, the N lone pair and the C–N bond, E(2)
 printed in that manual (tests/spectrum/test_natural.py).
+
+`formamide_rhf_321g.inp`, `formamide_rhf_321g.molden.input` — formamide RHF/3-21G at the geometry of the example «NLMO»
+of the NBO 7 manual (nbo7.chem.wisc.edu/ex_nlmo.htm, its output nlmo.pdf), run here on 2026-12-05 with ORCA 6.0.1
+(E = −167.984273246 Eh; orca_2mkl): the oracle of the NLMOs computed here — «% from parent NBO» and the atomic
+hybrid contributions of the 12 NLMOs printed in that example (tests/spectrum/test_nlmo.py).
