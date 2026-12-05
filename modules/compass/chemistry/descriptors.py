@@ -17,8 +17,9 @@ and acceptors of hydrogen bonds, the rotatable bonds and the rule of five of Lip
     modules/compass/actions/structure_measures.show_descriptors.
 §4 SPECIFICATION
     SCRIPT; Descriptors(logp, mr, tpsa, donors, acceptors, rotatable, weight, heavy, rings, aromatic_rings);
-    run(python, molecules, formal=None, timeout=120) -> [Descriptors | str (why it failed)]; lipinski(d) -> [broken
-    rule]; text(d) -> str.
+    run(python, molecules, formal=None, timeout=120) -> [Descriptors | str (why it failed)]; search(python, molecules,
+    formal=None, smarts='', reference=None, reference_smiles='') -> [dict | str] (0.329.0: the table of a series);
+    lipinski(d) -> [broken rule]; text(d) -> str.
 §6 NOTES
     The bond orders are those of the structure: a molecule from XYZ gets them by builder.connections — a wrong order
     (a radical, an odd charge) changes TPSA and logP; the formal charges of a MOL/SDF are passed on. Beside this module
@@ -85,6 +86,54 @@ def run(python, molecules, formal=None, timeout=120):
                                    int(data['heavy']), int(data['rings']), int(data['aromatic_rings'])))
         else:
             out.append(str(data.get('why') or '?'))
+    return out
+
+
+def search(python, molecules, formal=None, smarts='', reference=None, reference_smiles='', timeout=300):
+    """One run of RDKit over the molecules (0.329.0, the table of a series): per molecule a dict — 'descriptors'
+    (Descriptors), 'smiles', 'matches' ([[atoms]] of the SMARTS, when given), 'similarity' (Tanimoto to the molecule
+    reference — its number among them — or to reference_smiles, when given) — or the text why RDKit could not.
+    ValueError: a SMARTS or SMILES RDKit does not read, and as run()."""
+    from modules.compass.chemistry import embed3d
+
+    if not SCRIPT.is_file():
+        raise ValueError(tr('Нет файла rdkit_descriptors.py рядом с программой — переустановите Азимут.'))
+    query = {}
+    if smarts:
+        query['smarts'] = smarts
+    if reference is not None:
+        query['reference'] = int(reference)
+    if reference_smiles:
+        query['reference_smiles'] = reference_smiles
+    with tempfile.TemporaryDirectory(prefix='azimuth-search-') as folder:
+        source = Path(folder) / 'in.sdf'
+        source.write_text(embed3d.sdf_of(molecules, formal), encoding='utf-8')
+        asked = Path(folder) / 'query.json'
+        asked.write_text(json.dumps(query), encoding='utf-8')
+        try:
+            done = subprocess.run([str(python), '-I', str(SCRIPT), str(source), str(asked)], capture_output=True,
+                                  text=True, encoding='utf-8', errors='replace', timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise ValueError(tr('RDKit не ответил за {} с.').format(timeout)) from None
+        except OSError as exc:
+            raise ValueError(tr('RDKit не запустился: ') + str(exc)) from None
+    lines = [json.loads(line) for line in done.stdout.splitlines() if line.startswith('{')]
+    if lines and lines[0].get('query'):
+        raise ValueError(tr('RDKit не разобрал образец ({}): проверьте запись.').format(lines[0].get('why', '')))
+    if done.returncode != 0 or len(lines) < len(molecules):
+        said = (done.stderr.strip().splitlines() or [''])[-1]
+        raise ValueError(tr('RDKit не выполнил поиск: ') + (said or tr('код {}').format(done.returncode)))
+    out = []
+    for data in lines[:len(molecules)]:
+        if not data.get('ok'):
+            out.append(str(data.get('why') or '?'))
+            continue
+        out.append({'descriptors': Descriptors(float(data['logp']), float(data['mr']), float(data['tpsa']),
+                                               int(data['donors']), int(data['acceptors']), int(data['rotatable']),
+                                               float(data['weight']), int(data['heavy']), int(data['rings']),
+                                               int(data['aromatic_rings'])),
+                    'smiles': data.get('smiles', ''), 'matches': data.get('match') if smarts else None,
+                    'similarity': data.get('similarity')})
     return out
 
 

@@ -732,6 +732,9 @@ TEXT_ICONS = {
     'Выделить': 'select-all',  # «Выделить по условию…» (0.328.0)
     'Добавить к выделению': 'select-grow',
     'Похожие на выбранную': 'select-molecule',  # the table of a series (0.329.0)
+    'Найти': 'search',
+    'Дескрипторы (RDKit)': 'descriptors',
+    'Таблица соединений проекта…': 'table',
     'Выделенные атомы — первыми': 'order-selected',
     'Водороды — после своих атомов': 'order-hydrogens',
     'Удалить все связи': 'bonds-clear',

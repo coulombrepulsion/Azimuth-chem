@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.329.0 — 5 December 2026
+
+### Compass
+
+- ### 0.329.0 — A table of compounds and search
+
+«Tools → Table of compounds of the project…» shows the molecules of the project as rows: mass, energies, ΔE among isomers, SDF fields, RDKit descriptors. Filter with «logP < 3 and M < 500», search a substructure by SMARTS, sort by similarity to the chosen molecule, plot one column against another and save CSV. A double click opens the molecule with the part found selected.
+
 ## 0.328.0 — 5 December 2026
 
 ### Compass

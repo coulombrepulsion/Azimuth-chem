@@ -54,6 +54,7 @@ from modules.compass.actions import structure_styles as _styles
 from modules.compass.actions import structure_editing as _editing
 from modules.compass.actions import structure_measures as _measures
 from modules.compass.actions import selection_dialog as _rules
+from modules.compass.actions import series_window as _series
 
 
 class StructureTool:
@@ -81,10 +82,12 @@ class StructureTool:
         'model_menu_tool',
         'molecule',
         'notify',
+        'open_project_molecule',  # the table of a series: a row opened
         'opening_tool',  # the Python with RDKit (show_descriptors)
         'overlay_tool',
         'preferences',
         'projection',
+        'research_path',  # the table of a series: the project
         'spin',
         'toggle_axes',
         'viewer',
@@ -273,6 +276,9 @@ class StructureTool:
                  'Аллену (1987), металл–лиганд — по Орпену (1989); z = (r − d)/σ, необычные выделяются на модели')
         make('stereo', 'Стереохимия (R/S, E/Z)…', self.show_stereo,
              tip='Стереоцентры R/S и двойные связи E/Z по правилам CIP из геометрии модели; атомы выделяются')
+        make('series', 'Таблица соединений проекта…', self.show_series,
+             tip='Молекулы проекта строками: масса, энергии, дескрипторы, поиск подструктуры и похожих, '
+                 'отбор условиями, график, CSV')
         make('descriptors', 'Дескрипторы (RDKit)…', self.show_descriptors,
              tip='logP по Криппену, полярная площадь TPSA, доноры и акцепторы водородной связи, правило пяти Липински')
         # the check of the structure, the explicit solvation, the protons
@@ -684,6 +690,7 @@ class StructureTool:
     show_stereo = _measures.show_stereo
     select_by_rule = _rules.select_by_rule  # 0.328.0: the language of selection
     select_residues = _rules.select_residues
+    show_series = _series.show_series  # 0.329.0: the table of a series
 
     def fill_compare_tabs(self, menu):
         """«Сравнить с вкладкой»: the other tabs with a structure; one of them overlaid on the model with its RMSD."""
