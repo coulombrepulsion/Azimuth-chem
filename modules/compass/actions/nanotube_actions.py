@@ -1,4 +1,4 @@
-"""Compass: «Правка → Геометрия → Нанотрубка…» — a single-walled carbon nanotube by (n, m)
+"""Compass: «Построить → Нанотрубка…» — a single-walled carbon nanotube by (n, m)
 (modules/compass/chemistry/nanotube.py): an open tube with hydrogens on its ends as the structure shown (after
 confirm_replace, as the peptide), or the periodic tube opened as a crystal (P 1, vacuum around it) for Quantum
 ESPRESSO and CP2K.

@@ -205,7 +205,7 @@ class CompassWorkspace(
         self.build_mode.setCurrentIndex(3 if self.move_button.isChecked() else 0)
 
     def choose_view_mode(self):
-        """«Обзор / выделение» — the mode of looking and choosing (pressed again, it stays chosen)."""
+        """«Обзор и выделение» — the mode of looking and choosing (pressed again, it stays chosen)."""
         self.build_mode.setCurrentIndex(0)
         self.view_button.setChecked(True)
 

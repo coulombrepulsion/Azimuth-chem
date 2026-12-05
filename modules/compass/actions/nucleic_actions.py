@@ -1,4 +1,4 @@
-"""Compass: «Правка → Геометрия → Построить нуклеиновую кислоту…» — DNA (B form) or RNA (A form) from a sequence,
+"""Compass: «Построить → Построить нуклеиновую кислоту…» — DNA (B form) or RNA (A form) from a sequence,
 one strand or the double helix (modules/compass/chemistry/nucleic.py). The structure replaces the one shown (after
 confirm_replace, as the peptide); with charged phosphates their charge (−1 each) and multiplicity 1 go to the fields
 of the tab, as the charge of a coordination centre."""

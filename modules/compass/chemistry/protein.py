@@ -1,7 +1,7 @@
 """Proteins in Compass: the backbone found in the bonds, the secondary structure, the ribbon.
 
 §1 PURPOSE
-    «Вид → Ленты белка»: a protein (a PDB file, a peptide built in Compass) drawn as a ribbon — α-helices as wide red
+    «Белок → Ленты белка»: a protein (a PDB file, a peptide built in Compass) drawn as a ribbon — α-helices as wide red
     bands, β-strands as yellow arrows, the rest as a thin grey tube — over or instead of its atoms, the way students
     first see a protein.
 §2 BACKBONE (backbone)

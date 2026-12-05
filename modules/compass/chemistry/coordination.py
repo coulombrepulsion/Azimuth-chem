@@ -1,4 +1,4 @@
-"""Coordination centres from a template: «Правка → Геометрия → Координационный центр…».
+"""Coordination centres from a template: «Построить → Координационный центр…».
 
 §1 PURPOSE
     A metal and its ligands in an ideal polyhedron — the usual start of a calculation of a complex, which otherwise is

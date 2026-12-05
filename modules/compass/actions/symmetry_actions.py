@@ -108,7 +108,7 @@ class SymmetryTool:
     def determine_symmetry(self, *, apply=True):
         """The symmetry button: the first press finds the point group (shown in the summary), the next one —
         when there is symmetry — symmetrises and turns to the standard orientation. Apply=False —
-        «Инструменты → Определить точечную группу»: only finds it (symmetrising is the next items of that menu)."""
+        «Инструменты → Симметрия → Определить точечную группу»: only finds it (symmetrising is the next items of that menu)."""
         if not self.w.molecule.atoms:
             self.w.notify(tr('Нет атомов — определять нечего.'))
             return None

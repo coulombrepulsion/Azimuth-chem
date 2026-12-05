@@ -1,4 +1,4 @@
-"""«Расчёт → Докинг (AutoDock Vina)…» of Compass (0.340.0): a ligand docked into the protein of a tab.
+"""«Белок → Докинг (AutoDock Vina)…» of Compass (0.340.0): a ligand docked into the protein of a tab.
 
 §1 PURPOSE
     The owner (2026-12-05, «делай все»: ROADMAP, «Биомолекулы», 10 — «лиганд в карман белка (AutoDock Vina), позы и

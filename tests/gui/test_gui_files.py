@@ -2927,7 +2927,7 @@ def test_the_pair_energies_of_a_crystal(window):
 
 
 def test_the_point_group_from_the_menu_only_finds_it(window):
-    # «Инструменты → Определить точечную группу»
+    # «Инструменты → Симметрия → Определить точечную группу»
     # names the group however often it is chosen; symmetrising is the next items of that menu, never this one
     example = Path(__file__).resolve().parents[2] / 'examples' / '0-molecules' / 'water.xyz'
     window.dirty = False

@@ -179,7 +179,7 @@ class OpeningTool:
             self.w.widget, tr('Плоская структура'),
             what + tr(': у атомов, которые в молекуле не лежат в одной плоскости, все координаты z одинаковы. Для расчёта '
                       'нужна объёмная геометрия — сделать её сейчас (RDKit: ETKDG + MMFF94)? Названия и заряды останутся; '
-                      'позже — «Геометрия → Сделать 3D (RDKit)…».'),
+                      'позже — «Построить → Сделать 3D (RDKit)…».'),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes, 'empty-model',
             labels={QMessageBox.StandardButton.Yes: tr('Сделать объёмными'), QMessageBox.StandardButton.No: tr('Не сейчас')})
         if answer != QMessageBox.StandardButton.Yes:
@@ -187,7 +187,7 @@ class OpeningTool:
         return self.make_3d()
 
     def make_3d(self, *args):
-        """«Геометрия → Сделать 3D (RDKit)…» — the molecules of the project (make_project_3d) or the structure of the
+        """«Построить → Сделать 3D (RDKit)…» — the molecules of the project (make_project_3d) or the structure of the
         tab, three-dimensional by RDKit (embed3d.py: ETKDG + MMFF94, the lowest of 20); the atoms, their order, the
         names and the charges for a queue stay. A Python with RDKit is found on the computer or chosen once. Returns how
         many were made 3D."""

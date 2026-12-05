@@ -1,4 +1,4 @@
-"""Carbon nanotubes by their chiral indices (n, m): «Правка → Геометрия → Нанотрубка…».
+"""Carbon nanotubes by their chiral indices (n, m): «Построить → Нанотрубка…».
 
 §1 THEORY
     A single-walled nanotube is a strip of graphene rolled up so that the chiral vector C = n a₁ + m a₂ of the

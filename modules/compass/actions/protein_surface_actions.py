@@ -1,4 +1,4 @@
-"""«Вид → Поверхность белка» (0.338.0): the SES or the SAS of the protein (chemistry/protein_surface.py) on the model,
+"""«Белок → Поверхность белка» (0.338.0): the SES or the SAS of the protein (chemistry/protein_surface.py) on the model,
 coloured by the hydrophobicity, the Coulomb potential, the kind of residue or the chain; the solvent-accessible areas
 by residue in a report. Methods of ProteinTool (self.port — its port)."""
 
@@ -32,10 +32,11 @@ def build_surface_menu(self):
         menu.addAction(item)
         self.surface_mode_actions[key] = item
     menu.addSeparator()
-    areas = menu.addAction(tr('Площадь по остаткам…'))
-    areas.setToolTip(tr('Площадь, доступная растворителю, каждого остатка (Шрейк — Рапли): абсолютная и доля от '
-                        'остатка в Gly-X-Gly'))
-    areas.triggered.connect(lambda *_: self.protein_areas())
+    # «Площадь по остаткам…» — a report, not a view: in the menu «Белок» beside the surface (0.344.0)
+    self.areas_action = QAction(tr('Площадь по остаткам…'), self.port.parent)
+    self.areas_action.setToolTip(tr('Площадь, доступная растворителю, каждого остатка (Шрейк — Рапли): абсолютная и '
+                                    'доля от остатка в Gly-X-Gly'))
+    self.areas_action.triggered.connect(lambda *_: self.protein_areas())
     self.surface_clear_action = menu.addAction(tr('Убрать поверхность белка'))
     self.surface_clear_action.triggered.connect(lambda *_: self.clear_protein_surface())
     menu.aboutToShow.connect(lambda: self.surface_clear_action.setEnabled(self.protein_surface_shown()))

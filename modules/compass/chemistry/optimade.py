@@ -26,7 +26,7 @@
     from the lengths and angles of lattice_vectors, each site in fractional coordinates (the inverse of the lattice
     matrix) — opened as any CIF; Compass finds the symmetry itself.
 §3 APPLICATIONS
-    modules/compass/actions/optimade_window.py: «Файл → Найти кристалл в Materials Project / OQMD…».
+    modules/compass/actions/optimade_window.py: «Файл → Найти кристалл в Materials Project или OQMD…».
 §4 SPECIFICATION
     PROVIDERS {'mp', 'oqmd'} -> Provider(key, name, base, page); reduced(text) -> str (ValueError);
     query(formula='', elements=(), exact=False) -> str (ValueError without a criterion);

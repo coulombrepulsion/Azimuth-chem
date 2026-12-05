@@ -1,4 +1,4 @@
-"""Compass: «Правка → Геометрия → Координационный центр…» — a metal and its ligands in an ideal polyhedron
+"""Compass: «Построить → Координационный центр…» — a metal and its ligands in an ideal polyhedron
 (modules/compass/chemistry/coordination.py). The structure replaces the one shown (after confirm_replace, as the
 peptide); the charge of the complex and the lowest multiplicity of its electrons go to the fields of the tab; the
 clashes of a crowded polyhedron are said in the message, the structure is still built."""

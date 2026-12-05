@@ -22,8 +22,8 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     """The menus of compass (self is the hub window). grouped in submenus; the menus of Chemcraft (Файл, Правка, Вид,"""
     # Отображение, Инструменты, Расчёт) — everything Compass can do, also what was only a button
     acts, more = studio.chem_actions, studio.chem_menus
-    # «Обзор / выделение» is a mode of the mouse, not a command: checked while it is on (0.249.38)
-    browse = own('Обзор / выделение', lambda checked=False: studio.select_mode(0), checkable=True)
+    # «Обзор и выделение» is a mode of the mouse, not a command: checked while it is on (0.249.38)
+    browse = own('Обзор и выделение', lambda checked=False: studio.select_mode(0), checkable=True)
 
     # 0.249.36 (the owner: «давай» to the layout on a preview): «Файл» in five groups — new, the project, open (the
     # examples and «Мои молекулы» as submenus), save and «Экспорт», the tab; «Отчёт об ошибке…» in «Справка» only
@@ -87,15 +87,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         menu('Связи', 'Создать связь', 'Разорвать связь', None, acts['rebond'], acts['unbond_selected'],
              acts['unbond_all']),
         menu(
-            'Геометрия',
-            own('Двумерный редактор формул…', lambda: studio.sketch_tool.open_window()),  # 0.341.0
-            own('Схема реакции…', lambda: studio.scheme_reaction_tool.open_window()),  # 0.342.0
-            studio.make_3d_action,  # build
-            studio.peptide_action,
-            studio.nucleic_action,
-            studio.coordination_action,
-            studio.nanotube_action,
-            None,
+            'Геометрия',  # 0.344.0: the builders went to «Построить», the scheme of a reaction to «Инструменты»
             studio.cleanup_action,  # tidy and optimize; the switches «при построении»
             studio.uff_action,
             studio.mmff_action,
@@ -116,6 +108,37 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         menu('Копирование', studio.copy_action, acts['copy_smiles'], studio.paste_action),
     )
     edit.aboutToShow.connect(lambda: browse.setChecked(studio.build_mode.currentIndex() == 0))
+    # 0.344.0 (the owner: «вынести некоторые вещи в отдельное меню, чтоб облегчить перегруженные»): what makes a
+    # structure — drawn, raised into 3D, built from a sequence or a centre, surrounded by a solvent, its protons
+    build = menu(
+        'Построить',
+        own('Двумерный редактор формул…', lambda: studio.sketch_tool.open_window()),  # 0.341.0
+        studio.make_3d_action,
+        None,
+        studio.peptide_action,
+        studio.nucleic_action,
+        studio.coordination_action,
+        studio.nanotube_action,
+        None,
+        acts['solvate'],
+        acts['unsolvate'],
+        more['protons'],
+    )
+    # everything of a protein in one place: the view, the analyses, the overlay, the docking
+    tools_of_calc, menus_of_calc = studio.calc_tool_actions, studio.calc_tool_menus
+    protein = menu(
+        'Белок',
+        studio.ribbon_action,
+        studio.protein_surface_menu,
+        studio.protein_areas_action,
+        None,
+        acts['select_residues'],
+        acts['select_rule'],
+        None,
+        more['align_tabs'],  # 0.337.0: superposed by the sequences
+        tools_of_calc['steps_protein'],  # 0.333.0: RMSF, DSSP, H-bonds over the frames
+        own('Докинг (AutoDock Vina)…', lambda: studio.docking_tool.open_window()),  # 0.340.0
+    )
     view = menu(
         'Вид',
         acts['isometry'],  # with «Перспектива», one of the two checked
@@ -135,8 +158,6 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         studio.hbonds_action,
         studio.stereo_action,  # R/S and E/Z (0.327.0)
         acts['vdw'],
-        studio.ribbon_action,
-        studio.protein_surface_menu,
         None,
         menu('Скрыть атомы', acts['hide_selected'], acts['hide_dummies'], None, acts['show_all']),
         None,
@@ -158,11 +179,11 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         studio.engine_action,  # also in «Компас · Молекула»
     )
     tools = menu(
-        'Инструменты',
-        # the point group and the symmetrisation are here too
-        own('Определить точечную группу', lambda: studio.symmetry_tool.determine_symmetry(apply=False)),
-        studio.symmetrize_action,
-        studio.standard_action,
+        'Инструменты',  # 0.344.0: in groups — the symmetry and the stereochemistry as submenus
+        menu('Симметрия', own('Определить точечную группу',
+                              lambda: studio.symmetry_tool.determine_symmetry(apply=False)),
+             studio.symmetrize_action, studio.standard_action),
+        menu('Стереохимия', acts['stereo'], acts['invert_centre']),  # R/S, E/Z (0.327.0); R ⇄ S (0.335.0)
         None,
         acts['inertia'],
         acts['statistics'],
@@ -171,22 +192,17 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['internal'],
         acts['size'],
         acts['bond_lengths'],  # the geometry against the CSD (Allen 1987)
-        acts['stereo'],  # R/S and E/Z (0.327.0)
-        acts['invert_centre'],  # R ⇄ S (0.335.0)
-        acts['nmr_predict'],  # ¹³C and ¹H by increments (0.339.0)
         acts['descriptors'],
-        acts['series'],  # the table of a series (0.329.0)
+        acts['nmr_predict'],  # ¹³C and ¹H by increments (0.339.0)
         None,
         acts['check_structure'],  # before a calculation
-        acts['solvate'],
-        acts['unsolvate'],
-        more['protons'],
-        acts['isotopes'],
-        None,
         compare_menu(),  # the structure from a file, its settings and «Сравнить с вкладкой» in one
+        acts['series'],  # the table of a series (0.329.0)
+        None,
+        acts['isotopes'],
+        own('Схема реакции…', lambda: studio.scheme_reaction_tool.open_window()),  # 0.342.0
         studio.script_tool.menu(),  # the user's own scripts in Python (0.318.0)
     )
-    tools_of_calc, menus_of_calc = studio.calc_tool_actions, studio.calc_tool_menus
     calc = menu(
         'Расчёт',
         own('К параметрам расчёта', lambda: studio.navigate(1)),
@@ -197,7 +213,6 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         'Путь между структурами…',
         'Поиск конформеров…',
         own('Молекулярная динамика (GROMACS)…', studio.gromacs_tool.open_window),  # 0.319.0
-        own('Докинг (AutoDock Vina)…', lambda: studio.docking_tool.open_window()),  # 0.340.0
         None,
         # «Открыть шаги расчёта…» and what is done with the steps — one submenu
         menu('Шаги расчёта', own('Открыть шаги расчёта…', studio.trajectory_tool.open_trajectory), None,
@@ -208,7 +223,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     )
     project = self._project_menu(menu, own)
     helps = help_menu()
-    return [(m.title(), m) for m in (files, edit, view, display, tools, calc, project, helps)]
+    return [(m.title(), m) for m in (files, edit, build, view, display, protein, tools, calc, project, helps)]
 
 
 def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu, quit_, print3d_window):
@@ -256,7 +271,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         own('Новый кристалл…', lambda: builder_window().show(studio)),  # group, cell, asymmetric unit (0.330.0)
         own('Найти кристалл в COD…', lambda: cod_window().show(studio)),  # the open database
         # calculated structures with their energies (OPTIMADE, 0.310.0)
-        own('Найти кристалл в Materials Project / OQMD…', lambda: optimade_window().show(studio)),
+        own('Найти кристалл в Materials Project или OQMD…', lambda: optimade_window().show(studio)),
         studio.recent_menu,
         'Перечитать файл',  # as in «Компас · Молекула»
         'Открыть пример…',
@@ -616,7 +631,7 @@ def sextant_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         keyed('Заменить…', pane.actions['replace'], REPLACE_KEYS),  # Ctrl+R is «Перечитать файл» elsewhere
         keyed('Перейти к строке…', pane.actions['go_to'], 'Ctrl+G'),
         None,
-        keyed('Закомментировать / раскомментировать', pane.actions['comment'], 'Ctrl+/'),
+        keyed('Закомментировать или раскомментировать', pane.actions['comment'], 'Ctrl+/'),
         keyed('Дублировать строку', pane.actions['duplicate'], 'Ctrl+D'),
         keyed('Удалить строку', pane.actions['delete_line'], 'Ctrl+Shift+K'),
         None,

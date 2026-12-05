@@ -4,7 +4,7 @@ HEADER
     An SDF of a database (RDKit «2D», PubChem 2D) has every z = 0 and often no hydrogens: Azimuth added the hydrogens,
     the structures stayed flat, and a queue of MOPAC optimized 44 molecules of the user — crown ethers, cryptands, EDTA
     — from planar starts. «Выровнять геометрию» (cleanup.py) cannot lift them: its gradient keeps a planar molecule in
-    its plane. Here a flat structure is told (is_flat) and, on «Геометрия → Сделать 3D (RDKit)…», made three-dimensional
+    its plane. Here a flat structure is told (is_flat) and, on «Построить → Сделать 3D (RDKit)…», made three-dimensional
     by RDKit — not a dependency of Azimuth, a Python that has it is found on the computer (or chosen) and runs
     rdkit_embed.py on an SDF of the structures. Wilkinson convention, sections 1-8.
 

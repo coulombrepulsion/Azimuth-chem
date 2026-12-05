@@ -719,7 +719,9 @@ def test_section_menus_live_in_the_header(hub, app):
 
     compass = menus('compass')
     # the menus of Chemcraft
-    assert list(compass) == ['Файл', 'Правка', 'Вид', 'Отображение', 'Инструменты', 'Расчёт', 'Проект', 'Справка']
+    # 0.344.0: «Построить» and «Белок» take the builders and the protein out of «Правка», «Вид», «Инструменты»
+    assert list(compass) == ['Файл', 'Правка', 'Построить', 'Вид', 'Отображение', 'Белок', 'Инструменты', 'Расчёт',
+                             'Проект', 'Справка']
     assert {'Удалить из проекта…', 'Вернуть удалённые', 'Пакетный режим', 'Добавить молекулы…'} <= set(compass['Проект'])
     assert not {'Сохранить', 'Сохранить как…', 'Новый проект с расчётами…', 'Открыть проект…',
                 'Молекулы и расчёты проекта…'} & set(compass['Проект'])  # they are in «Файл» only
@@ -745,8 +747,8 @@ def test_section_menus_live_in_the_header(hub, app):
     assert compass['Правка'].count('Сохранить молекулу в «Мои молекулы»…') == 0
     assert 'Удалить выбранные атомы' in compass['Правка'] and compass['Отображение'].count('Свой вид…') <= 1
     edit = next(b.menu() for b in hub.header.menu_buttons if to_source(b.text()) == 'Правка')
-    edit.aboutToShow.emit()  # «Обзор / выделение» — a mode, checked while it is on (0.249.38)
-    browse = next(a for a in edit.actions() if to_source(a.text()) == 'Обзор / выделение')
+    edit.aboutToShow.emit()  # «Обзор и выделение» — a mode, checked while it is on (0.249.38)
+    browse = next(a for a in edit.actions() if to_source(a.text()) == 'Обзор и выделение')
     assert browse.isCheckable() and browse.isChecked() == (hub.studio.build_mode.currentIndex() == 0)
     assert 'Горячие клавиши…' in compass['Справка']
     keys = hub.show_shortcuts(show=False)  # made of the menus: Ctrl+N of «Новая молекула» is there
@@ -755,8 +757,10 @@ def test_section_menus_live_in_the_header(hub, app):
     assert ('Новая молекула', QKeySequence('Ctrl+N').toString(QKeySequence.SequenceFormat.NativeText)) in found
     keys.close()
     assert {'Моменты инерции и вращательные постоянные…', 'Масса молекулы…', 'Фрагменты структуры'} <= set(compass['Инструменты'])
-    assert compass['Инструменты'][:3] == ['Определить точечную группу', 'Симметризовать',
-                                          'Симметризовать и повернуть в стандартную ориентацию']
+    # 0.344.0: the symmetry — the first submenu of «Инструменты»
+    assert compass['Инструменты'][0] == 'Симметрия' and {'Определить точечную группу', 'Симметризовать',
+                                                         'Симметризовать и повернуть в стандартную ориентацию'} <= set(
+        compass['Инструменты'])
     assert 'Кристалл…' not in compass['Вид'] and 'Новая вкладка' in compass['Файл']
     # no item twice, the comparison of structures reachable
     assert 'Симметризовать' not in compass['Правка'] and 'Наложить структуру для сравнения…' not in compass['Инструменты']
@@ -817,7 +821,7 @@ def test_section_menus_live_in_the_header(hub, app):
                                'Восстановить аварийные копии…', 'Открыть входной файл…', 'Сохранить входной файл…',
                                'Входные файлы для набора структур…', 'Настройки…', 'Выход']  # the report in «Справка»
     # «Правка» of Sextant — the editor of the input, the blocks of the program, the check
-    assert {'Найти…', 'Заменить…', 'Перейти к строке…', 'Закомментировать / раскомментировать', 'Вставить блок',
+    assert {'Найти…', 'Заменить…', 'Перейти к строке…', 'Закомментировать или раскомментировать', 'Вставить блок',
             'Проверить входной файл', 'Собрать файл заново по настройкам', 'Скопировать входной файл'} <= set(sextant['Правка'])
     server = next(b.menu() for b in hub.header.menu_buttons if to_source(b.text()) == 'Сервер')
     items = {to_source(a.text()): a for a in server.actions() if not a.isSeparator()}

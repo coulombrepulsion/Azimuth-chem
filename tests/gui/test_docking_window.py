@@ -1,4 +1,4 @@
-"""«Расчёт → Докинг (AutoDock Vina)…» (modules/compass/actions/docking_window.py) with a fake Python of Vina."""
+"""«Белок → Докинг (AutoDock Vina)…» (modules/compass/actions/docking_window.py) with a fake Python of Vina."""
 
 import os
 

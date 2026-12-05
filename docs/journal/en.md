@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.344.0 — 5 December 2026
+
+### Compass
+
+- ### 0.344.0 — New menus «Build» and «Protein»
+
+Compass has two new menus. «Build» gathers everything a structure is made from: the two-dimensional editor, «Make 3D», a peptide, a nucleic acid, a coordination centre, a nanotube, the solvent, protons and tautomers. «Protein» holds everything about a protein in one place: the ribbons, the surface and the area by residue, the selection of residues, the superposition on another tab, the analysis of a trajectory and docking. «Edit → Geometry» and «Tools» became shorter, and the symmetry and the stereochemistry are submenus of «Tools».
+
 ## 0.343.0 — 5 December 2026
 
 ### Compass

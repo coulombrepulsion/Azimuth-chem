@@ -1,4 +1,4 @@
-"""«Файл → Найти кристалл в Materials Project / OQMD…»: calculated structures with their energies (optimade.py), the
+"""«Файл → Найти кристалл в Materials Project или OQMD…»: calculated structures with their energies (optimade.py), the
 chosen one opened in «Компас · Кристалл».
 
 §1 PURPOSE

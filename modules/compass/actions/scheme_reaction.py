@@ -1,4 +1,4 @@
-"""«Правка → Геометрия → Схема реакции…» of Compass (0.342.0): several structures in a row with arrows and the
+"""«Инструменты → Схема реакции…» of Compass (0.342.0): several structures in a row with arrows and the
 conditions over them, the arrows of a mechanism, and the picture of the whole for a paper or a handout.
 
 §1 PURPOSE

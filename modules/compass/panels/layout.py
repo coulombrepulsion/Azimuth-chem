@@ -90,7 +90,7 @@ class StructurePage:
         controls = QHBoxLayout()
         self.build_mode = QComboBox(self)
         for title, mode in [
-            (tr('Обзор / выделение'), 'view'),
+            (tr('Обзор и выделение'), 'view'),
             (tr('Добавить атом'), 'atom'),
             (tr('Добавить фрагмент'), 'fragment'),
             (tr('Переместить атом'), 'move'),
@@ -99,13 +99,13 @@ class StructurePage:
             self.build_mode.addItem(title, mode)
         self.molecule_choice = next(iter(EXAMPLES))
         self.build_mode.hide()
-        # «Обзор / выделение» as a button of its own, the first of the modes — it was reached only by pressing the
+        # «Обзор и выделение» as a button of its own, the first of the modes — it was reached only by pressing the
         # pencil or the arrows again
         self.view_button = button('', self.choose_view_mode)
         self.view_button.setCheckable(True)
         self.view_button.setChecked(True)
         iconify(self.view_button, 'select',
-                tr('Обзор / выделение · вращать модель, выделять атомы щелчком, рамкой — с Shift; структура не меняется'))
+                tr('Обзор и выделение · вращать модель, выделять атомы щелчком, рамкой — с Shift; структура не меняется'))
         controls.addWidget(self.view_button)
         self.edit_toggle = button(tr('Обзор'), self.toggle_edit_mode)
         self.edit_toggle.setCheckable(True)
@@ -988,9 +988,10 @@ class StructurePage:
         self.view_tool.build_view_actions()  # standard views
         self.structure_tool.build_structure_actions()  # selection by numbers, frames, data of the structure (menus)
         self.calculation_tool.build_calculation_tools()  # «Расчёт» — quick xtb, the steps as data, the modes of atoms
-        # «Вид → Ленты белка»; the actions of ProteinTool, kept on the window for the menus
+        # «Белок → Ленты белка»; the actions of ProteinTool, kept on the window for the menus
         self.ribbon_action, self.peptide_action = self.protein_tool.ribbon_action, self.protein_tool.peptide_action
-        self.protein_surface_menu = self.protein_tool.surface_menu  # «Вид → Поверхность белка» (0.338.0)
+        self.protein_surface_menu = self.protein_tool.surface_menu  # «Белок → Поверхность белка» (0.338.0)
+        self.protein_areas_action = self.protein_tool.areas_action  # «Белок → Площадь по остаткам…»
         self.coordination_action = self.coordination_tool.action
         self.nucleic_action = self.nucleic_tool.action
         self.nanotube_action = self.nanotube_tool.action

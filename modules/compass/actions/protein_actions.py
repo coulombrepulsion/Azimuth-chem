@@ -1,4 +1,4 @@
-"""Compass: «Вид → Ленты белка» — the ribbon of a protein over or instead of its atoms; «Правка → Геометрия →
+"""Compass: «Белок → Ленты белка» — the ribbon of a protein over or instead of its atoms; «Правка → Геометрия →
 Построить пептид…» — a peptide from its sequence (modules/compass/chemistry/peptide.py).
 
 The backbone, the secondary structure and the mesh come from modules/compass/chemistry/protein.py; the ribbon is shown
@@ -44,7 +44,7 @@ class ProteinTool:
                                           'цепь; L-аминокислоты'))
         self.peptide_action.triggered.connect(lambda *_: self.peptide_dialog())
         self._surface_grid = None
-        self.build_surface_menu()  # «Вид → Поверхность белка» (0.338.0)
+        self.build_surface_menu()  # «Белок → Поверхность белка» (0.338.0)
 
     build_surface_menu = _surface.build_surface_menu
     protein_surface_shown = _surface.protein_surface_shown

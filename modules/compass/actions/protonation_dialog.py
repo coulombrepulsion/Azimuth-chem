@@ -1,4 +1,4 @@
-"""«Инструменты → Протоны → Протонировать при pH…» (0.331.0): the ionizable groups of the structure (protonation.py)
+"""«Построить → Протоны → Протонировать при pH…» (0.331.0): the ionizable groups of the structure (protonation.py)
 at the pH chosen, their protons put on and taken off as one edit, the charge changed with them. A function of
 StructureTool (self — the tool: self.w is its port)."""
 
@@ -88,7 +88,7 @@ def protonate_at_ph(self):
 
 
 def show_tautomers(self, folder=None):
-    """«Инструменты → Протоны → Таутомеры (RDKit)…» (0.334.0): the tautomers of the structure in 3D (tautomers.py),
+    """«Построить → Протоны → Таутомеры (RDKit)…» (0.334.0): the tautomers of the structure in 3D (tautomers.py),
     opened as a set of structures — each its own tab of the project, to be computed and compared (Sextant). -> the
     path of the SDF | None."""
     import tempfile

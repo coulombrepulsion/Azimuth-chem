@@ -139,5 +139,5 @@ class BatchDialog(QDialog):
         if self.binding_box is not None:
             flat = sum(1 for k in self.chosen() if k in self.flat_rows)
             self.flat_note.setText(tr(f'Плоских (2D) среди выбранных: {flat} — ион в плоский рисунок ставится плохо: '
-                                      'сначала «Геометрия → Сделать 3D (RDKit)» или поиск конформеров в Настройках.')
+                                      'сначала «Построить → Сделать 3D (RDKit)» или поиск конформеров в Настройках.')
                                    if flat and self.binding_box.isChecked() else '')

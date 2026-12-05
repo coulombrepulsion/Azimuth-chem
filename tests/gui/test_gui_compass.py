@@ -1818,7 +1818,7 @@ def test_protein_ribbon(window, app, monkeypatch):
 
 
 def test_peptide_builder(window, app, monkeypatch):
-    # «Правка → Геометрия → Построить пептид…» — a helix of the sequence; its ribbon is a helix
+    # «Построить → Построить пептид…» — a helix of the sequence; its ribbon is a helix
     errors = []
     monkeypatch.setattr(window, 'error', errors.append)
     monkeypatch.setattr(window, 'confirm_replace', lambda *a, **k: True)
@@ -1835,7 +1835,7 @@ def test_peptide_builder(window, app, monkeypatch):
 
 
 def test_coordination_builder(window, app, monkeypatch):
-    # «Правка → Геометрия → Координационный центр…» — [Co(NH3)5Cl]2+ shown, charge and multiplicity set
+    # «Построить → Координационный центр…» — [Co(NH3)5Cl]2+ shown, charge and multiplicity set
     errors, notes = [], []
     monkeypatch.setattr(window, 'error', errors.append)
     monkeypatch.setattr(window, 'notify', lambda text, ms=0: notes.append(text))
@@ -1852,7 +1852,7 @@ def test_coordination_builder(window, app, monkeypatch):
 
 
 def test_nucleic_builder(window, app, monkeypatch):
-    # «Правка → Геометрия → Построить нуклеиновую кислоту…» — d(ACGT)₂ shown; charged phosphates set the charge −6
+    # «Построить → Построить нуклеиновую кислоту…» — d(ACGT)₂ shown; charged phosphates set the charge −6
     errors, notes = [], []
     monkeypatch.setattr(window, 'error', errors.append)
     monkeypatch.setattr(window, 'notify', lambda text, ms=0: notes.append(text))
@@ -1868,7 +1868,7 @@ def test_nucleic_builder(window, app, monkeypatch):
 
 
 def test_nanotube_builder(window, app, monkeypatch):
-    # «Правка → Геометрия → Нанотрубка…» — (5, 5) × 2: 40 C and 20 H on the model, said as a metallic armchair tube;
+    # «Построить → Нанотрубка…» — (5, 5) × 2: 40 C and 20 H on the model, said as a metallic armchair tube;
     # the periodic (10, 0) opens as a crystal of 40 atoms; (2, 0) is refused
     errors, opened = [], []
     monkeypatch.setattr(window, 'error', errors.append)
@@ -2235,7 +2235,7 @@ def test_the_field_of_vtk_takes_the_theme_at_once(window, monkeypatch):
 
 
 def test_stereochemistry_report_labels_and_the_warning_of_an_edit(window, app, monkeypatch):
-    # «Инструменты → Стереохимия (R/S, E/Z)…»: the report and the centres selected; «Вид → Стереодескрипторы»: the
+    # «Инструменты → Стереохимия → Стереохимия (R/S, E/Z)…»: the report and the centres selected; «Вид → Стереодескрипторы»: the
     # labels drawn on the model; an edit that turns a centre over (a mirror image) is said in the notice
     from PySide6.QtWidgets import QTextBrowser
 
@@ -2328,7 +2328,7 @@ def test_a_new_crystal_from_its_space_group(window, app):
 
 
 def test_protonation_at_a_ph(window, app):
-    # «Инструменты → Протоны → Протонировать при pH…»: glycine drawn neutral becomes the zwitterion at 7.4 (no
+    # «Построить → Протоны → Протонировать при pH…»: glycine drawn neutral becomes the zwitterion at 7.4 (no
     # change of charge), the cation at pH 1 (+1); undone as one edit
     from modules.compass.chemistry.formats_smiles import from_smiles
 
@@ -2376,7 +2376,7 @@ def test_a_large_structure_is_drawn_as_lines(window, app, monkeypatch):
 
 
 def test_tautomers_open_as_a_set_of_structures(window, app, tmp_path, monkeypatch):
-    # «Инструменты → Протоны → Таутомеры (RDKit)…»: 2-hydroxypyridine — its tautomers in 3D opened as a set
+    # «Построить → Протоны → Таутомеры (RDKit)…»: 2-hydroxypyridine — its tautomers in 3D opened as a set
     # (2-pyridone among them); without RDKit nothing is done
     import pytest
 
@@ -2467,7 +2467,7 @@ def test_a_protein_superposed_on_another_tab(window, app):
 
 
 def test_the_surface_of_a_protein(window, app, tmp_path):
-    # 0.338.0: «Вид → Поверхность белка»: SES coloured by the hydrophobicity, then by the Coulomb potential (the
+    # 0.338.0: «Белок → Поверхность белка»: SES coloured by the hydrophobicity, then by the Coulomb potential (the
     # grid kept), SAS; the areas by residue in a report and a CSV
     from PySide6.QtWidgets import QTextBrowser
 
@@ -2492,7 +2492,8 @@ def test_the_surface_of_a_protein(window, app, tmp_path):
     tool.clear_protein_surface()
     assert window.viewer.surface is None
     titles = [a.text() for a in window.protein_surface_menu.actions()]
-    assert 'Площадь по остаткам…' in titles and 'Убрать поверхность белка' in titles
+    assert 'Убрать поверхность белка' in titles and 'Площадь по остаткам…' not in titles  # 0.344.0: in «Белок»
+    assert window.protein_areas_action.text() == 'Площадь по остаткам…'
 
 
 def test_the_nmr_predicted_by_increments(window, app):

@@ -1,4 +1,4 @@
-"""«Файл → Найти кристалл в Materials Project / OQMD…» (optimade_window.py) with a fake server: the table sorted by
+"""«Файл → Найти кристалл в Materials Project или OQMD…» (optimade_window.py) with a fake server: the table sorted by
 the distance to the hull, «только устойчивые», the CIF saved and opened in «Компас · Кристалл». The record of TiO₂
 mp-655656 is the one Materials Project gave on 2026-12-04 (tests/compass/test_optimade.py)."""
 

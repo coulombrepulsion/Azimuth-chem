@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMenu,
+    QSizePolicy,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -109,6 +110,17 @@ class SectionHeader(QFrame):
         self.menu_row.setContentsMargins(0, 0, 0, 0)
         self.menu_row.setSpacing(2)
         self.menu_buttons = []
+        # 0.344.0: the menus that do not fit (a narrow window, ten menus of Compass) go into «⋯» at the end of the row
+        self.more_menu = smooth(QMenu(self.menu_bar))
+        self.more_button = QToolButton(self.menu_bar)
+        self.more_button.setText('⋯')
+        self.more_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.more_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.more_button.setFixedHeight(26)
+        self.more_button.setMenu(self.more_menu)
+        self.more_button.hide()
+        self.menu_bar.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.menu_bar.installEventFilter(self)
         # the wordmark first (next to the logo of the panel), then the name and its icon
         for widget, space in (
             (self.mark, round(18 * S)),
@@ -117,11 +129,10 @@ class SectionHeader(QFrame):
             (self.icon, 6),
             (self.tail, round(10 * S)),
             (self.menu_rule, round(8 * S)),
-            (self.menu_bar, 0),
         ):
             row.addWidget(widget, 0, Qt.AlignmentFlag.AlignVCenter)
             row.addSpacing(space)
-        row.addStretch(1)
+        row.addWidget(self.menu_bar, 1, Qt.AlignmentFlag.AlignVCenter)  # all the width that is left
         self.colors = ('#1b2230', '#5b6474', '#2a62b8', '#d8dce3', '#ffffff')
         self.family = ''
         self.line = QFrame()  # the 1 px line under the header, full width as in the Atlas
@@ -200,6 +211,8 @@ class SectionHeader(QFrame):
             button.hide()  # at once: deleteLater() alone would paint it over the new one
             button.deleteLater()
         self.menu_buttons = []
+        while self.menu_row.count():  # «⋯» and the stretch after it: added again after the new buttons
+            self.menu_row.takeAt(0)
         ink, muted, accent, line, back = self.colors
         hover = '#232b36' if getattr(self, 'dark', False) else '#eef2f7'
         face = f"font-family: '{self.family}';" if self.family else ''
@@ -234,5 +247,41 @@ class SectionHeader(QFrame):
             MenuToggle.watch(button, menu)  # a second click on the name closes the menu
             self.menu_row.addWidget(button)
             self.menu_buttons.append(button)
+        self.more_button.setStyleSheet(style)
+        self.more_menu.setStyleSheet(sheet)
+        self.menu_row.addWidget(self.more_button)
+        self.menu_row.addStretch(1)
         self.menu_rule.setVisible(bool(menus))
         self.menu_bar.setVisible(bool(menus))
+        self.fit_menus()
+
+    def eventFilter(self, watched, event):
+        if watched is self.menu_bar and event.type() == QEvent.Type.Resize:
+            self.fit_menus()
+        return False
+
+    def fit_menus(self, width=None):
+        """The menu buttons that fit into the width of the row; the rest hidden and offered in «⋯» (as submenus, in
+        their order). -> the titles moved into «⋯»."""
+        width = self.menu_bar.width() if width is None else width
+        spacing = self.menu_row.spacing()
+        more = self.more_button.sizeHint().width() + spacing
+        sizes = [b.sizeHint().width() + spacing for b in self.menu_buttons]
+        hidden = []
+        if sum(sizes) > width:
+            used = more
+            for button, size in zip(self.menu_buttons, sizes):
+                if used + size <= width and not hidden:
+                    used += size
+                    button.show()
+                else:
+                    button.hide()
+                    hidden.append(button)
+        else:
+            for button in self.menu_buttons:
+                button.show()
+        self.more_menu.clear()
+        for button in hidden:
+            self.more_menu.addMenu(button.menu())
+        self.more_button.setVisible(bool(hidden))
+        return [b.text() for b in hidden]

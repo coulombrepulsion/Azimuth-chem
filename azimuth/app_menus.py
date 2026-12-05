@@ -115,7 +115,7 @@ def build_menus(self):
     action(edit, tr('Редактор Z-матрицы…'), lambda: self.view_tool.open_zmatrix_editor())
     action(edit, tr('Путь между структурами…'), lambda: self.compass_dialogs.path())
     self.conformers_action = action(edit, tr('Поиск конформеров…'), lambda: self.compass_dialogs.conformers())
-    action(edit, tr('Обзор / выделение'), lambda: self.select_mode(0))
+    action(edit, tr('Обзор и выделение'), lambda: self.select_mode(0))
     action(edit, tr('Связать / разорвать (Ctrl+B; на Mac также Cmd+B)'), self.toggle_bond)
     action(edit, tr('Удалить выбранные атомы (Delete)'), self.remove_atom)
     self.bond_shortcuts = []

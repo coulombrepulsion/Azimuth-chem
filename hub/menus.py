@@ -157,13 +157,11 @@ class HubMenus:
             """«Сравнение структур»: the structure from a file and its settings, then «Сравнить с вкладкой»."""
             box = studio.compare_menu
             tabs = studio.chem_menus['compare_tabs']
-            proteins = studio.chem_menus['align_tabs']  # 0.337.0: proteins by their sequences
 
             def shown():  # after the menu is filled (overlay_actions.fill_compare_menu clears it)
                 if tabs not in [a.menu() for a in box.actions()]:
                     box.addSeparator()
                     box.addMenu(tabs)
-                    box.addMenu(proteins)
 
             if not box.property('hubTabs'):
                 box.setProperty('hubTabs', True)

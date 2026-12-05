@@ -179,7 +179,7 @@ def best(method, molecule, charge, multiplicity, root, programs, cancel=None, st
         from modules.compass.chemistry import embed3d
 
         if programs.python is None:
-            raise ValueError(tr('Python с RDKit не найден — укажите его («Геометрия → Сделать 3D (RDKit)…»).'))
+            raise ValueError(tr('Python с RDKit не найден — укажите его («Построить → Сделать 3D (RDKit)…»).'))
         made = embed3d.run(programs.python, [molecule], [tuple(formal)] if formal else None,
                            step=lambda d, t: (not (cancel is not None and cancel.is_set())) and tell(d, t) is not False)
         new, ok, note = made[0]

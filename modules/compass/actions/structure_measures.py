@@ -453,7 +453,7 @@ def show_masses(self):
 
 
 def show_stereo(self):
-    """«Инструменты → Стереохимия (R/S, E/Z)…»: the stereocentres and double bonds of the structure with their CIP
+    """«Инструменты → Стереохимия → Стереохимия (R/S, E/Z)…»: the stereocentres and double bonds of the structure with their CIP
     configurations (stereo.py); their atoms selected on the model. -> Stereo | None."""
     from modules.compass.chemistry import stereo
 
@@ -476,7 +476,7 @@ def show_stereo(self):
 
 
 def invert_centre(self, index=None):
-    """«Инструменты → Обратить стереоцентр» and the menu of an atom (0.335.0): the configuration of the chosen centre
+    """«Инструменты → Стереохимия → Обратить стереоцентр» and the menu of an atom (0.335.0): the configuration of the chosen centre
     turned over (stereo.invert), the others kept; one edit. -> the new label | None."""
     from modules.compass.chemistry import stereo
 

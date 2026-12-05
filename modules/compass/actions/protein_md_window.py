@@ -1,4 +1,4 @@
-"""«Расчёт → Шаги расчёта → Анализ белка по траектории…» (0.333.0): the fluctuations of the residues (RMSF), the
+"""«Белок → Анализ белка по траектории…» (0.333.0): the fluctuations of the residues (RMSF), the
 occupancy of the hydrogen bonds, the secondary structure by DSSP and the clusters of the conformations of a protein
 along the frames of the tab (md_protein.py); the data as CSV, the plot as a picture; a cluster double-clicked shows its
 central frame.
