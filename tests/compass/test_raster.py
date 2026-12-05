@@ -257,3 +257,33 @@ def test_soft_shadows_darken_the_crevice_only():
     assert abs(int(soft[far][:3].sum()) - int(plain[far][:3].sum())) <= 6
     lone = [atoms[0]]
     assert np.array_equal(render(120, 80, lone, []), render(120, 80, lone, [], occlusion=True))
+
+
+def test_cast_shadows():
+    # 0.326.0: a point of a big ball facing the light keeps the ambient part only (0.47 of its colour after the plateau
+    # FLAT) when a small ball — or a rod — stands on its ray to the light, beside it in the picture (not over it);
+    # without casters the picture is the same byte for byte
+    import numpy as np
+
+    from modules.compass.view import raster as R
+
+    light = R.LIGHT
+    centre = np.array([60.0, 60.0, 0.0])
+    p = centre + 20.0 * light  # the point of the big ball facing the light
+    blocker = p + 14.0 * light  # on its ray to the light, 14 × 0.662 ≈ 9.3 px aside in the picture, radius 3
+    colour = (200, 100, 50)
+    big = (*centre, 20.0, colour)
+    alone = R.render(120, 120, [big], [], shadows=False)
+    assert (R.render(120, 120, [big], [], shadows=True) == alone).all()
+    x, y = int(p[0]), int(p[1])
+    lit = R.render(120, 120, [big, (*blocker, 3.0, (90, 90, 90))], [])
+    dark = R.render(120, 120, [big, (*blocker, 3.0, (90, 90, 90))], [], shadows=True)
+    level = 1.0 - (1.0 - R.AMBIENT - R.FLAT)  # the ambient part after the plateau
+    assert dark[y, x, 2] == pytest.approx(colour[0] * level, abs=1.0)  # B, G, R: R at index 2
+    assert lit[y, x, 2] > colour[0] * 0.95
+    far = centre - 20.0 * light * np.array([1, 1, -1])  # a point turned away from the blocker: not shaded
+    assert dark[int(far[1]), int(far[0])].tolist() == lit[int(far[1]), int(far[0])].tolist()
+    rod = (blocker - np.array([6.0, -6.0, 0.0]), blocker + np.array([6.0, -6.0, 0.0]), 2.0, (90, 90, 90), (90, 90, 90),
+           (0.5, 0.5))
+    shaded = R.render(120, 120, [big], [rod], shadows=True)
+    assert shaded[y, x, 2] == pytest.approx(colour[0] * level, abs=1.0)

@@ -198,6 +198,21 @@ class StructurePage:
                                            'VSEPR (медленнее для больших молекул)'))
         self.tidy_uff_action.setChecked(str(self.preferences.value('tidy_uff', 'false')).lower() in ('true', '1'))
         self.tidy_uff_action.toggled.connect(lambda on: self.preferences.setValue('tidy_uff', bool(on)))
+        # 0.326.0: MMFF94 of RDKit (a process kept running, mmff.Server) — one of the two fields, or neither
+        self.tidy_mmff_action = QAction(tr('Выравнивать по MMFF94 (RDKit)'), self)
+        self.tidy_mmff_action.setCheckable(True)
+        self.tidy_mmff_action.setToolTip(tr('При построении новые атомы выравнивает MMFF94 из RDKit — лучше UFF для '
+                                            'органики (нужен Python с RDKit; первый атом — около секунды на запуск)'))
+        self.tidy_mmff_action.setChecked(str(self.preferences.value('tidy_mmff', 'false')).lower() in ('true', '1'))
+        self.tidy_mmff_action.toggled.connect(lambda on: self.preferences.setValue('tidy_mmff', bool(on)))
+        from PySide6.QtGui import QActionGroup
+
+        self.tidy_field_group = QActionGroup(self)
+        self.tidy_field_group.setExclusionPolicy(QActionGroup.ExclusionPolicy.ExclusiveOptional)
+        for action in (self.tidy_uff_action, self.tidy_mmff_action):
+            self.tidy_field_group.addAction(action)
+        if self.tidy_uff_action.isChecked() and self.tidy_mmff_action.isChecked():
+            self.tidy_mmff_action.setChecked(False)
         # both switches as icon buttons in the structure tools, next to «Достроить водороды» and «Выровнять геометрию»
         self.tidy_live_button = iconify(
             button('', lambda: None),

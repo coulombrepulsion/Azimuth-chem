@@ -234,6 +234,19 @@ def build_menus(self):
     self.occlusion_action.setChecked(bool(_defaults.get('model_occlusion')))
     self.occlusion_action.setToolTip(tr('Впадины между атомами, внутренность колец и ниши темнее — объём модели виден '
                                         'лучше; и на сохранённых картинках. Встроенная графика, не VTK'))
+    # shadows cast by the atoms and bonds (0.326.0): a ray from every visible point to the light (raster._shadowed)
+
+    def shadows(checked):
+        _defaults.put('model_shadows', bool(checked))
+        self.viewer._model_image = None
+        self.viewer.update()
+
+    self.shadows_action = action(view, tr('Тени (трассировка лучей)'), shadows)
+    self.shadows_action.setCheckable(True)
+    self.shadows_action.setChecked(bool(_defaults.get('model_shadows')))
+    self.shadows_action.setToolTip(tr('Атомы и связи отбрасывают тени от источника света слева сверху — картинка '
+                                      'для обложки; вместе с «Мягкими тенями» объём виден лучше всего. При вращении '
+                                      'модели тени не считаются. Встроенная графика, не VTK'))
     # atoms and bonds drawn by VTK (OpenGL) — a trial next to the built-in renderer
     self.engine_action = action(view, tr('Трёхмерная графика VTK (проба)'), lambda checked: self.view_tool.set_engine(checked))
     self.engine_action.setCheckable(True)

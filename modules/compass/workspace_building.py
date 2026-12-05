@@ -323,9 +323,20 @@ def tidy_added(self, before, after):
     old = {a.position for a in before.atoms}
     new = [i for i, a in enumerate(after.atoms) if a.position not in old]
     uff_live = getattr(self, 'tidy_uff_action', None)
+    mmff_live = getattr(self, 'tidy_mmff_action', None)
     field = 'uff' if uff_live is not None and uff_live.isChecked() else 'simple'
+    python = None
+    if mmff_live is not None and mmff_live.isChecked():  # 0.326.0: MMFF94 of RDKit, a process kept running
+        from modules.compass.chemistry import embed3d
+
+        python = embed3d.find_python(getattr(self, 'preferences', None))
+        field = 'mmff' if python is not None else field
+        if python is None and not getattr(self, '_mmff_live_said', False) and hasattr(self, 'notify'):
+            self._mmff_live_said = True
+            self.notify(tr('MMFF94 при построении: Python с RDKit не найден — выравнивает простое поле. Укажите его '
+                           'один раз через «Оптимизировать (MMFF94, RDKit)».'), 8000)
     try:
-        return tidy_new(after, new, field=field)
+        return tidy_new(after, new, field=field, python=python)
     except (ValueError, IndexError):
         return after
 

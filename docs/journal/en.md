@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.326.0 — 5 December 2026
+
+### Compass
+
+- ### 0.326.0 — MMFF94 while building, and shadows
+
+New atoms can now be aligned while building by MMFF94 of RDKit — more accurate than UFF for organic molecules, and without delay: RDKit is started once. «Display» has ray-traced shadows: the atoms and bonds cast shadows, and with the soft shadows the picture is good for a cover.
+
 ## 0.325.0 — 5 December 2026
 
 ### Spectrum

@@ -99,6 +99,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
             studio.mmff_action,
             studio.tidy_live_action,
             studio.tidy_uff_action,
+            studio.tidy_mmff_action,  # 0.326.0
             None,
             'Вращать вокруг связи…',  # change by hand
             'Редактор Z-матрицы…',
@@ -149,6 +150,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         None,
         studio.scheme_menu,  # «Свой вид…» is in it (it stood here a second time)
         studio.occlusion_action,  # soft shadows of the built-in renderer
+        studio.shadows_action,  # cast shadows, ray traced (0.326.0)
         studio.engine_action,  # also in «Компас · Молекула»
     )
     tools = menu(
@@ -311,6 +313,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         None,
         studio.scheme_menu,  # «Свой вид…» is in it
         studio.occlusion_action,
+        studio.shadows_action,
         studio.engine_action,
     )
     # «Кристалл»: everything the panel buttons do; «Расчёт»: the calculation and its results

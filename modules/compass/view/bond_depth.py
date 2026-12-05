@@ -153,7 +153,8 @@ def draw_model(view, painter, points, colors):
     supersample = 1 if ratio >= 2 or fast else 2
     engine = getattr(view, 'engine', 'raster')
     occlusion = bool(defaults.get('model_occlusion'))
-    key = (width, height, supersample, tuple(spheres), tuple(rods), engine, occlusion)
+    shadows = bool(defaults.get('model_shadows')) and not fast  # not while the model turns (0.326.0)
+    key = (width, height, supersample, tuple(spheres), tuple(rods), engine, occlusion, shadows)
     cached = getattr(view, '_model_image', None)
     if cached is None or cached[0] != key:
         pixels = None
@@ -164,13 +165,14 @@ def draw_model(view, painter, points, colors):
                 pixels = vtk_model.render(width, height, spheres, rods, supersample=supersample)
             except (ImportError, RuntimeError) as exc:
                 view.engine = 'raster'  # back to the built-in renderer for this session
-                key = key[:-2] + ('raster', occlusion)
+                key = key[:-3] + ('raster', occlusion, shadows)
                 failed = getattr(view, 'engineFailed', None)
                 if failed is not None:
                     failed.emit(str(exc))
         if pixels is None:
             started = perf_counter()
-            pixels = render(width, height, spheres, rods, supersample=supersample, occlusion=occlusion)
+            pixels = render(width, height, spheres, rods, supersample=supersample, occlusion=occlusion,
+                            shadows=shadows)
             if not fast:
                 view._full_seconds = perf_counter() - started  # the cost of a full-quality frame
         image = QImage(pixels.data, width, height, 4 * width, QImage.Format.Format_ARGB32_Premultiplied).copy()

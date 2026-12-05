@@ -659,10 +659,11 @@ def clean(molecule, movable=None, steps=2000, tolerance=1e-3, method='fire'):
     return checked(Molecule(molecule.title, atoms, molecule.bonds)), step, float(e)
 
 
-def tidy_new(molecule, new, steps=600, field='simple'):
+def tidy_new(molecule, new, steps=600, field='simple', python=None):
     """The structure after an atom or a group was added (new: their indices), tidied around them; field 'uff'
     the same atoms moved by UFF (uff.optimize) instead of the simple field — the simple one if UFF cannot
-    type the structure."""
+    type the structure; field 'mmff' (0.326.0) — by MMFF94 of the RDKit of python (mmff.live, a process kept
+    running), the simple field if RDKit cannot."""
     from modules.compass.chemistry.editing import add_hydrogens
 
     n0 = len(molecule.atoms)
@@ -689,6 +690,13 @@ def tidy_new(molecule, new, steps=600, field='simple'):
         try:
             cleaned = uff.optimize(full, sorted(movable), steps=steps, tolerance=0.05).molecule
         except ValueError:
+            cleaned = None
+    if field == 'mmff' and python is not None:
+        from modules.compass.chemistry import mmff
+
+        try:
+            cleaned = mmff.live(python, full, sorted(movable))
+        except (ValueError, OSError):
             cleaned = None
     if cleaned is None:
         cleaned, _, _ = clean(full, sorted(movable), steps)

@@ -7712,5 +7712,12 @@
   "Вес, %": "Weight, %",
   "Отличие от основной": "Difference from the reference",
   " NRT (приближённо): порядки связей — {}; улучшение по сравнению с одной структурой {:.1%}.": " NRT (approximate): bond orders — {}; improvement over one structure {:.1%}.",
-  "основная": "reference"
+  "основная": "reference",
+  "Тени (трассировка лучей)": "Shadows (ray tracing)",
+  "Атомы и связи отбрасывают тени от источника света слева сверху — картинка для обложки; вместе с «Мягкими тенями» объём виден лучше всего. При вращении модели тени не считаются. Встроенная графика, не VTK": "The atoms and bonds cast shadows from the light at the upper left — a picture for a cover; with «Soft shadows» the volume shows best. While the model turns the shadows are not computed. The built-in graphics, not VTK",
+  "Выравнивать по MMFF94 (RDKit)": "Tidy with MMFF94 (RDKit)",
+  "При построении новые атомы выравнивает MMFF94 из RDKit — лучше UFF для органики (нужен Python с RDKit; первый атом — около секунды на запуск)": "While building, new atoms are aligned by MMFF94 of RDKit — better than UFF for organic molecules (a Python with RDKit is needed; the first atom takes about a second to start)",
+  "Процесс RDKit завершился.": "The RDKit process has ended.",
+  "Процесс RDKit не принял запрос: ": "The RDKit process did not take the request: ",
+  "MMFF94 при построении: Python с RDKit не найден — выравнивает простое поле. Укажите его один раз через «Оптимизировать (MMFF94, RDKit)».": "MMFF94 while building: no Python with RDKit was found — the simple field tidies. Point to it once through «Optimize (MMFF94, RDKit)»."
 }

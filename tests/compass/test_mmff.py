@@ -55,3 +55,35 @@ def test_mmff_of_rdkit():
 def test_an_unknown_variant():
     with pytest.raises(ValueError):
         mmff.optimize('python', _ethane()[0], variant='MMFF95')
+
+
+def test_mmff_while_building():
+    # 0.326.0: a process of RDKit kept running (rdkit_mmff.py --serve) — the same ethane comes back to 1.51 Å, a second
+    # request is answered by the same process; the atoms held stay; an atom without parameters is said, the process
+    # goes on; cleanup.tidy_new(field='mmff') moves the new atoms by it
+    python = embed3d.find_python(None)
+    if python is None:
+        pytest.skip('no Python with RDKit on this computer')
+    ethane, (c1, c2), side = _ethane()
+    found = mmff.live(python, ethane, range(len(ethane.atoms)), steps=500)
+    assert abs(_distance(found, c1, c2) - 1.51) < 0.02 and found.bonds == ethane.bonds
+    first = mmff.server(python)
+    moving = sorted(side - {c2})
+    held = mmff.live(python, ethane, moving)
+    assert mmff.server(python) is first and first.alive()
+    assert all(held.atoms[k].position == pytest.approx(ethane.atoms[k].position, abs=1e-4)
+               for k in range(len(ethane.atoms)) if k not in moving)
+    odd = Molecule('odd', (Atom('H', 0, 0, 0), Atom('H', 0.9, 0, 0), Atom('H', -0.9, 0, 0)), ((0, 1, 1), (0, 2, 1)))
+    with pytest.raises(ValueError, match='MMFF94'):
+        mmff.live(python, odd, (0, 1, 2))
+    assert first.alive()
+    from modules.compass.chemistry import cleanup, formats
+
+    propane = formats.from_smiles('CCC')
+    carbons = [k for k, a in enumerate(propane.atoms) if a.symbol == 'C']
+    bent = Molecule('propane', tuple(Atom(a.symbol, a.x + (0.4 if k == carbons[2] else 0.0), a.y, a.z)
+                                     for k, a in enumerate(propane.atoms)), propane.bonds)
+    tidy = cleanup.tidy_new(bent, [carbons[2]], field='mmff', python=python)
+    assert abs(_distance(tidy, carbons[1], carbons[2]) - 1.52) < 0.03
+    first.close()
+    assert mmff.server(python) is not first and mmff.server(python).alive()  # started again when it died

@@ -94,6 +94,8 @@ KEYS = {
     'bond_metal_dashed': (bool, True, None),
     # «Отображение → Мягкие тени» (0.308.0): ambient occlusion of the built-in renderer (raster.OCCLUSION)
     'model_occlusion': (bool, False, None),
+    # «Отображение → Тени (трассировка лучей)» (0.326.0): shadows cast by the atoms and bonds (raster.SHADOW_LIFT)
+    'model_shadows': (bool, False, None),
     'bond_long_factor': (float, 1.12, (1.02, 1.6)),  # «much longer»: d > this × (r1 + r2), covalent radii
     'hbond_color': (str, '', COLOR),  # the hydrogen bonds on the model ('' — the blue of the theme)
     'hbond_width': (float, 1.6, (0.5, 6.0)),  # px

@@ -19,10 +19,16 @@
     highlight; a thin darker contour where the depth jumps between objects (one object passes
     in front of another), none where a rod meets its own atom.
     Antialiasing: supersampling by an integer factor, box-filtered with premultiplied alpha.
+    Cast shadows (0.326.0, «Тени (трассировка лучей)»; shadows=True): from every point an object wins a ray goes to
+    the light, P + t L (t > 0, P lifted by SHADOW_LIFT along its normal); if it meets a sphere (|P + tL − c|² = r²)
+    or a rod (the same with the components across its axis, 0 ≤ u ≤ 1 along it) the point keeps the ambient part
+    only — no diffuse light, no highlight. Every atom and bond, also off the picture, casts. The edge of a shadow is
+    smoothed by the supersampling, as the silhouettes.
 §3 APPLICATIONS
     modules/compass/view/viewer.py draws the image under labels, measurements and selection marks.
 §4 CONTRACT
-    render(width, height, spheres, rods, supersample=1, outline=True) -> uint8 array (height, width, 4)
+    render(width, height, spheres, rods, supersample=1, outline=True, occlusion=False, shadows=False) -> uint8 array
+    (height, width, 4)
         premultiplied B, G, R, A (the byte order of QImage.Format_ARGB32_Premultiplied on
         little-endian machines). Coordinates in output pixels; y grows downwards; z grows
         towards the viewer, in the same pixel units as x and y.
@@ -59,6 +65,7 @@ DIFFUSE = (1.0 - AMBIENT) / LIGHT[2]  # I = 1 exactly for a surface facing the v
 SPECULAR, SHININESS = 0.55, 60
 FLAT = 0.05  # |I - 1| below this shows the exact element colour (the middle of a rod, as before)
 CONTOUR = 0.62  # brightness kept on a contour pixel
+SHADOW_LIFT = 0.5  # supersampled pixels a point is lifted along its normal before its ray to the light
 CONTOUR_STEP = 1.5  # depth jump (in supersampled pixels, relative to the nearer radius) that draws a contour
 
 
@@ -103,7 +110,7 @@ OCCLUSION = 0.55
 OCCLUSION_REACH = 3.0
 
 
-def render(width, height, spheres, rods, supersample=1, outline=True, occlusion=False):
+def render(width, height, spheres, rods, supersample=1, outline=True, occlusion=False, shadows=False):
     ss = int(supersample)
     if type(width) is not int or type(height) is not int or width < 1 or height < 1 or ss < 1:
         raise ValueError('render: width, height and supersample must be positive integers')
@@ -117,6 +124,12 @@ def render(width, height, spheres, rods, supersample=1, outline=True, occlusion=
     occluders = None
     if occlusion and spheres:  # every atom, also those off the picture, can shade a point on it
         occluders = np.array([(x * ss, y * ss, z * ss, r * ss) for x, y, z, r, _ in spheres], dtype=np.float64)
+    casters = None
+    if shadows:  # every atom and bond casts (§2)
+        balls = np.array([(x * ss, y * ss, z * ss, r * ss) for x, y, z, r, _ in spheres if r > 0], dtype=np.float64)
+        sticks = [(np.asarray(a, np.float64) * ss, np.asarray(b, np.float64) * ss, rho * ss)
+                  for a, b, rho, *_ in rods if rho > 0]
+        casters = (balls.reshape(-1, 4), sticks)
     # Work only inside the union of the boxes, aligned to whole output pixels, in bands of rows
     # (BAND_PIXELS supersampled pixels at most) so that large pictures need bounded memory.
     X0 = max(0, (min(b[0] for _, b, _ in items) - 1) // ss * ss)
@@ -128,7 +141,7 @@ def render(width, height, spheres, rods, supersample=1, outline=True, occlusion=
         y1 = min(Y1, y0 + rows)
         r0, r1 = max(0, y0 - ss), min(H, y1 + ss)  # margin rows: contours across band edges
         band = [item for item in items if item[1][2] < r1 and item[1][3] > r0]
-        rgb, alpha = _shade(band, ss, X0, X1, r0, r1, outline, occluders)
+        rgb, alpha = _shade(band, ss, X0, X1, r0, r1, outline, occluders, casters)
         rgb, alpha = rgb[y0 - r0 : y1 - r0], alpha[y0 - r0 : y1 - r0]
         if ss > 1:  # the box filter as a sum of strided views — 2.5x faster than mean over a 5-D reshape
             rgb, alpha = _box(rgb, ss), _box(alpha, ss)
@@ -194,7 +207,43 @@ def _occlusion(points, normals, occluders, centre, reach, own=None):
     return 1.0 - OCCLUSION * (1.0 - np.exp(-total))
 
 
-def _shade(items, ss, X0, X1, Y0, Y1, outline, occluders=None):
+def _shadowed(points, casters):
+    """True for the points whose ray to the light meets an atom or a bond of casters (balls (x, y, z, r), sticks
+    [(a, b, rho)]) — §2."""
+    light = LIGHT.astype(np.float64)
+    hit = np.zeros(len(points), bool)
+    balls, sticks = casters
+    for x, y, z, r in balls:
+        oc = points - (x, y, z)
+        b = oc @ light
+        c = np.einsum('ij,ij->i', oc, oc) - r * r
+        disc = b * b - c
+        far = -b + np.sqrt(np.clip(disc, 0.0, None))
+        hit |= (disc > 0) & (far > 0) & (c > 0)  # c ≤ 0: the point is in the atom — a bond entering it, not shaded by it
+    for a, b_, rho in sticks:
+        axis = b_ - a
+        length = float(np.linalg.norm(axis))
+        if length < 1e-9:
+            continue
+        k = axis / length
+        d = light - (light @ k) * k
+        qa = float(d @ d)
+        if qa < 1e-12:
+            continue  # a bond along the light: its atoms cast its shadow
+        w = points - a
+        along = w @ k
+        w_perp = w - along[:, None] * k
+        qb = w_perp @ d
+        qc = np.einsum('ij,ij->i', w_perp, w_perp) - rho * rho
+        disc = qb * qb - qa * qc
+        root = np.sqrt(np.clip(disc, 0.0, None))
+        for t in ((-qb - root) / qa, (-qb + root) / qa):
+            u = along + t * (light @ k)
+            hit |= (disc > 0) & (t > 0) & (u >= 0) & (u <= length) & (qc > 0)
+    return hit
+
+
+def _shade(items, ss, X0, X1, Y0, Y1, outline, occluders=None, casters=None):
     """Depth test and shading of the supersampled rectangle [X0, X1) x [Y0, Y1); returns (rgb, alpha).
 
     Colours are computed per object for the pixels it wins, not for the whole
@@ -274,6 +323,12 @@ def _shade(items, ss, X0, X1, Y0, Y1, outline, occluders=None):
         normal = n[win].astype(np.float32)
         base = np.asarray(colours if np.ndim(colours) == 1 else colours[win], np.float32)
         lambert = np.clip(normal @ light, 0.0, None)
+        lit = None
+        if casters is not None:  # cast shadows: a ray to the light from the point lifted off its surface
+            points = np.stack([cols + X0 + 0.5, rows + Y0 + 0.5, zz[win]], axis=-1).astype(np.float64)
+            points += SHADOW_LIFT * ss * normal.astype(np.float64)
+            lit = ~_shadowed(points, casters)
+            lambert = lambert * lit
         shade = AMBIENT + DIFFUSE * lambert - 1.0
         shade = np.sign(shade) * np.maximum(np.abs(shade) - FLAT, 0.0)  # plateau: the element colour itself
         colour = base * (1.0 + shade)[..., None]
@@ -290,7 +345,8 @@ def _shade(items, ss, X0, X1, Y0, Y1, outline, occluders=None):
             if factor is not None:
                 colour = colour * factor[:, None].astype(np.float32)
         if kind == 'r':  # the highlight: rods only, atoms are matte
-            colour = colour + (255.0 * (SPECULAR * np.clip(normal @ half, 0.0, None) ** SHININESS))[..., None]
+            spot = 255.0 * (SPECULAR * np.clip(normal @ half, 0.0, None) ** SHININESS)
+            colour = colour + (spot if lit is None else spot * lit)[..., None]
         depth[rows, cols] = zz[win]
         rgb[rows, cols] = colour
         owner[rows, cols] = oid
