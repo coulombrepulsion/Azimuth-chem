@@ -7933,5 +7933,19 @@
   "гидрофобность": "hydrophobicity",
   "ккал/(моль·e)": "kcal/(mol·e)",
   "неполярная (атомы C): {:.0f} Å² ({:.0f} %); полярная: {:.0f} Å² ({:.0f} %)": "apolar (C atoms): {:.0f} Å² ({:.0f} %); polar: {:.0f} Å² ({:.0f} %)",
-  "остатков: {}; открытых (больше 25 % своей площади): {}; спрятанных (меньше 5 %): {}": "residues: {}; exposed (over 25 % of their area): {}; buried (under 5 %): {}"
+  "остатков: {}; открытых (больше 25 % своей площади): {}; спрятанных (меньше 5 %): {}": "residues: {}; exposed (over 25 % of their area): {}; buried (under 5 %): {}",
+  "¹H, м.д. (CDCl₃):": "¹H, ppm (CDCl₃):",
+  "¹³C, м.д. (CDCl₃):": "¹³C, ppm (CDCl₃):",
+  "Аддитивные инкременты (Pretsch; Грант — Пол; Паскуаль — Мейер — Симон). На сдвигах в CDCl₃ из Fulmer и др. (2010) средняя ошибка «по инкрементам» — около 2 м.д. для ¹³C и 0,1 м.д. для ¹H; «грубая оценка» (несколько групп на одном атоме, группа вне таблиц) может ошибаться на 10 м.д. и больше. OH и NH не предсказываются. Чтобы сравнить с расчётом: Спектр → ЯМР → «Сравнить с экспериментом…» → «по инкрементам (оценка)».": "Additive increments (Pretsch; Grant–Paul; Pascual–Meier–Simon). On the shifts in CDCl₃ of Fulmer et al. (2010) the mean error «by increments» is about 2 ppm for ¹³C and 0.1 ppm for ¹H; a «rough estimate» (several groups on one atom, a group outside the tables) may be off by 10 ppm or more. OH and NH are not predicted. To compare with a calculation: Spectrum → NMR → «Compare with experiment…» → «by increments (estimate)».",
+  "В структуре нет атомов C и H при углероде — предсказывать нечего.": "The structure has no C atoms and no H on carbon — nothing to predict.",
+  "В структуре нет атомов H — добавьте водороды: без них порядки связей не определить.": "The structure has no H atoms — add hydrogens: without them the bond orders cannot be told.",
+  "Предсказать ЯМР ¹³C и ¹H…": "Predict ¹³C and ¹H NMR…",
+  "Сдвиги для сравнения — опыт ({}) по растворителю или оценка по инкрементам:": "Shifts to compare — experiment ({}) by solvent, or the estimate by increments:",
+  "Структура слишком велика для предсказания ЯМР по инкрементам ({} атомов).": "The structure is too large for the NMR prediction by increments ({} atoms).",
+  "Химические сдвиги по аддитивным инкрементам (Pretsch), без расчёта: первая оценка спектра и опора для сравнения с квантовым расчётом в Спектре": "Chemical shifts by additive increments (Pretsch), without a calculation: a first idea of the spectrum and a reference to compare with a quantum calculation in Spectrum",
+  "ЯМР по инкрементам": "NMR by increments",
+  "грубая оценка": "rough estimate",
+  "по инкрементам": "by increments",
+  "по инкрементам (оценка)": "by increments (estimate)",
+  "типичное значение класса": "typical value of the class"
 }

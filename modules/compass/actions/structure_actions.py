@@ -280,6 +280,9 @@ class StructureTool:
              tip='Выделенный центр R ⇄ S: центр и его наименьший заместитель — зеркально через плоскость трёх других')
         make('stereo', 'Стереохимия (R/S, E/Z)…', self.show_stereo,
              tip='Стереоцентры R/S и двойные связи E/Z по правилам CIP из геометрии модели; атомы выделяются')
+        make('nmr_predict', 'Предсказать ЯМР ¹³C и ¹H…', self.show_nmr_prediction,
+             tip='Химические сдвиги по аддитивным инкрементам (Pretsch), без расчёта: первая оценка спектра и '
+                 'опора для сравнения с квантовым расчётом в Спектре')
         make('series', 'Таблица соединений проекта…', self.show_series,
              tip='Молекулы проекта строками: масса, энергии, дескрипторы, поиск подструктуры и похожих, '
                  'отбор условиями, график, CSV')
@@ -700,6 +703,7 @@ class StructureTool:
     show_descriptors = _measures.show_descriptors
     show_bond_lengths = _measures.show_bond_lengths
     show_stereo = _measures.show_stereo
+    show_nmr_prediction = _measures.show_nmr_prediction
     invert_centre = _measures.invert_centre  # 0.335.0
     select_by_rule = _rules.select_by_rule  # 0.328.0: the language of selection
     select_residues = _rules.select_residues

@@ -2493,3 +2493,18 @@ def test_the_surface_of_a_protein(window, app, tmp_path):
     assert window.viewer.surface is None
     titles = [a.text() for a in window.protein_surface_menu.actions()]
     assert 'Площадь по остаткам…' in titles and 'Убрать поверхность белка' in titles
+
+
+def test_the_nmr_predicted_by_increments(window, app):
+    # 0.339.0: «Инструменты → Предсказать ЯМР ¹³C и ¹H…» — the report of the shifts of ethyl acetate by increments
+    from PySide6.QtWidgets import QTextBrowser
+
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    window.load_molecule(from_smiles('CC(=O)OCC'))
+    found = window.structure_tool.show_nmr_prediction()
+    assert sorted(round(s.value, 1) for s in found.carbon.values()) == [13.3, 20.3, 63.3, 171.0]
+    text = window._report_box.findChild(QTextBrowser).toPlainText()
+    assert '171.0' in text and 'типичное значение класса' in text and 'Fulmer' in text
+    window._report_box.close()
+    assert 'Предсказать ЯМР ¹³C и ¹H…' in [a.text() for a in window.chem_actions.values()]

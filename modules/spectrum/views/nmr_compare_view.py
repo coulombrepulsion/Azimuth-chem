@@ -124,7 +124,7 @@ class NMRCompareDialog(QDialog):
         lay.addWidget(hint)
         self.known = known
         table_row = QHBoxLayout()
-        self.solvent_label = label(tr('Опыт из таблицы ({}), растворитель:').format(
+        self.solvent_label = label(tr('Сдвиги для сравнения — опыт ({}) по растворителю или оценка по инкрементам:').format(
             'Fulmer et al., Organometallics 2010'), 'subtitle')
         table_row.addWidget(self.solvent_label)
         self.solvent = QComboBox()

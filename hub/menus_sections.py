@@ -171,6 +171,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['bond_lengths'],  # the geometry against the CSD (Allen 1987)
         acts['stereo'],  # R/S and E/Z (0.327.0)
         acts['invert_centre'],  # R ⇄ S (0.335.0)
+        acts['nmr_predict'],  # ¹³C and ¹H by increments (0.339.0)
         acts['descriptors'],
         acts['series'],  # the table of a series (0.329.0)
         None,

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.339.0 — 5 December 2026
+
+### Compass and Spectrum
+
+- ### 0.339.0 — NMR by increments
+
+Compass predicts ¹³C and ¹H NMR spectra without a calculation — by additive increments, as the tables of Pretsch: «Tools → Predict ¹³C and ¹H NMR…». In Spectrum this estimate can be set against a quantum calculation in «Compare with experiment…», even when no measured spectrum is at hand.
+
 ## 0.338.0 — 5 December 2026
 
 ### Compass

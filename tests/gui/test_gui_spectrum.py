@@ -1295,6 +1295,11 @@ def test_nmr_conformers_dialog(window, app, tmp_path):
     assert sorted(p.exp for p in compare.found[0]) == [17.47, 58.05] and 'D2O' in panel.measured['C']
     compare.text.setPlainText('C1 60.0')  # typed over: kept, and the next window opens with it, not with the table
     assert panel.compare(show=False).text.toPlainText() == 'C1 60.0'
+    # 0.339.0: the last item — the shifts by increments (nmr_predict) on the atoms of the calculation
+    compare.solvent.setCurrentText('по инкрементам (оценка)')
+    compare.take_table()
+    assert '# по инкрементам' in compare.text.toPlainText()
+    assert sorted(round(p.exp, 1) for p in compare.found[0]) == [16.9, 55.8]
 
 
 def test_methods_dialog(window, app, tmp_path):

@@ -297,6 +297,7 @@
 - `modules/compass/chemistry/molecular_size.py` — The size of a molecule: the van der Waals volume, the surface areas, the effective diameter.
 - `modules/compass/chemistry/names.py` — Names of common molecules for the Compass status line.
 - `modules/compass/chemistry/nanotube.py` — Carbon nanotubes by their chiral indices (n, m): «Правка → Геометрия → Нанотрубка…».
+- `modules/compass/chemistry/nmr_predict.py` — ¹³C and ¹H chemical shifts predicted without a calculation — by additive increments, as the tables of Pretsch and the «predict NMR» of drawing programs; for a first idea of a spectrum and to compare with a quantum calculation.
 - `modules/compass/chemistry/nucleic.py` — Nucleic acids built from a sequence: «Правка → Построить нуклеиновую кислоту…» — DNA as the B form, RNA as the A form, one strand or the double helix with its complementary strand.
 - `modules/compass/chemistry/optics.py` — The optical properties of a crystal of Quantum ESPRESSO (qe_inputs.OPTICS_TASK): ε₁(ω), ε₂(ω) of epsilon.x, the check of their scale by ε∞ of ph.x, n, k, the absorption and the reflectivity.
 - `modules/compass/chemistry/optimade.py` — Calculated crystal structures from Materials Project and OQMD — the search through OPTIMADE and the CIF of an entry.

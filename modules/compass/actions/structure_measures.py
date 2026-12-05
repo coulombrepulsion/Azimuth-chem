@@ -500,3 +500,43 @@ def invert_centre(self, index=None):
                                           turned=True)
     self.w.viewer.set_selection([index])
     return after
+
+
+def show_nmr_prediction(self):
+    """«Инструменты → Предсказать ЯМР ¹³C и ¹H…» (0.339.0): the shifts by increments (nmr_predict.py) in a report, with
+    a CSV. -> Prediction | None."""
+    from modules.compass.chemistry import nmr_predict
+
+    molecule = self.w.molecule
+    if not molecule.atoms:
+        return None
+    if len(molecule.atoms) > 2000:
+        self.w.notify(tr('Структура слишком велика для предсказания ЯМР по инкрементам ({} атомов).').format(
+            len(molecule.atoms)))
+        return None
+    if not any(a.symbol == 'H' for a in molecule.atoms):
+        self.w.notify(tr('В структуре нет атомов H — добавьте водороды: без них порядки связей не определить.'), 8000)
+        return None
+    try:
+        found = nmr_predict.of_molecule(molecule)
+    except (ValueError, IndexError) as exc:
+        self.w.error(exc)
+        return None
+    if not found.carbon and not found.hydrogen:
+        self.w.notify(tr('В структуре нет атомов C и H при углероде — предсказывать нечего.'), 8000)
+        return found
+    self._report(tr('ЯМР по инкрементам'), nmr_predict.text(found),
+                 [(tr('Сохранить CSV…'), lambda: _save_prediction(self.w.widget, found, molecule.title))])
+    return found
+
+
+def _save_prediction(parent, found, name):
+    from PySide6.QtWidgets import QFileDialog
+
+    from modules.compass.chemistry import nmr_predict
+
+    path, _ = QFileDialog.getSaveFileName(parent, tr('Сохранить таблицу'), (name or 'nmr') + '_nmr.csv', 'CSV (*.csv)')
+    if path:
+        with open(path, 'w', encoding='utf-8-sig', newline='') as handle:
+            handle.write(nmr_predict.csv_text(found))
+    return path or None
