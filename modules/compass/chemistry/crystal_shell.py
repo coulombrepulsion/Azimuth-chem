@@ -32,7 +32,7 @@
 §5 PROCEDURES - below.
 §6 NOTES
     A crystal without separate molecules (a salt, a metal, a framework) has no shell: ValueError with a sentence.
-    The model is limited by azimuth.core.MAX_ATOMS (ValueError).
+    The model is limited by azimuth.core.MAX_BUILT (ValueError).
 §7 TESTS
     tests/compass/test_crystal_shell.py.
 §8' ROBUSTNESS / ERRORS
@@ -126,7 +126,7 @@ def locate(crystal, points, factor=None, w=None):
 def shell(crystal, centre=None, radius=4.0, vdw=False, factor=None):
     import numpy as np
 
-    from azimuth.core import MAX_ATOMS, Atom, Molecule
+    from azimuth.core import MAX_BUILT, Atom, Molecule
 
     w = cs.walk(crystal, factor)
     groups = {c: members for c, members in _groups(w).items() if not w.periods[c]}
@@ -189,8 +189,8 @@ def shell(crystal, centre=None, radius=4.0, vdw=False, factor=None):
     for c, t in centres + [(n.component, n.translation) for n in found]:
         for f, i in zip(whole[c] + np.array(t), groups[c]):
             atoms.append(Atom(w.atoms[i][0], *crystal.cell.cartesian([float(x) for x in f])))
-    if len(atoms) > MAX_ATOMS:
-        raise ValueError(tr('Получится {} атомов — больше {}. Уменьшите радиус оболочки.').format(len(atoms), MAX_ATOMS))
+    if len(atoms) > MAX_BUILT:
+        raise ValueError(tr('Получится {} атомов — больше {}. Уменьшите радиус оболочки.').format(len(atoms), MAX_BUILT))
     title = f'{crystal.title or "crystal"} ' + tr('молекулярная оболочка')
     count = sum(len(groups[c]) for c, _ in centres)
     return Shell(Molecule(title, tuple(atoms), None), count, tuple(found), tuple(centres))

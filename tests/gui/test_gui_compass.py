@@ -2345,3 +2345,31 @@ def test_protonation_at_a_ph(window, app):
     assert box.chosen()
     assert window.molecule.formula == 'C2H6NO2' and window.charge.value() == 1
     box.close()
+
+
+def test_a_large_structure_is_drawn_as_lines(window, app, monkeypatch):
+    # 0.332.0: from LINES_FROM atoms the model is lines (no spheres, labels or hydrogen bonds) with a note
+    from PySide6.QtGui import QColor
+
+    from azimuth.core import Atom, Molecule
+    from modules.compass.view import viewer_paint
+
+    atoms = []
+    for k in range(4):
+        atoms += [Atom('O', 3.1 * k, 0, 0), Atom('H', 3.1 * k + 0.96, 0, 0), Atom('H', 3.1 * k - 0.24, 0.93, 0)]
+    atoms.append(Atom('Na', 0, 5, 0))  # no bonds: a dot
+    window.load_molecule(Molecule('water', tuple(atoms)))
+    called = []
+    monkeypatch.setattr(viewer_paint, 'draw_model', lambda *a: called.append('spheres'))
+    window.viewer.resize(500, 400)
+    window.viewer.grab()
+    assert called == ['spheres']
+    monkeypatch.setattr(viewer_paint, 'LINES_FROM', 10)
+    called.clear()
+    picture = window.viewer.grab().toImage()
+    assert called == [] and viewer_paint.is_big(window.viewer)
+    oxygen = QColor(window.viewer.palette['O'])
+    reddish = [(x, y) for x in range(500) for y in range(400)
+               if abs(picture.pixelColor(x, y).red() - oxygen.red()) < 8
+               and abs(picture.pixelColor(x, y).green() - oxygen.green()) < 8]
+    assert reddish  # the O ends of the bonds drawn as lines in the colour of O

@@ -23,7 +23,7 @@
     copies closer than MERGE (A, minimum image) to an earlier atom are the same atom (a special position).
     build(crystal, n=(1, 1, 1), faces=False): the cell content translated by i, j, k (0 <= i < n1, ...);
     with faces also the atoms on the far faces, edges and corners of the block (fractional coordinate
-    within FACE of 0 is repeated at n); refused beyond MAX_ATOMS atoms.
+    within FACE of 0 is repeated at n); refused beyond MAX_BUILT atoms.
 §3 APPLICATIONS
     modules/compass/actions/crystal_actions.py (opening a CIF, the «Кристалл» window, the cell in the viewer).
 §4 SPECIFICATION
@@ -57,7 +57,7 @@ from azimuth.i18n import tr
 
 MERGE = 0.05
 FACE = 1e-4
-from azimuth.core import MAX_ATOMS  # the atoms of one structure (was 500 here)
+from azimuth.core import MAX_BUILT  # the atoms of a block of cells (0.332.0: the limit of the builders, 2000)
 
 
 @lru_cache(maxsize=1024)
@@ -620,8 +620,8 @@ def build(crystal, n=(1, 1, 1), faces=False):
     for symbol, f in points:
         key = tuple(round(x, 6) for x in f)
         unique.setdefault(key, (symbol, f))
-    if len(unique) > MAX_ATOMS:
-        raise ValueError(tr(f'Получится {len(unique)} атомов — больше {MAX_ATOMS}. Уменьшите число ячеек.'))
+    if len(unique) > MAX_BUILT:
+        raise ValueError(tr(f'Получится {len(unique)} атомов — больше {MAX_BUILT}. Уменьшите число ячеек.'))
     atoms = tuple(Atom(s, *crystal.cell.cartesian(f)) for s, f in unique.values())
     formula = Molecule('', tuple(Atom(s, 0, 0, 0) for s, *_ in content)).formula
     title = f'{crystal.title or "crystal"} {formula} {n[0]}x{n[1]}x{n[2]}'

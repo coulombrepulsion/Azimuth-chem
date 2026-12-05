@@ -74,7 +74,7 @@ def from_smiles(text, quick=False):
                 'Не удалось разобрать SMILES. Поддерживаются органические атомы, ветви, циклы, ароматика и [атомы] в скобках.'
             )
         ) from None
-    from azimuth.core import MAX_ATOMS
+    from azimuth.core import MAX_BUILT as MAX_ATOMS  # 0.332.0: a structure built from SMILES — the old limit
 
     if len(symbols) > (MAX_ATOMS if quick else 300):  # the full search is too slow above 300 atoms
         raise ValueError(tr('SMILES: слишком большая молекула для этой версии.'))

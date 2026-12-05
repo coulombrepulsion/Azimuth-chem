@@ -346,10 +346,21 @@ class CoordinateTool:
     def table_molecule(self):
         if self.w.table.rowCount() == 0:
             return Molecule(self.w.molecule.title, (), ())
+        table = self.w.table  # 0.332.0: once, not through the port for every cell (200 thousand atoms: 18 million calls)
+        item, bohr = table.item, self.w._coordinate_bohr
+        # 0.332.0: the table changes only through table_changed (an edit of a cell, a structure loaded): its version
+        # names what was read — one load of 200 thousand atoms read the table ten times
+        key = (getattr(self, '_table_version', 0), table.rowCount(), bool(bohr))
+        kept = getattr(self, '_table_read', None)
+        if kept is not None and kept[0] == key:
+            return replace(kept[1], title=self.w.molecule.title, bonds=self.w.molecule.bonds)
         rows = []
-        for i in range(self.w.table.rowCount()):
-            cells = [self.w.table.item(i, j).text().strip() if self.w.table.item(i, j) else '' for j in range(4)]
-            if self.w._coordinate_bohr:
+        for i in range(table.rowCount()):
+            cells = []
+            for j in range(4):
+                cell = item(i, j)
+                cells.append(cell.text().strip() if cell is not None else '')
+            if bohr:
                 cells[1:] = [str(float(v) * BOHR) for v in cells[1:]]
             rows.append(' '.join(cells))
         text = f'{len(rows)}\n{self.w.molecule.title}\n' + '\n'.join(rows)
@@ -361,9 +372,11 @@ class CoordinateTool:
         else:
             molecule = read_xyz(text)
             self._last_table = (text, molecule)
+        self._table_read = (key, molecule)
         return replace(molecule, title=self.w.molecule.title, bonds=self.w.molecule.bonds)
 
     def table_changed(self, *args):
+        self._table_version = getattr(self, '_table_version', 0) + 1  # what table_molecule read is old now
         self.w.dirty = True
         try:
             from modules.compass.chemistry.selection import carried

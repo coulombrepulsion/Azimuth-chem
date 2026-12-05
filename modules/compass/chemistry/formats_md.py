@@ -27,7 +27,7 @@
 
 import re
 
-from azimuth.core import Atom, Molecule
+from azimuth.core import Atom, AtomInfo, Molecule
 from azimuth.i18n import tr
 from modules.compass.chemistry.formats_common import _symbol
 from modules.compass.chemistry.formats_outputs import Step, Trajectory
@@ -57,9 +57,27 @@ def _gro_element(residue, name):
     return _symbol(letters[:1] or 'X')
 
 
+def _gro_residues(body):
+    """The residues of the atom lines of a .gro frame (0.332.0): number (columns 1–5), name (6–10), atom (11–15); no
+    chains in GROMACS; HETATM — a residue not of a protein or a nucleic acid."""
+    from modules.compass.chemistry.formats import AMINO, NUCLEIC
+
+    out = []
+    for line in body:
+        residue = line[5:10].strip()
+        try:
+            number = int(line[0:5])
+        except ValueError:
+            number = 0
+        out.append(AtomInfo(line[10:15].strip(), residue, '', number, '',
+                            residue.upper() not in AMINO and residue.upper() not in NUCLEIC))
+    return tuple(out)
+
+
 def read_gro_frames(text):
     lines = text.replace('\r', '').split('\n')
     frames, k = [], 0
+    residues = None
     while k + 1 < len(lines) and lines[k].strip():
         title = lines[k].strip()
         try:
@@ -79,7 +97,9 @@ def read_gro_frames(text):
         time = re.search(r't=\s*(-?[\d.]+(?:[eE][-+]?\d+)?)', title)
         sides = [float(x) for x in lines[k + 2 + n].split()]
         box = tuple(10 * x for x in sides[:3]) if len(sides) == 3 or (len(sides) == 9 and not any(sides[3:])) else None
-        frames.append((Molecule(title, atoms, None), float(time.group(1)) if time else None, box))
+        if residues is None:
+            residues = _gro_residues(body)  # the same atoms in every frame
+        frames.append((Molecule(title, atoms, None, residues), float(time.group(1)) if time else None, box))
         k += n + 3
     if not frames:
         raise ValueError(tr('В файле нет атомов.'))

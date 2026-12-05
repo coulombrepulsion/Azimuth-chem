@@ -9,7 +9,6 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPen
 
 from modules.compass.chemistry.builder import connections
-from modules.compass.chemistry.geometry_tools import dot, sub
 from azimuth.i18n import tr
 from modules.compass.chemistry.molecular_size import BONDI as VDW_ALL
 from modules.compass.view import viewer_surface as _surface
@@ -401,19 +400,30 @@ class ViewerDrawing:
                 if atoms[h].symbol == 'H' and atoms[d].symbol in ('N', 'O', 'F'):
                     donor[h] = d
         bonded = {(min(i, j), max(i, j)) for i, j, _ in bonds}
-        found = []
-        for h, d in donor.items():
-            for a, atom in enumerate(atoms):
-                if a in (h, d) or atom.symbol not in ('N', 'O', 'F') or (min(a, h), max(a, h)) in bonded:
-                    continue
-                r = dist(atoms[h].position, atom.position)
-                if 1.5 <= r <= 2.5:
-                    u = sub(atoms[d].position, atoms[h].position)
-                    v = sub(atom.position, atoms[h].position)
-                    c = dot(u, v) / sqrt(dot(u, u) * dot(v, v))
-                    if c < cos(radians(120)):
-                        found.append((h, a))
-        return found
+        if not donor:
+            return []
+        # 0.332.0: the acceptors near each H by numpy cells (core.close_pairs) — the loop over all pairs took 25 s for
+        # 10 thousand atoms of water; the pairs in the order of the loop (by H, then by acceptor)
+        import numpy as np
+
+        from azimuth.core import close_pairs
+
+        hs = np.array(sorted(donor), dtype=np.int64)
+        acceptors = np.array([k for k, atom in enumerate(atoms) if atom.symbol in ('N', 'O', 'F')], dtype=np.int64)
+        if not len(acceptors):
+            return []
+        xyz = np.array([atom.position for atom in atoms], dtype=float)
+        ih, ia = close_pairs(xyz[hs], xyz[acceptors], 2.5)
+        h, a = hs[ih], acceptors[ia]
+        d = np.array([donor[k] for k in h.tolist()], dtype=np.int64)
+        keep = (a != h) & (a != d)
+        h, a, d = h[keep], a[keep], d[keep]
+        v = xyz[a] - xyz[h]
+        r = np.linalg.norm(v, axis=1)
+        u = xyz[d] - xyz[h]
+        c = (u * v).sum(axis=1) / np.maximum(np.linalg.norm(u, axis=1) * r, 1e-12)
+        keep = (r >= 1.5) & (r <= 2.5) & (c < cos(radians(120)))
+        return [(int(x), int(y)) for x, y in zip(h[keep], a[keep]) if (min(x, y), max(x, y)) not in bonded]
 
     def draw_hbonds(self, p):
         from azimuth import defaults

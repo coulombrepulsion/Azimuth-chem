@@ -108,7 +108,7 @@ def test_rock_salt_cell_with_faces_and_a_block():
     m = cr.build(c, (1, 1, 1), faces=True)
     assert sum(a.symbol == 'Na' for a in m.atoms) == 14 and sum(a.symbol == 'Cl' for a in m.atoms) == 13
     assert len(cr.build(c, (2, 2, 2)).atoms) == 64
-    assert len(cr.build(c, (5, 5, 5)).atoms) == 1000  # the limit is MAX_ATOMS = 2000 (was 500)
+    assert len(cr.build(c, (5, 5, 5)).atoms) == 1000  # the limit is MAX_BUILT = 2000 (MAX_ATOMS before 0.332.0)
     with pytest.raises(ValueError):
         cr.build(c, (7, 7, 7))  # 2744 atoms
 

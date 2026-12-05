@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.332.0 — 5 December 2026
+
+### Compass
+
+- ### 0.332.0 — Large structures
+
+Compass opens a protein in water: up to 250 000 atoms instead of 2000. From 30 thousand atoms the model is drawn as lines — 200 thousand atoms turn at half a second a frame, and a selection «within 5 of ligand» takes a fraction of a second. On the way, hydrogen bonds and labels on large models became tens of times faster.
+
 ## 0.331.0 — 5 December 2026
 
 ### Compass

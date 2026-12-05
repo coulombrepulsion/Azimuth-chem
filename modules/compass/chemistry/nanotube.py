@@ -29,7 +29,7 @@
     tests/compass/test_nanotube.py.
 §8' ROBUSTNESS / ERRORS
     ValueError: n < 3 (thinner than 2 Å — no tube), m < 0, m > n (the same tube as (m, n) mirrored), n > 30, cells
-    outside 1–40, vacuum outside 0–50 Å, or the tube above MAX_ATOMS atoms.
+    outside 1–40, vacuum outside 0–50 Å, or the tube above MAX_BUILT atoms.
 """
 
 from dataclasses import dataclass
@@ -102,7 +102,7 @@ def _rolled(n, m, cells, bond):
 
 
 def build(n, m, cells=4, hydrogens=True, bond=CC):
-    from azimuth.core import MAX_ATOMS, Atom, Molecule
+    from azimuth.core import MAX_BUILT, Atom, Molecule
 
     _check(n, m, cells)
     xyz, radius, length = _rolled(n, m, cells, bond)
@@ -125,8 +125,8 @@ def build(n, m, cells=4, hydrogens=True, bond=CC):
             out -= radial * (out @ radial)  # on the surface of the cylinder
             out /= np.linalg.norm(out)
             atoms.append(Atom('H', *map(float, xyz[i] + CH * out)))
-    if len(atoms) > MAX_ATOMS:
-        raise ValueError(tr('Получится {} атомов — больше {}. Уменьшите число периодов.').format(len(atoms), MAX_ATOMS))
+    if len(atoms) > MAX_BUILT:
+        raise ValueError(tr('Получится {} атомов — больше {}. Уменьшите число периодов.').format(len(atoms), MAX_BUILT))
     kind = info(n, m, bond).kind
     return Molecule(f'CNT ({n},{m}) {kind} × {cells}', tuple(atoms), None)
 

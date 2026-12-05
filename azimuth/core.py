@@ -85,7 +85,8 @@ class Molecule:
             raise ValueError(tr(f'Электронов: {n}. Проверьте чётность мультиплетности ({multiplicity}).'))
 
 
-MAX_ATOMS = 2000  # atoms of one structure (was 500); the searches below are by cells, not over all pairs
+MAX_ATOMS = 250_000  # atoms of one structure (0.332.0: was 2000 — a protein in water); the searches by cells, not pairs
+MAX_BUILT = 2000  # atoms a builder of Compass makes (a shell of a crystal, a nanotube): the old limit kept for them
 
 
 def near_pairs(positions, cutoff, strict=False):
@@ -94,6 +95,18 @@ def near_pairs(positions, cutoff, strict=False):
     density instead of n²/2 distances (2000 atoms: 2 million)."""
     if cutoff <= 0 or len(positions) < 2:
         return []
+    if len(positions) > 3000:  # 0.332.0: numpy cells (close_pairs) — the loop below took seconds for 200 thousand atoms
+        import numpy as np
+
+        points = np.asarray(positions, dtype=float)
+        ia, ib = close_pairs(points, points, cutoff)
+        keep = ib < ia
+        ia, ib = ia[keep], ib[keep]
+        if strict:
+            d = np.sqrt(((points[ia] - points[ib]) ** 2).sum(axis=1))
+            ia, ib = ia[d < cutoff], ib[d < cutoff]
+        order = np.lexsort((ib, ia))
+        return [(int(j), int(i)) for i, j in zip(ia[order], ib[order])]
     size = cutoff
     cells = {}
     for i, p in enumerate(positions):
@@ -111,6 +124,51 @@ def near_pairs(positions, cutoff, strict=False):
                                 found.append((j, i))
     found.sort(key=lambda pair: (pair[1], pair[0]))
     return found
+
+
+def close_pairs(a, b, cutoff):
+    """(ia, ib) — numpy arrays of the pairs of a point of a (N × 3) and a point of b (M × 3) at most cutoff apart, by
+    the cells of the cutoff size (0.332.0: 200 thousand atoms in about a second, where near_pairs loops in Python);
+    sorted by ia, then ib."""
+    import numpy as np
+
+    a = np.asarray(a, dtype=float).reshape(-1, 3)
+    b = np.asarray(b, dtype=float).reshape(-1, 3)
+    empty = (np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64))
+    if cutoff <= 0 or not len(a) or not len(b):
+        return empty
+    low = np.minimum(a.min(axis=0), b.min(axis=0))
+    ca = np.floor((a - low) / cutoff).astype(np.int64) + 1
+    cb = np.floor((b - low) / cutoff).astype(np.int64) + 1
+    size = np.maximum(ca.max(axis=0), cb.max(axis=0)) + 2
+
+    def key(c):
+        return (c[:, 0] * size[1] + c[:, 1]) * size[2] + c[:, 2]
+
+    kb = key(cb)
+    order = np.argsort(kb, kind='stable')
+    sorted_keys = kb[order]
+    found_a, found_b = [], []
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                ka = key(ca + np.array([dx, dy, dz]))
+                start = np.searchsorted(sorted_keys, ka, 'left')
+                counts = np.searchsorted(sorted_keys, ka, 'right') - start
+                total = int(counts.sum())
+                if not total:
+                    continue
+                ia = np.repeat(np.arange(len(a)), counts)
+                offsets = np.arange(total) - np.repeat(np.cumsum(counts) - counts, counts)
+                ib = order[np.repeat(start, counts) + offsets]
+                near = ((a[ia] - b[ib]) ** 2).sum(axis=1) <= cutoff * cutoff
+                found_a.append(ia[near])
+                found_b.append(ib[near])
+    if not found_a:
+        return empty
+    ia, ib = np.concatenate(found_a), np.concatenate(found_b)
+    sort = np.lexsort((ib, ia))
+    return ia[sort], ib[sort]
 
 
 def xyz_symbol(text):

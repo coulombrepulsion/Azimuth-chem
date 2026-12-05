@@ -9,6 +9,7 @@ import time
 from math import hypot
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QColor, QPainter, QPen, QFont
+from azimuth.i18n import tr
 from modules.compass.view.bond_depth import draw_model
 
 
@@ -94,8 +95,54 @@ def _paint(self, event):
     if under is None:
         return
     points, shown = under
-    draw_model(self, p, points, self.palette)  # spheres and bonds, per-pixel depth
+    if is_big(self):
+        draw_lines(self, p, points)  # 0.332.0: tens of thousands of atoms — lines, not spheres
+    else:
+        draw_model(self, p, points, self.palette)  # spheres and bonds, per-pixel depth
     self._paint_over(p, points, shown)
+
+
+LINES_FROM = 30_000  # atoms from which the model is drawn as lines (0.332.0)
+
+
+def is_big(self):
+    return bool(self.molecule) and len(self.molecule.atoms) >= LINES_FROM
+
+
+def draw_lines(self, p, points):
+    """The simplified model of a large structure (a protein in water, 30–250 thousand atoms): each bond as two
+    lines in the colours of its atoms, an atom without bonds as a dot, all drawn by QPainter in a few calls (the
+    spheres took 10 s a frame for 200 thousand atoms, VTK 15 s); a note in the corner says so."""
+    from PySide6.QtCore import QLineF
+
+    colors = self.palette
+    atoms = self.molecule.atoms
+    hidden = self.hidden_atoms()
+    groups, bonded = {}, set()
+    for i, j, _ in self.drawn_bonds(hidden):
+        a, b = points[i][0], points[j][0]
+        middle = (a + b) / 2
+        groups.setdefault(colors.get(atoms[i].symbol, '#9c80b7'), []).append(QLineF(a, middle))
+        groups.setdefault(colors.get(atoms[j].symbol, '#9c80b7'), []).append(QLineF(middle, b))
+        bonded.add(i)
+        bonded.add(j)
+    p.save()
+    p.setRenderHint(QPainter.RenderHint.Antialiasing, False)
+    for color, lines in groups.items():
+        p.setPen(QPen(QColor(color), 1.6))
+        p.drawLines(lines)
+    lone = {}
+    for k, atom in enumerate(atoms):
+        if k not in bonded and k not in hidden:
+            lone.setdefault(colors.get(atom.symbol, '#9c80b7'), []).append(points[k][0])
+    for color, dots in lone.items():
+        p.setPen(QPen(QColor(color), 4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        p.drawPoints(dots)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    p.setPen(QColor('#8b97a6'))
+    p.drawText(12, self.height() - 12, tr('{} атомов — упрощённое изображение линиями').format(
+        f'{len(atoms):,}'.replace(',', ' ')))
+    p.restore()
 
 
 def _paint_under(self, p):
@@ -129,7 +176,7 @@ def _paint_under(self, p):
         self.draw_ellipsoids(p)
     if self.ghost is not None and self.molecule and self.molecule.atoms:
         self.draw_ghost(p)
-    if self.show_hbonds and self.molecule and self.molecule.atoms:
+    if self.show_hbonds and self.molecule and self.molecule.atoms and not is_big(self):
         self.draw_hbonds(p)
     if self.found_contacts and self.molecule and self.molecule.atoms:
         self.draw_aim_contacts(p)
@@ -184,7 +231,8 @@ def _paint_over(self, p, points, shown):
 
     grow = defaults.get('label_scale')  # «Стиль подписей…»
     chosen = set(self.selected)
-    labelled = [i for i in range(len(atoms)) if i not in hidden and (not self.labels_selected_only or i in chosen)]
+    labelled = [] if is_big(self) else [i for i in range(len(atoms)) if i not in hidden and
+                                         (not self.labels_selected_only or i in chosen)]
     covers = self.label_covers(points, radii, labelled) if labelled else {}  # once per frame
     self._label_style = label_style(self)  # the style once for the labels of this frame
     try:
@@ -227,11 +275,18 @@ def _draw_labels(self, p, points, radii, labelled, covers, atoms, grow):
         p.restore()
 
 
+LABEL_CROWD = 2000  # labels: with more atoms the ones too small to hold their text are left out (0.332.0)
+LABEL_SMALLEST = 4.0  # px, the radius of an atom too small for its label
+
+
 def _draw_label_loop(self, p, points, radii, labelled, covers, atoms, grow):
+    crowd = len(labelled) > LABEL_CROWD
     for i in sorted(labelled, key=lambda i: points[i][1]):
         atom = atoms[i]
         point = points[i][0]
         r = radii[i]
+        if crowd and r < LABEL_SMALLEST and not self.custom_labels.get(i):
+            continue  # 200 thousand atoms: 41 s of label_clip for labels no one can read
         clip = self.label_clip(i, points, radii, covers)
         if clip is not None and clip.isEmpty():
             continue  # entirely behind nearer atoms
