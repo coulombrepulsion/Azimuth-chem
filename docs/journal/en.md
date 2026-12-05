@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.328.0 — 5 December 2026
+
+### Compass
+
+- ### 0.328.0 — Residues, chains and selection by rule
+
+Compass now keeps the residues and chains of proteins and nucleic acids from a PDB file. «Edit → Selection → Select by rule…» selects with a rule: «chain A and resi 10-50», «byres within 4 of ligand», «backbone», «water» — the words of PyMOL. A right click on an atom names its residue and selects the whole residue or chain.
+
 ## 0.327.0 — 5 December 2026
 
 ### Compass

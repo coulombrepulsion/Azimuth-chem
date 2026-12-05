@@ -2264,3 +2264,38 @@ def test_stereochemistry_report_labels_and_the_warning_of_an_edit(window, app, m
     monkeypatch.setattr(window, 'notify', lambda text, ms=8000: said.append(text))
     window.model_menu_tool.edit_structure(chfclbr(-1.0), 'Оптимизировано.')
     assert said and '⚠ Конфигурация изменилась: C1' in said[-1] and said[-1].startswith('Оптимизировано.')
+
+
+def test_selection_by_rule_and_residues_of_a_pdb(window, app):
+    # «Правка → Выделение → Выделить по условию…» on crambin: the count as typed, «Выделить», «Добавить к
+    # выделению»; «Выделить остатки целиком»; the menu of an atom names its residue; an edit keeps the residues
+    from dataclasses import replace
+    from pathlib import Path
+
+    from modules.compass.chemistry.formats import read_pdb
+
+    root = Path(__file__).resolve().parents[1]
+    window.load_molecule(read_pdb((root / 'data' / 'protein' / '1crn.pdb').read_text()))
+    assert len(window.molecule.residues) == 327
+    assert window.chem_actions['select_rule'].text() == 'Выделить по условию…'
+    box = window.structure_tool.select_by_rule()
+    box.edit.setText('цепь A и остатки 10–12 и остов')
+    assert box.count.text() == 'Атомов: 12, остатков: 3'
+    box.apply.click()
+    assert len(window.viewer.selected) == 12
+    box.edit.setText('атом SG')
+    box.add.click()
+    assert len(window.viewer.selected) == 18
+    box.edit.setText('летучие мыши')
+    assert box.count.text().startswith('Не понятно')
+    box.close()
+    window.viewer.set_selection([1])
+    assert len(window.structure_tool.select_residues()) == 7  # Thr1
+    menu = window.model_menu_tool.atom_menu(1)
+    texts = [a.text() for a in menu.actions()]
+    assert texts[0] == 'C2 · A:Thr1 CA' and 'Выделить остаток A:Thr1' in texts and 'Выделить цепь A' in texts
+    menu.close()
+    moved = replace(window.molecule, atoms=tuple(replace(a, x=a.x + 0.5) for a in window.molecule.atoms),
+                    residues=None)
+    window.model_menu_tool.edit_structure(moved)
+    assert window.molecule.residues is not None and window.molecule.residues[1].name == 'CA'

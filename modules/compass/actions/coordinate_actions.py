@@ -366,7 +366,9 @@ class CoordinateTool:
     def table_changed(self, *args):
         self.w.dirty = True
         try:
-            molecule = self.table_molecule()
+            from modules.compass.chemistry.selection import carried
+
+            molecule = carried(self.w.molecule, self.table_molecule())  # residues and chains (0.328.0)
             if not self.w._loading:
                 molecule = self.w.retitled(molecule)
             if not self.w._loading and molecule != self.w.molecule:

@@ -1,6 +1,6 @@
 """Chemistry data and validation; no GUI or external calculation dependencies."""
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field, replace
 from math import isfinite, dist
 import json
 import re
@@ -35,10 +35,28 @@ class Atom:
 
 
 @dataclass(frozen=True)
+class AtomInfo:
+    """What a PDB file says of an atom (0.328.0): its name, residue, chain, residue number, insertion code, HETATM."""
+    name: str
+    residue: str
+    chain: str
+    number: int
+    insertion: str = ''
+    hetero: bool = False
+
+    @property
+    def key(self):
+        return (self.chain, self.number, self.insertion, self.residue)
+
+
+@dataclass(frozen=True)
 class Molecule:
     title: str
     atoms: tuple[Atom, ...]
     bonds: tuple[tuple[int, int, int], ...] | None = None
+    # the AtomInfo of each atom (None for an atom without), or None — a structure not from a PDB file (0.328.0);
+    # not compared: two structures are equal by their atoms and bonds
+    residues: tuple | None = field(default=None, compare=False, repr=False)
 
     @property
     def formula(self):
@@ -705,6 +723,9 @@ def project_text(molecule, calculation, constraints=(), labels=None):
         data['constraints'] = [[k, list(a)] for k, a in validate_constraints(constraints, len(molecule.atoms))]
     if labels:  # own labels of atoms; older versions ignore the key
         data['labels'] = {str(i): str(t) for i, t in sorted(labels.items()) if 0 <= i < len(molecule.atoms) and t}
+    if molecule.residues and len(molecule.residues) == len(molecule.atoms):  # 0.328.0; older versions ignore it
+        data['residues'] = [None if a is None else [a.name, a.residue, a.chain, a.number, a.insertion, a.hetero]
+                            for a in molecule.residues]
     return json.dumps(data, ensure_ascii=False, indent=2)
 
 
@@ -744,6 +765,11 @@ def read_project(text):
         if data.get('bonds') is not None:
             bonds = validate_bonds(data['bonds'], len(mol.atoms))
             mol = Molecule(mol.title, mol.atoms, bonds)
+        raw = data.get('residues')
+        if isinstance(raw, list) and len(raw) == len(mol.atoms):  # 0.328.0
+            mol = replace(mol, residues=tuple(
+                None if r is None else AtomInfo(str(r[0]), str(r[1]), str(r[2]), int(r[3]), str(r[4]), bool(r[5]))
+                for r in raw))
         calc = Calculation(**data['calculation'])
         calc.validate_settings()
         return mol, calc

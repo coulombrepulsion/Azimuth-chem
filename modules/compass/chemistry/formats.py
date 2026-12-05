@@ -437,7 +437,11 @@ def read_pdb(text):
             else:  # long bonds (metals) of CONECT kept, with its orders
                 found.update(listed)
                 bonds = [(i, j, o) for (i, j), o in sorted(found.items())]
-    return _molecule(title or 'PDB', atoms, bonds)
+    molecule = _molecule(title or 'PDB', atoms, bonds)
+    from modules.compass.chemistry.selection import pdb_atoms  # 0.328.0: residues and chains kept
+
+    info = pdb_atoms(text)
+    return replace(molecule, residues=info) if len(info) == len(molecule.atoms) and info else molecule
 
 
 def pdb_element(line, tag='ATOM'):
@@ -497,13 +501,33 @@ def pdb_labels(text):
     return labels
 
 
+def _pdb_name(name, symbol):
+    """An atom name in columns 13–16: one of a one-letter element and under 4 characters starts in column 14."""
+    return f' {name:<3}' if len(symbol) == 1 and len(name) < 4 else f'{name:<4}'[:4]
+
+
 def write_pdb(molecule, bonds):
-    rows = ''.join(
-        f'HETATM{k + 1:5d} {a.symbol + str(k + 1):<4} MOL A   1    {a.x:8.3f}{a.y:8.3f}{a.z:8.3f}  1.00  0.00          {a.symbol:>2}\n'
-        for k, a in enumerate(molecule.atoms)
-    )
+    """PDB: the residues, chains and atom names of the structure when it has them (Molecule.residues, 0.328.0),
+    else every atom HETATM of the residue MOL 1; CONECT — the bonds (with residues: only those of HETATM atoms and of
+    atoms without a residue — the standard residues are bonded by their names)."""
+    info = molecule.residues if molecule.residues and len(molecule.residues) == len(molecule.atoms) else None
+    rows = []
+    for k, a in enumerate(molecule.atoms):
+        r = info[k] if info else None
+        if r is None:
+            rows.append(f'HETATM{k + 1:5d} {a.symbol + str(k + 1):<4} MOL A   1    {a.x:8.3f}{a.y:8.3f}{a.z:8.3f}  1.00'
+                        f'  0.00          {a.symbol:>2}\n')
+        else:
+            tag = 'HETATM' if r.hetero else 'ATOM  '
+            rows.append(f'{tag}{k + 1:5d} {_pdb_name(r.name, a.symbol)} {r.residue[:3]:>3} {(r.chain or " ")[:1]}'
+                        f'{r.number % 10000:4d}{(r.insertion or " ")[:1]}   {a.x:8.3f}{a.y:8.3f}{a.z:8.3f}  1.00  0.00'
+                        f'          {a.symbol.upper():>2}\n')
+    rows = ''.join(rows)
+    plain = (lambda k: True) if info is None else (lambda k: info[k] is None or info[k].hetero)
     links = {}
     for i, j, o in bonds:
+        if not (plain(i) or plain(j)):
+            continue
         for a, b in ((i, j), (j, i)):
             links.setdefault(a, []).extend([b] * (2 if o == 2 else 3 if o == 3 else 1))
     conect = ''.join(

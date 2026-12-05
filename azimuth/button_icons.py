@@ -729,6 +729,9 @@ TEXT_ICONS = {
     'Закрыть остальные вкладки': 'tabs-close',
     'Очистить': 'clear-tab',
     'Выделить молекулу целиком': 'select-molecule',
+    'Выделить': 'select-all',  # «Выделить по условию…» (0.328.0)
+    'Добавить к выделению': 'select-grow',
+    'Похожие на выбранную': 'select-molecule',  # the table of a series (0.329.0)
     'Выделенные атомы — первыми': 'order-selected',
     'Водороды — после своих атомов': 'order-hydrogens',
     'Удалить все связи': 'bonds-clear',

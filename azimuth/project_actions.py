@@ -562,6 +562,10 @@ class ProjectActions(ProjectNavigation):
                     molecule, name = raw[:2]
                     formal = tuple(raw[2]) if len(raw) > 2 else ()
                     filled = molecule if input_state else self.opening_tool.opened_with_hydrogens(molecule, formal)[0]
+                    if filled is not molecule:  # the residues of a PDB through the hydrogens added (0.328.0)
+                        from modules.compass.chemistry.selection import carried
+
+                        filled = carried(molecule, filled)
                     state = input_state or self.opening_tool.state_of_file(filled, formal)
                     charge, spin = state if state is not None else guess_state(filled)[:2]
                     formal += (0,) * (len(filled.atoms) - len(formal))

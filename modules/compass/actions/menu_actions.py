@@ -153,6 +153,12 @@ class ModelMenuTool:
         menu.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         menu.setWindowFlags(menu.windowFlags() | Qt.WindowType.FramelessWindowHint)
         head = menu.addAction(f'{atom.symbol}{index + 1}')
+        if self.w.molecule.residues:  # «C12 · A:Ala3 CB» — the atom in its residue (0.328.0)
+            from modules.compass.chemistry.selection import describe
+
+            place = describe(self.w.molecule.residues, index)
+            if place:
+                head.setText(f'{atom.symbol}{index + 1} · {place}')
         head.setEnabled(False)
         elements = menu.addMenu(tr('Сменить элемент'))
         for symbol in ('H', 'C', 'N', 'O', 'F', 'P', 'S', 'Cl', 'Br', 'I'):
@@ -201,6 +207,18 @@ class ModelMenuTool:
             own.setChecked(bool(now) and not known)
             own.triggered.connect(lambda checked=False: self.w.structure_tool.own_isotope_mass(targets))
         menu.addAction(tr('Выделить фрагмент (всё связанное)')).triggered.connect(lambda: self.w.selection_tool.select_fragment(index))
+        if self.w.molecule.residues:  # 0.328.0: a structure of a PDB — its residue, its chain
+            from modules.compass.chemistry import selection as _sel
+
+            info = self.w.molecule.residues[index] if index < len(self.w.molecule.residues) else None
+            if info is not None:
+                residue = _sel.describe(self.w.molecule.residues, index).rsplit(' ', 1)[0]
+                menu.addAction(tr('Выделить остаток {}').format(residue)).triggered.connect(
+                    lambda: self.w.viewer.set_selection(_sel.residue_of(self.w.molecule.residues, index)))
+                if info.chain:
+                    menu.addAction(tr('Выделить цепь {}').format(info.chain)).triggered.connect(
+                        lambda: self.w.viewer.set_selection(_sel.select(f'chain {info.chain}', self.w.molecule,
+                                                                        self.w.molecule.residues)))
         menu.addAction(tr(f'Цвет элемента {atom.symbol}…')).triggered.connect(
             lambda: self.w.scheme_tool.set_element_color(atom.symbol)
         )  # display schemes

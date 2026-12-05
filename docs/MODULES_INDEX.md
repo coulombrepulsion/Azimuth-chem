@@ -202,6 +202,7 @@
 - `modules/compass/actions/scheme_actions.py` — Compass: «Вид → Схема отображения» — ready looks, the user's own, element colours.
 - `modules/compass/actions/script_actions.py` — «Инструменты → Скрипты Python» of Compass: the user's own scripts in Python run on the structure of the tab.
 - `modules/compass/actions/selection_actions.py` — Compass: selection, copy/paste and mirroring of atoms (moved from workspace.py).
+- `modules/compass/actions/selection_dialog.py` — «Правка → Выделение → Выделить по условию…» and «Выделить остатки целиком» (0.328.0): the language of modules/compass/chemistry/selection.py on the structure of Compass. Functions of StructureTool (self — the tool: self.w is its port).
 - `modules/compass/actions/setting_window.py` — «Кристалл → Установка ячейки…»: the cell of the crystal in another setting of its group or as the reduced cell (crystal_setting) — the crystal shown again in the cell chosen.
 - `modules/compass/actions/shell_window.py` — «Кристалл → Молекулярная оболочка…»: a molecule of the crystal and all the molecules near it (crystal_shell), as «Molecular Shell» of Mercury.
 - `modules/compass/actions/structure_actions.py` — Compass: the actions of the Chemcraft-like menus that Compass did not have.
@@ -304,6 +305,7 @@
 - `modules/compass/chemistry/rdkit_embed.py` — Run by a Python with RDKit (not imported by Azimuth): 3D coordinates for the records of an SDF.
 - `modules/compass/chemistry/rdkit_mmff.py` — Run by a Python with RDKit (not imported by Azimuth): MMFF94 (or MMFF94s) minimum of the first record of an SDF.
 - `modules/compass/chemistry/reaction_path.py` — A path between two structures of the same atoms: linear and IDPP interpolation.
+- `modules/compass/chemistry/selection.py` — Residues, chains and atom names of a structure (PDB) and the language of selection: «цепь A и остатки 10–50», «в 5 Å от лиганда», «остов», «вода», «не водороды» — and the same words of PyMOL («chain A and resi 10-50», «within 5 of ligand…
 - `modules/compass/chemistry/space_group_symbol.py` — What the Hermann–Mauguin symbol of a space group says, part by part, and the Bravais lattice.
 - `modules/compass/chemistry/space_groups.py` — The 230 space groups in their 530 settings: operations from a symbol.
 - `modules/compass/chemistry/step_tools.py` — The steps of a calculation and its normal modes as data — «Job tools» of Chemcraft for Compass.

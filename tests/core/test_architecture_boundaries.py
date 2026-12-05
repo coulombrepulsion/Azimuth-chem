@@ -34,7 +34,7 @@ PROTECTED_FILES = (
     'modules/sextant/ssh.py', 'modules/sextant/inputs.py', 'modules/sextant/batch.py', 'modules/sextant/history.py',
     'modules/sextant/remote.py', 'modules/compass/constraints.py', 'azimuth/headless.py', 'azimuth/headless_server.py', 'azimuth/headless_crystal.py', 'modules/sextant/qe_local.py', 'azimuth/files.py',
     'azimuth/handbook.py', 'modules/sextant/gromacs_inputs.py', 'modules/sextant/gromacs_results.py',
-    'modules/compass/chemistry/stereo.py',
+    'modules/compass/chemistry/stereo.py', 'modules/compass/chemistry/selection.py',
 )
 EXCEPTIONS = {
     # file: reason

@@ -68,7 +68,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         browse,
         menu('Выделение', studio.select_all_action, studio.select_none_action, studio.invert_action,
              studio.element_select_menu, None, acts['expand'], acts['whole'],
-             acts['select_numbers'], acts['select_box']),
+             acts['select_numbers'], acts['select_box'], None, acts['select_rule'], acts['select_residues']),
         menu(
             'Атомы, фрагменты и молекулы',
             'Добавить атом…',

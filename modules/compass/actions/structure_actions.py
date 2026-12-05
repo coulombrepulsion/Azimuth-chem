@@ -53,6 +53,7 @@ from modules.compass.chemistry import structure_tools as st
 from modules.compass.actions import structure_styles as _styles
 from modules.compass.actions import structure_editing as _editing
 from modules.compass.actions import structure_measures as _measures
+from modules.compass.actions import selection_dialog as _rules
 
 
 class StructureTool:
@@ -120,6 +121,10 @@ class StructureTool:
         make('expand', 'Расширить выделение на шаг', self.expand_selection, 'Ctrl+]',
              tip='Добавить к выделенным атомам связанных с ними соседей')
         make('select_numbers', 'Выделить по номерам…', self.select_by_numbers)
+        make('select_rule', 'Выделить по условию…', self.select_by_rule, 'Ctrl+Shift+F',
+             tip='Цепь, остатки, атомы, расстояние: «цепь A и остатки 10–50», «в 5 Å от лиганда», «остов», «вода»')
+        make('select_residues', 'Выделить остатки целиком', self.select_residues,
+             tip='Добавить к выделенным атомам все атомы их остатков (структура из PDB)')
         make('select_box', 'Выделить в диапазоне координат…', self.select_in_box)
         # «Правка» → «Атомы и связи»
         make('set_element', 'Сделать выделенные атомы элементом…', self.set_selected_element)
@@ -677,6 +682,8 @@ class StructureTool:
     show_descriptors = _measures.show_descriptors
     show_bond_lengths = _measures.show_bond_lengths
     show_stereo = _measures.show_stereo
+    select_by_rule = _rules.select_by_rule  # 0.328.0: the language of selection
+    select_residues = _rules.select_residues
 
     def fill_compare_tabs(self, menu):
         """«Сравнить с вкладкой»: the other tabs with a structure; one of them overlaid on the model with its RMSD."""

@@ -803,7 +803,9 @@ class CompassWorkspace(
         return formula
 
     def load_molecule(self, molecule, record=True, preserve_view=False, selection=()):
-        molecule = self.retitled(molecule)
+        from modules.compass.chemistry.selection import carried
+
+        molecule = carried(self.molecule, self.retitled(molecule))  # residues and chains through an edit (0.328.0)
         kind_before = bool(self.molecule.atoms)  # an empty project gets the icon of a molecule
         if getattr(self.viewer, 'pinned', None) and [a.symbol for a in molecule.atoms] != [
             a.symbol for a in self.molecule.atoms
