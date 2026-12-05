@@ -14,16 +14,22 @@
     in PATH). The lines «[azimuth] <stage>» of run.sh move the stage shown; the output goes into the log (the last
     LOG_LINES lines). At the end (code 0) the result of the folder (gromacs_results.folder_result) is summed up —
     the averages with block errors — and drawn: one quantity of md_energy.xvg against the time (a combo box chooses
-    it); «Открыть результат» opens md.log as a result (0.322.0, modules/spectrum/readers/gromacs.py): the trajectory
-    md_whole.xtc (its atoms from md_whole.gro beside) in the steps drawer of Compass, the plots in the tab «МД» of
-    Spectrum. «Остановить» kills the run (the folder stays). A folder of an earlier run is opened by «Открыть папку
+    it). 0.324.0 (the owner: «2 кнопки — открыть спектр с графиком и открыть анимацию в самом компасе после расчета»;
+    «кнопку сворачивания окна во время расчета, как с xtb и поиском конформеров»; «остановить расчет можно только
+    нажатием остановить, а не закрытием окна»): the plots are in Spectrum only — «Графики в Спектре» opens md.log of the
+    run as a result there, on the tab «МД» (modules/spectrum/readers/gromacs.py); «Анимация в Компасе» opens it in
+    Compass: the trajectory md_whole.xtc (its atoms from md_whole.gro beside) in the steps drawer. «Свернуть» hides
+    the window while the run goes on: the run is on the board of the long work (azimuth/activities.py, key ACTIVITY),
+    whose sign in the left panel opens the window again; the ✕ of the window does the same while it runs — only
+    «Остановить» stops it. «Остановить» kills the run (the folder stays). A folder of an earlier run is opened by «Открыть папку
     расчёта…»: its result read the same way.
 §4 SPECIFICATION
     GromacsWindow(parent, gmx=None, open_trajectory=None, root=None, structure='', acpype=None, tab_molecule=None):
     system (QComboBox 'water' | 'protein' | 'molecule' — tab_molecule() gives it, charge its net charge), structure (the PDB file; set_structure(path)), margin, salt; settings() -> gromacs_inputs.Settings;
-    start() -> folder | None; stop(); stage (QLabel), log (QPlainTextEdit), summary (QLabel), plot (SeriesPlot),
-    quantity (QComboBox), process (QProcess | None), folder (Path | None), finished_code; show_folder(folder) -> bool;
-    open_trajectory_of_run() -> bool. SeriesPlot: set_series(time, values, title). STAGE_NAMES, FOLDER.
+    start() -> folder | None; stop(); stage (QLabel), log (QPlainTextEdit), summary (QLabel), away_button, plots_button, animation_button,
+    process (QProcess | None), folder (Path | None), finished_code; show_folder(folder) -> bool;
+    open_animation() -> bool, open_plots() -> bool; put_away(), reopen(); running() -> bool. STAGE_NAMES, FOLDER,
+    ACTIVITY. GromacsWindow(..., open_trajectory=<open in Compass>, open_plots=<open in Spectrum>).
 §7 TESTS tests/gui/test_gromacs_window.py (a fake gmx that writes the files of a run; the xvg of a real one).
 §8' ROBUSTNESS
     No gmx: said in the window, «Запустить» off (Windows: no build of GROMACS). A run that fails: its code and the
@@ -41,7 +47,6 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QFileDialog, 
 
 from azimuth.i18n import tr
 from azimuth.ui import button, help_button, label
-from modules.spectrum.views.md_view import SeriesPlot
 
 FOLDER = 'GROMACS'
 LOG_LINES = 400
@@ -62,14 +67,17 @@ HELP = ('Классическая молекулярная динамика в G
 
 
 class GromacsWindow(QDialog):
+    ACTIVITY = 'gromacs'  # its key on the board of the long work (azimuth/activities.py)
+
     def __init__(self, parent=None, gmx=None, open_trajectory=None, root=None, structure='', acpype=None,
-                 tab_molecule=None):
+                 tab_molecule=None, open_plots=None):
         super().__init__(parent)
         from modules.sextant import gromacs_inputs as gi
 
         self.setWindowTitle(tr('Молекулярная динамика (GROMACS)'))
         self.gmx = Path(gmx) if gmx else None
-        self.open_trajectory = open_trajectory
+        self.open_trajectory = open_trajectory  # (path) -> None: md.log or a trajectory in Compass
+        self.open_plots = open_plots  # (path) -> None: md.log in Spectrum, the tab «МД»
         self.acpype = Path(acpype) if acpype else None
         self.tab_molecule = tab_molecule
         self.root = Path(root) if root else None
@@ -132,12 +140,18 @@ class GromacsWindow(QDialog):
         self.start_button = button(tr('Запустить'), self.start)
         self.stop_button = button(tr('Остановить'), self.stop)
         self.stop_button.setEnabled(False)
-        self.trajectory_button = button(tr('Открыть результат'), self.open_trajectory_of_run)
-        self.trajectory_button.setToolTip(tr('md.log расчёта: траектория — в панели шагов Компаса, графики энергии, '
-                                             'температуры, давления, плотности и RMSD — во вкладке «МД» Спектра'))
-        self.trajectory_button.setEnabled(False)
-        for widget in (self.start_button, self.stop_button, self.trajectory_button,
-                       button(tr('Открыть папку расчёта…'), self.choose_folder)):
+        self.away_button = button(tr('Свернуть'), self.put_away)
+        self.away_button.setToolTip(tr('Скрыть окно — расчёт продолжится; значок в левой панели вернёт окно'))
+        self.away_button.setEnabled(False)
+        self.plots_button = button(tr('Графики в Спектре'), self.open_plots_of_run)
+        self.plots_button.setToolTip(tr('Энергии, температура, давление, плотность и RMSD по времени — вкладка «МД» '
+                                        'Спектра'))
+        self.animation_button = button(tr('Анимация в Компасе'), self.open_animation)
+        self.animation_button.setToolTip(tr('Траектория в панели шагов Компаса: проигрывание, видео MP4'))
+        for widget in (self.plots_button, self.animation_button):
+            widget.setEnabled(False)
+        for widget in (self.start_button, self.stop_button, self.away_button, self.plots_button,
+                       self.animation_button, button(tr('Открыть папку расчёта…'), self.choose_folder)):
             buttons.addWidget(widget)
         buttons.addStretch(1)
         lay.addLayout(buttons)
@@ -148,19 +162,10 @@ class GromacsWindow(QDialog):
         self.summary.setWordWrap(True)
         self.summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
         lay.addWidget(self.summary)
-        row = QHBoxLayout()
-        row.addWidget(QLabel(tr('График:')))
-        self.quantity = QComboBox()
-        self.quantity.currentIndexChanged.connect(lambda *_: self.draw())
-        row.addWidget(self.quantity, 1)
-        lay.addLayout(row)
-        self.plot = SeriesPlot()
-        lay.addWidget(self.plot, 1)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(LOG_LINES)
-        self.log.setMaximumHeight(140)
-        lay.addWidget(self.log)
+        lay.addWidget(self.log, 1)
         if self.gmx is None:
             self.stage.setText(tr('GROMACS не найден. Установите его: «Секстант → Установить программы» '
                                   '(macOS и Linux; для Windows сборки GROMACS нет).'))
@@ -171,7 +176,7 @@ class GromacsWindow(QDialog):
             self.set_structure(structure)
             self.system.setCurrentIndex(self.system.findData('protein'))
         self.system_changed()
-        self.resize(720, 800)
+        self.resize(720, 700)
 
     def system_changed(self):
         system = self.system.currentData()
@@ -262,9 +267,8 @@ class GromacsWindow(QDialog):
         self._lines = []
         self.log.clear()
         self.summary.setText('')
-        self.quantity.clear()
-        self.plot.set_series((), ())
-        self.trajectory_button.setEnabled(False)
+        for widget in (self.plots_button, self.animation_button):
+            widget.setEnabled(False)
         process = QProcess(self)
         process.setWorkingDirectory(str(folder))
         env = QProcessEnvironment.systemEnvironment()
@@ -279,17 +283,57 @@ class GromacsWindow(QDialog):
         self._say_stage()
         self.start_button.setEnabled(False)
         self.stop_button.setEnabled(True)
+        self.away_button.setEnabled(True)
+        board = self.board()
+        if board is not None:
+            board.start(self.ACTIVITY, tr('Молекулярная динамика (GROMACS)'), self.reopen, total=len(self.order()),
+                        parked=not self.isVisible())
         process.start('/bin/sh', ['run.sh'])
         return folder
 
-    def _say_stage(self):
+    def order(self):
         from modules.sextant import gromacs_inputs as gi
 
-        order = (('prepare',) + (('parameters',) if self.system.currentData() == 'molecule' else ()) + gi.STAGES
-                 + ('analysis', 'done'))
+        return (('prepare',) + (('parameters',) if self.system.currentData() == 'molecule' else ()) + gi.STAGES
+                + ('analysis', 'done'))
+
+    def board(self):
+        return getattr(self.parent(), 'activities', None)
+
+    def running(self):
+        return self.process is not None
+
+    def put_away(self):
+        """«Свернуть» — the window hidden, the run goes on; the sign of the left panel opens it again."""
+        board = self.board()
+        if board is not None and self.running():
+            board.park(self.ACTIVITY, True)
+        self.hide()
+        owner = self.parent()
+        if self.running() and hasattr(owner, 'notify'):
+            owner.notify(tr('Молекулярная динамика идёт — значок в левой панели вернёт окно.'), 6000)
+        return True
+
+    def reopen(self):
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        return self
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        board = self.board()
+        if board is not None and board.get(self.ACTIVITY) is not None:
+            board.park(self.ACTIVITY, False)
+
+    def _say_stage(self):
+        order = self.order()
         number = order.index(self.stage_shown)
         self.stage.setText(tr('Этап {} из {}: {}. Папка: {}').format(
             min(number + 1, len(order) - 1), len(order) - 1, tr(STAGE_NAMES[self.stage_shown]), self.folder))
+        board = self.board()
+        if board is not None and self.running():
+            board.progress(self.ACTIVITY, done=number, total=len(order) - 1, note=tr(STAGE_NAMES[self.stage_shown]))
 
     def _read(self):
         from modules.sextant import gromacs_inputs as gi
@@ -314,16 +358,25 @@ class GromacsWindow(QDialog):
         self.finished_code = int(code)
         self.start_button.setEnabled(self.gmx is not None)
         self.stop_button.setEnabled(False)
+        self.away_button.setEnabled(False)
         minutes = (time.monotonic() - self.started) / 60.0
+        board = self.board()
         if code != 0:
             tail = ' '.join(self._lines[-3:])[-400:]
             self.stage.setText(tr('GROMACS остановился с кодом {} ({:.1f} мин): {}').format(code, minutes, tail))
+            if board is not None:
+                board.finish(self.ACTIVITY, 'stopped' if getattr(self, '_stopped', False) else 'failed',
+                             note=self.stage.text())
+            self._stopped = False
             return
+        if board is not None:
+            board.finish(self.ACTIVITY, 'done', spent=f'{minutes:.1f} ' + tr('мин'))
         self.show_folder(self.folder)
         self.stage.setText(tr('Готово за {:.1f} мин. Папка: {}').format(minutes, self.folder))
 
     def stop(self):
         if self.process is not None:
+            self._stopped = True
             self.process.kill()
             self.process.waitForFinished(5000)
 
@@ -342,56 +395,44 @@ class GromacsWindow(QDialog):
             self.summary.setText(tr('Результат не прочитан: ') + str(exc))
             return False
         self.folder, self.series, self.trajectory = Path(folder), series, trajectory
-        self.trajectory_button.setEnabled(trajectory is not None and self.open_trajectory is not None)
-        self.quantity.blockSignals(True)
-        self.quantity.clear()
-        self.curves = {}
+        log = self.folder / 'md.log'
+        self.plots_button.setEnabled(series is not None and log.is_file() and self.open_plots is not None)
+        self.animation_button.setEnabled(trajectory is not None and self.open_trajectory is not None)
         if series is None:
             self.summary.setText(tr('В папке нет md_energy.xvg — расчёт не закончен.'))
         else:
             said = gr.lines(series) + (gr.lines(rmsd)[1:] if rmsd is not None else [])
             self.summary.setText('\n'.join(said))
-            for found in (series, rmsd):
-                for name in (found.columns if found is not None else ()):
-                    self.curves[name] = found
-                    self.quantity.addItem(tr(gr.NAMES.get(name, name)), name)
-            index = self.quantity.findData('Density')
-            self.quantity.setCurrentIndex(max(0, index))
-        self.quantity.blockSignals(False)
-        self.draw()
         return series is not None
 
-    def draw(self):
-        name = self.quantity.currentData()
-        found = self.curves.get(name)
-        if found is None:
-            self.plot.set_series((), ())
-            return
-        values = found.columns[name]
-        unit = found.units.get(name, '')
-        if name == 'Density':
-            values, unit = tuple(v / 1000.0 for v in values), tr('г/см³')
-        self.plot.set_series(found.time, values, f'{self.quantity.currentText()}, {unit}'.rstrip(', '))
-
-    def open_trajectory_of_run(self):
-        """md.log of the run as a result (the steps in Compass, the plots in the tab «МД» of Spectrum —
-        modules/spectrum/readers/gromacs.py); without it, the trajectory alone."""
+    def open_animation(self):
+        """md.log of the run in Compass (its trajectory in the steps drawer); without it, the trajectory alone."""
         if self.trajectory is None or self.open_trajectory is None:
             return False
         log = self.folder / 'md.log' if self.folder else None
         self.open_trajectory(str(log if log is not None and log.is_file() else self.trajectory))
         return True
 
+    def open_plots_of_run(self):
+        """md.log of the run in Spectrum, the tab «МД»."""
+        log = self.folder / 'md.log' if self.folder else None
+        if log is None or not log.is_file() or self.open_plots is None:
+            return False
+        self.open_plots(str(log))
+        return True
+
     def closeEvent(self, event):
-        if self.process is not None:  # the run would outlive its window: stopped
-            self.stop()
+        if self.running():  # the ✕ while it runs puts it away: only «Остановить» stops a run
+            event.ignore()
+            self.put_away()
+            return
         super().closeEvent(event)
 
 
 class GromacsTool:
     """A part of the window of its own: it reaches the window only through the names of PORT."""
 
-    PORT = ('molecule', 'opening_tool')
+    PORT = ('md_tab', 'molecule', 'navigate', 'open_output_path', 'opening_tool', 'result_tabs')
 
     def __init__(self, window):
         from azimuth.window_port import WindowPort
@@ -403,12 +444,25 @@ class GromacsTool:
         from modules.sextant import install_tools
 
         if self.window is None:
-            self.window = GromacsWindow(self.w.widget, install_tools.gromacs_program(),
-                                        self.w.opening_tool.open_path, acpype=install_tools.acpype_program(),
-                                        tab_molecule=self.tab_molecule)
+            self.window = GromacsWindow(self.w.widget, install_tools.gromacs_program(), self.in_compass,
+                                        acpype=install_tools.acpype_program(), tab_molecule=self.tab_molecule,
+                                        open_plots=self.in_spectrum)
         self.window.show()
         self.window.raise_()
         return self.window
+
+    def in_compass(self, path):
+        """The run in Compass: its trajectory in the steps drawer."""
+        self.w.navigate(0)
+        return self.w.opening_tool.open_path(path)
+
+    def in_spectrum(self, path):
+        """The run as a result of Spectrum, its tab «МД» shown."""
+        shown = self.w.open_output_path(path)
+        self.w.navigate(2)
+        if self.w.has('md_tab') and self.w.result_tabs.isTabVisible(self.w.md_tab):
+            self.w.result_tabs.setCurrentIndex(self.w.md_tab)
+        return shown
 
     def tab_molecule(self):
         """The structure of the tab at the moment the run starts."""

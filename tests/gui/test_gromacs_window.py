@@ -3,7 +3,7 @@
 A fake gmx (a Python script) does what each command of run.sh leaves behind: solvate — system.gro and «SOL n» in
 topol.top; grompp — the .tpr; mdrun -deffnm X — X.gro, X.cpt, X.edr, X.xtc; energy — md_energy.xvg of a real run of
 GROMACS 2026.3 (tests/data/gromacs); trjconv — the XTC and GRO of a real water box. The window runs the real run.sh with
-it: the stages said in order, the averages of the real run summed up, the plot filled, the trajectory opened in Compass
+it: the stages said in order, the averages of the real run summed up, the plots opened in Spectrum and the trajectory in Compass
 with its 6 frames of 648 atoms. A fake that fails in NVT: its code and output said, no result.
 """
 
@@ -45,6 +45,9 @@ elif command == 'grompp':
     open(option('-o'), 'w').write('tpr')
 elif command == 'mdrun':
     name = option('-deffnm')
+    if os.environ.get('FAKE_GMX_SLOW') and name == 'em':
+        import time
+        time.sleep(3)
     if os.environ.get('FAKE_GMX_FAIL') == name:
         print('Fatal error: the fake failed in', name)
         sys.exit(1)
@@ -108,9 +111,11 @@ def test_a_run_of_water_and_its_result(window, tmp_path, monkeypatch):
 
     from modules.compass.actions.gromacs_window import GromacsWindow
 
-    opened = []
-    md = GromacsWindow(window, fake_gmx(tmp_path / 'bin'), opened.append, root=tmp_path / 'runs')
+    opened, plotted = [], []
+    md = GromacsWindow(window, fake_gmx(tmp_path / 'bin'), opened.append, root=tmp_path / 'runs',
+                       open_plots=plotted.append)
     md.threads.setValue(1)
+    assert not md.plots_button.isEnabled() and not md.animation_button.isEnabled()
     stages = []
     monkeypatch.setattr(md, '_say_stage', lambda: stages.append(md.stage_shown))
     folder = md.start()
@@ -123,15 +128,44 @@ def test_a_run_of_water_and_its_result(window, tmp_path, monkeypatch):
     assert 'fake gmx mdrun' in md.log.toPlainText()
     summary = md.summary.text()
     assert summary.startswith('Рабочая МД: 501 кадров энергии') and 'Плотность: 0.99' in summary
-    assert md.quantity.currentData() == 'Density' and len(md.plot.values) == 501
-    assert 0.99 < md.plot.values[0] < 1.01  # g/cm³
-    md.quantity.setCurrentIndex(md.quantity.findData('Temperature'))
-    assert md.plot.title.startswith('Температура, K')
-    md.plot.grab()  # painted without an error
-    assert md.trajectory_button.isEnabled() and md.open_trajectory_of_run()
-    assert opened == [str(folder / 'md.log')]  # 0.322.0: the result — the frames in Compass, the plots in Spectrum
-    window.opening_tool.open_path(opened[0])  # the trajectory with the atoms of md_whole.gro beside
-    assert len(window.molecule.atoms) == 648 and window.result_tabs.isTabVisible(window.md_tab)
+    # 0.324.0: two buttons — the plots in Spectrum, the animation in Compass (md.log of the run, both)
+    assert md.plots_button.isEnabled() and md.animation_button.isEnabled() and not md.away_button.isEnabled()
+    assert md.open_plots_of_run() and plotted == [str(folder / 'md.log')]
+    assert md.open_animation() and opened == [str(folder / 'md.log')]
+    tool = window.gromacs_tool  # what the menu gives them: Spectrum on its tab «МД», Compass with the frames
+    tool.in_spectrum(plotted[0])
+    assert window.result_tabs.isTabVisible(window.md_tab) and window.result_tabs.currentIndex() == window.md_tab
+    tool.in_compass(opened[0])
+    assert len(window.molecule.atoms) == 648 and len(window.drawer.steps) == 6
+
+
+@POSIX
+def test_put_away_while_it_runs(window, tmp_path, monkeypatch):
+    # «Свернуть» and the ✕ hide the window, the run goes on, the sign of the left panel (azimuth/activities.py)
+    # opens it again; only «Остановить» stops a run
+    from PySide6.QtGui import QCloseEvent
+    from PySide6.QtWidgets import QApplication
+
+    from modules.compass.actions.gromacs_window import GromacsWindow
+
+    md = GromacsWindow(window, fake_gmx(tmp_path / 'bin'), None, root=tmp_path / 'runs')
+    md.show()
+    monkeypatch.setenv('FAKE_GMX_SLOW', '1')
+    md.start()
+    board = window.activities
+    assert md.away_button.isEnabled() and board.get(md.ACTIVITY).state == 'running'
+    assert md.put_away() and not md.isVisible() and board.get(md.ACTIVITY).parked
+    board.get(md.ACTIVITY).open()
+    assert md.isVisible() and not board.get(md.ACTIVITY).parked
+    event = QCloseEvent()
+    md.closeEvent(event)
+    assert not event.isAccepted() and not md.isVisible() and md.running()  # the ✕: put away, not stopped
+    md.stop()
+    wait_for(md, QApplication.instance())
+    assert board.get(md.ACTIVITY).state == 'stopped' and not md.running()
+    md.start()  # an ordinary end: done on the board
+    wait_for(md, QApplication.instance())
+    assert board.get(md.ACTIVITY).state == 'done' and md.finished_code == 0
 
 
 @POSIX
@@ -155,8 +189,6 @@ def test_a_protein_of_a_pdb_file(window, tmp_path):
     assert '-ff oplsaa -water spce -ignh' in run and '-neutral -conc 0.1' in run
     assert (folder / 'protein.pdb').read_text().count('\nATOM  ') + 1 == 327  # the 327 atoms of crambin
     assert 'RMSD остова белка: 0.06 nm' in md.summary.text()  # three values: too few for blocks
-    md.quantity.setCurrentIndex(md.quantity.findData('RMSD'))
-    assert md.plot.values == (0.0, 0.08, 0.1) and md.plot.title == 'RMSD остова белка, nm'
     md.system.setCurrentIndex(md.system.findData('water'))
     assert md.form.isRowVisible(md.box) and not md.structure_button.isVisibleTo(md)
     empty = GromacsWindow(window, fake_gmx(tmp_path / 'bin2'), None, root=tmp_path / 'runs2')
@@ -208,7 +240,7 @@ def test_a_failed_run_and_no_gromacs(window, tmp_path, monkeypatch):
     wait_for(md, QApplication.instance())
     assert md.finished_code != 0
     assert 'остановился с кодом' in md.stage.text() and 'the fake failed in nvt' in md.stage.text()
-    assert md.summary.text() == '' and not md.trajectory_button.isEnabled()
+    assert md.summary.text() == '' and not md.animation_button.isEnabled() and not md.plots_button.isEnabled()
     assert md.show_folder(md.folder) is False and 'нет md_energy.xvg' in md.summary.text()
     missing = GromacsWindow(window, None)
     assert not missing.start_button.isEnabled() and missing.start() is None

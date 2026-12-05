@@ -171,7 +171,8 @@ class CrystalModeTool:
         # the fields taken out of «Постановка задачи», as on the page of a molecule (setup_rows); «Поля…» chooses them
         moved_note = label(sr.task_form_note(), 'subtitle')
         moved_note.setWordWrap(True)
-        extra = extra + [(tr('Задача'), None), ('', moved_note)]
+        extra = extra + [(tr('Задача'), None), ('', moved_note),
+                         ('', sr.fields_button(lambda: getattr(self, 'setup_rows', None)))]
         self.options_dialog = OptionsDialog(page, extra, tr('Ячейка с зарядом нейтрализуется однородным фоном: энергии '
                                                             'заряженных ячеек разного размера напрямую не сравнивают.'))
         panel.extra_forms = self.options_dialog.forms

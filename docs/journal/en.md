@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.324.0 — 5 December 2026
+
+### Sextant and Compass
+
+- ### 0.324.0 — fields in sections, the GROMACS window
+
+The menu «Fields…» of the task setup is in sections, and the fields the current task does not need are marked. The fields can now be chosen right in the «Additional settings» too. The molecular dynamics window has two buttons instead of a plot: «Plots in Spectrum» and «Animation in Compass»; the window can be put away during a run, and a run is stopped only by «Stop».
+
 ## 0.323.0 — 5 December 2026
 
 ### Spectrum

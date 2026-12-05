@@ -7691,5 +7691,21 @@
   "Вклады атомов, %": "Atomic contributions, %",
   " NLMO: наибольший внедиагональный элемент матрицы плотности {:.1e} (проходов {}).": " NLMO: the largest off-diagonal element of the density matrix {:.1e} ({} sweeps).",
   "NLMO — натуральные локализованные орбитали (посчитано Азимутом): NBO льюисовой структуры с «хвостом» делокализации, заселены ровно. Двойной щелчок по строке — орбиталь на модели.": "NLMO — natural localized orbitals (computed by Azimuth): the NBOs of the Lewis structure with their «tail» of delocalization, exactly occupied. Double-click a row — the orbital on the model.",
-  "NLMO (посчитано Азимутом)": "NLMO (computed by Azimuth)"
+  "NLMO (посчитано Азимутом)": "NLMO (computed by Azimuth)",
+  "Скрыть окно — расчёт продолжится; значок в левой панели вернёт окно": "Hide the window — the run goes on; the sign in the left panel brings the window back",
+  "Графики в Спектре": "Plots in Spectrum",
+  "Энергии, температура, давление, плотность и RMSD по времени — вкладка «МД» Спектра": "Energies, temperature, pressure, density and RMSD against time — the tab «MD» of Spectrum",
+  "Анимация в Компасе": "Animation in Compass",
+  "Траектория в панели шагов Компаса: проигрывание, видео MP4": "The trajectory in the steps panel of Compass: playback, MP4 video",
+  "Молекулярная динамика идёт — значок в левой панели вернёт окно.": "Molecular dynamics is running — the sign in the left panel brings the window back.",
+  "Свойства": "Properties",
+  "Возбуждённые состояния": "Excited states",
+  "Скан ППЭ": "PES scan",
+  "Разложение CDA": "CDA decomposition",
+  "Здесь — поля, убранные из «Постановки задачи». Какие из них держать в карточке, выбирается кнопкой «Поля в постановке задачи…» ниже или «Поля…» внизу карточки.": "Here are the fields taken out of «Task setup». Which of them stand in the card is chosen with the button «Fields in the task setup…» below or «Fields…» at the foot of the card.",
+  "Поля в постановке задачи…": "Fields in the task setup…",
+  "Отметить, какие поля стоят в карточке «Постановка задачи», а какие — здесь": "Mark which fields stand in the card «Task setup» and which stay here",
+  "Другое": "Other",
+  "Эта программа или задача поле не использует; выбор сохранится до задачи, где оно есть": "This program or task does not use the field; the choice is kept for a task that has it",
+  " — не для этой задачи": " — not for this task"
 }

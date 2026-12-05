@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 from azimuth.core import DEFAULT_DISPERSION, DISPERSIONS, SOLVENTS
 from modules.sextant import inputs
 from modules.sextant.job_window import FamilyPicker, OptionsDialog
+from modules.sextant.setup_rows import fields_button
 from azimuth import quill
 from azimuth.ui import ElideLabel, card, icon_button, label
 from azimuth.i18n import set_combo_key, tr
@@ -258,6 +259,7 @@ def calculation_page(self):
         # the fields taken out of «Постановка задачи» (modules/sextant/setup_rows.py); «Поля…» chooses them
         (tr('Задача'), None),
         ('', self.task_form_note()),
+        ('', fields_button(lambda: getattr(self, 'setup_rows', None))),  # 0.324.0: the choice from here too
     ]  # no field of one's own keywords — the input file itself can be edited
     for title, widget in main:
         form.addRow(title, widget)

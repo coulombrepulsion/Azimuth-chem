@@ -2869,8 +2869,22 @@ def test_the_fields_of_the_setup_move_between_the_card_and_the_dialog(window, ap
     # «Поля…»: an item per movable field, checked when it stands outside
     menu = rows.menu()
     items = [a for a in menu.actions() if a.isCheckable()]
-    assert [a.data() for a in items] == list(sr.MOVABLE)
+    assert [a.data() for a in items] == [k for _, keys in sr.GROUPS for k in keys]  # in sections (0.324.0)
+    assert sorted(a.data() for a in items) == sorted(sr.MOVABLE)
     assert {a.data() for a in items if a.isChecked()} == rows.outside()
+    sections = [a.text() for a in menu.actions() if a.isSeparator() and a.text()]
+    assert sections == [title for title, _ in sr.GROUPS]
+    # a field the program or the task does not use: greyed in words, still chosen
+    window.task.setCurrentIndex(window.task.findData('Энергия') if window.task.findData('Энергия') >= 0 else 0)
+    again = rows.menu()  # kept: a menu without a parent goes with its last reference
+    unused = [a for a in again.actions() if a.isCheckable() and not rows.used(a.data())]
+    assert unused and all(a.text().endswith(' — не для этой задачи') for a in unused)
+    # the same choice from the section «Задача» of «Дополнительные настройки…»
+    from PySide6.QtWidgets import QPushButton
+
+    dialog_buttons = [b for b in window.options_dialog.findChildren(QPushButton)
+                      if b.text() == 'Поля в постановке задачи…']
+    assert len(dialog_buttons) == 1
     rows.reset()
     assert rows.outside() == set(sr.DEFAULT_OUTSIDE) and rows.form_of(window.ts) is card
 
