@@ -93,12 +93,7 @@ def test_pseudoasymmetric_centres_by_rule_five(molecule, props):
     # ring (inositol, trans-1,4-dimethylcyclohexane) no label is given — said as not determined — never a wrong one
     centres, _ = expected(props)
     found = stereo.assign(molecule)
-    for k, label in found.centres.items():
-        assert centres.get(k) == label
-    missing = set(centres) - set(found.centres)
-    assert missing == set(found.undetermined)
-    if 'inositol' not in molecule.title and '1,4' not in molecule.title:
-        assert found.centres == centres
+    assert found.centres == centres and not found.undetermined  # in rings too since 0.336.0
 
 
 def test_a_centre_turned_over():
@@ -119,3 +114,20 @@ def test_a_centre_turned_over():
     water = Molecule('water', (Atom('O', 0, 0, 0), Atom('H', 0.96, 0, 0), Atom('H', -0.24, 0.93, 0)))
     with pytest.raises(ValueError):
         stereo.invert(water, 0)
+
+
+RINGS = Path(__file__).resolve().parents[1] / 'data' / 'stereo' / 'cip_rings.sdf'
+
+
+def ring_records():
+    text = RINGS.read_text(encoding='utf-8')
+    return list(zip(read_sdf_records(text), sdf_properties(text)))
+
+
+@pytest.mark.parametrize('molecule,props', ring_records(), ids=[m.title for m, _ in ring_records()])
+def test_centres_in_rings_by_auxiliary_descriptors(molecule, props):
+    # 0.336.0: cis/trans-1,4-disubstituted cyclohexanes (s/r), 1,3-cyclobutanes, a cyclopropane, inositols — the
+    # auxiliary descriptors of the digraph (stereo_aux.py); R/S where rule 4 decides, r/s where rule 5 does
+    centres, _ = expected(props)
+    found = stereo.assign(molecule)
+    assert found.centres == centres and not found.undetermined

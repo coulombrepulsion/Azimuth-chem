@@ -309,10 +309,17 @@ def _rule_five(graph, stereo, pending):
     # inositol): stereogenic, but their r/s needs the auxiliary descriptors — said as not determined
     waiting = {i for i, _, _ in pending}
     out = []
+    from modules.compass.chemistry import stereo_aux
+
     for i, ligands, (order, (a, b)) in pending:
         if graph.branch(i, a, set(ligands) - {i, a}) is not None:
             continue  # an acyclic pair the same (R, R and R, R): not a stereocentre
-        if (_reach(graph, i, a) - {i}) & (waiting - {i} | set(stereo.centres)):
+        if not (_reach(graph, i, a) - {i}) & (waiting - {i} | set(stereo.centres)):
+            continue  # a ring with no other stereocentre (methylcyclohexane)
+        label = stereo_aux.resolve(graph, i, ligands, order, (a, b))  # 0.336.0: the auxiliary descriptors
+        if label:
+            stereo.centres[i] = label
+        else:
             out.append(i)
     return out
 
@@ -395,13 +402,14 @@ def text(molecule, stereo):
         lines.append(tr('Двойные связи ({}):').format(len(stereo.bonds)))
         lines += [f'  {symbols[i]}{i + 1}={symbols[j]}{j + 1} — {c}' for (i, j), c in sorted(stereo.bonds.items())]
     if stereo.undetermined:
-        lines.append(tr('Не определено (в кольце нужны вспомогательные дескрипторы правил 4–5, или обход слишком глубок): ')
+        lines.append(tr('Не определено (обход орграфа слишком глубок): ')
                      + ', '.join(f'{symbols[i]}{i + 1}' for i in stereo.undetermined))
     if not lines:
         lines.append(tr('Стереоцентров и двойных связей с E/Z нет.'))
     lines.append('')
-    lines.append(tr('R/S и E/Z — по правилам CIP (1a: атомный номер по сферам, с дубликатами кратных связей и колец; 2: '
-                    'изотопы) из трёхмерной геометрии модели. Сверено с разметчиком CIP программы RDKit на 39 молекулах.'))
+    lines.append(tr('R/S, r/s и E/Z — по правилам CIP 1–5 (атомный номер по сферам с дубликатами кратных связей и колец, '
+                    'изотопы, like/unlike и R над S по вспомогательным дескрипторам) из трёхмерной геометрии модели. '
+                    'Сверено с разметчиком CIP программы RDKit на 64 молекулах.'))
     return '\n'.join(lines)
 
 

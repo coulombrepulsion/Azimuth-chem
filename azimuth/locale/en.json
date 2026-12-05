@@ -7896,5 +7896,7 @@
   "Все заместители атома в кольцах друг с другом — обратить центр нельзя без разрыва кольца.": "Every substituent of the atom is in a ring with another — the centre cannot be inverted without breaking a ring.",
   "Обратить можно центр с четырьмя заместителями (или с тремя и неподелённой парой).": "Only a centre of four substituents (or three and a lone pair) can be inverted.",
   "Не определено (в кольце нужны вспомогательные дескрипторы правил 4–5, или обход слишком глубок): ": "Not determined (in a ring the auxiliary descriptors of rules 4–5 are needed, or the search is too deep): ",
-  "{} атомов — таблица координат не заполняется (больше {}); координаты — «Файл → Сохранить XYZ…»": "{} atoms — the table of coordinates is not filled (more than {}); the coordinates — «File → Save XYZ…»"
+  "{} атомов — таблица координат не заполняется (больше {}); координаты — «Файл → Сохранить XYZ…»": "{} atoms — the table of coordinates is not filled (more than {}); the coordinates — «File → Save XYZ…»",
+  "Не определено (обход орграфа слишком глубок): ": "Not determined (the digraph is too deep to explore): ",
+  "R/S, r/s и E/Z — по правилам CIP 1–5 (атомный номер по сферам с дубликатами кратных связей и колец, изотопы, like/unlike и R над S по вспомогательным дескрипторам) из трёхмерной геометрии модели. Сверено с разметчиком CIP программы RDKit на 64 молекулах.": "R/S, r/s and E/Z by the CIP rules 1–5 (atomic number sphere by sphere with duplicates of multiple bonds and rings, isotopes, like/unlike and R over S by the auxiliary descriptors) from the 3D geometry of the model. Checked against the CIP labeler of RDKit on 64 molecules."
 }

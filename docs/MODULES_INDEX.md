@@ -319,6 +319,7 @@
 - `modules/compass/chemistry/space_groups.py` — The 230 space groups in their 530 settings: operations from a symbol.
 - `modules/compass/chemistry/step_tools.py` — The steps of a calculation and its normal modes as data — «Job tools» of Chemcraft for Compass.
 - `modules/compass/chemistry/stereo.py` — Stereo descriptors of a structure from its 3D geometry: R/S of stereocentres, E/Z of double bonds (the CIP rules), and the check that an edit or an optimization kept every configuration.
+- `modules/compass/chemistry/stereo_aux.py` — Auxiliary descriptors of the CIP rules: the r/s of a centre whose two tied ligands close a ring (trans-1,4-dimethyl- cyclohexane, inositols) — the part of rules 4 and 5 that needs the hierarchical digraph itself (stereo.py does the acycl…
 - `modules/compass/chemistry/structure_check.py` — «Проверить структуру», явная сольватация и протоны.
 - `modules/compass/chemistry/structure_tools.py` — Compass: the structure tools of the menus «Правка» and «Инструменты», as in Chemcraft.
 - `modules/compass/chemistry/surface.py` — Surfaces (slabs) of a crystal by Miller indices and CIF files of crystals and slabs.

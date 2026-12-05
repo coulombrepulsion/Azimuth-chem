@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.336.0 — 5 December 2026
+
+### Compass
+
+- ### 0.336.0 — r/s in rings
+
+Stereochemistry now handles rings too: cis- and trans-1,4-dimethylcyclohexane and the inositols get their r/s, as in RDKit.
+
 ## 0.335.0 — 5 December 2026
 
 ### Compass
