@@ -85,6 +85,44 @@ def test_a_protein(tmp_path):
             gi.files(replace(s, **change))
 
 
+ETHANOL_PDB = ''.join(
+    f'HETATM{k:5d} {name:<4} MOL A   1    {x:8.3f}{y:8.3f}{z:8.3f}  1.00  0.00          {name[0]:>2}\n'
+    for k, (name, x, y, z) in enumerate((('C1', -1.169, -0.401, 0.0), ('C2', 0.0, 0.568, 0.0), ('O3', 1.209, -0.187, 0.0),
+                                         ('H4', -2.113, 0.149, 0.0)), 1)) + 'END\n'
+
+
+def test_a_molecule_with_gaff2(tmp_path):
+    # acpype -c bcc -a gaff2 (its manual), its MOL_GMX.itp after the AMBER force field and before the water and ions;
+    # PATH and AMBERHOME of the prefix of conda the acpype is in
+    s = gi.Settings(system='molecule', molecule_pdb=ETHANOL_PDB, forcefield='amber99sb-ildn', water='tip3p',
+                    charge=-1, margin_nm=1.2, salt=0.0)
+    files = gi.files(s, 'gmx', '/opt/azimuth/.tools/acpype/bin/acpype')
+    assert sorted(files) == ['em.mdp', 'ions.mdp', 'md.mdp', 'molecule.pdb', 'npt.mdp', 'nvt.mdp', 'run.sh',
+                             'topol.top']
+    assert files['molecule.pdb'] == ETHANOL_PDB
+    top = files['topol.top']
+    order = [top.index(x) for x in ('amber99sb-ildn.ff/forcefield.itp', '"MOL.itp"', 'posre_MOL.itp',
+                                    'amber99sb-ildn.ff/tip3p.itp', 'amber99sb-ildn.ff/ions.itp', 'MOL 1')]
+    assert order == sorted(order)
+    lines = files['run.sh'].splitlines()
+    for line in ("PATH=/opt/azimuth/.tools/acpype/bin:\"$PATH\"; export PATH",
+                 'AMBERHOME=/opt/azimuth/.tools/acpype; export AMBERHOME',
+                 '/opt/azimuth/.tools/acpype/bin/acpype -i molecule.pdb -b MOL -c bcc -a gaff2 -n -1 -o gmx',
+                 'gmx editconf -f MOL.acpype/MOL_GMX.gro -o boxed.gro -c -d 1.2 -bt cubic',
+                 "printf 'MOL\\nSystem\\n' | gmx trjconv -s md.tpr -f md.xtc -o md_whole.xtc -pbc mol -center"):
+        assert line in lines
+    assert gi.stage_of('[azimuth] parameters') == 'parameters'
+    assert 'POSRES' not in files['nvt.mdp']
+    assert 'AMBERHOME' not in gi.script(s, 'gmx', 'acpype')  # acpype of PATH: its own environment
+    from dataclasses import replace
+
+    for change, said in ((dict(molecule_pdb=''), 'нет атомов'),
+                         (dict(molecule_pdb=ETHANOL_PDB.replace('  H\n', '  C\n')), 'нет атомов водорода'),
+                         (dict(forcefield='oplsaa'), 'AMBER'), (dict(charge=11), 'заряд')):
+        with pytest.raises(ValueError, match=said):
+            gi.files(replace(s, **change))
+
+
 @pytest.mark.parametrize('change', [dict(water='tip4p'), dict(forcefield='gromos'), dict(system='membrane'),
                                     dict(box_nm=2.0), dict(dt_fs=5.0), dict(md_ps=0.0), dict(temperature=0.0),
                                     dict(threads=0)])

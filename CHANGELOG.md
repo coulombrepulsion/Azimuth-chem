@@ -1,5 +1,16 @@
 # Изменения
 
+## 0.321.0 — 2026-12-05: молекула в воде в GROMACS (GAFF2)
+
+Основание: владелец, 2026-12-05 — «Оба, по очереди» (органические молекулы через GAFF2/acpype), «делай все поэтапно сам». Третий этап.
+
+- Added (`modules/sextant/install_tools.py`, `install_actions.py`): acpype с AmberTools (antechamber, sqm, parmchk2, tleap) в свою папку `.tools/acpype` (≈ 1,4 ГБ; отдельно от GROMACS — общий решатель брал старый GROMACS); проверка — `acpype -v`; на Windows — отказ.
+- Added (`modules/sextant/gromacs_inputs.py`): система «molecule» — `molecule.pdb` молекулы вкладки (остаток MOL), `acpype -c bcc -a gaff2 -n <заряд>`, `topol.top` (силовое поле AMBER → `MOL.itp` → вода → ионы), куб `margin_nm`, вода, ионы, траектория центрирована на молекуле; в `run.sh` — PATH и AMBERHOME папки AmberTools; этап `[azimuth] parameters`.
+- Added (окно МД): «Молекула вкладки в воде (GAFF2)», «Заряд молекулы»; при выборе молекулы — AMBER99SB-ILDN и TIP3P; без acpype — подсказка, где его поставить; без водородов — отказ.
+- Проверено на Mac (acpype 2026.11.25, GROMACS 2026.3): этанол в 709 TIP3P, NVT 20 пс, NPT 50 пс, МД 100 пс — типы GAFF2 c3/oh/hc/h1/ho, заряды AM1-BCC O −0,603, H(O) +0,398; T = 300,10 ± 0,27 K, плотность 0,9864 ± 0,0011 г/см³ (TIP3P ≈ 0,98–0,99).
+- Tests: молекула во входных файлах, установщике (поддельный conda) и окне (поддельные gmx и acpype на метаноле вкладки).
+- Docs: руководство (ru/en/zh).
+
 ## 0.320.0 — 2026-12-05: белок в GROMACS
 
 Основание: владелец, 2026-12-05 — «Оба, по очереди» (белки через pdb2gmx и органические молекулы через GAFF2), «делай все поэтапно сам». Второй этап.

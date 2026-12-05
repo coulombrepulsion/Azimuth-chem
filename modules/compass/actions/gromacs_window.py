@@ -5,7 +5,8 @@
     read, the trajectory into the steps drawer and, later, an MP4 of it; GROMACS installed by «Установить программы»
     (.tools/gromacs, with ffmpeg). The first system is a box of water (the chain checked on it: SPC/E at 300 K gives
     a density of 0.9996 g/cm³); 0.320.0 — a protein of a PDB file (pdb2gmx, Na⁺ and Cl⁻, the RMSD of its backbone;
-    the PDB file chosen in the window); a molecule in water (GAFF2) is the next stage.
+    the PDB file chosen in the window); 0.321.0 — the molecule of the tab in water (GAFF2 of acpype with AmberTools,
+    AM1-BCC charges for the charge given; the force field of the water and ions an AMBER one).
 §2 ALGORITHM
     The window takes the settings (water model, force field, box, T, P, the lengths of the stages, the frames, the
     threads), writes the files of modules/sextant/gromacs_inputs.files into a new folder of FOLDER under the folder of
@@ -17,8 +18,8 @@
     plays it. «Остановить» kills the run (the folder stays). A folder of an earlier run is opened by «Открыть папку
     расчёта…»: its result read the same way.
 §4 SPECIFICATION
-    GromacsWindow(parent, gmx=None, open_trajectory=None, root=None, structure=''): system (QComboBox 'water' |
-    'protein'), structure (the PDB file; set_structure(path)), margin, salt; settings() -> gromacs_inputs.Settings;
+    GromacsWindow(parent, gmx=None, open_trajectory=None, root=None, structure='', acpype=None, tab_molecule=None):
+    system (QComboBox 'water' | 'protein' | 'molecule' — tab_molecule() gives it, charge its net charge), structure (the PDB file; set_structure(path)), margin, salt; settings() -> gromacs_inputs.Settings;
     start() -> folder | None; stop(); stage (QLabel), log (QPlainTextEdit), summary (QLabel), plot (SeriesPlot),
     quantity (QComboBox), process (QProcess | None), folder (Path | None), finished_code; show_folder(folder) -> bool;
     open_trajectory_of_run() -> bool. SeriesPlot: set_series(time, values, title). STAGE_NAMES, FOLDER.
@@ -45,14 +46,17 @@ FOLDER = 'GROMACS'
 LOG_LINES = 400
 STAGE_NAMES = {'prepare': 'подготовка системы', 'em': 'минимизация энергии', 'nvt': 'NVT — температура',
                'npt': 'NPT — давление и плотность', 'md': 'рабочая МД', 'analysis': 'обработка результата',
-               'done': 'готово'}
-SYSTEM_NAMES = {'water': 'Ящик воды', 'protein': 'Белок из файла PDB в воде с NaCl'}
+               'done': 'готово', 'parameters': 'параметры GAFF2 (acpype, заряды AM1-BCC)'}
+SYSTEM_NAMES = {'water': 'Ящик воды', 'protein': 'Белок из файла PDB в воде с NaCl',
+                'molecule': 'Молекула вкладки в воде (GAFF2)'}
 HELP = ('Классическая молекулярная динамика в GROMACS. Цепочка: ящик воды → минимизация энергии → NVT (термостат '
         'v-rescale доводит температуру) → NPT (баростат C-rescale доводит давление, устанавливается плотность) → '
         'рабочая МД. Средние берутся по рабочей МД, их погрешность — по блочным средним (5 блоков). Белок: '
         'топология — pdb2gmx (водороды файла заменяются своими, лиганды и вода кристалла отбрасываются), ящик — '
         'ромбододекаэдр, ионы Na⁺ и Cl⁻ нейтрализуют заряд и дают заданную концентрацию соли; при NVT и NPT белок '
-        'удерживается на месте, траектория центрируется на нём, считается RMSD остова. GROMACS ставится в '
+        'удерживается на месте, траектория центрируется на нём, считается RMSD остова. Молекула вкладки: '
+        'параметры GAFF2 даёт acpype (AmberTools: типы атомов antechamber, заряды AM1-BCC для заданного заряда '
+        'молекулы); водороды должны быть на модели; вода и ионы — силового поля AMBER. GROMACS и acpype ставятся в '
         '«Секстант → Установить программы».')
 
 
@@ -107,13 +111,16 @@ class SeriesPlot(QWidget):
 
 
 class GromacsWindow(QDialog):
-    def __init__(self, parent=None, gmx=None, open_trajectory=None, root=None, structure=''):
+    def __init__(self, parent=None, gmx=None, open_trajectory=None, root=None, structure='', acpype=None,
+                 tab_molecule=None):
         super().__init__(parent)
         from modules.sextant import gromacs_inputs as gi
 
         self.setWindowTitle(tr('Молекулярная динамика (GROMACS)'))
         self.gmx = Path(gmx) if gmx else None
         self.open_trajectory = open_trajectory
+        self.acpype = Path(acpype) if acpype else None
+        self.tab_molecule = tab_molecule
         self.root = Path(root) if root else None
         self.process, self.folder, self.series, self.finished_code = None, None, None, None
         self.curves, self.trajectory, self.structure = {}, None, ''
@@ -153,12 +160,15 @@ class GromacsWindow(QDialog):
         self.frame = self._number(0.002, 1000.0, 1.0, tr(' пс'), 3)
         self.margin = self._number(0.7, 3.0, 1.0, tr(' нм'), 2)
         self.salt = self._number(0.0, 2.0, 0.15, tr(' моль/л'), 3)
+        self.charge = QSpinBox()
+        self.charge.setRange(-10, 10)
         self.threads = QSpinBox()
         self.threads.setRange(1, max(1, os.cpu_count() or 1))
         self.threads.setValue(min(7, max(1, (os.cpu_count() or 2) - 1)))
         for title, widget in ((tr('Модель воды'), self.water), (tr('Силовое поле'), self.forcefield),
                               (tr('Ребро ящика'), self.box),
-                              (tr('От белка до края ящика'), self.margin), (tr('NaCl'), self.salt),
+                              (tr('Заряд молекулы'), self.charge),
+                              (tr('От растворённого до края ящика'), self.margin), (tr('NaCl'), self.salt),
                               (tr('Температура'), self.temperature),
                               (tr('Давление'), self.pressure), (tr('Уравновешивание NVT и NPT, каждое'),
                                                                 self.equilibration),
@@ -211,11 +221,16 @@ class GromacsWindow(QDialog):
         self.resize(720, 800)
 
     def system_changed(self):
-        protein = self.system.currentData() == 'protein'
+        system = self.system.currentData()
+        protein, molecule = system == 'protein', system == 'molecule'
         for widget in self.protein_row:
             widget.setVisible(protein)
-        for widget, shown in ((self.box, not protein), (self.margin, protein), (self.salt, protein)):
+        for widget, shown in ((self.box, system == 'water'), (self.margin, not system == 'water'),
+                              (self.salt, not system == 'water'), (self.charge, molecule)):
             self.form.setRowVisible(widget, shown)
+        if molecule and not str(self.forcefield.currentData()).startswith('amber'):  # GAFF2 is of AMBER
+            self.forcefield.setCurrentIndex(self.forcefield.findData('amber99sb-ildn'))
+            self.water.setCurrentIndex(self.water.findData('tip3p'))
 
     def choose_structure(self):
         path, _ = QFileDialog.getOpenFileName(self, tr('Белок — файл PDB'), str(Path(self.structure).parent)
@@ -240,7 +255,15 @@ class GromacsWindow(QDialog):
     def settings(self):
         from modules.sextant import gromacs_inputs as gi
 
-        return gi.Settings(system=self.system.currentData(), structure=self.structure,
+        molecule_pdb = ''
+        if self.system.currentData() == 'molecule':
+            from modules.compass.chemistry import formats
+
+            molecule = self.tab_molecule() if self.tab_molecule else None
+            if molecule is not None and molecule.atoms:
+                molecule_pdb = formats.write_pdb(molecule, molecule.bonds or ())
+        return gi.Settings(system=self.system.currentData(), structure=self.structure, molecule_pdb=molecule_pdb,
+                           charge=self.charge.value(),
                            margin_nm=self.margin.value(), salt=self.salt.value(),
                            water=self.water.currentData(), forcefield=self.forcefield.currentData(),
                            box_nm=self.box.value(), temperature=self.temperature.value(),
@@ -252,7 +275,8 @@ class GromacsWindow(QDialog):
         from azimuth import project_folders
 
         base = self.root or project_folders.default_projects_root() / FOLDER
-        stem = Path(self.structure).stem if self.system.currentData() == 'protein' and self.structure else 'water'
+        stem = {'protein': Path(self.structure).stem if self.structure else 'protein',
+                'molecule': 'molecule'}.get(self.system.currentData(), 'water')
         name = f'{stem}-' + time.strftime('%Y%m%d-%H%M%S')
         folder, k = base / name, 1
         while folder.exists():
@@ -269,8 +293,12 @@ class GromacsWindow(QDialog):
         if self.process is not None:
             self.stage.setText(tr('Расчёт уже идёт.'))
             return None
+        if self.system.currentData() == 'molecule' and self.acpype is None:
+            self.stage.setText(tr('Нет acpype: параметры GAFF2 молекулы даёт он — «Секстант → Установить программы» '
+                                  '(macOS и Linux).'))
+            return None
         try:
-            files = gi.files(self.settings(), self.gmx)  # a wrong setting is said before a folder is made
+            files = gi.files(self.settings(), self.gmx, self.acpype or 'acpype')  # wrong settings: said, no folder
             folder = self.new_folder()
             for name, text in files.items():
                 (folder / name).write_text(text, encoding='utf-8')
@@ -304,7 +332,8 @@ class GromacsWindow(QDialog):
     def _say_stage(self):
         from modules.sextant import gromacs_inputs as gi
 
-        order = ('prepare',) + gi.STAGES + ('analysis', 'done')
+        order = (('prepare',) + (('parameters',) if self.system.currentData() == 'molecule' else ()) + gi.STAGES
+                 + ('analysis', 'done'))
         number = order.index(self.stage_shown)
         self.stage.setText(tr('Этап {} из {}: {}. Папка: {}').format(
             min(number + 1, len(order) - 1), len(order) - 1, tr(STAGE_NAMES[self.stage_shown]), self.folder))
@@ -406,7 +435,7 @@ class GromacsWindow(QDialog):
 class GromacsTool:
     """A part of the window of its own: it reaches the window only through the names of PORT."""
 
-    PORT = ('opening_tool',)
+    PORT = ('molecule', 'opening_tool')
 
     def __init__(self, window):
         from azimuth.window_port import WindowPort
@@ -419,7 +448,12 @@ class GromacsTool:
 
         if self.window is None:
             self.window = GromacsWindow(self.w.widget, install_tools.gromacs_program(),
-                                        self.w.opening_tool.open_path)
+                                        self.w.opening_tool.open_path, acpype=install_tools.acpype_program(),
+                                        tab_molecule=self.tab_molecule)
         self.window.show()
         self.window.raise_()
         return self.window
+
+    def tab_molecule(self):
+        """The structure of the tab at the moment the run starts."""
+        return self.w.molecule

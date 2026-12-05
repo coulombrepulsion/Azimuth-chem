@@ -62,6 +62,27 @@ elif command == 'trjconv':
 '''
 
 
+FAKE_ACPYPE = '''#!{python}
+import os, shutil, sys
+args = sys.argv[1:]
+base = args[args.index('-b') + 1]
+assert os.environ.get('AMBERHOME') and args[args.index('-a') + 1] == 'gaff2'
+print('fake acpype', ' '.join(args))
+os.makedirs(base + '.acpype', exist_ok=True)
+shutil.copy(os.path.join({data!r}, 'md.gro'), os.path.join(base + '.acpype', base + '_GMX.gro'))
+for name in (base + '_GMX.itp', 'posre_' + base + '.itp'):
+    open(os.path.join(base + '.acpype', name), 'w').write('; fake\\n')
+'''
+
+
+def fake_acpype(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / 'acpype'
+    path.write_text(FAKE_ACPYPE.format(python=sys.executable, data=str(DATA)), encoding='utf-8')
+    path.chmod(0o755)
+    return path
+
+
 def fake_gmx(folder):
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / 'gmx'
@@ -141,6 +162,37 @@ def test_a_protein_of_a_pdb_file(window, tmp_path):
     empty.system.setCurrentIndex(empty.system.findData('protein'))
     assert empty.start() is None and 'нужен файл PDB' in empty.stage.text()
     assert not (tmp_path / 'runs2').exists()  # nothing made for a refused run
+
+
+@POSIX
+def test_a_molecule_of_the_tab_in_water(window, tmp_path, monkeypatch):
+    # 0.321.0: the structure of the tab (methanol with its hydrogens) → molecule.pdb → acpype (GAFF2) → the chain
+    from PySide6.QtWidgets import QApplication
+
+    from modules.compass.actions.gromacs_window import GromacsWindow
+
+    window.opening_tool.load_smiles('CO')
+    md = GromacsWindow(window, fake_gmx(tmp_path / 'bin'), None, root=tmp_path / 'runs',
+                       acpype=fake_acpype(tmp_path / 'amber' / 'bin'), tab_molecule=lambda: window.molecule)
+    stages = []
+    monkeypatch.setattr(md, '_say_stage', lambda: stages.append(md.stage_shown))
+    md.system.setCurrentIndex(md.system.findData('molecule'))
+    assert md.forcefield.currentData() == 'amber99sb-ildn' and md.water.currentData() == 'tip3p'
+    assert md.form.isRowVisible(md.charge) and md.form.isRowVisible(md.margin) and not md.form.isRowVisible(md.box)
+    md.charge.setValue(1)
+    folder = md.start()
+    assert folder.name.startswith('molecule-')
+    wait_for(md, QApplication.instance())
+    assert md.finished_code == 0, md.log.toPlainText()
+    assert stages == ['prepare', 'parameters', 'em', 'nvt', 'npt', 'md', 'analysis', 'done']
+    pdb = (folder / 'molecule.pdb').read_text()
+    assert pdb.count('HETATM') == 6 and ' MOL ' in pdb  # CH3OH
+    assert '-c bcc -a gaff2 -n 1 -o gmx' in (folder / 'run.sh').read_text()
+    assert (folder / 'MOL.itp').is_file() and md.summary.text().startswith('Рабочая МД')
+    lonely = GromacsWindow(window, fake_gmx(tmp_path / 'bin3'), None, root=tmp_path / 'runs3',
+                           tab_molecule=lambda: window.molecule)
+    lonely.system.setCurrentIndex(lonely.system.findData('molecule'))
+    assert lonely.start() is None and 'Нет acpype' in lonely.stage.text()
 
 
 @POSIX

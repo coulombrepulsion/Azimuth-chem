@@ -8,7 +8,9 @@
     three-site water: SPC/E, TIP3P) or a protein of a PDB file (0.320.0: «gmx pdb2gmx» gives its topology in the force
     field — the hydrogens of the file ignored and added again; «gmx editconf» a rhombic dodecahedron margin_nm around
     it; the water; «gmx genion» replaces waters by Na⁺ and Cl⁻ — the charge neutralised and salt of `salt` mol/L),
-    later a molecule (GAFF2); minimisation of the energy
+    or (0.321.0) an organic molecule of the tab in water: GAFF2 of AmberTools through acpype (antechamber types the
+    atoms, sqm gives AM1-BCC charges — Jakalian, Jack, Bayly 2002; parmchk2 the missing parameters), with the water and
+    ions of AMBER99SB-ILDN (GAFF is of the AMBER family), a cubic box margin_nm around it; minimisation of the energy
     (steepest descent with flexible water, until the largest force is below 1000 kJ/mol/nm); NVT — the temperature brought to T by the
     thermostat v-rescale (Bussi; τ 0.1 ps); NPT — the pressure brought to P by the barostat C-rescale (Bernetti, Bussi
     2020; τ 1 ps, compressibility of water 4.5e-5 bar⁻¹), the density settles; the production run, the frames written
@@ -26,22 +28,26 @@
 §4 SPECIFICATION
     Settings(system='water', water='spce', forcefield='oplsaa', box_nm=3.0, temperature=300.0, pressure=1.0,
     dt_fs=2.0, em_steps=5000, nvt_ps=20.0, npt_ps=20.0, md_ps=100.0, frame_ps=1.0, threads=4, structure='',
-    margin_nm=1.0, salt=0.15); SYSTEMS ('water', 'protein': structure — the PDB file); WATERS, FORCEFIELDS;
+    margin_nm=1.0, salt=0.15, molecule_pdb='', charge=0); SYSTEMS ('water', 'protein': structure — the PDB file,
+    'molecule': molecule_pdb — the text of a PDB of one molecule with its hydrogens, charge — its net charge);
+    WATERS, FORCEFIELDS;
     validate(settings); mdp(stage, settings) -> text; topology(settings) -> text; script(settings, gmx='gmx') -> text;
-    files(settings, gmx='gmx') -> {name: text} (a protein: protein.pdb and ions.mdp, no topol.top);
+    files(settings, gmx='gmx', acpype='acpype') -> {name: text} (a protein: protein.pdb and ions.mdp, no topol.top;
+    a molecule: molecule.pdb, ions.mdp and topol.top of MOL.itp); script(settings, gmx, acpype);
     protein_text(path) -> the ATOM lines of a PDB file; steps_of(settings) -> number of steps of each stage; STAGES;
     stage_of(line) -> the stage that line of the output of run.sh starts (MARK), else None.
 §7 TESTS tests/sextant/test_gromacs_inputs.py; a real run: tests/data/gromacs (GROMACS 2026.3).
 §8' ROBUSTNESS
     ValueError: an unknown water, force field or system; a box smaller than twice the cut-off; a time step above 4 fs;
     stages of no length; a protein without its PDB file (or one that cannot be read, or holds no ATOM lines), a margin
-    outside 0.7–3 nm, a salt outside 0–2 mol/L.
+    outside 0.7–3 nm, a salt outside 0–2 mol/L; a molecule without atoms or hydrogens, of a force field not of AMBER,
+    a charge beyond ±10.
 """
 
 from dataclasses import dataclass
 
 STAGES = ('em', 'nvt', 'npt', 'md')
-SYSTEMS = ('water', 'protein')  # a molecule (GAFF2) — the next stage of the plan
+SYSTEMS = ('water', 'protein', 'molecule')
 WATERS = {'spce': 'SPC/E', 'tip3p': 'TIP3P'}  # three-site waters: spc216.gro is their equilibrated box
 FORCEFIELDS = {'oplsaa': 'OPLS-AA/L', 'amber99sb-ildn': 'AMBER99SB-ILDN', 'charmm27': 'CHARMM27'}
 CUTOFF = 1.0  # nm, Coulomb and Lennard-Jones
@@ -66,6 +72,8 @@ class Settings:
     structure: str = ''  # the PDB file of a protein
     margin_nm: float = 1.0  # protein — the edge of the box: at least this far from it
     salt: float = 0.15  # mol/L of NaCl, besides the ions that neutralise the protein
+    molecule_pdb: str = ''  # molecule — the PDB text of it (residue MOL, with its hydrogens)
+    charge: int = 0  # molecule — its net charge (for the AM1-BCC charges)
 
 
 def validate(s):
@@ -86,6 +94,20 @@ def validate(s):
             raise ValueError('для белка нужен файл PDB')
         if not 0.7 <= s.margin_nm <= 3.0:
             raise ValueError('расстояние от белка до края ящика — от 0,7 до 3 нм')
+        if not 0.0 <= s.salt <= 2.0:
+            raise ValueError('концентрация соли — от 0 до 2 моль/л')
+    if s.system == 'molecule':
+        atoms = [line for line in s.molecule_pdb.splitlines() if line.startswith(('ATOM  ', 'HETATM'))]
+        if not atoms:
+            raise ValueError('у молекулы нет атомов')
+        if not any(line[76:78].strip() == 'H' for line in atoms):
+            raise ValueError('у молекулы нет атомов водорода — добавьте их (GAFF2 их не достраивает)')
+        if not s.forcefield.startswith('amber'):
+            raise ValueError('GAFF2 — из семейства AMBER: выберите силовое поле AMBER для воды и ионов')
+        if abs(s.charge) > 10:
+            raise ValueError('заряд молекулы — от −10 до +10')
+        if not 0.7 <= s.margin_nm <= 3.0:
+            raise ValueError('расстояние от молекулы до края ящика — от 0,7 до 3 нм')
         if not 0.0 <= s.salt <= 2.0:
             raise ValueError('концентрация соли — от 0 до 2 моль/л')
     return s
@@ -146,7 +168,14 @@ def mdp(stage, s):
 
 
 def topology(s):
-    """topol.top of a box of water; [ molecules ] gets «SOL n» from gmx solvate."""
+    """topol.top of a box of water; [ molecules ] gets «SOL n» from gmx solvate (and «NA n», «CL n» from genion)."""
+    if s.system == 'molecule':  # the types and parameters of GAFF2 (MOL.itp of acpype) after the force field
+        return (f'; a molecule (GAFF2, acpype) in {WATERS[s.water]} water, force field {FORCEFIELDS[s.forcefield]} '
+                '(Azimuth)\n'
+                f'#include "{s.forcefield}.ff/forcefield.itp"\n#include "MOL.itp"\n'
+                '#ifdef POSRES\n#include "posre_MOL.itp"\n#endif\n'
+                f'#include "{s.forcefield}.ff/{s.water}.itp"\n#include "{s.forcefield}.ff/ions.itp"\n\n'
+                '[ system ]\nmolecule in water\n\n[ molecules ]\nMOL 1\n')
     return (f'; a box of {WATERS[s.water]} water, force field {FORCEFIELDS[s.forcefield]} (Azimuth)\n'
             f'#include "{s.forcefield}.ff/forcefield.itp"\n#include "{s.forcefield}.ff/{s.water}.itp"\n\n'
             '[ system ]\nwater\n\n[ molecules ]\n')
@@ -156,15 +185,30 @@ MARK = '[azimuth]'  # run.sh says each stage it starts: «[azimuth] em» … «[
 ENERGY_TERMS = ('Potential', 'Kinetic-En.', 'Total-Energy', 'Temperature', 'Pressure', 'Density')
 
 
-def script(s, gmx='gmx'):
+def script(s, gmx='gmx', acpype='acpype'):
     """run.sh of the chain (§2)."""
     import shlex
+    from pathlib import PurePath
 
     g = shlex.quote(str(gmx))
     box = f'{s.box_nm:g}'
     lines = ['#!/bin/sh', 'set -e', f'# Azimuth: GROMACS, {WATERS[s.water]} in {FORCEFIELDS[s.forcefield]}']
     protein = s.system == 'protein'
-    if protein:
+    if s.system == 'molecule':
+        a = shlex.quote(str(acpype))
+        if PurePath(str(acpype)).parent.name == 'bin':  # a prefix of conda: its AmberTools and their data
+            prefix = PurePath(str(acpype)).parent.parent
+            lines += [f'PATH={shlex.quote(str(prefix / "bin"))}:"$PATH"; export PATH',
+                      f'AMBERHOME={shlex.quote(str(prefix))}; export AMBERHOME']
+        lines += ["echo '[azimuth] parameters'",
+                  f'{a} -i molecule.pdb -b MOL -c bcc -a gaff2 -n {int(s.charge)} -o gmx',
+                  'cp MOL.acpype/MOL_GMX.itp MOL.itp', 'cp MOL.acpype/posre_MOL.itp posre_MOL.itp',
+                  f'{g} editconf -f MOL.acpype/MOL_GMX.gro -o boxed.gro -c -d {s.margin_nm:g} -bt cubic',
+                  f'{g} solvate -cp boxed.gro -cs spc216.gro -o solvated.gro -p topol.top',
+                  f'{g} grompp -f ions.mdp -c solvated.gro -p topol.top -o ions.tpr -maxwarn 1',
+                  f"printf 'SOL\\n' | {g} genion -s ions.tpr -o system.gro -p topol.top -pname NA -nname CL "
+                  f'-neutral -conc {s.salt:g}']
+    elif protein:
         lines += [f'{g} pdb2gmx -f protein.pdb -o processed.gro -p topol.top -ff {s.forcefield} -water {s.water} -ignh',
                   f'{g} editconf -f processed.gro -o boxed.gro -c -d {s.margin_nm:g} -bt dodecahedron',
                   f'{g} solvate -cp boxed.gro -cs spc216.gro -o solvated.gro -p topol.top',
@@ -184,7 +228,10 @@ def script(s, gmx='gmx'):
     terms = '\\n'.join(ENERGY_TERMS) + '\\n\\n'
     lines.append(f"echo '{MARK} analysis'")
     lines.append(f"printf '{terms}' | {g} energy -f md.edr -o md_energy.xvg")
-    if protein:  # centred on the protein; the RMSD of its backbone
+    if s.system == 'molecule':  # centred on the molecule
+        lines.append(f"printf 'MOL\\nSystem\\n' | {g} trjconv -s md.tpr -f md.xtc -o md_whole.xtc -pbc mol -center")
+        lines.append(f"printf 'MOL\\nSystem\\n' | {g} trjconv -s md.tpr -f md.gro -o md_whole.gro -pbc mol -center")
+    elif protein:  # centred on the protein; the RMSD of its backbone
         lines.append(f"printf 'Protein\\nSystem\\n' | {g} trjconv -s md.tpr -f md.xtc -o md_whole.xtc -pbc mol -center")
         lines.append(f"printf 'Protein\\nSystem\\n' | {g} trjconv -s md.tpr -f md.gro -o md_whole.gro -pbc mol -center")
         lines.append(f"printf 'Backbone\\nBackbone\\n' | {g} rms -s md.tpr -f md_whole.xtc -o md_rmsd.xvg -tu ps")
@@ -201,14 +248,14 @@ def stage_of(line):
     if not line.startswith(MARK + ' '):
         return None
     stage = line[len(MARK) + 1:].strip()
-    return stage if stage in STAGES + ('analysis', 'done') else None
+    return stage if stage in ('parameters',) + STAGES + ('analysis', 'done') else None
 
 
 def stage_before(stage):
     return STAGES[STAGES.index(stage) - 1]
 
 
-def files(s, gmx='gmx'):
+def files(s, gmx='gmx', acpype='acpype'):
     validate(s)
     out = {f'{stage}.mdp': mdp(stage, s) for stage in STAGES}
     if s.system == 'protein':  # topol.top is written by pdb2gmx; ions.mdp — the run file genion reads the atoms of
@@ -216,5 +263,8 @@ def files(s, gmx='gmx'):
         out['ions.mdp'] = mdp('em', s)
     else:
         out['topol.top'] = topology(s)
-    out['run.sh'] = script(s, gmx)
+    if s.system == 'molecule':
+        out['molecule.pdb'] = s.molecule_pdb
+        out['ions.mdp'] = mdp('em', s)
+    out['run.sh'] = script(s, gmx, acpype)
     return out

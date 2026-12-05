@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.321.0 — 5 December 2026
+
+### Compass
+
+- ### 0.321.0 — the molecule of the tab in water
+
+A third molecular dynamics system: any organic molecule of the tab in water. The GAFF2 force field parameters and the AM1-BCC charges are made by acpype with AmberTools (installed by «Install programs»), then the same GROMACS chain runs. Checked on ethanol in TIP3P water.
+
 ## 0.320.0 — 5 December 2026
 
 ### Compass

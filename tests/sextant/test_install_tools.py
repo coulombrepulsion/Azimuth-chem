@@ -34,7 +34,9 @@ for name, text in (('mpirun', 'print("mpirun (Open MPI) {version}")'), ('xtb', '
                    ('nwchem', 'print("         Total SCF energy =     {nwchem}")'),  # 0.128.0
                    ('psi4', 'import sys; open(sys.argv[2], "w").write("    Total Energy =  -2.8077839575\\n")'),
                    ('gmx', 'print("GROMACS version:    2026.3")'),  # 0.319.0: what «gmx --version» prints
-                   ('ffmpeg', 'print("ffmpeg version 7.1.1 Copyright (c) 2000-2025")')):
+                   ('ffmpeg', 'print("ffmpeg version 7.1.1 Copyright (c) 2000-2025")'),
+                   ('acpype', 'print("| ACPYPE: AnteChamber PYthon Parser interfacE v. 2026.11.25 (c) 2026 AWSdS |")'),
+                   ('antechamber', 'pass'), ('sqm', 'pass'), ('parmchk2', 'pass')):
     path = prefix / 'bin' / name
     path.write_text('#!{python}\\nimport os\\n' + text + '\\n')
     path.chmod(0o755)
@@ -380,6 +382,27 @@ def test_gromacs_with_ffmpeg_into_its_own_prefix(tmp_path, monkeypatch):
 
 
 @POSIX
+def test_acpype_into_its_own_prefix(tmp_path):
+    # 0.321.0: «acpype» (with AmberTools) goes into .tools/acpype, apart from GROMACS; checked by «acpype -v»
+    root = tmp_path / 'azimuth'
+    root.mkdir()
+    log = tmp_path / 'conda.log'
+    tool = fake_conda(tmp_path / 'bin', log)
+    with Environment(PATH=str(tool.parent), HOME=str(tmp_path / 'home')):
+        assert it.main(['--root', str(root), 'gromacs', 'acpype']) == 0
+    calls = log.read_text().splitlines()
+    assert calls[0].startswith(f'create -y -p {root / ".tools" / "gromacs"} ')
+    assert calls[1] == (f'create -y -p {root / ".tools" / "acpype"} --override-channels '
+                        '-c https://conda.anaconda.org/conda-forge acpype')
+    assert it.acpype_program(root) == root / '.tools' / 'acpype' / 'bin' / 'acpype'
+    assert it.places(root, ('acpype',)) == [root / '.tools' / 'acpype']
+    broken = (tmp_path / 'bin' / 'conda').read_text().replace('ACPYPE: AnteChamber', 'ModuleNotFoundError')
+    (tmp_path / 'bin' / 'conda').write_text(broken)
+    with Environment(PATH=str(tool.parent), HOME=str(tmp_path / 'home')):
+        assert it.main(['--root', str(tmp_path / 'other'), 'acpype']) == 1
+
+
+@POSIX
 def test_a_gromacs_that_does_not_start_is_an_error(tmp_path):
     root = tmp_path / 'azimuth'
     root.mkdir()
@@ -401,6 +424,8 @@ def test_gromacs_is_refused_on_windows(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(it, 'os', WindowsOs())
     assert it.main(['--root', str(tmp_path), 'gromacs']) == 2
     assert 'GROMACS has no conda-forge build for Windows' in capsys.readouterr().out
+    assert it.main(['--root', str(tmp_path), 'acpype']) == 2
+    assert 'acpype (AmberTools) has no conda-forge build for Windows' in capsys.readouterr().out
 
 
 @POSIX

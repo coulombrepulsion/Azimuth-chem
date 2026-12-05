@@ -139,6 +139,7 @@
 | Open MPI | 同上，或运行卡片中的“安装 Open MPI…”按钮（macOS、Linux） |
 | Psi4、NWChem | “安装计算程序…”（macOS 和 Linux） |
 | GROMACS（含 ffmpeg） | “安装计算程序…”（macOS 和 Linux；没有 Windows 版本） |
+| acpype（含 AmberTools，≈ 1.4 GB） | 同上（macOS 和 Linux）——为 GROMACS 生成分子的 GAFF2 参数 |
 | Quantum ESPRESSO | “安装计算程序…”（macOS、Linux、Windows） |
 | ORCA | 从开发者网站手动安装（见下文） |
 | MS-MPI（Windows） | Microsoft 网站上的安装程序 `msmpisetup.exe`；“安装 MS-MPI…”按钮会打开该页面 |
@@ -605,11 +606,13 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 
 ### 分子动力学（GROMACS）
 
-“计算 → 分子动力学（GROMACS）…”（0.319.0）——直接在 Azimuth 中用 GROMACS 做经典分子动力学。GROMACS 通过“安装计算程序…”与 ffmpeg（用于视频）一起安装，占用其自己的程序文件夹约 450 MB（大部分是 ffmpeg）；GROMACS 没有 Windows 版本。体系是水盒子（SPC/E 或 TIP3P，力场 OPLS-AA、AMBER99SB-ILDN、CHARMM27），或自 0.320.0 起为 PDB 文件中的蛋白质（置于含 NaCl 的水中）；水中的分子将在后续加入。
+“计算 → 分子动力学（GROMACS）…”（0.319.0）——直接在 Azimuth 中用 GROMACS 做经典分子动力学。GROMACS 通过“安装计算程序…”与 ffmpeg（用于视频）一起安装，占用其自己的程序文件夹约 450 MB（大部分是 ffmpeg）；GROMACS 没有 Windows 版本。体系是水盒子（SPC/E 或 TIP3P，力场 OPLS-AA、AMBER99SB-ILDN、CHARMM27），或自 0.320.0 起为 PDB 文件中的蛋白质（置于含 NaCl 的水中），或自 0.321.0 起为标签页中的分子（置于水中）。
 
 窗口中设置水模型、力场、盒子边长、温度和压力、平衡时长（NVT 和 NPT 各自）、生产 MD 时长、写入帧的间隔和线程数。“运行”把输入文件（`em.mdp`、`nvt.mdp`、`npt.mdp`、`md.mdp`、`topol.top`、`run.sh`）写入计算文件夹旁的新文件夹“GROMACS”并运行整条流程：水盒子 → 能量最小化（柔性水，否则 SETTLE 在最初几步失败）→ NVT（v-rescale 恒温器）→ NPT（C-rescale 恒压器，密度稳定）→ 生产 MD（步长 2 fs，与氢相连的键由 LINCS 约束，库仑用 PME，截断 1.0 nm）。窗口显示当前阶段和 GROMACS 日志，“停止”中断计算。
 
 **蛋白质**（“体系：PDB 文件中的蛋白质，置于含 NaCl 的水中”，0.320.0；用“PDB 文件…”按钮选择文件）：只取 ATOM 行——配体、离子和晶体水（HETATM）被舍弃，文件中的氢被替换为自己生成的（`pdb2gmx -ignh`；质子化按 GROMACS 默认，组氨酸按其环境）。盒子是菱形十二面体，蛋白质到边缘的距离不小于给定值（默认 1 nm），然后加水，再由 `genion` 用 Na⁺ 和 Cl⁻ 替换部分水分子：中和蛋白质的电荷，并使盐达到给定浓度（0.15 mol/L 为生理浓度）。在 NVT 和 NPT 期间蛋白质原子被约束在原位（pdb2gmx 生成的 `posre.itp`，`-DPOSRES`）——先让周围的水平衡；生产 MD 不加约束。轨迹以蛋白质为中心，摘要中加入骨架相对生产 MD 起点的 RMSD（`gmx rms`，单独的曲线）：稳定折叠的蛋白质会在 0.1–0.2 nm 处趋于平稳；持续上升而无平台则应检查结构。已在植物小蛋白 crambin（1CRN，46 个残基）上验证：2890 个水分子、9 个 Na⁺ 和 9 个 Cl⁻。
+
+**标签页中的分子**（“体系：标签页中的分子置于水中（GAFF2）”，0.321.0）——带全部氢原子的有机分子（需事先加氢：GAFF2 不会补全）。参数由 acpype 与 AmberTools 给出（“安装计算程序…”，≈ 1.4 GB）：antechamber 指定 GAFF2 原子类型，sqm 按给定的“分子电荷”计算 AM1-BCC 电荷（Jakalian、Jack、Bayly，2002），parmchk2 补充缺失参数。GAFF 属于 AMBER 家族，因此水和离子取自 AMBER 力场（选择分子时窗口自动设为 AMBER99SB-ILDN 和 TIP3P）。盒子为立方体，分子到边缘的距离不小于给定值；离子与蛋白质情形相同，中和电荷并给出盐浓度；轨迹以分子为中心。已在 TIP3P 中的乙醇上验证（709 个水分子，100 ps）：类型 c3、oh、hc、h1、ho，电荷 O −0.60、H(O) +0.40，T = 300.1 K，密度 0.986 g/cm³（纯 TIP3P 约 0.98–0.99）。
 
 计算结束后——生产 MD 的平均值（能量、温度、压力、密度）及其块平均误差（5 个块：相邻帧相关，数值的离散不是误差），以及所选量随时间变化的曲线（虚线为平均值）。作为检验：SPC/E 在 300 K、1 bar 下密度约 0.997–1.00 g/cm³（3 nm 盒子 50 ps 得到 0.9996 ± 0.0012）；小盒子的压力波动达数百 bar——只有平均值有意义。“打开轨迹”在罗盘中打开 `md_whole.xtc`（原子取自旁边的 `md_whole.gro`，分子跨盒子边界拼接完整）：步骤面板播放它，“快照 → MP4 视频：步骤或轨迹”录制视频。“打开计算文件夹…”读取以前计算的结果。
 
