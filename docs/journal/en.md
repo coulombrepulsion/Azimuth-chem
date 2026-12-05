@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.333.0 — 5 December 2026
+
+### Compass
+
+- ### 0.333.0 — Protein along a trajectory
+
+«Calculation → Calculation steps → Protein along the trajectory…»: which residues of a protein move most (RMSF), which hydrogen bonds hold and for how long, how the secondary structure changes (DSSP) and which conformations the trajectory falls into (clusters). A double click on a cluster shows its typical frame.
+
 ## 0.332.0 — 5 December 2026
 
 ### Compass

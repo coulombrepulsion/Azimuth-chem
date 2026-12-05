@@ -3715,3 +3715,33 @@ def test_the_model_as_a_povray_scene(window, tmp_path):
                                       'NaCl_rock_salt.cif'))
     text = window.view_tool.save_povray(tmp_path / 'salt.pov').read_text(encoding='utf-8')
     assert text.count('sphere {') == len(window.viewer.molecule.atoms) and 'rgb <0.8392, 0.3294, 0.3294>' in text
+
+
+def test_protein_along_a_trajectory(window, app, tmp_path, monkeypatch):
+    # 0.333.0: a .gro of ubiquitin (six frames shaken) opens in the steps drawer with its residues; «Анализ белка по
+    # траектории…»: RMSF of 76 residues, the α-helix 23–34 in the secondary structure, one cluster whose double click
+    # shows its central frame; the table as CSV
+    from tests.compass.test_md_protein import frames_of, gro_of, ubiquitin
+
+    window.confirm_replace = lambda: True
+    m = ubiquitin()
+    path = tmp_path / 'ubiquitin.gro'
+    path.write_text(gro_of(frames_of(m, count=6, noise=0.05), m.residues), encoding='utf-8')
+    window.opening_tool.open_path(str(path))
+    assert window.drawer.table.rowCount() == 6
+    shown = window.calculation_tool.protein_analysis()
+    assert shown is not None and len(shown.rmsf_plot.series[0][3]) == 76
+    keys, strings = shown.find_secondary()
+    assert len(keys) == 76 and strings[0][22:34].count('H') >= 10 and 'спираль' in shown.ss_note.text()
+    saved = shown.save_csv(str(tmp_path / 'ss.csv'))
+    assert saved and (tmp_path / 'ss.csv').read_text(encoding='utf-8-sig').startswith('Остаток')
+    found = shown.find_clusters()
+    assert len(found) == 1 and shown.cluster_table.rowCount() == 1
+    seen = []
+    monkeypatch.setattr(window.drawer, 'show_step', lambda row: seen.append(row))
+    shown.show_frame = lambda k: window.drawer.show_step(k)
+    shown.show_cluster(0)
+    assert seen == [found[0][0]]
+    assert shown.find_hbonds() == [] and shown.hbond_table.rowCount() == 0  # 1UBQ has no H atoms
+    shown.close()
+    window.trajectory_tool.set_trajectory_open(False)
