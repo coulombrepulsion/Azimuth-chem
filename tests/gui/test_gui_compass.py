@@ -2438,3 +2438,29 @@ def test_a_structure_too_large_for_the_table_of_coordinates(window, app, monkeyp
     assert len(window.molecule.atoms) == 8 and window.table.rowCount() == 0  # edited on the model
     window.load_molecule(Molecule('water', atoms[:3]))
     assert window.table.rowCount() == 3 and window.table.isEnabled() and window.table.toolTip() == ''
+
+
+def test_a_protein_superposed_on_another_tab(window, app):
+    # 0.337.0: «Наложить белок на вкладку»: a part of ubiquitin, turned away, fitted back by its sequence; the Cα trace
+    # of the other drawn over the model; the alignment in the report
+    from PySide6.QtWidgets import QTextBrowser
+
+    from tests.compass.test_protein_align import Molecule, turned, ubiquitin
+
+    m = ubiquitin()
+    keep = [k for k, r in enumerate(m.residues) if r.residue != 'HOH' and 10 <= r.number <= 60]
+    part = Molecule('part', tuple(m.atoms[k] for k in keep), None, tuple(m.residues[k] for k in keep))
+    window.load_molecule(turned(part, seed=5))
+    match = window.structure_tool.align_protein(m, '1UBQ')
+    assert match is not None and match.rmsd_core < 1e-6 and len(match.pairs) == 51
+    first = m.atoms[keep[0]].position
+    assert max(abs(a - b) for a, b in zip(window.molecule.atoms[0].position, first)) < 1e-6  # back in place
+    traces, caption, count = window.viewer.protein_ghost
+    assert count == len(part.atoms) and sum(len(t) for t in traces) == 76 and 'RMSD Cα 0.00 Å' in caption[1]
+    window.viewer.grab()  # drawn without an error
+    text = window._report_box.findChild(QTextBrowser).toPlainText()
+    assert 'идентичность последовательностей 100 %' in text and 'BLOSUM62' in text
+    window._report_box.close()
+    menu = window.chem_menus['align_tabs']
+    window.structure_tool.fill_align_tabs(menu)
+    assert any(a.text() == 'Убрать наложенный белок' for a in menu.actions())

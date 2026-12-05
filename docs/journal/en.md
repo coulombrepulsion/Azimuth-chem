@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.337.0 — 5 December 2026
+
+### Compass
+
+- ### 0.337.0 — Superposing proteins
+
+A protein of one tab is now superposed on the protein of another, as MatchMaker of Chimera does: «Tools → Structure comparison → Superpose the protein on a tab» aligns the sequences, fits the Cα and draws the other protein as a dashed trace over the model with the RMSD — for a mutant or a fragment alike.
+
 ## 0.336.0 — 5 December 2026
 
 ### Compass

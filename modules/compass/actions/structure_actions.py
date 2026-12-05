@@ -56,6 +56,7 @@ from modules.compass.actions import structure_measures as _measures
 from modules.compass.actions import selection_dialog as _rules
 from modules.compass.actions import series_window as _series
 from modules.compass.actions import protonation_dialog as _ph
+from modules.compass.actions import protein_align_actions as _align
 
 
 class StructureTool:
@@ -310,6 +311,10 @@ class StructureTool:
         compare_tabs.setToolTipsVisible(True)
         compare_tabs.aboutToShow.connect(lambda: self.fill_compare_tabs(compare_tabs))
         menus['compare_tabs'] = compare_tabs
+        align_tabs = smooth(QMenu(tr('Наложить белок на вкладку'), self.w.widget))  # 0.337.0
+        align_tabs.setToolTipsVisible(True)
+        align_tabs.aboutToShow.connect(lambda: self.fill_align_tabs(align_tabs))
+        menus['align_tabs'] = align_tabs
         fragments = smooth(QMenu(tr('Фрагменты структуры'), self.w.widget))
         fragments.aboutToShow.connect(lambda: self.fill_fragments_menu(fragments))
         menus['fragments'] = fragments
@@ -701,6 +706,9 @@ class StructureTool:
     show_series = _series.show_series  # 0.329.0: the table of a series
     protonate_at_ph = _ph.protonate_at_ph  # 0.331.0: the protonation states at a pH
     show_tautomers = _ph.show_tautomers  # 0.334.0: the tautomers by RDKit
+    fill_align_tabs = _align.fill_align_tabs  # 0.337.0: proteins superposed by their sequences
+    align_protein = _align.align_protein
+    clear_protein_ghost = _align.clear_ghost
 
     def fill_compare_tabs(self, menu):
         """«Сравнить с вкладкой»: the other tabs with a structure; one of them overlaid on the model with its RMSD."""
