@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.319.0 — 5 December 2026
+
+### Compass
+
+- ### 0.319.0 — GROMACS molecular dynamics
+
+Compass «Calculation» now runs molecular dynamics in GROMACS: the program is installed by «Install programs» (with ffmpeg), the window runs the chain minimisation → NVT → NPT → production MD for a box of water, shows the averages with their errors and a plot and opens the trajectory in the steps panel. Steps and trajectories can now be recorded as an MP4 video too. Proteins and molecules in water come next.
+
 ## 0.318.1 — 5 December 2026
 
 ### Spectrum

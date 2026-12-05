@@ -169,6 +169,7 @@
 - `modules/compass/actions/file_actions.py` — Compass: «Файл → Недавние файлы», «Перечитать файл» and «Сохранить несколько файлов».
 - `modules/compass/actions/fragment_actions.py` — Compass: the user's own fragments — save a group of the model, reuse it, share it.
 - `modules/compass/actions/fragment_window.py` — «Кристалл → Межмолекулярные взаимодействия → Найти фрагмент…»: a group (COOH, amide, nitro, rings, water…) or the atoms chosen on the model searched in the whole crystal (crystal_fragments.find) — a table of its places grouped by the lab…
+- `modules/compass/actions/gromacs_window.py` — «Расчёт → Молекулярная динамика (GROMACS)…» of Compass: a molecular dynamics run of GROMACS from the program.
 - `modules/compass/actions/hirshfeld_window.py` — «Кристалл → Поверхность Хиршфельда…»: the Hirshfeld surface of a molecule of the crystal on the model, coloured by d_norm, d_i or d_e, and its fingerprint plot with the shares of the contacts (crystal_hirshfeld), as in CrystalExplorer.
 - `modules/compass/actions/md_window.py` — «Расчёт → Шаги расчёта → RDF и MSD траектории…»: the radial distribution function with the running coordination number and the mean square displacement with the diffusion coefficient of a trajectory of GROMACS or LAMMPS (md_analysis.py),…
 - `modules/compass/actions/menu_actions.py` — ModelMenuTool (window.model_menu_tool, a part of the window; was the mixin ModelMenuActions of CompassWorkspace, split from it on 2026-11-08): the menus of the model of Compass — the menu of an atom, of a bond, of the choice, the fragmen…
@@ -324,6 +325,7 @@
 - `modules/compass/view/frame_watch.py` — The frames of a movement of the model timed, whatever draws it — written to slow.log when the movement is slow.
 - `modules/compass/view/gif.py` — Animated GIF of Compass pictures: rotation of the molecule, optimization steps.
 - `modules/compass/view/label_places.py` — Where the labels of the critical points go on the model (drawn by viewer.MoleculeView.draw_aim).
+- `modules/compass/view/mp4.py` — MP4 video of the steps of Compass (a trajectory of molecular dynamics, the cycles of an optimisation) by ffmpeg.
 - `modules/compass/view/nci_plot.py` — The plot RDG (or IRI) — sign(λ₂)ρ of an NCI analysis from Multiwfn.
 - `modules/compass/view/occlusion.py` — Which atoms are drawn in front of an atom — for its selection ring (the rubber band takes every atom inside it, seen or not).
 - `modules/compass/view/opengl_setup.py` — Compass: the whole program composes its windows with OpenGL when VTK is to draw straight into the window.
@@ -387,6 +389,8 @@
 - `modules/sextant/doctor_actions.py` — DoctorTool: the doctor of a calculation in the window — after a calculation that failed (or an optimization that ran out of cycles) the remedy the doctor knows (modules/sextant/doctor.py) is offered as one button of the window of the cal…
 - `modules/sextant/estimate.py` — A rough estimate of the time of a calculation, shown in Sextant.
 - `modules/sextant/finite_field.py` — The dipole moment and the static polarizability by the finite-field method: a queue of single points of ORCA in a homogeneous electric field.
+- `modules/sextant/gromacs_inputs.py` — Molecular dynamics in GROMACS: the settings, the parameter files (.mdp), the topology and the script of the chain.
+- `modules/sextant/gromacs_results.py` — The result of a GROMACS run of Azimuth: the energies of «gmx energy» (.xvg), their averages, the trajectory.
 - `modules/sextant/history.py` — Sextant: the history of calculations — the calculation is not lost when the program is closed.
 - `modules/sextant/history_actions.py` — HistoryTool: «Расчёт → История расчётов…» — the row of a calculation remembered at its start, the window of the history, «Открыть результат», «Папка», «Убрать из списка», «Очистить список». RunTool keeps the same methods, which hand the …
 - `modules/sextant/history_dialog.py` — Sextant: the window «История расчётов» — the calculations of history.py with their state now.

@@ -1,5 +1,18 @@
 # Изменения
 
+## 0.319.0 — 2026-12-05: молекулярная динамика GROMACS
+
+Основание: владелец, 2026-12-05 — «а можно сделать, чтоб азимут с ним работал? Входные файлы там, расчет, чтение результата, видео запись молдинамики, установка через Установить программы?», ответы «Оба, по очереди», «Добавить MP4», «делай все поэтапно сам». Это первый этап: ящик воды; белок (pdb2gmx) и молекула в воде (GAFF2) — следующие.
+
+- Added (`modules/sextant/install_tools.py`, `install_actions.py`): GROMACS (`gromacs>=2025`, без закрепления conda-forge подбирала 2019.6 ради ffmpeg) и ffmpeg в свою папку `.tools/gromacs` через «Установить программы для расчёта…»; проверка — `gmx --version` и `ffmpeg -version`; на Windows — отказ (сборки нет). `gromacs_program`, `ffmpeg_program`.
+- Added (`modules/sextant/gromacs_inputs.py`): настройки, `.mdp` этапов (EM с гибкой водой, NVT v-rescale, NPT C-rescale, рабочая МД; PME, 1,0 нм, LINCS, 2 фс), `topol.top`, `run.sh` с метками этапов `[azimuth] <этап>`.
+- Added (`modules/sextant/gromacs_results.py`): чтение `.xvg` «gmx energy», средние с погрешностью по блочным средним, сводка.
+- Added (`modules/compass/actions/gromacs_window.py`, «Расчёт → Молекулярная динамика (GROMACS)…»): окно настроек, запуск в папке «GROMACS», этап и журнал, «Остановить», сводка и график величины по времени, «Открыть траекторию» (`md_whole.xtc` + `md_whole.gro`) в панели шагов Компаса, «Открыть папку расчёта…».
+- Added (`modules/compass/view/mp4.py`, «Снимок → Видео MP4: шаги или траектория»): шаги панели в MP4 через ffmpeg (H.264 `yuv420p`, при отсутствии libx264 — mpeg4).
+- Проверено на Mac владельца (GROMACS 2026.3, 7 потоков): ящик 3 нм, 884 молекулы SPC/E, 300 K, 1 бар, NVT 20 пс, NPT 50 пс, МД 50 пс — плотность 0,9996 ± 0,0012 г/см³ (SPC/E: 0,997–1,00), T = 300,42 ± 0,26 K; без гибкой воды в минимизации GROMACS останавливался на SETTLE.
+- Tests: `tests/sextant/test_gromacs_inputs.py`, `test_gromacs_results.py` (xvg настоящего расчёта, `tests/data/gromacs/md_energy.xvg`), `tests/gui/test_gromacs_window.py` (поддельный gmx), `tests/compass/test_mp4.py` (поддельный ffmpeg), установка в `test_install_tools.py`.
+- Docs: руководство (ru/en/zh).
+
 ## 0.318.1 — 2026-12-05: COSMO-RS совпадает с ORCA 6.1.1 и для ионов
 
 Основание: расхождение 0,19 ккал/моль у ацетата из 0.313.0; владелец, 2026-12-05 — «впн работает».

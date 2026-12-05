@@ -39,7 +39,7 @@ class PictureTool:
 
     def picture_path(self, suffix):
         """Ask where to save a '.png' or '.gif'; None if the user cancels."""
-        title = tr('Сохранить снимок') if suffix == '.png' else tr('Сохранить GIF')
+        title = {'.png': tr('Сохранить снимок'), '.mp4': tr('Сохранить видео')}.get(suffix, tr('Сохранить GIF'))
         name = 'Azimuth-' + datetime.now().strftime('%Y%m%d-%H%M%S')
         return ask_picture_path(self.w.widget, title, name, suffix, getattr(self.w, 'preferences', None))
 
@@ -90,6 +90,10 @@ class PictureTool:
         item.triggered.connect(self.save_steps_gif)
         if not self.w.browsing:
             item.setToolTip(tr('Откройте шаги оптимизации (☰), чтобы записать их'))
+        # 0.319.0: the steps as a video (a trajectory of GROMACS above all) — ffmpeg comes with GROMACS
+        video = menu.addAction(tr('Видео MP4: шаги или траектория'))
+        video.setEnabled(len(steps) > 1)
+        video.triggered.connect(self.save_steps_mp4)
         menu.addSeparator()
         # the snapshots go there at once (azimuth/picture_folder.py, 0.309.0)
         folder = menu.addAction(tr('Открыть папку картинок'))
@@ -145,6 +149,19 @@ class PictureTool:
         except (OSError, ValueError) as exc:
             self.w.error(exc)
 
+    def step_frames(self):
+        """One picture of each step of the drawer that has a geometry; the step shown is kept."""
+        current = self.w.drawer.current
+        frames = []
+        for row, step in enumerate(self.w.drawer.steps):
+            if step.geometry is None:
+                continue
+            self.w.drawer.select(row)
+            self.w.trajectory_tool.show_trajectory_step(row)
+            frames.append(self._frame())
+        self.w.drawer.select(current)
+        return frames
+
     def save_steps_gif(self):
         """The cycles of the open optimization, one frame each (the starting geometry as in the field)."""
         if not self.w.browsing:
@@ -153,15 +170,26 @@ class PictureTool:
             path = self.picture_path('.gif')
             if path is None:
                 return None
-            current = self.w.drawer.current
-            frames = []
-            for row, step in enumerate(self.w.drawer.steps):
-                if step.geometry is None:
-                    continue
-                self.w.drawer.select(row)
-                self.w.trajectory_tool.show_trajectory_step(row)
-                frames.append(self._frame())
-            self.w.drawer.select(current)
-            return self.write_gif(path, frames, 400)
+            return self.write_gif(path, self.step_frames(), 400)
         except (OSError, ValueError) as exc:
             self.w.error(exc)
+
+    def save_steps_mp4(self, ffmpeg=None):
+        """The steps of the drawer as an MP4 (modules/compass/view/mp4.py), FPS frames a second."""
+        from modules.compass.view import mp4
+
+        if not self.w.browsing:
+            return None
+        try:
+            ffmpeg = ffmpeg or mp4.ffmpeg_program()
+            if ffmpeg is None:
+                raise ValueError(tr('Нет ffmpeg: он ставится вместе с GROMACS («Секстант → Установить программы»).'))
+            path = self.picture_path('.mp4')
+            if path is None:
+                return None
+            mp4.write_mp4(path, self.step_frames(), mp4.FPS, ffmpeg)
+            self.w.notify(tr('Видео сохранено: ') + str(path), 12000)
+            return path
+        except (OSError, ValueError) as exc:
+            self.w.error(exc)
+            return None

@@ -186,6 +186,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         None,
         'Путь между структурами…',
         'Поиск конформеров…',
+        own('Молекулярная динамика (GROMACS)…', studio.gromacs_tool.open_window),  # 0.319.0
         None,
         # «Открыть шаги расчёта…» and what is done with the steps — one submenu
         menu('Шаги расчёта', own('Открыть шаги расчёта…', studio.trajectory_tool.open_trajectory), None,

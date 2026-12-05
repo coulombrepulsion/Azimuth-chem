@@ -1,0 +1,129 @@
+"""«Расчёт → Молекулярная динамика (GROMACS)…» of Compass (modules/compass/actions/gromacs_window.py).
+
+A fake gmx (a Python script) does what each command of run.sh leaves behind: solvate — system.gro and «SOL n» in
+topol.top; grompp — the .tpr; mdrun -deffnm X — X.gro, X.cpt, X.edr, X.xtc; energy — md_energy.xvg of a real run of
+GROMACS 2026.3 (tests/data/gromacs); trjconv — the XTC and GRO of a real water box. The window runs the real run.sh with
+it: the stages said in order, the averages of the real run summed up, the plot filled, the trajectory opened in Compass
+with its 6 frames of 648 atoms. A fake that fails in NVT: its code and output said, no result.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+from tests.gui_support import *  # noqa: F401,F403
+
+DATA = Path(__file__).resolve().parents[1] / 'data' / 'gromacs'
+POSIX = pytest.mark.skipif(os.name == 'nt', reason='run.sh is a POSIX script')
+
+FAKE_GMX = '''#!{python}
+import os, shutil, sys
+DATA = {data!r}
+args = sys.argv[1:]
+command = args[0]
+def option(name):
+    return args[args.index(name) + 1] if name in args else None
+print('fake gmx', command)
+if command == 'solvate':
+    shutil.copy(os.path.join(DATA, 'md.gro'), option('-o'))
+    with open(option('-p'), 'a') as top:
+        top.write('SOL 216\\n')
+elif command == 'grompp':
+    open(option('-o'), 'w').write('tpr')
+elif command == 'mdrun':
+    name = option('-deffnm')
+    if os.environ.get('FAKE_GMX_FAIL') == name:
+        print('Fatal error: the fake failed in', name)
+        sys.exit(1)
+    shutil.copy(os.path.join(DATA, 'md.gro'), name + '.gro')
+    shutil.copy(os.path.join(DATA, 'md.xtc'), name + '.xtc')
+    for suffix in ('.cpt', '.edr'):
+        open(name + suffix, 'w').write('x')
+elif command == 'energy':
+    sys.stdin.read()
+    shutil.copy(os.path.join(DATA, 'md_energy.xvg'), option('-o'))
+elif command == 'trjconv':
+    sys.stdin.read()
+    out = option('-o')
+    shutil.copy(os.path.join(DATA, 'md.xtc' if out.endswith('.xtc') else 'md.gro'), out)
+'''
+
+
+def fake_gmx(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / 'gmx'
+    path.write_text(FAKE_GMX.format(python=sys.executable, data=str(DATA)), encoding='utf-8')
+    path.chmod(0o755)
+    return path
+
+
+def wait_for(window, app, seconds=60):
+    import time
+
+    end = time.monotonic() + seconds
+    while window.process is not None and time.monotonic() < end:
+        app.processEvents()
+        time.sleep(0.02)
+    assert window.process is None
+
+
+@POSIX
+def test_a_run_of_water_and_its_result(window, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QApplication
+
+    from modules.compass.actions.gromacs_window import GromacsWindow
+
+    opened = []
+    md = GromacsWindow(window, fake_gmx(tmp_path / 'bin'), opened.append, root=tmp_path / 'runs')
+    md.threads.setValue(1)
+    stages = []
+    monkeypatch.setattr(md, '_say_stage', lambda: stages.append(md.stage_shown))
+    folder = md.start()
+    assert folder is not None and folder.parent == tmp_path / 'runs' and (folder / 'run.sh').is_file()
+    assert md.start() is None  # one run at a time
+    wait_for(md, QApplication.instance())
+    assert md.finished_code == 0, md.log.toPlainText()
+    assert stages == ['prepare', 'em', 'nvt', 'npt', 'md', 'analysis', 'done']
+    assert 'SOL 216' in (folder / 'topol.top').read_text()
+    assert 'fake gmx mdrun' in md.log.toPlainText()
+    summary = md.summary.text()
+    assert summary.startswith('Рабочая МД: 501 кадров энергии') and 'Плотность: 0.99' in summary
+    assert md.quantity.currentData() == 'Density' and len(md.plot.values) == 501
+    assert 0.99 < md.plot.values[0] < 1.01  # g/cm³
+    md.quantity.setCurrentIndex(md.quantity.findData('Temperature'))
+    assert md.plot.title.startswith('Температура, K')
+    md.plot.grab()  # painted without an error
+    assert md.trajectory_button.isEnabled() and md.open_trajectory_of_run()
+    assert opened == [str(folder / 'md_whole.xtc')]
+    window.opening_tool.open_path(opened[0])  # Compass opens it with the atoms of md_whole.gro beside
+    assert len(window.molecule.atoms) == 648
+
+
+@POSIX
+def test_a_failed_run_and_no_gromacs(window, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QApplication
+
+    from modules.compass.actions.gromacs_window import GromacsWindow
+
+    monkeypatch.setenv('FAKE_GMX_FAIL', 'nvt')
+    md = GromacsWindow(window, fake_gmx(tmp_path / 'bin'), None, root=tmp_path / 'runs')
+    md.start()
+    wait_for(md, QApplication.instance())
+    assert md.finished_code != 0
+    assert 'остановился с кодом' in md.stage.text() and 'the fake failed in nvt' in md.stage.text()
+    assert md.summary.text() == '' and not md.trajectory_button.isEnabled()
+    assert md.show_folder(md.folder) is False and 'нет md_energy.xvg' in md.summary.text()
+    missing = GromacsWindow(window, None)
+    assert not missing.start_button.isEnabled() and missing.start() is None
+    assert 'Установить программы' in missing.stage.text()
+
+
+def test_the_menu_opens_the_window(window, monkeypatch):
+    from modules.sextant import install_tools
+
+    monkeypatch.setattr(install_tools, 'gromacs_program', lambda root=None: None)
+    shown = window.gromacs_tool.open_window()
+    assert shown.isVisible() and shown is window.gromacs_tool.open_window()
+    shown.close()

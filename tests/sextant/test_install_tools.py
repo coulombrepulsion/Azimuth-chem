@@ -32,7 +32,9 @@ for name, text in (('mpirun', 'print("mpirun (Open MPI) {version}")'), ('xtb', '
                    ('crest', 'print("       Version {crest}, the fake")'),  # 0.92.2: install_tools asks crest --version
                    ('pw.x', 'print("     Program PWSCF v.{qe} starts on 11Nov2026")'),
                    ('nwchem', 'print("         Total SCF energy =     {nwchem}")'),  # 0.128.0
-                   ('psi4', 'import sys; open(sys.argv[2], "w").write("    Total Energy =  -2.8077839575\\n")')):
+                   ('psi4', 'import sys; open(sys.argv[2], "w").write("    Total Energy =  -2.8077839575\\n")'),
+                   ('gmx', 'print("GROMACS version:    2026.3")'),  # 0.319.0: what «gmx --version» prints
+                   ('ffmpeg', 'print("ffmpeg version 7.1.1 Copyright (c) 2000-2025")')):
     path = prefix / 'bin' / name
     path.write_text('#!{python}\\nimport os\\n' + text + '\\n')
     path.chmod(0o755)
@@ -355,6 +357,50 @@ def test_psi4_into_its_own_prefix(tmp_path, monkeypatch):
 
     monkeypatch.setattr(it, 'tool_roots', lambda: [root])  # the runner finds the Psi4 installed here
     assert root / '.tools' / 'psi4' / 'bin' in runner._search_dirs('psi4', tmp_path / 'home')
+
+
+@POSIX
+def test_gromacs_with_ffmpeg_into_its_own_prefix(tmp_path, monkeypatch):
+    # 0.319.0: «gromacs» goes into .tools/gromacs with ffmpeg (the MP4 of a trajectory), checked by «gmx --version»
+    root = tmp_path / 'azimuth'
+    root.mkdir()
+    log = tmp_path / 'conda.log'
+    tool = fake_conda(tmp_path / 'bin', log)
+    with Environment(PATH=str(tool.parent), HOME=str(tmp_path / 'home')):
+        assert it.main(['--root', str(root), 'gromacs']) == 0
+        assert it.main(['--root', str(root), 'xtb', 'gromacs']) == 0
+    calls = log.read_text().splitlines()
+    assert calls[0] == (f'create -y -p {root / ".tools" / "gromacs"} --override-channels '
+                        '-c https://conda.anaconda.org/conda-forge gromacs>=2025 ffmpeg')
+    assert calls[1].endswith('https://conda.anaconda.org/conda-forge xtb') and str(root / '.tools' / 'calc') in calls[1]
+    assert calls[2].startswith('install -y -p ' + str(root / '.tools' / 'gromacs'))
+    assert it.gromacs_program(root) == root / '.tools' / 'gromacs' / 'bin' / 'gmx'
+    assert it.ffmpeg_program(root) == root / '.tools' / 'gromacs' / 'bin' / 'ffmpeg'
+    assert it.places(root, ('gromacs',)) == [root / '.tools' / 'gromacs']
+
+
+@POSIX
+def test_a_gromacs_that_does_not_start_is_an_error(tmp_path):
+    root = tmp_path / 'azimuth'
+    root.mkdir()
+    tool = fake_conda(tmp_path / 'bin', tmp_path / 'log')
+    broken = (tmp_path / 'bin' / 'conda').read_text().replace('GROMACS version:', 'dyld: Library not loaded')
+    (tmp_path / 'bin' / 'conda').write_text(broken)
+    with Environment(PATH=str(tool.parent), HOME=str(tmp_path / 'home')):
+        assert it.main(['--root', str(root), 'gromacs']) == 1
+
+
+def test_gromacs_is_refused_on_windows(tmp_path, monkeypatch, capsys):
+    # conda-forge has no win-64 build of GROMACS: said and skipped, not a failed download
+    class WindowsOs:  # os of install_tools only: os.name of Windows, the rest of the real module
+        name = 'nt'
+
+        def __getattr__(self, attribute):
+            return getattr(os, attribute)
+
+    monkeypatch.setattr(it, 'os', WindowsOs())
+    assert it.main(['--root', str(tmp_path), 'gromacs']) == 2
+    assert 'GROMACS has no conda-forge build for Windows' in capsys.readouterr().out
 
 
 @POSIX
