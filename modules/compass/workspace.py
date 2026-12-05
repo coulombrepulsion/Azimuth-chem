@@ -77,6 +77,9 @@ class CompassWorkspace(
                                                     'DockingTool'))  # AutoDock Vina (0.340.0)
     sketch_tool = property(lambda self: self._tool('sketch_tool', 'modules.compass.actions.sketch_window',
                                                    'SketchTool'))  # the 2D editor of formulas (0.341.0)
+    scheme_reaction_tool = property(lambda self: self._tool('scheme_reaction_tool',
+                                                            'modules.compass.actions.scheme_reaction',
+                                                            'SchemeReactionTool'))  # schemes of reactions (0.342.0)
     # and five more — the surfaces and fields, the properties of a result, the opening of files, «Файл»
     # (recent files, saving many), the menus of the structure (as in Chemcraft)
     surface_tool = property(lambda self: self._tool('surface_tool', 'modules.compass.actions.surface_actions', 'SurfaceTool'))

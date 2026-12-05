@@ -89,6 +89,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         menu(
             'Геометрия',
             own('Двумерный редактор формул…', lambda: studio.sketch_tool.open_window()),  # 0.341.0
+            own('Схема реакции…', lambda: studio.scheme_reaction_tool.open_window()),  # 0.342.0
             studio.make_3d_action,  # build
             studio.peptide_action,
             studio.nucleic_action,

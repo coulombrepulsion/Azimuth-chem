@@ -206,6 +206,7 @@
 - `modules/compass/actions/qe_run.py` — Running a crystal calculation from QePanel: the steps and their input, the SSSP library, the start here (Quantum ESPRESSO, CP2K through mpirun) or on the server, a batch of crystals, the progress and the stop. Methods of QePanel (self is…
 - `modules/compass/actions/qe_window.py` — «Расчёт в Quantum ESPRESSO» of a crystal of Compass.
 - `modules/compass/actions/scheme_actions.py` — Compass: «Вид → Схема отображения» — ready looks, the user's own, element colours.
+- `modules/compass/actions/scheme_reaction.py` — «Правка → Геометрия → Схема реакции…» of Compass (0.342.0): several structures in a row with arrows and the conditions over them, the arrows of a mechanism, and the picture of the whole for a paper or a handout.
 - `modules/compass/actions/script_actions.py` — «Инструменты → Скрипты Python» of Compass: the user's own scripts in Python run on the structure of the tab.
 - `modules/compass/actions/selection_actions.py` — Compass: selection, copy/paste and mirroring of atoms (moved from workspace.py).
 - `modules/compass/actions/selection_dialog.py` — «Правка → Выделение → Выделить по условию…» and «Выделить остатки целиком» (0.328.0): the language of modules/compass/chemistry/selection.py on the structure of Compass. Functions of StructureTool (self — the tool: self.w is its port).

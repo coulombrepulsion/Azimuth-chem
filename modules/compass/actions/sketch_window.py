@@ -173,6 +173,140 @@ def _free(taken):
     return angles[k] + gaps[k] / 2
 
 
+def label_of(sketch, k):
+    """The label of the atom k of the drawing — '' for a carbon of the skeleton (CH₃ … are not written)."""
+    symbol, _x, _y, charge = sketch.atoms[k]
+    if symbol == 'C' and not charge and sketch.neighbours(k):
+        return ''
+    count = sketch.hydrogens(k)
+    text = symbol + ('H' if count == 1 else f'H{count}' if count > 1 else '')
+    if charge:
+        text += ('⁺' if charge > 0 else '⁻') if abs(charge) == 1 else f'{abs(charge)}' + ('⁺' if charge > 0 else '⁻')
+    return text
+
+
+def ring_sides(sketch):
+    """{bond: +1 | −1} — the side the second line of a double bond of a ring goes to (towards the centre of
+    the ring)."""
+    near = {}
+    for i, j, *_rest in sketch.bonds:
+        near.setdefault(i, []).append(j)
+        near.setdefault(j, []).append(i)
+    out = {}
+    for n, (i, j, order, _w) in enumerate(sketch.bonds):
+        if order < 1.5:
+            continue
+        ring = _ring_through(i, j, near)
+        if not ring:
+            continue
+        cx = sum(sketch.atoms[k][1] for k in ring) / len(ring)
+        cy = sum(sketch.atoms[k][2] for k in ring) / len(ring)
+        ax, ay = sketch.atoms[i][1], sketch.atoms[i][2]
+        bx, by = sketch.atoms[j][1], sketch.atoms[j][2]
+        out[n] = 1 if (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0 else -1
+    return out
+
+
+def _ring_through(i, j, near, limit=8):
+    parent = {j: None}
+    level = [j]
+    while level:
+        following = []
+        for x in level:
+            for y in near.get(x, ()):
+                if (x, y) in ((i, j), (j, i)):
+                    continue
+                if y == i:
+                    way, at = [i], x
+                    while at is not None:
+                        way.append(at)
+                        at = parent[at]
+                    return way if len(way) <= limit else None
+                if y not in parent:
+                    parent[y] = x
+                    following.append(y)
+        level = following
+    return None
+
+
+def draw_formula(p, sketch, to_screen, scale, ink, ground, base_font):
+    """The skeletal formula of the drawing with the painter p: to_screen(x, y) -> QPointF, scale — pixels per Å."""
+    font = QFont(base_font)
+    font.setPixelSize(max(11, int(scale * 0.34)))
+    p.setFont(font)
+    labels = {k: label_of(sketch, k) for k in range(len(sketch.atoms))}
+    rings = ring_sides(sketch)
+    for n, (i, j, order, wedge) in enumerate(sketch.bonds):
+        a, b = to_screen(*sketch.atoms[i][1:3]), to_screen(*sketch.atoms[j][1:3])
+        a, b = _shortened(a, b, bool(labels[i]), bool(labels[j]), scale)
+        p.setPen(QPen(ink, max(1.4, scale * 0.038)))
+        if wedge:
+            _wedge(p, a, b, ink, wedge, scale)
+        elif order >= 3:
+            _parallel(p, a, b, (-1, 0, 1), 0.075, scale)
+        elif order >= 1.5:
+            inside = rings.get(n)
+            if order == 1.5:
+                p.drawLine(a, b)
+                _parallel(p, a, b, (1,) if inside is None else (inside,), 0.09, scale, dashed=True)
+            else:
+                _parallel(p, a, b, (-0.5, 0.5) if inside is None else (0, inside), 0.085, scale)
+        else:
+            p.drawLine(a, b)
+    p.setPen(ink)
+    for k, text in labels.items():
+        if not text:
+            continue
+        point = to_screen(*sketch.atoms[k][1:3])
+        p.fillRect(QRectF(point.x() - 0.26 * scale, point.y() - 0.26 * scale, 0.52 * scale, 0.52 * scale), ground)
+        p.drawText(QRectF(point.x() - 30, point.y() - 12, 60, 24), Qt.AlignmentFlag.AlignCenter, text)
+
+
+def _shortened(a, b, left, right, scale):
+    dx, dy = b.x() - a.x(), b.y() - a.y()
+    length = (dx * dx + dy * dy) ** 0.5 or 1.0
+    gap = 0.3 * scale
+    if left:
+        a = QPointF(a.x() + dx / length * gap, a.y() + dy / length * gap)
+    if right:
+        b = QPointF(b.x() - dx / length * gap, b.y() - dy / length * gap)
+    return a, b
+
+
+def _parallel(p, a, b, offsets, width, scale, dashed=False):
+    dx, dy = b.x() - a.x(), b.y() - a.y()
+    length = (dx * dx + dy * dy) ** 0.5 or 1.0
+    nx, ny = -dy / length, dx / length
+    for offset in offsets:
+        step = offset * width * scale * 2
+        first = QPointF(a.x() + nx * step, a.y() + ny * step)
+        second = QPointF(b.x() + nx * step, b.y() + ny * step)
+        if dashed or (offset and len(offsets) == 2 and offsets[0] == 0):  # the inner line of a ring: shorter
+            first = QPointF(first.x() + dx * 0.12, first.y() + dy * 0.12)
+            second = QPointF(second.x() - dx * 0.12, second.y() - dy * 0.12)
+        p.drawLine(first, second)
+
+
+def _wedge(p, a, b, ink, kind, scale):
+    from PySide6.QtGui import QPolygonF
+
+    dx, dy = b.x() - a.x(), b.y() - a.y()
+    length = (dx * dx + dy * dy) ** 0.5 or 1.0
+    nx, ny = -dy / length * scale * 0.11, dx / length * scale * 0.11
+    if kind == 'up':
+        p.setBrush(ink)
+        p.drawPolygon(QPolygonF([a, QPointF(b.x() + nx, b.y() + ny), QPointF(b.x() - nx, b.y() - ny)]))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        return
+    steps = 6
+    for t in range(1, steps + 1):
+        share = t / steps
+        middle = QPointF(a.x() + dx * share, a.y() + dy * share)
+        p.drawLine(QPointF(middle.x() + nx * share, middle.y() + ny * share),
+                   QPointF(middle.x() - nx * share, middle.y() - ny * share))
+
+
+
 class Canvas(QWidget):
     changed = Signal()
 
@@ -212,141 +346,20 @@ class Canvas(QWidget):
 
     # -- the drawing ----------------------------------------------------------------------------------------
     def label_of(self, k):
-        symbol, _x, _y, charge = self.sketch.atoms[k]
-        if symbol == 'C' and not charge and self.sketch.neighbours(k):
-            return ''
-        count = self.sketch.hydrogens(k)
-        text = symbol + ('H' if count == 1 else f'H{count}' if count > 1 else '')
-        if charge:
-            text += ('⁺' if charge > 0 else '⁻') if abs(charge) == 1 else f'{abs(charge)}' + ('⁺' if charge > 0 else '⁻')
-        return text
+        return label_of(self.sketch, k)
 
     def paintEvent(self, event):
         dark = self.palette().window().color().lightness() < 128
-        ink = QColor('#e6edf3' if dark else '#1b2733')
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), self.palette().window())
-        font = QFont(self.font())
-        font.setPixelSize(max(11, int(self.scale * 0.34)))
-        p.setFont(font)
-        labels = {k: self.label_of(k) for k in range(len(self.sketch.atoms))}
-        rings = self._ring_centres()
-        for n, (i, j, order, wedge) in enumerate(self.sketch.bonds):
-            a, b = self.to_screen(*self.sketch.atoms[i][1:3]), self.to_screen(*self.sketch.atoms[j][1:3])
-            a, b = self._shorten(a, b, bool(labels[i]), bool(labels[j]))
-            p.setPen(QPen(ink, max(1.4, self.scale * 0.038)))
-            if wedge:
-                self._wedge(p, a, b, ink, wedge)
-            elif order >= 3:
-                self._lines(p, a, b, (-1, 0, 1), 0.075)
-            elif order >= 1.5:
-                inside = rings.get(n)
-                if order == 1.5:
-                    p.drawLine(a, b)
-                    self._lines(p, a, b, (1,) if inside is None else (inside,), 0.09, dashed=True)
-                else:
-                    self._lines(p, a, b, (-0.5, 0.5) if inside is None else (0, inside), 0.085)
-            else:
-                p.drawLine(a, b)
-        p.setPen(ink)
-        for k, text in labels.items():
-            if not text:
-                continue
-            point = self.to_screen(*self.sketch.atoms[k][1:3])
-            box = QRectF(point.x() - 30, point.y() - 12, 60, 24)
-            p.fillRect(QRectF(point.x() - 0.26 * self.scale, point.y() - 0.26 * self.scale,
-                              0.52 * self.scale, 0.52 * self.scale), self.palette().window())
-            p.drawText(box, Qt.AlignmentFlag.AlignCenter, text)
+        draw_formula(p, self.sketch, self.to_screen, self.scale, QColor('#e6edf3' if dark else '#1b2733'),
+                     self.palette().window(), self.font())
         if self.dragging is not None:
             start = self.to_screen(*self.sketch.atoms[self.dragging[0]][1:3])
             p.setPen(QPen(QColor('#3f7fe0'), 2, Qt.PenStyle.DashLine))
             p.drawLine(start, self.to_screen(*self.dragging[1]))
         p.end()
-
-    def _shorten(self, a, b, left, right):
-        dx, dy = b.x() - a.x(), b.y() - a.y()
-        length = (dx * dx + dy * dy) ** 0.5 or 1.0
-        gap = 0.3 * self.scale
-        if left:
-            a = QPointF(a.x() + dx / length * gap, a.y() + dy / length * gap)
-        if right:
-            b = QPointF(b.x() - dx / length * gap, b.y() - dy / length * gap)
-        return a, b
-
-    def _lines(self, p, a, b, offsets, width, dashed=False):
-        dx, dy = b.x() - a.x(), b.y() - a.y()
-        length = (dx * dx + dy * dy) ** 0.5 or 1.0
-        nx, ny = -dy / length, dx / length
-        for t, offset in enumerate(offsets):
-            step = offset * width * self.scale * 2
-            first = QPointF(a.x() + nx * step, a.y() + ny * step)
-            second = QPointF(b.x() + nx * step, b.y() + ny * step)
-            if dashed or (offset and len(offsets) == 2 and offsets[0] == 0):  # the inner line of a ring: shorter
-                first = QPointF(first.x() + dx * 0.12, first.y() + dy * 0.12)
-                second = QPointF(second.x() - dx * 0.12, second.y() - dy * 0.12)
-            p.drawLine(first, second)
-
-    def _wedge(self, p, a, b, ink, kind):
-        dx, dy = b.x() - a.x(), b.y() - a.y()
-        length = (dx * dx + dy * dy) ** 0.5 or 1.0
-        nx, ny = -dy / length * self.scale * 0.11, dx / length * self.scale * 0.11
-        if kind == 'up':
-            from PySide6.QtGui import QPolygonF
-
-            p.setBrush(ink)
-            p.drawPolygon(QPolygonF([a, QPointF(b.x() + nx, b.y() + ny), QPointF(b.x() - nx, b.y() - ny)]))
-            p.setBrush(Qt.BrushStyle.NoBrush)
-            return
-        steps = 6
-        for t in range(1, steps + 1):
-            share = t / steps
-            middle = QPointF(a.x() + dx * share, a.y() + dy * share)
-            p.drawLine(QPointF(middle.x() + nx * share, middle.y() + ny * share),
-                       QPointF(middle.x() - nx * share, middle.y() - ny * share))
-
-    def _ring_centres(self):
-        """{bond: +1 | −1} — the side the second line of a double bond of a ring goes to."""
-        out = {}
-        near = {}
-        for i, j, *_r in self.sketch.bonds:
-            near.setdefault(i, []).append(j)
-            near.setdefault(j, []).append(i)
-        for n, (i, j, order, _w) in enumerate(self.sketch.bonds):
-            if order < 1.5:
-                continue
-            ring = self._ring_through(i, j, near)
-            if not ring:
-                continue
-            cx = sum(self.sketch.atoms[k][1] for k in ring) / len(ring)
-            cy = sum(self.sketch.atoms[k][2] for k in ring) / len(ring)
-            ax, ay = self.sketch.atoms[i][1], self.sketch.atoms[i][2]
-            bx, by = self.sketch.atoms[j][1], self.sketch.atoms[j][2]
-            side = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
-            out[n] = 1 if side > 0 else -1
-        return out
-
-    @staticmethod
-    def _ring_through(i, j, near):
-        parent = {j: None}
-        level = [j]
-        while level:
-            following = []
-            for x in level:
-                for y in near.get(x, ()):
-                    if (x, y) in ((i, j), (j, i)):
-                        continue
-                    if y == i:
-                        way, at = [i], x
-                        while at is not None:
-                            way.append(at)
-                            at = parent[at]
-                        return way if len(way) <= 8 else None
-                    if y not in parent:
-                        parent[y] = x
-                        following.append(y)
-            level = following
-        return None
 
     # -- the mouse ------------------------------------------------------------------------------------------
     def mousePressEvent(self, event):

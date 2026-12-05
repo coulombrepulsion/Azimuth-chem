@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.342.0 — 5 December 2026
+
+### Compass
+
+- ### 0.342.0 — Schemes of reactions
+
+A scheme of a reaction can now be put together in the program itself: «Edit → Geometry → Scheme of a reaction…» places the structures of the tabs in a row with arrows, takes the labels over and under an arrow, draws the curved arrows of a mechanism — of a pair and of a single electron — and saves the whole as an SVG.
+
 ## 0.341.0 — 5 December 2026
 
 ### Compass
