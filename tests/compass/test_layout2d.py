@@ -93,3 +93,25 @@ def test_a_branched_chain_stays_a_zig_zag(smiles):
     assert all(abs(d - RING) < 1e-6 for d in lengths(graph, places))
     assert closest(places, drawn) > L.CLOSE * RING
     assert L.crossings(places, graph.links) == 0
+
+
+@pytest.mark.parametrize('name,smiles,size', [
+    ('norbornane', 'C1CC2CCC1C2', 7), ('adamantane', 'C1C2CC3CC1CC(C2)C3', 10), ('bicyclo[2.2.2]octane', 'C1CC2CCC1CC2', 8),
+    ('quinuclidine', 'C1CN2CCC1CC2', 8), ('cubane', 'C12C3C4C1C5C2C3C45', 8), ('camphor', 'CC1(C)C2CCC1(C)C(=O)C2', 7),
+    ('tropine', 'OC1CC2CCC(C1)N2C', 8)])
+def test_a_bridged_system_drawn_in_perspective(name, smiles, size):
+    # 0.347.0: a bridged system (or a cage the fused polygons cannot draw) is its own 3D shape projected on the plane
+    # that crowds it least; before, its bridge was a chain stretched over the ring (bonds of 3–5 Å in camphor)
+    molecule, graph, places, drawn = drawing(smiles)
+    systems = L.bridged(L.rings(graph), graph)
+    assert [len(s) for s in systems] == [size]
+    assert all(0.55 * RING < d < 1.5 * RING for d in lengths(graph, places)), name
+    assert closest(places, drawn) > 0.55 * RING
+    assert L.crossings(places, graph.links) <= 2
+
+
+def test_fused_and_spiro_systems_are_not_bridged():
+    for smiles in ('c1ccc2ccccc2c1', 'C1CCC2(CC1)CCCC2', 'CC(C)CCCC(C)C1CCC2(C)C1CCC1C2CC=C2CC(O)CCC12C',
+                   'c1ccc2cc3ccccc3cc2c1', 'c1cc2ccc3cccc4ccc(c1)c2c34', 'c1ccc2c(c1)c1ccccc1c1ccccc21'):
+        molecule, graph, places, drawn = drawing(smiles)
+        assert L.bridged(L.rings(graph), graph) == [], smiles

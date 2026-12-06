@@ -18,13 +18,21 @@ editor draws them (ChemDraw, MarvinSketch).
     looked for: a branch whose bond crosses another is turned to its other choice (the mirror of the halved angle),
     the better of the two kept (fewer crossings, no atoms nearer than a third of the bond). The drawing is centred and
     its y goes up.
+    A bridged ring system (0.347.0: two rings sharing three atoms or more — norbornane, adamantane, camphor,
+    quinuclidine — or a cage the fused polygons cannot lie flat, as cubane) has no drawing of equal bonds and angles:
+    ChemDraw draws it in perspective. Here its own 3D shape is projected on the plane that crowds it least (bridged,
+    projected: 240 directions, a cost of crossings, of atoms nearer than 0.6 of a bond, of short and uneven bonds),
+    with its substituents, and the rest of the molecule grows from it; joined to a part drawn already, it is turned
+    onto the atoms they share (_fit).
 §4 SPECIFICATION
     layout(molecule, length=1.45) -> ((x, y) per atom of the molecule, [the atoms laid out]) — the hydrogens of a
     carbon are left out of the drawing (skeletal), every other atom is placed; rings(graph) -> [[atoms of a ring]];
     flat(molecule, length=1.45) -> Molecule (z = 0, the hydrogens of carbons dropped) — what «Сделать плоским»
-    gives and what the editor opens; crossings(points, bonds) -> the number of pairs of bonds that cross.
+    gives and what the editor opens; crossings(points, bonds) -> the number of pairs of bonds that cross;
+    bridged(rings, graph=None) -> [set of atoms of a bridged system]; projected(graph, atoms, length) -> {atom: (x, y)}.
 §7 TESTS tests/compass/test_layout2d.py — benzene a hexagon; naphthalene fused; the zig-zag of octane; cholesterol
-    and caffeine without crossings and without atoms on one another.
+    and caffeine without crossings and without atoms on one another; norbornane, adamantane, bicyclooctane,
+    quinuclidine, cubane, camphor, tropine in perspective; fused and spiro systems not taken for bridged.
 """
 
 from dataclasses import replace
@@ -35,6 +43,7 @@ from azimuth.i18n import tr
 LENGTH = 1.45
 CLOSE = 0.6  # of the bond length: nearer than this two atoms are «on one another»
 MAX_ATOMS = 2000
+DIRECTIONS = 240  # the directions tried for the projection of a bridged system
 
 
 class Graph:
@@ -43,6 +52,7 @@ class Graph:
 
         bonds = perceived_orders(molecule)
         self.s = [a.symbol for a in molecule.atoms]
+        self.xyz = [(a.x, a.y, a.z) for a in molecule.atoms]
         self.order = {}
         self.near = [[] for _ in self.s]
         for i, j, o in bonds:
@@ -185,6 +195,148 @@ def _place_ring(ring, places, length):
 
 
 
+def bridged(ring_list, g=None, length=LENGTH):
+    """The ring systems with no flat drawing of regular polygons (0.347.0): the rings joined by shared atoms into
+    systems, and of them those where two rings share three atoms or more, or two atoms not bonded in either
+    (norbornane, adamantane, camphor, quinuclidine), or — given the graph — whose fused drawing (_place_ring ring after
+    ring) stretches a bond by more than a fifth or puts two atoms on one another (cubane) — [set of atoms], the
+    largest first. Naphthalene, steroids, spiro systems are drawn as before."""
+    systems = []
+    for ring in ring_list:
+        joined = [s for s in systems if s[0] & set(ring)]
+        merged = (set(ring), [ring])
+        for s in joined:
+            systems.remove(s)
+            merged = (merged[0] | s[0], merged[1] + s[1])
+        systems.append(merged)
+    out = []
+    for atoms, members in systems:
+        if len(members) < 2:
+            continue
+        shared_badly = any(
+            len(set(a) & set(b)) >= 3 or (len(set(a) & set(b)) == 2 and not any(
+                {a[t], a[(t + 1) % len(a)]} == set(a) & set(b) for t in range(len(a))))
+            for k, a in enumerate(members) for b in members[k + 1:])
+        if shared_badly or (g is not None and not _fused_well(g, atoms, members, length)):
+            out.append(atoms)
+    return sorted(out, key=len, reverse=True)
+
+
+def _fused_well(g, atoms, members, length):
+    """Whether the rings of a system lie flat as fused polygons (a trial on a drawing of their own)."""
+    here, left = {}, sorted(members, key=len)
+    here.update(_place_ring(left.pop(0), here, length))
+    again = True
+    while again and left:
+        again = False
+        left.sort(key=lambda r: -sum(1 for a in r if a in here))
+        for ring in list(left):
+            if not any(a in here for a in ring):
+                break
+            found = _place_ring(ring, here, length)
+            left.remove(ring)
+            if found:
+                here.update(found)
+                again = True
+    if any(abs(_far(here[i], here[j]) - length) > 0.2 * length for i, j in g.links if i in here and j in here):
+        return False
+    ordered = sorted(here)  # atoms the polygons leave out (the middle of pyrene) the chains put in, as before
+    return all(_far(here[a], here[b]) >= CLOSE * length for k, a in enumerate(ordered) for b in ordered[k + 1:])
+
+
+def projected(g, atoms, length, directions=DIRECTIONS):
+    """The atoms of a bridged system on the plane (0.347.0): their own 3D places projected along the direction (of
+    a Fibonacci set over the half sphere) with the least cost: half a point per crossing, the shortfall of the
+    narrowest gap between atoms not bonded and of the shortest bond below 0.6 of a bond (×6, ×4), the spread of the
+    bond lengths (×2); scaled to the mean bond. The atoms bonded to the system (its substituents) go with it, each at
+    a bond's length along its own projected direction. A bridged system has no flat drawing with equal bonds and
+    angles — ChemDraw draws it in perspective, as this does."""
+    from math import sqrt
+
+    inside = set(atoms)
+    outer = {}  # a substituent -> the atom of the system it hangs on
+    for a in sorted(inside):
+        for b in g.neighbours(a):
+            if b not in inside and b not in outer:
+                outer[b] = a
+    atoms = sorted(inside)
+    links = [(i, j) for i, j in g.links if i in inside and j in inside]
+    extra = [(a, centre) for a, centre in outer.items()]
+    bonded = {(min(i, j), max(i, j)) for i, j in links + extra}
+    best = None
+    for k in range(directions):
+        z = 1 - (k + 0.5) / directions  # the half sphere z > 0: a direction and its opposite give mirror images
+        r = sqrt(max(0.0, 1 - z * z))
+        phi = k * pi * (3 - sqrt(5))
+        n = (r * cos(phi), r * sin(phi), z)
+        u = (1.0, 0.0, 0.0) if abs(n[0]) < 0.9 else (0.0, 1.0, 0.0)
+        dot = sum(a * b for a, b in zip(u, n))
+        u = tuple(a - dot * b for a, b in zip(u, n))
+        size = sqrt(sum(a * a for a in u))
+        u = tuple(a / size for a in u)
+        v = (n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0])
+        flat = {a: (sum(p * q for p, q in zip(g.xyz[a], u)), sum(p * q for p, q in zip(g.xyz[a], v)))
+                for a in atoms + list(outer)}
+        bonds = [_far(flat[i], flat[j]) for i, j in links]
+        mean = sum(bonds) / len(bonds) if bonds else 0.0
+        if mean < 1e-6:
+            continue
+        flat = {a: (p[0] * length / mean, p[1] * length / mean) for a, p in flat.items()}
+        spread = sqrt(sum((b * length / mean - length) ** 2 for b in bonds) / len(bonds)) / length
+        gap = min((_far(flat[a], flat[b]) for t, a in enumerate(atoms) for b in atoms[t + 1:]
+                   if (a, b) not in bonded), default=length) / length
+        short = min(bonds) / mean if bonds else 1.0
+        for a, centre in outer.items():  # a substituent at a bond's length along its projected direction
+            dx, dy = flat[a][0] - flat[centre][0], flat[a][1] - flat[centre][1]
+            size = sqrt(dx * dx + dy * dy) or 1.0
+            flat[a] = (flat[centre][0] + dx / size * length, flat[centre][1] + dy / size * length)
+        gap = min(gap, min((_far(flat[a], flat[b]) for a in outer for b in flat
+                            if b != a and (min(a, b), max(a, b)) not in bonded), default=length) / length)
+        # a crossing is allowed when it buys room (adamantane, cubane are drawn with one); atoms nearer than 0.6 of
+        # a bond and bonds shorter than that are what makes a drawing unreadable
+        score = (0.5 * crossings(flat, links + extra) + 6 * max(0.0, 0.6 - gap) + 2 * spread
+                 + 4 * max(0.0, 0.6 - short),)
+        if best is None or score < best[0]:
+            best = (score, flat)
+    return best[1] if best else {}
+
+
+def _fit(flat, anchors, here, g):
+    """The projected system moved onto its atoms (or substituents) already drawn (anchors): one atom — put on its place,
+    turned so that the system looks away from the bonds already there; two or more — the best turn (mirrored or not)
+    over them."""
+    from math import atan2 as angle_of
+
+    if not anchors:
+        return flat
+    if len(anchors) == 1:
+        a = anchors[0]
+        taken = [angle_of(here[j][1] - here[a][1], here[j][0] - here[a][0]) for j in g.neighbours(a) if j in here]
+        away = _free_direction(taken)
+        cx = sum(p[0] for p in flat.values()) / len(flat) - flat[a][0]
+        cy = sum(p[1] for p in flat.values()) / len(flat) - flat[a][1]
+        turn = away - angle_of(cy, cx)
+        return {k: (here[a][0] + (p[0] - flat[a][0]) * cos(turn) - (p[1] - flat[a][1]) * sin(turn),
+                    here[a][1] + (p[0] - flat[a][0]) * sin(turn) + (p[1] - flat[a][1]) * cos(turn))
+                for k, p in flat.items()}
+    best = None
+    for mirror in (1, -1):
+        src = {k: (p[0], mirror * p[1]) for k, p in flat.items()}
+        sx = sum(src[a][0] for a in anchors) / len(anchors)
+        sy = sum(src[a][1] for a in anchors) / len(anchors)
+        tx = sum(here[a][0] for a in anchors) / len(anchors)
+        ty = sum(here[a][1] for a in anchors) / len(anchors)
+        num = sum((src[a][0] - sx) * (here[a][1] - ty) - (src[a][1] - sy) * (here[a][0] - tx) for a in anchors)
+        den = sum((src[a][0] - sx) * (here[a][0] - tx) + (src[a][1] - sy) * (here[a][1] - ty) for a in anchors)
+        turn = angle_of(num, den)
+        moved = {k: (tx + (p[0] - sx) * cos(turn) - (p[1] - sy) * sin(turn),
+                     ty + (p[0] - sx) * sin(turn) + (p[1] - sy) * cos(turn)) for k, p in src.items()}
+        miss = sum(_far(moved[a], here[a]) for a in anchors)
+        if best is None or miss < best[0]:
+            best = (miss, moved)
+    return best[1]
+
+
 def _far(p, q):
     return ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) ** 0.5
 
@@ -226,11 +378,13 @@ def layout(molecule, length=LENGTH, skeletal=True):
         raise ValueError(tr('Рисовать нечего: в структуре нет атомов.'))
     places = {}
     in_ring = {}
-    for ring in rings(g):
+    found = rings(g)
+    for ring in found:
         for a in ring:
             in_ring.setdefault(a, []).append(ring)
+    systems = bridged(found, g, length)
     for part in _parts(g):
-        _place_part(g, part, places, length, in_ring)
+        _place_part(g, part, places, length, in_ring, systems)
     _straighten(g, places, length)
     xs = [places[k][0] for k in g.drawn]
     ys = [places[k][1] for k in g.drawn]
@@ -257,7 +411,7 @@ def _parts(g):
     return out
 
 
-def _place_part(g, part, places, length, in_ring):
+def _place_part(g, part, places, length, in_ring, systems=()):
     """One connected part: a ring laid out whenever one of its atoms is placed, the rest by the chain rule; moved
     aside from the parts already drawn."""
     here = {}
@@ -271,11 +425,32 @@ def _place_part(g, part, places, length, in_ring):
                 left.append(ring)
     left.sort(key=len)
 
+    mine = [s for s in systems if s <= members]
+
+    def place_system(system):
+        """A bridged system at once, by projection (0.347.0); its rings are then all placed."""
+        flat = projected(g, system, length)
+        if not flat:
+            return False
+        anchors = [a for a in flat if a in here]  # its atoms or its substituents drawn already
+        flat = _fit(flat, anchors, here, g)
+        for a, p in flat.items():
+            if a not in here:
+                here[a] = p
+        mine.remove(system)
+        for ring in list(left):
+            if all(a in here for a in ring):
+                left.remove(ring)
+        return True
+
     def rings_touching():
-        """Every ring with an atom already placed, the most shared first; a bridge is left to the chains."""
+        """Every ring with an atom already placed, the most shared first; a bridged system by its projection."""
         again = True
         while again:
             again = False
+            for system in list(mine):
+                if any(a in here for a in system) and place_system(system):
+                    again = True
             left.sort(key=lambda r: -sum(1 for a in r if a in here))
             for ring in list(left):
                 if not any(a in here for a in ring):
@@ -286,6 +461,8 @@ def _place_part(g, part, places, length, in_ring):
                     here.update(found)
                     again = True
 
+    if mine and not here:  # 0.347.0: a bridged system starts the drawing — the rest grows from it
+        place_system(mine[0])
     if left and not here:
         here.update(_place_ring(left.pop(0), here, length))
     if not here:

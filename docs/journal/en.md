@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.347.0 — 6 December 2026
+
+### Compass
+
+- ### 0.347.0 — Bridged systems in perspective
+
+The two-dimensional editor draws norbornane, adamantane, camphor, quinuclidine and cubane in perspective, as textbooks and ChemDraw do, instead of with a long bridge over the ring. The program takes the real shape of the molecule in space and picks the view of it where the atoms crowd one another least.
+
 ## 0.346.0 — 6 December 2026
 
 ### Compass
