@@ -6,7 +6,8 @@
 §2 ALGORITHM
     .gro (GROMACS manual, «File formats»): frames of a title line («t= 10.0» is the time, ps), the number of atoms, the
     atoms in fixed columns — residue number (5), residue name (5), atom name (5), atom number (5), x, y, z in nm (8.3)
-    — and the box line. The element from the atom name: an ion whose atom name is its residue name (NA, CL, K, CA,
+    — and the box line. Residues from the columns; chains, which a .gro does not write, from the backbone (gro_chains,
+    0.346.0: a peptide C–N or an O3′–P shorter than 2 Å joins two residues). The element from the atom name: an ion whose atom name is its residue name (NA, CL, K, CA,
     MG, ZN …) is that ion; otherwise the first letter of the name (OW → O, HW1 → H, CA of a residue → C, as the
     force-field names of proteins and water have them). Coordinates × 10 → Å.
     LAMMPS dump (the «atom» and «custom» styles, text): «ITEM: TIMESTEP», «ITEM: NUMBER OF ATOMS», «ITEM: BOX BOUNDS»
@@ -16,6 +17,7 @@
     note that the types are not elements.
 §4 SPECIFICATION
     is_gro(text) -> bool; is_lammps(text) -> bool; read_gro_frames(text) -> [(Molecule, time ps | None, box)];
+    gro_chains(residues, atoms) -> residues with chains A, B, …;
     read_lammps_frames(text) -> ([(Molecule, timestep, box)], typed: bool); box — (a, b, c) Å of an orthogonal box,
     None for a triclinic one; md_trajectory(text, kind='gro' | 'lammps') -> Trajectory (notes: frames, time, what the
     elements are; boxes — the box of every frame).
@@ -74,6 +76,53 @@ def _gro_residues(body):
     return tuple(out)
 
 
+CHAIN_NAMES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+LINK = 2.0  # Å: a peptide C–N or a phosphodiester O3′–P of one chain is shorter
+
+
+def gro_chains(residues, atoms):
+    """The chains a .gro file does not write (0.346.0): a chain is a run of residues of a protein (atoms N, CA, C) or
+    a nucleic acid (P or C4′ with O3′ or C1′; ′ or * in the names) whose backbone joins the one before — C of the last
+    to N of this one, or O3′ of the last to P of this one, shorter than LINK Å; A, B, … in the order of the file. Such
+    residues are not HETATM whatever their names (NALA, CALA of AMBER); water, ions and ligands keep chain ''."""
+    from dataclasses import replace
+
+    groups = []
+    for k, info in enumerate(residues):
+        if info is None:
+            groups.append((None, [k]))
+            continue
+        key = (info.number, info.residue)
+        if groups and groups[-1][0] == key:
+            groups[-1][1].append(k)
+        else:
+            groups.append((key, [k]))
+    out = list(residues)
+    chain, before = -1, None  # before: (kind, {name: atom}) of the last residue of a chain
+
+    def near(i, j):
+        a, b = atoms[i], atoms[j]
+        return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2) ** 0.5 < LINK
+
+    for key, members in groups:
+        names = {residues[k].name.upper().replace('*', "'"): k for k in members if residues[k] is not None}
+        kind = ('amino' if {'N', 'CA', 'C'} <= set(names) else
+                'nucleic' if 'P' in names or ("C4'" in names and ("O3'" in names or "C1'" in names)) else None)
+        if key is None or kind is None:
+            before = None
+            continue
+        joined = (before is not None and before[0] == kind and (
+            (kind == 'amino' and 'C' in before[1] and near(before[1]['C'], names['N'])) or
+            (kind == 'nucleic' and "O3'" in before[1] and 'P' in names and near(before[1]["O3'"], names['P']))))
+        if not joined:
+            chain += 1
+        name = CHAIN_NAMES[chain % len(CHAIN_NAMES)]
+        for k in members:
+            out[k] = replace(residues[k], chain=name, hetero=False)
+        before = (kind, names)
+    return tuple(out)
+
+
 def read_gro_frames(text):
     lines = text.replace('\r', '').split('\n')
     frames, k = [], 0
@@ -98,7 +147,7 @@ def read_gro_frames(text):
         sides = [float(x) for x in lines[k + 2 + n].split()]
         box = tuple(10 * x for x in sides[:3]) if len(sides) == 3 or (len(sides) == 9 and not any(sides[3:])) else None
         if residues is None:
-            residues = _gro_residues(body)  # the same atoms in every frame
+            residues = gro_chains(_gro_residues(body), atoms)  # the same atoms in every frame; 0.346.0: chains
         frames.append((Molecule(title, atoms, None, residues), float(time.group(1)) if time else None, box))
         k += n + 3
     if not frames:

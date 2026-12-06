@@ -1,5 +1,15 @@
 # Изменения
 
+## 0.346.0 — 2026-12-06: PDBx/mmCIF и цепи .gro
+
+Основание: владелец, 2026-12-05 — «Пока делай "хвосты"» (остатки и цепи — не только из PDB).
+
+- Added (`formats.read_mmcif`, `mmcif_models`, `mmcif_trajectory`, `mmcif_model_count`, `is_mmcif`): записи PDB в формате PDBx/mmCIF (`.cif` с `_atom_site.Cartn_x`, `.mmcif`) открываются в Компасе как PDB — атомы первой модели, имена, остатки, номера, коды вставки, цепи авторов (auth_*, иначе label_*), HETATM; из альтернативных положений — первое; ансамбль моделей — шагами. `.cif` с дробными координатами по-прежнему кристалл (`OpeningTool.file_kind`). Фильтр «Открыть»: «PDB и mmCIF».
+- Added (`formats_md.gro_chains`): у `.gro` цепи находятся по остову — остатки белка, соединённые C–N короче 2 Å, или нуклеиновой кислоты, соединённые O3′–P, — одна цепь A, B, …; вода, ионы, лиганды без цепи; такие остатки не HETATM, как бы ни назывались (NALA, CALA AMBER).
+- Fixed (`editing.perceived_orders`, `advice.guess_state`): структура без связей в файле (XYZ, PDB) — P с четырьмя соседями и S с тремя–четырьмя получают P=O и S=O; концевой O⁻ фосфата или сульфоната считается −1. Прежде ДМСО и фосфорная кислота выходили «+1, дублет», а ДНК из PDB — с зарядом +23, который окно отвергало («Недопустимые заряд или мультиплетность»): 1BNA не открывалась.
+- Docs: руководство (ru/en/zh) — mmCIF в «Открыть» и в приложении А, цепи `.gro`; переводы.
+- Tests: `tests/compass/test_mmcif.py` (1CRN и 1BNA в mmCIF читаются как их PDB; модели и альтернативные положения), `tests/gui/test_mmcif_open.py`, `test_formats_md.py::test_gromacs_chains_from_the_backbone`, `test_advice.py::test_phosphates_and_sulfoxides_from_their_geometry`. Данные: `tests/data/protein/1crn.cif`, `tests/data/nucleic/1BNA.cif`.
+
 ## 0.345.0 — 2026-12-06: клинья в 3D, CDXML, файл схемы реакции
 
 Основание: владелец, 2026-12-05 — «Пока делай "хвосты"» (хвосты двумерных редакторов 0.341–0.342).

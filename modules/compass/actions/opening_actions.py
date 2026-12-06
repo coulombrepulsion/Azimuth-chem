@@ -139,6 +139,8 @@ class OpeningTool:
             frames = [molecule]
         elif kind == 'pdb':
             frames = [formats.read_pdb(text)]
+        elif kind == 'mmcif':  # 0.346.0: the first model, its residues and chains
+            frames = [formats.read_mmcif(text)]
         else:
             frames = [(formats.read_gaussian_input if kind == 'gaussian_input' else formats.read_orca_input)(text)[0]]
         if len(frames) == 1:
@@ -284,6 +286,11 @@ class OpeningTool:
         if kind == 'pdb':
             try:
                 return formats.pdb_model_count(formats.read_text(path)) <= 1
+            except (OSError, ValueError):
+                return True
+        if kind == 'mmcif':
+            try:
+                return formats.mmcif_model_count(formats.read_text(path)) <= 1
             except (OSError, ValueError):
                 return True
         return True
@@ -494,6 +501,10 @@ class OpeningTool:
                 self.w.open_result_steps(formats.pdb_trajectory(text), Path(path).name)
                 self.show_trajectory_drawer()
                 return
+            if kind == 'mmcif' and formats.mmcif_model_count(text) > 1:  # an NMR ensemble — the steps drawer
+                self.w.open_result_steps(formats.mmcif_trajectory(text), Path(path).name)
+                self.show_trajectory_drawer()
+                return
         except (ValueError, OSError, UnicodeError, IndexError, KeyError, TypeError, ZeroDivisionError) as exc:
             self.w.error(exc)
 
@@ -524,7 +535,7 @@ class OpeningTool:
             '.molf': 'molden',
             '.fchk': 'fchk',
             '.fch': 'fchk',
-            '.cif': 'cif',
+            '.mmcif': 'mmcif',  # PDBx/mmCIF (0.346.0; a .cif with Cartesian atoms is it too — below)
             '.gro': 'gro',  # GROMACS (formats_md.py)
             '.dcd': 'dcd',  # CHARMM, NAMD, OpenMM, LAMMPS — binary; its atoms from a PDB or GRO beside it (formats_dcd.py)
             '.xtc': 'xtc',  # GROMACS, compressed; its atoms from a GRO or PDB beside it (formats_xdr.py)
@@ -541,6 +552,10 @@ class OpeningTool:
         except OSError:
             return 'xyz'
         head = text[:20000]
+        if suffix == '.cif':  # 0.346.0: the PDB writes its entries as .cif — Cartesian atoms; a crystal otherwise
+            from modules.compass.chemistry.formats import is_mmcif
+
+            return 'mmcif' if is_mmcif(text) else 'cif'
         if suffix in ('.dump', '.txt', '') and 'ITEM: TIMESTEP' in head[:2000]:  # a dump of LAMMPS
             return 'lammps'
         if head.lstrip().lower().startswith('[molden format]'):  # also orca_2mkl's <name>.molden.input

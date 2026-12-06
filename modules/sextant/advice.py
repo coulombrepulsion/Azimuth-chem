@@ -63,6 +63,20 @@ def bond_valences(molecule):
     return [round(v) for v in valence]
 
 
+def _oxides(molecule, valence):
+    """0.346.0: the O⁻ of a phosphate or a sulfonate — a terminal O on P or S left with one bond when the orders are
+    perceived (the P=O of the group taken, the other O without its H): DNA of a PDB file is −1 per phosphate."""
+    from modules.compass.chemistry.builder import connections
+
+    near = {}
+    for i, j, _ in connections(molecule):
+        near.setdefault(i, []).append(j)
+        near.setdefault(j, []).append(i)
+    atoms = molecule.atoms
+    return [k for k, a in enumerate(atoms) if a.symbol == 'O' and valence[k] == 1 and len(near.get(k, ())) == 1
+            and atoms[near[k][0]].symbol in ('P', 'S')]
+
+
 def guess_state(molecule):
     """(charge, multiplicity, note) suggested by the structure."""
     atoms = molecule.atoms
@@ -78,6 +92,7 @@ def guess_state(molecule):
             charge += 1
         elif ATE.get(atom.symbol) == v:
             charge -= 1
+    charge -= len(_oxides(molecule, valence))
     if sorted(a.symbol for a in atoms) == ['O', 'O']:
         return 0, 3, tr('O₂: основное состояние — триплет')
     electrons = molecule.electrons(charge)

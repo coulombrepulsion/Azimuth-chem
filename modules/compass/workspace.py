@@ -932,12 +932,12 @@ class CompassWorkspace(
             self.error(exc)
 
     OPEN_FILTER = (
-        'Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;'
+        'Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.mmcif *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;'
         'XYZ (*.xyz);;Проект «Азимута» (*.qcc);;Результат расчёта (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;'
-        'MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB (*.pdb *.ent);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS, DCD (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;Все файлы (*)'
+        'MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB и mmCIF (*.pdb *.ent *.cif *.mmcif);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS, DCD (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;Все файлы (*)'
     )
 
-    STRUCTURE_KINDS = ('xyz', 'xyz_frames', 'mol', 'mol2', 'pdb', 'orca_input', 'gaussian_input', 'cdxml')
+    STRUCTURE_KINDS = ('xyz', 'xyz_frames', 'mol', 'mol2', 'pdb', 'mmcif', 'orca_input', 'gaussian_input', 'cdxml')
 
     HYDROGENS_ON_OPEN = 'hydrogens_on_open'  # «Файл → Достраивать водороды у файлов без H» (on by default)
 

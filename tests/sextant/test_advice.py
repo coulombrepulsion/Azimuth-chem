@@ -49,3 +49,21 @@ def test_method_advice_is_available_in_the_program():
     assert advice.recommend(OH, 'Оптимизация', 'orca', -1, 1).basis == 'def2-SVPD'
     assert advice.recommend(WATER, 'Спектр UV-Vis (TD-DFT)', 'orca').method == 'CAM-B3LYP'
     assert advice.recommend(WATER, 'Энергия', 'xtb') is None
+
+
+def test_phosphates_and_sulfoxides_from_their_geometry():
+    # 0.346.0: without bonds in the file (XYZ, PDB) the P=O and S=O were not found — DMSO and phosphoric acid came out
+    # as +1 doublets, the DNA of a PDB file as +23 (refused by the window); the O⁻ of a phosphate counts −1
+    from dataclasses import replace
+    from pathlib import Path
+
+    from modules.compass.chemistry import formats
+    from modules.compass.chemistry.editing import skeleton_hydrogens
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    for smiles, state in (('CS(=O)C', (0, 1)), ('OP(=O)(O)O', (0, 1)), ('CS(=O)(=O)C', (0, 1)),
+                          ('COP(=O)([O-])OC', (-1, 1)), ('CS(=O)(=O)[O-]', (-1, 1)), ('C[N+](C)(C)C', (1, 1))):
+        assert advice.guess_state(replace(from_smiles(smiles), bonds=None))[:2] == state, smiles
+    dna = formats.read_pdb((Path(__file__).resolve().parents[1] / 'data' / 'nucleic' / '1BNA.pdb').read_text())
+    charge, multiplicity, _ = advice.guess_state(skeleton_hydrogens(dna)[0])
+    assert -22 <= charge <= -18 and multiplicity == 1  # 22 phosphates

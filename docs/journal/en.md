@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.346.0 — 6 December 2026
+
+### Compass
+
+- ### 0.346.0 — mmCIF files and the chains of GROMACS
+
+Compass opens the entries of the Protein Data Bank in the mmCIF format — the PDB gives every entry so, and large ones only so: with residues and chains, as PDB files. GROMACS trajectories (.gro) have chains now — the program finds them by the backbone of a protein or a nucleic acid. On the way, DNA from a PDB file opens again: before, the program got its charge wrong and refused it.
+
 ## 0.345.0 — 6 December 2026
 
 ### Compass

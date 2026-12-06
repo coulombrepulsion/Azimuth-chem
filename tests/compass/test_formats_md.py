@@ -81,3 +81,36 @@ def test_lammps_frames():
     assert {a.symbol for a in traj.steps[0].geometry.atoms} == {'X'} and 'element' in traj.notes[0]
     with pytest.raises(ValueError):
         md.read_lammps_frames(DUMP.replace('pp pp pp', 'xy xz yz pp pp pp'))  # scaled and triclinic
+
+
+def gro_of(pdb, copies=1, shift=30.0):
+    """A .gro of the atoms of a PDB file (nm, the GROMACS columns), copies of it shifted by shift Å along x."""
+    from pathlib import Path
+
+    lines = (Path(__file__).resolve().parents[1] / 'data' / pdb).read_text(encoding='utf-8').split('\n')
+    rows, residue, last = [], 0, None
+    for copy in range(copies):
+        for line in lines:
+            if line[:6] not in ('ATOM  ', 'HETATM'):
+                continue
+            key = (copy, line[21], line[22:27])
+            if key != last:
+                residue, last = residue + 1, key
+            x, y, z = ((float(line[30:38]) + shift * copy) / 10, float(line[38:46]) / 10, float(line[46:54]) / 10)
+            rows.append(f'{residue % 100000:5d}{line[17:20].strip():<5}{line[12:16].strip():>5}{len(rows) + 1:5d}'
+                        f'{x:8.3f}{y:8.3f}{z:8.3f}')
+    return f'test\n{len(rows):5d}\n' + '\n'.join(rows) + '\n   9.00000   9.00000   9.00000\n'
+
+
+def test_gromacs_chains_from_the_backbone():
+    # 0.346.0: a .gro writes no chains — they come from the backbone: the two strands of B-DNA (1BNA: the 5′ end of
+    # the second has no link to the first), two copies of crambin 30 Å apart (numbered on, one after the other)
+    from collections import Counter
+
+    dna = md.read_gro_frames(gro_of('nucleic/1BNA.pdb'))[0][0]
+    assert Counter((r.chain, r.hetero) for r in dna.residues) == {('A', False): 243, ('B', False): 243, ('', True): 80}
+    two = md.read_gro_frames(gro_of('protein/1crn.pdb', copies=2))[0][0]
+    assert Counter(r.chain for r in two.residues) == {'A': 327, 'B': 327}
+    assert {r.number for r in two.residues if r.chain == 'B'} == set(range(47, 93))
+    water = md.read_gro_frames(GRO)[0][0]
+    assert {r.chain for r in water.residues} == {''}  # no protein: no chains

@@ -8057,5 +8057,8 @@
   "Сохранить схему реакции": "Save the reaction scheme",
   "Открыть схему реакции": "Open a reaction scheme",
   "Схема реакции Азимута": "Azimuth reaction scheme",
-  "Схема сохранена: {}": "The scheme is saved: {}"
+  "Схема сохранена: {}": "The scheme is saved: {}",
+  "Молекула, проект или результат (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.mmcif *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;XYZ (*.xyz);;Проект «Азимута» (*.qcc);;Результат расчёта (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB и mmCIF (*.pdb *.ent *.cif *.mmcif);;Входной файл Gaussian (*.gjf *.com *.gjc);;Входной файл ORCA (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;Кристалл CIF (*.cif);;Траектория GROMACS, LAMMPS, DCD (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;Все файлы (*)": "Molecule, project or result (*.xyz *.qcc *.out *.log *.nwout *.qcout *.gamout *.outp *.mol *.sdf *.sd *.mol2 *.cdxml *.pdb *.ent *.mmcif *.gjf *.com *.gjc *.inp *.molden *.molf *.fchk *.fch *.cif *.gro *.lammpstrj *.dcd *.xtc *.trr);;XYZ (*.xyz);;Azimuth project (*.qcc);;Calculation result (*.out *.log *.nwout *.qcout *.gamout *.outp);;Molfile / SDF (*.mol *.sdf *.sd);;MOL2 (*.mol2);;ChemDraw (*.cdxml);;PDB and mmCIF (*.pdb *.ent *.cif *.mmcif);;Gaussian input (*.gjf *.com *.gjc);;ORCA input (*.inp);;Molden (*.molden *.molf);;Gaussian fchk (*.fchk *.fch);;CIF crystal (*.cif);;GROMACS, LAMMPS, DCD trajectory (*.gro *.lammpstrj *.dump *.dcd *.xtc *.trr);;All files (*)",
+  "mmCIF: в файле нет координат атомов (_atom_site.Cartn_x).": "mmCIF: the file has no atom coordinates (_atom_site.Cartn_x).",
+  "mmCIF, атом {}: {}": "mmCIF, atom {}: {}"
 }

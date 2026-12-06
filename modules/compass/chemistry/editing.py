@@ -96,7 +96,8 @@ def perceived_orders(molecule):
     for i, j, _ in edges:
         degree[i] += 1
         degree[j] += 1
-    free = [max(0, VALENCE.get(a.symbol, 0) - degree[k]) if a.symbol in VALENCE else 0 for k, a in enumerate(atoms)]
+    free = [max(0, _expanded(a.symbol, degree[k]) - degree[k]) if a.symbol in VALENCE else 0
+            for k, a in enumerate(atoms)]
     ratio = lambda e: (
         dist(atoms[e[0]].position, atoms[e[1]].position) / covalent_single(atoms[e[0]].symbol, atoms[e[1]].symbol)
     )
@@ -112,6 +113,17 @@ def perceived_orders(molecule):
                 changed = True
                 break
     return aromatize(len(atoms), [(i, j, o) for i, j, o in edges])
+
+
+def _expanded(symbol, degree):
+    """The valence of an atom with this many neighbours (0.346.0): P with four is P(V) — the P=O of a phosphate —,
+    S with three S(IV) (a sulfoxide), with four S(VI) (a sulfone, a sulfate); otherwise the usual one. Before, the
+    terminal O of a phosphate stayed single-bonded and P counted as a phosphonium: DNA came out with a charge of +23."""
+    if symbol == 'P' and degree == 4:
+        return 5
+    if symbol == 'S' and degree in (3, 4):
+        return 2 * degree - 2
+    return VALENCE.get(symbol, 0)
 
 
 def aromatize(count, bonds):

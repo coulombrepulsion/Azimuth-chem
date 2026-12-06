@@ -569,6 +569,113 @@ def write_pdb(molecule, bonds):
     return f'COMPND    {molecule.title}\n' + rows + conect + 'END\n'
 
 
+def is_mmcif(text):
+    """A PDBx/mmCIF file (0.346.0): its atoms in Cartesian coordinates (_atom_site.Cartn_x), not a crystal of
+    fractional ones."""
+    return re.search(r'^\s*_atom_site\.cartn_x\b', text, re.M | re.I) is not None
+
+
+def _mmcif_value(value):
+    return '' if value in ('?', '.') else value
+
+
+def mmcif_models(text):
+    """The models of a PDBx/mmCIF file (0.346.0, wwPDB «PDBx/mmCIF Dictionary»): [Molecule] — the atoms of
+    _atom_site model by model (pdbx_PDB_model_num; one model without it) in the order of the file, each with its
+    residues (AtomInfo: auth_atom_id, auth_comp_id, auth_asym_id, auth_seq_id — the names of the PDB file of the same
+    entry, label_* when auth_* are missing — pdbx_PDB_ins_code, HETATM); the element of type_symbol (else of the atom
+    name); of alternative positions (label_alt_id) the first one; bonds from the distances, as a PDB file without
+    CONECT. Title: _struct.title, else the id of the entry."""
+    from azimuth.core import AtomInfo
+    from modules.compass.chemistry.crystal import _blocks
+
+    title, items, loops = _blocks(text)
+    loop = next((item for item in loops if '_atom_site.cartn_x' in item), None)
+    if loop is None:
+        raise ValueError(tr('mmCIF: в файле нет координат атомов (_atom_site.Cartn_x).'))
+    count = len(loop['_atom_site.cartn_x'])
+
+    def column(*names):
+        for name in names:
+            values = loop.get('_atom_site.' + name)
+            if values is not None:
+                return [_mmcif_value(v) for v in values]
+        return [''] * count
+
+    xs, ys, zs = column('cartn_x'), column('cartn_y'), column('cartn_z')
+    symbols, groups, alts = column('type_symbol'), column('group_pdb'), column('label_alt_id')
+    names = [a or b for a, b in zip(column('auth_atom_id'), column('label_atom_id'))]
+    residues = [a or b for a, b in zip(column('auth_comp_id'), column('label_comp_id'))]
+    chains = [a or b for a, b in zip(column('auth_asym_id'), column('label_asym_id'))]
+    numbers = [a or b for a, b in zip(column('auth_seq_id'), column('label_seq_id'))]
+    inserts, models = column('pdbx_pdb_ins_code'), column('pdbx_pdb_model_num')
+    name = (_mmcif_value(items.get('_struct.title', '')) or _mmcif_value(items.get('_entry.id', '')) or title
+            or 'mmCIF')[:80]
+    order, rows = [], {}
+    for k in range(count):
+        rows.setdefault(models[k], []).append(k)
+        if models[k] not in order:
+            order.append(models[k])
+    out = []
+    for model in order:
+        atoms, info, alternate = [], [], {}
+        for k in rows[model]:
+            if alts[k]:
+                key = (chains[k], numbers[k], inserts[k], names[k])
+                if alternate.setdefault(key, alts[k]) != alts[k]:
+                    continue
+            letters = re.sub(r'[^A-Za-z]', '', symbols[k] or names[k][:1])
+            try:
+                atoms.append((_symbol(letters or 'X'), _f(xs[k]), _f(ys[k]), _f(zs[k])))
+            except ValueError as exc:
+                raise ValueError(tr('mmCIF, атом {}: {}').format(len(atoms) + 1, exc)) from None
+            try:
+                number = int(numbers[k])
+            except ValueError:
+                number = 0
+            info.append(AtomInfo(names[k], residues[k], chains[k], number, inserts[k], groups[k].upper() == 'HETATM'))
+        if not atoms:
+            continue
+        molecule = _molecule(name, atoms, None)
+        out.append(replace(molecule, residues=tuple(info)))
+    if not out:
+        raise ValueError(tr('В файле нет атомов.'))
+    return out
+
+
+def read_mmcif(text):
+    """The first model of a PDBx/mmCIF file (mmcif_models)."""
+    return mmcif_models(text)[0]
+
+
+def mmcif_trajectory(text):
+    """The models of a PDBx/mmCIF file (an NMR ensemble) → Trajectory for the steps drawer, as pdb_trajectory."""
+    frames = mmcif_models(text)
+    steps = tuple(Step(k + 1, None, f) for k, f in enumerate(frames))
+    return Trajectory(steps, frames[0], frames[-1], 'mmCIF')
+
+
+def mmcif_model_count(text):
+    """How many models (pdbx_PDB_model_num) the file has — from the ATOM/HETATM lines, split on spaces (no value of
+    _atom_site has one in the files of the PDB); a file written otherwise is read in full."""
+    tags, column, models = [], None, set()
+    for line in text.replace('\r', '').split('\n'):
+        low = line.strip().lower()
+        if low.startswith('_atom_site.'):
+            tags.append(low.split()[0])
+            continue
+        if tags and column is None:
+            if '_atom_site.pdbx_pdb_model_num' not in tags:
+                return 1
+            column = tags.index('_atom_site.pdbx_pdb_model_num')
+        if column is not None and line.startswith(('ATOM', 'HETATM')):
+            fields = line.split()
+            if len(fields) != len(tags):
+                return len(mmcif_models(text))
+            models.add(fields[column])
+    return max(1, len(models))
+
+
 def pdb_model_count(text):
     """The number of MODEL records (frames of an MD or NMR ensemble); 1 without them."""
     return max(1, len(re.findall(r'^MODEL\b', text, re.M)))
