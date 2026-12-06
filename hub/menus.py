@@ -211,6 +211,7 @@ class HubMenus:
         history = own('История и файлы проекта…', studio.show_research_project)
         # the reaction of the project — the roles are given in the menu of the list (right click)
         gibbs = own('ΔG реакции…', lambda: studio.project_reaction())
+        constant = own('Константа равновесия…', lambda: studio.project_equilibrium())  # lg K (0.350.0)
         box = menu(
             'Проект',
             # creating and opening projects is in «Файл»; here only the molecules of the project
@@ -223,13 +224,14 @@ class HubMenus:
             batch,
             None,
             gibbs,
+            constant,
             history,
             # «Сохранить» and «Сохранить как» are in «Файл» only
         )
 
         def shown():
             opened = studio.research_path() is not None
-            for item in (add, remove, single, batch, history, gibbs):
+            for item in (add, remove, single, batch, history, gibbs, constant):
                 item.setEnabled(opened)
             kept = getattr(studio, '_project_removed', None)
             back.setEnabled(opened and kept is not None and kept[0] == studio.research_path())

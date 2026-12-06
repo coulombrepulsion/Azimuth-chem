@@ -237,6 +237,7 @@ class ProjectNavigation(ProjectCrystals, ProjectRows, ProjectMoves, ProjectSavin
     set_reaction_role = _menus.set_reaction_role
     ask_reaction_coefficient = _menus.ask_reaction_coefficient
     project_reaction = _menus.project_reaction
+    project_equilibrium = _menus.project_equilibrium
     project_calculation_folder = _menus.project_calculation_folder
     open_project_calculation_folder = _menus.open_project_calculation_folder
     project_tick_changed = _menus.project_tick_changed

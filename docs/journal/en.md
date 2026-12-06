@@ -1,5 +1,19 @@
 # What’s new — Quail’s notes
 
+## 0.350.0 — 6 December 2026
+
+### Compass
+
+- ### 0.350.0 — The equilibrium constant of a reaction
+
+Mark the reactants and products in the project (right click → «Role in the reaction», «Coefficient…») and choose «Project → Equilibrium constant…»: the program makes the equation and from the frequency calculations shows ΔH°, −TΔS°, ΔG° and lg K in solution (1 mol/L) or in the gas, a table over temperature and a comparison with experiment.
+
+### Spectrum
+
+- ### 0.350.0 — Thermochemistry of a reaction
+
+The constant checks the balance of atoms and charge, imaginary frequencies and that the method is the same, treats water as the solvent and tells when a bare ion in a solvent would give an error of tens of kcal/mol.
+
 ## 0.349.0 — 6 December 2026
 
 ### Compass

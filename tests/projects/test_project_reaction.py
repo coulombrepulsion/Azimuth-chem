@@ -131,3 +131,89 @@ def test_the_menu_of_the_list_and_the_diagram_from_the_project(window, tmp_path)
         assert result.reaction == pytest.approx(((-201.0 + 0.02) - 2 * (-100.0 + 0.01)) * HARTREE, abs=1e-6)
     finally:
         shown.close()
+
+
+def test_the_equation_of_the_equilibrium_from_the_roles(tmp_path):
+    """0.350.0: reactants and products with coefficients → the equation and lg K; the transition state is left out."""
+    import math
+
+    from modules.spectrum.analysis import reaction_constant as rc
+
+    project = projects.Project.create(tmp_path / 'p')
+    ids = with_results(project, 'ABTCD', missing='D')
+    with pytest.raises(ValueError, match='реагент'):
+        pr.equilibrium(projects.Project.load(project.path), typed)
+    pr.set_role(project.path, [ids['A']], 'reactant', 2)
+    pr.set_role(project.path, [ids['B']], 'reactant')
+    pr.set_role(project.path, [ids['T']], 'ts')
+    pr.set_role(project.path, [ids['C']], 'product')
+    pr.set_role(project.path, [ids['D']], 'product')
+    equation, found, problems = pr.equilibrium(projects.Project.load(project.path), typed)
+    assert equation.text == '2 A + B ⇌ C + D'
+    assert [s.label for s in found] == ['A', 'B', 'C'] and len(problems) == 1 and '«D»' in problems[0]
+    with pytest.raises(ValueError):  # D has no result
+        rc.evaluate(equation, found, standard='gas')
+    pr.set_role(project.path, [ids['D']], None)
+    equation, found, problems = pr.equilibrium(projects.Project.load(project.path), typed)
+    result = rc.evaluate(equation, found, standard='gas')
+    gibbs = {k: e + c for k, (e, c) in G.items()}
+    expected = (gibbs['C'] - 2 * gibbs['A'] - gibbs['B']) * rc.KCAL
+    assert result.delta['G'] * rc.KCAL == pytest.approx(expected, abs=1e-6)
+    rt = 1.987204259e-3 * 298.15  # kcal/mol
+    assert result.lg_k == pytest.approx(-expected / (rt * math.log(10)), rel=1e-6)
+    assert result.unit == 'атм^-2'
+
+
+def test_the_equilibrium_constant_of_the_project(window, tmp_path, monkeypatch):  # noqa: F811
+    from PySide6.QtWidgets import QMessageBox
+
+    from modules.spectrum.analysis import reaction_constant as rc
+
+    said = []
+    monkeypatch.setattr(QMessageBox, 'warning', staticmethod(lambda *a, **k: said.append(a[2])))
+
+    empty(window)
+    window.opening_tool.open_path(ions(tmp_path))
+    path = window.research_path()
+    first, second = (e['id'] for e in projects.Project.load(path).molecules)
+    assert window.project_equilibrium() is None and 'реагент' in said[0]  # no roles yet: said, no window
+    with projects.edit(path) as editing:
+        for entry in editing.molecules:
+            output = editing.root / 'calculations' / (entry['id'] + '.out')
+            output.parent.mkdir(exist_ok=True)
+            output.write_text('result')
+            entry['attempts'].append({'id': 'a-' + entry['id'], 'output': editing.relative(output), 'state': 'done'})
+            entry['current'] = 'a-' + entry['id']
+    window.set_reaction_role([first], 'reactant')
+    window.ask_reaction_coefficient([first], 2)
+    window.set_reaction_role([second], 'product')
+    from PySide6.QtWidgets import QMenu
+
+    menu = QMenu()
+    window.add_reaction_actions(menu, [first])
+    assert 'Константа равновесия…' in [a.text() for a in menu.actions()]
+    energies = {first: (-100.0, 0.01), second: (-200.03, 0.025)}
+    names_of = {e['name']: e['id'] for e in projects.Project.load(path).molecules}
+
+    def read(file, label):
+        energy, correction = energies[names_of[label]]
+        return reaction.typed_species(label, energy, gibbs=correction, charge=0)
+
+    shown = window.project_equilibrium(read)
+    try:
+        delta = (-200.03 + 0.025) - 2 * (-100.0 + 0.01)
+        shift = reaction.molar_shift(298.15, rc.ATM)
+        assert shown.refresh().delta['G'] == pytest.approx(delta - shift, abs=1e-9)  # Δn = −1 in 1 M
+        assert 'lg K' in shown.text.toPlainText()
+        shown.standard.setCurrentIndex(1)
+        assert shown.result.delta['G'] == pytest.approx(delta, abs=1e-9)
+        shown.measured.setText('3,5')
+        shown.refresh()
+        assert 'Опыт: lg K = 3.50' in shown.text.toPlainText()
+        rows = shown.along()
+        assert [r.temperature for r in rows] == list(rc.TEMPERATURES)
+        saved = shown.save_csv(str(tmp_path / 'k.csv'))
+        assert (tmp_path / 'k.csv').read_text(encoding='utf-8-sig').count('\n') >= len(rc.TEMPERATURES)
+        assert saved
+    finally:
+        shown.close()

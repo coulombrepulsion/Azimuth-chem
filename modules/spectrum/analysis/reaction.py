@@ -236,7 +236,9 @@ def _sigma(geometry):
     try:
         from modules.compass.chemistry.symmetry import analyze
 
-        found = analyze(geometry)
+        # whole: σ of the rotation is of all the atoms of the calculation — N2O4, whose long N–N bond (1.8 Å) Compass
+        # does not draw, was two fragments, so σ 1 instead of 4 (+0.8 kcal/mol in G; 0.350.0)
+        found = analyze(geometry, whole=True)
         return thermo.symmetry_number(found.get('name', '') if 'err' not in found else '')
     except Exception:  # noqa: BLE001 — σ is only a proposal; 1 when the group is not found
         return 1

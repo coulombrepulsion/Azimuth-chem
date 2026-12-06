@@ -154,6 +154,9 @@ def add_reaction_actions(self, menu, ids):
     gibbs.setToolTip(tr('Диаграмма реакции из результатов молекул проекта с ролью: реагенты → переходные состояния → '
                         'продукты; ΔG, барьеры и проверки'))
     gibbs.triggered.connect(lambda *_: self.project_reaction())
+    constant = menu.addAction(tr('Константа равновесия…'))  # 0.350.0
+    constant.setToolTip(tr('ΔG°, ΔH°, −TΔS° и lg K реакции проекта: реагенты ⇌ продукты с их коэффициентами'))
+    constant.triggered.connect(lambda *_: self.project_equilibrium())
     return roles
 
 
@@ -210,6 +213,27 @@ def project_reaction(self, read=None):
     window.set_stages(found, quantity='G')
     if problems:
         self.notify(tr('Не всё вошло в диаграмму: ') + '; '.join(problems), 12000)
+    return window
+
+
+def project_equilibrium(self, read=None):
+    """«Константа равновесия…» (0.350.0): the window of ΔG° and lg K of the reaction of the project
+    (project_reaction.equilibrium, modules/spectrum/views/reaction_constant_view.py). None — not enough roles."""
+    from azimuth import project_reaction as pr
+    from modules.spectrum.views.reaction_constant_view import ConstantWindow
+
+    path = self.research_path()
+    if path is None:
+        return None
+    self.save_research_project()
+    try:
+        equation, found, problems = pr.equilibrium(projects.Project.view(path), read)
+    except ValueError as exc:
+        self.error(exc)
+        return None
+    window = ConstantWindow(self, equation, found, problems)
+    self.equilibrium_window = window
+    window.show()
     return window
 
 

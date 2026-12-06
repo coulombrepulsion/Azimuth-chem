@@ -19,7 +19,9 @@ HEADER ΔG of a reaction from the molecules of a project. A molecule of a projec
     has no frequencies is a problem (said, the rest go on); fewer than a reactant and a product — ValueError.
 §4 SPECIFICATION
     ROLES; role_of(entry) -> (role | None, coeff); badge(entry) -> text for the list; set_role(path, ids, role,
-    coeff=None) (role None — none); stages(project, read=reaction.read_species) -> (list of reaction.Stage, problems).
+    coeff=None) (role None — none); stages(project, read=reaction.read_species) -> (list of reaction.Stage, problems);
+    equilibrium(project, read) -> (reaction_constant.Equation, [Species], problems) — the equilibrium constant of the
+    reaction (0.350.0: «Константа равновесия…»).
 §7 TEST CASES tests/projects/test_project_reaction.py.
 """
 
@@ -111,3 +113,38 @@ def stages(project, read=None):
     found += [stage(s.label + ' ‡', [(s, n)]) for s, n in groups['ts']]
     found.append(stage(side(groups['product']), groups['product']))
     return found, problems
+
+
+def equilibrium(project, read=None):
+    """The equation of the reaction of the project for its equilibrium constant (0.350.0): the reactants and the
+    products with their coefficients (the transition states are left out), each species its current result —
+    (reaction_constant.Equation, [reaction.Species], problems). ValueError: no reactant or no product."""
+    from modules.spectrum.analysis import reaction
+    from modules.spectrum.analysis.reaction_constant import Equation, Term
+
+    read = read or reaction.read_species
+    sides = {'reactant': [], 'product': []}
+    found, problems, names = [], [], set()
+    for entry in project.molecules:
+        role, coeff = role_of(entry)
+        if role not in sides:
+            continue
+        name = entry['name']
+        while name in names:  # two molecules of one name: the second gets its number
+            name += ' (2)' if not name.endswith(')') else ''
+            name = name if name not in names else name[:-1] + str(int(name[-2]) + 1) + ')'
+        names.add(name)
+        attempt = project.current(entry)
+        output = attempt.get('output') if attempt else ''
+        if not output:
+            problems.append(tr('«{}» — нет результата расчёта').format(entry['name']))
+        else:
+            try:
+                found.append(read(str(project.absolute(output)), name))
+            except (OSError, ValueError) as exc:
+                problems.append(tr('«{}» — {}').format(entry['name'], exc))
+        sides[role].append(Term(float(coeff), name))
+    if not sides['reactant'] or not sides['product']:
+        raise ValueError(tr('Отметьте в списке проекта хотя бы один реагент и один продукт: правый щелчок по молекуле → '
+                            '«Роль в реакции».'))
+    return Equation(tuple(sides['reactant']), tuple(sides['product'])), found, problems

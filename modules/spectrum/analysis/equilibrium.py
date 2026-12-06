@@ -73,7 +73,7 @@ def mirror_forms(geometry):
     try:
         from modules.compass.chemistry.symmetry import analyze
 
-        found = analyze(geometry)
+        found = analyze(geometry, whole=True)  # all the atoms (0.350.0)
         name = found.get('name', '') if 'err' not in found else ''
     except Exception:  # noqa: BLE001 — only a proposal; 1 when the group is not found
         return 1

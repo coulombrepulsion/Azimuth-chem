@@ -541,6 +541,7 @@
 - `modules/spectrum/analysis/quality.py` — What is known of a result and whether it is fit for an operation — codes, not texts (the roadmap of 2026-11-09, «A. Единая модель качества результата»).
 - `modules/spectrum/analysis/raman.py` — Raman spectra from the activities of a frequency calculation.
 - `modules/spectrum/analysis/reaction.py` — Spectrum: the energy diagram of a reaction from several calculation results.
+- `modules/spectrum/analysis/reaction_constant.py` — The equilibrium constant of a reaction from calculation results: ΔG°, ΔH°, −TΔS° and lg K (0.350.0).
 - `modules/spectrum/analysis/scaling.py` — Scaling factors of harmonic frequencies for the IR spectrum of Spectrum.
 - `modules/spectrum/analysis/scan_map.py` — The map of a two-dimensional relaxed scan: energies on a grid, isolines, the valley.
 - `modules/spectrum/analysis/sto_fits.py` — Slater-type radial functions (zeta = 1) as 6 normalized Gaussians each — written by tools/fit_sto.py.
@@ -569,6 +570,7 @@
 - `modules/spectrum/views/orbitals_view.py` — The orbital window of the Spectrum module: molecular orbitals of a Molden file, a Gaussian .fchk or an ORCA output (print[p_mos]).
 - `modules/spectrum/views/pka_view.py` — «Инструменты → pKa…» of Spectrum: pKa of an acid in water from G of the gas and ΔG of solvation (analysis/pka.py).
 - `modules/spectrum/views/plot_zoom.py` — Spectrum: moving and zooming a picture of «Карты и профили» — the map and the profile.
+- `modules/spectrum/views/reaction_constant_view.py` — «Проект → Константа равновесия…» (0.350.0): ΔG°, ΔH°, −TΔS° and lg K of the reaction of the project (modules/spectrum/analysis/reaction_constant.py) — the equation from the roles of its molecules, the results of their calculations; the t…
 - `modules/spectrum/views/reaction_view.py` — Spectrum: the window «Диаграмма реакции». Numbers: modules/spectrum/analysis/reaction.py.
 - `modules/spectrum/views/spectra_view.py` — Spectrum: the «UV-Vis» and «ЯМР» tabs. The numbers come from orca_spectra.py.
 - `modules/spectrum/views/spectrum_common.py` — What the plots of Spectrum share: the reference result of a spectrum (its path, reading it), the error shown with Quill, the export of a plot widget to a picture.

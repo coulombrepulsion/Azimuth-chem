@@ -138,7 +138,7 @@ class ThermoPanel(QWidget):
         try:
             from modules.compass.chemistry.symmetry import analyze
 
-            found = analyze(geometry)
+            found = analyze(geometry, whole=True)  # all the atoms (0.350.0)
             name = found.get('name', '') if 'err' not in found else ''
         except Exception:  # the point group only proposes σ; the user can set it
             name = ''
