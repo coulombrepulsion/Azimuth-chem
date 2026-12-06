@@ -154,6 +154,8 @@ def add_reaction_actions(self, menu, ids):
     gibbs.setToolTip(tr('Диаграмма реакции из результатов молекул проекта с ролью: реагенты → переходные состояния → '
                         'продукты; ΔG, барьеры и проверки'))
     gibbs.triggered.connect(lambda *_: self.project_reaction())
+    typed = menu.addAction(tr('Реакция из уравнения…'))  # 0.351.0
+    typed.triggered.connect(lambda *_: self.project_reaction_input())
     constant = menu.addAction(tr('Константа равновесия…'))  # 0.350.0
     constant.setToolTip(tr('ΔG°, ΔH°, −TΔS° и lg K реакции проекта: реагенты ⇌ продукты с их коэффициентами'))
     constant.triggered.connect(lambda *_: self.project_equilibrium())
@@ -235,6 +237,56 @@ def project_equilibrium(self, read=None):
     self.equilibrium_window = window
     window.show()
     return window
+
+
+def project_reaction_input(self, lookup=None):
+    """«Реакция из уравнения…» (0.351.0): the window of azimuth/reaction_input_view.py; its rows become the molecules
+    of the project with their roles (add_reaction_rows). lookup — the search of PubChem (a stand-in in the tests)."""
+    from azimuth.reaction_input_view import EquationWindow
+
+    path = self.ensure_project_tab()
+    if path is None:
+        return None
+    self.save_research_project()
+    window = EquationWindow(self, path, lambda rows, built: self.add_reaction_rows(rows, built), lookup)
+    self.equation_window = window
+    window.show()
+    return window
+
+
+def add_reaction_rows(self, rows, built):
+    """The molecules of the equation (reaction_input.Row) not in the project added (their charge and multiplicity
+    from reaction_input.structure), the roles and coefficients set (the others lose theirs), the batch mode with a
+    tick on those without a result. Returns {name: id}."""
+    from dataclasses import replace
+
+    from azimuth import reaction_input
+    from azimuth.runtime.session import MoleculeRecord
+
+    path = self.research_path()
+    session = self.project_session()
+    new = [r for r in rows if r.ident is None]
+    records = []
+    for row in new:
+        molecule, _kind, charge, multiplicity = built[row.name]
+        records.append(MoleculeRecord(molecule, replace(self.calculation(), charge=charge, multiplicity=multiplicity),
+                                      self.program_kind(), row.name))
+    added = session.add_molecules(records, naming=False) if records else []
+    ids = {r.name: r.ident for r in rows if r.ident is not None}
+    ids.update({row.name: ident for row, ident in zip(new, added)})
+    reaction_input.assign(path, {ids[r.name]: (r.role, r.coefficient) for r in rows})
+    project = projects.Project.view(path)
+    wanted = {ids[r.name] for r in rows if project.current(project.entry(ids[r.name])) is None}
+    with projects.edit(path) as editing:
+        editing.data['excluded'] = [e['id'] for e in projects.queueable(editing) if e['id'] not in wanted]
+    if not self.project_batch_mode():
+        self.set_project_batch_mode(True)
+    self.refresh_project_navigation()
+    self.sync_project_plan()
+    self.notify(tr('Реакция в проекте: {} молекул добавлено, отмечено для расчёта {}. Выберите в Секстанте один метод '
+                   'для всех («Оптимизация + частоты») и запустите очередь; потом — «Проект → Константа '
+                   'равновесия…».').format(len(added), len(wanted)), 12000)
+    return ids
 
 
 def project_calculation_folder(self, ident):

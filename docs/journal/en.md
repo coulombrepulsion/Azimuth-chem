@@ -1,5 +1,19 @@
 # What’s new — Quail’s notes
 
+## 0.351.0 — 6 December 2026
+
+### Compass
+
+- ### 0.351.0 — Reaction from an equation
+
+«Project → Reaction from an equation…»: write «2 NO2 ⇌ N2O4» — the program finds the species in the project or builds them from the library, a SMILES or PubChem, sets the roles and coefficients and marks for calculation everything that has no result yet.
+
+### Sextant
+
+- ### 0.351.0 — One queue for a reaction
+
+After «Reaction from an equation» the project is already in the batch mode: choose one method — «Optimization + frequencies» — and run the queue on the computer or on a server; the charge and multiplicity of each species are already set.
+
 ## 0.350.0 — 6 December 2026
 
 ### Compass

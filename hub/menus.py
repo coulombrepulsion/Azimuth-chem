@@ -211,6 +211,7 @@ class HubMenus:
         history = own('История и файлы проекта…', studio.show_research_project)
         # the reaction of the project — the roles are given in the menu of the list (right click)
         gibbs = own('ΔG реакции…', lambda: studio.project_reaction())
+        typed = own('Реакция из уравнения…', lambda: studio.project_reaction_input())  # the equation (0.351.0)
         constant = own('Константа равновесия…', lambda: studio.project_equilibrium())  # lg K (0.350.0)
         box = menu(
             'Проект',
@@ -224,6 +225,7 @@ class HubMenus:
             batch,
             None,
             gibbs,
+            typed,
             constant,
             history,
             # «Сохранить» and «Сохранить как» are in «Файл» only
@@ -231,7 +233,7 @@ class HubMenus:
 
         def shown():
             opened = studio.research_path() is not None
-            for item in (add, remove, single, batch, history, gibbs, constant):
+            for item in (add, remove, single, batch, history, gibbs, constant):  # typed: a project is made when none
                 item.setEnabled(opened)
             kept = getattr(studio, '_project_removed', None)
             back.setEnabled(opened and kept is not None and kept[0] == studio.research_path())

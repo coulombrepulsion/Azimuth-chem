@@ -68,6 +68,8 @@
 - `azimuth/projects.py` — Portable research projects: molecules, immutable calculation attempts and current usable results.
 - `azimuth/qt_language.py` — Qt's own texts in the language of the program.
 - `azimuth/quill.py` — Quill in the windows of the program — since 0.247.0 the pictures of states in thin lines (azimuth/state_icons.py).
+- `azimuth/reaction_input.py` — «Проект → Реакция из уравнения…» (0.351.0): an equation typed as text becomes the molecules of the project with their roles and coefficients — those it lacks are built (a molecule of the library, a SMILES, a name of PubChem), the others …
+- `azimuth/reaction_input_view.py` — «Проект → Реакция из уравнения…» (0.351.0): the window of azimuth/reaction_input.py — the equation, a row per species (its coefficient, side, the source of its structure, what was found: the kind, the formula, the charge and the multipli…
 - `azimuth/recovery.py` — Atomic, process-owned recovery copies of molecular projects.
 - `azimuth/recovery_ui.py` — Periodic molecular drafts and explicit recovery into new tabs, without changing original files.
 - `azimuth/settings.py` — The settings of Azimuth (named Azimuth): one place that opens them.
