@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.348.0 — 6 December 2026
+
+### Compass
+
+- ### 0.348.0 — DNA without hydrogens opens
+
+A file of a nucleic acid without hydrogen atoms no longer gets a wrong charge that made the program refuse to open it.
+
 ## 0.347.0 — 6 December 2026
 
 ### Compass

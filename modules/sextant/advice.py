@@ -50,6 +50,7 @@ ATOM_MULTIPLICITY = dict(zip(
 ))
 ONIUM = {'N': 4, 'P': 4, 'As': 4, 'O': 3, 'S': 3, 'Se': 3}  # bonds that make the atom +1
 ATE = {'B': 4, 'Al': 4}  # bonds that make it −1
+LIMIT = 20  # |charge| of a calculation (core.Calculation.validate)
 NMR_TASK = 'ЯМР (экранирование)'
 
 
@@ -85,24 +86,28 @@ def guess_state(molecule):
     if len(atoms) == 1:
         symbol = atoms[0].symbol
         return 0, ATOM_MULTIPLICITY.get(symbol, 2 if Z[symbol] % 2 else 1), tr('атом: основной терм по правилам Хунда')
-    valence = bond_valences(molecule)
     charge = 0
-    for atom, v in zip(atoms, valence):
-        if ONIUM.get(atom.symbol) == v:
-            charge += 1
-        elif ATE.get(atom.symbol) == v:
-            charge -= 1
-    charge -= len(_oxides(molecule, valence))
+    if any(a.symbol in ('H', 'D') for a in atoms):  # 0.346.0: without one H the orders are a guess, the charge too
+        valence = bond_valences(molecule)
+        for atom, v in zip(atoms, valence):
+            if ONIUM.get(atom.symbol) == v:
+                charge += 1
+            elif ATE.get(atom.symbol) == v:
+                charge -= 1
+        charge -= len(_oxides(molecule, valence))
+    bounded = max(-LIMIT, min(LIMIT, charge))  # what the calculation accepts (a DNA of 50 phosphates is −50)
     if sorted(a.symbol for a in atoms) == ['O', 'O']:
         return 0, 3, tr('O₂: основное состояние — триплет')
-    electrons = molecule.electrons(charge)
+    electrons = molecule.electrons(bounded)
     multiplicity = 1 if electrons % 2 == 0 else 2
     note = ''
-    if any(21 <= Z[a.symbol] <= 30 for a in atoms):
+    if bounded != charge:
+        note = tr('заряд по структуре {}, а расчёт принимает от −{} до +{}').format(charge, LIMIT, LIMIT)
+    elif any(21 <= Z[a.symbol] <= 30 for a in atoms):
         note = tr('у переходного металла проверьте спиновое состояние')
     elif multiplicity == 2:
         note = tr('нечётное число электронов: радикал')
-    return charge, multiplicity, note
+    return bounded, multiplicity, note
 
 
 @dataclass(frozen=True)

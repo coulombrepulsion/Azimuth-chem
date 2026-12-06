@@ -67,3 +67,18 @@ def test_phosphates_and_sulfoxides_from_their_geometry():
     dna = formats.read_pdb((Path(__file__).resolve().parents[1] / 'data' / 'nucleic' / '1BNA.pdb').read_text())
     charge, multiplicity, _ = advice.guess_state(skeleton_hydrogens(dna)[0])
     assert -22 <= charge <= -18 and multiplicity == 1  # 22 phosphates
+
+
+def test_a_charge_beyond_the_calculation_is_bounded(monkeypatch):
+    # 0.346.0: without one H the charge is not guessed (DNA of a PDB without H was +24: its aromatic N taken for
+    # ammonium); a charge beyond what a calculation accepts is bounded and said
+    from pathlib import Path
+
+    from modules.compass.chemistry import formats
+    from modules.compass.chemistry.editing import skeleton_hydrogens
+
+    dna = formats.read_pdb((Path(__file__).resolve().parents[1] / 'data' / 'nucleic' / '1BNA.pdb').read_text())
+    assert advice.guess_state(dna)[0] == 0
+    monkeypatch.setattr(advice, 'LIMIT', 10)
+    charge, multiplicity, note = advice.guess_state(skeleton_hydrogens(dna)[0])
+    assert charge == -10 and multiplicity == 1 and 'от −10 до +10' in note
