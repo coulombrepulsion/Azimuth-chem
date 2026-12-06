@@ -37,7 +37,6 @@ from modules.spectrum.analysis import nmr_multiplets as nm
 from modules.spectrum.views.spectrum_common import show_error, _export_widget
 
 
-PREDICTED = 'по инкрементам (оценка)'  # the item of «Сравнить с экспериментом» with nmr_predict.lines
 
 class NMRPlot(QWidget):
     LEFT, RIGHT, TOP, BOTTOM = 20, 20, 24, 34
@@ -307,20 +306,9 @@ class NMRPanel(QWidget):
             solvents = measured_nmr.solvents(geometry, element) if geometry is not None else []
         except (ValueError, KeyError, IndexError, AttributeError):
             solvents = []
-        predicted = None
-        if geometry is not None and element in ('C', 'H') and any(a.symbol == 'H' for a in geometry.atoms):
-            from modules.compass.chemistry import nmr_predict  # 0.339.0: the shifts by increments, any molecule
-
-            try:
-                predicted = nmr_predict.lines(nmr_predict.of_molecule(geometry), element) or None
-            except (ValueError, KeyError, IndexError):
-                predicted = None
-        if predicted:
-            solvents = list(solvents) + [tr(PREDICTED)]
         if not solvents:
             return None
-        return solvents, lambda solvent: (predicted if solvent == tr(PREDICTED) else
-                                          measured_nmr.text(geometry, element, solvent))
+        return solvents, lambda solvent: measured_nmr.text(geometry, element, solvent)
 
     # -- the stored references: «nmr_reference_C@B3LYP DEF2-SVP» per level, «nmr_reference_C» without one --------
     @staticmethod

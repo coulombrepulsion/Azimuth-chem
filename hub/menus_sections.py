@@ -180,7 +180,6 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['size'],
         acts['bond_lengths'],  # the geometry against the CSD (Allen 1987)
         acts['descriptors'],
-        acts['nmr_predict'],  # ¹³C and ¹H by increments (0.339.0)
         None,
         acts['check_structure'],  # before a calculation
         compare_menu(),  # the structure from a file, its settings and «Сравнить с вкладкой» in one

@@ -2438,18 +2438,3 @@ def test_a_structure_too_large_for_the_table_of_coordinates(window, app, monkeyp
     assert len(window.molecule.atoms) == 8 and window.table.rowCount() == 0  # edited on the model
     window.load_molecule(Molecule('water', atoms[:3]))
     assert window.table.rowCount() == 3 and window.table.isEnabled() and window.table.toolTip() == ''
-
-
-def test_the_nmr_predicted_by_increments(window, app):
-    # 0.339.0: «Инструменты → Предсказать ЯМР ¹³C и ¹H…» — the report of the shifts of ethyl acetate by increments
-    from PySide6.QtWidgets import QTextBrowser
-
-    from modules.compass.chemistry.formats_smiles import from_smiles
-
-    window.load_molecule(from_smiles('CC(=O)OCC'))
-    found = window.structure_tool.show_nmr_prediction()
-    assert sorted(round(s.value, 1) for s in found.carbon.values()) == [13.3, 20.3, 63.3, 171.0]
-    text = window._report_box.findChild(QTextBrowser).toPlainText()
-    assert '171.0' in text and 'типичное значение класса' in text and 'Fulmer' in text
-    window._report_box.close()
-    assert 'Предсказать ЯМР ¹³C и ¹H…' in [a.text() for a in window.chem_actions.values()]
