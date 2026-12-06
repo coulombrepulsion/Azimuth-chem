@@ -124,20 +124,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['unsolvate'],
         more['protons'],
     )
-    # everything of a protein in one place: the view, the analyses, the overlay
     tools_of_calc, menus_of_calc = studio.calc_tool_actions, studio.calc_tool_menus
-    protein = menu(
-        'Белок',
-        studio.ribbon_action,
-        studio.protein_surface_menu,
-        studio.protein_areas_action,
-        None,
-        acts['select_residues'],
-        acts['select_rule'],
-        None,
-        more['align_tabs'],  # 0.337.0: superposed by the sequences
-        tools_of_calc['steps_protein'],  # 0.333.0: RMSF, DSSP, H-bonds over the frames
-    )
     view = menu(
         'Вид',
         acts['isometry'],  # with «Перспектива», one of the two checked
@@ -157,6 +144,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         studio.hbonds_action,
         studio.stereo_action,  # R/S and E/Z (0.327.0)
         acts['vdw'],
+        studio.ribbon_action,  # the ribbons of a protein (the menu «Белок» of 0.344–0.348 is gone with its analyses)
         None,
         menu('Скрыть атомы', acts['hide_selected'], acts['hide_dummies'], None, acts['show_all']),
         None,
@@ -222,7 +210,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     )
     project = self._project_menu(menu, own)
     helps = help_menu()
-    return [(m.title(), m) for m in (files, edit, build, view, display, protein, tools, calc, project, helps)]
+    return [(m.title(), m) for m in (files, edit, build, view, display, tools, calc, project, helps)]
 
 
 def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu, quit_, print3d_window):

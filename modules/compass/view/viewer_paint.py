@@ -251,8 +251,6 @@ def _paint_over(self, p, points, shown):
         self.draw_overlay(p, points)
     if self.compare_source is not None:
         self.draw_compare(p, points)
-    if getattr(self, 'protein_ghost', None):
-        self.draw_protein_ghost(p)
     if self.constraints:
         self.draw_constraints(p, points)
     self.draw_measurements(p, points)

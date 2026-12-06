@@ -719,9 +719,10 @@ def test_section_menus_live_in_the_header(hub, app):
 
     compass = menus('compass')
     # the menus of Chemcraft
-    # 0.344.0: «Построить» and «Белок» take the builders and the protein out of «Правка», «Вид», «Инструменты»
-    assert list(compass) == ['Файл', 'Правка', 'Построить', 'Вид', 'Отображение', 'Белок', 'Инструменты', 'Расчёт',
-                             'Проект', 'Справка']
+    # 0.344.0: «Построить» takes the builders out of «Правка» and «Инструменты» (0.349.0: «Белок» gone with the
+    # analyses of proteins, its ribbons back in «Вид»)
+    assert list(compass) == ['Файл', 'Правка', 'Построить', 'Вид', 'Отображение', 'Инструменты', 'Расчёт', 'Проект',
+                             'Справка']
     assert {'Удалить из проекта…', 'Вернуть удалённые', 'Пакетный режим', 'Добавить молекулы…'} <= set(compass['Проект'])
     assert not {'Сохранить', 'Сохранить как…', 'Новый проект с расчётами…', 'Открыть проект…',
                 'Молекулы и расчёты проекта…'} & set(compass['Проект'])  # they are in «Файл» only

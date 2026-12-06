@@ -22,7 +22,7 @@ def test_the_menus_that_do_not_fit_go_into_more():
         _settle(app)
         header = window.header
         titles = [b.text() for b in header.menu_buttons]
-        assert len(titles) == 10 and header.fit_menus(10_000) == [] and not header.more_button.isVisibleTo(header)
+        assert len(titles) == 9 and header.fit_menus(10_000) == [] and not header.more_button.isVisibleTo(header)
         moved = header.fit_menus(400)  # a narrow row: the last menus into «⋯», in their order, none lost
         assert moved and moved == titles[len(titles) - len(moved):]
         assert [a.text() for a in header.more_menu.actions()] == moved

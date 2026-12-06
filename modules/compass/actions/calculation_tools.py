@@ -190,10 +190,7 @@ class CalculationTool:
                  'Векторы и плоскости»: будет угол между ними'),
                 ('steps_md', 'RDF и MSD траектории…', lambda: self.md_analysis(),
                  'Для траекторий GROMACS и LAMMPS: функция радиального распределения g(r) с числом соседей и '
-                 'среднеквадратичное смещение с коэффициентом диффузии'),
-                ('steps_protein', 'Анализ белка по траектории…', lambda: self.protein_analysis(),
-                 'RMSF остатков, заселённость водородных связей, вторичная структура (DSSP) по кадрам, кластеры '
-                 'конформаций — для траектории белка (остатки из PDB или .gro)')):
+                 'среднеквадратичное смещение с коэффициентом диффузии')):
             steps.addAction(make(key, title, callback, tip))
         menus['steps_data'] = steps
         make('modes_of_atoms', 'Моды с участием выделенных атомов…', lambda: self.modes_of_selected(),
@@ -464,30 +461,6 @@ class CalculationTool:
         window = MdWindow(self.w.widget, frames, boxes, getattr(self.w.drawer, 'times', None),
                           getattr(self.w.drawer, 'time_unit', ''))
         self.md_window = window
-        window.show()
-        return window
-
-    def protein_analysis(self):
-        """RMSF, hydrogen bonds, DSSP and clusters of the frames of the tab (protein_md_window); the residues of the
-        frames (a .gro) or of the structure of the tab (a PDB with the same atoms)."""
-        from modules.compass.actions.protein_md_window import ProteinMdWindow
-
-        steps = self._result_steps()
-        if steps is None:
-            return None
-        frames = [s.geometry for s in steps if s.geometry is not None]
-        residues = frames[0].residues
-        if not residues and self.w.molecule.residues and len(self.w.molecule.residues) == len(frames[0].atoms):
-            residues = self.w.molecule.residues
-        if not residues or len(frames) < 2:
-            self.w.notify(tr('Анализ белка — для траектории с остатками (PDB или .gro GROMACS) из двух и более кадров.'),
-                          8000)
-            return None
-        frames = [f if f.residues else f.__class__(f.title, f.atoms, f.bonds, residues) for f in frames]
-        rows = [k for k, s in enumerate(steps) if s.geometry is not None]
-        window = ProteinMdWindow(self.w.widget, frames, residues,
-                                 lambda k: self.w.drawer.show_step(rows[k]) if 0 <= k < len(rows) else None)
-        self.protein_window = window
         window.show()
         return window
 

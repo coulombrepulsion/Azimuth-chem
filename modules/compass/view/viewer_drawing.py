@@ -834,33 +834,6 @@ class ViewerDrawing:
     draw_polyhedra = _crystal.draw_polyhedra
     draw_net = _crystal.draw_net
 
-    def draw_protein_ghost(self, p):
-        """The Cα trace of a protein superposed on the model (0.337.0): dashed lines in the colour of the comparison,
-        its caption at the top right; only while the model has the atoms it was made for."""
-        traces, caption, count = self.protein_ghost
-        if not self.molecule or len(self.molecule.atoms) != count:
-            return
-        ink = QColor(self.COMPARE_INK[1 if self.dark else 0])
-        center, scale = self.camera()
-        p.setBrush(Qt.BrushStyle.NoBrush)
-        p.setPen(QPen(ink, 2.2, Qt.PenStyle.DashLine, Qt.PenCapStyle.RoundCap))
-        for segment in traces:
-            spots = []
-            for position in segment:
-                x, y, z = self.to_view(tuple(position[k] - center[k] for k in range(3)))
-                f = self.depth_factor(z)
-                spots.append(QPointF(self.width() / 2 + self.pan.x() + x * scale * f,
-                                     self.height() / 2 + self.pan.y() - y * scale * f))
-            for a, b in zip(spots, spots[1:]):
-                p.drawLine(a, b)
-        font = QFont(self.font())
-        font.setPixelSize(12)
-        p.setFont(font)
-        p.setPen(ink)
-        for k, text in enumerate(caption):
-            p.drawText(QRectF(10, 30 + 16 * k, self.width() - 20, 16),
-                       Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, text)
-
     def draw_compare(self, p, points):
         """The compared structure over the model: rings and dashed bonds in one colour, dotted lines from
         each atom of the model to its partner; the caption at the top right (also in snapshots)."""

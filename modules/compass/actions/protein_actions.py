@@ -13,7 +13,6 @@ from typing import Callable
 from PySide6.QtGui import QAction
 
 from azimuth.i18n import tr
-from modules.compass.actions import protein_surface_actions as _surface
 
 
 @dataclass(frozen=True)
@@ -43,14 +42,6 @@ class ProteinTool:
         self.peptide_action.setToolTip(tr('Пептид по однобуквенной последовательности: α-спираль, β-слой или вытянутая '
                                           'цепь; L-аминокислоты'))
         self.peptide_action.triggered.connect(lambda *_: self.peptide_dialog())
-        self._surface_grid = None
-        self.build_surface_menu()  # «Белок → Поверхность белка» (0.338.0)
-
-    build_surface_menu = _surface.build_surface_menu
-    protein_surface_shown = _surface.protein_surface_shown
-    clear_protein_surface = _surface.clear_protein_surface
-    show_protein_surface = _surface.show_protein_surface
-    protein_areas = _surface.protein_areas
 
     def peptide_dialog(self, values=None):
         """The sequence and the conformation (values = (sequence, key) without the window — the tests)."""

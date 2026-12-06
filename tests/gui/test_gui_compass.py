@@ -2440,62 +2440,6 @@ def test_a_structure_too_large_for_the_table_of_coordinates(window, app, monkeyp
     assert window.table.rowCount() == 3 and window.table.isEnabled() and window.table.toolTip() == ''
 
 
-def test_a_protein_superposed_on_another_tab(window, app):
-    # 0.337.0: «Наложить белок на вкладку»: a part of ubiquitin, turned away, fitted back by its sequence; the Cα trace
-    # of the other drawn over the model; the alignment in the report
-    from PySide6.QtWidgets import QTextBrowser
-
-    from tests.compass.test_protein_align import Molecule, turned, ubiquitin
-
-    m = ubiquitin()
-    keep = [k for k, r in enumerate(m.residues) if r.residue != 'HOH' and 10 <= r.number <= 60]
-    part = Molecule('part', tuple(m.atoms[k] for k in keep), None, tuple(m.residues[k] for k in keep))
-    window.load_molecule(turned(part, seed=5))
-    match = window.structure_tool.align_protein(m, '1UBQ')
-    assert match is not None and match.rmsd_core < 1e-6 and len(match.pairs) == 51
-    first = m.atoms[keep[0]].position
-    assert max(abs(a - b) for a, b in zip(window.molecule.atoms[0].position, first)) < 1e-6  # back in place
-    traces, caption, count = window.viewer.protein_ghost
-    assert count == len(part.atoms) and sum(len(t) for t in traces) == 76 and 'RMSD Cα 0.00 Å' in caption[1]
-    window.viewer.grab()  # drawn without an error
-    text = window._report_box.findChild(QTextBrowser).toPlainText()
-    assert 'идентичность последовательностей 100 %' in text and 'BLOSUM62' in text
-    window._report_box.close()
-    menu = window.chem_menus['align_tabs']
-    window.structure_tool.fill_align_tabs(menu)
-    assert any(a.text() == 'Убрать наложенный белок' for a in menu.actions())
-
-
-def test_the_surface_of_a_protein(window, app, tmp_path):
-    # 0.338.0: «Белок → Поверхность белка»: SES coloured by the hydrophobicity, then by the Coulomb potential (the
-    # grid kept), SAS; the areas by residue in a report and a CSV
-    from PySide6.QtWidgets import QTextBrowser
-
-    from tests.compass.test_protein_align import ubiquitin
-
-    window.load_molecule(ubiquitin())
-    tool = window.protein_tool
-    assert tool.show_protein_surface(kind='ses', mode='hydrophobic')
-    s = window.viewer.surface
-    assert s['kind'] == 'protein' and s['gradient'][3] == '+4,5' and len(s['meshes'][0].colors) > 1000
-    grid = tool._surface_grid[1]
-    assert tool.show_protein_surface(mode='coulomb') and tool._surface_grid[1] is grid
-    assert window.viewer.surface['gradient'][4] == 'ккал/(моль·e)'
-    window.viewer.grab()
-    assert tool.show_protein_surface(kind='sas', mode='chain') and tool._surface_grid[1] is not grid
-    assert tool.surface_kind_actions['sas'].isChecked() and tool.surface_mode_actions['chain'].isChecked()
-    areas = tool.protein_areas(path=tmp_path / 'a.csv')
-    assert len(areas.rows) == 76 and (tmp_path / 'a.csv').read_text(encoding='utf-8-sig').count('\n') == 77
-    text = window._report_box.findChild(QTextBrowser).toPlainText()
-    assert 'Самые открытые остатки' in text
-    window._report_box.close()
-    tool.clear_protein_surface()
-    assert window.viewer.surface is None
-    titles = [a.text() for a in window.protein_surface_menu.actions()]
-    assert 'Убрать поверхность белка' in titles and 'Площадь по остаткам…' not in titles  # 0.344.0: in «Белок»
-    assert window.protein_areas_action.text() == 'Площадь по остаткам…'
-
-
 def test_the_nmr_predicted_by_increments(window, app):
     # 0.339.0: «Инструменты → Предсказать ЯМР ¹³C и ¹H…» — the report of the shifts of ethyl acetate by increments
     from PySide6.QtWidgets import QTextBrowser
