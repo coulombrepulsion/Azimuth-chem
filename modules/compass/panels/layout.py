@@ -991,7 +991,6 @@ class StructurePage:
         # «Вид → Ленты белка»; the actions of ProteinTool, kept on the window for the menus
         self.ribbon_action, self.peptide_action = self.protein_tool.ribbon_action, self.protein_tool.peptide_action
         self.coordination_action = self.coordination_tool.action
-        self.nucleic_action = self.nucleic_tool.action
         self.nanotube_action = self.nanotube_tool.action
         self.surface_tool.build_surface_actions()  # orbitals and ESP on the model
         self.viewer.bondMenuRequested.connect(self.model_menu_tool.bond_menu)

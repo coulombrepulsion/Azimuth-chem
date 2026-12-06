@@ -172,20 +172,6 @@ class CompassWorkspace(
                 set_state=lambda charge, spin: self.calculation_tool.set_charge_and_multiplicity(charge, spin)))
         return tool
 
-    @property
-    def nucleic_tool(self):
-        """«Построить нуклеиновую кислоту…» (actions/nucleic_actions.NucleicTool) with its port; made once."""
-        tool = self.__dict__.get('_nucleic_tool')
-        if tool is None:
-            from modules.compass.actions.nucleic_actions import NucleicPort, NucleicTool
-
-            tool = self.__dict__['_nucleic_tool'] = NucleicTool(NucleicPort(
-                parent=self, error=lambda exc: self.error(exc),
-                confirm_replace=lambda: self.confirm_replace() if hasattr(self, 'confirm_replace') else True,
-                edit_structure=lambda molecule, note: self.model_menu_tool.edit_structure(molecule, note),
-                set_state=lambda charge, spin: self.calculation_tool.set_charge_and_multiplicity(charge, spin)))
-        return tool
-
     def constraints_changed(self):
         """The constraints of the document shown, the document changed (the window side of the tool)."""
         self.viewer.constraints = list(self.constraints)

@@ -1851,22 +1851,6 @@ def test_coordination_builder(window, app, monkeypatch):
     assert window.coordination_tool.dialog(('Fe', 'octahedral', 'Xy', 2)) is None and errors  # an unknown ligand: said
 
 
-def test_nucleic_builder(window, app, monkeypatch):
-    # «Построить → Построить нуклеиновую кислоту…» — d(ACGT)₂ shown; charged phosphates set the charge −6
-    errors, notes = [], []
-    monkeypatch.setattr(window, 'error', errors.append)
-    monkeypatch.setattr(window, 'notify', lambda text, ms=0: notes.append(text))
-    monkeypatch.setattr(window, 'confirm_replace', lambda *a, **k: True)
-    built = window.nucleic_tool.dialog(('ACGT', 'dna', True, False))
-    assert not errors and built is not None and built.pairs == 4
-    shown = window.coordinate_tool.table_molecule()
-    assert [a.symbol for a in shown.atoms] == [a.symbol for a in built.molecule.atoms]
-    assert (window.charge.value(), window.spin.value()) == (-6, 1)
-    window.nucleic_tool.dialog(('ACGU', 'rna', False, True))
-    assert (window.charge.value(), window.spin.value()) == (0, 1)
-    assert window.nucleic_action.text() and window.nucleic_tool.dialog(('ACGU', 'dna', True, True)) is None and errors
-
-
 def test_nanotube_builder(window, app, monkeypatch):
     # «Построить → Нанотрубка…» — (5, 5) × 2: 40 C and 20 H on the model, said as a metallic armchair tube;
     # the periodic (10, 0) opens as a crystal of 40 atoms; (2, 0) is refused
