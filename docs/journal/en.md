@@ -1,5 +1,25 @@
 # What’s new — Quail’s notes
 
+## 0.349.0 — 6 December 2026
+
+### Compass
+
+- ### 0.349.0 — A clean-up
+
+What computed the physics of another field or put a rough estimate in place of a calculation is gone: docking, the analyses and surfaces of proteins, running GROMACS, NMR by increments and the builder of DNA and RNA. Everything that reads, shows and draws stays: trajectories open and are analysed, the protein ribbons are in the menu «View». An MP4 video is made by the ffmpeg installed on the computer.
+
+### Spectrum
+
+- ### 0.349.0 — No «MD» tab
+
+The tab «MD» with the plots of a GROMACS run is gone together with running GROMACS; the program does not read the log of such a run any more and says so. In «Compare with experiment» for NMR the measured shifts stay, the estimate «by increments» is gone.
+
+### Sextant
+
+- ### 0.349.0 — A shorter list to install
+
+«Install programs for calculations…» no longer offers GROMACS, acpype and AutoDock Vina: the features they were installed for are gone. Their folders in .tools can be deleted by hand.
+
 ## 0.348.0 — 6 December 2026
 
 ### Compass

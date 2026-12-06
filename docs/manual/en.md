@@ -410,7 +410,7 @@ Compass is the section for building, editing and viewing molecules. Here the res
 - **Under the model** – the summary (the formula and the number of atoms), the name button (IUPAC), the symmetry button and «To the calculation settings».
 - **The «Coordinates» tab** – the table of coordinates (ångströms or bohrs), the format and copying. `Delete` deletes the atoms of the selected rows.
 
-The Compass menus: «File» (open, save, picture), «Edit» (selection, atoms, bonds, geometry, coordinate system), «Build» (the two-dimensional editor, «Make 3D», a peptide, a nucleic acid, a coordination centre, a nanotube, the solvent, protons and tautomers), «View» (projection, camera, axes, labels, measurements on the model), «Display» (model, bonds, schemes), «Protein» (ribbons, the surface and the area by residue, the selection of residues, the superposition, the analysis of a trajectory, docking), «Tools» (symmetry, stereochemistry, moments of inertia, statistics of atoms and bonds, mass, fragments, comparison of structures), «Calculation», «Project» and «Server».
+The Compass menus: «File» (open, save, picture), «Edit» (selection, atoms, bonds, geometry, coordinate system), «Build» (the two-dimensional editor, «Make 3D», a peptide, a coordination centre, a nanotube, the solvent, protons and tautomers), «View» (projection, camera, axes, labels, measurements on the model, protein ribbons), «Display» (model, bonds, schemes), «Tools» (symmetry, stereochemistry, moments of inertia, statistics of atoms and bonds, mass, fragments, comparison of structures), «Calculation», «Project» and «Server».
 
 ### Building a molecule
 
