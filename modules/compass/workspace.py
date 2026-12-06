@@ -73,8 +73,6 @@ class CompassWorkspace(
     # «Расчёт → Молекулярная динамика (GROMACS)…» (0.319.0)
     gromacs_tool = property(lambda self: self._tool('gromacs_tool', 'modules.compass.actions.gromacs_window',
                                                     'GromacsTool'))
-    docking_tool = property(lambda self: self._tool('docking_tool', 'modules.compass.actions.docking_window',
-                                                    'DockingTool'))  # AutoDock Vina (0.340.0)
     sketch_tool = property(lambda self: self._tool('sketch_tool', 'modules.compass.actions.sketch_window',
                                                    'SketchTool'))  # the 2D editor of formulas (0.341.0)
     scheme_reaction_tool = property(lambda self: self._tool('scheme_reaction_tool',

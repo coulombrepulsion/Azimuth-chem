@@ -124,7 +124,7 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['unsolvate'],
         more['protons'],
     )
-    # everything of a protein in one place: the view, the analyses, the overlay, the docking
+    # everything of a protein in one place: the view, the analyses, the overlay
     tools_of_calc, menus_of_calc = studio.calc_tool_actions, studio.calc_tool_menus
     protein = menu(
         'Белок',
@@ -137,7 +137,6 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         None,
         more['align_tabs'],  # 0.337.0: superposed by the sequences
         tools_of_calc['steps_protein'],  # 0.333.0: RMSF, DSSP, H-bonds over the frames
-        own('Докинг (AutoDock Vina)…', lambda: studio.docking_tool.open_window()),  # 0.340.0
     )
     view = menu(
         'Вид',

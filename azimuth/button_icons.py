@@ -20,7 +20,7 @@
 from azimuth import i18n
 
 BUTTON_GLYPHS = {
-    # 0.343.0 — the tools of 0.327–0.342: stereochemistry, protons, NMR, 2D, scheme, protein, docking, MD
+    # 0.343.0 — the tools of 0.327–0.342: stereochemistry, protons, NMR, 2D, scheme, protein, MD
     'stereo': '<circle cx="12" cy="12" r="2.2"/><path d="M12 9.8V3.5M10.1 13.1L4.5 17"/><path d="M13.6 13.6l6.4 4.2 .9-2.6z" fill="currentColor"/><path d="M14 11l5.5-2.6" stroke-dasharray="1.2 1.2"/>',
     'invert-centre': '<circle cx="7" cy="12" r="1.8"/><circle cx="17" cy="12" r="1.8"/><path d="M7 10.2V5M17 10.2V5M5.4 13l-2.4 3.5M18.6 13l2.4 3.5"/><path d="M9.5 7.5c1.5-1.6 3.5-1.6 5 0M13.2 6.2l1.3 1.3-1.5.9"/>',
     'nmr-predict': '<path d="M3 20.5h18"/><path d="M5 20.5v-4M8 20.5v-11M10 20.5v-7M15 20.5v-9M17 20.5v-5"/><path d="M19.5 3.5v4M17.5 5.5h4"/>',
@@ -30,7 +30,6 @@ BUTTON_GLYPHS = {
     'sketch-2d': '<path d="M4 9l4.5-2.6L13 9v5.2l-4.5 2.6L4 14.2z"/><path d="M14.5 19.5l1-3.5 5.5-5.5 2.5 2.5-5.5 5.5z"/>',
     'reaction-scheme': '<path d="M2.5 10l2.5-1.5L7.5 10v3L5 14.5 2.5 13zM16.5 10l2.5-1.5 2.5 1.5v3L19 14.5 16.5 13z"/><path d="M9.5 11.5h5M12.5 9.5l2 2-2 2"/><path d="M10 7.5h4"/>',
     'arrow-right': '<path d="M3.5 12h16M15 7.5l4.5 4.5-4.5 4.5"/>',
-    'docking': '<path d="M3.5 6v6.5a8.5 8.5 0 0017 0V6"/><path d="M3.5 6h4v6.5a4.5 4.5 0 009 0V6h4"/><circle cx="12" cy="6" r="2.2"/><path d="M12 8.2v3"/>',
     'molecular-dynamics': '<circle cx="6" cy="16" r="2.2"/><circle cx="17" cy="7" r="2.2"/><circle cx="17.5" cy="17.5" r="1.6"/><path d="M3 9c3-5 7-6 11-4M14 21c4 0 6-3 6.5-6" stroke-dasharray="1.6 1.6"/>',
     'protein-trajectory': '<path d="M2.5 9c2.4-5 4.8-5 7.2 0s4.8 5 7.2 0"/><path d="M3.5 20.5h17M5 20.5l3-4 3 2 4-6 4 3"/>',
     'residue-area': '<path d="M3 12c2.5-6 6-6 9 0s6.5 6 9 0"/><path d="M3 12c2.5 6 6 6 9 0s6.5-6 9 0" stroke-dasharray="1.8 1.6"/><path d="M12 3.5v3M12 17.5v3"/>',
@@ -492,7 +491,6 @@ TEXT_ICONS = {
     'Два выделенных атома вдоль оси X': 'axes-atoms',
     'Два выделенных атома вдоль оси Y': 'axes-atoms',
     'Два выделенных атома вдоль оси Z': 'axes-atoms',
-    'Докинг (AutoDock Vina)…': 'docking',
     'Молекулярная динамика (GROMACS)…': 'molecular-dynamics',
     'Анализ белка по траектории…': 'protein-trajectory',
     'Площадь по остаткам…': 'residue-area',
