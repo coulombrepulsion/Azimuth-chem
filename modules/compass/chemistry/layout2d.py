@@ -295,7 +295,11 @@ def _place_part(g, part, places, length, in_ring):
     stack = list(here)
     while stack:
         x = stack.pop(0)
-        for y in g.neighbours(x):
+        waiting = [y for y in g.neighbours(x) if y not in here]
+        if len(waiting) > 1:  # 0.345.0: the chain goes on through the largest branch — it gets the zig-zag turn
+            sizes = {y: _branch(g, y, x) for y in waiting}
+            waiting.sort(key=lambda y: -(len(here) + len(g.drawn) if sizes[y] is None else len(sizes[y])))
+        for y in waiting:
             if y in here:
                 continue
             taken = [atan2(here[j][1] - here[x][1], here[j][0] - here[x][0]) for j in g.neighbours(x) if j in here]
@@ -340,9 +344,13 @@ def _straighten(g, places, length):
                 neighbours = [x for x in g.neighbours(b) if x != a]
                 if len(neighbours) != 1:
                     continue
+                branch = _branch(g, neighbours[0], b)  # 0.345.0: the whole branch, not its first atom alone
+                if branch is None or a in branch or 2 * len(branch) > len(places):
+                    continue
                 moved = dict(places)
-                moved[neighbours[0]] = _mirror(places[neighbours[0]], places[a], places[b])
-                if _crowded(moved, neighbours[0], length):
+                for k in branch:
+                    moved[k] = _mirror(places[k], places[a], places[b])
+                if any(_crowded(moved, k, length) for k in branch):
                     continue
                 count = crossings(moved, bonds)
                 if count < best:
@@ -350,6 +358,22 @@ def _straighten(g, places, length):
                     best = count
         if best == 0:
             return
+
+
+def _branch(g, start, cut):
+    """The atoms reached from start without passing the atom cut; None when the way back to cut is found (a ring)."""
+    seen, stack = {start}, [start]
+    while stack:
+        x = stack.pop()
+        for y in g.neighbours(x):
+            if y == cut:
+                if x != start:
+                    return None
+                continue
+            if y not in seen:
+                seen.add(y)
+                stack.append(y)
+    return seen
 
 
 def flat(molecule, length=LENGTH, skeletal=True):

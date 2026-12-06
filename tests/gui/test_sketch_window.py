@@ -1,5 +1,9 @@
 """The two-dimensional editor of formulas (modules/compass/actions/sketch_window.py)."""
 
+from pathlib import Path
+
+import pytest
+
 from tests.gui_support import *  # noqa: F401,F403 — the fixtures app, window and the helpers
 
 
@@ -63,3 +67,100 @@ def test_the_structure_of_the_tab_flattened_and_a_charge(window, app):
     names = [b.text() for b in shown.findChildren(QPushButton)]
     assert 'Из вкладки' in names and 'В новую вкладку' in names and 'В Компас' not in names
     shown.close()
+
+
+def alanine(wedge):
+    """L- or D-alanine drawn: the centre 1 with N, the carboxyl carbon and the methyl in the plane, the methyl on a
+    wedge ('up') or a dash ('down')."""
+    from modules.compass.actions import sketch_window as sw
+
+    sketch = sw.Sketch()
+    centre = sketch.add_atom('C', 0.0, 0.0)
+    nitrogen = sketch.add_atom('N', -1.26, 0.72)
+    carbon = sketch.add_atom('C', 1.26, 0.72)
+    sketch.add_atom('O', 1.26, 2.17)
+    sketch.add_atom('O', 2.51, 0.0)
+    methyl = sketch.add_atom('C', 0.0, -1.45)
+    sketch.add_bond(centre, nitrogen)
+    sketch.add_bond(centre, carbon)
+    sketch.add_bond(carbon, 3, 2)
+    sketch.add_bond(carbon, 4)
+    sketch.add_bond(centre, methyl, 1, wedge)
+    return sketch
+
+
+def test_wedges_reach_3d_and_come_back(app):
+    # 0.345.0: the atom on a wedge stands over the plane, on a dash — under it; R/S follow, and a 3D structure drawn
+    # gets wedges that give its R/S back
+    from modules.compass.actions import sketch_window as sw
+    from modules.compass.chemistry import stereo
+
+    labels = {}
+    for wedge in ('up', 'down'):
+        molecule, _formal = sw.molecule_of(alanine(wedge))
+        assert molecule.formula == 'C3H7NO2'
+        assert (molecule.atoms[5].z > 0.5) == (wedge == 'up')
+        labels[wedge] = stereo.assign(molecule).centres
+    assert set(labels['up']) == set(labels['down']) == {0} and {labels['up'][0], labels['down'][0]} == {'R', 'S'}
+    assert labels['up'][0] == 'R'  # the methyl to the viewer, H behind: N → COOH → CH₃ clockwise (D-alanine)
+    from modules.compass.chemistry import layout2d
+    from modules.compass.chemistry.formats import read_sdf_records
+
+    text = (Path(__file__).resolve().parents[1] / 'data' / 'stereo' / 'cip_rdkit.sdf').read_text(encoding='utf-8')
+    checked = 0
+    for molecule in read_sdf_records(text)[:12]:
+        real = stereo.assign(molecule).centres
+        if not real:
+            continue
+        sketch = sw.sketch_of(molecule)
+        assert any(w for *_r, w in sketch.bonds)
+        _places, drawn = layout2d.layout(molecule, sw.LENGTH)
+        got = stereo.assign(sw.molecule_of(sketch)[0]).centres
+        assert {n: got.get(n) for n, k in enumerate(drawn) if k in real} == {
+            n: real[k] for n, k in enumerate(drawn) if k in real}, molecule.title
+        checked += 1
+    assert checked >= 5
+
+
+def test_cdxml_out_and_in_with_its_wedges(window, app, tmp_path):
+    from modules.compass.actions import sketch_window as sw
+    from modules.compass.chemistry import formats
+
+    sketch = alanine('down')
+    text = sw.cdxml_of(sketch)
+    assert text.startswith('<?xml') and 'WedgedHashBegin' in text and 'Element="7"' in text
+    assert '>NH2<' in text and 'Order="2"' in text
+    back = sw.sketch_of_cdxml(text)
+    assert [a[0] for a in back.atoms] == [a[0] for a in sketch.atoms]
+    assert sorted((min(i, j), max(i, j), o, w) for i, j, o, w in back.bonds) == sorted(
+        (min(i, j), max(i, j), o, w) for i, j, o, w in sketch.bonds)
+    assert back.bonds[-1][:2] == (0, 5)  # the narrow end of the dash stays at the centre
+    molecule = formats.read_cdxml(text)  # the reader of Compass: the atoms, not a label taken for the title
+    assert len(molecule.atoms) == 6 and molecule.title == 'ChemDraw'
+    shown = window.sketch_tool.open_window()
+    shown.clear()
+    assert shown.save_cdxml(tmp_path / 'x.cdxml') is None  # an empty drawing is not saved
+    shown.canvas.sketch = sketch
+    path = shown.save_cdxml(tmp_path / 'alanine')
+    assert path.suffix == '.cdxml' and path.read_text(encoding='utf-8') == text
+    shown.clear()
+    assert shown.open_cdxml(path) is not None and len(shown.sketch.atoms) == 6
+    assert shown.canvas.undo() is True
+    (tmp_path / 'bad.cdxml').write_text('<CDXML><page/></CDXML>', encoding='utf-8')
+    assert shown.open_cdxml(tmp_path / 'bad.cdxml') is None and 'CDXML' in shown.note.text()
+    shown.close()
+
+
+def test_rdkit_keeps_the_configuration_drawn(tmp_path):
+    from modules.compass.actions import sketch_window as sw
+    from modules.compass.chemistry import embed3d, stereo
+
+    python = embed3d.find_python(None)
+    if python is None:
+        pytest.skip('no Python with RDKit here')
+    drawn = {w: sw.molecule_of(alanine(w))[0] for w in ('up', 'down')}
+    made = embed3d.run(python, list(drawn.values()), count=4)
+    for (wedge, molecule), (raised, ok, status) in zip(drawn.items(), made):
+        assert ok, status
+        assert max(abs(a.z) for a in raised.atoms) > 0.5
+        assert stereo.assign(raised).centres == stereo.assign(molecule).centres, wedge

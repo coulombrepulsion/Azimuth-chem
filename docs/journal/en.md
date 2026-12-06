@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.345.0 — 6 December 2026
+
+### Compass
+
+- ### 0.345.0 — Wedges reach 3D, the drawing goes to ChemDraw
+
+A wedge and a hash in the two-dimensional editor now set the real configuration: in the new tab the substituent on a wedge stands above the plane, on a hash below it, and R/S, an optimization and «Make 3D» get what was drawn. «From the tab» puts the wedges at the stereocentres itself. The drawing is saved as CDXML for ChemDraw and opened from it, and a reaction scheme has a file of its own, .azscheme, to come back to later.
+
 ## 0.344.0 — 5 December 2026
 
 ### Compass

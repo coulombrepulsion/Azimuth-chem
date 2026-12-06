@@ -53,3 +53,40 @@ def test_an_empty_scheme_says_what_it_has(window, app):
     piece = shown.add_formula()
     assert not piece.sketch.atoms and shown.canvas.chosen is piece  # a place to draw in
     shown.close()
+
+
+def test_a_scheme_saved_and_opened_again(window, app, tmp_path):
+    # 0.345.0: «Сохранить схему…» / «Открыть схему…» — the file .azscheme keeps every piece and its words
+    from modules.compass.actions import scheme_reaction as sr
+    from pathlib import Path
+
+    from modules.compass.chemistry import stereo
+    from modules.compass.chemistry.formats import read_sdf_records
+
+    text = (Path(__file__).resolve().parents[1] / 'data' / 'stereo' / 'cip_rdkit.sdf').read_text(encoding='utf-8')
+    chiral = next(m for m in read_sdf_records(text) if stereo.assign(m).centres)
+    window.load_molecule(chiral)
+    shown = window.scheme_reaction_tool.open_window()
+    shown.canvas.scheme.pieces.clear()
+    formula = shown.add_from_tab()
+    formula.caption = 'хиральная'
+    arrow = shown.add_arrow('equilibrium')
+    arrow.over, arrow.under = 'H⁺', '25 °C'
+    shown.add_text('+')
+    text = sr.scheme_json(shown.scheme)
+    again = sr.scheme_of_json(text)
+    assert sr.scheme_json(again) == text
+    kept = [p for p in again.pieces if isinstance(p, sr.Formula)][0]
+    assert kept.caption == 'хиральная' and kept.sketch.atoms == formula.sketch.atoms
+    assert any(w for *_r, w in kept.sketch.bonds)  # the wedge of the stereocentre is in the file too
+    path = shown.save_scheme(tmp_path / 'esterification')
+    assert path.suffix == sr.SUFFIX and 'Схема сохранена' in shown.note.text()
+    shown.canvas.scheme.pieces.clear()
+    assert shown.open_scheme(path) is not None
+    assert shown.note.text() == 'Формул: 1, стрелок: 1, подписей: 1.'
+    assert [p.kind for p in shown.scheme.pieces if isinstance(p, sr.Arrow)] == ['equilibrium']
+    (tmp_path / 'other.json').write_text('{"format": "something"}', encoding='utf-8')
+    assert shown.open_scheme(tmp_path / 'other.json') is None
+    assert shown.note.text() == 'Это не схема реакции Азимута (или файл повреждён).'
+    assert len(shown.scheme.pieces) == 3  # the scheme drawn stays
+    shown.close()

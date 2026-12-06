@@ -21,7 +21,10 @@ raised into a 3D structure of a tab and saved as a picture.
     Sketch(atoms [(symbol, x, y, charge)], bonds [(i, j, order, wedge)]); Canvas(sketch) — tool ('bond', 'erase',
     element symbol, 'ring6' …), order, .changed; SketchWindow(parent, molecule=None, to_tab=None): .canvas, .sketch,
     from_tab(molecule), take_tab() («Из вкладки»), molecule_of() -> Molecule, to_compass() («В новую вкладку»),
-    save_picture(path=None), undo(). ELEMENTS, TEMPLATES.
+    save_picture(path=None), save_cdxml(path=None), open_cdxml(path=None), undo(). ELEMENTS, TEMPLATES.
+    0.345.0: molecule_of lifts the wide end of a wedge LIFT Å over the plane (a dash — under it); sketch_of(molecule,
+    wedges=True) puts a wedge at every stereocentre of a 3D structure so that R/S come back the same; cdxml_of(sketch)
+    -> str, sketch_of_cdxml(text) -> Sketch.
 §7 TESTS tests/gui/test_sketch_window.py (a drawing made by its own methods: benzene from the template, an atom put,
     a bond drawn, the structure back; the structure of a tab flattened).
 """
@@ -43,8 +46,11 @@ HELP = ('Скелетная формула, как в двумерных ред�
         'заряду. «Клин» и «штрих» помечают стереоцентр. Колесо мыши — масштаб, «Отменить» — последние шаги. «Из '
         'вкладки» берёт в редактор структуру вкладки, открытой сейчас; «В новую вкладку» делает из рисунка плоскую '
         'структуру в новой вкладке: её поднимает в 3D «Построить → Сделать 3D (RDKit)…» или оптимизация. «Сохранить '
-        'рисунок…» даёт SVG, PDF или PNG на белом — для статьи или методички. Мостиковые системы (адамантан, '
-        'норборнан) рисуются с длинным мостиком: шаблонов, как в ChemDraw, здесь нет.')
+        'рисунок…» даёт SVG, PDF или PNG на белом — для статьи или методички. «Сохранить CDXML…» и «Открыть '
+        'CDXML…» обмениваются рисунком с ChemDraw, клинья сохраняются. Клин и штрих доходят до 3D: заместитель на '
+        'клине встаёт над плоскостью, на штрихе — под неё, так что R/S, оптимизация и «Сделать 3D» получают '
+        'нарисованную конфигурацию; «Из вкладки» сам ставит клинья у стереоцентров 3D-структуры. Мостиковые '
+        'системы (адамантан, норборнан) рисуются с длинным мостиком: шаблонов, как в ChemDraw, здесь нет.')
 LENGTH = 1.45  # Å, the bond of the drawing
 SCALE = 42.0  # pixels per Å at the start
 GRID = pi / 6  # the angles a new bond snaps to
@@ -54,6 +60,11 @@ ELEMENTS = ('C', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I', 'Si', 'B', 'H')
 TEMPLATES = {'ring3': 3, 'ring4': 4, 'ring5': 5, 'ring6': 6, 'benzene': 6, 'ring7': 7}
 TOOL_NAMES = {'bond': 'Связь', 'erase': 'Стереть', 'chain': 'Цепь', 'charge+': 'Заряд +', 'charge-': 'Заряд −',
               'wedge': 'Клин (к нам)', 'hash': 'Штрих (от нас)'}
+CDXML_BOND = 14.4  # pt, the bond of ChemDraw
+LIFT = 0.8  # Å: the atom at the wide end of a wedge above the plane (below for a dash)
+FLAT_Z = 0.05  # Å: a structure flatter than this has no wedges to draw
+ALL_WEDGES = 8  # up to this many centres every choice of wedges is tried when one at a time does not do
+STEREO_ATOMS = 400  # wedges are looked for in structures up to this size
 VALENCE = {'C': 4, 'N': 3, 'O': 2, 'S': 2, 'P': 3, 'F': 1, 'Cl': 1, 'Br': 1, 'I': 1, 'B': 3, 'Si': 4, 'H': 1}
 
 
@@ -123,8 +134,10 @@ class Sketch:
         return max(0, int(round(normal - used)))
 
 
-def sketch_of(molecule, length=LENGTH):
-    """The drawing of a structure (layout2d): its flat places, its bonds, the H of carbons left out."""
+def sketch_of(molecule, length=LENGTH, wedges=True):
+    """The drawing of a structure (layout2d): its flat places, its bonds, the H of carbons left out; wedges — every
+    stereocentre of a 3D structure gets a wedge or a dash on one of its bonds, chosen so that the drawing raised again
+    (molecule_of) has the same R/S (0.345.0)."""
     from modules.compass.chemistry import layout2d
 
     places, drawn = layout2d.layout(molecule, length)
@@ -137,16 +150,92 @@ def sketch_of(molecule, length=LENGTH):
     for (i, j), o in sorted(graph.order.items()):
         if i in index and j in index:
             sketch.add_bond(index[i], index[j], o)
+    if wedges:
+        _wedges_of(molecule, sketch, index)
     return sketch
 
 
+def _wedges_of(molecule, sketch, index, limit=STEREO_ATOMS):
+    """A wedge from every stereocentre of a structure that is not flat: 'up' on a bond to a neighbour that is not a
+    stereocentre itself (one with fewer bonds first), flipped to 'down' where molecule_of gives the other R/S."""
+    from modules.compass.chemistry import stereo
+
+    if len(molecule.atoms) > limit or max((abs(a.z) for a in molecule.atoms), default=0.0) < FLAT_Z:
+        return
+    try:
+        real = stereo.assign(molecule).centres
+    except Exception:  # noqa: BLE001 — no wedges then, the drawing itself stays
+        return
+    centres = {index[i]: c for i, c in real.items() if i in index}
+    used = set()
+    chosen = {}
+    for n in sorted(centres):
+        near = [j for j in sketch.neighbours(n) if j not in used and j not in centres]
+        near = near or [j for j in sketch.neighbours(n) if j not in used]
+        if not near:
+            continue
+        j = min(near, key=lambda m: (len(sketch.neighbours(m)), m))
+        used.add(j)
+        chosen[n] = j
+        sketch.add_bond(n, j, 1, 'up')
+
+    def wrong():
+        try:
+            got = stereo.assign(molecule_of(sketch)[0]).centres
+        except Exception:  # noqa: BLE001
+            return []
+        return [n for n in chosen if got.get(n) != centres[n]]
+
+    def flip(n):
+        k = next(b for b, (a, c, *_r) in enumerate(sketch.bonds) if {a, c} == {n, chosen[n]})
+        _a, _c, o, w = sketch.bonds[k]
+        sketch.bonds[k] = (n, chosen[n], o, 'down' if w == 'up' else 'up')
+
+    left = wrong()
+    for _step in range(2 * len(chosen) + 2):  # one wedge at a time: r/s of a pseudo-asymmetric pair turn together
+        if not left:
+            return
+        for n in left:
+            flip(n)
+            now = wrong()
+            if len(now) < len(left):
+                left = now
+                break
+            flip(n)
+        else:
+            break
+    if left and len(chosen) <= ALL_WEDGES:  # a ring of pseudo-asymmetric centres (inositols): every choice
+        from itertools import product
+
+        order = sorted(chosen)
+        for signs in product((False, True), repeat=len(order)):
+            for n, turn in zip(order, signs):
+                k = next(b for b, (a, c, *_r) in enumerate(sketch.bonds) if {a, c} == {n, chosen[n]})
+                sketch.bonds[k] = (n, chosen[n], 1, 'down' if turn else 'up')
+            if not wrong():
+                return
+        for n in order:  # none fits: the wedges as first chosen
+            k = next(b for b, (a, c, *_r) in enumerate(sketch.bonds) if {a, c} == {n, chosen[n]})
+            sketch.bonds[k] = (n, chosen[n], 1, 'up')
+
+
 def molecule_of(sketch, title='Рисунок'):
-    """The flat structure of the drawing (z = 0), its hydrogens completed by the labels."""
+    """The structure of the drawing, its hydrogens completed by the labels: flat (z = 0) but for the wedges — the atom
+    at the wide end of a wedge stands LIFT Å above the plane, of a dash — below it, with its own hydrogens, and the
+    hydrogens a wedged centre gets go the other way (0.345.0), so that R/S, the tidying and «Сделать 3D (RDKit)…»
+    keep the configuration drawn (the y of the drawing goes up, the z — to the viewer)."""
     from azimuth.core import Atom, Molecule
 
+    lift = [0.0] * len(sketch.atoms)
+    pushed = [0.0] * len(sketch.atoms)  # the sum of the wedges of a centre
+    for i, j, _o, w in sketch.bonds:
+        if w in ('up', 'down'):
+            sign = 1.0 if w == 'up' else -1.0
+            lift[j] += sign * LIFT
+            pushed[i] += sign
     atoms, bonds = [], []
     for k, (symbol, x, y, _charge) in enumerate(sketch.atoms):
-        atoms.append(Atom(symbol, x, y, 0.0))
+        atoms.append(Atom(symbol, x, y, lift[k]))
     for i, j, o, _w in sketch.bonds:
         bonds.append((i, j, o))
     for k in range(len(sketch.atoms)):
@@ -155,14 +244,68 @@ def molecule_of(sketch, title='Рисунок'):
             continue
         taken = [atan2(sketch.atoms[j][2] - sketch.atoms[k][2], sketch.atoms[j][1] - sketch.atoms[k][1])
                  for j in sketch.neighbours(k)]
+        z = lift[k] - (LIFT if pushed[k] > 0 else -LIFT if pushed[k] < 0 else 0.0)
         for n in range(count):
             angle = (_free(taken) if taken else pi / 2) + (n * 2 * pi / 3 if count > 1 else 0.0)
-            atoms.append(Atom('H', sketch.atoms[k][1] + 1.0 * cos(angle), sketch.atoms[k][2] + 1.0 * sin(angle), 0.0))
+            atoms.append(Atom('H', sketch.atoms[k][1] + 1.0 * cos(angle), sketch.atoms[k][2] + 1.0 * sin(angle), z))
             bonds.append((k, len(atoms) - 1, 1))
             taken.append(angle)
     formal = tuple(c for _s, _x, _y, c in sketch.atoms) + tuple(0 for _ in range(len(atoms) - len(sketch.atoms)))
     out = Molecule(title, tuple(atoms), tuple(bonds))
     return out, formal
+
+
+def cdxml_of(sketch):
+    """The drawing as ChemDraw XML (0.345.0): a page with one fragment, the bond CDXML_BOND pt long, y downwards;
+    a node per atom (Element when not carbon, Charge, and the label with its hydrogens where the formula shows one),
+    a bond per bond (Order 2, 3, 1.5; Display WedgeBegin for a wedge, WedgedHashBegin for a dash — narrow at B).
+    ChemDraw, MarvinSketch and RDKit read it; «Открыть CDXML…» too."""
+    from xml.sax.saxutils import escape
+
+    from azimuth.core import SYMBOLS
+
+    k = CDXML_BOND / LENGTH
+    xs = [a[1] for a in sketch.atoms] or [0.0]
+    ys = [a[2] for a in sketch.atoms] or [0.0]
+    left, top = min(xs), max(ys)
+    lines = ['<?xml version="1.0" encoding="UTF-8" ?>',
+             '<!DOCTYPE CDXML SYSTEM "http://www.cambridgesoft.com/xml/cdxml.dtd" >',
+             f'<CDXML CreationProgram="Azimuth" BondLength="{CDXML_BOND}" LabelFont="3" LabelSize="10" '
+             'LabelFace="96" CaptionFont="3" CaptionSize="10">',
+             '<fonttable><font id="3" charset="iso-8859-1" name="Arial"/></fonttable>',
+             '<page id="1">', '<fragment id="2">']
+    for n, (symbol, x, y, charge) in enumerate(sketch.atoms):
+        px, py = 40.0 + (x - left) * k, 40.0 + (top - y) * k
+        attrs = f'id="{100 + n}" p="{px:.2f} {py:.2f}"'
+        number = SYMBOLS.index(symbol) + 1 if symbol in SYMBOLS else 6
+        if number != 6:
+            attrs += f' Element="{number}"'
+        if charge:
+            attrs += f' Charge="{int(charge)}"'
+        if not label_of(sketch, n):
+            lines.append(f'<n {attrs}/>')
+            continue
+        count = sketch.hydrogens(n)
+        words = symbol + ('H' if count == 1 else f'H{count}' if count > 1 else '')
+        lines.append(f'<n {attrs} NumHydrogens="{count}"><t p="{px - 3.5:.2f} {py + 3.5:.2f}" '
+                     f'LabelJustification="Left"><s font="3" size="10" face="96">{escape(words)}</s></t></n>')
+    for m, (i, j, order, wedge) in enumerate(sketch.bonds):
+        attrs = f'id="{100 + len(sketch.atoms) + m}" B="{100 + i}" E="{100 + j}"'
+        if order != 1:
+            attrs += f' Order="{1.5 if order == 1.5 else int(order)}"'
+        if wedge in ('up', 'down'):
+            attrs += f' Display="{"WedgeBegin" if wedge == "up" else "WedgedHashBegin"}"'
+        lines.append(f'<b {attrs}/>')
+    lines += ['</fragment>', '</page>', '</CDXML>']
+    return '\n'.join(lines) + '\n'
+
+
+def sketch_of_cdxml(text):
+    """A CDXML file (ChemDraw, Marvin …) as the drawing, its wedges kept; ValueError as formats.read_cdxml."""
+    from modules.compass.chemistry import formats
+
+    atoms, bonds = formats.cdxml_drawing(text)
+    return Sketch([(s, x, y, int(q)) for s, x, y, q in atoms], list(bonds))
 
 
 def _free(taken):
@@ -507,6 +650,8 @@ class SketchWindow(QDialog):
         row = QHBoxLayout()
         row.addWidget(button(tr('Из вкладки'), lambda: self.take_tab()))
         row.addWidget(button(tr('В новую вкладку'), lambda: self.to_compass()))
+        row.addWidget(button(tr('Открыть CDXML…'), lambda: self.open_cdxml()))
+        row.addWidget(button(tr('Сохранить CDXML…'), lambda: self.save_cdxml()))
         row.addWidget(button(tr('Сохранить рисунок…'), lambda: self.save_picture()))
         row.addStretch(1)
         row.addWidget(button(tr('Закрыть'), self.close))
@@ -563,6 +708,53 @@ class SketchWindow(QDialog):
         molecule, formal = self.molecule_of()
         self.to_tab(molecule, formal)
         return molecule
+
+    def save_cdxml(self, path=None):
+        """«Сохранить CDXML…»: the drawing for ChemDraw and other editors (cdxml_of)."""
+        from pathlib import Path
+
+        if not self.sketch.atoms:
+            self.note.setText(tr('Рисунок пуст.'))
+            return None
+        if not path:
+            from PySide6.QtWidgets import QFileDialog
+
+            path, _ = QFileDialog.getSaveFileName(self, tr('Сохранить CDXML'), str(Path.home() / 'formula.cdxml'),
+                                                  'ChemDraw XML (*.cdxml)')
+        if not path:
+            return None
+        path = Path(path)
+        if path.suffix.lower() != '.cdxml':
+            path = path.with_suffix('.cdxml')
+        try:
+            path.write_text(cdxml_of(self.sketch), encoding='utf-8')
+        except OSError as exc:
+            self.note.setText(tr('Не сохранилось: {}').format(exc))
+            return None
+        self.note.setText(tr('Сохранено: {}').format(path.name))
+        return path
+
+    def open_cdxml(self, path=None):
+        """«Открыть CDXML…»: a drawing of ChemDraw into the editor, its wedges kept (the old one — for «Отменить»)."""
+        from pathlib import Path
+
+        if not path:
+            from PySide6.QtWidgets import QFileDialog
+
+            path, _ = QFileDialog.getOpenFileName(self, tr('Открыть CDXML'), str(Path.home()),
+                                                  'ChemDraw XML (*.cdxml)')
+        if not path:
+            return None
+        try:
+            sketch = sketch_of_cdxml(Path(path).read_text(encoding='utf-8'))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            self.note.setText(str(exc) if isinstance(exc, ValueError) else tr('Не открылось: {}').format(exc))
+            return None
+        self.canvas.keep()
+        self.canvas.sketch = sketch
+        self.canvas.update()
+        self.refresh()
+        return sketch
 
     def save_picture(self, path=None):
         from azimuth import picture_export

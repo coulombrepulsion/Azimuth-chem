@@ -4,7 +4,8 @@
 
 Every record keeps its atoms, their order and its explicit hydrogens (no implicit hydrogens are added: the atom count
 is the one Azimuth wrote); ETKDGv3, the lowest of N conformers after MMFF94 (UFF when MMFF has no parameters; no force
-field when the record cannot be sanitized — then the ETKDG geometry). A record that cannot be embedded is written as it
+field when the record cannot be sanitized — then the ETKDG geometry). The R/S and E/Z its coordinates show are kept
+(keep_stereo: a drawing with wedges, a 3D structure). A record that cannot be embedded is written as it
 came with the data item «Azimuth3D» = «failed: …»; one written in 3D — «ok: <field>». Standard library and RDKit only.
 «k n» on the standard output before every record (k done of n) — the progress Azimuth shows.
 """
@@ -13,6 +14,22 @@ import sys
 
 from rdkit import Chem
 from rdkit.Chem import AllChem
+
+
+def keep_stereo(mol):
+    """The configuration the coordinates show (0.345.0): a drawing whose wedged atoms stand out of its plane, or a 3D
+    structure — R/S and E/Z from them, kept by ETKDG; a flat record (every z = 0) — none (its double bonds too: they
+    were not told)."""
+    if not mol.GetNumConformers():
+        return
+    conf = mol.GetConformer()
+    if all(abs(conf.GetAtomPosition(k).z) < 1e-3 for k in range(mol.GetNumAtoms())):
+        return
+    conf.Set3D(True)
+    try:
+        Chem.AssignStereochemistryFrom3D(mol, confId=conf.GetId(), replaceExistingTags=True)
+    except Exception:  # noqa: BLE001 — a record RDKit could not sanitize: embedded without the configuration
+        pass
 
 
 def embed(mol, count, seed=0xA21):
@@ -25,6 +42,7 @@ def embed(mol, count, seed=0xA21):
         mol.UpdatePropertyCache(strict=False)
         Chem.GetSymmSSSR(mol)
         clean = False
+    keep_stereo(mol)
     params = AllChem.ETKDGv3()
     params.randomSeed = seed
     ids = list(AllChem.EmbedMultipleConfs(mol, numConfs=count, params=params))

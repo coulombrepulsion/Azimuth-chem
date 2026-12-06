@@ -357,12 +357,45 @@ def read_cdxml(text):
     cy = sum(n[3] for n in nodes) / len(nodes)
     atoms = [(symbol, (x - cx) * scale, -(y - cy) * scale, 0.0) for _, symbol, x, y, _ in nodes]
     title = ''
-    for t in root.iter('t'):
+    labels = {id(t) for node in root.iter('n') for t in node.iter('t')}  # 0.345.0: the label of an atom is no title
+    for t in (t for t in root.iter('t') if id(t) not in labels):
         words = ''.join(s.text or '' for s in t.iter('s')).strip()
         if words and len(words) < 60:
             title = words
             break
     return _molecule(title or 'ChemDraw', atoms, edges)
+
+
+def cdxml_drawing(text):
+    """The first page of a CDXML file as a drawing (0.345.0, the 2D editor): atoms [(symbol, x, y, charge)] in Å
+    (the mean bond 1.45 Å, y upwards, centred) and bonds [(i, j, order, wedge)] — wedge 'up' for a wedge of ChemDraw
+    (Display WedgeBegin: narrow at B, WedgeEnd: narrow at E), 'down' for a hashed wedge, '' else; i — the narrow end."""
+    root = _cdxml_tree(text)
+    nodes, _bonds = _cdxml_nodes(root)
+    if not nodes:
+        raise ValueError(tr('CDXML: в файле нет молекулы (фрагментов с атомами).'))
+    index = {ident: k for k, (ident, *_rest) in enumerate(nodes)}
+    page = next(iter(root.iter('page')), root)
+    bonds = []
+    for fragment in page.iter('fragment'):
+        for bond in fragment.findall('b'):
+            a, b = bond.get('B'), bond.get('E')
+            if a not in index or b not in index or a == b:
+                continue
+            order = {'1': 1, '2': 2, '3': 3, '1.5': 1.5}.get(bond.get('Order', '1'), 1)
+            display = bond.get('Display', '')
+            wedge = {'WedgeBegin': 'up', 'WedgeEnd': 'up', 'WedgedHashBegin': 'down',
+                     'WedgedHashEnd': 'down'}.get(display, '')
+            i, j = (index[b], index[a]) if display.endswith('End') else (index[a], index[b])
+            bonds.append((i, j, order, wedge if order == 1 else ''))
+    lengths = sorted(((nodes[i][2] - nodes[j][2]) ** 2 + (nodes[i][3] - nodes[j][3]) ** 2) ** 0.5
+                     for i, j, *_r in bonds)
+    typical = lengths[len(lengths) // 2] if lengths else 14.4
+    scale = 1.45 / typical if typical > 1e-6 else 0.1
+    cx = sum(n[2] for n in nodes) / len(nodes)
+    cy = sum(n[3] for n in nodes) / len(nodes)
+    atoms = [(symbol, (x - cx) * scale, -(y - cy) * scale, charge) for _id, symbol, x, y, charge in nodes]
+    return atoms, bonds
 
 
 def cdxml_charges(text):

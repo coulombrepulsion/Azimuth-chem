@@ -13,12 +13,14 @@ conditions over them, the arrows of a mechanism, and the picture of the whole fo
     middle bent aside), a text (a plus between the reagents, a label). The canvas draws them with
     sketch_window.draw_formula and QPainter; a piece is chosen by a click and dragged, its text typed in the window.
     «Из вкладок проекта» puts the structures of the tabs in a row (layout2d flattens each) with arrows between them.
-    The picture — picture_export (SVG, PDF, PNG on white).
+    The picture — picture_export (SVG, PDF, PNG on white); the scheme itself — a JSON file .azscheme (0.345.0).
 §4 SPECIFICATION
     Formula(sketch, x, y, caption), Arrow(kind, x1, y1, x2, y2, over, under), Text(words, x, y, size); Scheme(pieces)
     — place(piece), move(piece, dx, dy), remove(piece), bounds() -> (left, bottom, right, top), of_tabs(molecules,
-    gap=2.0) -> Scheme; SchemeCanvas(scheme) — .chosen, .changed; SchemeWindow(parent, tabs=None): add_formula(sketch
-    | molecule), add_arrow(kind), add_text(words), save_picture(path=None), from_tabs(); SchemeTool(window).
+    gap=2.0) -> Scheme; scheme_json(scheme) -> str, scheme_of_json(text) -> Scheme (0.345.0: the file .azscheme);
+    SchemeCanvas(scheme) — .chosen, .changed; SchemeWindow(parent, tabs=None): add_formula(sketch | molecule),
+    add_arrow(kind), add_text(words), save_picture(path=None), save_scheme(path=None), open_scheme(path=None),
+    from_tabs(); SchemeTool(window).
 §7 TESTS tests/gui/test_scheme_reaction.py — a scheme of two structures with an arrow and its conditions, the
     picture saved; the scheme of the tabs of the project.
 """
@@ -35,6 +37,8 @@ from azimuth.ui import button, help_button, label
 from modules.compass.actions.sketch_window import Sketch, draw_formula, sketch_of
 
 SCALE = 34.0  # pixels per Å at the start
+FORMAT = 'azimuth-reaction-scheme'
+SUFFIX = '.azscheme'
 ARROW_KINDS = {'reaction': 'Стрелка реакции →', 'equilibrium': 'Равновесие ⇌', 'retro': 'Ретросинтез ⇒',
                'pair': 'Пара электронов ↷', 'single': 'Один электрон ↿'}
 HELP = ('Схема реакции: формулы со стрелками и условиями, как в ChemDraw. «Из вкладок проекта» ставит структуры всех '
@@ -43,7 +47,8 @@ HELP = ('Схема реакции: формулы со стрелками и у
         'растворитель, температура), равновесие — две встречные, ретросинтез — двойную. Стрелки механизма изогнуты: '
         '«пара электронов» с полным острием, «один электрон» — крючком, как принято для гомолиза. Выбранный кусок '
         'переносится мышью, его надписи вводятся в полях окна, «Удалить» убирает. «Сохранить рисунок…» даёт SVG, PDF '
-        'или PNG на белом. Энергетический профиль реакции — другое: он в Спектре.')
+        'или PNG на белом; «Сохранить схему…» — файл .azscheme, который «Открыть схему…» возвращает для правки. '
+        'Энергетический профиль реакции — другое: он в Спектре.')
 
 
 @dataclass
@@ -133,6 +138,58 @@ def of_tabs(molecules, gap=2.5):
         scheme.place(Formula(sketch, at + width / 2 + 0.6, 0.0, title))
         at += width + 1.6
     return scheme
+
+
+def scheme_json(scheme):
+    """The scheme as a file of its own (0.345.0): JSON {"format": FORMAT, "version": 1, "pieces": [...]} — a formula
+    with its place, caption, atoms [symbol, x, y, charge] and bonds [i, j, order, wedge]; an arrow with its kind,
+    ends and texts; a text with its words, place and size. Å of the drawing, y upwards."""
+    import json
+
+    pieces = []
+    for p in scheme.pieces:
+        if isinstance(p, Formula):
+            pieces.append({'type': 'formula', 'x': p.x, 'y': p.y, 'caption': p.caption,
+                           'atoms': [[s, float(x), float(y), int(q)] for s, x, y, q in p.sketch.atoms],
+                           'bonds': [[int(i), int(j), 1.5 if o == 1.5 else int(o), w]
+                                     for i, j, o, w in p.sketch.bonds]})
+        elif isinstance(p, Arrow):
+            pieces.append({'type': 'arrow', 'kind': p.kind, 'x1': p.x1, 'y1': p.y1, 'x2': p.x2, 'y2': p.y2,
+                           'over': p.over, 'under': p.under})
+        else:
+            pieces.append({'type': 'text', 'words': p.words, 'x': p.x, 'y': p.y, 'size': p.size})
+    return json.dumps({'format': FORMAT, 'version': 1, 'pieces': pieces}, ensure_ascii=False, indent=1)
+
+
+def scheme_of_json(text):
+    """scheme_json read back -> Scheme; ValueError for a file that is not a scheme of Azimuth."""
+    import json
+
+    try:
+        data = json.loads(text)
+        if not isinstance(data, dict) or data.get('format') != FORMAT:
+            raise ValueError
+        scheme = Scheme()
+        for d in data.get('pieces', []):
+            kind = d.get('type')
+            if kind == 'formula':
+                atoms = [(str(a[0]), float(a[1]), float(a[2]), int(a[3])) for a in d.get('atoms', [])]
+                bonds = [(int(b[0]), int(b[1]), float(b[2]) if float(b[2]) == 1.5 else int(b[2]),
+                          b[3] if len(b) > 3 and b[3] in ('up', 'down') else '') for b in d.get('bonds', [])]
+                if any(not (0 <= i < len(atoms) and 0 <= j < len(atoms)) for i, j, *_r in bonds):
+                    raise ValueError
+                scheme.place(Formula(Sketch(atoms, bonds), float(d.get('x', 0)), float(d.get('y', 0)),
+                                     str(d.get('caption', ''))))
+            elif kind == 'arrow':
+                scheme.place(Arrow(d.get('kind') if d.get('kind') in ARROW_KINDS else 'reaction',
+                                   *(float(d.get(k, 0)) for k in ('x1', 'y1', 'x2', 'y2')),
+                                   str(d.get('over', '')), str(d.get('under', ''))))
+            elif kind == 'text':
+                scheme.place(Text(str(d.get('words', '')), float(d.get('x', 0)), float(d.get('y', 0)),
+                                  float(d.get('size', 0.5))))
+        return scheme
+    except (ValueError, TypeError, KeyError, IndexError):
+        raise ValueError(tr('Это не схема реакции Азимута (или файл повреждён).')) from None
 
 
 class SchemeCanvas(QWidget):
@@ -320,6 +377,8 @@ class SchemeWindow(QDialog):
         lay.addWidget(self.note)
         row = QHBoxLayout()
         row.addWidget(button(tr('Вписать'), lambda: self.canvas.fit()))
+        row.addWidget(button(tr('Открыть схему…'), lambda: self.open_scheme()))
+        row.addWidget(button(tr('Сохранить схему…'), lambda: self.save_scheme()))
         row.addWidget(button(tr('Сохранить рисунок…'), lambda: self.save_picture()))
         row.addStretch(1)
         row.addWidget(button(tr('Закрыть'), self.close))
@@ -422,6 +481,51 @@ class SchemeWindow(QDialog):
             kinds['formula' if isinstance(p, Formula) else 'arrow' if isinstance(p, Arrow) else 'text'] += 1
         self.note.setText(tr('Формул: {}, стрелок: {}, подписей: {}.').format(kinds['formula'], kinds['arrow'],
                                                                              kinds['text']))
+
+    def save_scheme(self, path=None):
+        """«Сохранить схему…»: the scheme as a file of Azimuth (SUFFIX, JSON) to open and edit again."""
+        from pathlib import Path
+
+        if not path:
+            from PySide6.QtWidgets import QFileDialog
+
+            path, _ = QFileDialog.getSaveFileName(self, tr('Сохранить схему реакции'),
+                                                  str(Path.home() / ('scheme' + SUFFIX)),
+                                                  tr('Схема реакции Азимута') + f' (*{SUFFIX})')
+        if not path:
+            return None
+        path = Path(path)
+        if not path.suffix:
+            path = path.with_suffix(SUFFIX)
+        try:
+            path.write_text(scheme_json(self.scheme), encoding='utf-8')
+        except OSError as exc:
+            self.note.setText(tr('Не сохранилось: {}').format(exc))
+            return None
+        self.note.setText(tr('Схема сохранена: {}').format(path.name))
+        return path
+
+    def open_scheme(self, path=None):
+        """«Открыть схему…»: a scheme saved by «Сохранить схему…» instead of the one drawn now."""
+        from pathlib import Path
+
+        if not path:
+            from PySide6.QtWidgets import QFileDialog
+
+            path, _ = QFileDialog.getOpenFileName(self, tr('Открыть схему реакции'), str(Path.home()),
+                                                  tr('Схема реакции Азимута') + f' (*{SUFFIX} *.json)')
+        if not path:
+            return None
+        try:
+            scheme = scheme_of_json(Path(path).read_text(encoding='utf-8'))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            self.note.setText(str(exc) if isinstance(exc, ValueError) else tr('Не открылось: {}').format(exc))
+            return None
+        self.canvas.scheme = scheme
+        self.canvas.chosen = None
+        self.canvas.fit()
+        self.refresh()
+        return scheme
 
     def save_picture(self, path=None):
         from azimuth import picture_export

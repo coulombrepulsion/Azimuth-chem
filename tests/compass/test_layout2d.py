@@ -83,3 +83,13 @@ def test_too_large_is_said():
     big = Molecule('big', tuple(Atom('C', k, 0, 0) for k in range(L.MAX_ATOMS + 1)))
     with pytest.raises(ValueError, match='больше'):
         L.layout(big)
+
+
+@pytest.mark.parametrize('smiles', ['OC(=O)C(O)C(O)C(O)C(=O)O', 'OC(=O)C(C)C(Br)C(C)C(=O)O', 'CC(C)C(C)C(C)C(C)C'])
+def test_a_branched_chain_stays_a_zig_zag(smiles):
+    # 0.345.0: the substituents took the turn of the chain and it curled into a ring (two atoms on one place), and
+    # the straightening turned one atom of a branch without the rest of it (bonds of 2.9 Å)
+    molecule, graph, places, drawn = drawing(smiles)
+    assert all(abs(d - RING) < 1e-6 for d in lengths(graph, places))
+    assert closest(places, drawn) > L.CLOSE * RING
+    assert L.crossings(places, graph.links) == 0
