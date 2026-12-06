@@ -70,9 +70,6 @@ class CompassWorkspace(
     view_tool = property(lambda self: self._tool('view_tool', 'modules.compass.actions.view_actions', 'ViewTool'))
     # «Инструменты → Скрипты Python» (0.318.0)
     script_tool = property(lambda self: self._tool('script_tool', 'modules.compass.actions.script_actions', 'ScriptTool'))
-    # «Расчёт → Молекулярная динамика (GROMACS)…» (0.319.0)
-    gromacs_tool = property(lambda self: self._tool('gromacs_tool', 'modules.compass.actions.gromacs_window',
-                                                    'GromacsTool'))
     sketch_tool = property(lambda self: self._tool('sketch_tool', 'modules.compass.actions.sketch_window',
                                                    'SketchTool'))  # the 2D editor of formulas (0.341.0)
     scheme_reaction_tool = property(lambda self: self._tool('scheme_reaction_tool',

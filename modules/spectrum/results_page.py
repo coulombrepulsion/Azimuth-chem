@@ -437,11 +437,6 @@ def results_page(self):
     self.convergence_tab = self.result_tabs.addTab(self.convergence_panel, tr('Сходимость'))
     self.result_tabs.setTabVisible(self.thermo_tab, False)
     self.result_tabs.setTabVisible(self.convergence_tab, False)
-    from modules.spectrum.views.md_view import MdPanel  # a run of GROMACS: its energies, T, P, density, RMSD (0.322.0)
-
-    self.md_panel = MdPanel()
-    self.md_tab = self.result_tabs.addTab(self.md_panel, tr('МД'))
-    self.result_tabs.setTabVisible(self.md_tab, False)
     from modules.spectrum.views.measured_view import MeasuredPanel  # a molecule of the course next to experiment
 
     self.measured_panel = MeasuredPanel()
@@ -503,7 +498,7 @@ def results_page(self):
     self.nci_tab = self.result_tabs.addTab(self.nci_panel, tr('NCI'))
     self.result_tabs.setTabVisible(self.nci_tab, False)
     # the tabs under three common ones (a group with one tab shown is that tab)
-    for title, tabs in ((tr('Результат'), (0, self.convergence_tab, self.md_tab, self.thermo_tab, self.measured_tab)),
+    for title, tabs in ((tr('Результат'), (0, self.convergence_tab, self.thermo_tab, self.measured_tab)),
                         (tr('Спектры'), (self.vibrations_tab, self.uv_tab, self.nmr_tab)),
                         (tr('Волновая функция'), (self.field_tab, self.dos_tab, self.deloc_tab, self.nbo_tab,
                                                   self.topology_tab, self.nci_tab))):

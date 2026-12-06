@@ -170,7 +170,6 @@
 - `modules/compass/actions/file_actions.py` — Compass: «Файл → Недавние файлы», «Перечитать файл» and «Сохранить несколько файлов».
 - `modules/compass/actions/fragment_actions.py` — Compass: the user's own fragments — save a group of the model, reuse it, share it.
 - `modules/compass/actions/fragment_window.py` — «Кристалл → Межмолекулярные взаимодействия → Найти фрагмент…»: a group (COOH, amide, nitro, rings, water…) or the atoms chosen on the model searched in the whole crystal (crystal_fragments.find) — a table of its places grouped by the lab…
-- `modules/compass/actions/gromacs_window.py` — «Расчёт → Молекулярная динамика (GROMACS)…» of Compass: a molecular dynamics run of GROMACS from the program.
 - `modules/compass/actions/hirshfeld_window.py` — «Кристалл → Поверхность Хиршфельда…»: the Hirshfeld surface of a molecule of the crystal on the model, coloured by d_norm, d_i or d_e, and its fingerprint plot with the shares of the contacts (crystal_hirshfeld), as in CrystalExplorer.
 - `modules/compass/actions/md_window.py` — «Расчёт → Шаги расчёта → RDF и MSD траектории…»: the radial distribution function with the running coordination number and the mean square displacement with the diffusion coefficient of a trajectory of GROMACS or LAMMPS (md_analysis.py),…
 - `modules/compass/actions/menu_actions.py` — ModelMenuTool (window.model_menu_tool, a part of the window; was the mixin ModelMenuActions of CompassWorkspace, split from it on 2026-11-08): the menus of the model of Compass — the menu of an atom, of a bond, of the choice, the fragmen…
@@ -405,8 +404,6 @@
 - `modules/sextant/doctor_actions.py` — DoctorTool: the doctor of a calculation in the window — after a calculation that failed (or an optimization that ran out of cycles) the remedy the doctor knows (modules/sextant/doctor.py) is offered as one button of the window of the cal…
 - `modules/sextant/estimate.py` — A rough estimate of the time of a calculation, shown in Sextant.
 - `modules/sextant/finite_field.py` — The dipole moment and the static polarizability by the finite-field method: a queue of single points of ORCA in a homogeneous electric field.
-- `modules/sextant/gromacs_inputs.py` — Molecular dynamics in GROMACS: the settings, the parameter files (.mdp), the topology and the script of the chain.
-- `modules/sextant/gromacs_results.py` — The result of a GROMACS run of Azimuth: the energies of «gmx energy» (.xvg), their averages, the trajectory.
 - `modules/sextant/history.py` — Sextant: the history of calculations — the calculation is not lost when the program is closed.
 - `modules/sextant/history_actions.py` — HistoryTool: «Расчёт → История расчётов…» — the row of a calculation remembered at its start, the window of the history, «Открыть результат», «Папка», «Убрать из списка», «Очистить список». RunTool keeps the same methods, which hand the …
 - `modules/sextant/history_dialog.py` — Sextant: the window «История расчётов» — the calculations of history.py with their state now.
@@ -475,7 +472,6 @@
 - `modules/spectrum/readers/dynamics.py` — The trajectory of a molecular dynamics run of xtb or ORCA as the steps of its result.
 - `modules/spectrum/readers/gamess.py` — Read a GAMESS (US) or Firefly output into an Output.
 - `modules/spectrum/readers/gaussian.py` — Read a Gaussian log file (Gaussian 09/16) into the same Output as an ORCA output.
-- `modules/spectrum/readers/gromacs.py` — A run of GROMACS as a result of Spectrum: md.log of mdrun, with the energies, the RMSD and the trajectory beside it.
 - `modules/spectrum/readers/mopac.py` — MOPAC results: the output (.out) and its auxiliary file (.aux) — semiempirical PM7, PM6, AM1, RM1, MNDO.
 - `modules/spectrum/readers/mopac_orbitals.py` — MOPAC orbitals from the auxiliary file (.aux): Slater functions as fitted Gaussians.
 - `modules/spectrum/readers/nist.py` — Measured IR and UV-Vis spectra from the NIST Chemistry WebBook.
@@ -567,7 +563,6 @@
 - `modules/spectrum/views/fukui_view.py` — The window «Функции Фукуи» (the calculation: modules/spectrum/analysis/fukui.py).
 - `modules/spectrum/views/ir_plot.py` — The plot of an IR or Raman spectrum (a Qt widget; moved here from modules/spectrum/analysis/ir_spectrum.py, which keeps the broadening). Contract: docs/features/IR_SPECTRUM.md.
 - `modules/spectrum/views/kinetics_view.py` — «Кинетика…» of the reaction diagram of Spectrum: the concentrations of its minima against time (kinetics.py) — the curves on a logarithmic time axis, the half-life of the start, the time to 99 % of the end, the rate-determining transitio…
-- `modules/spectrum/views/md_view.py` — Spectrum: the tab «МД» — the series of a molecular dynamics run of GROMACS (readers/gromacs.py, Output.md_series).
 - `modules/spectrum/views/measured_view.py` — «Опыт» of Spectrum: the result of a molecule next to its measured values (analysis/measured.py, analysis/cccbdb.py).
 - `modules/spectrum/views/methods_view.py` — «Методика расчёта…»: the paragraph of the computational details of a calculation and the archive of its inputs.
 - `modules/spectrum/views/nbo_view.py` — Spectrum: the tab «NBO» (the group «Волновая функция») — the natural bond orbitals of a result and their donor–acceptor interactions E(2) (modules/spectrum/analysis/nbo.py).

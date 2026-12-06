@@ -33,7 +33,7 @@ PROTECTED_FILES = (
     'modules/sextant/runner.py', 'modules/sextant/runner_diagnosis.py', 'modules/sextant/remote_job.py', 'modules/sextant/cluster.py',
     'modules/sextant/ssh.py', 'modules/sextant/inputs.py', 'modules/sextant/batch.py', 'modules/sextant/history.py',
     'modules/sextant/remote.py', 'modules/compass/constraints.py', 'azimuth/headless.py', 'azimuth/headless_server.py', 'azimuth/headless_crystal.py', 'modules/sextant/qe_local.py', 'azimuth/files.py',
-    'azimuth/handbook.py', 'modules/sextant/gromacs_inputs.py', 'modules/sextant/gromacs_results.py',
+    'azimuth/handbook.py', 
     'modules/compass/chemistry/stereo.py', 'modules/compass/chemistry/nmr_predict.py', 'modules/compass/chemistry/layout2d.py', 'modules/compass/chemistry/selection.py',
     'modules/compass/chemistry/series.py', 'modules/compass/chemistry/crystal_builder.py',
     'modules/compass/chemistry/protonation.py',

@@ -27,10 +27,6 @@
     qe_program(root, name='pw.x'); install_qe(tool, root) — checked by «Program PWSCF v.» of pw.x on an empty input.
     NWCHEM_PACKAGES = {'nwchem': 'nwchem'} — NWChem into .tools/nwchem (nwchem_prefix; its own MPI), not on Windows;
     nwchem_program(root); install_nwchem(tool, root) — checked by «Total SCF energy» of a helium atom (NWCHEM_CHECK);
-    GROMACS_PACKAGES = {'gromacs': 'gromacs>=2025'} with GROMACS_EXTRAS (ffmpeg) — into .tools/gromacs (gromacs_prefix), not
-    on Windows; gromacs_program(root), ffmpeg_program(root); install_gromacs(tool, root) — checked by «gmx --version».
-    ACPYPE_PACKAGES — acpype and AmberTools into .tools/acpype (acpype_prefix), not on Windows; acpype_program(root);
-    install_acpype(tool, root) — checked by «acpype -v».
     nwchem_environment(program) -> {OPAL_PREFIX, NWCHEM_BASIS_LIBRARY} of its conda prefix.
     PSI4_PACKAGES = {'psi4': 'psi4'} — Psi4 into .tools/psi4 (psi4_prefix; its own Python), not on Windows, with
     PSI4_EXTRAS (the D3 and D4 corrections it calls through QCEngine);
@@ -91,13 +87,6 @@ CP2K_PACKAGES = {'cp2k': 'cp2k'}  # conda-forge builds for Linux only (none for 
 # NWChem (conda-forge 7.3.1 for osx-arm64, osx-64, linux-64; none for Windows) brings its own MPI: a prefix of its own,
 # .tools/nwchem, as Quantum ESPRESSO, so that it never meets the Open MPI 4.1 of ORCA
 NWCHEM_PACKAGES = {'nwchem': 'nwchem'}
-# GROMACS (molecular dynamics) into .tools/gromacs with ffmpeg (the MP4 of a trajectory) — conda-forge has no Windows
-# build of GROMACS (checked 2026-12-05: linux-64, osx-64, osx-arm64); gmx of 2026.3 ran the chain of Azimuth here
-GROMACS_PACKAGES = {'gromacs': 'gromacs>=2025'}  # unpinned, the solver took 2019.6 to fit ffmpeg 9.1 (2026-12-05)
-GROMACS_EXTRAS = ('ffmpeg',)
-# acpype with AmberTools (antechamber, sqm, parmchk2, tleap): GAFF2 of an organic molecule for GROMACS — into
-# .tools/acpype (≈ 1.4 GB, apart from GROMACS: one solver for both took an old GROMACS); no Windows build of AmberTools
-ACPYPE_PACKAGES = {'acpype': 'acpype'}
 # a helium atom in STO-3G: NWChem starts, finds its basis library and ends in a second
 # Psi4 (conda-forge 1.11: osx-arm64, osx-64, linux-64) — its own prefix with its own Python, so that its libraries never
 # meet those of the shared .tools/calc
@@ -219,50 +208,6 @@ def nwchem_program(root=None):
     return None
 
 
-def gromacs_prefix(root):
-    """The prefix of GROMACS and ffmpeg."""
-    return Path(root) / '.tools' / 'gromacs'
-
-
-def gromacs_program(root=None):
-    """gmx of the prefix of the program (of another version next to this one too), else gmx or gmx_mpi of PATH, else
-    None."""
-    for base in ([root] if root else tool_roots()):
-        path = gromacs_prefix(base) / 'bin' / 'gmx'
-        if _executable(path):
-            return path
-    for name in ('gmx', 'gmx_mpi'):
-        found = shutil.which(name)
-        if found:
-            return Path(found)
-    return None
-
-
-def ffmpeg_program(root=None):
-    """ffmpeg of the prefix of GROMACS, else of PATH, else None."""
-    for base in ([root] if root else tool_roots()):
-        path = gromacs_prefix(base) / 'bin' / 'ffmpeg'
-        if _executable(path):
-            return path
-    found = shutil.which('ffmpeg')
-    return Path(found) if found else None
-
-
-def acpype_prefix(root):
-    """The prefix of acpype and AmberTools."""
-    return Path(root) / '.tools' / 'acpype'
-
-
-def acpype_program(root=None):
-    """acpype of its prefix (of another version next to this one too), else of PATH, else None."""
-    for base in ([root] if root else tool_roots()):
-        path = acpype_prefix(base) / 'bin' / 'acpype'
-        if _executable(path):
-            return path
-    found = shutil.which('acpype')
-    return Path(found) if found else None
-
-
 def psi4_prefix(root):
     """The prefix of Psi4 (its own Python)."""
     return Path(root) / '.tools' / 'psi4'
@@ -285,8 +230,7 @@ def cp2k_prefix(root):
 def places(root, packages):
     """The folders the packages go to, in their order and each once: Quantum ESPRESSO, NWChem, Psi4 and CP2K have
     prefixes of their own, the rest share .tools/calc."""
-    own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'gromacs': gromacs_prefix,
-           'acpype': acpype_prefix}
+    own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -424,16 +368,6 @@ def command(tool, root, packages, windows=None, darwin=None):
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 NWCHEM_PACKAGES['nwchem']]
-    if list(packages) == ['gromacs']:  # GROMACS and ffmpeg into their own prefix
-        target = gromacs_prefix(root)
-        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
-        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
-                GROMACS_PACKAGES['gromacs'], *GROMACS_EXTRAS]
-    if list(packages) == ['acpype']:  # acpype and AmberTools into their own prefix
-        target = acpype_prefix(root)
-        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
-        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
-                ACPYPE_PACKAGES['acpype']]
     if list(packages) == ['psi4']:  # Psi4 into its own prefix
         target = psi4_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -599,17 +533,6 @@ def main(argv=None):
         packages.remove('nwchem')
         if not packages:
             return 2
-    if windows and 'gromacs' in packages:  # no GROMACS for Windows on conda-forge
-        print('[tools] GROMACS has no conda-forge build for Windows — skipped (macOS and Linux, or WSL).', flush=True)
-        packages.remove('gromacs')
-        if not packages:
-            return 2
-    if windows and 'acpype' in packages:  # no AmberTools for Windows on conda-forge
-        print('[tools] acpype (AmberTools) has no conda-forge build for Windows — skipped (macOS and Linux, or WSL).',
-              flush=True)
-        packages.remove('acpype')
-        if not packages:
-            return 2
     if windows and 'psi4' in packages:  # ASSUMPTION: the win-64 build of conda-forge is not checked here
         print('[tools] Psi4 is installed here on macOS and Linux only — on Windows: a server or its own installer '
               '(psicode.org).', flush=True)
@@ -627,8 +550,7 @@ def main(argv=None):
         if not packages:
             return 2
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
-               and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in GROMACS_PACKAGES
-               and p not in ACPYPE_PACKAGES]
+               and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -645,11 +567,9 @@ def main(argv=None):
     cp2k = 'cp2k' in packages
     nwchem = 'nwchem' in packages
     psi4 = 'psi4' in packages
-    gromacs = 'gromacs' in packages
-    acpype = 'acpype' in packages
-    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'gromacs', 'acpype')]
-    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, GROMACS, acpype — each into its own prefix
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, gromacs, acpype)
+    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4')]
+    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K — each into its own prefix
+        return _separate(tool, root, qe, nwchem, cp2k, psi4)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -704,13 +624,12 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, gromacs, acpype)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4)
 
 
-def _separate(tool, root, qe, nwchem, cp2k, psi4=False, gromacs=False, acpype=False):
+def _separate(tool, root, qe, nwchem, cp2k, psi4=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
-    for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (cp2k, install_cp2k),
-                            (gromacs, install_gromacs), (acpype, install_acpype)):
+    for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)
             if code != 0:
@@ -752,63 +671,6 @@ def install_nwchem(tool, root):
         return 1
     print('[tools] NWChem: ' + line, flush=True)
     print('[tools] done: NWChem is in ' + str(nwchem_prefix(root)), flush=True)
-    return 0
-
-
-def install_gromacs(tool, root):
-    """GROMACS and ffmpeg into .tools/gromacs; checked by «gmx --version» («GROMACS version») and «ffmpeg -version»."""
-    argv_ = command(tool, root, ['gromacs'])
-    print('[tools] GROMACS: ' + ' '.join(argv_), flush=True)
-    env = manager_env(root)
-    code = run_manager(argv_, env)
-    if code != 0:
-        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
-        return code
-    for name, args, mark in (('gmx', ['--version'], 'GROMACS version'), ('ffmpeg', ['-version'], 'ffmpeg version')):
-        program = gromacs_prefix(root) / 'bin' / name
-        if not _executable(program):
-            print(f'[tools] ERROR: {name} was not installed', flush=True)
-            return 1
-        try:
-            said = subprocess.run([str(program), *args], capture_output=True, text=True, env=env, timeout=120,
-                                  encoding='utf-8', errors='replace')
-            text = said.stdout + said.stderr
-        except (OSError, subprocess.SubprocessError) as exc:
-            text = str(exc)
-        line = next((s.strip() for s in text.splitlines() if mark in s), '')
-        if not line:
-            print(f'[tools] ERROR: {name} does not start: ' + ' '.join(text.split())[-300:], flush=True)
-            return 1
-        print(f'[tools] {line}', flush=True)
-    print('[tools] done: GROMACS is in ' + str(gromacs_prefix(root)), flush=True)
-    return 0
-
-
-def install_acpype(tool, root):
-    """acpype and AmberTools into .tools/acpype; checked by «acpype -v» (its banner «ACPYPE») and antechamber."""
-    argv_ = command(tool, root, ['acpype'])
-    print('[tools] acpype: ' + ' '.join(argv_), flush=True)
-    env = manager_env(root)
-    code = run_manager(argv_, env)
-    if code != 0:
-        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
-        return code
-    for name in ('acpype', 'antechamber', 'sqm', 'parmchk2'):
-        if not _executable(acpype_prefix(root) / 'bin' / name):
-            print(f'[tools] ERROR: {name} was not installed', flush=True)
-            return 1
-    try:
-        said = subprocess.run([str(acpype_prefix(root) / 'bin' / 'acpype'), '-v'], capture_output=True, text=True,
-                              env=env, timeout=300, encoding='utf-8', errors='replace')
-        text = said.stdout + said.stderr
-    except (OSError, subprocess.SubprocessError) as exc:
-        text = str(exc)
-    line = next((s.strip(' |') for s in text.splitlines() if 'ACPYPE' in s), '')
-    if not line:
-        print('[tools] ERROR: acpype does not start: ' + ' '.join(text.split())[-300:], flush=True)
-        return 1
-    print(f'[tools] {line}', flush=True)
-    print('[tools] done: acpype and AmberTools are in ' + str(acpype_prefix(root)), flush=True)
     return 0
 
 

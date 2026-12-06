@@ -85,7 +85,6 @@ class Output:
     # program openCOSMORS)} — orca.read_cosmors; ΔG is computed from the files beside (analysis/cosmors.py)
     cosmors: dict | None = None
     dynamics: bool = False  # the steps are the frames of molecular dynamics (readers/dynamics.py), not an optimization
-    md_series: tuple = ()  # gromacs_results.Series of a GROMACS run (energies, RMSD) — the tab «МД» (readers/gromacs.py)
 
     @property
     def termination_status(self):

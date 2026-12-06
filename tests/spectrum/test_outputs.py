@@ -26,3 +26,13 @@ def test_frequency_count_rule_per_program():
     for path in (DATA / 'gaussian' / 'dvb_ir_g16.log', DATA / 'xtb' / 'dvb_ir' / 'dvb_ir.out'):
         out = read_any(path.read_text(encoding='utf-8'), path)
         assert len(out.frequencies) == 54 and 'отличается от 3N' not in out.assessment
+
+
+def test_a_log_of_gromacs_is_said_not_read():
+    # 0.349.0: the runs of GROMACS are no more read (REMOVAL_LIST, А3) — a md.log is told so, not taken for ORCA
+    import pytest
+
+    text = '                      :-) GROMACS - gmx mdrun, 2026.3-conda_forge (-:\n\nStarted mdrun\n'
+    assert program(text) == 'GROMACS'
+    with pytest.raises(ValueError, match='больше не читает'):
+        read_any(text)

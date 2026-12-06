@@ -7,7 +7,7 @@
     write_mp4(path, images, fps, ffmpeg): the QImages saved as frame_00001.png … in a temporary folder (on an opaque
     background — a video has no transparency: the transparent pixels over white), then «ffmpeg -y -framerate fps -i
     frame_%05d.png -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -vf pad=even» (H.264 needs even sides); an
-    ffmpeg without libx264 — the MPEG-4 part 2 encoder (mpeg4, -q:v 3) of every build. ffmpeg_program() — the ffmpeg
+    ffmpeg without libx264 — the MPEG-4 part 2 encoder (mpeg4, -q:v 3) of every build. ffmpeg_program() (0.349.0: of the computer, not of GROMACS) — the ffmpeg
     of .tools/gromacs (installed with GROMACS), else of PATH.
 §4 SPECIFICATION
     write_mp4(path, images, fps=FPS, ffmpeg=None) -> Path; ffmpeg_program() -> Path | None; FPS.
@@ -17,6 +17,7 @@
 """
 
 import subprocess
+import os
 import tempfile
 from pathlib import Path
 
@@ -27,9 +28,19 @@ ENCODERS = (['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20'], ['-c:v', '
 
 
 def ffmpeg_program():
+    """ffmpeg of PATH, else of the usual folders of Homebrew and MacPorts (a program started from the Finder has a
+    short PATH), else the one a GROMACS of earlier versions of Azimuth brought (.tools/gromacs); None."""
+    import shutil
+    from pathlib import Path
+
     from modules.sextant import install_tools
 
-    return install_tools.ffmpeg_program()
+    found = shutil.which('ffmpeg')
+    if found:
+        return Path(found)
+    places = [Path(p) for p in ('/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/opt/local/bin/ffmpeg')]
+    places += [base / '.tools' / 'gromacs' / 'bin' / 'ffmpeg' for base in install_tools.tool_roots()]
+    return next((p for p in places if p.is_file() and os.access(p, os.X_OK)), None)
 
 
 def _opaque(image):
@@ -47,7 +58,8 @@ def _opaque(image):
 def write_mp4(path, images, fps=FPS, ffmpeg=None):
     ffmpeg = ffmpeg or ffmpeg_program()
     if ffmpeg is None:
-        raise ValueError(tr('Нет ffmpeg: он ставится вместе с GROMACS («Секстант → Установить программы»).'))
+        raise ValueError(tr('Нет ffmpeg — видео MP4 делает он. Поставьте его: на Mac «brew install ffmpeg» в '
+                            'Терминале, в Linux — из пакетов системы, в Windows — с ffmpeg.org (и добавьте в PATH).'))
     images = list(images)
     if not images:
         raise ValueError(tr('Нет кадров для видео.'))

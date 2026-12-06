@@ -13,8 +13,7 @@ from modules.sextant import runner
 
 
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
-         'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'gromacs': 'GROMACS',
-         'acpype': 'acpype (GAFF2)'}
+         'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K'}
 
 
 def size_note(package):
@@ -29,8 +28,6 @@ def size_note(package):
         'qe': tr('≈ 280 МБ загрузки, ≈ 900 МБ на диске'),
         'nwchem': tr('≈ 140 МБ загрузки, ≈ 650 МБ на диске'),
         'psi4': tr('≈ 220 МБ загрузки, ≈ 1,1 ГБ на диске'),
-        'gromacs': tr('≈ 450 МБ на диске (с ffmpeg)'),
-        'acpype': tr('≈ 1,4 ГБ на диске (AmberTools)'),  # acpype 2026.11.25 with AmberTools, du 2026-12-05  # GROMACS 2026.3 + ffmpeg 9.1, du 2026-12-05
     }.get(package, '')
 
 
@@ -53,18 +50,13 @@ def about(package, prefix):
         'nwchem': tr('Молекулы и кристаллы: DFT, связанные кластеры, плоские волны.'),
         'psi4': tr('Молекулы: Хартри–Фок, DFT, MP2, связанные кластеры, SAPT.'),
         'cp2k': tr('Кристаллы и большие системы в точке Γ: DFT с гауссовыми базисами и GFN1-xTB.'),
-        'gromacs': tr('Классическая молекулярная динамика: вода, растворы, белки (силовые поля OPLS-AA, AMBER, '
-                      'CHARMM). Вместе с ffmpeg — для видео MP4 траектории. Для Windows сборки нет.'),
-        'acpype': tr('Параметры GAFF2 органической молекулы для GROMACS: acpype с AmberTools (типы атомов, заряды '
-                     'AM1-BCC). Нужен для молекулярной динамики молекулы в воде. Для Windows сборки нет.'),
         'orca': tr('ORCA не ставится отсюда: её лицензия разрешает скачивать программу только с форума авторов, '
                    'после регистрации (для учёбы и науки бесплатно). Скачайте архив для своей системы, распакуйте '
                    'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
                    'кнопкой «Указать…».'),
     }[package]
-    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'gromacs', 'acpype'):
-        where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k',
-                 'gromacs': '.tools/gromacs', 'acpype': '.tools/acpype'}[package]
+    if package in ('qe', 'nwchem', 'psi4', 'cp2k'):
+        where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k'}[package]
         if package == 'cp2k' and sys.platform == 'darwin':
             source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
                         'brew.sh.')
@@ -127,10 +119,6 @@ class InstallTool:
         if install_tools.cp2k_installable():  # Linux (conda-forge), a Mac (Homebrew), Windows (MSYS2)
             packages += ('cp2k',)
             found['cp2k'] = install_tools.cp2k_program()
-        if os.name != 'nt':  # molecular dynamics, with ffmpeg (0.319.0) — the last: not a quantum chemistry program
-            packages += ('gromacs', 'acpype')
-            found['gromacs'] = install_tools.gromacs_program()
-            found['acpype'] = install_tools.acpype_program()
         return [(p, names[p], found.get(p)) for p in packages]
 
     def choose_packages(self, chosen=None):
