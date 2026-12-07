@@ -15,7 +15,7 @@ from modules.sextant import runner
 
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'pyscf': 'PySCF',
-         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow'}
+         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem'}
 
 
 def size_note(package):
@@ -31,7 +31,8 @@ def size_note(package):
         'nwchem': tr('≈ 140 МБ загрузки, ≈ 650 МБ на диске'),
         'psi4': tr('≈ 220 МБ загрузки, ≈ 1,1 ГБ на диске'),
         'dftbplus': tr('≈ 210 МБ на диске'),
-        'sparrow': tr('≈ 510 МБ на диске'),  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
+        'sparrow': tr('≈ 510 МБ на диске'),
+        'veloxchem': tr('≈ 790 МБ на диске'),  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
     }.get(package, '')
 
 
@@ -56,6 +57,9 @@ def about(package, prefix):
         'pyscf': tr('Молекулы: Хартри–Фок, DFT, MP2, CCSD(T), CASSCF и NEVPT2, TD-DFT — библиотека Python; расчёт '
                     'идёт скриптом, который пишет Секстант. Работает на macOS, Linux и Windows.'),
         'cp2k': tr('Кристаллы и большие системы в точке Γ: DFT с гауссовыми базисами и GFN1-xTB.'),
+        'veloxchem': tr('Молекулы: Хартри–Фок и DFT, оптимизация, частоты с ИК, TD-DFT со спектрами UV-Vis и ЭКД — '
+                        'библиотека Python; расчёт идёт скриптом, который пишет Секстант. Работает на macOS, Linux и '
+                        'Windows.'),
         'sparrow': tr('Молекулы: полуэмпирические методы PM6, AM1, RM1, PM3, MNDO и DFTB; оптимизация, частоты с ИК и '
                       'спектр UV-Vis (NDDO-CIS, TD-DFTB) за секунды. Для Windows сборки нет.'),
         'dftbplus': tr('Молекулы: DFTB3 и DFTB2 (сильная связь) — секунды на оптимизацию и частоты органической '
@@ -66,9 +70,10 @@ def about(package, prefix):
                    'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
                    'кнопкой «Указать…».'),
     }[package]
-    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow'):
+    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem'):
         where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k',
-                 'pyscf': '.tools/pyscf', 'dftbplus': '.tools/dftbplus', 'sparrow': '.tools/sparrow'}[package]
+                 'pyscf': '.tools/pyscf', 'dftbplus': '.tools/dftbplus', 'sparrow': '.tools/sparrow',
+                 'veloxchem': '.tools/veloxchem'}[package]
         if package == 'cp2k' and sys.platform == 'darwin':
             source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
                         'brew.sh.')
@@ -142,6 +147,9 @@ class InstallTool:
         found['psi4'] = install_tools.psi4_program() or runner.find_program('psi4', self.w.run_tool.configured_program('psi4'))
         packages += ('pyscf',)  # its own prefix and Python, every system (0.359.0)
         found['pyscf'] = install_tools.pyscf_program() or runner.find_program('pyscf', self.w.run_tool.configured_program('pyscf'))
+        packages += ('veloxchem',)  # its own prefix and Python, every system (0.363.0)
+        found['veloxchem'] = install_tools.veloxchem_program() or runner.find_program(
+            'veloxchem', self.w.run_tool.configured_program('veloxchem'))
         if os.name != 'nt':  # DFTB+ and its parameter sets (0.360.0): no build for Windows
             packages += ('dftbplus',)
             found['dftbplus'] = install_tools.dftb_program() or runner.find_program(

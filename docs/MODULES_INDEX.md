@@ -455,6 +455,7 @@
 - `modules/sextant/sparrow_inputs.py` — The job of SCINE Sparrow Sextant writes (0.362.0): a Python script run by the Python of its prefix.
 - `modules/sextant/ssh.py` — Sextant: commands and files on a calculation server through the system ssh and scp.
 - `modules/sextant/unfinished.py` — Sextant at the start: a queue of calculations and a calculation on a server left unfinished when the program was closed are offered again.
+- `modules/sextant/veloxchem_inputs.py` — The job of VeloxChem Sextant writes (0.363.0): a Python script run by the Python of its prefix.
 - `modules/sextant/vpn.py` — Sextant: OpenVPN Connect (or, on Windows, OpenVPN GUI) switched on by the program for a server that needs a VPN.
 - `modules/sextant/workspace.py` — SextantWorkspace: the page of a molecular calculation in Sextant and the state of its calculations. Contract: docs/MODULES.md.
 - `modules/sextant/workspace_calculation.py` — The form of Sextant and the calculation (moved from modules/sextant/workspace.py, 0.316.1 — the split of large files): calculation() reads the fields into azimuth.core.Calculation, apply_calculation(calc, program, state_formula) and appl…
@@ -498,6 +499,7 @@
 - `modules/spectrum/readers/qe.py` — The output of pw.x (Quantum ESPRESSO): energies, the relaxation, the final cell (внутр. 2026-11-11, для Секстанта и Спектра).
 - `modules/spectrum/readers/results.py` — The model of a read result, shared by the readers of all programs (was in orca.py — the audit of 2026-11-04, R6: «the general model lives inside the ORCA parser»).
 - `modules/spectrum/readers/sparrow_out.py` — Read the output of a SCINE Sparrow job written by Sextant (modules/sextant/sparrow_inputs.py, 0.362.0) into an Output.
+- `modules/spectrum/readers/veloxchem_out.py` — Read the output of a VeloxChem job written by Sextant (modules/sextant/veloxchem_inputs.py, 0.363.0) into an Output.
 - `modules/spectrum/readers/vibration_data.py` — ORCA text normal modes: retain printed Cartesian displacement ratios.
 - `modules/spectrum/readers/xtb.py` — Read an xtb run (output and the files xtb writes next to it) into an Output.
 

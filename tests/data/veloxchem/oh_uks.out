@@ -1,0 +1,73 @@
+@@AZIMUTH {"kind": "start", "program": "VeloxChem", "version": "1.0rc4", "method": "B3LYP", "basis": "def2-SVP"}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.0], ["H", 0.0, 0.0, 0.97]]}
+                                                                                                                          
+                                            Self Consistent Field Driver Setup                                            
+                                           ====================================                                           
+                                                                                                                          
+                   Wave Function Model             : Spin-Unrestricted Kohn-Sham                                          
+                   Initial Guess Model             : Superposition of Atomic Densities                                    
+                   Convergence Accelerator         : Direct Inversion of Iterative Subspace                               
+                   Max. Number of Iterations       : 300                                                                  
+                   Max. Number of Error Vectors    : 10                                                                   
+                   Convergence Threshold           : 1.0e-06                                                              
+                   ERI Screening Threshold         : 1.0e-12                                                              
+                   Linear Dependence Threshold     : 1.0e-06                                                              
+                   Exchange-Correlation Functional : B3LYP                                                                
+                   Molecular Grid Level            : 4                                                                    
+                                                                                                                          
+* Info * Using the B3LYP functional.                                                                                      
+                                                                                                                          
+         P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+                                                                                                                          
+* Info * Using the Libxc library (v7.1.2).                                                                                
+                                                                                                                          
+         S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+                                                                                                                          
+* Info * Using the following algorithm for XC numerical integration.                                                      
+                                                                                                                          
+         J. Kussmann, H. Laqua and C. Ochsenfeld, J. Chem. Theory Comput. 2021, 17, 1512-1521
+                                                                                                                          
+* Info * Starting SCF calculation...                                                                                      
+                                                                                                                          
+* Info * Using the SIMD resolution of the identity (RI-JK) driver.                                                        
+* Info * Dimension of RI auxiliary basis set (DEF2-UNIVERSAL-JKFIT): 95                                                   
+* Info * RI-JK needs roughly 179.64 MB of 3.50 GB available (B vectors 221.16 kB).                                        
+                                                                                                                          
+* Info * RI metric inverted by Cholesky factorization.                                                                    
+* Info * B vectors are held in memory.                                                                                    
+* Info * RI setup done in 0.02 sec, including 0.02 sec for the metric and the B vectors.                                  
+                                                                                                                          
+                                                                                                                          
+               Iter. |    Kohn-Sham Energy | Energy Change | Gradient Norm | Max. Gradient | Density Change               
+               --------------------------------------------------------------------------------------------               
+                  1       -75.658711866400    0.0000000000      0.29901677      0.04092449      0.00000000                
+                  2       -75.661459952954   -0.0027480866      0.24516760      0.03374330      0.13069731                
+                  3       -75.667288072329   -0.0058281194      0.02118928      0.00310716      0.07012183                
+                  4       -75.667334590210   -0.0000465179      0.00120174      0.00027506      0.00568345                
+                  5       -75.667334796977   -0.0000002068      0.00036658      0.00008855      0.00064367                
+                  6       -75.667334819042   -0.0000000221      0.00007341      0.00001394      0.00019279                
+                  7       -75.667334821274   -0.0000000022      0.00001399      0.00000305      0.00006569                
+                  8       -75.667334821345   -0.0000000001      0.00000131      0.00000027      0.00001304                
+                  9       -75.667334821345   -0.0000000000      0.00000016      0.00000003      0.00000102                
+                                                                                                                          
+               *** SCF converged in 9 iterations. Time: 0.14 sec.                                                         
+                                                                                                                          
+               Spin-Unrestricted Kohn-Sham:                                                                               
+               ----------------------------                                                                               
+               Total Energy                       :      -75.6673348213 a.u.                                              
+               Electronic Energy                  :      -80.0316829525 a.u.                                              
+               Nuclear Repulsion Energy           :        4.3643481312 a.u.                                              
+               ------------------------------------                                                                       
+               Gradient Norm                      :        0.0000001556 a.u.                                              
+                                                                                                                          
+                                                                                                                          
+               Ground State Information                                                                                   
+               ------------------------                                                                                   
+               Charge of Molecule            :  0.0                                                                       
+               Multiplicity (2S+1)           :  2                                                                         
+               Magnetic Quantum Number (M_S) :  0.5                                                                       
+               Expectation value of S**2     :  0.7518                                                                    
+                                                                                                                          
+@@AZIMUTH {"kind": "energy", "energy": -75.66733482134507, "atoms": [["O", 0.0, 0.0, 0.0], ["H", 0.0, 0.0, 0.97]]}
+@@AZIMUTH {"kind": "dipole", "au": [-1.1085349581399195e-16, 2.1225004508899094e-18, 0.6745588525168492]}
+@@AZIMUTH {"kind": "done"}

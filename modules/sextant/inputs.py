@@ -64,10 +64,10 @@ from azimuth.i18n import tr
 
 # Gaussian is no longer offered for calculations (0.358.0, the owner: «с гауссианом оставить чтение выходных файлов, но
 # убрать из расчётов» — a paid program, never run here by a real one); its outputs are still read (Spectrum, projects)
-KINDS = ('orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow')  # 0.359–0.362
+KINDS = ('orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem')  # 0.359–0.363
 NAMES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'gamess': 'GAMESS', 'nwchem': 'NWChem', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+',
-         'sparrow': 'Sparrow'}
+         'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem'}
 # outside the beta (AGENTS.md §0): the programs whose inputs Sextant writes but no real run has checked — marked
 # «не проверено» in the list of programs (docs/plans/MAIN_PATH.md)
 UNVERIFIED = {
@@ -394,6 +394,7 @@ PROGRAM_TASKS = {
     'pyscf': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TDDFT_TASK),  # pyscf_inputs.PYSCF_TASKS
     'dftbplus': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK),  # dftb_inputs.DFTB_TASKS
     'sparrow': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TDDFT_TASK),  # sparrow_inputs.SPARROW_TASKS
+    'veloxchem': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TDDFT_TASK),  # veloxchem_inputs
     'nwchem': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, TDDFT_TASK, NMR_TASK),
     # CREST does one thing — its conformer search (iMTD-GC, GFN2-xTB), ending with optimized conformers; the molecule is
     # checked as for an optimization (input_files). Without this entry it was offered all the tasks of ORCA and the
@@ -408,16 +409,16 @@ def task_title(kind, task):
     return TASK_TITLES.get((kind, task), task)
 TASK_OPTIONS = {  # key: (when — 'opt' | 'freq' | 'td' | 'spectrum' (TD-DFT spectrum only) | 'root', programs)
     'ts': ('opt', ('orca', 'psi4', 'mopac')),
-    'opt_conv': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'pyscf', 'dftbplus', 'sparrow')),
-    'max_cycles': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow')),
+    'opt_conv': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem')),
+    'max_cycles': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem')),
     'calc_hessian': ('opt', ('orca', 'psi4', 'gamess')),
     'temperature': ('freq', ('orca', 'psi4', 'mopac', 'gamess', 'nwchem')),
     'pressure': ('freq', ('orca', 'psi4')),
     'num_freq': ('freq', ('orca', 'psi4')),
     'raman': ('freq', ('orca',)),
     'couplings': ('nmr', ('orca',)),
-    'states': ('td', ('orca', 'psi4', 'gamess', 'nwchem', 'pyscf', 'sparrow')),
-    'tddft_mode': ('td', ('orca', 'psi4', 'pyscf')),
+    'states': ('td', ('orca', 'psi4', 'gamess', 'nwchem', 'pyscf', 'sparrow', 'veloxchem')),
+    'tddft_mode': ('td', ('orca', 'psi4', 'pyscf', 'veloxchem')),
     'triplets': ('spectrum', ('orca', 'psi4', 'nwchem', 'pyscf', 'sparrow')),  # the excited-state optimization follows a singlet
     'root': ('root', ('orca',)),
     'stability': ('energy', ('orca',)),
@@ -603,6 +604,10 @@ def input_files(kind, molecule, calculation, constraints=(), neb=None):
         from modules.sextant.sparrow_inputs import sparrow_script
 
         return {f'{base}.py': sparrow_script(molecule, calculation, constraints)}
+    if kind == 'veloxchem':  # a script of Python (modules/sextant/veloxchem_inputs.py, 0.363.0)
+        from modules.sextant.veloxchem_inputs import veloxchem_script
+
+        return {f'{base}.py': veloxchem_script(molecule, calculation, constraints)}
     if kind == 'crest':
         validate_xtb(molecule, replace(calculation, task='Оптимизация'))
         return {f'{base}.xyz': molecule.xyz()}

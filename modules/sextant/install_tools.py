@@ -105,6 +105,17 @@ DFTB_PACKAGES = {'dftbplus': 'dftbplus=*=nompi_*'}
 # SCINE Sparrow (0.362.0) into its own prefix with its Python: scine-sparrow (osx-arm64, osx-64, linux-64,
 # linux-aarch64; no win-64) and its Python interface (noarch); NOT «sparrow» of conda-forge — a library of Apache Arrow
 SPARROW_PACKAGES = {'sparrow': 'scine-sparrow'}
+# VeloxChem (0.363.0) into its own prefix: its own channel (osx-arm64, osx-64, linux-64, win-64; 1.0rc4) over
+# conda-forge, with dftd4-python for its D4 (veloxchem.dispersionmodel)
+VELOXCHEM_PACKAGES = {'veloxchem': 'veloxchem'}
+VELOXCHEM_CHANNEL = 'https://conda.anaconda.org/veloxchem'
+VELOXCHEM_EXTRAS = ('dftd4-python',)
+VELOXCHEM_CHECK = ('import veloxchem as vlx\n'
+                   'mol = vlx.Molecule.read_xyz_string("2\\nH2\\nH 0 0 0\\nH 0 0 0.74")\n'
+                   'basis = vlx.MolecularBasis.read(mol, "sto-3g", ostream=None)\n'
+                   'scf = vlx.ScfRestrictedDriver()\n'
+                   'scf.ostream.mute()\n'
+                   'print("Azimuth check", scf.compute(mol, basis)["scf_energy"])\n')
 SPARROW_EXTRAS = ('scine-sparrow-python',)
 SPARROW_CHECK = ('import scine_utilities as su, scine_sparrow\n'
                  'calc = su.core.get_calculator("PM6", "Sparrow")\n'
@@ -282,6 +293,24 @@ def sparrow_program(root=None):
     return None
 
 
+def veloxchem_prefix(root):
+    """The own prefix of VeloxChem (0.363.0), with its Python."""
+    return Path(root) / '.tools' / 'veloxchem'
+
+
+def veloxchem_program(root=None, windows=None):
+    """The Python of the VeloxChem prefix, or None."""
+    windows = os.name == 'nt' if windows is None else windows
+    for base in ([Path(root)] if root else tool_roots()):
+        prefix_ = veloxchem_prefix(base)
+        path = prefix_ / ('python.exe' if windows else 'bin/python')
+        packages = [prefix_ / 'Lib' / 'site-packages' / 'veloxchem'] if windows else list(
+            (prefix_ / 'lib').glob('python3*/site-packages/veloxchem'))
+        if path.is_file() and any(p.is_dir() for p in packages):
+            return path
+    return None
+
+
 def dftb_sets(program):
     """The folder of the parameter sets of a dftb+ (share/slakos next to its bin) when it holds 3ob or mio, or None."""
     folder = Path(program).parent.parent / 'share' / 'slakos'
@@ -326,7 +355,7 @@ def places(root, packages):
     """The folders the packages go to, in their order and each once: Quantum ESPRESSO, NWChem, Psi4 and CP2K have
     prefixes of their own, the rest share .tools/calc."""
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
-           'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix}
+           'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -470,6 +499,11 @@ def command(tool, root, packages, windows=None, darwin=None):
         extras = tuple(p for p in PYSCF_EXTRAS if not (windows and p == 'pyscf-dispersion'))
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 PYSCF_PACKAGES['pyscf'], *extras]
+    if list(packages) == ['veloxchem']:  # VeloxChem into its own prefix (0.363.0): its channel first
+        target = veloxchem_prefix(root)
+        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', VELOXCHEM_CHANNEL, '-c', CHANNEL,
+                VELOXCHEM_PACKAGES['veloxchem'], *VELOXCHEM_EXTRAS]
     if list(packages) == ['sparrow']:  # SCINE Sparrow into its own prefix (0.362.0)
         target = sparrow_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -617,7 +651,7 @@ SHARED_NAMES = {'openmpi': ('openmpi', 'msmpi'), 'xtb': ('xtb',), 'crest': ('cre
 
 def _own_prefixes():
     return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
-            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix}
+            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix}
 
 
 def _shared_installed(root, package):
@@ -751,7 +785,7 @@ def main(argv=None):
             return 2
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
                and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES
-               and p not in DFTB_PACKAGES and p not in SPARROW_PACKAGES]
+               and p not in DFTB_PACKAGES and p not in SPARROW_PACKAGES and p not in VELOXCHEM_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -771,9 +805,11 @@ def main(argv=None):
     pyscf = 'pyscf' in packages
     dftb = 'dftbplus' in packages
     sparrow = 'sparrow' in packages
-    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'sparrow')]
-    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+, Sparrow — each into its own prefix
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow)
+    veloxchem = 'veloxchem' in packages
+    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'sparrow',
+                                                 'veloxchem')]
+    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+, Sparrow, VeloxChem — each into its own prefix
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -828,13 +864,14 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem)
 
 
-def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False, sparrow=False):
+def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False, sparrow=False, veloxchem=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
     for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (pyscf, install_pyscf),
-                            (dftb, install_dftb), (sparrow, install_sparrow), (cp2k, install_cp2k)):
+                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem),
+                            (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)
             if code != 0:
@@ -946,6 +983,38 @@ def unpack_sets(archive, top, target):
             (target / parts[-1]).write_bytes(tar.extractfile(member).read())
             count += parts[-1].endswith('.skf')
     return count
+
+
+def install_veloxchem(tool, root):
+    """VeloxChem into .tools/veloxchem; checked by the RHF energy of H2 in STO-3G (VELOXCHEM_CHECK)."""
+    import tempfile
+
+    argv_ = command(tool, root, ['veloxchem'])
+    print('[tools] VeloxChem: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    program = veloxchem_program(root)
+    if program is None:
+        print('[tools] ERROR: the Python of VeloxChem was not installed', flush=True)
+        return 1
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            said = subprocess.run([str(program), '-c', VELOXCHEM_CHECK], cwd=folder, capture_output=True, text=True,
+                                  timeout=600, env=dict(env, PYTHONNOUSERSITE='1', OMP_NUM_THREADS='1'),
+                                  encoding='utf-8', errors='replace')
+            text = said.stdout + said.stderr
+        except (OSError, subprocess.SubprocessError) as exc:
+            text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if 'Azimuth check' in s), '')
+    if not line:
+        print('[tools] ERROR: VeloxChem does not start: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print('[tools] VeloxChem: ' + line, flush=True)
+    print('[tools] done: VeloxChem is in ' + str(veloxchem_prefix(root)), flush=True)
+    return 0
 
 
 def install_sparrow(tool, root):

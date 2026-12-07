@@ -8040,5 +8040,21 @@
   "SETTINGS — метод, заряд, мультиплетность, задача, закреплённые атомы, число возбуждённых состояний\nATOMS — геометрия в ангстремах\nдальше — расчёт через SCINE Sparrow: оптимизация (BFGS), гессиан, возбуждённые состояния; строки «@@AZIMUTH …» читает Спектр": "SETTINGS — method, charge, multiplicity, task, fixed atoms, the number of excited states\nATOMS — the geometry in ångströms\nthen — the calculation through SCINE Sparrow: optimization (BFGS), Hessian, excited states; Spectrum reads the «@@AZIMUTH …» lines",
   "Скрипт Sparrow": "Sparrow script",
   "Полуэмпирические (Sparrow)": "Semiempirical (Sparrow)",
-  "≈ 510 МБ на диске": "≈ 510 MB on disk"
+  "≈ 510 МБ на диске": "≈ 510 MB on disk",
+  "Эту задачу для VeloxChem Секстант пока не пишет — выберите ORCA.": "Sextant does not write this task for VeloxChem yet — choose ORCA.",
+  "Для VeloxChem здесь есть растворители: вода, метанол, этанол, ацетонитрил, ДМСО, ацетон, хлороформ, дихлорметан, ТГФ, толуол, бензол, гексан.": "The solvents for VeloxChem here: water, methanol, ethanol, acetonitrile, DMSO, acetone, chloroform, dichloromethane, THF, toluene, benzene, hexane.",
+  "В VeloxChem здесь растворитель — только C-PCM.": "The solvent model for VeloxChem here is C-PCM only.",
+  "В VeloxChem дисперсия — D4 (через dftd4); выберите D4 или «нет».": "The dispersion of VeloxChem is D4 (through dftd4); choose D4 or «none».",
+  "Релятивистские поправки здесь пишутся для ORCA, не для VeloxChem.": "Relativistic corrections are written here for ORCA, not for VeloxChem.",
+  "Свои базисы элементов здесь пишутся для ORCA и Psi4, не для VeloxChem.": "Basis sets of their own for elements are written here for ORCA and Psi4, not for VeloxChem.",
+  "Изотопы здесь пишутся для ORCA и Psi4, не для VeloxChem.": "Isotopes are written here for ORCA and Psi4, not for VeloxChem.",
+  "Свои ключевые слова к VeloxChem не добавляются: это скрипт Python — правьте его прямо в окне входного файла.": "Keywords of your own are not added to VeloxChem: it is a Python script — edit it right in the input file window.",
+  "Переходное состояние VeloxChem здесь не ищет — выберите ORCA.": "VeloxChem does not search for a transition state here — choose ORCA.",
+  "TD-DFT в VeloxChem здесь — для синглетного основного состояния.": "TD-DFT in VeloxChem is written here for a singlet ground state.",
+  "Ограничение этого вида VeloxChem (geomeTRIC) не понимает.": "VeloxChem (geomeTRIC) does not understand a constraint of this kind.",
+  "В этом Python нет VeloxChem — поставьте VeloxChem через «Расчёт → Установить программы для расчёта…» или укажите python окружения, где он есть.": "This Python has no VeloxChem — install VeloxChem through «Calculation → Install calculation programs…» or choose the python of an environment that has it.",
+  "Молекулы: Хартри–Фок и DFT, оптимизация, частоты с ИК, TD-DFT со спектрами UV-Vis и ЭКД — библиотека Python; расчёт идёт скриптом, который пишет Секстант. Работает на macOS, Linux и Windows.": "Molecules: Hartree–Fock and DFT, optimization, frequencies with IR, TD-DFT with UV-Vis and ECD spectra — a Python library; the calculation runs as a script that Sextant writes. Works on macOS, Linux and Windows.",
+  "SETTINGS — метод, базис, заряд, мультиплетность, процессы, растворитель, задача\nATOMS — геометрия в ангстремах\nдальше — расчёт на VeloxChem: SCF, оптимизация (geomeTRIC), частоты, TD-DFT; строки «@@AZIMUTH …» читает Спектр": "SETTINGS — method, basis, charge, multiplicity, processes, solvent, task\nATOMS — the geometry in ångströms\nthen — the calculation in VeloxChem: SCF, optimization (geomeTRIC), frequencies, TD-DFT; Spectrum reads the «@@AZIMUTH …» lines",
+  "Скрипт VeloxChem": "VeloxChem script",
+  "≈ 790 МБ на диске": "≈ 790 MB on disk"
 }

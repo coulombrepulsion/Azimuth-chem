@@ -1,0 +1,89 @@
+@@AZIMUTH {"kind": "start", "program": "VeloxChem", "version": "1.0rc4", "method": "B3LYP", "basis": "def2-SVP"}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+                                                                                                                          
+                                            Self Consistent Field Driver Setup                                            
+                                           ====================================                                           
+                                                                                                                          
+                   Wave Function Model             : Spin-Restricted Kohn-Sham                                            
+                   Initial Guess Model             : Superposition of Atomic Densities                                    
+                   Convergence Accelerator         : Direct Inversion of Iterative Subspace                               
+                   Max. Number of Iterations       : 300                                                                  
+                   Max. Number of Error Vectors    : 10                                                                   
+                   Convergence Threshold           : 1.0e-08                                                              
+                   ERI Screening Threshold         : 1.0e-12                                                              
+                   Linear Dependence Threshold     : 1.0e-06                                                              
+                   Exchange-Correlation Functional : B3LYP                                                                
+                   Molecular Grid Level            : 4                                                                    
+                   Dispersion Correction           : D4                                                                   
+                   Solvation Model                 : C-PCM with ISWIG Discretization                                      
+                   C-PCM Dielectric Constant       : 78.36                                                                
+                   C-PCM Points per Hydrogen Sphere: 110                                                                  
+                   C-PCM Points per non-H Sphere   : 194                                                                  
+                                                                                                                          
+* Info * Using the B3LYP functional.                                                                                      
+                                                                                                                          
+         P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+                                                                                                                          
+* Info * Using the Libxc library (v7.1.2).                                                                                
+                                                                                                                          
+         S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+                                                                                                                          
+* Info * Using the following algorithm for XC numerical integration.                                                      
+                                                                                                                          
+         J. Kussmann, H. Laqua and C. Ochsenfeld, J. Chem. Theory Comput. 2021, 17, 1512-1521
+                                                                                                                          
+* Info * Using the D4 dispersion correction.                                                                              
+                                                                                                                          
+         E. Caldeweyher, C. Bannwarth, S. Grimme, J. Chem. Phys., 2017, 147, 034112.
+         E. Caldeweyher, S. Ehlert, A. Hansen, H. Neugebauer, S. Spicher, C. Bannwarth, S. Grimme, J. Chem
+         Phys, 2019, 150, 154122.
+                                                                                                                          
+* Info * Using C-PCM with the ISWIG discretization method.                                                                
+                                                                                                                          
+         A. W. Lange, J. M. Herbert, J. Chem. Phys. 2010, 133, 244111.
+                                                                                                                          
+* Info * Starting SCF calculation...                                                                                      
+                                                                                                                          
+* Info * Using the SIMD resolution of the identity (RI-JK) driver.                                                        
+* Info * Dimension of RI auxiliary basis set (DEF2-UNIVERSAL-JKFIT): 113                                                  
+* Info * RI-JK needs roughly 180.01 MB of 3.50 GB available (B vectors 371.54 kB).                                        
+                                                                                                                          
+* Info * RI metric inverted by Cholesky factorization.                                                                    
+* Info * B vectors are held in memory.                                                                                    
+* Info * RI setup done in 0.02 sec, including 0.01 sec for the metric and the B vectors.                                  
+                                                                                                                          
+                                                                                                                          
+               Iter. |    Kohn-Sham Energy | Energy Change | Gradient Norm | Max. Gradient | Density Change               
+               --------------------------------------------------------------------------------------------               
+                  1       -76.362963059317    0.0000000000      0.24029250      0.03078976      0.00000000                
+                  2       -76.360651532369    0.0023115269      0.28208701      0.03516880      0.10422040                
+                  3       -76.367627112452   -0.0069755801      0.01426086      0.00202007      0.06193682                
+                  4       -76.367644317719   -0.0000172053      0.00056210      0.00008519      0.00271950                
+                  5       -76.367644343783   -0.0000000261      0.00007448      0.00001037      0.00011984                
+                  6       -76.367644344294   -0.0000000005      0.00000232      0.00000031      0.00001898                
+                  7       -76.367644344291    0.0000000000      0.00000028      0.00000004      0.00000166                
+                  8       -76.367644344290    0.0000000000      0.00000002      0.00000000      0.00000014                
+                  9       -76.367644344306   -0.0000000000      0.00000000      0.00000000      0.00000001                
+                                                                                                                          
+               *** SCF converged in 9 iterations. Time: 0.24 sec.                                                         
+                                                                                                                          
+               Spin-Restricted Kohn-Sham:                                                                                 
+               --------------------------                                                                                 
+               Total Energy                       :      -76.3676443443 a.u.                                              
+               Electronic Energy                  :      -85.5510762930 a.u.                                              
+               Electrostatic Solvation Energy     :       -0.0101718253 a.u.                                              
+               Nuclear Repulsion Energy           :        9.1939131603 a.u.                                              
+               D4 Dispersion Correction           :       -0.0003093863 a.u.                                              
+               ------------------------------------                                                                       
+               Gradient Norm                      :        0.0000000004 a.u.                                              
+                                                                                                                          
+                                                                                                                          
+               Ground State Information                                                                                   
+               ------------------------                                                                                   
+               Charge of Molecule            :  0.0                                                                       
+               Multiplicity (2S+1)           :  1                                                                         
+               Magnetic Quantum Number (M_S) :  0.0                                                                       
+                                                                                                                          
+@@AZIMUTH {"kind": "energy", "energy": -76.36764434430623, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "dipole", "au": [-8.452223368508638e-14, -6.369578475773352e-12, -0.878561677019756]}
+@@AZIMUTH {"kind": "done"}

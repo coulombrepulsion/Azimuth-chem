@@ -28,6 +28,9 @@ LANGUAGES = {
     # a script of PySCF (0.359.0): its imports and functions, its settings as the keywords
     'pyscf': {'comment': '#', 'keyword': r'^\s*(SETTINGS|ATOMS|CONSTRAINTS)\s*=.*$',
               'block': r'^\s*(def|import|from|if|for|try|except|return)\b.*$', 'geometry': None},
+    # a script of VeloxChem (0.363.0), as that of PySCF
+    'veloxchem': {'comment': '#', 'keyword': r'^\s*(SETTINGS|ATOMS)\s*=.*$',
+                  'block': r'^\s*(def|import|from|if|for|try|except|return)\b.*$', 'geometry': None},
     # a script of SCINE Sparrow (0.362.0), as that of PySCF
     'sparrow': {'comment': '#', 'keyword': r'^\s*(SETTINGS|ATOMS)\s*=.*$',
                 'block': r'^\s*(def|import|from|if|for|try|except|return)\b.*$', 'geometry': None},

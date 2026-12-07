@@ -1,0 +1,319 @@
+@@AZIMUTH {"kind": "start", "program": "VeloxChem", "version": "1.0rc4", "method": "PBE0", "basis": "def2-SVP"}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+                                                                                                                          
+                                            Self Consistent Field Driver Setup                                            
+                                           ====================================                                           
+                                                                                                                          
+                   Wave Function Model             : Spin-Restricted Kohn-Sham                                            
+                   Initial Guess Model             : Superposition of Atomic Densities                                    
+                   Convergence Accelerator         : Direct Inversion of Iterative Subspace                               
+                   Max. Number of Iterations       : 300                                                                  
+                   Max. Number of Error Vectors    : 10                                                                   
+                   Convergence Threshold           : 1.0e-08                                                              
+                   ERI Screening Threshold         : 1.0e-12                                                              
+                   Linear Dependence Threshold     : 1.0e-06                                                              
+                   Exchange-Correlation Functional : PBE0                                                                 
+                   Molecular Grid Level            : 4                                                                    
+                                                                                                                          
+* Info * Using the PBE0 functional.                                                                                       
+                                                                                                                          
+         J. P. Perdew, K. Burke, and M. Ernzerhof,  Phys. Rev. Lett. 77, 3865 (1996)
+         J. P. Perdew, K. Burke, and M. Ernzerhof,  Phys. Rev. Lett. 78, 1396 (1997)
+                                                                                                                          
+* Info * Using the Libxc library (v7.1.2).                                                                                
+                                                                                                                          
+         S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+                                                                                                                          
+* Info * Using the following algorithm for XC numerical integration.                                                      
+                                                                                                                          
+         J. Kussmann, H. Laqua and C. Ochsenfeld, J. Chem. Theory Comput. 2021, 17, 1512-1521
+                                                                                                                          
+* Info * Starting SCF calculation...                                                                                      
+                                                                                                                          
+* Info * Using the SIMD resolution of the identity (RI-JK) driver.                                                        
+* Info * Dimension of RI auxiliary basis set (DEF2-UNIVERSAL-JKFIT): 113                                                  
+* Info * RI-JK needs roughly 180.01 MB of 3.63 GB available (B vectors 371.54 kB).                                        
+                                                                                                                          
+* Info * RI metric inverted by Cholesky factorization.                                                                    
+* Info * B vectors are held in memory.                                                                                    
+* Info * RI setup done in 0.02 sec, including 0.01 sec for the metric and the B vectors.                                  
+                                                                                                                          
+                                                                                                                          
+               Iter. |    Kohn-Sham Energy | Energy Change | Gradient Norm | Max. Gradient | Density Change               
+               --------------------------------------------------------------------------------------------               
+                  1       -76.269979265183    0.0000000000      0.27366886      0.03556053      0.00000000                
+                  2       -76.268229224983    0.0017500402      0.30024283      0.03722416      0.11688984                
+                  3       -76.276235734797   -0.0080065098      0.01658803      0.00225153      0.06786327                
+                  4       -76.276259464186   -0.0000237294      0.00083991      0.00011496      0.00308159                
+                  5       -76.276259533310   -0.0000000691      0.00018201      0.00003226      0.00025373                
+                  6       -76.276259535966   -0.0000000027      0.00000480      0.00000055      0.00003136                
+                  7       -76.276259535972   -0.0000000000      0.00000042      0.00000006      0.00000346                
+                  8       -76.276259535972   -0.0000000000      0.00000004      0.00000001      0.00000034                
+                  9       -76.276259535972   -0.0000000000      0.00000000      0.00000000      0.00000002                
+                                                                                                                          
+               *** SCF converged in 9 iterations. Time: 0.16 sec.                                                         
+                                                                                                                          
+               Spin-Restricted Kohn-Sham:                                                                                 
+               --------------------------                                                                                 
+               Total Energy                       :      -76.2762595360 a.u.                                              
+               Electronic Energy                  :      -85.4701726963 a.u.                                              
+               Nuclear Repulsion Energy           :        9.1939131603 a.u.                                              
+               ------------------------------------                                                                       
+               Gradient Norm                      :        0.0000000009 a.u.                                              
+                                                                                                                          
+                                                                                                                          
+               Ground State Information                                                                                   
+               ------------------------                                                                                   
+               Charge of Molecule            :  0.0                                                                       
+               Multiplicity (2S+1)           :  1                                                                         
+               Magnetic Quantum Number (M_S) :  0.0                                                                       
+                                                                                                                          
+                                                                                                                          
+                                                Optimization Driver Setup                                                 
+                                               ===========================                                                
+                                                                                                                          
+                                     Coordinate System       :    TRIC                                                    
+                                     Constraints             :    Yes                                                     
+                                     Max. Number of Steps    :    100                                                     
+                                     Transition State        :    No                                                      
+                                     IRC                     :    No                                                      
+                                     Hessian                 :    never                                                   
+                                                                                                                          
+* Info * Using geomeTRIC for geometry optimization.                                                                       
+                                                                                                                          
+         L.-P. Wang and C.C. Song, J. Chem. Phys. 2016, 144, 214108
+                                                                                                                          
+                                                   Optimization Step 0                                                    
+                                                  =====================                                                   
+                                                                                                                          
+* Info * Computing energy and gradient...                                                                                 
+                                                                                                                          
+                                                SCF Gradient Driver Setup                                                 
+                                               ===========================                                                
+                                                                                                                          
+                          Gradient Type                   : Analytical                                                    
+                          Exchange-Correlation Functional : PBE0                                                          
+                          Molecular Grid Level            : 4                                                             
+                                                                                                                          
+* Info * Using the SIMD resolution of the identity (RI-JK) gradient.                                                      
+                                                                                                                          
+* Info * RI-JK gradient needs roughly 46.10 MB of 3.60 GB available.                                                      
+                                                                                                                          
+                                              Molecular Geometry (Angstroms)                                              
+                                             --------------------------------                                             
+                                                                                                                          
+                          Atom         Coordinate X          Coordinate Y          Coordinate Z                           
+                                                                                                                          
+                           O           0.000000000000        0.000000000000        0.117000000000                         
+                           H           0.000000000000        0.757000000000       -0.469000000000                         
+                           H           0.000000000000       -0.757000000000       -0.469000000000                         
+                                                                                                                          
+                                            Analytical Gradient (Hartree/Bohr)                                            
+                                           ------------------------------------                                           
+                                                                                                                          
+                          Atom           Gradient X            Gradient Y            Gradient Z                           
+                                                                                                                          
+                           O          -0.000000000000        0.000000000000       -0.008712933629                         
+                           H          -0.000000000000       -0.002793816245        0.004385126980                         
+                           H           0.000000000000        0.002793816245        0.004385126980                         
+                                                                                                                          
+                                   *** Time spent in gradient calculation: 0.08 sec ***                                   
+                                                                                                                          
+* Info *   Energy   : -76.2762595360 a.u.                                                                                 
+* Info *   Gradient : 6.582419e-03 a.u. (RMS)                                                                             
+* Info *              8.712934e-03 a.u. (Max)                                                                             
+* Info *   Time     : 0.29 sec                                                                                            
+                                                                                                                          
+                                                   Optimization Step 1                                                    
+                                                  =====================                                                   
+                                                                                                                          
+* Info * Computing energy and gradient...                                                                                 
+                                                                                                                          
+                                                SCF Gradient Driver Setup                                                 
+                                               ===========================                                                
+                                                                                                                          
+                          Gradient Type                   : Analytical                                                    
+                          Exchange-Correlation Functional : PBE0                                                          
+                          Molecular Grid Level            : 4                                                             
+                                                                                                                          
+* Info * Using the SIMD resolution of the identity (RI-JK) gradient.                                                      
+                                                                                                                          
+* Info * RI-JK gradient needs roughly 46.10 MB of 3.60 GB available.                                                      
+                                                                                                                          
+                                              Molecular Geometry (Angstroms)                                              
+                                             --------------------------------                                             
+                                                                                                                          
+                          Atom         Coordinate X          Coordinate Y          Coordinate Z                           
+                                                                                                                          
+                           O           0.000000000000        0.001626193568        0.122295844956                         
+                           H           0.000000000000        0.752187621544       -0.471928475869                         
+                           H           0.000000000000       -0.753813815112       -0.473187325843                         
+                                                                                                                          
+                                            Analytical Gradient (Hartree/Bohr)                                            
+                                           ------------------------------------                                           
+                                                                                                                          
+                          Atom           Gradient X            Gradient Y            Gradient Z                           
+                                                                                                                          
+                           O          -0.000000000000        0.003877080440       -0.004035060231                         
+                           H          -0.000000000000       -0.004254139233        0.003582891564                         
+                           H           0.000000000000        0.000371676037        0.000506488891                         
+                                                                                                                          
+                                   *** Time spent in gradient calculation: 0.08 sec ***                                   
+                                                                                                                          
+* Info *   Energy   : -76.2763175968 a.u.                                                                                 
+* Info *   Gradient : 4.569571e-03 a.u. (RMS)                                                                             
+* Info *              5.595843e-03 a.u. (Max)                                                                             
+* Info *   Time     : 0.28 sec                                                                                            
+                                                                                                                          
+                                                   Optimization Step 2                                                    
+                                                  =====================                                                   
+                                                                                                                          
+* Info * Computing energy and gradient...                                                                                 
+                                                                                                                          
+                                                SCF Gradient Driver Setup                                                 
+                                               ===========================                                                
+                                                                                                                          
+                          Gradient Type                   : Analytical                                                    
+                          Exchange-Correlation Functional : PBE0                                                          
+                          Molecular Grid Level            : 4                                                             
+                                                                                                                          
+* Info * Using the SIMD resolution of the identity (RI-JK) gradient.                                                      
+                                                                                                                          
+* Info * RI-JK gradient needs roughly 46.10 MB of 3.60 GB available.                                                      
+                                                                                                                          
+                                              Molecular Geometry (Angstroms)                                              
+                                             --------------------------------                                             
+                                                                                                                          
+                          Atom         Coordinate X          Coordinate Y          Coordinate Z                           
+                                                                                                                          
+                           O           0.000000000000        0.001935706018        0.122276748191                         
+                           H           0.000000000000        0.751792281143       -0.472836784458                         
+                           H           0.000000000000       -0.753537518745       -0.474183683386                         
+                                                                                                                          
+                                            Analytical Gradient (Hartree/Bohr)                                            
+                                           ------------------------------------                                           
+                                                                                                                          
+                          Atom           Gradient X            Gradient Y            Gradient Z                           
+                                                                                                                          
+                           O           0.000000000000        0.004395924473       -0.003471200881                         
+                           H           0.000000000000       -0.004399359786        0.003509376611                         
+                           H           0.000000000000       -0.000002683206        0.000015676253                         
+                                                                                                                          
+                                   *** Time spent in gradient calculation: 0.08 sec ***                                   
+                                                                                                                          
+* Info *   Energy   : -76.2763182698 a.u.                                                                                 
+* Info *   Gradient : 4.584166e-03 a.u. (RMS)                                                                             
+* Info *              5.627619e-03 a.u. (Max)                                                                             
+* Info *   Time     : 0.26 sec                                                                                            
+                                                                                                                          
+* Info * Geometry optimization completed.                                                                                 
+                                                                                                                          
+                                                Final Geometry (Angstroms)                                                
+                                               ============================                                               
+                                                                                                                          
+                          Atom         Coordinate X          Coordinate Y          Coordinate Z                           
+                                                                                                                          
+                           O           0.000000000000        0.001935706018        0.122276748191                         
+                           H           0.000000000000        0.751792281143       -0.472836784458                         
+                           H           0.000000000000       -0.753537518745       -0.474183683386                         
+                                                                                                                          
+                                                                                                                          
+                                             Summary of Geometry Optimization                                             
+                                            ==================================                                            
+                                                                                                                          
+                  Opt.Step       Energy (a.u.)       Energy Change (a.u.)       Displacement (RMS, Max)                   
+                  -------------------------------------------------------------------------------------                   
+                      0         -76.276259535972        0.000000000000         0.000e+00      0.000e+00                   
+                      1         -76.276317596765       -0.000058060793         5.447e-03      6.122e-03                   
+                      2         -76.276318269825       -0.000000673061         5.466e-04      6.611e-04                   
+                                                                                                                          
+                                                                                                                          
+                                              Statistical Deviation between                                               
+                                         Optimized Geometry and Initial Geometry                                          
+                                        =========================================                                         
+                                                                                                                          
+                               Internal Coord.        RMS deviation         Max. deviation                                
+                               -----------------------------------------------------------                                
+                                  Bonds               0.004 Angstrom        0.005 Angstrom                                
+                                  Angles              1.241 degree          1.241 degree                                  
+                                                                                                                          
+                                     *** Time spent in Optimization Driver: 0.85 sec                                      
+                                                                                                                          
+* Info * Optimization results written to file: vlx_20261207_8c9358a7.h5 (took 0.00 sec).                                  
+                                                                                                                          
+@@AZIMUTH {"kind": "step", "cycle": 1, "energy": -76.27625953597168, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "step", "cycle": 2, "energy": -76.27631759676493, "atoms": [["O", 0.0, 0.001626193568, 0.122295844956], ["H", 0.0, 0.752187621544, -0.471928475869], ["H", 0.0, -0.753813815112, -0.473187325843]]}
+@@AZIMUTH {"kind": "step", "cycle": 3, "energy": -76.27631826982545, "atoms": [["O", 0.0, 0.001935706018, 0.122276748191], ["H", 0.0, 0.751792281143, -0.472836784458], ["H", 0.0, -0.753537518745, -0.474183683386]]}
+@@AZIMUTH {"kind": "optimized", "cycles": 3}
+                                                                                                                          
+                                            Self Consistent Field Driver Setup                                            
+                                           ====================================                                           
+                                                                                                                          
+                   Wave Function Model             : Spin-Restricted Kohn-Sham                                            
+                   Initial Guess Model             : Superposition of Atomic Densities                                    
+                   Convergence Accelerator         : Direct Inversion of Iterative Subspace                               
+                   Max. Number of Iterations       : 300                                                                  
+                   Max. Number of Error Vectors    : 10                                                                   
+                   Convergence Threshold           : 1.0e-08                                                              
+                   ERI Screening Threshold         : 1.0e-12                                                              
+                   Linear Dependence Threshold     : 1.0e-06                                                              
+                   Exchange-Correlation Functional : PBE0                                                                 
+                   Molecular Grid Level            : 4                                                                    
+                                                                                                                          
+* Info * Using the PBE0 functional.                                                                                       
+                                                                                                                          
+         J. P. Perdew, K. Burke, and M. Ernzerhof,  Phys. Rev. Lett. 77, 3865 (1996)
+         J. P. Perdew, K. Burke, and M. Ernzerhof,  Phys. Rev. Lett. 78, 1396 (1997)
+                                                                                                                          
+* Info * Using the Libxc library (v7.1.2).                                                                                
+                                                                                                                          
+         S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+                                                                                                                          
+* Info * Using the following algorithm for XC numerical integration.                                                      
+                                                                                                                          
+         J. Kussmann, H. Laqua and C. Ochsenfeld, J. Chem. Theory Comput. 2021, 17, 1512-1521
+                                                                                                                          
+* Info * Starting SCF calculation...                                                                                      
+                                                                                                                          
+* Info * Using the SIMD resolution of the identity (RI-JK) driver.                                                        
+* Info * Dimension of RI auxiliary basis set (DEF2-UNIVERSAL-JKFIT): 113                                                  
+* Info * RI-JK needs roughly 180.01 MB of 3.59 GB available (B vectors 371.54 kB).                                        
+                                                                                                                          
+* Info * RI metric inverted by Cholesky factorization.                                                                    
+* Info * B vectors are held in memory.                                                                                    
+* Info * RI setup done in 0.02 sec, including 0.01 sec for the metric and the B vectors.                                  
+                                                                                                                          
+                                                                                                                          
+               Iter. |    Kohn-Sham Energy | Energy Change | Gradient Norm | Max. Gradient | Density Change               
+               --------------------------------------------------------------------------------------------               
+                  1       -76.270030206735    0.0000000000      0.27380749      0.03528305      0.00000000                
+                  2       -76.268204076925    0.0018261298      0.30156786      0.03708708      0.11739347                
+                  3       -76.276293637760   -0.0080895608      0.01685589      0.00226107      0.06833975                
+                  4       -76.276318190245   -0.0000245525      0.00088466      0.00011767      0.00314774                
+                  5       -76.276318266773   -0.0000000765      0.00019322      0.00003230      0.00026764                
+                  6       -76.276318269814   -0.0000000030      0.00000945      0.00000111      0.00003615                
+                  7       -76.276318269824   -0.0000000000      0.00000326      0.00000048      0.00000415                
+                  8       -76.276318269825   -0.0000000000      0.00000017      0.00000002      0.00000092                
+                  9       -76.276318269825    0.0000000000      0.00000001      0.00000000      0.00000012                
+                 10       -76.276318269825   -0.0000000000      0.00000000      0.00000000      0.00000001                
+                                                                                                                          
+               *** SCF converged in 10 iterations. Time: 0.17 sec.                                                        
+                                                                                                                          
+               Spin-Restricted Kohn-Sham:                                                                                 
+               --------------------------                                                                                 
+               Total Energy                       :      -76.2763182698 a.u.                                              
+               Electronic Energy                  :      -85.4481711586 a.u.                                              
+               Nuclear Repulsion Energy           :        9.1718528888 a.u.                                              
+               ------------------------------------                                                                       
+               Gradient Norm                      :        0.0000000008 a.u.                                              
+                                                                                                                          
+                                                                                                                          
+               Ground State Information                                                                                   
+               ------------------------                                                                                   
+               Charge of Molecule            :  0.0                                                                       
+               Multiplicity (2S+1)           :  1                                                                         
+               Magnetic Quantum Number (M_S) :  0.0                                                                       
+                                                                                                                          
+@@AZIMUTH {"kind": "energy", "energy": -76.27631826982548, "atoms": [["O", 0.0, 0.00193571, 0.12227675], ["H", 0.0, 0.75179228, -0.47283678], ["H", 0.0, -0.75353752, -0.47418368]]}
+@@AZIMUTH {"kind": "dipole", "au": [-2.7697300979901823e-14, -0.0022568931420959316, -0.7977493482758411]}
+@@AZIMUTH {"kind": "done"}

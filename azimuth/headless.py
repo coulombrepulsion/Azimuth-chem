@@ -94,6 +94,9 @@ def options(kind):
         found.update(bases=[], solvents=[''], dispersions=['', 'D3BJ'])
         found['note'] = ('No basis set: the method names its Slater-Koster set (3ob: H C N O F P S Cl Br I Na K Mg Ca Zn; '
                          'mio: H C N O P S). Closed shells only; D3BJ only with DFTB3 (3ob).')
+    if kind == 'veloxchem':  # VeloxChem (0.363.0): D4 only, C-PCM by ε
+        found.update(dispersions=['', 'D4'])
+        found['note'] = 'Dispersion: D4 only (dftd4). Solvent: C-PCM. UV-Vis results carry ECD rotatory strengths.'
     if kind == 'sparrow':  # SCINE Sparrow (0.362.0): NDDO and DFTB methods, no basis set, no solvent, no dispersion
         found.update(bases=[], solvents=[''], dispersions=[''])
         found['note'] = ('No basis set. NDDO methods (MNDO, AM1, RM1, PM3, PM6) and DFTB0/DFTB2 (mio), DFTB3 (3ob); '

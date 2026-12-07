@@ -119,7 +119,7 @@ PROGRAM_COLUMN = {'orca': 1, 'gaussian': 2, 'psi4': 3, 'mopac': 4}  # MOPAC — 
 
 PROGRAM_TITLES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'mopac': 'MOPAC', 'gamess': 'GAMESS',
                   'nwchem': 'NWChem', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+',
-                  'sparrow': 'Sparrow'}
+                  'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem'}
 
 
 # GAMESS (US) and NWChem — their own tables, not columns of the two above: a basis set of GAMESS covers other
@@ -189,8 +189,20 @@ SPARROW_METHODS = {'PM6': 'PM6', 'AM1': 'AM1', 'RM1': 'RM1', 'PM3': 'PM3', 'MNDO
                    'DFTB2 (mio)': 'DFTB2', 'DFTB3 (3ob)': 'DFTB3'}
 
 
+# VeloxChem (0.363.0): the functionals of its library that computed water on the owner's Mac (available_functionals()
+# of 1.0rc4; ωB97X-D/-D3/-V and B2PLYP are not there, an unknown name aborts the process); the basis sets of its library
+# by the names of the table (it reads «def2-SVP», «6-31G*», «cc-pVDZ», «pcseg-1» as they are)
+VELOXCHEM_METHODS = {'HF': 'hf', 'BLYP': 'blyp', 'BP86': 'bp86', 'PBE': 'pbe', 'TPSS': 'tpss', 'r2SCAN': 'r2scan',
+                     'B3LYP': 'b3lyp', 'PBE0': 'pbe0', 'TPSSh': 'tpssh', 'M06-2X': 'm06-2x', 'CAM-B3LYP': 'cam-b3lyp'}
+VELOXCHEM_BASES = {key: key for key in ('STO-3G', '6-31G', '6-31G*', '6-31G**', '6-31+G*', '6-311G**', 'def2-SVP',
+                                        'def2-SVPD', 'def2-TZVP', 'def2-TZVPD', 'def2-TZVPP', 'def2-QZVP', 'cc-pVDZ',
+                                        'cc-pVTZ', 'aug-cc-pVDZ', 'aug-cc-pVTZ', 'pcseg-1', 'pcseg-2')
+                   if key in BASIS_TABLE}
+
+
 OWN_TABLES = {'gamess': (GAMESS_METHODS, GAMESS_BASES), 'nwchem': (NWCHEM_METHODS, NWCHEM_BASES),
-              'pyscf': (PYSCF_METHODS, PYSCF_BASES), 'dftbplus': (DFTB_METHODS, {}), 'sparrow': (SPARROW_METHODS, {})}
+              'pyscf': (PYSCF_METHODS, PYSCF_BASES), 'dftbplus': (DFTB_METHODS, {}), 'sparrow': (SPARROW_METHODS, {}),
+              'veloxchem': (VELOXCHEM_METHODS, VELOXCHEM_BASES)}
 
 
 def program_names(kind, calculation):

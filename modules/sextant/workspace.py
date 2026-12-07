@@ -875,6 +875,10 @@ class SextantWorkspace:
             self.basis.setToolTip(tr('У GFN2-xTB нет базиса: это полуэмпирический метод со своим набором функций')
                                   if method == XTB_ORCA else '')
         self.dispersion.setEnabled(fits)
+        if fits and self.program_kind() == 'veloxchem' and self.dispersion.currentData() == 'D3BJ':
+            found = self.dispersion.findData('D4')  # VeloxChem has D4 only (dftd4), 0.363.0
+            if found >= 0:
+                self.dispersion.setCurrentIndex(found)
         if hasattr(self, 'cas_row'):  # the active space — only for CASSCF and NEVPT2; broken symmetry — HF and DFT
             from azimuth.core import CAS_METHODS, CC_METHODS
             self.cas_row.setEnabled(self.program_kind() == 'orca' and method in CAS_METHODS)

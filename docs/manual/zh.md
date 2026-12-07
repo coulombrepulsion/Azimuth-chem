@@ -61,6 +61,7 @@
 | NWChem | 输入文件、运行、解读 | 已验证 |
 | Psi4 | 输入文件、运行、解读 | 已验证 |
 | PySCF | Python 脚本、运行、进度、解读 | 已验证（PySCF 2.15.1；水的频率和红外与 ORCA 对照） |
+| VeloxChem | Python 脚本、运行、进度、解读 | 已验证（Mac 上的 VeloxChem 1.0rc4；水的频率与 PySCF 和 ORCA 对照） |
 | DFTB+ | 任务（shell 脚本）、运行、进度、解读 | 已验证（DFTB+ 25.1；频率与 modes 程序对照） |
 | SCINE Sparrow | Python 脚本、运行、进度、解读 | 已验证（Sparrow 3.1.0；频率与 DFTB+ 及该程序本身对照） |
 | Gaussian | 仅解读输出 | 不再用 Gaussian 运行计算（自 0.358.0 起） |
@@ -148,6 +149,7 @@
 | Multiwfn | 随“Azimuth”安装程序附带（自 0.293.0 起）：程序使用自带的 Multiwfn，不在计算机上查找；可在“设置”中指定其他版本。从 GitHub 获取的代码副本——macOS：`brew install multiwfn`；Windows 和 Linux——从 sobereva.com/multiwfn 下载 noGUI 版本 |
 | CP2K | Linux 和 Windows——“安装计算程序…”（Windows 上为 MSYS2 构建，下载约 390 MB）；macOS——`brew install cp2k`；服务器上——cp2k 模块 |
 | PySCF | “安装计算程序…”（macOS、Linux、Windows；Windows 上没有 D3/D4 色散） |
+| VeloxChem | “安装计算程序…”（macOS、Linux、Windows） |
 | DFTB+ | “安装计算程序…”（macOS 和 Linux）——与 3ob、mio 参数集一起安装 |
 | SCINE Sparrow | “安装计算程序…”（macOS 和 Linux） |
 | GAMESS (US) | 在作者网站注册后免费；按其说明安装 |
@@ -978,7 +980,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 ### 准备计算
 
 1. 在罗盘中构建或打开分子，然后点击“前往计算参数”（或进入六分仪：`Ctrl+4`）。
-2. **程序**——ORCA、Psi4、PySCF、DFTB+、Sparrow、xtb、CREST、MOPAC、GAMESS (US) 或 NWChem。输入文件未经运行验证的程序标有“未验证”。自 0.358.0 起列表中没有 Gaussian：Azimuth 读取其输出文件，但不再用它运行计算。
+2. **程序**——ORCA、Psi4、PySCF、VeloxChem、DFTB+、Sparrow、xtb、CREST、MOPAC、GAMESS (US) 或 NWChem。输入文件未经运行验证的程序标有“未验证”。自 0.358.0 起列表中没有 Gaussian：Azimuth 读取其输出文件，但不再用它运行计算。
 3. **标题**——输入文件的第一行，也是计算文件的名称。字段为空时，标题自动生成：分子式_方法_基组_溶剂，例如 `H2O_B3LYP_def2-SVP_water.inp`。也可以用俄文输入自己的标题——在文件名中会转写为拉丁字母。
 4. **任务**——能量、优化、频率、光谱等（见“计算任务”一节）。列表中只有所选程序支持的任务。选择任务时，六分仪会自动设置推荐的方法、基组、色散和设置（例如，计算频率前使用严格的优化收敛标准，NMR 使用精细网格）；底部的提示会说明设置了什么——一切都可以修改。
 5. **方法**和**基组**按类别选择：点击字段会打开类别列表（Hartree–Fock、MP2、GGA、meta-GGA、杂化、范围分离、双杂化、耦合簇；Pople、def2、cc、pcseg 基组）。列表中只有所选程序支持的项目。按钮的提示显示针对该分子和任务的推荐；“★ 推荐：…”一项会应用它。
@@ -1536,22 +1538,22 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 
 表：六分仪的分子任务
 
-| 任务 | ORCA | Psi4 | PySCF | DFTB+ | Sparrow | xtb | MOPAC | NWChem | GAMESS |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| 能量 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 几何优化 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 优化 + 频率 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 频率与热化学 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 过渡态 + 频率 | ✓ | ✓ | | | | | ✓ | ✓ | ✓ |
-| UV-Vis 光谱（TD-DFT） | ✓ | ✓ | ✓ | | ✓ | | | ✓ | ✓ |
-| NMR（屏蔽） | ✓ | | | | | | | ✓ | |
-| 激发态优化 | ✓ | | | | | | | | |
-| 弛豫势能面扫描 | ✓ | | | | | ✓ | | | |
-| 反应路径（NEB-CI） | ✓ | | | | | | | | |
-| 从过渡态出发的路径（IRC） | ✓ | | | | | | | | |
-| Fukui 函数 | ✓ | | | | | | | | |
-| 给体–受体键 CDA | ✓ | | | | | | | | |
-| 含 BSSE 的相互作用能 | ✓ | | | | | | | | |
+| 任务 | ORCA | Psi4 | PySCF | VeloxChem | DFTB+ | Sparrow | xtb | MOPAC | NWChem | GAMESS |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 能量 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 几何优化 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 优化 + 频率 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 频率与热化学 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 过渡态 + 频率 | ✓ | ✓ | | | | | | ✓ | ✓ | ✓ |
+| UV-Vis 光谱（TD-DFT） | ✓ | ✓ | ✓ | ✓ | | ✓ | | | ✓ | ✓ |
+| NMR（屏蔽） | ✓ | | | | | | | | ✓ | |
+| 激发态优化 | ✓ | | | | | | | | | |
+| 弛豫势能面扫描 | ✓ | | | | | | ✓ | | | |
+| 反应路径（NEB-CI） | ✓ | | | | | | | | | |
+| 从过渡态出发的路径（IRC） | ✓ | | | | | | | | | |
+| Fukui 函数 | ✓ | | | | | | | | | |
+| 给体–受体键 CDA | ✓ | | | | | | | | | |
+| 含 BSSE 的相互作用能 | ✓ | | | | | | | | | |
 
 CREST 只做一项任务——构象搜索（iMTD-GC，GFN2-xTB）。xtb 不需要方法、基组和内存设置（GFN2-xTB 本身就是方法）。MOPAC 使用半经验方法 PM7（默认）、PM6、PM6-D3H4、AM1、RM1、MNDO，不需要基组，溶剂模型为 COSMO。GAMESS 没有 def2 基组——请使用 cc-pVDZ、pcseg-1 或 Pople 基组。GAMESS 由其自带的 `rungms` 脚本启动，NWChem 由 `nwchem` 程序启动（多进程通过 mpirun）。
 
@@ -1561,20 +1563,22 @@ DFTB+（0.360.0）是紧束缚方法：DFTB3 配 3ob 参数集（H、C、N、O�
 
 SCINE Sparrow（0.362.0）提供半经验方法 MNDO、AM1、RM1、PM3、PM6 以及紧束缚 DFTB0、DFTB2（mio 参数集）、DFTB3（3ob）；没有基组。六分仪像 PySCF 一样用 Python 脚本运行它。优化使用 Sparrow 自带的 BFGS（可固定原子），带红外的频率来自 Hessian 和偶极导数，UV-Vis 光谱对 NDDO 方法用 NDDO-CIS、对 DFTB 用 TD-DFTB，计算单重态，需要时也算三重态。没有溶剂和色散。Sparrow 3.1 中 DFTB3 的梯度与其能量不一致，因此六分仪不为 Sparrow 编写 DFTB3 的优化和频率——请在 DFTB+ 中计算；Sparrow 的 DFTB3 能量和光谱是正确的（与 DFTB+ 一致）。Sparrow 没有 Windows 版本。
 
+VeloxChem（0.363.0）提供 Hartree–Fock 和 DFT（从 BLYP 到 CAM-B3LYP 和 M06-2X 的泛函；没有 ωB97X 和双杂化泛函）、D4 色散和 C-PCM 溶剂。六分仪像 PySCF 一样用 Python 脚本运行它：优化使用 geomeTRIC 及相同的约束，带红外的频率来自 VeloxChem 自身的解析 Hessian，TD-DFT 和 TDA 给出 UV-Vis 光谱以及 ECD（速度规范下的旋转强度，由光谱显示）。VeloxChem 可在 macOS、Linux 和 Windows 上安装。
+
 表：各程序的任务设置
 
 | 设置 | 程序 |
 |---|---|
 | 过渡态搜索 | ORCA、Psi4、MOPAC |
-| 优化收敛标准 | ORCA、Psi4、PySCF、DFTB+、Sparrow、xtb、GAMESS |
-| 优化循环上限 | ORCA、Psi4、PySCF、DFTB+、Sparrow、xtb、GAMESS、NWChem |
+| 优化收敛标准 | ORCA、Psi4、PySCF、VeloxChem、DFTB+、Sparrow、xtb、GAMESS |
+| 优化循环上限 | ORCA、Psi4、PySCF、VeloxChem、DFTB+、Sparrow、xtb、GAMESS、NWChem |
 | 精确 Hessian | ORCA、Psi4、GAMESS |
 | 热化学温度 | ORCA、Psi4、MOPAC、GAMESS、NWChem |
 | 压力、数值频率 | ORCA、Psi4 |
 | 拉曼 | ORCA |
 | 耦合常数（NMR） | ORCA |
-| 激发态数目 | ORCA、Psi4、PySCF、Sparrow、GAMESS、NWChem |
-| TDA 或完整 TD-DFT | ORCA、Psi4、PySCF |
+| 激发态数目 | ORCA、Psi4、PySCF、VeloxChem、Sparrow、GAMESS、NWChem |
+| TDA 或完整 TD-DFT | ORCA、Psi4、PySCF、VeloxChem |
 | 三重态 | ORCA、Psi4、PySCF、Sparrow、NWChem |
 | 自然跃迁轨道 | ORCA |
 | 波函数稳定性检查 | ORCA |

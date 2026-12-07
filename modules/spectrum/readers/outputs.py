@@ -25,6 +25,7 @@ from modules.spectrum.readers.results import MAX_BYTES
 from modules.spectrum.readers.psi4 import is_psi4, read_psi4
 from modules.spectrum.readers.pyscf_out import is_pyscf, read_pyscf
 from modules.spectrum.readers.sparrow_out import is_sparrow, read_sparrow
+from modules.spectrum.readers.veloxchem_out import is_veloxchem, read_veloxchem
 from modules.spectrum.readers.qchem import is_qchem, read_qchem
 from modules.spectrum.readers.xtb import is_xtb, read_xtb
 
@@ -40,6 +41,8 @@ def program(text):
         return 'DFTB+'
     if is_sparrow(text):  # the script of SCINE Sparrow of Sextant (0.362.0)
         return 'Sparrow'
+    if is_veloxchem(text):  # the script of VeloxChem of Sextant (0.363.0)
+        return 'VeloxChem'
     if is_gaussian(text):
         return 'Gaussian'
     if is_xtb(text):
@@ -58,7 +61,8 @@ def program(text):
 
 
 READERS = {'NWChem': read_nwchem, 'Q-Chem': read_qchem, 'GAMESS': read_gamess, 'PySCF': read_pyscf,
-           'DFTB+': read_dftb, 'Sparrow': read_sparrow}
+           'DFTB+': read_dftb, 'Sparrow': read_sparrow,
+           'VeloxChem': read_veloxchem}
 FILTER = 'ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC (*.out *.log *.nwout *.qcout *.gamout);;Все файлы (*)'
 
 

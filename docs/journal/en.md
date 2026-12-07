@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.363.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.363.0 — A new program: VeloxChem
+
+Sextant now has VeloxChem — a free DFT program. It optimizes molecules, computes frequencies with the IR spectrum and TD-DFT, and together with the UV-Vis spectrum gives the ECD spectrum of chiral molecules. Azimuth installs it by itself on a Mac, Windows and Linux.
+
 ## 0.362.0 — 7 December 2026
 
 ### Sextant

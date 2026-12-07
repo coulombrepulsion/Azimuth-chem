@@ -53,22 +53,23 @@ def _molecule(atoms, title):
     return Molecule(title, tuple(Atom(str(a[0]), float(a[1]), float(a[2]), float(a[3])) for a in atoms))
 
 
-def read_pyscf(text):
+def read_pyscf(text, name='PySCF'):
+    """name — the program of the script (VeloxChem writes the same records, readers/veloxchem_out.py, 0.363.0)."""
     from modules.spectrum.readers.orca_spectra import EV_CM, Excitation
     from modules.spectrum.readers.vibration_data import Vibration
 
     found = records(text)
     start = next((r for r in found if r['kind'] == 'start'), None)
     if start is None:
-        raise ValueError('not an output of a PySCF job of Azimuth')
-    program = f"PySCF {start.get('version', '')}".strip()
+        raise ValueError(f'not an output of a {name} job of Azimuth')
+    program = f"{name} {start.get('version', '')}".strip()
     method = start.get('method', '')
     first = next((r for r in found if r['kind'] == 'geometry'), None)
     steps = [r for r in found if r['kind'] == 'step']
     final = next((r for r in reversed(found) if r['kind'] == 'energy'), None)
     error = next((r for r in found if r['kind'] == 'error'), None)
     if final is None and not steps and error is None:
-        raise ValueError('no result in the PySCF output')
+        raise ValueError(f'no result in the {name} output')
     geometry = None
     if final is not None:
         geometry = _molecule(final['atoms'], program)
@@ -102,7 +103,9 @@ def read_pyscf(text):
             cm = ev * EV_CM
             multiplicity = s.get('multiplicity')
             label = {1: 'singlet', 3: 'triplet'}.get(multiplicity, '')
-            states.append(Excitation(k + 1, label, ev, cm, 1e7 / cm, max(0.0, float(s['fosc'])), multiplicity))
+            rotatory = s.get('rotatory')  # VeloxChem: velocity gauge, 10⁻⁴⁰ cgs
+            states.append(Excitation(k + 1, label, ev, cm, 1e7 / cm, max(0.0, float(s['fosc'])), multiplicity,
+                                     r_velocity=None if rotatory is None else float(rotatory)))
         excitations = tuple(states)
     charges = next((r for r in reversed(found) if r['kind'] == 'charges'), None)
     dipole = next((r for r in reversed(found) if r['kind'] == 'dipole'), None)
@@ -117,7 +120,7 @@ def read_pyscf(text):
     if cas_record is not None:
         correction = float(final['energy']) - float(cas_record['energy']) if final and method == 'NEVPT2' else None
         cas = (tuple(cas_record.get('occupations', ())), float(cas_record['energy']), correction)
-    notes = (f"PySCF: {error.get('type', '')}: {error.get('message', '')}",) if error else ()
+    notes = (f"{name}: {error.get('type', '')}: {error.get('message', '')}",) if error else ()
     return Output(
         any(r['kind'] == 'done' for r in found),
         any(r['kind'] == 'optimized' for r in found),
@@ -130,7 +133,7 @@ def read_pyscf(text):
         if len(steps) > 1 else (),
         vibration_geometry,
         vibrations,
-        'PySCF' if error else None,
+        name if error else None,
         False,
         _molecule(first['atoms'], program) if first else None,
         properties,

@@ -94,6 +94,7 @@ def test_every_solvent_has_a_name_in_each_program_or_a_refusal():
             given = replace(given, basis='cc-pVDZ') if kind == 'gamess' else given  # GAMESS has no def2
             given = replace(given, method='DFTB3 (3ob)', dispersion='') if kind == 'dftbplus' else given  # its own
             given = replace(given, method='PM6', dispersion='') if kind == 'sparrow' else given  # its own methods
+            given = replace(given, dispersion='') if kind == 'veloxchem' else given  # D4 only there
             try:
                 text = inputs.preview(kind, WATER, given)
             except ValueError as exc:
@@ -102,7 +103,7 @@ def test_every_solvent_has_a_name_in_each_program_or_a_refusal():
             if kind == 'mopac':  # COSMO takes the dielectric constant, not a name
                 assert not key or f'EPS={inputs.MOPAC_EPS[key]:g}' in text.splitlines()[0]
                 continue
-            if kind == 'pyscf':  # C-PCM of PySCF takes the dielectric constant too
+            if kind in ('pyscf', 'veloxchem'):  # C-PCM of PySCF takes the dielectric constant too
                 assert not key or f"'epsilon': {EPSILON[key]}" in text
                 continue
             assert not key or inputs.solvent_name(kind, calc) in text
