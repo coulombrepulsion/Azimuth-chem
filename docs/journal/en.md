@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.356.4 — 7 December 2026
+
+### Spectrum
+
+- ### 0.356.4 — ESP pictures on one scale
+
+For the ESP on a surface and maps in a plane you can set the colour range — say −60 to 30 kcal/mol with white on zero — so the pictures of an article share one scale. The molecule can be shown from above (`top`), and the surface with its ESP can be saved as CSV to draw your own way. ESP maps in a plane now sit exactly on the atoms and are in kcal/mol.
+
 ## 0.356.3 — 7 December 2026
 
 ### Spectrum

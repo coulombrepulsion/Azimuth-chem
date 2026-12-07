@@ -366,16 +366,42 @@ def _plane_values(found, source, field, chosen, orbital, half, points, origin, u
     if chosen is None:
         raise ValueError('a map of Multiwfn needs three atoms')
     made = multiwfn.run_plane(program, source, field, chosen, size=points, cores=cores)
-    rel = made['points'].reshape(-1, 3) - np.asarray(origin)
-    x, y = rel @ np.asarray(u), rel @ np.asarray(v)
-    values = np.asarray(made['values'], float)
-    xs = np.linspace(x.min(), x.max(), values.shape[0])
-    ys = np.linspace(y.min(), y.max(), values.shape[1])
-    return xs, ys, values.T
+    values = _on_our_axes(made['points'], made['values'], origin, u, v)
+    if field == 'esp':  # kcal/mol, as on the surface and in the articles (0.356.4)
+        values = (values[0], values[1], values[2] * KCAL)
+    return values
+
+
+def _on_our_axes(points, values, origin, u, v):
+    """The grid of Multiwfn (points (n1, n2, 3) Å, its own axes in the plane — turned and perhaps mirrored against u,
+    v) resampled on a square grid of u, v: bilinear in its indices, NaN outside it. Before 0.356.4 its values were laid
+    on u, v as they were — a map of water put the maximum of H3 1.5 Å away from H3."""
+    points, values = np.asarray(points, float), np.asarray(values, float)
+    n1, n2 = values.shape
+    rel = points - np.asarray(origin, float)
+    x, y = rel @ np.asarray(u, float), rel @ np.asarray(v, float)
+    step = np.array([[x[1, 0] - x[0, 0], x[0, 1] - x[0, 0]], [y[1, 0] - y[0, 0], y[0, 1] - y[0, 0]]])
+    # the largest square on u, v inside its grid (outside it white would read as a zero of the field)
+    half = min(np.hypot(*step[:, 0]) * (n1 - 1), np.hypot(*step[:, 1]) * (n2 - 1)) / 2
+    angle = np.arctan2(step[1, 0], step[0, 0])
+    half /= abs(np.cos(angle)) + abs(np.sin(angle))
+    centre_x, centre_y = (x.max() + x.min()) / 2, (y.max() + y.min()) / 2
+    xs = np.linspace(centre_x - half, centre_x + half, max(n1, n2))
+    ys = np.linspace(centre_y - half, centre_y + half, max(n1, n2))
+    gx, gy = np.meshgrid(xs, ys)  # [j, i]: y down the rows, as the maps of Azimuth
+    index = np.linalg.solve(step, np.stack((gx.ravel() - x[0, 0], gy.ravel() - y[0, 0])))
+    a, b = index
+    inside = (a >= -1e-9) & (a <= n1 - 1 + 1e-9) & (b >= -1e-9) & (b <= n2 - 1 + 1e-9)
+    a, b = np.clip(a, 0, n1 - 1), np.clip(b, 0, n2 - 1)
+    a0, b0 = np.minimum(a.astype(int), n1 - 2), np.minimum(b.astype(int), n2 - 2)
+    fa, fb = a - a0, b - b0
+    value = (values[a0, b0] * (1 - fa) * (1 - fb) + values[a0 + 1, b0] * fa * (1 - fb)
+             + values[a0, b0 + 1] * (1 - fa) * fb + values[a0 + 1, b0 + 1] * fa * fb)
+    return xs, ys, np.where(inside, value, np.nan).reshape(gx.shape)
 
 
 def plane_map(path, field='rho', atoms=None, orbital=None, half=4.0, points=161, cps=True, out=None, cores=7,
-              configured=None):
+              configured=None, range=None):  # noqa: A002 — the word of the MCP tool
     from modules.spectrum.analysis import density
 
     source = wavefunction_file(path, configured)
@@ -393,11 +419,19 @@ def plane_map(path, field='rho', atoms=None, orbital=None, half=4.0, points=161,
         shown = np.clip(values, 1e-4, None)
         filled = axes.contourf(xs, ys, shown, levels=np.geomspace(1e-4, max(float(shown.max()), 2e-4), 30),
                                norm=LogNorm(), cmap='viridis')
+    elif range is not None:  # one scale for many maps: low…0…high, white on zero (0.356.4)
+        from matplotlib.colors import TwoSlopeNorm
+
+        low, high = colour_range(range)
+        levels = np.unique(np.concatenate((np.linspace(low, 0, 21), np.linspace(0, high, 21))))
+        filled = axes.contourf(xs, ys, np.clip(values, low, high), levels=levels, cmap=scale_map(field == 'esp'),
+                               norm=TwoSlopeNorm(0.0, low, high))
     else:
         limit = float(np.nanpercentile(np.abs(values), 99)) or 1.0
-        filled = axes.contourf(xs, ys, np.clip(values, -limit, limit), levels=41, cmap=scale_map(), vmin=-limit,
-                               vmax=limit)
-    axes.contour(xs, ys, values, levels=_levels(values, field), colors='k', linewidths=0.5)
+        filled = axes.contourf(xs, ys, np.clip(values, -limit, limit), levels=41, cmap=scale_map(field == 'esp'),
+                               vmin=-limit, vmax=limit)
+    lines = _levels(values / KCAL, field) * KCAL if field == 'esp' else _levels(values, field)
+    axes.contour(xs, ys, values, levels=lines, colors='k', linewidths=0.5)
     figure.colorbar(filled, ax=axes, shrink=0.8)
     normal = np.cross(u, v)
     for k, atom in enumerate(found.molecule.atoms):
@@ -423,7 +457,8 @@ def plane_map(path, field='rho', atoms=None, orbital=None, half=4.0, points=161,
     axes.set_aspect('equal')
     axes.set_xlabel('Å')
     axes.set_ylabel('Å')
-    names = {'rho': 'ρ, e/бор³', 'laplacian': '−∇²ρ, e/бор⁵', 'orbital': f'орбиталь {orbital or "homo"}'}
+    names = {'rho': 'ρ, e/бор³', 'laplacian': '−∇²ρ, e/бор⁵', 'orbital': f'орбиталь {orbital or "homo"}',
+             'esp': 'ESP, ккал/моль'}
     axes.set_title(names.get(field, field), fontsize=10)
     picture = _file(folder, stem, f'plane_{field}', '.png')
     figure.savefig(picture, bbox_inches='tight')
@@ -538,7 +573,12 @@ def weak(path, kind='nci', grid='low', out=None, cores=7, view=None, configured=
             'triangles': int(sum(len(m.triangles) for m in meshes))}
 
 
-def esp_surface(path, out=None, cores=7, view=None, configured=None, scale=True):
+def esp_surface(path, out=None, cores=7, view=None, configured=None, scale=True, range=None):  # noqa: A002
+    """The ESP on ρ = 0.001 (Multiwfn): the picture (range [low, high] kcal/mol — white on zero, one scale for many
+    pictures; view 'top' — on a ring), the statistics, and the surface itself for a figure drawn elsewhere — the
+    vertices (x, y, z Å, ESP a.u. and kcal/mol) and the triangles (0-based vertex numbers) as CSV (0.356.4)."""
+    span = None if range is None else tuple(x / KCAL for x in colour_range(range))
+    view_angles(view)  # a wrong view before Multiwfn runs
     multiwfn, program = _multiwfn()
     source = wavefunction_file(path, configured)
     folder, stem = _folder(path, out), _stem(source)
@@ -550,21 +590,40 @@ def esp_surface(path, out=None, cores=7, view=None, configured=None, scale=True)
 
     points, esp = np.asarray(made['points'], float), np.asarray(made['esp'], float)
     mesh = meshes_of.isosurface(made['density'], 0.001)  # the surface of Multiwfn, ρ = 0.001
-    meshes, limit = [], None
+    meshes, limit, files = [], None, {}
     if mesh is not None:  # the ESP of its vertices onto ours: red negative, blue positive (as Compass)
         on = meshes_of.nearest_values(mesh.vertices, points, esp)
-        colours, limit = scale_colors(on, reverse=True)  # − red, 0 white, + blue (the signs of an ESP map)
+        colours, limit = scale_colors(on, reverse=True, span=span)  # − red, 0 white, + blue (an ESP map)
         meshes = [replace(mesh, colors=colours)]
+        files = _write_surface(folder, stem, mesh.vertices, mesh.triangles, on)
     legend = None
     if scale and limit is not None:  # − red … + blue, in kcal/mol as Multiwfn and the articles give it
-        kcal = limit * 627.5095
-        legend = {'bar': (tuple(reversed(SCALE)), -kcal, kcal, 'ESP, ккал/моль')}
+        low, high = (span[0] * KCAL, span[1] * KCAL) if span else (-limit * KCAL, limit * KCAL)
+        legend = {'bar': (tuple(reversed(SCALE)), low, high, 'ESP, ккал/моль')}
     picture, engine = _model_picture(_file(folder, stem, 'esp_surface', '.png'), found.molecule, meshes,
                                      'ESP на поверхности ρ = 0,001', view, opacity=ESP_OPACITY, legend=legend)
     summary = {k: v for k, v in made.items() if k not in ('text', 'points', 'esp', 'density')
                and isinstance(v, (int, float, str, list, tuple, dict))}
-    return {'picture': picture, 'engine': engine, 'scale': _scale_text(legend), 'colour_limit': limit,
+    return {'picture': picture, 'engine': engine, 'scale': _scale_text(legend), 'colour_limit': limit, **files,
+            'view': list(view_angles(view)),
             'summary': json.loads(json.dumps(summary, default=float))}
+
+
+KCAL = 627.5095  # kcal/mol in a hartree (Multiwfn's factor)
+
+
+def _write_surface(folder, stem, vertices, triangles, values):
+    """The surface for a figure drawn elsewhere: vertices (x, y, z Å, ESP a.u., kcal/mol) and triangles (0-based)."""
+    vertices, triangles = np.asarray(vertices, float), np.asarray(triangles, int)
+    values = np.asarray(values, float).ravel()
+    first = _file(folder, stem, 'esp_vertices', '.csv')
+    rows = np.column_stack((vertices, values, values * KCAL))
+    np.savetxt(first, rows, delimiter=',', fmt=['%.5f', '%.5f', '%.5f', '%.8f', '%.4f'],
+               header='x_A,y_A,z_A,esp_au,esp_kcal_mol', comments='')
+    second = _file(folder, stem, 'esp_triangles', '.csv')
+    np.savetxt(second, triangles, delimiter=',', fmt='%d', header='i,j,k', comments='')
+    return {'vertices': str(first), 'triangles': str(second), 'vertex_count': len(vertices),
+            'triangle_count': len(triangles)}
 
 
 # -- spectra ----------------------------------------------------------------------------------------------------------
@@ -641,13 +700,32 @@ SIZE = 900  # px of the picture of the model
 SCALE = ('#0a2fd8', '#ffffff', '#d8120a')
 
 
-def scale_colors(values, limit=None, reverse=False):
-    """((n, 3) colours 0–1, limit) of values on SCALE from −limit to +limit (reverse: + blue, − red — the ESP)."""
+def colour_range(span):
+    """(low, high) of a range asked for: low < 0 < high — white stays on zero (0.356.4, for the pictures of an article
+    on one scale: «range: [-60, 30]»)."""
+    try:
+        low, high = (float(x) for x in span)
+    except (TypeError, ValueError):
+        raise ValueError('range is [low, high], low < 0 < high, e.g. [-60, 30]') from None
+    if not low < 0 < high:
+        raise ValueError(f'range {[low, high]}: low < 0 < high — white is on zero')
+    return low, high
+
+
+def scale_colors(values, limit=None, reverse=False, span=None):
+    """((n, 3) colours 0–1, limit) of values on SCALE from −limit to +limit (reverse: + blue, − red — the ESP); with
+    span = (low, high) the two halves are stretched apart — low…0 and 0…high, white on zero, beyond them the ends."""
     values = np.asarray(values, float)
     if limit is None:
         limit = float(np.nanmax(np.abs(values))) if values.size else 1.0
     limit = limit or 1.0
-    t = np.clip((values.ravel() / limit + 1.0) / 2.0, 0.0, 1.0)
+    if span is not None:
+        low, high = colour_range(span)
+        flat = values.ravel()
+        t = np.where(flat < 0, 0.5 - 0.5 * np.clip(flat / low, 0, 1), 0.5 + 0.5 * np.clip(flat / high, 0, 1))
+        limit = max(-low, high)
+    else:
+        t = np.clip((values.ravel() / limit + 1.0) / 2.0, 0.0, 1.0)
     if reverse:
         t = 1.0 - t
     stops = np.array([[int(c[k:k + 2], 16) / 255.0 for k in (1, 3, 5)] for c in SCALE])
@@ -656,19 +734,39 @@ def scale_colors(values, limit=None, reverse=False):
     return out, limit
 
 
-def scale_map():
+def scale_map(reverse=False):
+    """SCALE as a colour map; reverse — − red, + blue (the ESP, as on its surface)."""
     from matplotlib.colors import LinearSegmentedColormap
 
-    return LinearSegmentedColormap.from_list('azimuth_bwr', SCALE)
+    return LinearSegmentedColormap.from_list('azimuth_bwr', SCALE[::-1] if reverse else SCALE)
 OPACITY = 0.7  # the surfaces half seen through: the molecule stays visible inside (the owner, 2026-12-07)
 ESP_OPACITY = 0.6  # the ESP surface wraps the whole molecule — more transparent still
+
+
+VIEWS = {'top': (90.0, -90.0), 'side': (0.0, -90.0), 'oblique': VIEW}  # top: along the normal of the mean plane
+
+
+def view_angles(view=None):
+    """(elevation, azimuth) of view: None — VIEW; 'top' (on a ring: along the normal of the mean plane of the atoms),
+    'side', 'oblique'; or [elevation, azimuth] in degrees."""
+    if view is None:
+        return VIEW
+    if isinstance(view, str):
+        if view.lower() not in VIEWS:
+            raise ValueError(f'view is one of {", ".join(VIEWS)} or [elevation, azimuth]')
+        return VIEWS[view.lower()]
+    try:
+        elevation, azimuth = (float(x) for x in view)
+    except (TypeError, ValueError):
+        raise ValueError('view is top, side, oblique or [elevation, azimuth]') from None
+    return elevation, azimuth
 
 
 def _view_matrix(positions, view=None):
     """(centre, M): v = (x − centre) @ M — x right, y up, z towards the viewer; the molecule in the frame of its axes,
     tilted by 90° − elevation about x and turned by azimuth about the normal (VIEW by default)."""
     centre, rotation = _frame(positions)
-    elevation, azimuth = view if view else VIEW
+    elevation, azimuth = view_angles(view)
     tilt, spin = np.radians(90.0 - float(elevation)), np.radians(float(azimuth) + 90.0)
     turn = np.array([[np.cos(spin), -np.sin(spin), 0], [np.sin(spin), np.cos(spin), 0], [0, 0, 1]])
     lean = np.array([[1, 0, 0], [0, np.cos(tilt), -np.sin(tilt)], [0, np.sin(tilt), np.cos(tilt)]])
@@ -821,10 +919,11 @@ def _legend(figure, legend):
         return
     if 'bar' in legend:
         from matplotlib.cm import ScalarMappable
-        from matplotlib.colors import LinearSegmentedColormap, Normalize
+        from matplotlib.colors import LinearSegmentedColormap, Normalize, TwoSlopeNorm
 
         colours, low, high, label = legend['bar']
-        mappable = ScalarMappable(Normalize(low, high), LinearSegmentedColormap.from_list('scale', list(colours)))
+        norm = TwoSlopeNorm(0.0, low, high) if low < 0 < high else Normalize(low, high)  # white on zero
+        mappable = ScalarMappable(norm, LinearSegmentedColormap.from_list('scale', list(colours)))
         place = figure.add_axes((0.86, 0.16, 0.035, 0.66))
         bar = figure.colorbar(mappable, cax=place)
         bar.set_label(label, fontsize=10)

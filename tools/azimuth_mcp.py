@@ -234,7 +234,9 @@ TOOLS = [
                                                     'points (ρ, ∇²ρ, H, ellipticity) and bond paths, PNG and JSON. '
                                                     '"nci": NCI / IRI / promolecular (kind) by Multiwfn — the two cubes, '
                                                     'the scatter plot and the coloured isosurface. "esp": the ESP on '
-                                                    'the surface ρ = 0.001 by Multiwfn — the statistics and a picture. '
+                                                    'the surface ρ = 0.001 by Multiwfn — the statistics, a picture '
+                                                    '(range, view) and the surface as CSV (vertices with the ESP, '
+                                                    'triangles) for a figure drawn elsewhere. '
                                                     '"spectrum": IR, Raman, UV-Vis or NMR (kind) of an output — PNG '
                                                     'and the lines (width: cm⁻¹ or eV). Answers when done within '
                                                     '`seconds` (default 120), else a job for azimuth_wait.',
@@ -245,7 +247,12 @@ TOOLS = [
          'step': {'type': 'number'}, 'field': {'type': 'string'}, 'atoms': {'type': 'array', 'items': {'type': 'integer'}},
          'half': {'type': 'number'}, 'points': {'type': 'integer'}, 'cps': {'type': 'boolean'},
          'kind': {'type': 'string'}, 'grid': {'type': 'string', 'enum': ['low', 'medium', 'high']},
-         'width': {'type': 'number'}, 'view': {'type': 'array', 'items': {'type': 'number'}},
+         'width': {'type': 'number'}, 'view': {'type': ['string', 'array'], 'items': {'type': 'number'},
+                  'description': 'top (along the normal of the mean plane — a ring seen from above), side, oblique, '
+                                 'or [elevation, azimuth] in degrees'},
+         'range': {'type': 'array', 'items': {'type': 'number'}, 'minItems': 2, 'maxItems': 2,
+                   'description': 'the colour range [low, high], low < 0 < high, white on zero — one scale for many '
+                                  'pictures: kcal/mol for the ESP (esp, plane of esp; e.g. [-60, 30]), else the units of the field'},
          'out': {'type': 'string'}, 'cores': {'type': 'integer'}, 'seconds': {'type': 'integer'},
          'scale': {'type': 'boolean', 'description': 'the scale on the picture (default true): the colour bar of ESP '
                    '(kcal/mol) and NCI, the signs and isovalue of an orbital'}},
@@ -515,14 +522,14 @@ class Server:
                                     **pick('orbital', 'iso', 'step', 'view', 'cores', 'scale'))
         elif action == 'plane':
             call = hw.plane_map, dict(common, field=args.get('field') or 'rho', configured=orca,
-                                      **pick('atoms', 'orbital', 'half', 'points', 'cps', 'cores'))
+                                      **pick('atoms', 'orbital', 'half', 'points', 'cps', 'cores', 'range'))
         elif action == 'graph':
             call = hw.graph, dict(common, configured=orca, **pick('view'))
         elif action == 'nci':
             call = hw.weak, dict(common, kind=args.get('kind') or 'nci', configured=orca,
                                  **pick('grid', 'cores', 'view', 'scale'))
         elif action == 'esp':
-            call = hw.esp_surface, dict(common, configured=orca, **pick('cores', 'view', 'scale'))
+            call = hw.esp_surface, dict(common, configured=orca, **pick('cores', 'view', 'scale', 'range'))
         elif action == 'spectrum':
             call = hw.spectrum, dict(common, kind=args.get('kind') or 'ir', **pick('width'))
         else:

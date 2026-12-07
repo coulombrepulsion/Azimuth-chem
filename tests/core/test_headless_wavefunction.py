@@ -9,6 +9,7 @@ Multiwfn (ELF) only where it is installed.
 
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from azimuth import headless_wavefunction as hw
@@ -101,6 +102,56 @@ def test_elf_by_multiwfn(tmp_path):
         pytest.skip('Multiwfn is not installed here')
     made = hw.surface(FCHK, 'elf', step=0.3, out=tmp_path, cores=2)
     assert _png(made['picture']) and 0.9 < made['maximum'] <= 1.0 and made['triangles'] > 0
+
+
+def test_one_scale_for_many_pictures_the_view_from_above_and_the_surface_as_csv(tmp_path):
+    """0.356.4 (for an article: six pictures on one scale): range [low, high] — white exactly on zero, the halves
+    stretched apart; view 'top' — along the normal of the mean plane; the ESP surface as CSV."""
+    colours, _ = hw.scale_colors([-60, -30, 0, 15, 30, 90], span=(-60, 30))
+    white, blue, red = np.ones(3), np.array([0x0a, 0x2f, 0xd8]) / 255, np.array([0xd8, 0x12, 0x0a]) / 255
+    assert np.allclose(colours[2], white) and np.allclose(colours[0], blue) and np.allclose(colours[4], red)
+    assert np.allclose(colours[1], (blue + white) / 2) and np.allclose(colours[3], (white + red) / 2)
+    assert np.allclose(colours[5], red)  # beyond the range — its end
+    for wrong in ([10, 30], [-5], 'wide'):
+        with pytest.raises(ValueError, match='range'):
+            hw.colour_range(wrong)
+    assert hw.view_angles('top') == (90.0, -90.0) and hw.view_angles([30, 10]) == (30.0, 10.0)
+    with pytest.raises(ValueError, match='view'):
+        hw.view_angles('below')
+    made = hw.plane_map(WATER, 'laplacian', atoms=[1, 2, 3], points=61, cps=False, out=tmp_path, range=[-2, 1])
+    assert _png(made['picture'])
+    files = hw._write_surface(tmp_path, 'w', [[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[0, 1, 2]], [-0.01, 0, 0.02])
+    lines = Path(files['vertices']).read_text().splitlines()
+    assert lines[0] == 'x_A,y_A,z_A,esp_au,esp_kcal_mol' and lines[1].endswith(',-6.2751')
+    assert Path(files['triangles']).read_text().splitlines() == ['i,j,k', '0,1,2'] and files['triangle_count'] == 1
+
+
+def test_a_map_of_multiwfn_is_laid_on_our_axes():
+    """0.356.4: Multiwfn's grid has axes of its own in the plane (turned, mirrored) — resampled on u, v, a field
+    f = x + 2y of the plane comes back where it is; before, a map of water put the peak of H3 1.5 Å off."""
+    u, v, origin = np.array([1.0, 0, 0]), np.array([0, 1.0, 0]), np.zeros(3)
+    turn = np.radians(130)
+    a_axis = 0.1 * np.array([np.cos(turn), np.sin(turn), 0])
+    b_axis = 0.1 * np.array([np.sin(turn), -np.cos(turn), 0])  # mirrored: a left-handed pair
+    i, j = np.meshgrid(np.arange(61), np.arange(61), indexing='ij')
+    points = np.array([-3.0, 1.0, 0]) + i[..., None] * a_axis + j[..., None] * b_axis
+    values = points[..., 0] + 2 * points[..., 1]
+    xs, ys, back = hw._on_our_axes(points, values, origin, u, v)
+    gx, gy = np.meshgrid(xs, ys)
+    known = np.isfinite(back)
+    assert known.mean() > 0.99 and np.allclose(back[known], (gx + 2 * gy)[known], atol=1e-9)
+
+
+def test_the_esp_on_one_scale_from_above(tmp_path):
+    from modules.spectrum.wavefunction import multiwfn
+
+    if multiwfn.find() is None:
+        pytest.skip('Multiwfn is not installed here')
+    made = hw.esp_surface(FCHK, out=tmp_path, cores=2, view='top', range=[-60, 30])
+    assert _png(made['picture']) and made['view'] == [90.0, -90.0] and made['scale'].endswith('-60 … 30')
+    rows = np.loadtxt(made['vertices'], delimiter=',', skiprows=1)
+    assert rows.shape == (made['vertex_count'], 5) and rows[:, 4].min() < -30 and rows[:, 4].max() > 20
+    assert np.loadtxt(made['triangles'], delimiter=',', skiprows=1, dtype=int).max() < made['vertex_count']
 
 
 def test_the_tools_of_the_server(tmp_path):
