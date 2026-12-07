@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.356.6 — 7 December 2026
+
+### Compass
+
+- ### 0.356.6 — The colours of the ESP on a surface fixed
+
+The ESP colours on a surface were taken from the wrong places: Multiwfn's points, in Bohr, were read as ångströms. The colouring now agrees with Multiwfn's summary — in the window and in the pictures of the MCP server.
+
 ## 0.356.5 — 7 December 2026
 
 ### Compass

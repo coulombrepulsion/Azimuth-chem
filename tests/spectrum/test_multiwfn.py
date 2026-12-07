@@ -204,6 +204,14 @@ if answer(0) == '12':
     assert esp['maxima'][0][0] == pytest.approx(30.953485)
     assert esp['summary']['area'] == pytest.approx(39.14277) and esp['summary']['volume'] == pytest.approx(22.22538)
     assert esp['points'].shape == (2998, 3) and esp['esp'].min() == pytest.approx(-0.0693185919)
+    # the vertices in Å: within the box of the surface Multiwfn prints in Å (vtx.txt is in Bohr; 0.356.6)
+    low, high = esp['points'].min(axis=0), esp['points'].max(axis=0)
+    assert np.allclose(low, (-1.5452, -2.0575, -1.7467), atol=0.03) and np.allclose(high, (1.5465, 2.0567, 1.6216),
+                                                                                     atol=0.03)
+    # and on the isosurface ρ = 0.001 of its own grid, where our mesh is: the colours are taken from beside them
+    mesh = surfaces.isosurface(esp['density'], 0.001)
+    gap = np.sqrt(((mesh.vertices[::20, None, :] - esp['points'][None, ::3, :]) ** 2).sum(-1)).min(axis=1)
+    assert np.median(gap) < 0.15
     assert esp['density'].values.shape[:3] == (40, 44, 40)
     # the ESP of the vertices onto themselves and onto points next to them
     assert np.allclose(surfaces.nearest_values(esp['points'][:50], esp['points'], esp['esp']), esp['esp'][:50])

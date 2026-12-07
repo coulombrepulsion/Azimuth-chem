@@ -643,14 +643,20 @@ def parse_surface(text):
 
 
 def read_vertices(text):
+    """vtx.txt of the surface analysis: (points (n, 3) Å, the function (n) a.u.). Multiwfn writes the vertices in
+    Bohr — its own output gives the surface of water from −1.55 to 1.55 Å in X, vtx.txt from −2.9 to 2.9; read as Å
+    before 0.356.6, they lay 1.89 times farther out than our surface, and its colours were taken from the wrong
+    places (the CH2 of a crown ether red where the ESP is positive; a molecule 30 Å off the origin one colour)."""
     import numpy as np
+
+    from modules.compass.chemistry.geometry_tools import BOHR
 
     rows = text.split('\n')
     count = int(rows[0].split()[0])
     data = np.array([[float(v) for v in row.split()[:4]] for row in rows[1:1 + count] if row.strip()])
     if data.shape != (count, 4):
         raise ValueError(tr('Неполный файл вершин поверхности.'))
-    return data[:, :3], data[:, 3]
+    return data[:, :3] * BOHR, data[:, 3]
 
 
 def run_esp(program, path, cores=1, step=None, timeout=1800, mapped='esp'):
