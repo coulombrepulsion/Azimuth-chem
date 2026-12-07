@@ -49,18 +49,21 @@ WATER = read_xyz('3\nwater\nO 0.000 0.000 0.117\nH 0.000 0.757 -0.467\nH 0.000 -
 FORMALDEHYDE = read_xyz('4\nformaldehyde\nC 0.000 0.000 -0.529\nO 0.000 0.000 0.677\nH 0.000 0.937 -1.115\nH 0.000 -0.937 -1.115\n')
 OPTIMIZATIONS = ('Оптимизация', 'Оптимизация + частоты', 'Оптимизация возбуждённого состояния (TD-DFT)')
 END = {'orca': 'ORCA TERMINATED NORMALLY', 'gaussian': 'Normal termination', 'psi4': '*** Psi4 exiting successfully',
-       'xtb': 'normal termination of xtb'}
+       'xtb': 'normal termination of xtb', 'mopac': '== MOPAC DONE =='}
 BASE = Calculation(method='B3LYP', basis='def2-SVP', task='Энергия', cores=1, memory_mb=500)
 
 
 def cases(kind, quick):
     tasks = ['Энергия', 'Оптимизация', 'Оптимизация + частоты', 'Спектр UV-Vis (TD-DFT)', 'ЯМР (экранирование)',
              'Оптимизация возбуждённого состояния (TD-DFT)']
-    if kind == 'xtb':
+    if kind in ('xtb', 'mopac'):  # MOPAC (0.353.1): its own tasks, PM7 (run_case) — every case was refused before
         tasks = ['Энергия', 'Оптимизация', 'Оптимизация + частоты']
     if quick:
         tasks = [t for t in tasks if t in ('Энергия', 'Оптимизация + частоты', 'Спектр UV-Vis (TD-DFT)')]
     out = [(task, {}, ()) for task in tasks]
+    if kind == 'mopac':
+        # MOPAC freezes atoms only (Cartesian): the oxygen frozen
+        return out + ([] if quick else [('Энергия', {'solvent': 'water'}, ()), ('Оптимизация', {}, (('C', (0,)),))])
     if not quick:
         out += [
             ('Энергия', {'solvent': 'water'}, ()),
@@ -79,6 +82,8 @@ def run_case(kind, program, task, options, constraints, root, cores, timeout):
     calc = replace(BASE, task=task, cores=cores, states=3, **options)
     if kind == 'xtb':
         calc = replace(calc, dispersion='')
+    if kind == 'mopac':
+        calc = replace(calc, method='PM7', dispersion='')
     label = task + ''.join(f', {k}={v}' for k, v in options.items()) + (', ограничение' if constraints else '')
     mpirun = runner.find_mpirun(program) if kind == 'orca' and cores > 1 else None
     try:

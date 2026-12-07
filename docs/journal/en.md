@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.353.1 — 7 December 2026
+
+### Sextant
+
+- ### 0.353.1 — New xtb and MOPAC checked
+
+xtb 6.8.0 and MOPAC 23.2.6 were run on every task Sextant writes: the inputs are the same, the results are read, and the xtb energies match the previous version.
+
 ## 0.353.0 — 7 December 2026
 
 ### Sextant
