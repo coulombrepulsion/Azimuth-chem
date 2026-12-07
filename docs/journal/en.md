@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.358.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.358.0 — Gaussian: results are only read
+
+Sextant no longer prepares or runs calculations in Gaussian — it is a paid program, and Azimuth keeps to free ones (free after a registration too, as ORCA and GAMESS). Finished Gaussian outputs still open in Spectrum and Compass, and a Gaussian input opened in Sextant moves to ORCA.
+
 ## 0.357.0 — 7 December 2026
 
 ### Sextant

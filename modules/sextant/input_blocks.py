@@ -30,11 +30,6 @@ BLOCKS = {
         ('Численные частоты (%freq)', '%freq\n  numfreq true\nend', ''),
         ('Орбитали прошлого расчёта (%moinp)', '%moinp "previous.gbw"', 'MORead'),
     ),
-    'gaussian': (
-        ('Процессоры (%nprocshared)', '%nprocshared=4', ''),
-        ('Память (%mem)', '%mem=4GB', ''),
-        ('Файл контрольной точки (%chk)', '%chk=job.chk', ''),
-    ),
 }
 
 
@@ -53,8 +48,6 @@ def place(text, kind):
         for k, line in enumerate(lines):
             if re.match(r'\s*\*\s*(xyz|xyzfile|int|gzmt|pdbfile)\b', line, re.I):
                 return _offset(lines, k)
-    elif kind == 'gaussian':
-        return 0
     return len(text)
 
 

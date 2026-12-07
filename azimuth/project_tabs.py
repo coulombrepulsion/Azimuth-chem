@@ -278,7 +278,7 @@ def choose_projects_folder(self, path=None, parent=None):
     if not path:
         return None
     if not latin_path(path):
-        self.notify(tr('Выберите папку с латинскими буквами в пути: ORCA, xtb и Gaussian на Windows не открывают '
+        self.notify(tr('Выберите папку с латинскими буквами в пути: ORCA и xtb на Windows не открывают '
                        'файлы в папке ') + str(path), 12000)
         return None
     self.preferences.setValue('projects_folder', str(path))

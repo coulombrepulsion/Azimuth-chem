@@ -70,8 +70,6 @@ def test_sextant_writes_a_two_dimensional_scan_for_orca_only():
                        (Calculation(task=SCAN_TASK, scan_end=1.25, scan2_index=1, scan2_end=20.0), 'от 0.3 до 10')):
         with pytest.raises(ValueError, match=words):
             orca_input(w, bad, bonds)
-    with pytest.raises(ValueError, match='только для ORCA'):
-        inputs.gaussian_input(w, calc, bonds)
     with pytest.raises(ValueError, match='по очереди'):
         inputs.xtb_control(w, calc, bonds)
     assert 'scan2_index' in inputs.task_options('orca', SCAN_TASK) and 'scan2_index' not in inputs.task_options(

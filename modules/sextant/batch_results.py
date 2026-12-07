@@ -232,7 +232,7 @@ def batch_qtaim(self, folder=None, choose=False):
         from modules.sextant.batch_browser import qtaim_note
 
         message = qtaim_note(queue) if queue.kind == 'mopac' else tr(
-            'QTAIM для очереди: нужны законченные расчёты ORCA, Gaussian, Psi4 или xtb с файлами орбиталей.')
+            'QTAIM для очереди: нужны законченные расчёты ORCA, Psi4 или xtb с файлами орбиталей.')
         self.w.notify(message, 15000)
         return []
     program = self.w.property_tool.multiwfn_program() if self.w.has('property_tool') else None

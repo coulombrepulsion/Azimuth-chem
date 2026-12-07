@@ -1,7 +1,7 @@
-"""Input files of ORCA (solvent, dispersion, TD-DFT, NMR), Gaussian, Psi4 and xtb.
+"""Input files of ORCA (solvent, dispersion, TD-DFT, NMR), Psi4 and xtb (Gaussian is no longer written, 0.358.0: the
+routes of its files, as Sextant wrote them before, are still read — GJF below).
 
-Oracles written here by hand from the manuals: Gaussian 16 (route, %mem, Opt=ModRedundant with «B i j F»,
-SCRF=(CPCM,Solvent=…), EmpiricalDispersion=GD3BJ, TD(NStates=n), NMR), Psi4 1.7 (memory, molecule block,
+Oracles written here by hand from the manuals: Psi4 1.7 (memory, molecule block,
 set block, method-d3bj, optimize/frequency, tdscf_states, optking frozen_*), ORCA (CPCM(…), D3BJ, D4, NMR,
 %tddft nroots), xtb (--alpb). The texts of the defaults are the same as.
 """
@@ -38,7 +38,7 @@ def test_orca_keywords_for_solvent_dispersion_tddft_and_nmr():
 
 def test_cosmors_of_orca_is_its_own_job():
     # ORCA 6 «! COSMORS(water)» runs its own BP86/def2-TZVPD whatever the method and basis (checked on ORCA 6.0.1 with
-    # «! B3LYP def2-SVP COSMORS(water)»): the input is the keyword alone; only the task «Энергия»; Gaussian refuses
+    # «! B3LYP def2-SVP COSMORS(water)»): the input is the keyword alone; only the task «Энергия»
     calc = Calculation(task='Энергия', solvent='water', solvent_model='cosmors', cores=2, memory_mb=1500)
     text = orca_input(WATER, calc)
     lines = text.splitlines()
@@ -46,27 +46,7 @@ def test_cosmors_of_orca_is_its_own_job():
     assert '* xyz 0 1\n' in text and text.endswith('\n*\n') and 'B3LYP' not in text.split('\n', 1)[1]
     with pytest.raises(ValueError, match='Энергия'):
         orca_input(WATER, replace(calc, task='Оптимизация'))
-    with pytest.raises(ValueError, match='COSMO-RS'):
-        inputs.gaussian_input(WATER, calc)
     assert 'CPCM(Water)' in orca_input(WATER, replace(calc, solvent_model='cpcm'))
-
-
-def test_gaussian_golden():
-    calc = Calculation(task='Оптимизация + частоты', cores=4, memory_mb=1000, solvent='water', dispersion='D3BJ')
-    assert inputs.gaussian_input(WATER, calc) == (
-        '%nprocshared=4\n%mem=4000MB\n'
-        '#P B3LYP/def2SVP Opt=MaxCycles=100 Freq EmpiricalDispersion=GD3BJ SCRF=(CPCM,Solvent=Water) SCF=Tight\n\n'
-        'H2O_B3LYP_def2-SVP_water\n\n0 1\n' + ATOMS + '\n\n'  # the title of the calculation, 100 cycles
-    )
-    fixed = inputs.gaussian_input(WATER, Calculation(task='Оптимизация', cores=1), (('B', (0, 1)), ('C', (2,)), ('A', (1, 0, 2))))
-    assert '#P B3LYP/def2SVP Opt=(MaxCycles=100,ModRedundant) SCF=Tight\n' in fixed
-    assert fixed.endswith(ATOMS + '\n\nB 1 2 F\nX 3 F\nA 2 1 3 F\n\n')
-    assert '#P HF/STO-3G TD(NStates=10) SCF=Tight' in inputs.gaussian_input(WATER, Calculation('HF', 'STO-3G', TDDFT))
-    assert '#P PBE1PBE/def2TZVP NMR SCF=Tight' in inputs.gaussian_input(WATER, Calculation('PBE0', 'def2-TZVP', NMR))
-    assert 'ModRedundant' not in inputs.gaussian_input(WATER, Calculation(task='Энергия'), (('B', (0, 1)),))
-    assert '-1 2\n' in inputs.gaussian_input(WATER, Calculation(charge=-1, multiplicity=2))
-    with pytest.raises(ValueError):
-        inputs.gaussian_input(WATER, Calculation(dispersion='D4'))  # Gaussian 16 has no D4
 
 
 def test_psi4_golden():
@@ -158,7 +138,7 @@ def test_orca_neb_input():
         orca_input(WATER, calc, (), Molecule('x', (end.atoms[1], end.atoms[0], end.atoms[2])), 6)  # another order
     with pytest.raises(ValueError):
         orca_input(WATER, calc, (), end, 0)
-    for kind in ('gaussian', 'psi4', 'xtb'):
+    for kind in ('psi4', 'xtb'):
         with pytest.raises(ValueError):
             inputs.input_files(kind, WATER, calc)
 
@@ -178,16 +158,12 @@ def test_methods_and_bases_of_each_program():
     first = lambda text: text.splitlines()[1]  # noqa: E731
     assert first(orca_input(WATER, Calculation('M06-2X', '6-31G**'))) == '! M062X 6-31G** Opt Freq TightSCF'
     assert first(orca_input(WATER, Calculation('B2PLYP', 'def2-TZVP', dispersion='D3BJ'))) == '! B2PLYP D3BJ def2-TZVP AutoAux Opt Freq TightSCF'
-    g = inputs.gaussian_input(WATER, Calculation('TPSS', '6-311G**', 'Энергия', dispersion='D3BJ'))
-    assert '#P TPSSTPSS/6-311G(d,p) EmpiricalDispersion=GD3BJ SCF=Tight' in g
-    assert '#P wB97XD/Aug-cc-pVDZ Opt=MaxCycles=100 SCF=Tight' in inputs.gaussian_input(WATER, Calculation('ωB97X-D', 'aug-cc-pVDZ', 'Оптимизация'))
     p = inputs.psi4_input(WATER, Calculation('MP2', 'cc-pVTZ', 'Энергия', multiplicity=1))
     assert '  basis cc-pvtz\n  reference rhf\n' in p and "energy('mp2')" in p
     assert '  freeze_core true\n' in p  # the core not correlated, as ORCA and Gaussian
     assert "optimize('cam-b3lyp-d3bj')" in inputs.psi4_input(WATER, Calculation('CAM-B3LYP', '6-31G*', 'Оптимизация', dispersion='D3BJ'))
     for kind, calc in (
-        ('gaussian', Calculation('r2SCAN')),  # no r2SCAN in Gaussian 16
-        ('gaussian', Calculation(basis='pcseg-1')),
+        ('gaussian', Calculation()),  # Gaussian is not written any more (0.358.0)
         ('psi4', Calculation('ωB97X-D3')),
         ('orca', Calculation('ωB97X-D')),
     ):
@@ -204,7 +180,7 @@ def test_methods_and_bases_of_each_program():
 
 def test_advanced_settings_in_every_program():
     # «Дополнительные настройки» — the keywords written here by hand from the manuals of ORCA 6,
-    # Gaussian 16, Psi4 1.7 and xtb 6; the defaults keep the files of 0.47.0 (the golden tests above), except the
+    # Psi4 1.7 and xtb 6; the defaults keep the files of 0.47.0 (the golden tests above), except the
     # 100 optimization cycles of 0.67.0
     adv = Calculation(
         'B3LYP', 'def2-SVP', 'Оптимизация + частоты', scf='verytight', grid='fine', no_ri=True, ts=True, opt_conv='tight',
@@ -218,20 +194,9 @@ def test_advanced_settings_in_every_program():
     td = orca_input(WATER, Calculation(task=TDDFT, states=25))
     assert '%tddft\n  nroots 25\nend\n' in td
     assert 'NBO' in orca_input(WATER, Calculation(population='nbo')).splitlines()[1]
-    # «NBO (Азимут)»: no NBO for the program, the mark for Spectrum; Gaussian prints its orbitals
+    # «NBO (Азимут)»: no NBO for the program, the mark for Spectrum
     here = orca_input(WATER, Calculation(population='nbo_azimuth')).splitlines()
     assert 'NBO' not in here[1].split() and here[2].startswith('# Azimuth: NBO')
-    from modules.sextant.inputs import gaussian_input
-
-    text = gaussian_input(WATER, Calculation(population='nbo_azimuth'))
-    assert 'Pop=Full GFInput' in text and '(Azimuth: NBO)' in text
-    g = inputs.gaussian_input(WATER, adv, (('B', (0, 1)),))
-    route = g.splitlines()[2]
-    assert route == ('#P B3LYP/def2SVP Opt=(TS,CalcFC,NoEigenTest,Tight,MaxCycles=150,ModRedundant) Freq SCF=VeryTight '
-                     'Integral=SuperFineGrid Pop=Hirshfeld Temperature=350 Pressure=2 %scf MaxIter 300 end')
-    assert 'Opt=(CalcFC,MaxCycles=100)' in inputs.gaussian_input(WATER, Calculation(task='Оптимизация', calc_hessian=True))
-    assert 'Opt=CalcFC ' in inputs.gaussian_input(WATER, Calculation(task='Оптимизация', calc_hessian=True, max_cycles=0))
-    assert 'TD(NStates=5)' in inputs.gaussian_input(WATER, Calculation(task=TDDFT, states=5))
     p = inputs.psi4_input(WATER, replace(adv, population='mulliken', extra="set print 2"))
     for line in ('scf_type pk', 'e_convergence 10', 'dft_radial_points 99', 'opt_type ts', 'full_hess_every 0',
                  'g_convergence gau_tight', 'geom_maxiter 150', 't 350', 'p 202650', 'molden_write true'):
@@ -260,7 +225,7 @@ def test_input_check():
     from modules.sextant.input_check import check
 
     checked = 0
-    for kind in ('orca', 'gaussian', 'psi4'):
+    for kind in ('orca', 'psi4'):
         for task in TASKS:
             for options in ({}, {'solvent': 'water'}, {'multiplicity': 3}, {'dispersion': 'D3BJ'},
                             {'orbitals': True, 'population': 'hirshfeld', 'max_cycles': 50, 'ts': True,
@@ -281,9 +246,7 @@ def test_input_check():
     assert first.line == broken.splitlines().index('* xyz 0 1') + 1 and '%geom' in first.text
     assert check('orca', orca.replace('H   0.00000000  0.75700000 -0.46900000', 'H 0.0 0.757'))[0].line == 8
     assert any('!' in p.text for p in check('orca', '* xyz 0 1\nO 0 0 0\n*\n'))
-    gaussian = inputs.gaussian_input(WATER, Calculation())
-    assert check('gaussian', gaussian.replace('0 1\n', '')) != []
-    assert check('gaussian', gaussian.replace('#P ', '')) and check('gaussian', gaussian.replace('0.75700000', 'x'))
+    assert check('gaussian', '%nproc=2\n') == []  # Gaussian is not written here any more: nothing to check
     psi4 = inputs.psi4_input(WATER, Calculation(task='Энергия'))
     assert check('psi4', psi4.replace("energy('b3lyp')", "energy('b3lyp'")) or check('psi4', psi4.rstrip()[:-1])
     assert check('psi4', psi4 + 'print(1\n')[0].text.startswith('Не закрыта скобка')
@@ -325,8 +288,7 @@ def test_rijcosx_for_orca():
 def test_relativistic_scf_help_tddft_options_and_excited_state_optimization():
     # the defaults give the files of 0.72 (the other tests); DKH, ZORA, X2C, SlowConv, AutoAux, NumFreq, TDA /
     # full TD-DFT, triplets and the optimization of an excited state. Oracles: the ORCA 6 manual (simple input keywords
-    # DKH, ZORA, X2C, SlowConv, VerySlowConv, AutoAux, NumFreq; %tddft nroots, tda, triplets, iroot), Gaussian 16
-    # (Integral=DKH2, SCF=XQC, Freq=Numer, TD(NStates,Root,50-50), TDA), Psi4 1.7 (tdscf_tda, tdscf_triplets,
+    # DKH, ZORA, X2C, SlowConv, VerySlowConv, AutoAux, NumFreq; %tddft nroots, tda, triplets, iroot), Psi4 1.7 (tdscf_tda, tdscf_triplets,
     # damping_percentage)
     from azimuth.core import EXCITED_OPT_TASK, TDDFT_TASK, read_xyz
 
@@ -345,13 +307,6 @@ def test_relativistic_scf_help_tddft_options_and_excited_state_optimization():
     excited = orca_input(water, Calculation(task=EXCITED_OPT_TASK, states=5, root=2, tddft_mode='tda'))
     assert excited.splitlines()[1].startswith('! LibXC(B3LYP) def2-SVP Opt ')  # the LibXC B3LYP
     assert '%tddft\n  nroots 5\n  tda true\n  iroot 2\nend\n' in excited and 'MaxIter 100' in excited
-    g = inputs.gaussian_input(water, Calculation(task=EXCITED_OPT_TASK, states=5, root=2, relativistic='DKH', slow_conv='SlowConv'))
-    route = g.splitlines()[2]
-    assert 'TD(NStates=5,Root=2) Opt=MaxCycles=100' in route and 'SCF=(Tight,XQC)' in route and 'Integral=DKH2' in route
-    assert 'TDA(NStates=10,50-50)' in inputs.gaussian_input(water, Calculation(task=TDDFT_TASK, tddft_mode='tda', triplets=True))
-    assert 'Freq=Numer' in inputs.gaussian_input(water, Calculation(num_freq=True)).splitlines()[2]
-    with pytest.raises(ValueError):
-        inputs.gaussian_input(water, Calculation(relativistic='ZORA'))
     p = inputs.psi4_input(water, Calculation(task=TDDFT_TASK, tddft_mode='tda', triplets=True, slow_conv='VerySlowConv'))
     assert 'tdscf_tda true' in p and 'tdscf_triplets also' in p and 'damping_percentage 40' in p
     assert "frequency('b3lyp', dertype='energy')" in inputs.psi4_input(water, Calculation(num_freq=True))
@@ -365,6 +320,15 @@ def test_relativistic_scf_help_tddft_options_and_excited_state_optimization():
         inputs.validate_xtb(water, Calculation(relativistic='DKH', task='Оптимизация'))
 
 
+# the Gaussian files Sextant wrote up to 0.357 for the water of test_settings_read_back_from_an_input_file (the routes
+# are still read — inputs.read_settings; Gaussian itself is no longer written, 0.358.0)
+_GJF = '%nprocshared=2\n%mem=2000MB\n#P {}\n\nH2O\n\n0 1\nO 0 0 0.117\nH 0.757 0 -0.469\nH -0.757 0 -0.469\n\n'
+GJF = {('B3LYP', 'Оптимизация + частоты'): _GJF.format('B3LYP/def2SVP Opt=MaxCycles=100 Freq SCF=Tight'),
+       ('PBE0', 'Энергия'): _GJF.format('PBE1PBE/def2TZVP EmpiricalDispersion=GD3BJ SCF=Tight'),
+       ('B3LYP', 'Спектр UV-Vis (TD-DFT)'): _GJF.format('B3LYP/def2SVP TD(NStates=10) SCF=Tight'),
+       ('B3LYP', 'Оптимизация'): _GJF.format('B3LYP/def2SVP Opt=MaxCycles=100 SCF=Tight')}
+
+
 def test_settings_read_back_from_an_input_file():
     # an input file opened in Sextant — its method, basis, task and dispersion as the files Sextant writes
     from azimuth.core import TDDFT_TASK, read_xyz
@@ -372,7 +336,7 @@ def test_settings_read_back_from_an_input_file():
     water = read_xyz('3\nwater\nO 0 0 0.117\nH 0.757 0 -0.469\nH -0.757 0 -0.469')
     for calc in (Calculation(), Calculation(method='PBE0', basis='def2-TZVP', task='Энергия', dispersion='D3BJ'),
                  Calculation(task=TDDFT_TASK), Calculation(task='Оптимизация')):
-        for kind, text in (('orca', orca_input(water, calc)), ('gaussian', inputs.gaussian_input(water, calc))):
+        for kind, text in (('orca', orca_input(water, calc)), ('gaussian', GJF[calc.method, calc.task])):
             found = inputs.read_settings(kind, text)
             assert (found['method'], found['basis'], found['task']) == (calc.method, calc.basis, calc.task), (kind, found)
             assert found.get('dispersion', '') == calc.dispersion
@@ -511,7 +475,7 @@ def _preview(kind, calc):
 def test_the_tasks_of_each_program_are_the_tasks_it_writes():
     from azimuth.core import TASKS
 
-    for kind in ('orca', 'gaussian', 'psi4', 'xtb', 'mopac'):
+    for kind in ('orca', 'psi4', 'xtb', 'mopac'):
         offered = inputs.tasks_for(kind)
         assert offered and set(offered) <= set(TASKS)
         for task in TASKS:
@@ -532,7 +496,7 @@ CHANGED = {'ts': True, 'opt_conv': 'tight', 'max_cycles': 37, 'calc_hessian': Tr
 def test_the_settings_under_a_task_are_the_ones_its_program_writes():
     # a setting shown for (program, task) changes the input; one not shown would change nothing (or is refused) —
     # so nothing in the form is a dead switch, and nothing the program writes is missing from it
-    for kind in ('orca', 'gaussian', 'psi4', 'xtb', 'mopac'):
+    for kind in ('orca', 'psi4', 'xtb', 'mopac'):
         for task in inputs.tasks_for(kind):
             shown = inputs.task_options(kind, task)
             base = _preview(kind, _calc(kind, task=task))
@@ -575,22 +539,20 @@ def test_excited_state_optimization_with_b3lyp_uses_libxc():
 
 
 def test_smd_d3_zero_and_stability():
-    # SMD (ORCA %cpcm smd, Gaussian SCRF=SMD), D3 with zero damping (ORCA D3ZERO, Gaussian GD3, Psi4 -d3zero),
-    # the stability analysis of an energy (ORCA STABPerform, Gaussian Stable=Opt) — and the files read back
+    # SMD (ORCA %cpcm smd), D3 with zero damping (ORCA D3ZERO, Psi4 -d3zero), the stability analysis of an energy
+    # (ORCA STABPerform) — and the files read back (a Gaussian route as Sextant wrote it up to 0.357 too)
     smd = Calculation(task='Энергия', solvent='water', solvent_model='smd', dispersion='D3ZERO', stability=True)
     text = orca_input(WATER, smd)
     assert text.splitlines()[1].split()[1:3] == ['B3LYP', 'D3ZERO'] and 'CPCM(Water)' in text.splitlines()[1]
     assert '%cpcm\n  smd true\n  SMDsolvent "Water"\nend' in text and 'STABPerform true' in text
     assert inputs.read_settings('orca', text)['dispersion'] == 'D3ZERO'
-    gjf = inputs.gaussian_input(WATER, smd)
-    route = gjf.splitlines()[[k for k, l in enumerate(gjf.splitlines()) if l.startswith('#')][0]]
-    assert 'EmpiricalDispersion=GD3 ' in route + ' ' and 'SCRF=(SMD,Solvent=Water)' in route and 'Stable=Opt' in route
-    assert inputs.read_settings('gaussian', gjf)['dispersion'] == 'D3ZERO'
+    gjf = _GJF.format('B3LYP/def2SVP EmpiricalDispersion=GD3 SCRF=(SMD,Solvent=Water) Stable=Opt SCF=Tight')
+    assert inputs.read_settings('gaussian', gjf)['dispersion'] == 'D3ZERO'  # as Sextant wrote it up to 0.357
     assert "energy('b3lyp-d3zero')" in inputs.psi4_input(WATER, replace(smd, solvent='', solvent_model='cpcm', stability=False))
     with pytest.raises(ValueError):
         Calculation(solvent_model='cosmo').validate_settings()
     opt = replace(smd, task='Оптимизация')  # the analysis is for an energy only
-    assert 'STABPerform' not in orca_input(WATER, opt) and 'Stable=Opt' not in inputs.gaussian_input(WATER, opt)
+    assert 'STABPerform' not in orca_input(WATER, opt)
 
 
 def test_task_settings_come_with_the_task():
@@ -602,7 +564,7 @@ def test_task_settings_come_with_the_task():
     assert set(advice.task_settings('Энергия')) <= set(Calculation.__dataclass_fields__)
 
 
-def test_relaxed_scan_of_orca_and_gaussian():
+def test_relaxed_scan_of_orca_and_gaussian_read_back():
     # the bond, angle or dihedral chosen among the constraints goes from its value to the end in equal steps. Oracles:
     # ORCA prints «Dihedral (9, 8, 3, 2): range= 0 .. 360 steps = 12» and 12 points 32.727° apart
     # (tests/data/orca_cclib/dvb_scan_relaxed_orca6.0.out) — the third number is the number of points, the atoms
@@ -617,9 +579,7 @@ def test_relaxed_scan_of_orca_and_gaussian():
     text = orca_input(WATER, calc, fixed)
     assert '  Scan\n    B 0 1 = 0.9573, 1.2000, 6\n  end\n' in text and '{ C 2 C }' in text
     assert '{ B 0 1 C }' not in text and '! B3LYP def2-SVP Opt TightSCF' in text
-    gaussian = inputs.gaussian_input(WATER, calc, fixed)
-    assert 'Opt=(MaxCycles=100,ModRedundant)' in gaussian
-    assert gaussian.rstrip().endswith('X 3 F\nB 1 2 S 5 0.0485')  # (1.2 − 0.9573) / 5
+    gaussian = _GJF.format('B3LYP/def2SVP Opt=(MaxCycles=100,ModRedundant) SCF=Tight') + 'X 3 F\nB 1 2 S 5 0.0485\n\n'
     for kind, written in (('orca', text), ('gaussian', gaussian)):
         assert inputs.read_settings(kind, written)['task'] == SCAN_TASK
     # an angle and a dihedral in degrees; the sign of the dihedral is ORCA's (its scan points, measured here)
@@ -635,7 +595,7 @@ def test_relaxed_scan_of_orca_and_gaussian():
                                     (replace(calc, scan_end=0.9573), fixed, 'совпадает')):
         with pytest.raises(ValueError, match=words):
             orca_input(WATER, bad, constraints)
-    assert SCAN_TASK in inputs.tasks_for('orca') and SCAN_TASK in inputs.tasks_for('gaussian')
+    assert SCAN_TASK in inputs.tasks_for('orca')
     assert all(SCAN_TASK not in inputs.tasks_for(kind) for kind in ('psi4', 'mopac'))
     assert SCAN_TASK in inputs.tasks_for('xtb')  # $scan в xcontrol
     assert inputs.task_options('orca', SCAN_TASK)[-7:] == ('scan_index', 'scan_end', 'scan_steps', 'scan2_index',
@@ -654,7 +614,7 @@ def test_orca_starts_from_the_orbitals_of_an_earlier_calculation():
     for bad in ('/x/earlier.out', 'a\nb.gbw', 5):
         with pytest.raises(ValueError, match='gbw'):
             orca_input(WATER, Calculation(guess=bad))
-    assert inputs.task_options('orca', 'Энергия')[-1] == 'guess' and 'guess' not in inputs.task_options('gaussian', 'Энергия')
+    assert inputs.task_options('orca', 'Энергия')[-1] == 'guess'
 
 
 def test_relativistic_basis_sets_of_orca():
@@ -677,7 +637,7 @@ def test_relativistic_basis_sets_of_orca():
 
 def test_heavy_elements():
     # a student's report — «Элементы тяжелее Kr не поддерживаются вообще» (Y, Bi, Ac, the lanthanides). def2
-    # with its ECP up to Rn (ORCA and Gaussian take it with the basis), SARC for the heavy atoms with DKH and ZORA, x2c
+    # with its ECP up to Rn (ORCA takes it with the basis), SARC for the heavy atoms with DKH and ZORA, x2c
     # up to Rn; refused where a program has no basis (oracle: the Atlas topic «Тяжёлые элементы», ORCA 6.1 manual 2.12)
     from azimuth.core import read_xyz
 
@@ -686,7 +646,6 @@ def test_heavy_elements():
     eucl2 = read_xyz('3\nEuCl2\nEu 0 0 0\nCl 0 0 2.6\nCl 0 0 -2.6')
     energy = lambda **k: Calculation(task='Энергия', **k)
     assert orca_input(ycl3, energy()).splitlines()[1] == '! B3LYP def2-SVP TightSCF'
-    assert inputs.gaussian_input(ycl3, energy()).splitlines()[2].startswith('#P B3LYP/def2SVP')
     assert '! B3LYP x2c-SVPall TightSCF X2C' in orca_input(ycl3, energy(relativistic='X2C'))
     zora = orca_input(auh, energy(relativistic='ZORA', basis='def2-TZVP'))
     assert '! B3LYP ZORA-def2-TZVP TightSCF SARC/J ZORA' in zora and '%basis\n  NewGTO Au "SARC-ZORA-TZVP" end\nend\n' in zora
@@ -699,8 +658,6 @@ def test_heavy_elements():
                            (auh, energy(relativistic='DKH', basis='cc-pVDZ'))):  # cc-pVnZ-DK: not for Au here
         with pytest.raises(ValueError):
             orca_input(molecule, calc)
-    with pytest.raises(ValueError, match='Gaussian'):
-        inputs.gaussian_input(auh, energy(relativistic='DKH'))
     assert 'PM7' in inputs.mopac_input(ycl3, energy(method='PM7'))
     with pytest.raises(ValueError, match='не параметризован'):
         inputs.mopac_input(ycl3, energy(method='AM1'))
@@ -708,8 +665,8 @@ def test_heavy_elements():
 
 def test_element_bases():
     # own basis sets of elements — ORCA %basis NewGTO (with NewECP def2-ECP for a heavy element under a basis
-    # that is not def2), Gaussian Gen (built-in names, «****»), Psi4 basis { assign }; oracles: the manuals of ORCA 6
-    # (%basis NewGTO/NewECP), Gaussian 16 (Gen, basis set input after the coordinates), Psi4 1.7 (basis blocks)
+    # that is not def2), Psi4 basis { assign }; oracles: the manuals of ORCA 6 (%basis NewGTO/NewECP), Psi4 1.7
+    # (basis blocks)
     from azimuth.core import element_basis_text, element_bases, read_xyz
 
     assert element_bases('fe: def2-tzvp,  Cl=def2-SVP\n') == {'Fe': 'def2-TZVP', 'Cl': 'def2-SVP'}
@@ -721,8 +678,6 @@ def test_element_bases():
     calc = Calculation(task='Энергия', basis='6-31G*', element_basis='Fe=def2-TZVP; Cl=def2-SVP', multiplicity=5)
     orca = orca_input(fecl2, calc)
     assert '! B3LYP 6-31G* TightSCF' in orca and '%basis\n  NewGTO Cl "def2-SVP" end\n  NewGTO Fe "def2-TZVP" end\nend\n' in orca
-    g = inputs.gaussian_input(fecl2, calc)
-    assert '#P B3LYP/Gen ' in g and g.endswith('\nCl 0\ndef2SVP\n****\nFe 0\ndef2TZVP\n****\n\n')
     p = inputs.psi4_input(fecl2, calc)
     assert 'basis {\n  assign 6-31g*\n  assign Cl def2-svp\n  assign Fe def2-tzvp\n}\n' in p and '  basis 6-31g*' not in p
     # an element absent from the molecule is ignored; the main basis no longer has to fit an element with its own
@@ -733,8 +688,6 @@ def test_element_bases():
         orca_input(yh2, Calculation(task='Энергия', basis='6-31G*', multiplicity=2))
     y = orca_input(yh2, Calculation(task='Энергия', basis='6-31G*', element_basis='Y=def2-TZVP', multiplicity=2))
     assert '  NewGTO Y "def2-TZVP" end\n  NewECP Y "def2-ECP" end\n' in y
-    with pytest.raises(ValueError, match='Gaussian'):
-        inputs.gaussian_input(yh2, Calculation(task='Энергия', element_basis='H=def2-TZVP', multiplicity=2))
     # with a Hamiltonian: the recontracted version for a light element, a heavy one keeps SARC
     auh = read_xyz('2\nAuH\nAu 0 0 0\nH 0 0 1.52')
     zora = orca_input(auh, Calculation(task='Энергия', relativistic='ZORA', element_basis='H=def2-TZVP'))
@@ -756,7 +709,7 @@ def test_advice_for_heavy_elements():
                                   relativistic=found.relativistic, multiplicity=8))  # the advice gives a valid input
     anion = advice.recommend(eucl2, 'Оптимизация', 'orca', -1, 7)
     assert anion.basis == 'def2-SVP' and 'диффузных версий DKH-def2 нет' in anion.text
-    assert 'выберите ORCA' in advice.recommend(eucl2, 'Энергия', 'gaussian', 0, 8).text
+    assert advice.recommend(eucl2, 'Энергия', 'gaussian', 0, 8) is None  # not a program of Sextant any more
     pt = advice.recommend(ptcl2, 'Оптимизация + частоты', 'orca', 0, 1)
     assert pt.method == 'TPSSh' and pt.relativistic == '' and 'псевдопотенциал' in pt.text
 

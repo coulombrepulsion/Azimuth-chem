@@ -23,14 +23,11 @@ def test_an_isotope_of_an_atom_gone_or_changed_is_left_out():
     assert isotope_masses('2 H 2.014102') == {1: 2.014102}  # without the structure: as written
 
 
-def test_heavy_water_for_gaussian_and_psi4():
-    from modules.sextant.inputs import gaussian_input, psi4_input
+def test_heavy_water_for_psi4():
+    from modules.sextant.inputs import psi4_input
 
     calc = replace(Calculation(), isotopes='2 H 2.014102')
-    lines = gaussian_input(WATER, calc).splitlines()
-    assert any(l.startswith('H(Iso=2) ') for l in lines) and sum(l.startswith('H ') for l in lines) == 1
     assert any(l.startswith('H@2.014102 ') for l in psi4_input(WATER, calc).splitlines())
-
 
 
 def test_every_stable_isotope_and_a_mass_of_ones_own():

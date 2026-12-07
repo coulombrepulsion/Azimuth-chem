@@ -38,11 +38,11 @@ def test_the_steps_and_the_hessian_are_the_settings_of_the_task():
 
 def test_only_orca_is_offered_the_task():
     assert IRC_TASK in inputs.tasks_for('orca')
-    for kind in ('gaussian', 'psi4', 'xtb', 'mopac', 'gamess', 'nwchem'):
+    for kind in ('psi4', 'xtb', 'mopac', 'gamess', 'nwchem'):
         assert IRC_TASK not in inputs.tasks_for(kind), kind
         assert inputs.task_options(kind, IRC_TASK) == ()
     with pytest.raises(ValueError, match='IRC'):
-        inputs.input_files('gaussian', TS, Calculation(task=IRC_TASK))
+        inputs.input_files('psi4', TS, Calculation(task=IRC_TASK))
 
 
 def test_an_orca_input_with_irc_is_read_back_as_the_task():

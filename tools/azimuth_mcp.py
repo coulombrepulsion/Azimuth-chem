@@ -52,7 +52,8 @@ SETTINGS = {
                    '"Оптимизация + частоты", "charge": 0, "multiplicity": 1, "cores": 4, "memory_mb": 1000, '
                    '"solvent": "water", "dispersion": "D3BJ"}; tasks, methods and bases — azimuth_options.',
 }
-PROGRAM = {'type': 'string', 'enum': ['orca', 'gaussian', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem']}
+# the programs of calculation (inputs.KINDS): Gaussian no more (0.358.0) — its outputs are still read (azimuth_result)
+PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem']}
 CRYSTAL_PROGRAM = {'type': 'string', 'enum': ['qe', 'cp2k'], 'description': 'qe — Quantum ESPRESSO, cp2k — CP2K.'}
 CRYSTAL = {
     'type': 'object',

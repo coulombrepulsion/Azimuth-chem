@@ -60,7 +60,7 @@ def main():
     window.dirty = False
     window.load_molecule(read_xyz(EXAMPLES['Вода · H₂O']))
     window.navigate(1)
-    for kind in ('orca', 'gaussian', 'psi4', 'xtb', 'mopac'):
+    for kind in ('orca', 'psi4', 'xtb', 'mopac'):
         window.program.setCurrentIndex(window.program.findData(kind))
         settle(app)
         for i in range(window.task.count()):

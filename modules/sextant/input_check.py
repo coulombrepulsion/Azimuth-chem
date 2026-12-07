@@ -12,22 +12,20 @@ HEADER
     ORCA: «! keywords» lines; «%block … end» blocks (one line «%pal nprocs 4 end» or several; the sub-blocks
     Constraints, Scan, Modify_Internal, Coords of %geom close with their own «end»); «%maxcore N», «%moinp "f"»,
     «%base "f"», «%id "s"» take one value and no «end»; the geometry «* xyz q m … *» («* int», «* gzmt» likewise) or
-    one line «* xyzfile q m file» (gzmtfile, pdbfile). Gaussian: Link 0 lines «%…», the route «# …» up to a blank
-    line, the title up to a blank line, «charge multiplicity» (pairs for fragments), the atoms up to a blank line.
-    Psi4: Python with the psithon lines «memory», «set», «unset» and the blocks «molecule {…}», «set {…}»,
+    one line «* xyzfile q m file» (gzmtfile, pdbfile). Psi4: Python with the psithon lines «memory», «set», «unset» and the blocks «molecule {…}», «set {…}»,
     «basis {…}», «pcm = {…}»; after those are blanked the rest must compile as Python.
 §2 ALGORITHM
-    A pass over the lines with the comments removed (ORCA, Psi4: «#» to the end of the line; Gaussian: «!»), a
-    small state machine (outside / block / geometry) for ORCA, the sections in order for Gaussian, a bracket stack
+    A pass over the lines with the comments removed (ORCA, Psi4: «#» to the end of the line), a
+    small state machine (outside / block / geometry) for ORCA, a bracket stack
     and compile() for Psi4.
 §3 APPLICATIONS
     modules/sextant/workspace.py (run_calculation, the edited input).
 §4 SPECIFICATION
     check(kind, text) -> list[Problem]; Problem(line: 1-based or 0 for the whole file, text: str).
-    kind in 'orca', 'gaussian', 'psi4'; other kinds: [] (their preview is not edited).
+    kind in 'orca', 'psi4'; other kinds: [] (Gaussian no more — 0.358.0) (their preview is not edited).
 §5 PROCEDURES - below.
 §6 NOTES
-    ASSUMPTION: from memory of the ORCA 6, Gaussian 16 and Psi4 1.7 manuals, not checked against the programs.
+    ASSUMPTION: from memory of the ORCA 6 and Psi4 1.7 manuals, not checked against the programs.
 §7 TEST CASES tests/sextant/test_inputs.py::test_input_check.
 §8' ROBUSTNESS
     Never raises on any text; the files Azimuth writes itself give no problems (the test checks every task).
@@ -60,8 +58,6 @@ def check(kind, text):
     try:
         if kind == 'orca':
             return check_orca(text)
-        if kind == 'gaussian':
-            return check_gaussian(text)
         if kind == 'psi4':
             return check_psi4(text)
     except Exception as exc:  # noqa: BLE001 — the check must never stop the run itself
@@ -155,56 +151,6 @@ def check_orca(text):
         problems.append(Problem(0, tr('Нет строки ключевых слов «! метод базис задача».')))
     if not geometries:
         problems.append(Problem(0, tr('Нет координат: «* xyz заряд мультиплетность» … «*».')))
-    return problems
-
-
-def check_gaussian(text):
-    problems = []
-    lines = [raw.split('!', 1)[0].rstrip() for raw in text.splitlines()]
-    n = 0
-    while n < len(lines) and not lines[n].strip():
-        n += 1
-    while n < len(lines) and lines[n].lstrip().startswith('%'):  # Link 0
-        if '=' not in lines[n] and lines[n].strip().lower() not in ('%nosave', '%save'):
-            problems.append(Problem(n + 1, tr('Строка Link 0: «%имя=значение» (например, %mem=2000MB).')))
-        n += 1
-    if n >= len(lines) or not lines[n].lstrip().startswith('#'):
-        return problems + [Problem(n + 1 if n < len(lines) else 0, tr('Нет строки маршрута «# метод/базис задача».'))]
-    route_line = n + 1
-    route = []
-    while n < len(lines) and lines[n].strip():
-        route.append(lines[n])
-        n += 1
-    if ' '.join(route).strip() in ('#', '#P', '#p', '#N', '#n', '#T', '#t'):
-        problems.append(Problem(route_line, tr('В строке маршрута нет метода и задачи.')))
-    if ' '.join(route).count('(') != ' '.join(route).count(')'):
-        problems.append(Problem(route_line, tr('В строке маршрута не закрыта скобка.')))
-    n += 1  # the blank line
-    title = n
-    while n < len(lines) and lines[n].strip():
-        n += 1
-    if n == title:
-        problems.append(Problem(title + 1, tr('После маршрута и пустой строки нужна строка названия.')))
-    n += 1
-    if n >= len(lines) or not lines[n].strip():
-        return problems + [Problem(n + 1 if n < len(lines) else 0, tr('Нет строки «заряд мультиплетность» после названия и пустой строки.'))]
-    state = lines[n].replace(',', ' ').split()
-    if len(state) < 2 or len(state) % 2 or not all(_INT.match(t) for t in state):
-        problems.append(Problem(n + 1, tr('Строка «заряд мультиплетность»: два целых числа (или пары для фрагментов).')))
-    elif int(state[1]) < 1:
-        problems.append(Problem(n + 1, tr('Мультиплетность — целое число от 1.')))
-    n += 1
-    atoms = 0
-    while n < len(lines) and lines[n].strip():
-        tokens = lines[n].replace(',', ' ').split()
-        cartesian = len(tokens) >= 4 and all(_number(t) for t in tokens[-3:])
-        zmatrix = len(tokens) in (1, 3, 5, 7) or (len(tokens) == 8 and _INT.match(tokens[-1]))
-        if not _SYMBOL.match(tokens[0].split('(')[0]) or not (cartesian or zmatrix):
-            problems.append(Problem(n + 1, tr('Строка атома: символ и три числа x y z.')))
-        atoms += 1
-        n += 1
-    if not atoms:
-        problems.append(Problem(n + 1 if n < len(lines) else 0, tr('Нет атомов после строки «заряд мультиплетность».')))
     return problems
 
 

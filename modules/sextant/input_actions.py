@@ -15,9 +15,9 @@ from azimuth.i18n import combo_key, set_combo_key, tr
 from modules.sextant import advice, input_check, inputs, runner
 from modules.sextant.inputs import NAMES
 
-CONSTRAINT_PLACE = {'orca': 'блок %geom', 'gaussian': 'Opt=ModRedundant', 'psi4': 'set optking', 'xtb': 'файл xcontrol',
+CONSTRAINT_PLACE = {'orca': 'блок %geom', 'psi4': 'set optking', 'xtb': 'файл xcontrol',
                     'mopac': 'флаги оптимизации атомов', 'gamess': '—', 'nwchem': '—'}
-SAVE = {'orca': ('ORCA (*.inp)', 'calculation.inp'), 'gaussian': ('Gaussian (*.gjf *.com)', 'calculation.gjf'),
+SAVE = {'orca': ('ORCA (*.inp)', 'calculation.inp'),
         'psi4': ('Psi4 (*.dat *.in)', 'input.dat'), 'xtb': ('XYZ (*.xyz)', 'molecule.xyz'),
         'mopac': ('MOPAC (*.mop)', 'calculation.mop'), 'gamess': ('GAMESS (*.inp)', 'calculation.inp'),
         'nwchem': ('NWChem (*.nw)', 'calculation.nw')}
@@ -223,7 +223,8 @@ class InputTool:
     def open_input_file(self, path=None):
         """The molecule, charge and multiplicity of the file into the tab, the program, method, basis, task and
         dispersion that are read back (inputs.read_settings), and the file itself as the edited input — it is run as it
-        is. Returns the program or None."""
+        is. A Gaussian input: its molecule and settings into ORCA, its text not kept (0.358.0). Returns the program or
+        None."""
         from modules.compass.chemistry import formats
 
         if path is None:
@@ -243,7 +244,8 @@ class InputTool:
         if self.w.has('confirm_replace') and not self.w.confirm_replace():
             return None
         self.w.load_molecule(replace(molecule, title=molecule.title or Path(path).stem))
-        self.w.program.setCurrentIndex(max(0, self.w.program.findData(kind)))
+        # a Gaussian input (0.358.0: Gaussian is no longer run here) — its molecule and settings go to ORCA
+        self.w.program.setCurrentIndex(max(0, self.w.program.findData('orca' if kind == 'gaussian' else kind)))
         found = inputs.read_settings(kind, text)
         for combo, key in ((self.w.method, 'method'), (self.w.basis, 'basis')):
             index = combo.findData(found.get(key))
@@ -267,6 +269,10 @@ class InputTool:
         if self.w.has('navigate'):
             self.w.navigate(1)
         self.refresh_input()
+        if kind == 'gaussian':
+            self.w.notify(tr('Gaussian в «Азимуте» больше не запускается: молекула и настройки из {} перенесены в '
+                             'ORCA.').format(Path(path).name), 9000)
+            return 'orca'
         self.restore_input_edit((text.rstrip('\n') + '\n', getattr(self.w, '_generated', None) or ''))
         self.w.notify(tr(f'Открыт {Path(path).name}: будет запущен этот файл; «Собрать файл заново по настройкам» — '
                        'собранный из настроек.'), 9000)

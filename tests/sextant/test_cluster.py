@@ -218,10 +218,7 @@ def test_programs_found_on_the_server():
     assert cluster.find_on_server(r, 'xtb') == '/home/user/miniconda3/bin/xtb'
     assert cluster.find_on_server(r, 'psi4') == 'модуль prog/psi4-1.9'
     assert cluster.find_on_server(r, 'orca') == 'модуль orca-6.1.1'  # SERV3: the module of `module -t avail`
-    assert cluster.find_on_server(r, 'gaussian') is None
-    assert cluster.find_on_server(r, 'gaussian', 'module load g16') == 'строки окружения профиля'
     assert cluster.find_on_server(cluster.parse_probe(SERV2), 'orca') == '/opt/orca6/orca'
-    assert cluster.find_on_server(cluster.parse_probe('@prog g16 /opt/g16/g16'), 'gaussian') == '/opt/g16/g16'
 
 
 def test_mopac_on_the_server():

@@ -1,31 +1,29 @@
-"""Run ORCA, Gaussian, Psi4 or xtb from Sextant: find the program, prepare a job folder, start, watch, stop.
+"""Run ORCA, Psi4, xtb and the other programs of Sextant: find the program, prepare a job folder, start, watch, stop.
+Gaussian is no longer run (0.358.0); its outputs in old job folders are still read (progress, finished_normally).
 
 §1 THEORY
     A calculation is a separate program that reads input files in a working folder and writes its output
     there. ORCA reads one input file (the name is its only argument) and prints the output to stdout; for
     more than one process it starts its parts through Open MPI's mpirun, which must be found in PATH, and it
-    must be called by its full path. Gaussian (g16 or g09) reads input.gjf and writes input.log next to it;
-    it needs g16root (the folder above the program folder), GAUSS_EXEDIR and a scratch folder GAUSS_SCRDIR.
-    Psi4 reads input.dat and writes the output file named after it (-n: threads). xtb (GFN2-xTB) reads an
+    must be called by its full path. Psi4 reads input.dat and writes the output file named after it (-n: threads). xtb (GFN2-xTB) reads an
     XYZ file and options, prints to stdout and writes xtbopt.xyz, xtbopt.log, g98.out, charges, wbo. The
     input files themselves: modules/sextant/inputs.py. Programs started from the macOS Finder see only the
     system PATH (/usr/bin:/bin:/usr/sbin:/sbin), so Homebrew, conda and the program folders are searched.
 §2 ALGORITHM
     find_program: the configured path (when it is a program of that kind), then PATH, then the usual
     install folders (newest-looking name first). A file is ORCA only when an orca_* program lies next to it
-    (on Linux /usr/bin/orca is the GNOME screen reader), Gaussian only when l1.exe lies next to it.
+    (on Linux /usr/bin/orca is the GNOME screen reader).
     prepare: a new folder <root>/<date>_<time>_<formula>_<program> (suffix -2, -3 … if taken) with the
     input files; the environment adds the program's folder, mpirun's folder and the usual folders to PATH,
-    the program's folder to (DY)LD_LIBRARY_PATH (ORCA, Gaussian), OMP_NUM_THREADS = processes, for xtb
-    OMP_STACKSIZE = 1G (its documentation asks for a large OpenMP stack), for Gaussian g16root,
-    GAUSS_EXEDIR = <folder>/bsd:<folder>, GAUSS_SCRDIR = the job folder, for Psi4 PSI_SCRATCH = the job
+    the program's folder to (DY)LD_LIBRARY_PATH (ORCA), OMP_NUM_THREADS = processes, for xtb
+    OMP_STACKSIZE = 1G (its documentation asks for a large OpenMP stack), for Psi4 PSI_SCRATCH = the job
     folder. ORCA on several processes: macOS (System Integrity Protection) removes every DYLD_*
     variable when ORCA starts mpirun through /bin/sh, and orca_startup_mpi then cannot load libmpi.40.dylib
     («Library not loaded», signal 6 in Startup); mpi_wrapper() writes a small mpirun into
     <job>/.azimuth-mpi (first in PATH after the ORCA folder) that sets (DY)LD_LIBRARY_PATH again from
     AZIMUTH_(DY)LD_LIBRARY_PATH (not removed) and executes the real mpirun. Job: subprocess.Popen in its own session
     (process group), stdout and stderr into the stdout
-    file (ORCA, xtb: that is the output; Gaussian, Psi4: <program>.stdout, the output is their own file);
+    file (ORCA, xtb: that is the output; Psi4: <program>.stdout, the output is its own file);
     poll() is called by a timer of the window; stop() sends SIGTERM to the whole group (ORCA's mpirun and
     its parts too), SIGKILL after 3 s. progress(): optimization cycles and the last energy (ORCA:
     «GEOMETRY OPTIMIZATION CYCLE», «FINAL SINGLE POINT ENERGY»; Gaussian: «Step number», «SCF Done:
@@ -52,8 +50,7 @@
     xtb_arguments, xcontrol, xtb_preview, validate_xtb — from inputs.py (kept here for the callers of 0.36.0).
 §5 PROCEDURES - below.
 §6 NOTES
-    ASSUMPTION: the options follow the manuals of xtb 6, Gaussian 16 (g16root/GAUSS_EXEDIR as set by
-    g16.profile) and Psi4 1.7 (psi4 input output -n); ORCA ≥ 5 is assumed. The real programs were not run
+    ASSUMPTION: the options follow the manuals of xtb 6 and Psi4 1.7 (psi4 input output -n); ORCA ≥ 5 is assumed. The real programs were not run
     in the tests (not installed there); fake programs print their output.
 §7 TESTS
     tests/sextant/test_runner.py; tests/test_gui.py::test_sextant_runs_a_program.
@@ -100,7 +97,7 @@ STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'xtb':
           'mopac': '{}.stdout', 'gamess': '{}.log', 'nwchem': '{}.out'}  # MOPAC writes <name>.out itself
 # GAMESS is started by its script rungms (ASSUMPTION: «rungms JOB VERNO NCPUS» of the GAMESS distribution,
 # JOB without .inp; the script is set up for its own computer); NWChem — the program nwchem
-PROGRAM_NAMES = {'orca': ('orca',), 'gaussian': ('g16', 'g09'), 'psi4': ('psi4',), 'xtb': ('xtb',), 'crest': ('crest',),
+PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'xtb': ('xtb',), 'crest': ('crest',),
                  'mopac': ('mopac', 'MOPAC2016.exe'), 'gamess': ('rungms',), 'nwchem': ('nwchem',)}
 SYSTEM_BIN = ('/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin', '/usr/bin', '/bin')
 CONDA = ('miniconda3', 'miniforge3', 'mambaforge', 'anaconda3', 'opt/miniconda3', 'opt/anaconda3', 'micromamba')
@@ -124,16 +121,9 @@ def _is_orca(path):
     return _executable(p) and any(p.parent.glob('orca_*'))
 
 
-def _is_gaussian(path):
-    p = Path(path)
-    return _executable(p) and (p.parent / 'l1.exe').exists()
-
-
 def _is_kind(kind, path):
     if kind == 'orca':
         return _is_orca(path)
-    if kind == 'gaussian':
-        return _is_gaussian(path)
     return _executable(path)
 
 
@@ -170,13 +160,6 @@ def _search_dirs(kind, home, system=True):
         for base in (outside[:1] + (home / 'Applications', home) + outside[1:]):
             for d in _named(base, ('orca',)):
                 dirs += [d, d / 'bin']
-    elif kind == 'gaussian':
-        for variable in ('g16root', 'g09root'):
-            if os.environ.get(variable):
-                dirs += [Path(os.environ[variable]) / 'g16', Path(os.environ[variable]) / 'g09']
-        for base in (home, home / 'Applications') + outside:
-            for d in _named(base, ('g16', 'g09', 'gaussian')):
-                dirs += [d, d / 'g16', d / 'g09']
     else:
         if kind == 'nwchem' and system:  # «Установить программы для расчёта» puts it into .tools/nwchem
             from modules.sextant.install_tools import nwchem_prefix, tool_roots
@@ -228,8 +211,6 @@ def check_program(kind, path):
         raise ValueError(tr('Этот файл нельзя запустить как программу.'))
     if kind == 'orca' and not _is_orca(p):
         raise ValueError(tr('Это не ORCA: рядом нет её частей (файлов orca_*). Укажите файл orca в папке ORCA.'))
-    if kind == 'gaussian' and not _is_gaussian(p):
-        raise ValueError(tr('Это не Gaussian: рядом нет её частей (l1.exe и других). Укажите g16 или g09 в папке Gaussian.'))
     return p
 
 
@@ -432,12 +413,12 @@ def environment(program, kind, cores, mpirun=None, base=None, folder=None):
     library = 'DYLD_LIBRARY_PATH' if sys.platform == 'darwin' else 'LD_LIBRARY_PATH'
     if kind == 'crest':  # CREST calls xtb: the folder of an xtb found next to it or in PATH
         env['OMP_STACKSIZE'] = '1G'
-    if kind in ('orca', 'gaussian'):
+    if kind == 'orca':
         env[library] = os.pathsep.join(filter(None, (str(here), env.get(library, ''))))
     if mpirun:  # ORCA loads libmpi from the folder of mpirun; a conda Open MPI needs OPAL_PREFIX
         mpi_root = Path(mpirun).parent.parent
         parts = [p for p in env.get(library, '').split(os.pathsep) if p]
-        parts.insert(1 if kind in ('orca', 'gaussian') else 0, str(mpi_root / 'lib'))  # after the program's own
+        parts.insert(1 if kind == 'orca' else 0, str(mpi_root / 'lib'))  # after the program's own
         env[library] = os.pathsep.join(parts)
         if (mpi_root / 'conda-meta').is_dir():
             env['OPAL_PREFIX'] = str(mpi_root)
@@ -445,11 +426,6 @@ def environment(program, kind, cores, mpirun=None, base=None, folder=None):
     if kind == 'xtb':
         env['OMP_STACKSIZE'] = '1G'
         env['OMP_MAX_ACTIVE_LEVELS'] = '1'
-    if kind == 'gaussian':
-        env['g16root' if Path(program).name.startswith('g16') else 'g09root'] = str(here.parent)
-        env['GAUSS_EXEDIR'] = os.pathsep.join((str(here / 'bsd'), str(here)))
-        if folder is not None:
-            env['GAUSS_SCRDIR'] = str(folder)
     if kind == 'psi4' and folder is not None:
         env['PSI_SCRATCH'] = str(folder)
     if kind == 'nwchem':  # a NWChem of conda-forge: its own MPI and basis library without activating its environment
@@ -510,17 +486,16 @@ def mpi_wrapper(folder, mpirun, env):
 def prepare(kind, program, molecule, calculation, constraints, root, now=None, mpirun=None, neb=None, quick=False,
             text=None, crest=None):
     """Check everything, then create the job folder with its input; returns what Job starts. text: the
-    input file as edited by hand in Sextant (ORCA, Gaussian, Psi4) — written instead of the generated one."""
+    input file as edited by hand in Sextant (ORCA, Psi4 …) — written instead of the generated one."""
     if kind not in KINDS:
         raise ValueError(kind)
     program = check_program(kind, program)
     files = input_files(kind, molecule, calculation, constraints, neb)  # validates
-    if text is not None and kind in ('orca', 'gaussian', 'psi4', 'mopac', 'gamess', 'nwchem'):  # MOPAC too
+    if text is not None and kind in ('orca', 'psi4', 'mopac', 'gamess', 'nwchem'):  # MOPAC too
         if not text.strip():
             raise ValueError(tr('Входной файл пуст.'))
         main = next(iter(files))
-        # Gaussian ends the molecule with a blank line; every program reads a last line only with its newline
-        files[main] = text.rstrip('\n') + ('\n\n' if kind == 'gaussian' else '\n')
+        files[main] = text.rstrip('\n') + '\n'  # every program reads a last line only with its newline
     if kind == 'orca' and calculation.cores > 1 and mpirun is None:
         if os.name == 'nt':  # on Windows ORCA works with Microsoft MPI, not Open MPI
             raise ValueError(tr('Для нескольких процессов ORCA на Windows нужен Microsoft MPI (mpiexec.exe), он не найден. '
@@ -538,12 +513,10 @@ def prepare(kind, program, molecule, calculation, constraints, root, now=None, m
     for name, text in files.items():
         (folder / name).write_text(text, encoding='utf-8')
     copy_start_orbitals(guess, folder)
-    main = next(iter(files))  # <base>.inp / .gjf / .dat / .xyz
+    main = next(iter(files))  # <base>.inp / .dat / .xyz …
     base = Path(main).stem
     if kind == 'orca':
         command = (str(program.resolve()), main)
-    elif kind == 'gaussian':
-        command = (str(program), main)
     elif kind == 'psi4':
         command = (str(program), main, OUTPUT['psi4'].format(base), '-n', str(calculation.cores))
     elif kind == 'crest':

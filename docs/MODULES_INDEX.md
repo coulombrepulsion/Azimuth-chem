@@ -416,7 +416,7 @@
 - `modules/sextant/input_actions.py` — InputTool (window.input_tool, a part of the window; was the mixin InputActions of SextantWorkspace, split from it on 2026-11-08): the input file of Sextant — the preview made from the settings, its own edit and the check of it (input_che…
 - `modules/sextant/input_blocks.py` — «Правка → Вставить блок» of Sextant (2026-11-21 the blocks of an input written by hand most often, put where the program expects them).
 - `modules/sextant/input_check.py` — Sextant: a check of an input file edited by hand before it is run.
-- `modules/sextant/inputs.py` — Input files of Gaussian, Psi4 and xtb for the Sextant settings (ORCA: azimuth.core.orca_input).
+- `modules/sextant/inputs.py` — Input files of Psi4 and xtb for the Sextant settings (ORCA: azimuth.core.orca_input). Gaussian is no longer written (0.358.0: its outputs are read, not its calculations run); the Gaussian route of an output is still read (read_settings).
 - `modules/sextant/inputs_more.py` — Input files of GAMESS (US) and NWChem for the Sextant settings. §1 PURPOSE     Spectrum reads the outputs of GAMESS (US) / Firefly and NWChem; Sextant wrote no inputs for them. Here the     same calculation as for ORCA and Gaussian is wr…
 - `modules/sextant/install_actions.py` — InstallTool: «Установить программы для расчёта» (and, 0.357.0, the bin of a program Azimuth installed: removed by the same script, install_tools --remove) — the question of Quill, the installation of Open MPI (MS-MPI), xtb, CREST and MOP…
 - `modules/sextant/install_tools.py` — Install the calculation tools: Open MPI 4.1 (parallel ORCA), xtb, CREST from conda-forge.
@@ -439,7 +439,7 @@
 - `modules/sextant/remote_prepare.py` — Sextant: the folder of a calculation for a SLURM server, before it is sent (modules/sextant/remote_job.py sends and watches it).
 - `modules/sextant/run_actions.py` — RunTool (window.run_tool, a part of the window with a PORT): running a calculation of Sextant — where it runs (this computer or a server), the program found or chosen, the folder of the calculations, the start, the progress, the end and …
 - `modules/sextant/run_card.py` — The card «Запуск расчёта» of Sextant under the molecule: where the calculation runs (this computer or a server), the start and the stop, the job window. A method of SextantWorkspace (self is the window).
-- `modules/sextant/runner.py` — Run ORCA, Gaussian, Psi4 or xtb from Sextant: find the program, prepare a job folder, start, watch, stop.
+- `modules/sextant/runner.py` — Run ORCA, Psi4, xtb and the other programs of Sextant: find the program, prepare a job folder, start, watch, stop. Gaussian is no longer run (0.358.0); its outputs in old job folders are still read (progress, finished_normally).
 - `modules/sextant/runner_diagnosis.py` — What the output of a running or finished calculation says (moved from modules/sextant/runner.py, 0.315.1 — the split of large files): the optimization cycles and the last energy (progress), the stages passed (MILESTONES, milestones, Outp…
 - `modules/sextant/server_access.py` — Sextant: opening a server for a calculation — the password, the VPN and what the server has now.
 - `modules/sextant/server_browser.py` — Sextant: «Файлы на сервере» — a two-pane file manager, this computer and the server, as Total Commander.

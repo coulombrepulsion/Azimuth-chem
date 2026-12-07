@@ -162,10 +162,10 @@ def probe_command(folder, partition='', search=False):
         # the programs of Sextant on the server — in PATH or as modules
         # and MOPAC (mopac, MOPAC2016.exe)
         # and pw.x of Quantum ESPRESSO
-        'for p in orca g16 g09 psi4 xtb crest mopac MOPAC2016.exe pw.x cp2k.psmp cp2k.popt cp2k.ssmp cp2k; do '
+        'for p in orca psi4 xtb crest mopac MOPAC2016.exe pw.x cp2k.psmp cp2k.popt cp2k.ssmp cp2k; do '
         'x=$(command -v $p 2>/dev/null) && echo "@prog $p $x"; '
         'done',
-        'type module >/dev/null 2>&1 && module -t avail 2>&1 | grep -iE "orca|gaussian|g16|g09|psi4|xtb|crest|mopac|espresso|^qe[-/]|cp2k" '
+        'type module >/dev/null 2>&1 && module -t avail 2>&1 | grep -iE "orca|psi4|xtb|crest|mopac|espresso|^qe[-/]|cp2k" '
         '| sed "s/^/@progmodule /"',
     ]
     if search:
@@ -285,10 +285,10 @@ def parse_probe(text):
 
 
 # where a program of Sextant is on the server (the names of its files and modules)
-PROGRAM_FILES = {'orca': ('orca',), 'gaussian': ('g16', 'g09'), 'psi4': ('psi4',), 'xtb': ('xtb',), 'crest': ('crest',),
+PROGRAM_FILES = {'orca': ('orca',), 'psi4': ('psi4',), 'xtb': ('xtb',), 'crest': ('crest',),
                  'mopac': ('mopac', 'MOPAC2016.exe'), 'qe': ('pw.x',),  # Quantum ESPRESSO
                  'cp2k': ('cp2k.psmp', 'cp2k.popt', 'cp2k.ssmp', 'cp2k')}
-PROGRAM_MODULES = {'orca': ('orca',), 'gaussian': ('gaussian', 'g16', 'g09'), 'psi4': ('psi4',), 'xtb': ('xtb',),
+PROGRAM_MODULES = {'orca': ('orca',), 'psi4': ('psi4',), 'xtb': ('xtb',),
                    'crest': ('crest',), 'mopac': ('mopac',), 'qe': ('espresso', 'qe/', 'qe-'), 'cp2k': ('cp2k',)}
 
 

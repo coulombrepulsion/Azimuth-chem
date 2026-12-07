@@ -488,9 +488,9 @@ class SextantWorkspace:
         return open_handbook(self, 'solvents')
 
     def update_solvent_model(self):
-        """The model is shown for ORCA and Gaussian and only with a solvent."""
+        """The model is shown for ORCA and only with a solvent."""
         if hasattr(self, 'solvent_model'):
-            self.solvent_model.setVisible(self.program_kind() in ('orca', 'gaussian') and bool(self.solvent.currentData()))
+            self.solvent_model.setVisible(self.program_kind() == 'orca' and bool(self.solvent.currentData()))
             # COSMO-RS — ORCA 6 only («! COSMORS»)
             cosmors = self.solvent_model.model().item(self.solvent_model.findData('cosmors'))
             cosmors.setEnabled(self.program_kind() == 'orca')
@@ -840,7 +840,7 @@ class SextantWorkspace:
             self.raman.setEnabled(kind == 'orca')
             self.couplings.setEnabled(kind == 'orca')
             self.polar.setEnabled(kind == 'orca')
-            self.relativistic.setEnabled(kind in ('orca', 'gaussian'))
+            self.relativistic.setEnabled(kind == 'orca')
             self.slow_conv.setEnabled(kind not in ('xtb', 'mopac'))
             for item in (self.tddft_mode, self.triplets, self.root, self.num_freq):
                 item.setEnabled(kind not in ('xtb', 'mopac'))  # nor in MOPAC

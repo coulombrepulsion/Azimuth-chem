@@ -191,7 +191,9 @@ def test_the_options_say_what_is_outside_the_beta():
     from azimuth import headless
 
     assert headless.options('orca')['checked'] and headless.options('psi4')['checked']
-    assert not headless.options('gaussian')['checked'] and not headless.options('gamess')['checked']
+    assert not headless.options('gamess')['checked']
+    with pytest.raises(ValueError, match='unknown program'):
+        headless.options('gaussian')  # outputs only since 0.358.0
 
 
 def test_a_calculation_from_here_has_the_dispersion_of_a_new_window():

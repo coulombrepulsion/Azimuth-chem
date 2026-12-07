@@ -62,7 +62,7 @@ from azimuth.i18n import tr
 from modules.spectrum.analysis import contacts, density
 from modules.spectrum.wavefunction import field_tables
 
-KINDS = ('orca', 'gaussian', 'psi4', 'xtb')  # the programs whose queues leave a file of orbitals
+KINDS = ('orca', 'psi4', 'xtb')  # the programs whose queues leave a file of orbitals (Gaussian no more — 0.358.0)
 PATTERNS = ('*.molden.input', '*.molden', '*.fchk', '*.fch')
 NAMED = ('coordination', 'ionic', 'metal', 'hydrogen', 'halogen', 'chalcogen', 'pnictogen', 'tetrel', 'vdw')
 

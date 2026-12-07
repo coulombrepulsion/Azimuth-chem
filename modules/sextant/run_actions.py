@@ -310,7 +310,7 @@ class RunTool:
         if not path:
             return None
         if not runner.latin_path(path):
-            self.w.notify(tr('Выберите папку с латинскими буквами в пути: ORCA, xtb и Gaussian на Windows не открывают '
+            self.w.notify(tr('Выберите папку с латинскими буквами в пути: ORCA и xtb на Windows не открывают '
                            'файлы в папке ') + str(path), 12000)
             return None
         self.w.preferences.setValue('jobs_folder', str(path))

@@ -37,7 +37,7 @@ def test_resources():
 
 
 def test_method_advice_is_available_in_the_program():
-    for kind in ('orca', 'gaussian', 'psi4'):
+    for kind in ('orca', 'psi4'):
         for task in ('Энергия', 'Оптимизация + частоты', 'Спектр UV-Vis (TD-DFT)', 'ЯМР (экранирование)'):
             for mol, charge, mult in ((WATER, 0, 1), (OH, -1, 1), (OH, 0, 2)):
                 a = advice.recommend(mol, task, kind, charge, mult)
@@ -45,7 +45,6 @@ def test_method_advice_is_available_in_the_program():
     assert advice.recommend(WATER, 'Энергия', 'orca').method == 'MP2'  # a few atoms: MP2/cc-pVTZ
     a = advice.recommend(WATER, 'Оптимизация + частоты', 'orca')
     assert (a.method, a.basis, a.dispersion) == ('B3LYP', 'def2-SVP', 'D3BJ')
-    assert advice.recommend(OH, 'Оптимизация', 'gaussian', -1, 1).basis == '6-31+G*'  # Gaussian: no def2-SVPD
     assert advice.recommend(OH, 'Оптимизация', 'orca', -1, 1).basis == 'def2-SVPD'
     assert advice.recommend(WATER, 'Спектр UV-Vis (TD-DFT)', 'orca').method == 'CAM-B3LYP'
     assert advice.recommend(WATER, 'Энергия', 'xtb') is None

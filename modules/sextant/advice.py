@@ -201,7 +201,7 @@ def _fits(basis, molecule):
 
 def recommend(molecule, task, kind, charge=0, multiplicity=1):
     """A sensible start for teaching (§1); None for xtb and CREST (GFN2-xTB has no choice) or no atoms."""
-    if kind not in ('orca', 'gaussian', 'psi4') or not molecule.atoms:
+    if kind not in ('orca', 'psi4') or not molecule.atoms:
         return None
     n = len(molecule.atoms)
     # the 4d and 5d metals are metals too (were only Sc–Zn), and the f elements need a Hamiltonian
@@ -236,8 +236,6 @@ def recommend(molecule, task, kind, charge=0, multiplicity=1):
     if charge < 0 and task not in TDDFT_TASKS:
         basis = {'def2-SVP': 'def2-SVPD', 'def2-TZVP': 'def2-TZVPD', 'cc-pVTZ': 'aug-cc-pVTZ'}.get(basis, basis)
         why.append(tr('анион: нужны диффузные функции'))
-    if kind == 'gaussian' and basis in ('def2-SVPD', 'def2-TZVPD') and _fits('6-31+G*', molecule):
-        basis = '6-31+G*'  # Gaussian has no def2-…D: the diffuse Pople basis
     method, basis = _available(kind, method, basis)
     if not _fits(basis, molecule):
         basis = 'def2-SVP'
@@ -276,7 +274,7 @@ def recommend(molecule, task, kind, charge=0, multiplicity=1):
 # the settings that come with a task when it is chosen (with its method, recommend) — the other fields of
 # Calculation keep their values. Reasons: before frequencies the optimization is converged tightly (loose geometries
 # give spurious low or imaginary modes); NMR shieldings want a finer DFT grid; the TD-DFT settings return to the
-# program's own (TDA in ORCA, full TD-DFT in Gaussian), 10 states, the first root, singlets.
+# program's own (TDA in ORCA), 10 states, the first root, singlets.
 TASK_BASE = {'scf': 'tight', 'grid': '', 'opt_conv': 'normal', 'calc_hessian': False, 'num_freq': False,
              'tddft_mode': '', 'triplets': False, 'root': 1, 'states': 10}
 TASK_SETTINGS = {

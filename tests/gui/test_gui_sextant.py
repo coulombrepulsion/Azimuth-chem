@@ -130,24 +130,21 @@ def test_sextant_runs_a_program(window, app, tmp_path, monkeypatch):
             window.preferences.setValue('sextant_program', saved)
 
 
-def test_sextant_gaussian_psi4_solvent_and_dispersion(window, monkeypatch):
+def test_sextant_psi4_solvent_and_dispersion(window, monkeypatch):
     # the preview follows the program, the solvent and the dispersion; what a program cannot do is
-    # shown as an error and the run button is off; xtb switches the dispersion off; the chosen program's file
+    # shown as an error and the run button is off; xtb switches the dispersion off; the chosen program's file;
+    # Gaussian is not in the list (0.358.0: its outputs are read, its calculations not run)
     saved = window.preferences.value('sextant_program')
     try:
         window.navigate(1)
-        window.program.setCurrentIndex(window.program.findData('gaussian'))
+        assert window.program.findData('gaussian') < 0
+        window.program.setCurrentIndex(window.program.findData('psi4'))
         window.solvent.setCurrentIndex(window.solvent.findData('water'))
         window.dispersion.setCurrentIndex(window.dispersion.findData('D3BJ'))
-        text = window.preview.toPlainText()
-        # 100 cycles of the optimization by default — MaxCycles in the route
-        assert '#P B3LYP/def2SVP Opt=MaxCycles=100 Freq EmpiricalDispersion=GD3BJ SCRF=(CPCM,Solvent=Water) SCF=Tight' in text
         assert window.calculation().solvent == 'water' and window.calculation().dispersion == 'D3BJ'
+        assert not window.input_error.isHidden() and not window.run_button.isEnabled()  # no PCM gradients in Psi4
         window.dispersion.setCurrentIndex(window.dispersion.findData('D4'))
         assert not window.input_error.isHidden()
-        assert 'D4' in window.input_error.text() and not window.run_button.isEnabled()
-        window.program.setCurrentIndex(window.program.findData('psi4'))
-        assert not window.input_error.isHidden()  # optimization in a solvent: no PCM gradients in Psi4
         window.solvent.setCurrentIndex(0)
         assert not window.input_error.isHidden() and 'D4' in window.input_error.text()  # no D4 in Psi4 1.11 either
         window.dispersion.setCurrentIndex(window.dispersion.findData('D3BJ'))
@@ -215,7 +212,7 @@ def test_reaction_path_window_and_neb_input(window, app, tmp_path):
         assert calc.task == NEB_TASK
         files = inputs.input_files('orca', window.coordinate_tool.table_molecule(), calc, (), window.input_tool.neb_settings())
         assert len(files) == 2 and next(iter(files)).endswith('.inp') and 'end.xyz' in files and files['end.xyz'].startswith('8\n')
-        for kind in ('gaussian', 'psi4', 'xtb'):
+        for kind in ('psi4', 'xtb'):
             with pytest.raises(ValueError):
                 inputs.input_files(kind, window.coordinate_tool.table_molecule(), calc)
         window.neb_end = None
@@ -542,8 +539,7 @@ def test_the_bin_of_a_program_in_the_install_menu(window, monkeypatch, tmp_path)
 
 
 def test_sextant_job_window_and_options(window, app, tmp_path, monkeypatch):
-    # the methods and basis sets follow the program (Gaussian: ωB97X-D, no r2SCAN; ORCA: the other way
-    # round) under family headers; solvent, dispersion and memory in a non-modal dialog with a summary on the
+    # the methods and basis sets follow the program (Psi4: no ωB97X-D3; ORCA: it has) under family headers; solvent, dispersion and memory in a non-modal dialog with a summary on the
     # page; a started calculation opens its own window (minimized and restored with the main window), the run
     # button is off and painted grey (QPushButton#primary:disabled), «Остановить» stops it
     import sys
@@ -554,13 +550,13 @@ def test_sextant_job_window_and_options(window, app, tmp_path, monkeypatch):
     saved = window.preferences.value('sextant_program')
     try:
         window.navigate(1)
-        window.program.setCurrentIndex(window.program.findData('gaussian'))
+        window.program.setCurrentIndex(window.program.findData('psi4'))
         methods = [window.method.itemData(i) for i in range(window.method.count())]
-        assert 'ωB97X-D' in methods and 'r2SCAN' not in methods and window.method.currentData() == 'B3LYP'
+        assert 'ωB97X-D3' not in methods and window.method.currentData() == 'B3LYP'
         header = window.method.model().item(0)
         assert window.method.itemData(0) is None and not header.isEnabled()  # «Хартри — Фок»: a header
         window.basis.setCurrentIndex(window.basis.findData('6-31G**'))
-        assert '#P B3LYP/6-31G(d,p) Opt=MaxCycles=100 Freq EmpiricalDispersion=GD3BJ SCF=Tight' in window.preview.toPlainText()
+        assert '  basis 6-31g**\n' in window.preview.toPlainText()
         window.program.setCurrentIndex(window.program.findData('orca'))
         methods = [window.method.itemData(i) for i in range(window.method.count())]
         assert 'ωB97X-D3' in methods and 'ωB97X-D' not in methods and window.basis.currentData() == '6-31G**'
@@ -1072,11 +1068,11 @@ def test_sextant_launch_card_and_two_places(window, app, tmp_path, monkeypatch):
         window.program.setCurrentIndex(window.program.findData('orca'))
         assert window.run_tool.check_server() and window.server_mark.text().startswith('✓') and 'ядер' in window.server_mark.text()
         assert not window.server_spinner.running() and window.server_spinner.isHidden()
-        # is the program there — the fake ORCA is in PATH of the server, Gaussian is not
+        # is the program there — the fake ORCA is in PATH of the server
         assert not window.program_found.isHidden() and 'на сервере serv3' in window.program_found.toolTip()
-        # Gaussian is not run by a server at all (0.249.15): the calculation goes to this computer, «Сервер» says why
-        window.program.setCurrentIndex(window.program.findData('gaussian'))
-        assert window.where == 'local' and 'Gaussian' in window.where_buttons['server'].toolTip()
+        # Psi4 is not run by a server (0.249.15): the calculation goes to this computer, «Сервер» says why
+        window.program.setCurrentIndex(window.program.findData('psi4'))
+        assert window.where == 'local' and 'Psi4' in window.where_buttons['server'].toolTip()
         window.program.setCurrentIndex(window.program.findData('orca'))
         window.run_tool.set_where('server')
         assert window.run_tool.check_server() and not window.program_found.isHidden()
@@ -1164,8 +1160,8 @@ def test_sextant_page_keeps_less_text(window, app):
     assert 'базисных функций' in window.state_info.text() and 'Атомов: ' in window.state_info.text()
     assert window.preview_notice.isHidden() and '%pal' in window.input_help_button.toolTip()
     assert window.input_help_button.text() == '?' and '%maxcore' in window.show_input_help()
-    window.program.setCurrentIndex(window.program.findData('gaussian'))
-    assert '%nprocshared' in window.input_help_button.toolTip() and 'Память' not in window.state_info.text()
+    window.program.setCurrentIndex(window.program.findData('psi4'))
+    assert 'memory' in window.input_help_button.toolTip() and 'Память' not in window.state_info.text()
     window.program.setCurrentIndex(window.program.findData('orca'))
 
 
@@ -1578,8 +1574,6 @@ def test_relaxed_scan_task_takes_its_coordinate_from_the_constraints(window, app
         angle = coordinate_value(mol, 'A', (1, 0, 2))
         assert window.scan_end.value() == pytest.approx(angle + 30.0, abs=0.1) and window.scan_end.suffix() == '°'
         assert 'A 1 0 2 = ' in window.preview.toPlainText() and window.calculation().scan_index == 1
-        window.program.setCurrentIndex(window.program.findData('gaussian'))
-        assert ' S 9 ' in window.preview.toPlainText()  # ten points by default: nine steps
         window.constraints = [('C', (2,))]
         window.input_tool.refresh_input()
         assert window.scan_index.itemText(0).startswith('Нет')
@@ -1649,7 +1643,7 @@ def test_start_orbitals_of_an_earlier_calculation_in_sextant(window, app, tmp_pa
         assert window.guess.path() == str(gbw) and window.guess.name.text() == 'earlier.gbw' and asked
         assert 'MORead' in window.preview.toPlainText() and '%moinp "start-orbitals.gbw"' in window.preview.toPlainText()
         assert window.calculation().guess == str(gbw) and 'earlier.gbw' in window.options_summary.text()
-        window.program.setCurrentIndex(window.program.findData('gaussian'))
+        window.program.setCurrentIndex(window.program.findData('psi4'))
         assert not window.guess.isEnabled() and window.calculation().guess == ''
         window.program.setCurrentIndex(window.program.findData('orca'))
         window.guess.clear_button.click()
@@ -1949,8 +1943,8 @@ def test_fukui_queue_and_window(window, app, tmp_path, monkeypatch):
     window.load_molecule(read_xyz(EXAMPLES['Вода · H₂O']))
     window.navigate(1)
     app.processEvents()
-    window.program.setCurrentIndex(window.program.findData('gaussian'))
-    assert window.task.findText(FUKUI_TASK) < 0  # Gaussian: no file of orbitals for Multiwfn
+    window.program.setCurrentIndex(window.program.findData('psi4'))
+    assert window.task.findText(FUKUI_TASK) < 0  # Psi4: not offered (the orbitals of ORCA for Multiwfn)
     window.program.setCurrentIndex(window.program.findData('orca'))
     window.task.setCurrentIndex(window.task.findText(FUKUI_TASK))
     window.task_chosen()
@@ -2037,8 +2031,8 @@ def test_cda_queue_and_window(window, app, tmp_path, monkeypatch):
     window.load_molecule(Molecule('H3NBH3', tuple(complex_.atoms[k] for k in order)))
     window.navigate(1)
     app.processEvents()
-    window.program.setCurrentIndex(window.program.findData('gaussian'))
-    assert window.task.findText(CDA_TASK) < 0  # Gaussian: no file of orbitals for Multiwfn
+    window.program.setCurrentIndex(window.program.findData('psi4'))
+    assert window.task.findText(CDA_TASK) < 0  # Psi4: not offered (the orbitals of ORCA for Multiwfn)
     window.program.setCurrentIndex(window.program.findData('orca'))
     window.task.setCurrentIndex(window.task.findText(CDA_TASK))
     window.task_chosen()
@@ -2431,7 +2425,7 @@ def test_interaction_energy_of_a_pair_with_bsse(window, app, tmp_path, monkeypat
     window.load_molecule(water_dimer())
     window.navigate(1)
     app.processEvents()
-    window.program.setCurrentIndex(window.program.findData('gaussian'))
+    window.program.setCurrentIndex(window.program.findData('psi4'))
     assert window.task.findText(INTERACTION_TASK) < 0  # the ghost atoms are written for ORCA only
     window.program.setCurrentIndex(window.program.findData('orca'))
     window.task.setCurrentIndex(window.task.findText(INTERACTION_TASK))
@@ -2462,7 +2456,7 @@ def test_the_finite_field_task(window, app, tmp_path, monkeypatch):
     show_model(window, app)
     window.navigate(1)
     app.processEvents()
-    window.program.setCurrentIndex(window.program.findData('gaussian'))
+    window.program.setCurrentIndex(window.program.findData('psi4'))
     assert window.task.findText(FIELD_TASK) < 0  # the field is written for ORCA only
     window.program.setCurrentIndex(window.program.findData('orca'))
     window.task.setCurrentIndex(window.task.findText(FIELD_TASK))
@@ -2489,14 +2483,14 @@ def test_the_finite_field_task(window, app, tmp_path, monkeypatch):
 def test_molecular_dynamics_of_orca_and_xtb(window, app):
     # the task «Молекулярная динамика»: the time and the step under it, the temperature in its row of thermochemistry
     # (in «Дополнительные настройки…» unless moved to the card); the input of ORCA gets «MD» and its %md block, that of
-    # xtb «--md» and $md of xcontrol; Gaussian has no such task
+    # xtb «--md» and $md of xcontrol; Psi4 has no such task
     from azimuth.core import MD_TASK
 
     show_model(window, app)
     window.navigate(1)
     app.processEvents()
     try:
-        window.program.setCurrentIndex(window.program.findData('gaussian'))
+        window.program.setCurrentIndex(window.program.findData('psi4'))
         assert window.task.findText(MD_TASK) < 0
         window.program.setCurrentIndex(window.program.findData('orca'))
         window.task.setCurrentIndex(window.task.findText(MD_TASK))
@@ -2929,13 +2923,14 @@ def test_the_fields_of_the_setup_move_between_the_card_and_the_dialog(window, ap
 
 
 def test_what_is_outside_the_beta_is_marked(window, app):
-    # AGENTS.md §0: Gaussian and GAMESS (inputs never run) say «не проверено» in the list, with the reason in the tip;
-    # the programs of the beta do not
+    # AGENTS.md §0: GAMESS (inputs never run) says «не проверено» in the list, with the reason in the tip; the programs
+    # of the beta do not; Gaussian is not in the list at all (0.358.0)
     from PySide6.QtCore import Qt
 
     from modules.sextant import inputs
 
-    for key in ('gaussian', 'gamess'):
+    assert window.program.findData('gaussian') < 0 and 'gaussian' not in inputs.UNVERIFIED
+    for key in ('gamess',):
         k = window.program.findData(key)
         assert window.program.itemText(k).endswith('· не проверено')
         assert window.program.itemData(k, Qt.ItemDataRole.ToolTipRole) == inputs.UNVERIFIED[key]
@@ -3185,12 +3180,12 @@ def test_the_server_is_offered_only_for_the_programs_it_runs(window):
         window.run_tool.set_where('server')
         server = window.where_buttons['server']
         assert window.where == 'server' and server.isEnabled()
-        window.program.setCurrentIndex(window.program.findData('gaussian'))
-        assert window.where == 'local' and server.isEnabled() and 'Gaussian' in server.toolTip()
+        window.program.setCurrentIndex(window.program.findData('psi4'))
+        assert window.where == 'local' and server.isEnabled() and 'Psi4' in server.toolTip()
         assert 'Сервер' not in window.program_missing_text.text()
         server.click()  # pressed: stays here, and the status line tells why
         assert window.where == 'local' and window.where_buttons['local'].isChecked()
-        assert 'ORCA, MOPAC и xtb' in window.run_status.text() and 'Gaussian' in window.run_status.text()
+        assert 'ORCA, MOPAC и xtb' in window.run_status.text() and 'Psi4' in window.run_status.text()
         window.program.setCurrentIndex(window.program.findData('mopac'))
         assert server.isEnabled() and 'Сервер…' in server.toolTip()
     finally:
@@ -3441,7 +3436,7 @@ def test_the_custom_task_builds_its_input(window, app):
     custom.main.setCurrentIndex(custom.main.findData('ts'))
     assert not custom.boxes['tddft'].isChecked() and window.calculation().is_ts
     # the other programs do not offer it; another task hides its row
-    assert 'Своя' not in inputs.tasks_for('gaussian') and 'Своя' in inputs.tasks_for('orca')
+    assert 'Своя' not in inputs.tasks_for('psi4') and 'Своя' in inputs.tasks_for('orca')
     set_combo_key(window.task, 'Оптимизация + частоты')
     app.processEvents()
     assert not window.setup_rows.visible(window.custom_task)

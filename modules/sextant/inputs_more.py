@@ -50,15 +50,15 @@ def _common(kind, molecule, c, constraints):
     name = NAMES[kind]
     c.validate(molecule)
     if c.task in (NEB_TASK, SCAN_TASK, EXCITED_OPT_TASK) or c.task not in TASKS_HERE:
-        raise ValueError(tr(f'Эту задачу для {name} Секстант не пишет — выберите ORCA или Gaussian.'))
+        raise ValueError(tr(f'Эту задачу для {name} Секстант не пишет — выберите ORCA.'))
     if c.solvent:
-        raise ValueError(tr(f'Секстант пока не пишет растворитель для {name} — уберите его или выберите ORCA или Gaussian.'))
+        raise ValueError(tr(f'Секстант пока не пишет растворитель для {name} — уберите его или выберите ORCA.'))
     if constraints and 'Opt' in task_keywords(c):
         raise ValueError(tr(f'Ограничения оптимизации для {name} Секстант пока не пишет — снимите их или выберите ORCA.'))
     if c.dispersion in ('D4', 'D3ZERO'):
         raise ValueError(tr(f'В {name} здесь из дисперсии — только D3(BJ).'))
     if c.relativistic:
-        raise ValueError(tr(f'Релятивистские поправки здесь пишутся для ORCA и Gaussian, не для {name}.'))
+        raise ValueError(tr(f'Релятивистские поправки здесь пишутся для ORCA, не для {name}.'))
     if getattr(c, 'element_basis', ''):
         raise ValueError(tr(f'Свои базисы элементов для {name} Секстант не пишет — уберите их.'))
     if c.dispersion and c.method in ('HF', 'MP2'):
@@ -78,7 +78,7 @@ def gamess_input(molecule, calculation, constraints=()):
     c = calculation
     (dft, mplevel), (keywords, spherical, ranges) = _common('gamess', molecule, c, constraints)
     if c.task == NMR_TASK:
-        raise ValueError(tr('ЯМР для GAMESS Секстант не пишет — выберите ORCA или Gaussian.'))
+        raise ValueError(tr('ЯМР для GAMESS Секстант не пишет — выберите ORCA или NWChem.'))
     if c.task == TDDFT_TASK and not dft:
         raise ValueError(tr('TD-DFT в GAMESS — для функционала DFT, не для HF или MP2.'))
     _covered(molecule, ranges, c.basis, 'GAMESS')

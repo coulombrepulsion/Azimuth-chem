@@ -1,29 +1,24 @@
-"""Input files of Gaussian, Psi4 and xtb for the Sextant settings (ORCA: azimuth.core.orca_input).
+"""Input files of Psi4 and xtb for the Sextant settings (ORCA: azimuth.core.orca_input). Gaussian is no longer written
+(0.358.0: its outputs are read, not its calculations run); the Gaussian route of an output is still read (read_settings).
 
 §1 THEORY
     The same calculation (method, basis, task, charge, multiplicity, processes, memory, implicit solvent,
     empirical dispersion, optimization constraints) is written in the language of each program.
-    Solvent: a continuum around the molecule — CPCM in ORCA and Gaussian, the analytical linearized
+    Solvent: a continuum around the molecule — CPCM in ORCA, the analytical linearized
     Poisson–Boltzmann model ALPB in xtb, CPCM of PCMSolver in Psi4; every program has its own list of
     solvent names (azimuth.core.SOLVENTS). Dispersion: Grimme's D3 with Becke–Johnson damping or D4,
     added to a DFT energy (GFN2-xTB contains D4 itself). TD-DFT gives the excitation energies and the
     oscillator strengths of the UV-Vis spectrum; NMR — the magnetic shielding tensors (GIAO).
 §2 ALGORITHM
-    Gaussian (.gjf): %nprocshared, %mem = processes × memory per process (MB), the route
-    «#P method/basis task [EmpiricalDispersion=GD3BJ] [SCRF=(CPCM,Solvent=…)] SCF=Tight», a title,
-    «charge multiplicity», the atoms, a blank line; an optimization with constraints is
-    «Opt=ModRedundant» (Opt+Freq: «Opt=ModRedundant Freq») with the lines «X i F» (atom), «B i j F»,
-    «A i j k F», «D i j k l F» (1-based) after the geometry. Basis names: def2SVP, def2TZVP, STO-3G.
-    TD-DFT: «TD(NStates=n)», NMR: «NMR». Gaussian 16 has no D4: refused. «Дополнительные
-    настройки»: SCF NormalSCF/TightSCF/VeryTightSCF (Gaussian —/SCF=Tight/SCF=VeryTight, Psi4 convergence 6/8/10),
-    a finer DFT grid (ORCA DefGrid3, Gaussian Integral=SuperFineGrid, Psi4 99/590 points), no RI (ORCA NoRI, Psi4
-    scf_type pk), a transition state (ORCA OptTS + Calc_Hess, Gaussian Opt=(TS,CalcFC,NoEigenTest), Psi4 opt_type
+    «Дополнительные настройки»: SCF NormalSCF/TightSCF/VeryTightSCF (Psi4 convergence 6/8/10),
+    a finer DFT grid (ORCA DefGrid3, Psi4 99/590 points), no RI (ORCA NoRI, Psi4
+    scf_type pk), a transition state (ORCA OptTS + Calc_Hess, Psi4 opt_type
     ts + full_hess_every 0), tight optimization, the cycle limit, the Hessian at the start, Hirshfeld and NBO
-    populations (ORCA, Gaussian), orbitals into the output (ORCA Print[P_MOs], Gaussian Pop=Full GFInput, Psi4
+    populations (ORCA), orbitals into the output (ORCA Print[P_MOs], Psi4
     molden_write, xtb --molden), the number of TD-DFT states, temperature and pressure of the thermochemistry
-    (ORCA %freq, Gaussian Temperature/Pressure, Psi4 t/p in Pa) and a line of the user's own keywords. The method and
-    basis names of every program come from azimuth.core.METHOD_TABLE / BASIS_TABLE (PBE0 = PBE1PBE in Gaussian,
-    6-31G* = 6-31G(d), def2-TZVP = def2TZVP …); a method or basis the program has not is refused.
+    (ORCA %freq, Psi4 t/p in Pa) and a line of the user's own keywords. The method and
+    basis names of every program come from azimuth.core.METHOD_TABLE / BASIS_TABLE (6-31G* = 6-31G(d) …); a method
+    or basis the program has not is refused.
     Psi4 (input.dat): «memory N mb», the molecule block «charge multiplicity / atoms», «set {basis,
     reference, scf_type df, e_convergence 8, d_convergence 8}» (reference rhf/uhf for HF, rks/uks for
     DFT, open-shell for multiplicity > 1), the method name with «-d3bj» / «-d4», calls energy() /
@@ -37,7 +32,6 @@
 §3 APPLICATIONS
     modules/sextant/runner.py (job files), modules/sextant/workspace.py (the preview).
 §4 SPECIFICATION
-    gaussian_input(molecule, calculation, constraints=()) -> str
     psi4_input(molecule, calculation, constraints=()) -> str
     xtb_arguments(calculation, constraints=()) -> list[str]; xcontrol(constraints) -> str
     validate_xtb(molecule, calculation); xtb_preview(molecule, calculation, constraints=()) -> str
@@ -47,7 +41,7 @@
 §5 PROCEDURES - below.
 §6 NOTES
     Sources (ASSUMPTION: from memory of the manuals, not checked against a running program):
-    Gaussian 16 keywords EmpiricalDispersion, SCRF, TD, NMR, Opt=ModRedundant; Psi4 1.7 manual (DFT
+    Psi4 1.7 manual (DFT
     dispersion suffixes, tdscf_states, optking frozen_* options, PCMSolver input); xtb 6 documentation
     («Commandline Usage», «Implicit Solvation», «Detailed Input»).
 §7 TESTS
@@ -59,7 +53,7 @@
 
 from azimuth.core import (
     QM_TASKS, BASIS_TABLE, CDA_TASK, CUSTOM_TASK, FIELD_TASK, MD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
-    NBO_HERE_MARK, calculation_title, file_base, task_keywords,
+    calculation_title, file_base, task_keywords,
     orca_input, program_names,
     validate_constraints,
 )
@@ -68,22 +62,18 @@ from dataclasses import replace
 
 from azimuth.i18n import tr
 
-KINDS = ('orca', 'gaussian', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem')  # GAMESS, NWChem
+# Gaussian is no longer offered for calculations (0.358.0, the owner: «с гауссианом оставить чтение выходных файлов, но
+# убрать из расчётов» — a paid program, never run here by a real one); its outputs are still read (Spectrum, projects)
+KINDS = ('orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem')  # GAMESS, NWChem
 NAMES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'gamess': 'GAMESS', 'nwchem': 'NWChem'}
 # outside the beta (AGENTS.md §0): the programs whose inputs Sextant writes but no real run has checked — marked
 # «не проверено» in the list of programs (docs/plans/MAIN_PATH.md)
 UNVERIFIED = {
-    'gaussian': 'Входные файлы Gaussian ни разу не запускались настоящей программой — проверьте вход перед расчётом.',
     'gamess': 'Входные файлы GAMESS ни разу не запускались настоящей программой — проверьте вход перед расчётом.',
 }
 UNVERIFIED_MARK = 'не проверено'
 NMR_TASK = 'ЯМР (экранирование)'
-GAUSSIAN_BASIS = {k: row[2] for k, row in BASIS_TABLE.items() if row[2]}  # azimuth.core.BASIS_TABLE
-GAUSSIAN_TASK = {'Энергия': '', 'Оптимизация': 'Opt', 'Оптимизация + частоты': 'Opt Freq', FREQ_TASK: 'Freq',
-                 TS_TASK: 'Opt Freq',
-                 TDDFT_TASK: '{td}', NMR_TASK: 'NMR', EXCITED_OPT_TASK: '{td} Opt', SCAN_TASK: 'Opt'}  # 0.91.20 # {td}
-                 # — see _gaussian_td
 XTB_TASK = {'Энергия': [], 'Оптимизация': ['--opt'], 'Оптимизация + частоты': ['--ohess'], FREQ_TASK: ['--hess'],
             SCAN_TASK: ['--opt'], MD_TASK: ['--md']}  # the relaxed scan of xtb ($scan of xcontrol; «Быстрый расчёт xtb» of Compass)
 FORCE_CONSTANT = 0.5  # Eh/bohr², the example value of the xtb documentation
@@ -104,15 +94,14 @@ def solvent_name(kind, calculation):
 
 
 def _atoms(molecule, c=None, style=''):
-    """The lines of the coordinates; an atom with an isotope (Calculation.isotopes) — «H(Iso=2)» for Gaussian,
-    «H@2.014102» for Psi4 (their ways of an isotope; ORCA writes «M = …», azimuth.core.coordinate_lines)."""
+    """The lines of the coordinates; an atom with an isotope (Calculation.isotopes) — «H@2.014102» for Psi4 (their ways of an isotope; ORCA writes «M = …», azimuth.core.coordinate_lines)."""
     from azimuth.core import isotope_masses
 
     masses = isotope_masses(getattr(c, 'isotopes', ''), molecule) if style else {}
     lines = molecule.xyz().splitlines()[2:]
     for k, mass in masses.items():
         symbol, rest = lines[k].split(None, 1)
-        label = f'{symbol}(Iso={round(mass)})' if style == 'gaussian' else f'{symbol}@{mass:.6f}'
+        label = f'{symbol}@{mass:.6f}'
         lines[k] = f'{label:<2} {rest}'
     return '\n'.join(lines)
 
@@ -126,8 +115,8 @@ def _no_neb(kind, calculation):
         raise ValueError(tr(f'Путь реакции (NEB) здесь пишется только для ORCA, не для {NAMES[kind]}.'))
     if calculation.task == IRC_TASK:
         raise ValueError(tr(f'Путь от переходного состояния (IRC) здесь пишется только для ORCA, не для {NAMES[kind]}.'))
-    if calculation.task == SCAN_TASK and kind not in ('orca', 'gaussian', 'xtb'):  # 0.91.20; xtb
-        raise ValueError(tr(f'Скан ППЭ здесь пишется для ORCA, Gaussian и xtb, не для {NAMES[kind]}.'))
+    if calculation.task == SCAN_TASK and kind not in ('orca', 'xtb'):  # 0.91.20; xtb
+        raise ValueError(tr(f'Скан ППЭ здесь пишется для ORCA и xtb, не для {NAMES[kind]}.'))
     if calculation.task == FUKUI_TASK:  # Multiwfn needs the orbitals of the three calculations (ORCA Molden)
         raise ValueError(tr('Функции Фукуи считаются с ORCA: нужны файлы орбиталей всех трёх расчётов.'))
     if calculation.task == CDA_TASK:  # the same — the orbitals of the complex and of the fragments
@@ -138,111 +127,6 @@ def _no_neb(kind, calculation):
         raise ValueError(tr(f'Молекулярная динамика здесь пишется для ORCA и xtb, не для {NAMES[kind]}.'))
     if calculation.task == FIELD_TASK:  # the homogeneous field of ORCA (%scf EField)
         raise ValueError(tr('Метод конечного поля здесь считается с ORCA: поле задаётся блоком %scf EField.'))
-
-
-def _gaussian_td(c):
-    """TD(NStates=n[,Root=k][,50-50]) or TDA(…) of Gaussian 16."""
-    options = [f'NStates={c.states}']
-    if c.task == EXCITED_OPT_TASK:
-        options.append(f'Root={c.root}')
-    if c.triplets:
-        options.append('50-50')
-    return ('TDA' if c.tddft_mode == 'tda' else 'TD') + '(' + ','.join(options) + ')'
-
-
-def gaussian_input(molecule, calculation, constraints=()):
-    c = calculation
-    _no_neb('gaussian', c)
-    c.validate(molecule)
-    if c.dispersion == 'D4':
-        raise ValueError(tr('Gaussian 16 не знает поправку D4 — выберите D3(BJ).'))
-    if c.relativistic not in ('', 'DKH'):
-        raise ValueError(tr(f'Gaussian 16 из скалярных релятивистских поправок знает DKH2, не {c.relativistic} — выберите DKH2 или ORCA.'))
-    if c.relativistic and any(Z[a.symbol] > 36 for a in molecule.atoms):
-        raise ValueError(tr('Встроенных всеэлектронных базисов для DKH2 у атомов тяжелее Kr в Gaussian нет: выберите '
-                            'гамильтониан «Нет» (def2 с псевдопотенциалом) или ORCA (SARC).'))
-    fixed = _constraints(molecule, c, constraints)
-    scan = ''
-    if c.task == SCAN_TASK:  # «S n step» — n steps from the value of the geometry (n + 1 points)
-        from azimuth.core import scan_plan
-
-        if c.scan2_index >= 0:
-            raise ValueError(tr('Двумерный скан здесь пишется только для ORCA — выберите ORCA или «Нет» во второй '
-                                'координате.'))
-        kind, atoms, start, end, steps, fixed = scan_plan(molecule, c, fixed)
-        step = (end - start) / (steps - 1)
-        scan = f'{kind} {" ".join(str(i + 1) for i in atoms)} S {steps - 1} {step:.{4 if kind == "B" else 3}f}\n'
-    if c.task not in GAUSSIAN_TASK:  # «Своя» and the queues of ORCA (0.353.0: was a KeyError)
-        raise ValueError(tr('Эту задачу Gaussian здесь не считает — выберите ORCA.'))
-    task = GAUSSIAN_TASK[c.task].format(td=_gaussian_td(c))
-    if c.num_freq and 'Freq' in task:
-        task = task.replace('Freq', 'Freq=Numer')
-    if 'Opt' in task:  # the options of Opt: TS, CalcFC, Tight, MaxCycles, ModRedundant
-        options = (['TS', 'CalcFC', 'NoEigenTest'] if c.is_ts else ['CalcFC'] if c.calc_hessian else [])
-        options += (['Tight'] if c.opt_conv == 'tight' else []) + ([f'MaxCycles={c.max_cycles}'] if c.max_cycles else [])
-        options += ['ModRedundant'] if fixed or scan else []
-        if options:
-            task = task.replace('Opt', 'Opt=' + (options[0] if len(options) == 1 else '(' + ','.join(options) + ')'), 1)
-    solvent = solvent_name('gaussian', c)
-    if solvent and c.solvent_model == 'cosmors':
-        raise ValueError(tr('COSMO-RS здесь — только в ORCA 6 («! COSMORS»); в Gaussian выберите CPCM или SMD.'))
-    method, basis = program_names('gaussian', c)
-    general = _gaussian_gen(molecule, c)  # the own basis sets of elements
-    if general:
-        basis = 'Gen'
-    if c.population == 'nbo':
-        population = 'Pop=NBO'
-    elif c.population == 'hirshfeld':
-        population = 'Pop=Hirshfeld'
-    else:  # «NBO (Азимут)»: the orbitals printed (Spectrum computes the NBO from them)
-        population = 'Pop=Full GFInput' if c.orbitals or c.population == 'nbo_azimuth' else ''
-    route = ' '.join(filter(None, (
-        f'#P {method}/{basis}',
-        task,
-        {'D3BJ': 'EmpiricalDispersion=GD3BJ', 'D3ZERO': 'EmpiricalDispersion=GD3'}.get(c.dispersion, ''),
-        f'SCRF=({"SMD" if c.solvent_model == "smd" else "CPCM"},Solvent={solvent})' if solvent else '',
-        'Stable=Opt' if c.stability and c.task == 'Энергия' else '',
-        _gaussian_group('SCF', [{'normal': '', 'tight': 'Tight', 'verytight': 'VeryTight'}[c.scf],
-                                'XQC' if c.slow_conv else '']),  # a hard SCF — the quadratic fallback
-        _gaussian_group('Integral', ['DKH2' if c.relativistic == 'DKH' else '',
-                                     'SuperFineGrid' if c.grid == 'fine' and c.method not in WAVEFUNCTION else '']),
-        population,
-        f'Temperature={c.temperature:g} Pressure={c.pressure:g}' if 'Freq' in task and c.thermo_changed() else '',
-        ' '.join(c.extra.split()),
-    )))
-    text = (
-        f'%nprocshared={c.cores}\n%mem={c.memory_mb * c.cores}MB\n{route}\n\n{calculation_title(molecule, c, "gaussian")}'
-        f'{" (" + NBO_HERE_MARK + ")" if c.population == "nbo_azimuth" else ""}\n\n'
-        f'{c.charge} {c.multiplicity}\n{_atoms(molecule, c, "gaussian")}\n\n'
-    )
-    if fixed or scan:
-        letter = {'C': 'X', 'B': 'B', 'A': 'A', 'D': 'D'}
-        text += ''.join(f'{letter[k]} {" ".join(str(i + 1) for i in a)} F\n' for k, a in fixed) + scan + '\n'
-    return text + general  # the basis set input after the modifications of the coordinates (Gaussian 16 input order)
-
-
-def _gaussian_gen(molecule, c):
-    """The input of «Gen» — the elements by their basis sets, «C H O 0 / 6-31G(d) / ****» (the names of the
-    built-in basis sets are allowed there), or '' without own basis sets of the elements of the molecule. Not with
-    atoms heavier than Kr: «Gen» does not bring the ECP of def2 that the keyword Def2TZVP brings (it would need GenECP
-    and the potentials written out)."""
-    from azimuth.core import element_bases
-
-    present = sorted({a.symbol for a in molecule.atoms}, key=Z.get)
-    own = {s: k for s, k in element_bases(c.element_basis).items() if s in present}
-    if not own:
-        return ''
-    if any(Z[s] > 36 for s in present):
-        raise ValueError(tr('Базисы по элементам с атомами тяжелее Kr Gaussian здесь не пишет (Gen без псевдопотенциалов '
-                            'def2) — выберите один базис на всю молекулу или ORCA.'))
-    groups = {}
-    for symbol in present:
-        key = own.get(symbol, c.basis)
-        name = BASIS_TABLE[key][PROGRAM_COLUMN['gaussian']]
-        if name is None:
-            raise ValueError(tr(f'В Gaussian нет базиса {key} — выберите другой.'))
-        groups.setdefault(name, []).append(symbol)
-    return ''.join(f'{" ".join(symbols)} 0\n{name}\n****\n' for name, symbols in groups.items()) + '\n'
 
 
 def _psi4_assign(molecule, c):
@@ -260,24 +144,16 @@ def _psi4_assign(molecule, c):
     return found
 
 
-def _gaussian_group(name, options):
-    """«SCF=Tight», «SCF=(Tight,XQC)» or '' (several options of one keyword in brackets)."""
-    options = [o for o in options if o]
-    if not options:
-        return ''
-    return f'{name}={options[0]}' if len(options) == 1 else f'{name}=(' + ','.join(options) + ')'
-
-
 def psi4_input(molecule, calculation, constraints=()):
     c = calculation
     _no_neb('psi4', c)
     c.validate(molecule)
     if c.relativistic:
-        raise ValueError(tr('Релятивистские поправки здесь пишутся для ORCA и Gaussian, не для Psi4.'))
+        raise ValueError(tr('Релятивистские поправки здесь пишутся для ORCA, не для Psi4.'))
     if c.task == EXCITED_OPT_TASK:
-        raise ValueError(tr('Оптимизацию возбуждённого состояния здесь пишут ORCA и Gaussian, не Psi4.'))
+        raise ValueError(tr('Оптимизацию возбуждённого состояния здесь пишет ORCA, не Psi4.'))
     if c.task == NMR_TASK:
-        raise ValueError(tr('Psi4 не считает экранирование ЯМР — выберите ORCA или Gaussian.'))
+        raise ValueError(tr('Psi4 не считает экранирование ЯМР — выберите ORCA или NWChem.'))
     if c.memory_mb * c.cores < PSI4_MIN_MEMORY:
         # Psi4 1.11: «set_memory(): Requested 1.91e+02 MiB (2e+02 MB); minimum 250 MiB (263 MB)» — it stops before
         # the calculation (benzene with 100 MB per process on 2 processes, 2026-11-22)
@@ -285,7 +161,7 @@ def psi4_input(molecule, calculation, constraints=()):
                             '«Память / процесс».').format(PSI4_MIN_MEMORY, c.memory_mb * c.cores))
     solvent = solvent_name('psi4', c)
     if solvent and 'Opt' in task_keywords(c):
-        raise ValueError(tr('В Psi4 нет градиентов с растворителем (PCM): оптимизацию в растворе сделайте в ORCA или Gaussian.'))
+        raise ValueError(tr('В Psi4 нет градиентов с растворителем (PCM): оптимизацию в растворе сделайте в ORCA.'))
     if c.dispersion == 'D4':
         # the conda-forge build of Psi4 1.11 registers no «-d4» functional, dftd4-python and gcp-correction installed
         # or not (2026-11-22: «Method=b3lyp-d4 is not available»)
@@ -296,7 +172,7 @@ def psi4_input(molecule, calculation, constraints=()):
     open_shell = c.multiplicity > 1
     reference = ('uhf' if open_shell else 'rhf') if c.method in WAVEFUNCTION else ('uks' if open_shell else 'rks')
     if c.population != 'mulliken':
-        raise ValueError(tr('В Psi4 здесь — только заряды по Малликену; Хиршфельд и NBO — в ORCA или Gaussian.'))
+        raise ValueError(tr('В Psi4 здесь — только заряды по Малликену; Хиршфельд и NBO — в ORCA.'))
     conv = {'normal': 6, 'tight': 8, 'verytight': 10}[c.scf]
     own = _psi4_assign(molecule, c)  # the own basis sets of elements — a «basis {…}» block instead
     # conventional CCSD(T) of Psi4 (ccenergy) on the exact integrals of the SCF — checked on Psi4 1.11 (2026-11-22,
@@ -380,11 +256,11 @@ def validate_xtb(molecule, calculation):
     if any(Z[a.symbol] > 86 for a in molecule.atoms):
         raise ValueError(tr('GFN2-xTB определён для элементов H–Rn (Z ≤ 86).'))
     if calculation.task not in XTB_TASK:
-        raise ValueError(tr('xtb не считает TD-DFT и ЯМР — выберите ORCA (или Gaussian, Psi4 для UV-Vis).'))
+        raise ValueError(tr('xtb не считает TD-DFT и ЯМР — выберите ORCA (или Psi4 для UV-Vis).'))
     if calculation.relativistic:
         raise ValueError(tr('В GFN2-xTB нет релятивистских поправок — выберите «Нет» или ORCA.'))
     if calculation.is_ts and 'Opt' in task_keywords(calculation):
-        raise ValueError(tr('xtb не ищет переходные состояния — снимите «Переходное состояние» или выберите ORCA, Gaussian, Psi4.'))
+        raise ValueError(tr('xtb не ищет переходные состояния — снимите «Переходное состояние» или выберите ORCA или Psi4.'))
     solvent_name('xtb', calculation)
 
 
@@ -506,12 +382,9 @@ MOPAC_TASKS = ('Энергия', 'Оптимизация', 'Оптимизаци
 
 
 # the tasks each program is offered in Sextant (the others are not in its list) and the settings shown under a
-# task — with the programs whose inputs write them (gaussian_input, psi4_input, xtb_arguments, mopac_input, orca_input)
+# task — with the programs whose inputs write them (psi4_input, xtb_arguments, mopac_input, orca_input)
 PROGRAM_TASKS = {
     'orca': tuple(TASKS),
-    'gaussian': tuple(t for t in TASKS if t not in (NEB_TASK, IRC_TASK, FUKUI_TASK, CDA_TASK, INTERACTION_TASK,
-                                                    FIELD_TASK, MD_TASK, CUSTOM_TASK)),  # «Своя» — ORCA (0.353.0)  # no file of
-    # orbitals for Fukui (nor for CDA)
     'psi4': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, TDDFT_TASK),  # no scan
     'xtb': tuple(XTB_TASK),
     'mopac': MOPAC_TASKS,
@@ -530,27 +403,27 @@ def task_title(kind, task):
     """The Russian name of a task in the list of the program (the key of tr): its own name for CREST."""
     return TASK_TITLES.get((kind, task), task)
 TASK_OPTIONS = {  # key: (when — 'opt' | 'freq' | 'td' | 'spectrum' (TD-DFT spectrum only) | 'root', programs)
-    'ts': ('opt', ('orca', 'gaussian', 'psi4', 'mopac')),
-    'opt_conv': ('opt', ('orca', 'gaussian', 'psi4', 'xtb', 'gamess')),
-    'max_cycles': ('opt', ('orca', 'gaussian', 'psi4', 'xtb', 'gamess', 'nwchem')),
-    'calc_hessian': ('opt', ('orca', 'gaussian', 'psi4', 'gamess')),
-    'temperature': ('freq', ('orca', 'gaussian', 'psi4', 'mopac', 'gamess', 'nwchem')),
-    'pressure': ('freq', ('orca', 'gaussian', 'psi4')),
-    'num_freq': ('freq', ('orca', 'gaussian', 'psi4')),
+    'ts': ('opt', ('orca', 'psi4', 'mopac')),
+    'opt_conv': ('opt', ('orca', 'psi4', 'xtb', 'gamess')),
+    'max_cycles': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'nwchem')),
+    'calc_hessian': ('opt', ('orca', 'psi4', 'gamess')),
+    'temperature': ('freq', ('orca', 'psi4', 'mopac', 'gamess', 'nwchem')),
+    'pressure': ('freq', ('orca', 'psi4')),
+    'num_freq': ('freq', ('orca', 'psi4')),
     'raman': ('freq', ('orca',)),
     'couplings': ('nmr', ('orca',)),
-    'states': ('td', ('orca', 'gaussian', 'psi4', 'gamess', 'nwchem')),
-    'tddft_mode': ('td', ('orca', 'gaussian', 'psi4')),
-    'triplets': ('spectrum', ('orca', 'gaussian', 'psi4', 'nwchem')),  # the excited-state optimization follows a singlet
-    'root': ('root', ('orca', 'gaussian')),
-    'stability': ('energy', ('orca', 'gaussian')),
+    'states': ('td', ('orca', 'psi4', 'gamess', 'nwchem')),
+    'tddft_mode': ('td', ('orca', 'psi4')),
+    'triplets': ('spectrum', ('orca', 'psi4', 'nwchem')),  # the excited-state optimization follows a singlet
+    'root': ('root', ('orca',)),
+    'stability': ('energy', ('orca',)),
     'polar': ('energy', ('orca',)),  # the polarizability tensor (%elprop Polar 1)
     'md_time': ('md', ('orca', 'xtb')),  # molecular dynamics: its length and step (the temperature — task_options)
     'md_step': ('md', ('orca', 'xtb')),
     # the relaxed scan — which coordinate, to what value, in how many points
-    'scan_index': ('scan', ('orca', 'gaussian', 'xtb')),  # xtb too
-    'scan_end': ('scan', ('orca', 'gaussian', 'xtb')),  # xtb too
-    'scan_steps': ('scan', ('orca', 'gaussian', 'xtb')),  # xtb too
+    'scan_index': ('scan', ('orca', 'xtb')),  # xtb too
+    'scan_end': ('scan', ('orca', 'xtb')),  # xtb too
+    'scan_steps': ('scan', ('orca', 'xtb')),  # xtb too
     'scan2_index': ('scan', ('orca',)),  # the second coordinate of a two-dimensional scan
     'scan2_end': ('scan', ('orca',)),
     'scan2_steps': ('scan', ('orca',)),
@@ -712,8 +585,6 @@ def input_files(kind, molecule, calculation, constraints=(), neb=None):
         if calculation.task == NEB_TASK:
             files['end.xyz'] = end.xyz()
         return files
-    if kind == 'gaussian':
-        return {f'{base}.gjf': gaussian_input(molecule, calculation, constraints)}
     if kind == 'psi4':
         return {f'{base}.dat': psi4_input(molecule, calculation, constraints)}
     if kind == 'crest':

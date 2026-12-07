@@ -38,7 +38,7 @@ def build_advanced(self):
     self.rijcosx.setToolTip(tr('ORCA: RI для кулоновского вклада и COSX для обменного; для базиса не из def2 добавляется def2/J. С «Без RI» не совместимо.'))
     self.no_ri.toggled.connect(lambda off: self.rijcosx.setEnabled(not off and self.program_kind() == 'orca'))
     self.ts = QCheckBox(tr('Искать переходное состояние (седло)'))
-    self.ts.setToolTip(tr('ORCA OptTS, Gaussian Opt=(TS,CalcFC), Psi4 opt_type TS; гессиан считается в начале. Начинайте '
+    self.ts.setToolTip(tr('ORCA OptTS, Psi4 opt_type TS; гессиан считается в начале. Начинайте '
                           'со структуры, близкой к седлу: вершины скана, середины пути NEB. Из минимума (вода, '
                           'любая устойчивая молекула) поиск идёт сотни циклов и не сходится.'))
     self.opt_conv = QComboBox()
@@ -90,13 +90,13 @@ def build_advanced(self):
         self.relativistic.addItem(tr(name), key)
     self.relativistic.setToolTip(tr('Скалярный релятивистский гамильтониан — для атомов от 4-го периода (Rb и тяжелее он '
                                     'нужен). Базис берите перестроенный под него: DKH-def2-…, ZORA-def2-…, x2c-… (ORCA).'))
-    self.relativistic_note = label(tr('ORCA: DKH, ZORA, X2C; Gaussian: DKH2; Psi4 и xtb — без поправок.'), 'subtitle')
+    self.relativistic_note = label(tr('ORCA: DKH, ZORA, X2C; Psi4 и xtb — без поправок.'), 'subtitle')
     self.relativistic_note.setWordWrap(True)
     self.slow_conv = QComboBox()
     for key, name in SLOW_CONV.items():
         self.slow_conv.addItem(tr(name), key)
     self.slow_conv.setToolTip(tr('Если SCF не сходится (переходные металлы, радикалы): ORCA SlowConv / VerySlowConv '
-                                 '(демпфирование), Gaussian SCF=XQC, Psi4 damping_percentage.'))
+                                 '(демпфирование), Psi4 damping_percentage.'))
     self.scf_guess = QComboBox()
     for key, name in SCF_GUESSES.items():
         self.scf_guess.addItem(tr(name), key)
@@ -110,19 +110,19 @@ def build_advanced(self):
                                     'неприводимыми представлениями — они видны в окне орбиталей. Геометрия должна '
                                     'быть симметричной (Компас: «Инструменты → Симметризовать»).'))
     self.num_freq = QCheckBox(tr('Численные частоты (если нет аналитических)'))
-    self.num_freq.setToolTip(tr('ORCA NumFreq, Gaussian Freq=Numer, Psi4 по энергиям: медленнее, но для любых методов.'))
+    self.num_freq.setToolTip(tr('ORCA NumFreq, Psi4 по энергиям: медленнее, но для любых методов.'))
     # the solvation model next to the solvent, the stability analysis under «Энергия»
     self.solvent_model = QComboBox()
     self.solvent_model.addItem('CPCM', 'cpcm')
     self.solvent_model.addItem('SMD', 'smd')
     self.solvent_model.addItem('COSMO-RS', 'cosmors')
     self.solvent_model.setToolTip(tr('CPCM — электростатика растворителя; SMD добавляет неэлектростатические вклады — '
-                                     'для энергий сольватации, pKa (ORCA, Gaussian). COSMO-RS (ORCA 6) — свободная '
+                                     'для энергий сольватации, pKa (ORCA). COSMO-RS (ORCA 6) — свободная '
                                      'энергия сольватации на готовой геометрии, задача «Энергия»: ORCA сама берёт '
                                      'BP86/def2-TZVPD, метод и базис формы не используются.'))
     self.stability = QCheckBox(tr('Проверить устойчивость волновой функции'))
     self.stability.setToolTip(tr('Ищет решение SCF ниже найденного (радикалы, бирадикалы, металлы) и переходит к '
-                                 'нему: ORCA %scf STABPerform, Gaussian Stable=Opt'))
+                                 'нему: ORCA %scf STABPerform'))
     self.polar = QCheckBox(tr('Поляризуемость (ORCA)'))
     self.polar.setToolTip(tr('Статическая дипольная поляризуемость α — тензор и среднее, аналитически (уравнения '
                              'связанных возмущений): ORCA %elprop Polar 1. Для неё нужны диффузные функции: '
@@ -136,8 +136,7 @@ def build_advanced(self):
     self.tddft_mode = QComboBox()
     for key, name in TDDFT_MODES.items():
         self.tddft_mode.addItem(tr(name), key)
-    self.tddft_mode.setToolTip(tr('TDA — приближение Тамма — Данкова (ORCA по умолчанию), полное TD-DFT — RPA '
-                                  '(Gaussian по умолчанию).'))
+    self.tddft_mode.setToolTip(tr('TDA — приближение Тамма — Данкова (ORCA по умолчанию), полное TD-DFT — RPA.'))
     self.triplets = QCheckBox(tr('Триплетные состояния тоже'))
     self.nto = QCheckBox(tr('Натуральные переходные орбитали (NTO)'))
     self.nto.setToolTip(tr('Каждое возбуждение — одна-две пары орбиталей «откуда → куда» вместо длинного списка; '
@@ -222,7 +221,7 @@ def build_advanced(self):
     # own basis sets of some elements (Calculation.element_basis)
     self.element_basis = QLineEdit()
     self.element_basis.setPlaceholderText('Fe=def2-TZVP; Cl=def2-SVP')
-    self.element_basis.setToolTip(tr('Элемент=базис через «;». ORCA — блок %basis NewGTO, Gaussian — Gen, Psi4 — '
+    self.element_basis.setToolTip(tr('Элемент=базис через «;». ORCA — блок %basis NewGTO, Psi4 — '
                                      'basis { assign }; элементы, которых здесь нет, берут базис расчёта.'))
     self.element_basis_add = QPushButton(tr('Добавить…'))
     self.element_basis_add.setToolTip(tr('Выбрать элемент молекулы и его базис'))

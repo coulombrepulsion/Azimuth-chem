@@ -61,7 +61,7 @@ def add_element_basis(self, symbol=None, basis=None):
         element, chosen = QComboBox(), QComboBox()
         element.addItems(symbols)
         kind = self.program_kind()
-        for key in (bases_for(kind) if kind in ('orca', 'gaussian', 'psi4') else BASIS_TABLE):
+        for key in (bases_for(kind) if kind in ('orca', 'psi4') else BASIS_TABLE):
             chosen.addItem(key, key)
         chosen.setCurrentIndex(max(0, chosen.findData(own.get(symbols[0], self.basis.currentData()))))
         form.addRow(tr('Элемент'), element)

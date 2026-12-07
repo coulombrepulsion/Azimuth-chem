@@ -256,24 +256,14 @@ pathlib.Path(out).write_text(
 
 
 @POSIX
-def test_gaussian_and_psi4_jobs(tmp_path):
-    # Gaussian is recognized by l1.exe next to g16; its output is input.log, written by itself, and
-    # its environment carries g16root, GAUSS_EXEDIR and the scratch folder; Psi4 writes <name>.out itself
+def test_psi4_jobs_and_no_gaussian_any_more(tmp_path):
+    # Psi4 writes <name>.out itself; Gaussian is not run from Sextant any more (0.358.0) — not looked for, refused
     home = tmp_path / 'home'
-    lonely = script(home / 'bin' / 'g16', '#!/bin/sh\n')
-    assert runner.find_program('gaussian', home=home, path_env=str(lonely.parent), system=False) is None
+    name = 'H2O_B3LYP_def2-SVP'
     g16 = script(home / 'g16' / 'g16', '#!/bin/sh\n')
     (g16.parent / 'l1.exe').write_text('')
-    assert runner.find_program('gaussian', home=home, path_env='', system=False) == g16
-    with pytest.raises(ValueError):
-        runner.check_program('gaussian', lonely)
-    spec = runner.prepare('gaussian', g16, WATER, Calculation(task='Энергия', cores=1), (), tmp_path / 'jobs', NOW)
-    name = 'H2O_B3LYP_def2-SVP'
-    assert spec.command == (str(g16), f'{name}.gjf') and spec.output.name == f'{name}.log' and spec.stdout.name == f'{name}.stdout'
-    assert (spec.folder / f'{name}.gjf').read_text().startswith('%nprocshared=1\n%mem=1000MB\n#P B3LYP/def2SVP SCF=Tight\n')
-    assert spec.env['g16root'] == str(home) and spec.env['GAUSS_SCRDIR'] == str(spec.folder)
-    assert spec.env['GAUSS_EXEDIR'].split(os.pathsep) == [str(g16.parent / 'bsd'), str(g16.parent)]
-
+    with pytest.raises((ValueError, KeyError)):
+        runner.prepare('gaussian', g16, WATER, Calculation(task='Энергия', cores=1), (), tmp_path / 'jobs', NOW)
     psi4 = script(home / 'miniconda3' / 'envs' / 'p4' / 'bin' / 'psi4', FAKE_PSI4)
     assert runner.find_program('psi4', home=home, path_env='', system=False) == psi4
     spec = runner.prepare('psi4', psi4, WATER, Calculation(task='Энергия', cores=1), (), tmp_path / 'jobs', NOW)

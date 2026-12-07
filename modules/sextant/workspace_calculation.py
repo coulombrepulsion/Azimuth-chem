@@ -47,10 +47,10 @@ def calculation(self):
         tddft_mode=self.tddft_mode.currentData() or '',
         triplets=self.triplets.isChecked(),
         root=min(self.root.value(), self.states.value()),
-        # SMD only where the program has it (ORCA, Gaussian); the stability analysis of an energy
-        solvent_model=(self.solvent_model.currentData() or 'cpcm') if self.program_kind() in ('orca', 'gaussian')
+        # SMD only where the program has it (ORCA); the stability analysis of an energy
+        solvent_model=(self.solvent_model.currentData() or 'cpcm') if self.program_kind() == 'orca'
         else 'cpcm',
-        stability=self.stability.isChecked() and self.program_kind() in ('orca', 'gaussian'),
+        stability=self.stability.isChecked() and self.program_kind() == 'orca',
         polar=self.polar.isChecked() and self.program_kind() == 'orca',
         cas_electrons=self.cas_electrons.value(),
         cas_orbitals=self.cas_orbitals.value(),

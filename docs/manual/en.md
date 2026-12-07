@@ -60,7 +60,7 @@ Table: Calculation programs
 | MOPAC | Input file, run, reading | Checked |
 | NWChem | Input file, run, reading | Checked |
 | Psi4 | Input file, run, reading | Checked |
-| Gaussian | Input file, run, reading | Input files not checked by a run |
+| Gaussian | Reading outputs only | No calculations are run in Gaussian (since 0.358.0) |
 | GAMESS (US) | Input file, run, reading | Input files not checked by a run |
 | Quantum ESPRESSO | Crystal calculations | Runs checked (macOS, Linux, a server); lattice parameters, gaps and magnetic moments compared with the literature on six crystals (Si, MgO, SrTiO₃, TiO₂, graphene, NiO) |
 | CP2K | Crystal calculations | Runs checked (macOS, Linux, Windows, a server); the numbers are not compared with the literature – marked «not checked» |
@@ -143,7 +143,7 @@ Table: How the calculation programs are installed
 | MS-MPI (Windows) | The installer `msmpisetup.exe` from the Microsoft site; the «Install MS-MPI…» button opens the page |
 | Multiwfn | comes with the installer of «Azimuth» (since 0.293.0): the program uses its own Multiwfn and does not look for one on the computer; another one can be chosen in «Settings». In a copy of the code from GitHub – macOS: `brew install multiwfn`, Windows and Linux – the noGUI build from sobereva.com/multiwfn |
 | CP2K | Linux and Windows – «Install calculation programs…» (on Windows – the MSYS2 build, ≈ 390 MB to download); macOS – `brew install cp2k`; on a server – the cp2k module |
-| Gaussian, GAMESS (US) | Commercial or separately distributed programs; installed by their authors' instructions |
+| GAMESS (US) | Free after a registration on the site of its authors; installed by their instructions |
 
 If xtb, CREST or MOPAC is not found, the run card of Sextant has an «Install into the program folder…» button next to the program. The «Install calculation programs…» window checks xtb and MOPAC at once if they are not there yet and says «already here» for programs it found. Each program has a «?» button – what the program is and where it is installed from (0.285.0). The ORCA line installs nothing: «Open the ORCA site» leads to the forum of its authors, where the program is downloaded after a registration. For big programs (Quantum ESPRESSO, NWChem, Psi4) the download size and the disk space are given. The programs are installed from conda-forge through the conda of the computer if there is one, otherwise through a small micromamba installer – without administrator rights and without changing the terminal settings. They go into the program folder, into the hidden folder `.tools` (for a built application – into `~/Library/Application Support/Azimuth` on a Mac and `%LOCALAPPDATA%\Azimuth` on Windows).
 
@@ -275,7 +275,7 @@ A structure by name or from the clipboard goes into an empty tab, otherwise into
 - **Solvents** – the dielectric constant ε at 20–25 °C and the name of the solvent in ORCA, Gaussian, xtb and CREST, Psi4, MOPAC. The «?» sign next to the solvent in Sextant opens this table.
 - **Frequency scaling factors** – the NIST CCCBDB table by methods and basis sets. From Spectrum («Tools → Frequency scaling factors…») a factor is put into the IR spectrum with the «Apply to the spectrum» button or a double click.
 - **Experimental data** – databases of measured spectra, geometries and thermochemistry (NIST WebBook and CCCBDB, ATcT, SDBS, nmrshiftdb2, NIST atomic spectra, COD, PubChem) with a search by the formula of the molecule.
-- **Keywords and the cards of methods** (0.249.45). In the editor of the input file of Sextant a right click on a word of ORCA or Gaussian (TightSCF, CPCM, %geom, MaxIter, Opt=(TS,CalcFC), SCRF…) gives the item «What is …?» — what the word does and when to put it, with a link to the page of the manual of the program the text was checked against. A method and a basis set in the line show their card: the type, what it is for, the common mistake and (for methods) the dispersion. The same cards are the tooltip of every method and basis set in their menus and of the button of the chosen one.
+- **Keywords and the cards of methods** (0.249.45). In the editor of the input file of Sextant a right click on a word of ORCA (TightSCF, CPCM, %geom, MaxIter…) gives the item «What is …?» — what the word does and when to put it, with a link to the page of the manual of the program the text was checked against. A method and a basis set in the line show their card: the type, what it is for, the common mistake and (for methods) the dispersion. The same cards are the tooltip of every method and basis set in their menus and of the button of the chosen one.
 - **Calculation errors** (0.249.44; also «Help → Handbook → Calculation errors») – the frequent errors of ORCA, Gaussian, Psi4, xtb, MOPAC and other programs: what happened, in which programs, why and what to do, and which repeat the window of a calculation offers with one button. These are the texts the window of a calculation shows when it recognises the error in the output.
 - **Character tables** (0.267.0; «Help → Handbook → Character tables») – the character tables of 18 point groups with real characters (C1, Cs, Ci, C2, C2v, C3v, C4v, C2h, D2, D3, D2h, D3h, D2d, D3d, D4h, D6h, Td, Oh; axes, classes and their labels as in Cotton, «Chemical Applications of Group Theory», 3rd ed., appendix IIA – every table compared with the book; σv(xz) for C2v): the classes with their numbers of operations, the characters, the representations x, y, z and the rotations Rx, Ry, Rz transform as, and the group order. In the field «Characters of the representation» type the characters one per class (for example 9 -1 3 1 – the Cartesian coordinates of the atoms of water in C2v); «Calculate» reduces the representation into irreducible ones: Γ = 3A1 + A2 + 3B1 + 2B2. If the numbers do not form a representation (a fractional n), the window says so. Since 0.280.0 there are 41 groups: C3, C4, C5, D4, D5, D6, C5v, C6v, C3h, D5h, D7h, D8h, D4d, D5d, S4, S6, T, Th, O, I, Ih and the linear C∞v, D∞h are added, in Cotton's order. A pair of complex conjugate representations (in C3, C4, C5, S4, S6, C3h, T, Th) is shown as in Cotton, two rows with ε = exp(2πi/n); in the reduction it is one real E with the sum of the characters (as real orbitals carry it): 3 0 0 in C3 gives Γ = A + E. The linear groups have infinitely many classes – the table is given as in the book, without reduction. Where Cotton's printed table differs from the one built from the matrices of the operations, the built one is kept: in Th χ(i) of Tg and Tu is ±3 (±1 in the book), in D8h the columns S₈ and S₈³ and the planes σv, σd. D7h is not in Cotton. Since 0.297.0 there are 49 groups: C6, C7, C8, C4h, C5h, C6h, S8 and D6d are worked out from the structure of the groups (the cyclic ones by the powers of their generator, C_nh as C_n with σh, D6d as the dihedral group of order 24) and checked by the same relations; their classes are in the order of the powers, not always Cotton's.
 - **Group frequencies (IR) and NMR shifts** (0.268.0; «Help → Handbook») – the characteristic frequencies of functional groups (O–H, N–H, C–H, C≡N, C=O of various classes, NO₂, C–O, C–Hal and others; cm⁻¹, with the kind of vibration and the intensity) and the chemical shifts of ¹H and ¹³C relative to TMS by environment, after the tables of Lange's Handbook of Chemistry (15th ed., 1999; the table number in the last column, since 0.268.1); the NMR tab also gives the residual signals of deuterated solvents (Fulmer et al., 2010; since 0.268.2 – 12 solvents, all signals of those with several, and the signal of the water dissolved in each, compared with the paper). A number typed into «Find» keeps the rows whose range holds it: 2230 – Si–H, C≡N and internal C≡C, 217.5 – C=O of ketones. These are guides for comparison with a scaled IR spectrum or computed shifts: conjugation, ring strain, hydrogen bonds and the solvent move bands and signals outside the ranges.
@@ -327,7 +327,7 @@ Table: Sections of the «Settings» window
 | Units | Coordinates in the Compass table (Å or bohr); the ΔE energies of steps, scans, IRC and conformers (kcal/mol, kJ/mol, eV) |
 | Analysis tables (CSV) | The column separator («;», «,» or tab) and the decimal mark; a sample line next to them |
 | Calculations | The calculations folder, the projects folder, the default conformer search method |
-| Programs | Where ORCA, Gaussian, Psi4, xtb, CREST, MOPAC and others were found; «Choose…» the program file and «Find it myself» |
+| Programs | Where ORCA, Psi4, xtb, CREST, MOPAC and others were found; «Choose…» the program file and «Find it myself» |
 | Multiwfn | The calculation grid (coarse, medium, fine) and the Multiwfn program file |
 | Errors | The folder of logs, «Save the report…», «Send to the author…» |
 | All settings | «Save to a file…» (JSON, without passwords and keys), «Load from a file…» (for example on another computer), «Reset all settings…» |
@@ -970,17 +970,17 @@ The buttons of Sextant are icons; what each does is shown in its tooltip.
 ### Preparing a calculation
 
 1. In Compass build or open a molecule and click «To the calculation settings» (or go to Sextant: `Ctrl+4`).
-2. **Program** – ORCA, Gaussian, Psi4, xtb, CREST, MOPAC, GAMESS (US) or NWChem. Programs whose input files have not been checked by a run are marked «not checked».
+2. **Program** – ORCA, Psi4, xtb, CREST, MOPAC, GAMESS (US) or NWChem. Programs whose input files have not been checked by a run are marked «not checked». Gaussian is not in the list since 0.358.0: Azimuth reads its outputs but does not run calculations in it.
 3. **Title** – the first line of the input file and the name of the calculation files. If the field is empty, the title is made up by itself: formula_method_basis_solvent, for example `H2O_B3LYP_def2-SVP_water.inp`. A title of your own can be typed in Russian – in the file name it becomes Latin letters.
 4. **Task** – energy, optimization, frequencies, a spectrum and others (section «Calculation tasks»). The list has only the tasks of the chosen program. When a task is chosen, Sextant itself sets the method, basis set, dispersion and settings recommended for it (for example tight optimization convergence before frequencies, a fine grid for NMR); a hint at the bottom says what was set – everything can be changed.
 5. **Method** and **basis set** are chosen by families: click the field – a list of families opens (Hartree–Fock, MP2, GGA, meta-GGA, hybrids, range-separated, double hybrids, coupled clusters; Pople, def2, cc, pcseg basis sets). The lists contain only what the chosen program knows. The tooltip of the button shows the recommendation for this molecule and task; the «★ Recommended: …» item sets it.
-6. **Solvent** – CPCM or SMD (SMD – for solvation energies; ORCA and Gaussian), ALPB in xtb, PCM in Psi4, COSMO in MOPAC. **COSMO-RS** (ORCA 6, the task «Energy» only, 0.313.0) – the free energy of solvation by openCOSMO-RS on a ready geometry: ORCA itself computes BP86/def2-TZVPD in the gas and in CPCM, the method and basis of the form are not used. Spectrum does the last step itself from the `.orcacosmo` files and the `.json` job beside the output – so it works with the ORCA build for macOS too, which has no program openCOSMORS. ΔG of solvation (1 mol/L → 1 mol/L) is in the result line. So are ΔG in octanol and logP (octanol/water, 0.316.0): in COSMO-RS the surface of the molecule does not depend on the solvent, so one run in water gives octanol too (the surface of dry 1-octanol is kept with the program). On eight molecules from methanol to hexane logP differs from experiment by 0.1 on average. **Dispersion** – D3(BJ), D3(0) or D4.
+6. **Solvent** – CPCM or SMD (SMD – for solvation energies; ORCA), ALPB in xtb, PCM in Psi4, COSMO in MOPAC. **COSMO-RS** (ORCA 6, the task «Energy» only, 0.313.0) – the free energy of solvation by openCOSMO-RS on a ready geometry: ORCA itself computes BP86/def2-TZVPD in the gas and in CPCM, the method and basis of the form are not used. Spectrum does the last step itself from the `.orcacosmo` files and the `.json` job beside the output – so it works with the ORCA build for macOS too, which has no program openCOSMORS. ΔG of solvation (1 mol/L → 1 mol/L) is in the result line. So are ΔG in octanol and logP (octanol/water, 0.316.0): in COSMO-RS the surface of the molecule does not depend on the solvent, so one run in water gives octanol too (the surface of dry 1-octanol is kept with the program). On eight molecules from methanol to hexane logP differs from experiment by 0.1 on average. **Dispersion** – D3(BJ), D3(0) or D4.
 7. **Processes and memory per process.** Sextant finds out the number of cores and the memory of the computer or of the chosen server and offers values. Values set by hand stay.
 8. **Charge and multiplicity** («Additional settings… → Electronic state»; their values are shown in a line next to the button) are computed from the molecule: N and P with four bonds – +1, B with four – −1, an atom – by Hund's rules, O₂ – a triplet, otherwise the lowest multiplicity for the number of electrons. If changed values do not agree with the number of electrons, Sextant explains what to correct.
 
 A new window starts with B3LYP-D3(BJ)/def2-SVP: without a dispersion correction B3LYP describes stacks, conformers and weak complexes poorly. For a method without D3 parameters (HF, MP2, ωB97X-D) and for xtb the correction is turned off by itself.
 
-> **Note.** Coupled clusters – CCSD(T) in ORCA, Gaussian and Psi4 and DLPNO-CCSD(T) in ORCA – compute only the «Energy»: optimize the geometry with a DFT functional first. CCSD(T) grows as N⁷ and suits molecules of up to about ten heavy atoms; DLPNO gives almost the same (0.1 kcal/mol for water in cc-pVTZ) for molecules of tens of atoms.
+> **Note.** Coupled clusters – CCSD(T) in ORCA and Psi4 and DLPNO-CCSD(T) in ORCA – compute only the «Energy»: optimize the geometry with a DFT functional first. CCSD(T) grows as N⁷ and suits molecules of up to about ten heavy atoms; DLPNO gives almost the same (0.1 kcal/mol for water in cc-pVTZ) for molecules of tens of atoms.
 
 > **Tip.** Extrapolation to the complete basis set (0.226.0). The energy of coupled clusters and of MP2 converges slowly with the basis. In ORCA the «Basis» list has the group «Extrapolation to the complete basis set (CBS)»: for instance, «CBS(cc-pVDZ/TZ)» computes the energy in cc-pVDZ and cc-pVTZ and extrapolates the SCF part and the correlation part separately (`Extrapolate(2/3,cc)`). It is offered only for an «Energy» with MP2, CCSD(T) and DLPNO-CCSD(T). Spectrum shows both parts next to the last energy. The TZ/QZ pair is more accurate and much more expensive.
 
@@ -992,14 +992,14 @@ Table: Sextant tasks
 
 | Task | What it computes |
 |---|---|
-| Energy | The energy at the given geometry; for ORCA and Gaussian optionally a check of the stability of the wavefunction |
+| Energy | The energy at the given geometry; for ORCA optionally a check of the stability of the wavefunction |
 | Optimization | The energy minimum; in «Task settings» – transition state search, convergence, cycle limit, exact Hessian |
 | Optimization + frequencies | An optimization and frequencies at its geometry; thermochemistry at the given temperature and pressure |
 | Frequencies and thermochemistry | Frequencies at the current geometry without optimization (it must have been optimized by the same method) |
 | Transition state + frequencies | A search for a saddle point and its frequencies (there must be one imaginary) |
 | UV-Vis spectrum (TD-DFT) | Excited states: the number of states, TDA or full TD-DFT, triplets, natural transition orbitals (ORCA) |
 | NMR (shielding) | Shielding constants; in ORCA optionally spin–spin coupling constants |
-| Excited state optimization | The geometry of the chosen excited state (ORCA, Gaussian) |
+| Excited state optimization | The geometry of the chosen excited state (ORCA) |
 | Relaxed PES scan | A coordinate from the Compass constraints is changed to the final value in a given number of points, the rest is optimized; in ORCA also a second coordinate (a two-dimensional scan) |
 | Reaction path (NEB-CI) | The path between the starting and the end structures and the transition state (ORCA) |
 | Path from the transition state (IRC) | The descent from a transition state to both minima and the energy profile (ORCA) |
@@ -1064,23 +1064,23 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 
 - **Task** – the title of the calculation, dispersion and the fine settings of the task that are not kept in the card.
 - **Electronic state** – charge and multiplicity (values changed by hand are marked); for crystals – the cell charge, spin, magnetic order, DFT+U.
-- **SCF and integration** – SCF convergence, difficult convergence (ORCA SlowConv / VerySlowConv, Gaussian SCF=XQC, damping in Psi4), the DFT grid, a calculation without RI, RIJCOSX and AutoAux (ORCA).
-- **Relativistic corrections** – DKH2, ZORA or X2C (ORCA; Gaussian – DKH2). Sextant substitutes the recontracted basis set itself: def2-TZVP becomes DKH-def2-TZVP, ZORA-def2-TZVP or x2c-TZVPall; heavy atoms (Rb–Rn, Ac–Lr) with DKH and ZORA get all-electron SARC.
+- **SCF and integration** – SCF convergence, difficult convergence (ORCA SlowConv / VerySlowConv, damping in Psi4), the DFT grid, a calculation without RI, RIJCOSX and AutoAux (ORCA).
+- **Relativistic corrections** – DKH2, ZORA or X2C (ORCA). Sextant substitutes the recontracted basis set itself: def2-TZVP becomes DKH-def2-TZVP, ZORA-def2-TZVP or x2c-TZVPall; heavy atoms (Rb–Rn, Ac–Lr) with DKH and ZORA get all-electron SARC.
 - **Basis sets by element** – a basis set of its own for some elements, for example `Fe=def2-TZVP; Cl=def2-SVP`; the other atoms take the basis set of the calculation.
 - **Initial guess** – the orbitals of a previous ORCA calculation (MORead) or, without them, how the SCF starts (0.250.0): the default start of ORCA (PModel), the Hückel method, atoms (PAtom) or the core only (HCore). The default is almost always the best; HCore is the crudest and may converge to another solution – this is how the ways to start the SCF are compared.
-- **Properties and output** – charges (Mulliken, Hirshfeld, NBO – the NBO program is needed), orbitals in the output. «NBO (Azimuth, without the NBO program)» (0.307.0): ORCA and Gaussian compute as usual (Gaussian with its orbitals in the output), and Azimuth itself does the NBO analysis from the orbitals of the result – the «NBO» tab of Spectrum computes it as soon as it is opened.
+- **Properties and output** – charges (Mulliken, Hirshfeld, NBO – the NBO program is needed), orbitals in the output. «NBO (Azimuth, without the NBO program)» (0.307.0): ORCA computes as usual, and Azimuth itself does the NBO analysis from the orbitals of the result – the «NBO» tab of Spectrum computes it as soon as it is opened.
 
 Theory – in the Atlas: [«Solvent models»](https://www.azimuth-chem.com/atlas/?lang=en#solv), [«Intermolecular interactions»](https://www.azimuth-chem.com/atlas/?lang=en#disp), [«Heavy elements»](https://www.azimuth-chem.com/atlas/?lang=en#rel).
 
 ### The input file
 
-The text of the input file is shown to the right of the settings and changes with them. The file can be edited right there (ORCA, Gaussian, Psi4); xtb has a command line instead of a file, and it is not edited. Before a run Sextant checks the file: an unclosed block, an atom line without three numbers, no charge and multiplicity, an unclosed bracket – it highlights the lines and asks whether to run it so. If the settings or the molecule changed after an edit, Sextant says that the file was not rebuilt; «Rebuild the file from the settings» brings back the generated one.
+The text of the input file is shown to the right of the settings and changes with them. The file can be edited right there (ORCA, Psi4); xtb has a command line instead of a file, and it is not edited. Before a run Sextant checks the file: an unclosed block, an atom line without three numbers, no charge and multiplicity, an unclosed bracket – it highlights the lines and asks whether to run it so. If the settings or the molecule changed after an edit, Sextant says that the file was not rebuilt; «Rebuild the file from the settings» brings back the generated one.
 
 **The editor** works like a programmer's text editor: line numbers, syntax highlighting of the chosen program, highlighting of the matching bracket, a find and replace panel (case, whole word, regular expression, «In selection»), a status line. A right-click opens a menu with the submenus «Find and go to», «Lines», «Case», «View»; `F1` shows all keys (Appendix B).
 
-**The «Edit» menu** of Sextant: undo and redo, find, replace, go to line, «Insert block» (ORCA – `%pal`, `%maxcore`, `%scf`, `%geom`, `%tddft`, `%cpcm`, `%output`, `%freq`, `%moinp`; Gaussian – `%nprocshared`, `%mem`, `%chk`; the block goes where the program expects it), «Check the input file», «Rebuild the file from the settings», «Copy the input file».
+**The «Edit» menu** of Sextant: undo and redo, find, replace, go to line, «Insert block» (ORCA – `%pal`, `%maxcore`, `%scf`, `%geom`, `%tddft`, `%cpcm`, `%output`, `%freq`, `%moinp`; the block goes where the program expects it), «Check the input file», «Rebuild the file from the settings», «Copy the input file».
 
-**Your own input file.** A ready ORCA or Gaussian input file opens with the folder icon at «Input file» or «File → Open an input file…»: the molecule, charge, multiplicity, program, method, basis set and task are taken from it, and the file itself is run as it is.
+**Your own input file.** A ready ORCA input file (or a Gaussian one — then the molecule and the settings go to ORCA and the file is not kept: Azimuth no longer runs Gaussian, 0.358.0) opens with the folder icon at «Input file» or «File → Open an input file…»: the molecule, charge, multiplicity, program, method, basis set and task are taken from it, and the file itself is run as it is.
 
 **Save and run by hand.** «File → Save the input file…» writes the file; «Edit → Copy the input file» puts the text on the clipboard.
 
@@ -1095,7 +1095,7 @@ In other sections the progress of a calculation is opened by the icon on the lef
 
 When the calculation ends, the calculation window shows «Go to Compass» (optimization steps, frequencies, orbitals) and «Go to Spectrum» (frequencies, spectra, thermochemistry). If the calculation broke off with an error or was stopped, but there already were optimization steps, they still go to the tab: the last geometry becomes its structure (`Ctrl+Z` brings back the previous one).
 
-After the end of any calculation the temporary files of the program are deleted from the calculation folder (ORCA `*.tmp`, Gaussian `Gau-*.rwf` and others); the results, orbitals (`.gbw`, `.chk`), the Hessian and the input file stay.
+After the end of any calculation the temporary files of the program are deleted from the calculation folder (ORCA `*.tmp` and others); the results, orbitals (`.gbw`, `.chk`), the Hessian and the input file stay.
 
 ### Calculation doctor
 
@@ -1530,22 +1530,22 @@ Table: The «Files on the server» window
 
 Table: Sextant tasks for molecules
 
-| Task | ORCA | Gaussian | Psi4 | xtb | MOPAC | NWChem | GAMESS |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Energy | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Optimization | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Optimization + frequencies | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Frequencies and thermochemistry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Transition state + frequencies | ✓ | ✓ | ✓ | | ✓ | ✓ | ✓ |
-| UV-Vis spectrum (TD-DFT) | ✓ | ✓ | ✓ | | | ✓ | ✓ |
-| NMR (shielding) | ✓ | ✓ | | | | ✓ | |
-| Excited state optimization | ✓ | ✓ | | | | | |
-| Relaxed PES scan | ✓ | ✓ | | ✓ | | | |
-| Reaction path (NEB-CI) | ✓ | | | | | | |
-| Path from the transition state (IRC) | ✓ | | | | | | |
-| Fukui functions | ✓ | | | | | | |
-| Donor–acceptor bond CDA | ✓ | | | | | | |
-| Interaction energy with BSSE | ✓ | | | | | | |
+| Task | ORCA | Psi4 | xtb | MOPAC | NWChem | GAMESS |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Energy | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Optimization | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Optimization + frequencies | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Frequencies and thermochemistry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Transition state + frequencies | ✓ | ✓ | | ✓ | ✓ | ✓ |
+| UV-Vis spectrum (TD-DFT) | ✓ | ✓ | | | ✓ | ✓ |
+| NMR (shielding) | ✓ | | | | ✓ | |
+| Excited state optimization | ✓ | | | | | |
+| Relaxed PES scan | ✓ | | ✓ | | | |
+| Reaction path (NEB-CI) | ✓ | | | | | |
+| Path from the transition state (IRC) | ✓ | | | | | |
+| Fukui functions | ✓ | | | | | |
+| Donor–acceptor bond CDA | ✓ | | | | | |
+| Interaction energy with BSSE | ✓ | | | | | |
 
 CREST does one task – the conformer search (iMTD-GC, GFN2-xTB). xtb needs no method, basis set or memory (GFN2-xTB is its own method). MOPAC computes with the semiempirical methods PM7 (by default), PM6, PM6-D3H4, AM1, RM1, MNDO without a basis set, the solvent is COSMO. GAMESS has no def2 basis sets – take cc-pVDZ, pcseg-1 or Pople basis sets. GAMESS is started by its own `rungms` script, NWChem by the `nwchem` program (several processes – through mpirun).
 
@@ -1553,19 +1553,19 @@ Table: Task settings by program
 
 | Setting | Programs |
 |---|---|
-| Transition state search | ORCA, Gaussian, Psi4, MOPAC |
-| Optimization convergence | ORCA, Gaussian, Psi4, xtb, GAMESS |
-| Optimization cycle limit | ORCA, Gaussian, Psi4, xtb, GAMESS, NWChem |
-| Exact Hessian | ORCA, Gaussian, Psi4, GAMESS |
-| Thermochemistry temperature | ORCA, Gaussian, Psi4, MOPAC, GAMESS, NWChem |
-| Pressure, numerical frequencies | ORCA, Gaussian, Psi4 |
+| Transition state search | ORCA, Psi4, MOPAC |
+| Optimization convergence | ORCA, Psi4, xtb, GAMESS |
+| Optimization cycle limit | ORCA, Psi4, xtb, GAMESS, NWChem |
+| Exact Hessian | ORCA, Psi4, GAMESS |
+| Thermochemistry temperature | ORCA, Psi4, MOPAC, GAMESS, NWChem |
+| Pressure, numerical frequencies | ORCA, Psi4 |
 | Raman | ORCA |
 | Coupling constants (NMR) | ORCA |
-| Number of excited states | ORCA, Gaussian, Psi4, GAMESS, NWChem |
-| TDA or full TD-DFT | ORCA, Gaussian, Psi4 |
-| Triplets | ORCA, Gaussian, Psi4, NWChem |
+| Number of excited states | ORCA, Psi4, GAMESS, NWChem |
+| TDA or full TD-DFT | ORCA, Psi4 |
+| Triplets | ORCA, Psi4, NWChem |
 | Natural transition orbitals | ORCA |
-| Wavefunction stability check | ORCA, Gaussian |
+| Wavefunction stability check | ORCA |
 | Second scan coordinate | ORCA |
 | Start from the orbitals of a previous calculation | ORCA |
 | SCF start without orbitals (PModel, Hückel, PAtom, HCore) | ORCA |
