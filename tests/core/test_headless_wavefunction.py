@@ -42,10 +42,13 @@ def test_an_orbital_and_the_density_as_cubes_and_pictures(tmp_path):
     homo = hw.surface(WATER, 'orbital', 'homo', step=0.25, out=tmp_path)
     assert _png(homo['picture']) and Path(homo['cube']).read_text().count('\n') > 100
     assert homo['minimum'] < 0 < homo['maximum'] and homo['triangles'] > 100  # both signs drawn
+    assert '+' in homo['scale'] and '−' in homo['scale']  # the signs and the isovalue on the picture
+    bare = hw.surface(WATER, 'orbital', 'homo', step=0.25, out=tmp_path, scale=False)
+    assert _png(bare['picture']) and bare['scale'] is None
     again = hw.surface(WATER, 'orbital', 'homo', step=0.25, out=tmp_path)
     assert again['picture'] != homo['picture']  # never over a file
     rho = hw.surface(FCHK, 'density', iso=0.02, step=0.25, out=tmp_path)
-    assert _png(rho['picture']) and rho['isovalue'] == 0.02 and rho['minimum'] >= 0
+    assert _png(rho['picture']) and rho['isovalue'] == 0.02 and rho['minimum'] >= 0 and '0.02' in rho['scale']
     with pytest.raises(ValueError, match='what is one of'):
         hw.surface(WATER, 'colour', out=tmp_path)
 

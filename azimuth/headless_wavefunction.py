@@ -19,13 +19,16 @@ surface and the spectra of an output — as files and pictures, by the code of S
     4. Every file goes to `out` (default: the folder «Анализ» beside the wavefunction), named after the wavefunction
        and the kind, never over a file (window_control.free_name). A picture of a surface is drawn as Compass draws
        it (the owner: «в азимуте картинки поверхностей смотрятся лучше»): the meshes of modules/compass/view/surfaces.py
-       (orbitals + blue / − red, NCI coloured by sign(λ₂)ρ, the ESP red–white–blue) with the balls and sticks of the
-       colours of Compass, by its off-screen VTK (vtk_model.render: its light and material), on white; where VTK
-       cannot draw (no OpenGL) — by matplotlib (the answer says which: engine). The molecule is in the frame of its
-       axes (PCA), seen obliquely (VIEW) unless view = [elevation, azimuth] — [90, -90] looks along the normal of a
-       planar molecule;
-       a map in a plane — filled contours, the atoms within 0.6 Å of the plane, the critical points and bond paths of
-       the plane; the graph — atoms, bond paths, the critical points by kind (bond green, ring red, cage blue).
+       (orbitals + blue / − red, NCI coloured by sign(λ₂)ρ, the ESP on SCALE: − red, 0 white, + blue) with the
+       balls and sticks of the colours of Compass, by its off-screen VTK (vtk_model.render: its light and
+       material), on white; where VTK cannot draw (no OpenGL) — by matplotlib (the answer says which: engine).
+       The molecule is in the frame of its axes (PCA), seen obliquely (VIEW) unless view = [elevation, azimuth] —
+       [90, -90] looks along the normal of a planar molecule. With scale (default) a picture carries its scale for an
+       article (the owner: «без шкалы — непорядок»): the colour bar of the ESP (kcal/mol) and of NCI (sign(λ₂)ρ, a.u.),
+       the signs and the isovalue of an orbital or the spin density, the isovalue of ρ, ELF, LOL;
+       a map in a plane — filled contours (ρ on a log scale, a signed value on SCALE: blue – white – red), the atoms
+       within 0.6 Å of the plane, the critical points and bond paths of the plane; the graph — atoms, bond paths,
+       the critical points by kind (bond green, ring red, cage blue).
     5. The answers are numbers and paths: the files written, the isovalue, the extrema, the table of the critical
        points; nothing of the grids themselves (they are in the files).
 §3 INTERFACE
@@ -234,7 +237,7 @@ def _draw_molecule(axes, molecule, transform, radius=60):
     return positions
 
 
-def _picture_3d(path, molecule, surfaces, title, view=None):
+def _picture_3d(path, molecule, surfaces, title, view=None, legend=None):
     """surfaces: [(vertices Å, triangles, colour or per-triangle colours, alpha)] → the PNG path."""
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
@@ -263,12 +266,14 @@ def _picture_3d(path, molecule, surfaces, title, view=None):
     axes.view_init(elev=elevation, azim=azimuth)
     axes.set_axis_off()
     figure.suptitle(title, fontsize=10)
+    _legend(figure, legend)
     figure.savefig(path, bbox_inches='tight')
     return str(path)
 
 
 # -- grids and their isosurfaces ------------------------------------------------------------------------------------
-def surface(path, what='orbital', orbital=None, iso=None, step=0.15, out=None, view=None, cores=7, configured=None):
+def surface(path, what='orbital', orbital=None, iso=None, step=0.15, out=None, view=None, cores=7, configured=None,
+            scale=True):
     from modules.spectrum.analysis import density, orbitals as orb
 
     if what not in OWN_FIELDS + MULTIWFN_FIELDS:
@@ -304,9 +309,15 @@ def surface(path, what='orbital', orbital=None, iso=None, step=0.15, out=None, v
     else:
         mesh = meshes_of.isosurface(cube, level)
         meshes = [mesh] if mesh is not None else []
+    legend = None
+    if scale:
+        if what in ('orbital', 'spin', 'laplacian'):
+            legend = {'signs': [(m.color, f'{"+" if k == 0 else "−"}{abs(level):g}') for k, m in enumerate(meshes)]}
+        else:
+            legend = {'signs': [(meshes[0].color if meshes else '#3f7fe0', f'{label} = {level:g}')]}
     picture, engine = _model_picture(_file(folder, stem, label, '.png'), found.molecule, meshes,
-                                     f'{title} · изоповерхность {level:g}', view)
-    return {'cube': str(cube_path), 'picture': picture, 'engine': engine, 'isovalue': level, 'what': what,
+                                     f'{title} · изоповерхность {level:g}', view, legend=legend)
+    return {'cube': str(cube_path), 'picture': picture, 'engine': engine, 'scale': _scale_text(legend), 'isovalue': level, 'what': what,
             'minimum': float(values.min()), 'maximum': float(values.max()),
             'triangles': int(sum(len(m.triangles) for m in meshes)), 'grid': list(values.shape)}
 
@@ -381,7 +392,8 @@ def plane_map(path, field='rho', atoms=None, orbital=None, half=4.0, points=161,
                                norm=LogNorm(), cmap='viridis')
     else:
         limit = float(np.nanpercentile(np.abs(values), 99)) or 1.0
-        filled = axes.contourf(xs, ys, np.clip(values, -limit, limit), levels=41, cmap='RdBu_r')
+        filled = axes.contourf(xs, ys, np.clip(values, -limit, limit), levels=41, cmap=scale_map(), vmin=-limit,
+                               vmax=limit)
     axes.contour(xs, ys, values, levels=_levels(values, field), colors='k', linewidths=0.5)
     figure.colorbar(filled, ax=axes, shrink=0.8)
     normal = np.cross(u, v)
@@ -474,7 +486,7 @@ def graph(path, out=None, view=None, configured=None):
 
 
 # -- Multiwfn: weak interactions and the ESP on the surface ---------------------------------------------------------
-def weak(path, kind='nci', grid='low', out=None, cores=7, view=None, configured=None):
+def weak(path, kind='nci', grid='low', out=None, cores=7, view=None, configured=None, scale=True):
     from modules.spectrum.analysis import orbitals as orb
 
     multiwfn, program = _multiwfn()
@@ -512,14 +524,18 @@ def weak(path, kind='nci', grid='low', out=None, cores=7, view=None, configured=
     meshes = []
     if mesh is not None:  # coloured by sign(λ₂)ρ, the scale of Multiwfn's VMD scripts (as Compass)
         meshes = [replace(mesh, colors=meshes_of.nci_colors(meshes_of.sample(sign, mesh.vertices)))]
+    from modules.compass.view.surfaces import NCI_BLUE, NCI_GREEN, NCI_HIGH, NCI_LOW, NCI_RED
+
+    legend = {'bar': ((tuple(NCI_BLUE), tuple(NCI_GREEN), tuple(NCI_RED)), NCI_LOW, NCI_HIGH, 'sign(λ₂)ρ, а.е.')} \
+        if scale else None
     picture, engine = _model_picture(_file(folder, stem, f'{kind}_surface', '.png'), molecule, meshes,
-                                     f'{kind.upper()} · изоповерхность {level:g}', view)
-    return {'scatter': str(scatter_path), 'picture': picture, 'engine': engine,
+                                     f'{kind.upper()} · изоповерхность {level:g}', view, legend=legend)
+    return {'scatter': str(scatter_path), 'picture': picture, 'engine': engine, 'scale': _scale_text(legend),
             'cubes': [str(sign_path), str(field_path)], 'isovalue': level,
             'triangles': int(sum(len(m.triangles) for m in meshes))}
 
 
-def esp_surface(path, out=None, cores=7, view=None, configured=None):
+def esp_surface(path, out=None, cores=7, view=None, configured=None, scale=True):
     multiwfn, program = _multiwfn()
     source = wavefunction_file(path, configured)
     folder, stem = _folder(path, out), _stem(source)
@@ -534,13 +550,17 @@ def esp_surface(path, out=None, cores=7, view=None, configured=None):
     meshes, limit = [], None
     if mesh is not None:  # the ESP of its vertices onto ours: red negative, blue positive (as Compass)
         on = meshes_of.nearest_values(mesh.vertices, points, esp)
-        colours, limit = meshes_of.esp_colors(on)
+        colours, limit = scale_colors(on, reverse=True)  # − red, 0 white, + blue (the signs of an ESP map)
         meshes = [replace(mesh, colors=colours)]
+    legend = None
+    if scale and limit is not None:  # − red … + blue, in kcal/mol as Multiwfn and the articles give it
+        kcal = limit * 627.5095
+        legend = {'bar': (tuple(reversed(SCALE)), -kcal, kcal, 'ESP, ккал/моль')}
     picture, engine = _model_picture(_file(folder, stem, 'esp_surface', '.png'), found.molecule, meshes,
-                                     'ESP на поверхности ρ = 0,001', view, opacity=ESP_OPACITY)
+                                     'ESP на поверхности ρ = 0,001', view, opacity=ESP_OPACITY, legend=legend)
     summary = {k: v for k, v in made.items() if k not in ('text', 'points', 'esp', 'density')
                and isinstance(v, (int, float, str, list, tuple, dict))}
-    return {'picture': picture, 'engine': engine, 'colour_limit': limit,
+    return {'picture': picture, 'engine': engine, 'scale': _scale_text(legend), 'colour_limit': limit,
             'summary': json.loads(json.dumps(summary, default=float))}
 
 
@@ -612,6 +632,31 @@ def spectrum(path, kind='ir', width=None, out=None):
 
 # -- pictures as Compass draws them (0.356.0, the owner: «в азимуте картинки поверхностей смотрятся лучше») ------------
 SIZE = 900  # px of the picture of the model
+# the scale of a signed value (the owner, 2026-12-07: «карта будто какая-то не яркая»; blue – green – red was tried and
+# dropped)
+# blue – white – red, saturated at the ends (the owner: «пусть белый будет, как был, просто цвета более насыщенными»)
+SCALE = ('#0a2fd8', '#ffffff', '#d8120a')
+
+
+def scale_colors(values, limit=None, reverse=False):
+    """((n, 3) colours 0–1, limit) of values on SCALE from −limit to +limit (reverse: + blue, − red — the ESP)."""
+    values = np.asarray(values, float)
+    if limit is None:
+        limit = float(np.nanmax(np.abs(values))) if values.size else 1.0
+    limit = limit or 1.0
+    t = np.clip((values.ravel() / limit + 1.0) / 2.0, 0.0, 1.0)
+    if reverse:
+        t = 1.0 - t
+    stops = np.array([[int(c[k:k + 2], 16) / 255.0 for k in (1, 3, 5)] for c in SCALE])
+    places = np.linspace(0.0, 1.0, len(stops))
+    out = np.stack([np.interp(t, places, stops[:, k]) for k in range(3)], axis=1)
+    return out, limit
+
+
+def scale_map():
+    from matplotlib.colors import LinearSegmentedColormap
+
+    return LinearSegmentedColormap.from_list('azimuth_bwr', SCALE)
 OPACITY = 0.7  # the surfaces half seen through: the molecule stays visible inside (the owner, 2026-12-07)
 ESP_OPACITY = 0.6  # the ESP surface wraps the whole molecule — more transparent still
 
@@ -627,7 +672,7 @@ def _view_matrix(positions, view=None):
     return centre, rotation.T @ turn @ lean
 
 
-def _render_model(path, molecule, meshes, title, view=None, opacity=OPACITY, size=SIZE):
+def _render_model(path, molecule, meshes, title, view=None, opacity=OPACITY, size=SIZE, legend=None):
     """The atoms (ball and stick, the colours of Compass), the bonds and the meshes (surfaces.Mesh) drawn by the
     off-screen VTK of Compass (vtk_model.render: its light and material), on white, with the title; PNG path."""
     from modules.compass.chemistry.builder import connections
@@ -661,11 +706,12 @@ def _render_model(path, molecule, meshes, title, view=None, opacity=OPACITY, siz
         surfaces.append((project(mesh.vertices), np.asarray(mesh.normals, float) @ matrix, mesh.triangles, colours,
                          opacity))
     rgb_image = _draw(vtk_model, size, spheres, rods, surfaces)
-    figure = _figure((6.0, 6.3))
-    axes = figure.add_axes((0, 0, 1, 0.94))
+    figure = _figure((7.0, 6.3) if legend and 'bar' in legend else (6.0, 6.3))
+    axes = figure.add_axes((0, 0, 0.84, 0.94) if legend and 'bar' in legend else (0, 0, 1, 0.94))
     axes.imshow(np.clip(rgb_image, 0, 255).astype(np.uint8))
     axes.set_axis_off()
     figure.suptitle(title, fontsize=10)
+    _legend(figure, legend)
     figure.savefig(path, facecolor='white')
     return str(path)
 
@@ -732,11 +778,43 @@ def _draw(vtk_model, size, spheres, rods, surfaces, supersample=2):
     return pixels.reshape(size, supersample, size, supersample, 3).mean(axis=(1, 3))
 
 
-def _model_picture(path, molecule, meshes, title, view=None, opacity=OPACITY):
+def _legend(figure, legend):
+    """The scale of a picture at its right: {'bar': (colours, low, high, label)} — a colour bar, or {'signs':
+    [(colour, text), …]} — patches with words."""
+    if not legend:
+        return
+    if 'bar' in legend:
+        from matplotlib.cm import ScalarMappable
+        from matplotlib.colors import LinearSegmentedColormap, Normalize
+
+        colours, low, high, label = legend['bar']
+        mappable = ScalarMappable(Normalize(low, high), LinearSegmentedColormap.from_list('scale', list(colours)))
+        place = figure.add_axes((0.86, 0.16, 0.035, 0.66))
+        bar = figure.colorbar(mappable, cax=place)
+        bar.set_label(label, fontsize=10)
+        bar.ax.tick_params(labelsize=9)
+    else:
+        from matplotlib.patches import Patch
+
+        handles = [Patch(facecolor=c, edgecolor='#333333', label=t) for c, t in legend['signs']]
+        figure.legend(handles=handles, loc='lower right', fontsize=10, frameon=False)
+
+
+def _scale_text(legend):
+    """What the scale on a picture says, for the answer: 'ESP, ккал/моль: −12.3 … 12.3' or '+0.05, −0.05'."""
+    if not legend:
+        return None
+    if 'bar' in legend:
+        _, low, high, label = legend['bar']
+        return f'{label}: {low:.4g} … {high:.4g}'
+    return ', '.join(text for _, text in legend['signs'])
+
+
+def _model_picture(path, molecule, meshes, title, view=None, opacity=OPACITY, legend=None):
     """Compass's VTK when it can draw here; the picture of matplotlib otherwise (a machine without OpenGL)."""
     try:
-        return _render_model(path, molecule, meshes, title, view, opacity), 'vtk'
+        return _render_model(path, molecule, meshes, title, view, opacity, legend=legend), 'vtk'
     except (RuntimeError, ImportError, OSError) as exc:
         surfaces = [(m.vertices, m.triangles, m.color if m.colors is None else
                      np.asarray(m.colors, float)[m.triangles].mean(axis=1), 0.6) for m in meshes]
-        return _picture_3d(path, molecule, surfaces, title, view), f'matplotlib ({exc})'
+        return _picture_3d(path, molecule, surfaces, title, view, legend), f'matplotlib ({exc})'

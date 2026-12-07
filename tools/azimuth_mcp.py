@@ -246,7 +246,9 @@ TOOLS = [
          'half': {'type': 'number'}, 'points': {'type': 'integer'}, 'cps': {'type': 'boolean'},
          'kind': {'type': 'string'}, 'grid': {'type': 'string', 'enum': ['low', 'medium', 'high']},
          'width': {'type': 'number'}, 'view': {'type': 'array', 'items': {'type': 'number'}},
-         'out': {'type': 'string'}, 'cores': {'type': 'integer'}, 'seconds': {'type': 'integer'}},
+         'out': {'type': 'string'}, 'cores': {'type': 'integer'}, 'seconds': {'type': 'integer'},
+         'scale': {'type': 'boolean', 'description': 'the scale on the picture (default true): the colour bar of ESP '
+                   '(kcal/mol) and NCI, the signs and isovalue of an orbital'}},
          'required': ['path', 'action']}},
     {'name': 'azimuth_status', 'description': 'The state of a job (calculation or tests): running or finished, its '
                                               'progress, the end of its output; for a finished calculation — its result.',
@@ -510,16 +512,17 @@ class Server:
         common = dict(path=args['path'], out=args.get('out'))
         if action == 'surface':
             call = hw.surface, dict(common, what=args.get('what') or 'orbital', configured=orca,
-                                    **pick('orbital', 'iso', 'step', 'view', 'cores'))
+                                    **pick('orbital', 'iso', 'step', 'view', 'cores', 'scale'))
         elif action == 'plane':
             call = hw.plane_map, dict(common, field=args.get('field') or 'rho', configured=orca,
                                       **pick('atoms', 'orbital', 'half', 'points', 'cps', 'cores'))
         elif action == 'graph':
             call = hw.graph, dict(common, configured=orca, **pick('view'))
         elif action == 'nci':
-            call = hw.weak, dict(common, kind=args.get('kind') or 'nci', configured=orca, **pick('grid', 'cores', 'view'))
+            call = hw.weak, dict(common, kind=args.get('kind') or 'nci', configured=orca,
+                                 **pick('grid', 'cores', 'view', 'scale'))
         elif action == 'esp':
-            call = hw.esp_surface, dict(common, configured=orca, **pick('cores', 'view'))
+            call = hw.esp_surface, dict(common, configured=orca, **pick('cores', 'view', 'scale'))
         elif action == 'spectrum':
             call = hw.spectrum, dict(common, kind=args.get('kind') or 'ir', **pick('width'))
         else:

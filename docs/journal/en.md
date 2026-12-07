@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.356.1 — 7 December 2026
+
+### Spectrum
+
+- ### 0.356.1 — A scale on the pictures for an article
+
+Surface pictures now carry a scale: a colour bar for ESP (kcal/mol) and NCI, the signs and the isovalue for orbitals. The map colours are more saturated.
+
 ## 0.356.0 — 7 December 2026
 
 ### Spectrum
