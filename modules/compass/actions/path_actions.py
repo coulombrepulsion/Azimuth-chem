@@ -14,7 +14,9 @@
 §5 PROCEDURES below.
 §6 NOTES the images are a guess for NEB, not a path of the energy: their energies are unknown until a
                calculation.
-§7 TESTS tests/test_gui.py::test_reaction_path_window_and_neb_input.
+§7 TESTS tests/gui/test_gui_sextant.py::test_reaction_path_window_and_neb_input.
+§8 BUTTONS icons with the text in the tooltip (0.365.0): the buttons that unfolded on hover changed the size of
+               the window.
 §8' ROBUSTNESS a different composition, a damaged file: a message, nothing changes.
 """
 
@@ -33,7 +35,7 @@ from PySide6.QtWidgets import (
 
 from modules.compass.chemistry import reaction_path as rp
 from azimuth.i18n import set_combo_key, tr
-from azimuth.ui import action_button
+from azimuth.ui import icon_button
 
 
 class PathWindow(QDialog):
@@ -51,7 +53,7 @@ class PathWindow(QDialog):
         self.end_label.setWordWrap(True)
         layout.addWidget(self.end_label)
         row = QHBoxLayout()
-        pick = action_button(tr('Открыть конечную структуру…'), self.choose_end, 'file-open')
+        pick = icon_button(tr('Открыть конечную структуру…'), self.choose_end, 'file-open')
         row.addWidget(pick)
         take = QPushButton(tr('Взять из сравнения'))
         take.setToolTip(tr('Структура, наложенная для сравнения («Сравнить» над моделью)'))
@@ -79,11 +81,11 @@ class PathWindow(QDialog):
         self.build_button = QPushButton(tr('Построить'))
         self.build_button.setDefault(True)
         self.build_button.clicked.connect(self.build)
-        self.save_button = action_button(tr('Сохранить кадры XYZ…'), lambda: self.save_xyz(), 'save')
+        self.save_button = icon_button(tr('Сохранить кадры XYZ…'), lambda: self.save_xyz(), 'save')
         self.neb_button = QPushButton(tr('В Секстант: ORCA NEB-CI'))
         self.neb_button.setToolTip(tr('Входной файл ORCA для поиска пути реакции и переходного состояния (NEB с climbing image)'))
         self.neb_button.clicked.connect(self.to_sextant)
-        close = action_button(tr('Закрыть'), self.reject, 'close')
+        close = icon_button(tr('Закрыть'), self.reject, 'close')
         for item in (self.build_button, self.save_button, self.neb_button):
             item.setEnabled(False)
             buttons.addWidget(item)

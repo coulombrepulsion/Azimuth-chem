@@ -1,5 +1,15 @@
 # What’s new — Quail’s notes
 
+## 0.365.0 — 7 December 2026
+
+### Program
+
+- ### 0.365.0 — Easier windows, tables and tooltips
+
+The columns of every table can now be resized with the mouse, and the program remembers their widths. Long tooltips appear as a neat column rather than one line across the screen, and the menu tooltips are shorter. The explanations in reports (stereochemistry, CSD bond lengths) and in the new windows sit behind «?». The settings lie on five tabs and are wider. «Help» has the menu search again, and the shortcuts window lets you choose the section. The periodic table stays centred when an element card opens and returns to its place when the card closes. «About» describes what the sections can do today.
+
+Fixed: «List of the molecules of the project» in the «Project» menu opens the list; «Analyse» in the reaction window no longer crashes; «Path between structures» no longer opens the crystals folder or changes its size; after switching the language «Vibration» no longer turns into «Vibrational».
+
 ## 0.364.0 — 7 December 2026
 
 ### Spectrum

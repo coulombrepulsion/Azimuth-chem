@@ -58,6 +58,23 @@ from modules.compass.actions import series_window as _series
 from modules.compass.actions import protonation_dialog as _ph
 
 
+NOTE_LENGTH = 120  # characters: a last paragraph this long, of prose, is an explanation, not a result
+
+
+def report_note(text):
+    """(body, note): the last paragraph of a report, when it is an explanation (one or more lines of prose, together
+    longer than NOTE_LENGTH, none indented as the rows of a result), goes behind «?» (0.365.0: the owner, «большие
+    комментарии, которые можно поместить в знак вопроса (например, в стереохимии)»); otherwise (text, '')."""
+    text = str(text or '').rstrip()
+    head, sep, last = text.rpartition('\n\n')
+    if not sep or not head.strip():
+        return text, ''
+    lines = last.split('\n')
+    if len(last) < NOTE_LENGTH or any(line.startswith((' ', '\t')) for line in lines):
+        return text, ''
+    return head.rstrip(), last.strip()
+
+
 class StructureTool:
     """Was the mixin StructureActions of the window; a part of its own — it reaches the window only through
     the names of PORT (azimuth/window_port.WindowPort)."""
@@ -126,7 +143,7 @@ class StructureTool:
              tip='Добавить к выделенным атомам связанных с ними соседей')
         make('select_numbers', 'Выделить по номерам…', self.select_by_numbers)
         make('select_rule', 'Выделить по условию…', self.select_by_rule, 'Ctrl+Shift+F',
-             tip='Цепь, остатки, атомы, расстояние: «цепь A и остатки 10–50», «в 5 Å от лиганда», «остов», «вода»')
+             tip='По условию: «цепь A и остатки 10–50», «в 5 Å от лиганда», «вода»')
         make('select_residues', 'Выделить остатки целиком', self.select_residues,
              tip='Добавить к выделенным атомам все атомы их остатков (структура из PDB)')
         make('select_box', 'Выделить в диапазоне координат…', self.select_in_box)
@@ -142,8 +159,7 @@ class StructureTool:
         make('whole', 'Выделить молекулу целиком', self.select_whole, 'Ctrl+Shift+]',
              tip='Выделение расширяется до целых молекул, которых оно касается')
         make('order_selected', 'Выделенные атомы — первыми', self.order_selected_first,
-             tip='Номера 1, 2, 3… — в порядке выделения (щелчков); остальные — следом. Для фрагмента CDA, Z-матрицы, '
-                 'одинаковой нумерации двух файлов')
+             tip='Номера 1, 2, 3… — в порядке выделения, остальные следом')
         make('order_h', 'Водороды — после своих атомов', self.order_hydrogens,
              tip='C1 H2 H3 C4 H5…: каждый водород сразу после атома, с которым связан')
         make('unbond_all', 'Удалить все связи', self.remove_all_bonds,
@@ -151,7 +167,7 @@ class StructureTool:
         make('transform', 'Сдвинуть и повернуть…', self.transform_atoms,
              tip='Выделенные атомы (или все) — повернуть вокруг оси и сдвинуть на вектор')
         make('planes', 'Плоскости групп атомов…', self.show_planes,
-             tip='Средняя плоскость группы атомов, отклонения от неё, угол между двумя плоскостями (стэкинг колец)')
+             tip='Средняя плоскость группы атомов, отклонения и угол между плоскостями')
         make('copy_smiles', 'Копировать SMILES', self.copy_smiles, tip='SMILES структуры — в буфер обмена')
         # «Правка → Векторы и плоскости» (Operations with vectors and planes of Chemcraft)
         make('guide_vector', 'Вектор между выделенными атомами', lambda: self.add_guide('vector'),
@@ -162,8 +178,7 @@ class StructureTool:
              tip='Полупрозрачная средняя плоскость трёх или больше атомов (например, кольца)')
         make('guide_angles', 'Углы между векторами и плоскостями…', self.show_guide_angles)
         make('guide_text', 'Векторы и плоскости текстом…', self.edit_guides_text,
-             tip='Список строкой на объект: «вектор 1 2», «вектор 0 0 0 1 0 0» (координаты, Å), «нормаль 1-6», '
-                 '«плоскость 1-6»')
+             tip='Векторы, нормали и плоскости списком: строка на объект')
         make('guide_clear', 'Убрать векторы и плоскости', self.clear_guides)
         make('guide_style', 'Стиль векторов и плоскостей…', self.guide_style)
         guides_menu = smooth(QMenu(tr('Векторы и плоскости'), self.w.widget))
@@ -271,35 +286,33 @@ class StructureTool:
         make('internal', 'Таблица внутренних координат…', self.show_internal_coordinates,
              tip='Все длины связей, валентные и двугранные углы; сохранить CSV')
         make('size', 'Объём и площадь поверхности…', self.show_molecular_size,
-             tip='Ван-дер-ваальсов объём, площадь поверхности, доступная растворителю площадь, эффективный диаметр')
+             tip='Ван-дер-ваальсов объём, площадь поверхности и доступная растворителю площадь')
         make('bond_lengths', 'Длины связей по CSD…', self.show_bond_lengths,
-             tip='Каждая связь против средней длины связи того же типа в кристаллах (CSD): органические — по '
-                 'Аллену (1987), металл–лиганд — по Орпену (1989); z = (r − d)/σ, необычные выделяются на модели')
+             tip='Длины связей против средних по кристаллам (CSD); необычные выделяются')
         make('invert_centre', 'Обратить стереоцентр', lambda: self.invert_centre(),
-             tip='Выделенный центр R ⇄ S: центр и его наименьший заместитель — зеркально через плоскость трёх других')
+             tip='Выделенный центр R ⇄ S, остальные центры не меняются')
         make('stereo', 'Стереохимия (R/S, E/Z)…', self.show_stereo,
              tip='Стереоцентры R/S и двойные связи E/Z по правилам CIP из геометрии модели; атомы выделяются')
         make('series', 'Таблица соединений проекта…', self.show_series,
-             tip='Молекулы проекта строками: масса, энергии, дескрипторы, поиск подструктуры и похожих, '
-                 'отбор условиями, график, CSV')
+             tip='Молекулы проекта строками: масса, энергии, дескрипторы, поиск и отбор, CSV')
         make('descriptors', 'Дескрипторы (RDKit)…', self.show_descriptors,
-             tip='logP по Криппену, полярная площадь TPSA, доноры и акцепторы водородной связи, правило пяти Липински')
+             tip='logP, TPSA, доноры и акцепторы H-связи, правило пяти Липински')
         # the check of the structure, the explicit solvation, the protons
         make('check_structure', 'Проверить структуру…', self.check_structure,
-             tip='Заряд и мультиплетность, слишком близкие атомы, валентности, несвязанные части — до расчёта')
+             tip='Заряд и мультиплетность, близкие атомы, валентности — до расчёта')
         make('solvate', 'Окружить растворителем…', self.solvate_dialog,
              tip='Явная сольватация: молекулы растворителя вокруг структуры, без наложений')
         make('unsolvate', 'Убрать растворитель', self.remove_solvent,
              tip='Молекулы растворителя, поставленные вокруг структуры (вода, метанол, ДМСО …), — прочь')
         make('isotopes', 'Изотопы выделенных атомов…', self.isotope_dialog,
-             tip='D вместо H, ¹³C, ¹⁸O … — для изотопных сдвигов частот (ORCA: масса атома во входном файле)')
+             tip='D вместо H, ¹³C, ¹⁸O … — для изотопных сдвигов частот')
         make('proton_add', 'Добавить протон к выделенному атому (+1)', self.add_proton)
         make('proton_remove', 'Снять протон (−1)', self.remove_proton,
              tip='Выделенный водород или водород выделенного атома')
         make('proton_move', 'Перенести протон к выделенному атому', self.move_proton,
              tip='Выделите водород и атом — таутомер, заряд не меняется')
         make('tautomers', 'Таутомеры (RDKit)…', lambda: self.show_tautomers(),
-             tip='Таутомеры структуры по правилам RDKit — в 3D, набором структур проекта для расчёта и сравнения')
+             tip='Таутомеры структуры по правилам RDKit — набором структур проекта')
         make('proton_ph', 'Протонировать при pH…', self.protonate_at_ph,
              tip='Кислотные и основные группы — в формы при заданном pH (типичные pKa групп); заряд следует')
         protons = smooth(QMenu(tr('Протоны'), self.w.widget))
@@ -350,9 +363,17 @@ class StructureTool:
         lay = QVBoxLayout(box)
         lay.setContentsMargins(18, 16, 18, 16)
         lay.setSpacing(10)
-        lay.addWidget(label(title, 'cardtitle'))  # a heading, and the window as tall as its text
+        body, note = report_note(text)
+        head = QHBoxLayout()
+        head.addWidget(label(title, 'cardtitle'))  # a heading, and the window as tall as its text
+        if note:  # the explanation behind «?», not a paragraph under the numbers (0.365.0); copied with them
+            from azimuth.ui_windows import help_button
+
+            head.addWidget(help_button(note))
+        head.addStretch(1)
+        lay.addLayout(head)
         view = QTextBrowser()
-        view.setPlainText(text)
+        view.setPlainText(body)
         view.setFrameShape(QFrame.Shape.NoFrame)
         view.document().setTextWidth(440)
         view.setMinimumWidth(460)

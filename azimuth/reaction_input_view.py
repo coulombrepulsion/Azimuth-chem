@@ -54,7 +54,8 @@ class EquationWindow(QDialog):
         self.equation.setPlaceholderText('2 NO2 ⇌ N2O4')
         self.equation.returnPressed.connect(self.analyse)
         head.addWidget(self.equation, 1)
-        head.addWidget(button(tr('Разобрать'), self.analyse))
+        # «clicked» passes its «checked» (False): not a text (0.365.0, the report of 2026-12-07 — «setText(bool)»)
+        head.addWidget(button(tr('Разобрать'), lambda *_: self.analyse()))
         head.addWidget(help_button(tr(HELP)))
         lay.addLayout(head)
         exchange = QHBoxLayout()  # 0.352.0: a bare ion of a metal → its aqua complex and the waters it gives up
@@ -88,7 +89,7 @@ class EquationWindow(QDialog):
     def analyse(self, text=None):
         from modules.spectrum.analysis.reaction_constant import parse
 
-        if text is not None:
+        if isinstance(text, str):
             self.equation.setText(text)
         self.built = {}
         try:

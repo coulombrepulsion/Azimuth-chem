@@ -170,39 +170,34 @@ class StructurePage:
         self.cleanup_action.triggered.connect(self.clean_geometry)
         # the universal force field — real energies (kcal/mol), uff.py
         self.uff_action = QAction(tr('Оптимизировать (UFF)'), self)
-        self.uff_action.setToolTip(tr('Силовое поле UFF (Rappé и др., 1992; параметры RDKit): выделенные атомы или вся '
-                                      'молекула; энергия и её слагаемые — в строке состояния'))
+        self.uff_action.setToolTip(tr('Силовое поле UFF: выделенные атомы или вся молекула'))
         self.uff_action.triggered.connect(self.optimize_uff)
         # MMFF94 of RDKit (mmff.py): the force field of organic molecules, by the Python with RDKit of «Сделать 3D»
         self.mmff_action = QAction(tr('Оптимизировать (MMFF94, RDKit)'), self)
-        self.mmff_action.setToolTip(tr('Силовое поле MMFF94 (Halgren, 1996) через RDKit: органические молекулы точнее '
-                                       'UFF; выделенные атомы или вся молекула; металлов в нём нет'))
+        self.mmff_action.setToolTip(tr('MMFF94 через RDKit: точнее UFF для органики, без металлов'))
         self.mmff_action.triggered.connect(self.optimize_mmff)
         # flat (2D) structures of a file — three-dimensional by RDKit (embed3d.py)
         self.make_3d_action = QAction(tr('Сделать 3D (RDKit)…'), self)
-        self.make_3d_action.setToolTip(tr('Объёмные координаты из RDKit (ETKDG + MMFF94): для выбранной молекулы '
-                                          'проекта, в пакетном режиме — для плоских среди отмеченных'))
+        self.make_3d_action.setToolTip(tr('3D-координаты из RDKit (ETKDG + MMFF94) для плоских молекул'))
         self.make_3d_action.triggered.connect(lambda *_: self.opening_tool.make_3d())
         # tidy around every new atom or group right away (cleanup.tidy_new); remembered
         self.tidy_live_action = QAction(tr('Выравнивать при построении'), self)
         self.tidy_live_action.setCheckable(True)
         self.tidy_live_action.setToolTip(
-            tr('Новый атом или группа сразу встают по VSEPR, цепочка вытягивается зигзагом; остальная молекула не двигается')
+            tr('Новые атомы сразу встают по VSEPR, остальная молекула не двигается')
         )
         self.tidy_live_action.setChecked(str(self.preferences.value('tidy_live', 'true')).lower() in ('true', '1'))
         self.tidy_live_action.toggled.connect(lambda on: self.preferences.setValue('tidy_live', bool(on)))
         # «Выравнивать при построении» with UFF instead of the simple field
         self.tidy_uff_action = QAction(tr('Выравнивать по UFF'), self)
         self.tidy_uff_action.setCheckable(True)
-        self.tidy_uff_action.setToolTip(tr('При построении новые атомы выравнивает силовое поле UFF, а не простое поле '
-                                           'VSEPR (медленнее для больших молекул)'))
+        self.tidy_uff_action.setToolTip(tr('Новые атомы выравнивает UFF вместо VSEPR (медленнее)'))
         self.tidy_uff_action.setChecked(str(self.preferences.value('tidy_uff', 'false')).lower() in ('true', '1'))
         self.tidy_uff_action.toggled.connect(lambda on: self.preferences.setValue('tidy_uff', bool(on)))
         # 0.326.0: MMFF94 of RDKit (a process kept running, mmff.Server) — one of the two fields, or neither
         self.tidy_mmff_action = QAction(tr('Выравнивать по MMFF94 (RDKit)'), self)
         self.tidy_mmff_action.setCheckable(True)
-        self.tidy_mmff_action.setToolTip(tr('При построении новые атомы выравнивает MMFF94 из RDKit — лучше UFF для '
-                                            'органики (нужен Python с RDKit; первый атом — около секунды на запуск)'))
+        self.tidy_mmff_action.setToolTip(tr('Новые атомы выравнивает MMFF94 из RDKit — лучше UFF для органики'))
         self.tidy_mmff_action.setChecked(str(self.preferences.value('tidy_mmff', 'false')).lower() in ('true', '1'))
         self.tidy_mmff_action.toggled.connect(lambda on: self.preferences.setValue('tidy_mmff', bool(on)))
         from PySide6.QtGui import QActionGroup
@@ -222,7 +217,7 @@ class StructurePage:
         self.hydrogens_live_action = QAction(tr('Достраивать водороды при построении'), self)
         self.hydrogens_live_action.setCheckable(True)
         self.hydrogens_live_action.setToolTip(
-            tr('Новый атом получает водороды по валентности; атом, к которому его ставят, отдаёт лишний водород')
+            tr('Новый атом сразу получает водороды по валентности')
         )
         self.hydrogens_live_action.setChecked(
             str(self.preferences.value('hydrogens_live', 'false')).lower() in ('true', '1')

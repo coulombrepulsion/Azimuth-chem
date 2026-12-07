@@ -194,6 +194,10 @@ def test_reaction_path_window_and_neb_input(window, app, tmp_path):
     end = ethane(60)
     shuffled = Molecule('eclipsed', tuple(end.atoms[i] for i in (2, 0, 7, 1, 6, 5, 4, 3)))
     w = window.compass_dialogs.path()
+    from azimuth.controls import ExpandingButton
+
+    buttons = [b for b in w.findChildren(ExpandingButton)]
+    assert buttons and not any(b.foldable for b in buttons)  # only icons: the window keeps its size (0.365.0)
     assert w.set_end(shuffled, 'eclipsed.xyz') and 'RMSD' in w.end_label.text()
     assert [a.symbol for a in w.end.atoms] == [a.symbol for a in window.molecule.atoms]
     w.images.setValue(4)

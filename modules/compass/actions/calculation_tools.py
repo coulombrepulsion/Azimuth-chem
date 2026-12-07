@@ -176,8 +176,7 @@ class CalculationTool:
         quick.addAction(make('xtb_gfnff', 'Оптимизация GFN-FF (xtb)', lambda: self.quick_xtb('Оптимизация', 'gfnff'),
                              'Силовое поле GFN-FF Гримме (xtb --gfnff): быстро и для больших молекул, грубее GFN2-xTB'))
         quick.addAction(make('xtb_scan', 'Скан по выделенным атомам (xtb)…', self.quick_scan_dialog,
-                             'Выделите 2, 3 или 4 атома: длина, угол или двугранный угол меняется, остальное '
-                             'оптимизируется'))
+                             'Выделите 2, 3 или 4 атома: длина, угол или двугранный угол меняется'))
         menus['quick_xtb'] = quick
         make('charge', 'Заряд и мультиплетность…', lambda: self.set_charge_and_multiplicity())
         steps = smooth(QMenu(tr('Шаги расчёта'), self.w.widget))
@@ -186,11 +185,9 @@ class CalculationTool:
                 ('steps_xyz', 'Сохранить шаги одним XYZ…', lambda: self.save_steps_xyz(), None),
                 ('steps_table', 'Координаты всех шагов (CSV)…', lambda: self.save_steps_table(), None),
                 ('steps_plot', 'График параметра по шагам…', lambda: self.parameter_plot(),
-                 'Выделите 2–4 атома (длина, угол, двугранный угол) — или задайте два вектора или плоскости в «Правка → '
-                 'Векторы и плоскости»: будет угол между ними'),
+                 'Длина, угол или двугранный угол по шагам: выделите 2–4 атома'),
                 ('steps_md', 'RDF и MSD траектории…', lambda: self.md_analysis(),
-                 'Для траекторий GROMACS и LAMMPS: функция радиального распределения g(r) с числом соседей и '
-                 'среднеквадратичное смещение с коэффициентом диффузии')):
+                 'Радиальное распределение g(r) и среднеквадратичное смещение траектории')):
             steps.addAction(make(key, title, callback, tip))
         menus['steps_data'] = steps
         make('modes_of_atoms', 'Моды с участием выделенных атомов…', lambda: self.modes_of_selected(),

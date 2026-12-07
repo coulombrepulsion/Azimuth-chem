@@ -1610,3 +1610,38 @@ def test_a_second_press_on_a_button_of_compass_closes_its_menu(window):
     assert menu.property('azimuthToggle')
     menu.aboutToHide.emit()
     assert MenuToggle._filter.just_closed(window.fragment_button)
+
+
+def test_a_label_comes_back_to_its_own_source_through_an_ambiguous_translation(app):
+    # 0.365.0: «Колебание» and «Колебательная» are both «振动»; the card of the vibrations came back from Chinese as
+    # «Колебательная» (the owner: «после переключения языка — колебательная какая-то»)
+    from PySide6.QtWidgets import QLabel
+
+    from azimuth import i18n
+
+    title = QLabel('Колебание')
+    try:
+        i18n.set_language('zh')
+        i18n.tr('Колебательная')  # the other source of «振动» made in this run too
+        i18n.retranslate(title)
+        assert title.text() == '振动'
+        i18n.set_language('ru')
+        i18n.retranslate(title)
+        assert title.text() == 'Колебание'
+    finally:
+        i18n.set_language('ru')
+
+
+def test_the_settings_lie_on_tabs_and_a_section_opens_its_tab(window):
+    # 0.365.0, the owner: «меню настроек … разбить по вкладкам, чтоб проще работать было, а не все на 1 странице»
+    from azimuth import settings_dialog as sd
+
+    dialog = window.show_settings('programs')
+    try:
+        assert dialog.tabs.count() == len(sd.TABS) and dialog.width() >= min(sd.WIDE, dialog.screen().availableGeometry().width() - 40)
+        assert {s for *_, sections in sd.TABS for s in sections} == set(sd.SECTIONS)
+        assert dialog.scroll.property('settingsTab') == 'jobs' and dialog.boxes['programs'].isVisibleTo(dialog.scroll)
+        dialog.show_section('look')
+        assert dialog.tabs.currentIndex() == 0
+    finally:
+        dialog.close()

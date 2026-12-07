@@ -16,7 +16,9 @@
     прошлый раз» or a scheme; quick_atoms), «Единицы» (coordinate_unit, energy_unit), «Программы» (program_paths {kind:
     QLabel}, program_buttons {kind: (Указать…, Искать самой)}; the keys programs/<kind> of Sextant), «Все настройки»
     (export_settings(path), import_settings(path), reset_all(ask) — the settings as a JSON file without the secret keys
-    of crash_report.SECRET; all_note tells what happened). focus ∈ SECTIONS scrolls to it and marks it. Widgets:
+    of crash_report.SECRET; all_note tells what happened). focus ∈ SECTIONS opens its tab, scrolls to it and marks it.
+    The sections lie on the tabs of TABS (self.tabs, tab_of {section: tab}; scroll — the scroll area of the tab shown;
+    0.365.0, wider: WIDE). Widgets:
     language, theme, hydrogens, separator, decimal, sample, jobs_folder, jobs_button, projects_folder, projects_button,
     grid, multiwfn_path, multiwfn_button, boxes {section: QGroupBox}. Keys: hub_language, theme (by the hub),
     hydrogens_on_open, csv_style (field_tables.valid_style), jobs_folder, multiwfn_grid, multiwfn_program.
@@ -50,6 +52,13 @@ ENERGY_UNITS = (('kcal', 'ккал/моль'), ('kj', 'кДж/моль'), ('ev',
 LANGUAGE_NAMES = (('ru', 'Русский'), ('en', 'English'), ('zh', '中文'))
 
 
+# the tabs (0.365.0): (ident, title, icon, sections in their order)
+TABS = (('general', 'Общие', 'palette', ('look', 'files', 'units')),
+        ('model', 'Модель', 'model-look', ('model', 'view')),
+        ('pictures', 'Снимки и спектры', 'picture-scale', ('pictures', 'spectra', 'tables')),
+        ('jobs', 'Расчёты и программы', 'queue', ('jobs', 'programs', 'multiwfn')),
+        ('service', 'Ошибки и перенос', 'settings-file', ('errors', 'all')))
+WIDE, TALL = 780, 660  # px: the least width, the height of the window (560 × 620 on one page till 0.365.0)
 SCROLL_ROOM = 16  # px between the cards and the right edge — the scroll bar is there
 HEADING_ICON = 22  # px, the icon of a section before its heading (18 until 0.249.4: the glyph is 20 of 24 now, the gold star in its corner)
 
@@ -67,32 +76,37 @@ class SettingsDialog(QDialog):
         # the icon of each section stands at its heading (_box), not in a row over the window (the owner, 2026-11-23:
         # «перенеси иконки сверху настроек к заголовкам соответствующим»)
         self.nav = {}
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
-        body = QWidget()
-        column = QVBoxLayout(body)
-        # room on the right for the scroll bar: on macOS it is drawn over the content and lay on the right edge of the
-        # cards (the owner, 2026-11-23)
-        column.setContentsMargins(0, 0, SCROLL_ROOM, 0)
         self.boxes = {}
         self.reset_buttons = {}
-        self._look(column)
-        self._files(column)
-        self._model(column)
-        self._view(column)
-        self._pictures(column)
-        self._spectra(column)
-        self._units(column)
-        self._tables(column)
-        self._jobs(column)
-        self._programs(column)
-        self._multiwfn(column)
-        self._errors(column)
-        self._all(column)
-        column.addStretch(1)
-        self.scroll.setWidget(body)
-        outer.addWidget(self.scroll, 1)
+        # the sections on tabs, not all on one page (0.365.0, the owner: «разбить по вкладкам, чтоб проще работать было,
+        # а не все на 1 странице»); each tab scrolls by itself
+        from PySide6.QtWidgets import QTabWidget
+
+        from azimuth.icons import icon
+
+        self.tabs = QTabWidget()
+        self.tabs.setObjectName('settingsTabs')
+        self.tabs.setDocumentMode(True)
+        self.tab_of = {}
+        bodies = []
+        for ident, title, glyph, sections in TABS:
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+            body = QWidget()
+            column = QVBoxLayout(body)
+            # room on the right for the scroll bar: on macOS it is drawn over the content and lay on the right edge of
+            # the cards (the owner, 2026-11-23)
+            column.setContentsMargins(0, 8, SCROLL_ROOM, 0)
+            for section in sections:
+                getattr(self, '_' + section)(column)
+                self.tab_of[section] = ident
+            column.addStretch(1)
+            scroll.setWidget(body)
+            scroll.setProperty('settingsTab', ident)
+            self.tabs.addTab(scroll, icon(glyph), tr(title))
+            bodies.append(body)
+        outer.addWidget(self.tabs, 1)
         # the wheel over a list
         # or a number of the window only scrolls the window — it changed the field under the pointer (Qt does so even
         # without the focus): scrolling down over «Схема при запуске» chose its last scheme, «Презентация», and kept it;
@@ -102,7 +116,8 @@ class SettingsDialog(QDialog):
 
         from azimuth.ui import center_combo
 
-        for field in body.findChildren(QComboBox) + body.findChildren(QAbstractSpinBox):
+        fields = [f for body in bodies for f in body.findChildren(QComboBox) + body.findChildren(QAbstractSpinBox)]
+        for field in fields:
             field.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             field.installEventFilter(self)
             # the values in the middle of their fields here too, not only where the finishing touches of the program
@@ -115,23 +130,32 @@ class SettingsDialog(QDialog):
         row.addWidget(note, 1)
         row.addWidget(button(tr('Закрыть'), self.accept))  # what closes is white
         outer.addLayout(row)
-        # as wide as its widest section (and the scroll bar), no scrolling sideways; no wider than the
-        # screen; the height as before
-        body.ensurePolished()
-        body.adjustSize()
+        # as wide as its widest section (and the scroll bar), at least WIDE (0.365.0: wider, «меню настроек можно
+        # расширить»); no wider than the screen
         bar = self.scroll.verticalScrollBar().sizeHint().width()
         margins = outer.contentsMargins()
-        wide = body.sizeHint().width() + bar + margins.left() + margins.right() + 8
-        wide = max(560, wide)
+        widest = 0
+        for body in bodies:
+            body.ensurePolished()
+            body.adjustSize()
+            widest = max(widest, body.sizeHint().width())
+        wide = max(WIDE, widest + bar + margins.left() + margins.right() + 8)
         screen = self.screen()
         if screen is not None:
             wide = min(wide, screen.availableGeometry().width() - 40)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff if screen is None or
-                                                 wide < screen.availableGeometry().width() - 40 else
-                                                 Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.resize(wide, 620)
+        for k in range(self.tabs.count()):
+            self.tabs.widget(k).setHorizontalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAlwaysOff if screen is None or wide < screen.availableGeometry().width() - 40
+                else Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        high = TALL if screen is None else min(TALL, screen.availableGeometry().height() - 60)
+        self.resize(wide, high)
         if focus in self.boxes:
             self.show_section(focus)
+
+    @property
+    def scroll(self):
+        """The scroll area of the tab shown."""
+        return self.tabs.currentWidget()
 
     def eventFilter(self, watched, event):
         from PySide6.QtCore import QCoreApplication, QEvent
@@ -744,6 +768,9 @@ class SettingsDialog(QDialog):
         box = self.boxes[key]
         for name, item in getattr(self, 'nav', {}).items():
             item.setProperty('active', name == key)
+        for k in range(self.tabs.count()):  # its tab first (0.365.0)
+            if self.tabs.widget(k).property('settingsTab') == self.tab_of.get(key):
+                self.tabs.setCurrentIndex(k)
         self.scroll.ensureWidgetVisible(box, 0, 0)
         box.setFocus()
         return box

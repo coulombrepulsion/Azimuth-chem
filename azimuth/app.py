@@ -120,6 +120,12 @@ class Studio(ProjectActions, CompassWorkspace, SextantWorkspace, SpectrumWorkspa
         # «Открыть…» starts in the folder of the last file opened; first — the folder of the projects
         file_dialogs.install(self.preferences, root=lambda: self.projects_root())
         use_fusion(QApplication.instance())
+        from azimuth import table_columns
+
+        table_columns.install(QApplication.instance())  # every table: columns the user can size (0.365.0)
+        from azimuth import tooltips
+
+        tooltips.install(QApplication.instance())  # a long tooltip in a column, not across the screen (0.365.0)
         before = _windows()
         self.build()
         self.adopt_loose_controls(before)

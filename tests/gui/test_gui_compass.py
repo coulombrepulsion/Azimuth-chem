@@ -1895,7 +1895,7 @@ def test_descriptors_of_the_structure(window, app, monkeypatch, tmp_path):
 def test_bond_lengths_against_the_csd(window, app):
     # «Инструменты → Длины связей по CSD…»: the report of the bonds of the model, the atoms of an
     # unusual bond selected; the action is in the menu «Инструменты»
-    from PySide6.QtWidgets import QTextBrowser
+    from PySide6.QtWidgets import QTextBrowser, QToolButton
 
     from azimuth.core import Atom, Molecule
 
@@ -1905,7 +1905,8 @@ def test_bond_lengths_against_the_csd(window, app):
     assert len(found) == 7 and not missing
     assert set(window.viewer.selected) == {0, 1}  # C–C 1.580 Å: z = +3.3
     text = window._report_box.findChild(QTextBrowser).toPlainText()
-    assert 'Csp³–Csp³: C*–C*' in text and '+3.3' in text and 'Allen et al.' in text
+    note = window._report_box.findChild(QToolButton, 'helpButton').help  # the explanation behind «?» (0.365.0)
+    assert 'Csp³–Csp³: C*–C*' in text and '+3.3' in text and 'Allen et al.' in note and 'Allen' not in text
     window._report_box.close()
     assert window.chem_actions['bond_lengths'].text() == 'Длины связей по CSD…'
 
@@ -2173,7 +2174,7 @@ def test_the_periodic_table_of_help_shows_an_atom(window):
         assert dialog.fact('Электроны по оболочкам') == 'K2 L8 M14 N2'
         # Pauling 1.83, Cordero 1.32 (low spin); Bondi has no radius of iron
         assert dialog.fact('Электроотрицательность (Полинг)') == '1.83'
-        assert dialog.fact('Радиусы, Å') == 'ковалентный 1.32, ван-дер-ваальсов —'
+        assert dialog.fact('Ковалентный радиус, Å') == '1.32' and dialog.fact('Ван-дер-ваальсов радиус, Å') == '—'
         assert dialog.isotopes.rowCount() == 4
         dialog.isotopes.setCurrentCell(0, 0)  # ⁵⁴Fe
         assert dialog.atom.a == 54 and dialog.fact('Нейтронов') == '28'
@@ -2190,6 +2191,35 @@ def test_the_periodic_table_of_help_shows_an_atom(window):
         assert '#f5e9b8' in dialog.buttons['Fe'].styleSheet() and not dialog.legend.isHidden()
         dialog.click('Tc')  # the second click on the same element hides its card
         assert dialog.card.isHidden() and not dialog.buttons['Tc'].isChecked()
+    finally:
+        dialog.deleteLater()
+
+
+def test_the_periodic_table_stays_centred_and_comes_back(window):
+    # the owner, 2026-12-07: the window wider by the card stays centred where the table was, and is back where it was
+    # when the card is closed
+    from PySide6.QtWidgets import QApplication
+
+    from azimuth.element_window import ElementsDialog
+
+    dialog = ElementsDialog(window)
+    try:
+        dialog.show()
+        QApplication.processEvents()
+        room = dialog.screen().availableGeometry()
+        dialog.move(room.center().x() - dialog.frameGeometry().width() // 2, room.top() + 40)
+        QApplication.processEvents()
+        start, centre = dialog.pos(), dialog.frameGeometry().center().x()
+        dialog.click('Rh')
+        QApplication.processEvents()
+        frame = dialog.frameGeometry()
+        assert frame.width() > dialog.table.width() + 100  # the card is there
+        inside = room.left() <= frame.left() and frame.right() <= room.right()
+        assert abs(frame.center().x() - centre) <= 2 or not inside or frame.width() > room.width() - 2
+        dialog.click('Rh')
+        QApplication.processEvents()
+        # back where it was (a window wider than the offscreen screen of the tests is clamped by a pixel or two)
+        assert dialog.card.isHidden() and abs(dialog.pos().x() - start.x()) <= 2 and dialog.pos().y() == start.y()
     finally:
         dialog.deleteLater()
 
@@ -2221,7 +2251,7 @@ def test_the_field_of_vtk_takes_the_theme_at_once(window, monkeypatch):
 def test_stereochemistry_report_labels_and_the_warning_of_an_edit(window, app, monkeypatch):
     # «Инструменты → Стереохимия → Стереохимия (R/S, E/Z)…»: the report and the centres selected; «Вид → Стереодескрипторы»: the
     # labels drawn on the model; an edit that turns a centre over (a mirror image) is said in the notice
-    from PySide6.QtWidgets import QTextBrowser
+    from PySide6.QtWidgets import QTextBrowser, QToolButton
 
     from azimuth.core import Atom, Molecule
 
@@ -2235,7 +2265,8 @@ def test_stereochemistry_report_labels_and_the_warning_of_an_edit(window, app, m
     found = window.structure_tool.show_stereo()
     assert set(found.centres) == {0} and set(window.viewer.selected) == {0}
     text = window._report_box.findChild(QTextBrowser).toPlainText()
-    assert 'Стереоцентры (1)' in text and 'RDKit' in text
+    note = window._report_box.findChild(QToolButton, 'helpButton').help
+    assert 'Стереоцентры (1)' in text and 'RDKit' in note and 'RDKit' not in text  # the note behind «?» (0.365.0)
     window._report_box.close()
     assert window.chem_actions['stereo'].text() == 'Стереохимия (R/S, E/Z)…'
     window.stereo_action.setChecked(True)

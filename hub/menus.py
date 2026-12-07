@@ -121,6 +121,7 @@ class HubMenus:
                 None,
                 own('О программе', self.show_about),
             )
+            self._help_search(box)
             return box
 
         def picture_menu(gif='GIF: вращение молекулы'):
@@ -200,7 +201,13 @@ class HubMenus:
         that need an open project are off without one."""
         studio = self.studio
         add = own('Добавить молекулы…', studio.add_project_files_dialog)
-        panel = own('Список молекул проекта', studio.toggle_project_molecules, checkable=True)
+        def list_panel(checked):
+            # the item is a toggle of its own: the button of the panel is set first — toggle_project_molecules reads it
+            # (0.365.0: the item did nothing, the owner 2026-12-07 «нажатие на список молекул проектов ничего не дает»)
+            studio.project_menu_button.setChecked(bool(checked))
+            studio.toggle_project_molecules()
+
+        panel = own('Список молекул проекта', list_panel, checkable=True)
         single = own('Одиночный режим', lambda: studio.set_project_batch_mode(False), checkable=True)
         batch = own('Пакетный режим', lambda: studio.set_project_batch_mode(True), checkable=True)
         modes = QActionGroup(self)
@@ -247,10 +254,74 @@ class HubMenus:
         box.aboutToShow.connect(shown)
         return box
 
-    def shortcut_rows(self):
+    def _help_search(self, box):
+        """The field of the search at the top of «Справка» (0.365.0, the owner: «давай все же поиск вернем в Справку»;
+        it was there till 0.244.0): a word typed — the items found (hub/menu_search.find) listed under the field in the
+        menu itself, as the Help menu of macOS; one chosen — shown where it is (menu_search.reveal); Enter — the first.
+        The magnifier of the side panel stays."""
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QLineEdit, QWidgetAction
+
+        from hub import menu_search
+
+        field = QLineEdit()
+        field.setPlaceholderText(tr(menu_search.FIELD))
+        field.setClearButtonEnabled(True)
+        field.setMinimumWidth(260)
+        holder = QWidgetAction(box)
+        holder.setDefaultWidget(field)
+        holder.setText(tr(menu_search.FIELD))
+        mark(holder, menu_search.FIELD)
+        first = box.actions()[0] if box.actions() else None
+        box.insertAction(first, holder)
+        line = box.insertSeparator(first)
+        box.search_field, box.search_found = field, []
+
+        def show(entry):
+            box.close()
+            QTimer.singleShot(80, lambda: menu_search.reveal(self.header, entry))
+
+        def fill(text):
+            for action in [a for a in box.actions() if a.property('menuSearchResult')]:
+                box.removeAction(action)
+                action.deleteLater()
+            text = text.strip()
+            found = menu_search.find(menu_search.entries(self.header, getattr(self, 'studio', None)), text) if text else []
+            box.search_found = found
+            for entry in found:
+                action = QAction(' ▸ '.join(tuple(entry.path) + (entry.title,)), box)
+                action.setProperty('menuSearchResult', True)
+                action.setEnabled(entry.enabled if hasattr(entry, 'enabled') else True)
+                action.triggered.connect(lambda checked=False, e=entry: show(e))
+                box.insertAction(line, action)
+
+        def first_found():
+            if box.search_found:
+                show(box.search_found[0])
+
+        field.textChanged.connect(fill)
+        field.returnPressed.connect(first_found)
+        box.aboutToShow.connect(lambda: QTimer.singleShot(0, field.setFocus))
+        return field
+
+    def shortcut_rows(self, section=None):
         """(menu path, command, keys) of every item with keys of the menus of the section shown and of the window
         (Studio) — the table of «Справка → Горячие клавиши…», made of the menus themselves, so it never differs from
-        them. The keys in the notation of the system (⌘ on a Mac)."""
+        them. The keys in the notation of the system (⌘ on a Mac). section — another section (0.365.0, the owner: «выбор
+        раздела … для которого смотреть горячие клавиши»): its menus are made for a moment, read and deleted; those of
+        the section shown stay as they are."""
+        if section is not None and section != getattr(self, 'current', None):
+            shown, self._header_menus = self._header_menus, []
+            try:
+                self._section_menus(section)
+                return self._rows_of(self._header_menus)
+            finally:
+                made, self._header_menus = self._header_menus, shown
+                for menu in made:
+                    menu.deleteLater()
+        return self._rows_of(self._header_menus)
+
+    def _rows_of(self, header_menus):
         from PySide6.QtGui import QKeySequence
 
         rows, seen = [], set()
@@ -268,7 +339,7 @@ class HubMenus:
                     seen.add((title, keys[0]))
                     rows.append((' → '.join(path), title, ', '.join(keys)))
 
-        for menu in list(self._header_menus):
+        for menu in list(header_menus):
             try:
                 if menu.parent() is not None and isinstance(menu.parent(), QMenu):
                     continue  # a submenu: walked from its menu
@@ -287,19 +358,41 @@ class HubMenus:
 
         from azimuth.ui import button, label
 
-        rows = self.shortcut_rows()
+        from PySide6.QtWidgets import QComboBox, QHBoxLayout
+
         box = QDialog(self)
         box.setWindowTitle(tr('Горячие клавиши'))
         layout = QVBoxLayout(box)
-        note = label(tr('Клавиши раздела, открытого сейчас, и общие клавиши окна. В редакторе входного файла — свои '
+        note = label(tr('Клавиши выбранного раздела и общие клавиши окна. В редакторе входного файла — свои '
                         'клавиши: F1 в редакторе. Щелчок по заголовку сортирует, правая кнопка — фильтр.'), 'subtitle')
         note.setWordWrap(True)
         layout.addWidget(note)
-        table = QTableWidget(len(rows), 3)
+        # the section whose keys are shown (0.365.0): the one open now first chosen
+        line = QHBoxLayout()
+        line.addWidget(label(tr('Раздел:')))
+        section = QComboBox()
+        for ident in ('compass', 'crystal', 'sextant', 'spectrum'):
+            item = getattr(self, 'sections', {}).get(ident)
+            section.addItem(tr(item['title']) if item else ident, ident)
+        current = section.findData(getattr(self, 'current', None))
+        section.setCurrentIndex(max(0, current))
+        line.addWidget(section)
+        line.addStretch(1)
+        layout.addLayout(line)
+        table = QTableWidget(0, 3)
         table.setHorizontalHeaderLabels([tr('Меню'), tr('Команда'), tr('Клавиши')])
-        for r, row in enumerate(rows):
-            for c, text in enumerate(row):
-                table.setItem(r, c, QTableWidgetItem(text))
+
+        def fill():
+            rows = self.shortcut_rows(section.currentData())
+            table.setSortingEnabled(False)
+            table.setRowCount(len(rows))
+            for r, row in enumerate(rows):
+                for c, text in enumerate(row):
+                    table.setItem(r, c, QTableWidgetItem(text))
+
+        fill()
+        section.currentIndexChanged.connect(lambda *_: fill())
+        box.section = section
         table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         table.verticalHeader().hide()
         table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)

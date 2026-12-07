@@ -111,7 +111,9 @@ class ElementsDialog(QDialog):
     # side, the configuration and the shells in full lines under them; the mass and the share of the isotope are in its
     # table (its row chosen) — not repeated
     FACTS = ('Атомная масса', 'Изотоп', 'Протонов', 'Нейтронов', 'Электронов', 'Всего частиц')
-    WIDE = ('Электронная конфигурация', 'Электроны по оболочкам', 'Электроотрицательность (Полинг)', 'Радиусы, Å')
+    # the radii one per line (0.365.0: «Ван-дер-ваальсов радиус не влезает» — the owner, 2026-12-07)
+    WIDE = ('Электронная конфигурация', 'Электроны по оболочкам', 'Электроотрицательность (Полинг)',
+            'Ковалентный радиус, Å', 'Ван-дер-ваальсов радиус, Å')
 
     def __init__(self, parent=None, symbol=None):
         super().__init__(parent)
@@ -204,6 +206,7 @@ class ElementsDialog(QDialog):
             for k, key in enumerate(keys):
                 name = QLabel(tr(key) + ':')
                 name.setStyleSheet('color: #5b6474;')
+                name.setWordWrap(layout is wide)  # a long name on two lines rather than cut
                 value = QLabel()
                 value.setStyleSheet('font-weight: 600;')
                 value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -272,11 +275,16 @@ class ElementsDialog(QDialog):
             self.show_element(symbol)
 
     def hide_element(self):
-        """The card hidden, the window narrower by it, no element chosen."""
+        """The card hidden, the window narrower by it, no element chosen — and back where it was before the card
+        (0.365.0, the owner: «после закрытия атома возвращалась в то же положение»)."""
         for button in self.buttons.values():
             button.setChecked(False)
         self.symbol = None
         self.card.hide()  # the window narrower by it (its fixed-size layout)
+        before, self._before = getattr(self, '_before', None), None
+        if before is not None and self.isVisible():
+            self.adjustSize()
+            self.move(before)
 
     def _legend(self):
         """The families and their colours, two columns."""
@@ -299,14 +307,17 @@ class ElementsDialog(QDialog):
         rows.setColumnStretch(5, 1)
         return legend
 
-    def _keep_on_screen(self):
-        """The window wider by the card — moved left when its right edge would leave the screen."""
+    def _keep_on_screen(self, centre=None):
+        """The window wider by the card — moved so that its middle stays where the middle of the table alone was (0.365.0,
+        the owner: «чтоб целиком она оставалась по центру ровно»), and kept inside the screen."""
         screen = self.screen()
         if screen is None or not self.isVisible():
             return
         room, frame = screen.availableGeometry(), self.frameGeometry()
-        if frame.right() > room.right():
-            self.move(max(room.left(), self.x() - (frame.right() - room.right())), self.y())
+        x = self.x() if centre is None else self.x() + centre - frame.center().x()
+        x = min(x, self.x() + room.right() - frame.right())  # the right edge inside
+        x = max(x, self.x() + room.left() - frame.left())  # the left edge inside (wins)
+        self.move(x, self.y())
 
     def fact(self, key):
         return self.facts[key].text()
@@ -315,8 +326,12 @@ class ElementsDialog(QDialog):
         """The card shown: the window grows by it (its fixed-size layout), kept on the screen."""
         if self.card.isHidden():
             self.card.setFixedHeight(self.table.height() if self.isVisible() else self.table.sizeHint().height())
+            self._before = self.pos() if self.isVisible() else None
+            centre = self.frameGeometry().center().x()
             self.card.show()
-            QTimer.singleShot(0, self._keep_on_screen)
+            if self.isVisible():
+                self.adjustSize()  # the fixed-size layout grows now, not at the next turn
+                self._keep_on_screen(centre)
 
     def show_element(self, symbol):
         """The card of the element: its most abundant isotope first (or its most stable one)."""
@@ -371,8 +386,8 @@ class ElementsDialog(QDialog):
             'Электронная конфигурация': elements.text(z),
             'Электроны по оболочкам': ' '.join(f'{SHELLS[k]}{c}' for k, c in enumerate(elements.shells(z))),
             'Электроотрицательность (Полинг)': self._number('electronegativity', symbol),
-            'Радиусы, Å': tr('ковалентный {}, ван-дер-ваальсов {}').format(self._number('covalent', symbol),
-                                                                          self._number('vdw', symbol)),
+            'Ковалентный радиус, Å': self._number('covalent', symbol),
+            'Ван-дер-ваальсов радиус, Å': self._number('vdw', symbol),
         }
         for key, value in values.items():
             self.facts[key].setText(value)

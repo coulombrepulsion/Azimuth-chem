@@ -24,8 +24,7 @@ class CoordinationTool:
     def __init__(self, port):
         self.port = port
         self.action = QAction(tr('Координационный центр…'), port.parent)
-        self.action.setToolTip(tr('Металл и лиганды в идеальном многограннике: октаэдр, тетраэдр, плоский квадрат, '
-                                  'бипирамиды; M–L по ковалентным радиусам'))
+        self.action.setToolTip(tr('Металл и лиганды в идеальном многограннике: октаэдр, тетраэдр, квадрат…'))
         self.action.triggered.connect(lambda *_: self.dialog())
 
     def dialog(self, values=None):

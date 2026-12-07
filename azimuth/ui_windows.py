@@ -43,6 +43,29 @@ def help_button(text, name=''):
     return item
 
 
+def help_row(text, lead=''):
+    """A row of a window: a short lead (subtitle) and «?» with the whole explanation, instead of a paragraph that
+    takes the room of the window (0.365.0, the owner: «большие комментарии, которые можно поместить в знак
+    вопроса»). .help (the «?»), .lead (the label or None)."""
+    from PySide6.QtWidgets import QHBoxLayout, QWidget
+
+    row = QWidget()
+    lay = QHBoxLayout(row)
+    lay.setContentsMargins(0, 0, 0, 0)
+    lay.setSpacing(6)
+    row.lead = None
+    if lead:
+        row.lead = QLabel(lead)
+        row.lead.setObjectName('subtitle')
+        row.lead.setWordWrap(True)
+        lay.addWidget(row.lead, 1)
+    row.help = help_button(text)
+    lay.addWidget(row.help, 0)
+    if not lead:
+        lay.addStretch(1)
+    return row
+
+
 class _HelpPopup:
     """The panel of a «?»: one at a time; closed by a click past it, Esc, or a second click on its button."""
 

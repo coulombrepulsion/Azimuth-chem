@@ -726,7 +726,7 @@ def test_section_menus_live_in_the_header(hub, app):
     assert {'Удалить из проекта…', 'Вернуть удалённые', 'Пакетный режим', 'Добавить молекулы…'} <= set(compass['Проект'])
     assert not {'Сохранить', 'Сохранить как…', 'Новый проект с расчётами…', 'Открыть проект…',
                 'Молекулы и расчёты проекта…'} & set(compass['Проект'])  # they are in «Файл» only
-    assert compass['Справка'] == ['Руководство', 'Что нового', 'Таблица Менделеева', 'Горячие клавиши…', 'Справочник',
+    assert compass['Справка'] == ['Поиск по меню', 'Руководство', 'Что нового', 'Таблица Менделеева', 'Горячие клавиши…', 'Справочник',
                                   'Единицы и константы', 'Растворители', 'Множители частот', 'Опытные данные',
                                   'Ошибки расчётов',
                                   'Проверить обновления…', 'Проверить установку…', 'Папка журналов программы',
@@ -756,6 +756,13 @@ def test_section_menus_live_in_the_header(hub, app):
     found = [(keys.table.item(r, 1).text(), keys.table.item(r, 2).text()) for r in range(keys.table.rowCount())]
     from PySide6.QtGui import QKeySequence
     assert ('Новая молекула', QKeySequence('Ctrl+N').toString(QKeySequence.SequenceFormat.NativeText)) in found
+    # another section chosen (0.365.0): its keys, made of its menus for a moment; the menus of Compass stay
+    assert keys.section.currentData() == 'compass'
+    menus_before = list(hub._header_menus)
+    keys.section.setCurrentIndex(keys.section.findData('spectrum'))
+    spectrum_keys = [keys.table.item(r, 0).text() for r in range(keys.table.rowCount())]
+    assert spectrum_keys and not any(path.startswith('Построить') for path in spectrum_keys)  # no menu of Compass
+    assert hub._header_menus == menus_before and all(m.title() for m in hub._header_menus)
     keys.close()
     assert {'Моменты инерции и вращательные постоянные…', 'Масса молекулы…', 'Фрагменты структуры'} <= set(compass['Инструменты'])
     # 0.344.0: the symmetry — the first submenu of «Инструменты»
@@ -1875,3 +1882,51 @@ def test_the_keys_of_the_studio_are_keys_of_the_window(hub, app):
     assert called == [1]
     every = [k.toString() for s in hub.findChildren(QShortcut) if s.isEnabled() for k in [s.key()] if not k.isEmpty()]
     assert every.count('Ctrl+S') == 1  # one shortcut of the window for the key
+
+
+def test_the_item_list_of_molecules_of_the_project_opens_and_closes_the_list(hub, app):
+    # the owner, 2026-12-07: «В меню проект нажатие на список молекул проектов ничего не дает» — the item toggled
+    # itself, while the panel followed the button of the bar it did not touch
+    hub.show_section('compass', animate=False)
+    app.processEvents()
+    project = next(m for m in hub._header_menus if m.title() == 'Проект')
+    project.aboutToShow.emit()
+    item = next(a for a in project.actions() if a.text() == 'Список молекул проекта')
+    assert not hub.studio.project_menu_button.isChecked()
+    item.trigger()
+    assert hub.studio.project_menu_button.isChecked()  # the list comes out
+    item.trigger()
+    assert not hub.studio.project_menu_button.isChecked()  # and goes away
+
+
+
+def test_the_search_is_back_in_help(hub, app):
+    # the owner, 2026-12-07: «давай все же поиск вернем в Справку» — the field at the top of «Справка», the items
+    # found listed under it; one chosen is shown where it is
+    from azimuth.i18n import to_source
+    from hub import menu_search
+
+    hub.show_section('compass', animate=False)
+    app.processEvents()
+    helps = next(b.menu() for b in hub.header.menu_buttons if to_source(b.text()) == 'Справка')
+    field = helps.search_field
+    field.setText('Менделеева')
+    found = [a for a in helps.actions() if a.property('menuSearchResult')]
+    assert found and 'Таблица Менделеева' in found[0].text()
+    shown = []
+    original = menu_search.reveal
+    menu_search.reveal = lambda header, entry: shown.append(entry.title)
+    try:
+        found[0].trigger()
+        for _ in range(40):
+            app.processEvents()
+            if shown:
+                break
+            import time
+            time.sleep(0.01)
+    finally:
+        menu_search.reveal = original
+    assert shown == ['Таблица Менделеева']
+    field.setText('')
+    assert not [a for a in helps.actions() if a.property('menuSearchResult')]
+    assert 'Поиск по меню' not in [e.title for e in menu_search.entries(hub.header)]  # the field is not a result

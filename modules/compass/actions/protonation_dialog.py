@@ -38,11 +38,11 @@ def protonate_at_ph(self):
     view = QTextBrowser()
     view.setMinimumSize(460, 220)
     lay.addWidget(view, 1)
-    note = QLabel(tr('pKa — типичные значения групп в воде; соседние группы сдвигают их на единицы. Группа с pKa '
-                     'в пределах единицы от pH помечена: для неё посчитайте pKa (Секстант).'))
-    note.setWordWrap(True)
-    lay.addWidget(note)
+    from azimuth.ui_windows import help_button
+
     row = QHBoxLayout()
+    row.addWidget(help_button(tr('pKa — типичные значения групп в воде; соседние группы сдвигают их на единицы. Группа с pKa '
+                                 'в пределах единицы от pH помечена: для неё посчитайте pKa (Секстант).')))  # «?» (0.365.0)
     row.addStretch(1)
     close = QPushButton(tr('Закрыть'))
     apply = QPushButton(tr('Применить'))

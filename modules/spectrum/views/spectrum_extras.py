@@ -44,12 +44,12 @@ class ConformersDialog(EnergiesDialog):
         from azimuth.ui import button
 
         self.setWindowTitle(tr('Среднее по конформерам'))
-        from azimuth.ui import label
+        from azimuth.ui_windows import help_row
 
-        hint = label(tr('Добавьте выводы конформеров той же молекулы, посчитанных одним методом; показанный результат '
-                        'уже в списке. Доли — по G, если у всех есть частоты, иначе по E.'), 'subtitle')
-        hint.setWordWrap(True)
-        self.layout().insertWidget(0, hint)
+        self.layout().insertWidget(0, help_row(
+            tr('Добавьте выводы конформеров той же молекулы, посчитанных одним методом; показанный результат '
+               'уже в списке. Доли — по G, если у всех есть частоты, иначе по E.'),
+            tr('Добавьте выводы конформеров той же молекулы.')))  # «?» (0.365.0)
         self.build_button = button(tr('Построить средний спектр'), self.build_average, True)
         self.build_button.setToolTip(tr('Сложить спектры конформеров с их долями по Больцману'))
         bottom = self.layout().itemAt(self.layout().count() - 1).layout()

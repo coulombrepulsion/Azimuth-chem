@@ -42,8 +42,7 @@ class NanotubeTool:
     def __init__(self, port):
         self.port = port
         self.action = QAction(tr('Нанотрубка…'), port.parent)
-        self.action.setToolTip(tr('Одностенная углеродная нанотрубка по индексам (n, m): открытая, с водородами на '
-                                  'концах, или периодическая — как кристалл'))
+        self.action.setToolTip(tr('Углеродная нанотрубка по индексам (n, m): открытая или периодическая'))
         self.action.triggered.connect(lambda *_: self.dialog())
 
     def dialog(self, values=None):

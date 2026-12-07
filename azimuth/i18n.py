@@ -238,7 +238,9 @@ def retranslate(root):
         if isinstance(w, QLabel):
             t = w.text()
             if t:
-                new = retranslate_text(t)
+                # its sources kept on it, as for a button (0.365.0): «Колебание» came back from «振动» as
+                # «Колебательная» (the owner: «после переключения языка — колебательная какая-то»)
+                new = _retranslated(w, 'trText', t)
                 if new != t:
                     w.setText(new)
         elif isinstance(w, QAbstractButton):

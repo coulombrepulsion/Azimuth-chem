@@ -53,11 +53,12 @@ class NMRConformersDialog(QDialog):
         self.read = read or _read
         self.paths, self.outputs, self.texts = [], [], []
         lay = QVBoxLayout(self)
-        hint = label(tr('Выберите расчёты ЯМР конформеров одной молекулы (один метод, один порядок атомов). Доли '
-                        'предложены по электронной энергии этих расчётов. Точнее — по свободной энергии: впишите в '
-                        'столбец «ΔG» значения из расчётов с частотами.'), 'subtitle')
-        hint.setWordWrap(True)
-        lay.addWidget(hint)
+        from azimuth.ui_windows import help_row
+
+        lay.addWidget(help_row(tr('Выберите расчёты ЯМР конформеров одной молекулы (один метод, один порядок атомов). Доли '
+                                  'предложены по электронной энергии этих расчётов. Точнее — по свободной энергии: впишите в '
+                                  'столбец «ΔG» значения из расчётов с частотами.'),
+                               tr('Выберите расчёты ЯМР конформеров одной молекулы.')))  # «?» (0.365.0)
         top = QHBoxLayout()
         top.addWidget(button(tr('Выбрать расчёты ЯМР…'), lambda: self.choose()))
         top.addWidget(QLabel(tr('Температура')))

@@ -170,10 +170,11 @@ def show_planes(self, first=None, second=None):
     box = QDialog(self.w.widget)
     box.setWindowTitle(tr('Плоскости групп атомов'))
     form = QFormLayout(box)
-    hint = QLabel(tr('Номера атомов: «1-6» или «C1–C6, N7». Одна группа — её плоскость и отклонения атомов; две — '
-                     'ещё угол между плоскостями и расстояния между центрами.'))
-    hint.setWordWrap(True)
-    form.addRow(hint)
+    from azimuth.ui_windows import help_row
+
+    form.addRow(help_row(tr('Номера атомов: «1-6» или «C1–C6, N7». Одна группа — её плоскость и отклонения атомов; две — '
+                            'ещё угол между плоскостями и расстояния между центрами.'),
+                         tr('Номера атомов: «1-6» или «C1–C6, N7».')))  # the rest behind «?» (0.365.0)
     one, two = QLineEdit(st.numbers_text(sorted(self.w.viewer.selected), symbols)), QLineEdit()
     form.addRow(tr('Группа 1'), one)
     form.addRow(tr('Группа 2'), two)
@@ -294,10 +295,11 @@ def edit_guides_text(self, text=None):
     box = QDialog(self.w.widget)
     box.setWindowTitle(tr('Векторы и плоскости'))
     lay = QVBoxLayout(box)
-    hint = QLabel(tr('Строка на объект: «вектор 1 2» (от атома 1 к атому 2), «вектор 0 0 0 1 0 0» (начало и конец, Å), '
-                     '«нормаль 1-6», «плоскость C1–C6». После «#» — комментарий.'))
-    hint.setWordWrap(True)
-    lay.addWidget(hint)
+    from azimuth.ui_windows import help_row
+
+    lay.addWidget(help_row(tr('Строка на объект: «вектор 1 2» (от атома 1 к атому 2), «вектор 0 0 0 1 0 0» (начало и конец, Å), '
+                              '«нормаль 1-6», «плоскость C1–C6». После «#» — комментарий.'),
+                           tr('Строка на объект: вектор, нормаль или плоскость.')))  # the forms behind «?» (0.365.0)
     edit = QPlainTextEdit(guides.text(self.w.viewer.guides))
     edit.setMinimumSize(420, 180)
     lay.addWidget(edit)

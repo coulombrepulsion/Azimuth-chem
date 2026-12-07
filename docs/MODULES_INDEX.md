@@ -82,11 +82,13 @@
 - `azimuth/site.py` — The site of Azimuth: the Atlas lives there, the program opens it in the browser.
 - `azimuth/slow_switch.py` — A slow change of a section written down: how long it took and, asked for, where the time went.
 - `azimuth/state_icons.py` — Small pictures of states in thin lines: the windows of the program show them where Quill stood until 0.247.0.
+- `azimuth/table_columns.py` — Columns of every table of the program the user can widen and narrow (0.365.0).
 - `azimuth/table_tools.py` — Sorting and filtering of every table of the program by its column headers (the owner, 2026-11-28: «добавь возможность фильтра и сортировки во всех таблицах по заголовкам»).
 - `azimuth/tasks.py` — Background tasks of the program: long work off the window's thread.
 - `azimuth/text_editor.py` — The text editor of the program. §1 PURPOSE     One editor for the input files of Sextant and the text files of «Файлы на сервере»: what a plain text editor such     as AkelPad gives — the line numbers, the line of the cursor, the pairs o…
 - `azimuth/text_highlight.py` — The colours of the editor of input files: the language of a text guessed (guess_language), the highlighter of its keywords, numbers and comments (Highlighter), the column of line numbers (_Numbers).
 - `azimuth/theme_sheet.py` — One style sheet for both themes; the theme is switched by a property of the windows.
+- `azimuth/tooltips.py` — Long tooltips in a column: a plain tooltip of Qt is one line as wide as its text — across the whole screen for a long one (the owner, 2026-12-07, «Длины связей по CSD…»: «слишком длинная подсказка»).
 - `azimuth/ui.py` — Shared Qt widget helpers, retaining the existing interface.
 - `azimuth/ui_windows.py` — The small windows and the placing of windows in Azimuth: «?» with its popup of help, the echo of a status, the ornaments frozen while a window moves, a dialog kept in the centre of its owner, a pill fitted to its text, «Скопировано».
 - `azimuth/updates.py` — Is there a newer version of Azimuth: the latest release of GitHub against the running one.

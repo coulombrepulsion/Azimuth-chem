@@ -109,6 +109,14 @@ class NboPanel(QWidget):
             button.setVisible(False)
             controls.addWidget(button)
         controls.addWidget(self.copy_button)
+        from azimuth.ui_windows import help_button
+
+        # what E(2) means and where the charges are — behind «?», not a paragraph under the tables (0.365.0)
+        self.notes = help_button(tr('E(2) = −q·F(i,j)²/(E(j) − E(i)) — энергия перетекания плотности с занятой орбитали '
+                                 'льюисовой структуры (донор) на пустую (акцептор): σ → σ* 2–5 ккал/моль (гиперконъюгация), '
+                                 'π → π* 15–30, n → π* амида 50 и больше. Натуральные заряды — на модели в Компасе: '
+                                 '«Атомы → Заряды → Заряды NBO (натуральные)». Строка таблицы выделяет свои атомы на модели.'))
+        controls.addWidget(self.notes)
         column.addLayout(controls)
         self.summary = QLabel()
         self.summary.setObjectName('subtitle')
@@ -127,10 +135,6 @@ class NboPanel(QWidget):
             box.addWidget(table, 1)
             tables.addWidget(box_card, stretch)
         column.addLayout(tables, 1)
-        self.notes = QLabel()
-        self.notes.setObjectName('notice')
-        self.notes.setWordWrap(True)
-        column.addWidget(self.notes)
         self.spin.currentIndexChanged.connect(lambda *_: self.refresh())
         self.threshold.valueChanged.connect(lambda *_: self.refresh())
         self.all_orbitals.toggled.connect(lambda *_: self.refresh())
@@ -303,10 +307,6 @@ class NboPanel(QWidget):
             extra = tr(' NRT (приближённо): порядки связей — {}; улучшение по сравнению с одной структурой {:.1%}.').format(
                 orders, resonance.fit)
         self.summary.setText(self._summary(part) + extra)
-        self.notes.setText(tr('E(2) = −q·F(i,j)²/(E(j) − E(i)) — энергия перетекания плотности с занятой орбитали '
-                              'льюисовой структуры (донор) на пустую (акцептор): σ → σ* 2–5 ккал/моль (гиперконъюгация), '
-                              'π → π* 15–30, n → π* амида 50 и больше. Натуральные заряды — на модели в Компасе: '
-                              '«Атомы → Заряды → Заряды NBO (натуральные)». Строка таблицы выделяет свои атомы на модели.'))
 
     def _summary(self, part):
         if part is None:

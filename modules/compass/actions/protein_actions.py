@@ -35,12 +35,10 @@ class ProteinTool:
         self._ribbon_hidden = frozenset()
         self.ribbon_action = QAction(tr('Ленты белка'), port.parent)
         self.ribbon_action.setCheckable(True)
-        self.ribbon_action.setToolTip(tr('α-спирали — красные ленты, β-слои — жёлтые стрелки, остальное — серая трубка; '
-                                         'атомы цепей скрываются, лиганды и вода остаются'))
+        self.ribbon_action.setToolTip(tr('Вторичная структура белка: спирали, слои и петли лентами'))
         self.ribbon_action.toggled.connect(self.show_ribbon)
         self.peptide_action = QAction(tr('Построить пептид…'), port.parent)
-        self.peptide_action.setToolTip(tr('Пептид по однобуквенной последовательности: α-спираль, β-слой или вытянутая '
-                                          'цепь; L-аминокислоты'))
+        self.peptide_action.setToolTip(tr('Пептид по однобуквенной последовательности: α-спираль, β-слой или цепь'))
         self.peptide_action.triggered.connect(lambda *_: self.peptide_dialog())
 
     def peptide_dialog(self, values=None):

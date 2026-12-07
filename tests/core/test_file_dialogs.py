@@ -92,3 +92,28 @@ def test_first_the_projects_then_the_folder_opened_from(tmp_path, monkeypatch):
     assert calls[-1] == str(projects)  # first: the projects of Azimuth
     opened(None, 'Открыть', str(Path.home()))
     assert calls[-1] == str(other)  # then the folder the user opened from
+
+
+def test_a_crystal_opened_does_not_move_the_folder_of_molecules(tmp_path, monkeypatch):
+    """0.365.0: after «Открыть кристалл» «Открыть конечную структуру…» opened the folder of the crystals."""
+    monkeypatch.setitem(file_dialogs._state, 'root', None)
+    settings = Settings()
+    (tmp_path / 'molecules').mkdir()
+    (tmp_path / 'crystals').mkdir()
+    chosen = [str(tmp_path / 'molecules' / 'water.xyz')]
+    calls = []
+
+    def dialog(parent, caption, dir, *args, **kwargs):
+        calls.append(dir)
+        return (chosen[0], '')
+
+    opened = file_dialogs.wrap(dialog, settings, 'open').__func__
+    opened(None, 'Открыть', str(Path.home()), 'XYZ (*.xyz)')
+    chosen[0] = str(tmp_path / 'crystals' / 'nacl.cif')
+    opened(None, 'Открыть кристалл', str(tmp_path / 'crystals'), 'Кристалл CIF (*.cif)')
+    assert settings[file_dialogs.KEY] == str(tmp_path / 'molecules')
+    assert settings[file_dialogs.CRYSTAL_KEY] == str(tmp_path / 'crystals')
+    opened(None, 'Конечная структура', str(Path.home()), 'Структуры (*.xyz *.mol *.cif)')
+    assert calls[-1] == str(tmp_path / 'molecules')
+    opened(None, 'Второй кристалл', str(Path.home()), 'Кристалл CIF (*.cif)')
+    assert calls[-1] == str(tmp_path / 'crystals')

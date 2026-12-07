@@ -11,7 +11,8 @@ def _search(hub):
     from azimuth.i18n import to_source
 
     helps = next(b.menu() for b in hub.header.menu_buttons if to_source(b.text()) == 'Справка')
-    assert not hasattr(helps, 'search_field') and not hasattr(hub.header, 'search_button')
+    # 0.365.0: the field is back at the top of «Справка» too (the owner: «давай все же поиск вернем в Справку»)
+    assert hasattr(helps, 'search_field') and not hasattr(hub.header, 'search_button')
     return hub.search
 
 

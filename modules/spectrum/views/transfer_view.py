@@ -110,13 +110,15 @@ class ChargeTransferDialog(QDialog):
         column.setSpacing(10)
         head = QLabel(tr(f'Перенос заряда · {label}'))
         head.setObjectName('cardtitle')
-        column.addWidget(head)
-        note = QLabel(tr('Фрагменты — атомы номерами или с символом («1,2,9», «3-8», «O1, C2, H9», «C3–C8»). Один '
-                         'фрагмент — остальная молекула станет вторым. Дырка — откуда уходит электрон, электрон — куда '
-                         'приходит.'))
-        note.setObjectName('subtitle')
-        note.setWordWrap(True)
-        column.addWidget(note)
+        from azimuth.ui_windows import help_button
+
+        title = QHBoxLayout()
+        title.addWidget(head)
+        title.addWidget(help_button(tr('Фрагменты — атомы номерами или с символом («1,2,9», «3-8», «O1, C2, H9», «C3–C8»). Один '
+                                       'фрагмент — остальная молекула станет вторым. Дырка — откуда уходит электрон, электрон — куда '
+                                       'приходит.')))  # «?» by the title (0.365.0)
+        title.addStretch(1)
+        column.addLayout(title)
         self.fragment_edits = []
         row = QHBoxLayout()
         for k in range(3):
