@@ -1,5 +1,19 @@
 # What’s new — Quail’s notes
 
+## 0.357.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.357.0 — A program no longer needed can be removed
+
+In the «Install calculation programs…» window an installed program now has a bin icon: it removes what Azimuth installed itself, asking first. Programs can now also be installed and removed by a model through the MCP server.
+
+### Program
+
+- ### 0.357.0 — Quill in the empty sections of «What's new»
+
+When nothing has changed in a section lately, Quill leaves a note instead of an empty page.
+
 ## 0.356.6 — 7 December 2026
 
 ### Compass

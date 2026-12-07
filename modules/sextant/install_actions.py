@@ -1,4 +1,5 @@
-"""InstallTool: «Установить программы для расчёта» —
+"""InstallTool: «Установить программы для расчёта» (and, 0.357.0, the bin of a program Azimuth installed: removed by the
+same script, install_tools --remove) —
 the question of Quill, the installation of Open MPI (MS-MPI), xtb, CREST and MOPAC from conda-forge into the folder of
 the program as a job of its own, shown in the window of the calculation of this computer, and its end. Was a part of
 RunTool; RunTool keeps the same methods, which hand the call over here.
@@ -74,6 +75,18 @@ def about(package, prefix):
                                          'администратора не нужны, настройки терминала не меняются.')
 
 
+def _megabytes(folder):
+    """The size of a folder in MB (rounded), 0 when it cannot be read."""
+    total = 0
+    for path in __import__('pathlib').Path(folder).rglob('*'):
+        try:
+            if path.is_file() and not path.is_symlink():
+                total += path.stat().st_size
+        except OSError:
+            continue
+    return round(total / 1e6)
+
+
 class InstallTool:
     PORT = (
         'at_place',
@@ -141,13 +154,14 @@ class InstallTool:
         ticks = {}
         prefix = install_tools.prefix(install_tools.default_root())
         self.helps = {}
+        self.remove_buttons = {}
         for package, name, found in offered:
             size = size_note(package)
             tick = QCheckBox(name + (' — ' + tr('уже есть') if found else (' — ' + size if size else '')))
             tick.setChecked(found is None and package in DEFAULT)  # xtb and MOPAC; the rest only when asked
             tick.setToolTip(str(found) if found else tr('Не найдена на этом компьютере'))
             ticks[package] = tick
-            layout.addLayout(self._row(tick, about(package, prefix), package))
+            layout.addLayout(self._row(tick, about(package, prefix), package, self._remove_button(package, found, box)))
         # ORCA: no tick — a link to the site of its authors (the user downloads it himself)
         orca = runner.find_program('orca', self.w.run_tool.configured_program('orca'))
         label = QLabel('ORCA — ' + (tr('уже есть') if orca else tr('скачивается с сайта авторов')))
@@ -172,6 +186,58 @@ class InstallTool:
             return None
         packages = tuple(p for p, tick in ticks.items() if tick.isChecked())
         return packages or None
+
+    def _remove_button(self, package, found, box):
+        """The bin of a program (0.357.0, the owner: «кнопку удалить в виде иконки, чтоб ненужные программы там же и
+        удалять с компьютера»): on for what Azimuth installed into its .tools; off, with the reason, for a program of
+        the computer (Homebrew, the user's conda); none when the program is not there."""
+        from PySide6.QtWidgets import QPushButton
+
+        from azimuth.icons import iconify
+        from modules.sextant import install_tools
+
+        if found is None and install_tools.installed_here(package) is None:
+            return None
+        where = install_tools.installed_here(package)
+        button = iconify(QPushButton(), 'delete', tr('Удалить {} с компьютера').format(NAMES[package]))
+        if where is None:
+            button.setEnabled(False)
+            button.setToolTip(tr('{} установлена не Азимутом ({}) — удалите её там, откуда ставили').format(
+                NAMES[package], found))
+        else:
+            button.setToolTip(tr('Удалить {} с компьютера — папка {}').format(NAMES[package], where))
+            button.clicked.connect(lambda: self.remove_program(package, box=box))
+        self.remove_buttons[package] = button
+        return button
+
+    def remove_program(self, package, box=None, confirm=True):
+        """The question (what goes and how much room it frees), then the removal as a job of the window of this
+        computer, as an installation (install_tools.remove); the choice closes."""
+        from PySide6.QtWidgets import QMessageBox
+
+        from modules.sextant import install_tools
+
+        where = install_tools.installed_here(package)
+        if where is None:
+            return None
+        name = NAMES[package]
+        if package in install_tools.SHARED_NAMES:
+            detail = tr('Пакет {} будет удалён из папки {} (менеджером пакетов); остальные программы этой папки '
+                        'останутся.').format(name, where)
+        else:
+            detail = tr('Папка {} будет удалена целиком (≈ {} МБ).').format(where, _megabytes(where))
+        if confirm:
+            answer = quill.question(self.w.widget, tr('Удаление программы'),
+                                    tr('Удалить {} с компьютера?').format(name) + '\n' + detail + ' ' +
+                                    tr('Поставить её снова можно здесь же.'),
+                                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                    QMessageBox.StandardButton.No, 'delete')
+            if answer != QMessageBox.StandardButton.Yes:
+                return None
+        if box is not None:
+            box.reject()
+        with self.w.at_place('local'):
+            return self._start_install((package,), remove=True)
 
     def _row(self, widget, text, package, extra=None):
         """A line of the choice: the tick (or the label of ORCA) and its «?» of the program (azimuth.ui_windows)."""
@@ -222,7 +288,7 @@ class InstallTool:
         with self.w.at_place('local'):
             return self._poll_install()
 
-    def _start_install(self, packages):
+    def _start_install(self, packages, remove=False):
         import sys
 
         from modules.sextant import install_tools
@@ -234,10 +300,12 @@ class InstallTool:
         root = install_tools.default_root()
         log = root / '.tools' / 'install.log'
         log.parent.mkdir(parents=True, exist_ok=True)
+        verb = ('--remove',) if remove else ()  # 0.357.0: the same script removes what it installed
         if getattr(sys, 'frozen', False):  # the .exe of the installer runs the script itself (gui_launcher)
-            command = (sys.executable, '--install-tools', '--root', str(root), '--log', str(log), *packages)
+            command = (sys.executable, '--install-tools', '--root', str(root), '--log', str(log), *verb, *packages)
         else:
-            command = (sys.executable, '-m', 'modules.sextant.install_tools', '--root', str(root), *packages)
+            command = (sys.executable, '-m', 'modules.sextant.install_tools', '--root', str(root), *verb, *packages)
+        self.removing = remove
         # the console of a Russian Windows is cp1251: «→» of the log broke the installation (UnicodeEncodeError,
         # Windows check 2026-11-24) — the script writes UTF-8
         env = dict(__import__('os').environ, PYTHONIOENCODING='utf-8', PYTHONUTF8='1')
@@ -249,13 +317,15 @@ class InstallTool:
             return None
         self.w.mpi_button.hide()
         self.install_places = install_tools.places(root, packages)  # NWChem, QE, CP2K — folders of their own
-        self.w.job_window.begin(tr('Установка программ для расчёта'),
-                                ' '.join(packages) + ' → ' + ', '.join(str(p) for p in self.install_places))
+        self.w.job_window.begin(tr('Удаление программ') if remove else tr('Установка программ для расчёта'),
+                                ' '.join(packages) + (' ✕ ' if remove else ' → ')
+                                + ', '.join(str(p) for p in self.install_places))
         self.w.job_window_button.hide()  # the panel is in this card
         self.w.stop_button.setEnabled(False)
         self.w.folder_button.setEnabled(False)
         self.w.job_window_button.show()
-        self.w.set_run_status(tr('Ставлю программы для расчёта… (лог — .tools/install.log)'))
+        self.w.set_run_status(tr('Удаляю программы… (лог — .tools/install.log)') if remove
+                              else tr('Ставлю программы для расчёта… (лог — .tools/install.log)'))
         self.w.show_job_window()
         self.w.install_timer.start()
         return self.w.install_job
@@ -273,7 +343,15 @@ class InstallTool:
         self.last = job  # the installation that ended last: «Вывод программы» shows its log after the end
         self.w.job_window.finish()
         self.w.folder_button.setEnabled(True)
-        if code == 0 and '[tools] done' in job.text():
+        if getattr(self, 'removing', False):  # a removal (0.357.0)
+            self.removing = False
+            if code == 0 and '[tools] removed' in job.text():
+                self.w.job_window.show_picture('delete')
+                self.w.set_run_status(tr('Программы удалены.'))
+            else:
+                self.w.set_run_status(tr(f'Удалить не удалось (код {code}): что случилось — в «Вывод программы» '
+                                         '(.tools/install.log).'))
+        elif code == 0 and '[tools] done' in job.text():
             self.w.job_window.show_picture('install-done')  # not «Расчёт закончен»: the programs are installed
             # where they are, and that Finder hides
             # the folders whose names begin with a dot

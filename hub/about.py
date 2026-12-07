@@ -317,6 +317,20 @@ def journal_span(dates):
     return f'{first[2]} {names[first[1] - 1]} {first[0]} – {last[2]} {names[last[1] - 1]} {last[0]}'
 
 
+def quiet_note(words, full=False):
+    """The page of a section with no entries in the versions shown: a note of Quill instead of an empty page (the owner,
+    2026-12-07: «в разделах, где ничего нет, была надпись от Квил — в последнее время в этом разделе программы
+    изменений не было»)."""
+    text = words['quiet_all' if full else 'quiet']
+    return (f'<p style="margin-top: 36px; text-align: center; font-style: italic; font-size: 15px;">{text}</p>'
+            f'<p style="text-align: center; color: #8a5a2b;">— {words["quill_sign"]}</p>')
+
+
+def empty_section(markdown):
+    """No version of the journal in this part of it (split_journal): nothing to show."""
+    return '## ' not in markdown
+
+
 def split_journal(markdown):
     """{section key: markdown} of Quail's journal: 'program' keeps the title, the notes on top and the general
     entries of every version; each section gets the "## version" headings with its own entries only."""
@@ -374,6 +388,9 @@ PROGRAM = {
         'latest': 'Последняя запись',
         'history': 'Вся история',
         'journal_sub': 'Что нового в программе и в каждом её разделе.',
+        'quiet': 'В последнее время в этом разделе программы изменений не было.',
+        'quiet_all': 'В этом разделе программы изменений пока не записано.',
+        'quill_sign': 'Квил',
     },
     'en': {
         'intro': 'Azimuth is a teaching program for quantum chemistry that leads along the whole way of the work: '
@@ -399,6 +416,9 @@ PROGRAM = {
         'latest': 'Latest entry',
         'history': 'Whole history',
         'journal_sub': 'What is new in the program and in each of its sections.',
+        'quiet': 'Nothing has changed in this section of the program lately.',
+        'quiet_all': 'No changes have been written down for this section of the program yet.',
+        'quill_sign': 'Quill',
     },
     'zh': {
         'intro': '“方位”是一个量子化学教学程序，带你走完整个工作流程：理解理论，构建分子或晶体，准备并运行计算，读懂计算结果。'
@@ -421,7 +441,10 @@ PROGRAM = {
         'atlas_tech': '图谱的技术更改',
         'latest': '最新记录',
         'history': '全部历史',
-        'journal_sub': '程序及其各个部分的新变化。'
+        'journal_sub': '程序及其各个部分的新变化。',
+        'quiet': '最近程序的这一部分没有变化。',
+        'quiet_all': '程序的这一部分还没有记录任何变化。',
+        'quill_sign': '小鹌'
     },
 }
 
@@ -668,6 +691,10 @@ class ChangelogDialog(QDialog):
         parts = split_journal(journal if self.full else recent(journal))
         _title, parts['program'] = journal_title(parts['program'])
         for key, page in self.pages.items():
+            if key != 'program' and empty_section(parts[key]):
+                page.journal_frames = []
+                page.setHtml(quiet_note(words, self.full))  # a note of Quill, not an empty page
+                continue
             fill_journal(page, journal_page(parts[key]), '#2b333f' if self.dark else '#d8dce3')
             if key == 'atlas' and self.full:
                 technical = ROOT / 'modules' / 'atlas' / 'atlas_v2' / 'CHANGELOG.md'

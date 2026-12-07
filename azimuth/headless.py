@@ -697,6 +697,10 @@ class Jobs(QueueJobs):
             return out
         if entry['kind'] == 'qtaim':
             return self._qtaim_status(ident, entry, lines)
+        if entry['kind'] == 'tools':  # an installation or a removal of programs (azimuth/headless_install.py)
+            from azimuth import headless_install
+
+            return headless_install.status(ident, entry, lines)
         if entry['kind'] in ('queue', 'restored_queue'):
             return self._queue_status(ident, entry, lines)
         if entry['kind'] == 'task':
@@ -747,7 +751,7 @@ class Jobs(QueueJobs):
                 except OSError:
                     pass
             return {'job': ident, 'stopping': True}
-        if entry['kind'] in ('tests', 'qtaim'):
+        if entry['kind'] in ('tests', 'qtaim', 'tools'):
             process = entry['process']
             entry['stopped'] = True
             if process is not None and process.poll() is None:

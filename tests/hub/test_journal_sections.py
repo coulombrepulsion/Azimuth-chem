@@ -70,3 +70,15 @@ def test_recent_entries_fill_the_tabs(language):
     assert parts['program'].lstrip().startswith('# ')
     filled = [key for key in about.SECTION_KEYS if key != 'program' and '## ' in parts[key]]
     assert len(filled) >= 2, (language, filled)
+
+
+def test_an_empty_section_gets_a_note_of_quill():
+    """0.356.7 (the owner: «в разделах, где ничего нет, была надпись от Квил»)."""
+    text = '# Title\n\n## 1.0.1 — today\n\n### Компас\n\n- ### 1.0.1 — one\n\nText.\n'
+    parts = about.split_journal(text)
+    assert about.empty_section(parts['sextant']) and not about.empty_section(parts['compass'])
+    for language in ('ru', 'en', 'zh'):
+        words = about.PROGRAM[language]
+        assert words['quiet'] in about.quiet_note(words) and words['quill_sign'] in about.quiet_note(words)
+        assert words['quiet_all'] in about.quiet_note(words, full=True)
+    assert 'изменений не было' in about.quiet_note(about.PROGRAM['ru'])

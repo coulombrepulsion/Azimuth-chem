@@ -424,3 +424,35 @@ def test_the_output_of_the_package_manager_goes_to_the_log(tmp_path, capsys):
     assert 'Collecting package metadata' in said and 'CONNECTION FAILED' in said
     assert it.run_manager([str(tmp_path / 'no-such-manager')], dict(os.environ)) == 1
     assert 'does not start' in capsys.readouterr().out
+
+
+@POSIX
+def test_the_programs_azimuth_installed_are_removed_and_nothing_else(tmp_path, capsys):
+    """0.357.0 (the owner: «кнопку удалить, чтоб ненужные программы там же и удалять с компьютера»): a prefix of its
+    own goes whole, a package of .tools/calc by «<manager> remove -y -p PREFIX name», a program Azimuth did not
+    install is not touched."""
+    root = tmp_path / 'Azimuth'
+    meta = it.prefix(root) / 'conda-meta'
+    meta.mkdir(parents=True)
+    for name in ('xtb-6.7.1-h123_0', 'mopac-23.2.5-h0_1', 'openmpi-4.1.6-h_2'):
+        (meta / f'{name}.json').write_text('{}')
+    nwchem = it.nwchem_prefix(root) / 'bin'
+    nwchem.mkdir(parents=True)
+    (nwchem / 'nwchem').write_text('#!/bin/sh\n')
+    log = tmp_path / 'calls.txt'
+    manager = tmp_path / 'micromamba'
+    manager.write_text(f'#!{sys.executable}\nimport pathlib, sys\nargs = sys.argv[1:]\n'
+                       f'pathlib.Path({str(log)!r}).open("a").write(" ".join(args) + "\\n")\n'
+                       'meta = pathlib.Path(args[args.index("-p") + 1]) / "conda-meta"\n'
+                       'for name in args[args.index("-p") + 2:]:\n'
+                       '    for f in meta.glob(name + "-[0-9]*.json"):\n        f.unlink()\n')
+    manager.chmod(0o755)
+    assert it.installed_here('xtb', root) == it.prefix(root) and it.installed_here('nwchem', root) == it.nwchem_prefix(root)
+    assert it.installed_here('crest', root) is None and it.installed_here('cp2k', root) is None  # not installed here
+    assert it.remove(['xtb', 'nwchem', 'cp2k'], root, tool=manager) == 0
+    assert log.read_text().split() == ['remove', '-y', '-p', str(it.prefix(root)), 'xtb']
+    assert not it.nwchem_prefix(root).exists() and it.installed_here('xtb', root) is None
+    assert it.installed_here('mopac', root) is not None and it.installed_here('openmpi', root) is not None  # kept
+    said = capsys.readouterr().out
+    assert 'cp2k: not installed by Azimuth' in said and '[tools] removed' in said
+    assert it.main(['--remove', '--root', str(root)]) == 2  # nothing named

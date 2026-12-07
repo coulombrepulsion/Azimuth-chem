@@ -147,6 +147,8 @@ Table: How the calculation programs are installed
 
 If xtb, CREST or MOPAC is not found, the run card of Sextant has an «Install into the program folder…» button next to the program. The «Install calculation programs…» window checks xtb and MOPAC at once if they are not there yet and says «already here» for programs it found. Each program has a «?» button – what the program is and where it is installed from (0.285.0). The ORCA line installs nothing: «Open the ORCA site» leads to the forum of its authors, where the program is downloaded after a registration. For big programs (Quantum ESPRESSO, NWChem, Psi4) the download size and the disk space are given. The programs are installed from conda-forge through the conda of the computer if there is one, otherwise through a small micromamba installer – without administrator rights and without changing the terminal settings. They go into the program folder, into the hidden folder `.tools` (for a built application – into `~/Library/Application Support/Azimuth` on a Mac and `%LOCALAPPDATA%\Azimuth` on Windows).
 
+An installed program has a bin icon in the same window – «Remove from the computer» (0.357.0). It removes only what Azimuth installed itself into its `.tools` folder: a program folder of its own as a whole (Quantum ESPRESSO, NWChem, Psi4, CP2K) or a package of the shared `.tools/calc` folder (xtb, CREST, MOPAC, MPI). Before the removal the window asks, saying what exactly goes and how much room it frees. Programs installed otherwise (Homebrew, your own conda, ORCA) are not removed – their icon is off and its tip says where they come from.
+
 #### How to install ORCA
 
 ORCA is free for teaching and research, but it is downloaded only from its developers' site after registration.

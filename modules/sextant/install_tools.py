@@ -38,7 +38,10 @@
     command(manager, root, packages, windows=None, darwin=None) -> list[str];
     unpack_micromamba(archive bytes, target) -> Path; check_micromamba(archive, platform) -> archive | ValueError;
     main(argv) -> exit code (python -m modules.sextant.install_tools
-    [--root DIR] [openmpi] [xtb] [crest] [mopac]; MOPAC only when named).
+    [--root DIR] [--remove] [openmpi] [xtb] [crest] [mopac]; MOPAC only when named).
+    installed_here(package, root=None) -> Path | None — the folder of .tools where Azimuth installed it;
+    remove(packages, root, tool=None) -> exit code — its own prefix deleted whole (only inside .tools), a package of
+    .tools/calc by `<manager> remove -y -p .tools/calc <names>` (0.357.0).
 §5 PROCEDURES - below.
 §6 NOTES
     micromamba is pinned: MICROMAMBA_VERSION from https://micro.mamba.pm/api/micromamba/<platform>/<version>,
@@ -57,7 +60,8 @@
 §7 TESTS
     tests/sextant/test_install_tools.py (a fake conda records its arguments and creates mpirun).
 §8' ROBUSTNESS
-    Every failure prints its reason and returns a non-zero code; nothing outside .tools is changed.
+    Every failure prints its reason and returns a non-zero code; nothing outside .tools is changed — the removal
+    included: what Azimuth did not install there (Homebrew, the user's conda, ORCA) is never touched.
 """
 
 import argparse
@@ -497,12 +501,95 @@ def run_manager(argv, env):
     return process.wait()
 
 
+# -- removal (0.357.0, the owner: «кнопку удалить, чтоб ненужные программы там же и удалять с компьютера») --------
+# Only what Azimuth put into its own .tools: a prefix of its own is deleted whole, a package of the shared .tools/calc
+# is removed by the package manager; a program of the computer (Homebrew, the user's conda, ORCA) is never touched.
+SHARED_NAMES = {'openmpi': ('openmpi', 'msmpi'), 'xtb': ('xtb',), 'crest': ('crest',), 'mopac': ('mopac',)}
+
+
+def _own_prefixes():
+    return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix}
+
+
+def _shared_installed(root, package):
+    meta = prefix(root) / 'conda-meta'
+    return [name for name in SHARED_NAMES.get(package, ()) if any(meta.glob(f'{name}-[0-9]*.json'))]
+
+
+def installed_here(package, root=None):
+    """The folder in .tools where Azimuth installed package (its own prefix, or .tools/calc for the small ones), or
+    None — not installed by Azimuth into this folder of the program (nothing to remove here)."""
+    root = Path(root or default_root())
+    own = _own_prefixes().get(package)
+    if own is not None:
+        target = own(root)
+        try:
+            return target if target.is_dir() and any(target.iterdir()) else None
+        except OSError:
+            return None
+    return prefix(root) if _shared_installed(root, package) else None
+
+
+def _inside_tools(path, root):
+    try:
+        Path(path).resolve().relative_to((Path(root) / '.tools').resolve())
+        return Path(path).resolve() != (Path(root) / '.tools').resolve()
+    except (OSError, ValueError):
+        return False
+
+
+def remove(packages, root, tool=None):
+    """Remove packages installed by Azimuth from root/.tools; every step printed, 0 when all are gone."""
+    root = Path(root)
+    shared = []
+    for package in packages:
+        where = installed_here(package, root)
+        if where is None:
+            print(f'[tools] {package}: not installed by Azimuth in {root / ".tools"} — nothing removed', flush=True)
+            continue
+        if package in _own_prefixes():
+            if not _inside_tools(where, root):  # never anything outside .tools
+                print(f'[tools] ERROR: {where} is not inside {root / ".tools"}', flush=True)
+                return 1
+            print(f'[tools] removing {package}: {where}', flush=True)
+            try:
+                shutil.rmtree(where)
+            except OSError as exc:
+                print(f'[tools] ERROR: {where} could not be removed: {exc}', flush=True)
+                return 1
+        else:
+            shared += _shared_installed(root, package)
+    if shared:
+        tool = tool or manager(root)
+        if tool is None:
+            print('[tools] ERROR: no package manager to remove ' + ', '.join(shared), flush=True)
+            return 1
+        argv = [str(tool), 'remove', '-y', '-p', str(prefix(root)), *shared]
+        print('[tools] ' + ' '.join(argv), flush=True)
+        code = run_manager(argv, manager_env(root))
+        if code != 0:
+            print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+            return code
+    left = [p for p in packages if installed_here(p, root) is not None]
+    if left:
+        print('[tools] ERROR: still installed: ' + ', '.join(left), flush=True)
+        return 1
+    print('[tools] removed', flush=True)
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Install Open MPI 4.1, xtb and CREST into .tools/calc')
     parser.add_argument('packages', nargs='*', help='openmpi, xtb, crest (default: all three)')
     parser.add_argument('--root', default=str(default_root()))
     parser.add_argument('--log', default='', help='0.91.57: the log file (the .exe of the installer has no console)')
+    parser.add_argument('--remove', action='store_true', help='0.357.0: remove the packages Azimuth installed')
     args = parser.parse_args(argv)
+    if args.remove:
+        if not args.packages:
+            print('[tools] ERROR: name the programs to remove', flush=True)
+            return 2
+        return remove(list(dict.fromkeys(args.packages)), Path(args.root))
     for stream in (sys.stdout, sys.stderr):  # a console in cp1251 (Russian Windows) cannot print «→»: UTF-8, else «?»
         try:
             stream.reconfigure(encoding='utf-8', errors='replace')

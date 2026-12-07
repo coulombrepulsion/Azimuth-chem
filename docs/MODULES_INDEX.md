@@ -37,6 +37,7 @@
 - `azimuth/headless.py` — Azimuth without its window: a molecule, the settings of a calculation, its input file, the run on this computer, its state and its result — the same code Sextant and Spectrum use; and the checks of the program (tools/test.py) as jobs.
 - `azimuth/headless_crystal.py` — Azimuth without its window: a calculation of a crystal in Quantum ESPRESSO or CP2K on this computer.
 - `azimuth/headless_files.py` — The folders of the calculations for a language model (0.354.0): which there are, and their files copied where the work needs them — tools/azimuth_mcp.py (azimuth_calculations, azimuth_copy_outputs).
+- `azimuth/headless_install.py` — The programs of calculation installed and removed without the window (0.357.0, the owner: «сразу же добавить возможность с помощью MCP сервера и устанавливать и удалять программы»).
 - `azimuth/headless_projects.py` — Projects and reactions for a language model (0.355.0): the projects of Compass and their molecules, molecules added, the roles of a reaction, a project calculated by one protocol, and ΔG° and lg K of a reaction — tools/azimuth_mcp.py (az…
 - `azimuth/headless_qtaim.py` — QTAIM of ORCA results without the window — the MCP tool azimuth_qtaim (the owner, 2026-11-28: «Нужен MCP-инструмент azimuth_qtaim(paths, cores = 7)»).
 - `azimuth/headless_qtaim_server.py` — QTAIM of calculations made on the server, run by Multiwfn of the server — the MCP tool azimuth_qtaim_server and the step «qtaim» after azimuth_run_server (the owner, 2026-11-29: «а можно это все тоже сделать возможным для расчета mcp инс…
@@ -417,7 +418,7 @@
 - `modules/sextant/input_check.py` — Sextant: a check of an input file edited by hand before it is run.
 - `modules/sextant/inputs.py` — Input files of Gaussian, Psi4 and xtb for the Sextant settings (ORCA: azimuth.core.orca_input).
 - `modules/sextant/inputs_more.py` — Input files of GAMESS (US) and NWChem for the Sextant settings. §1 PURPOSE     Spectrum reads the outputs of GAMESS (US) / Firefly and NWChem; Sextant wrote no inputs for them. Here the     same calculation as for ORCA and Gaussian is wr…
-- `modules/sextant/install_actions.py` — InstallTool: «Установить программы для расчёта» — the question of Quill, the installation of Open MPI (MS-MPI), xtb, CREST and MOPAC from conda-forge into the folder of the program as a job of its own, shown in the window of the calculat…
+- `modules/sextant/install_actions.py` — InstallTool: «Установить программы для расчёта» (and, 0.357.0, the bin of a program Azimuth installed: removed by the same script, install_tools --remove) — the question of Quill, the installation of Open MPI (MS-MPI), xtb, CREST and MOP…
 - `modules/sextant/install_tools.py` — Install the calculation tools: Open MPI 4.1 (parallel ORCA), xtb, CREST from conda-forge.
 - `modules/sextant/interaction.py` — The interaction energy of two molecules with the counterpoise correction of the basis set superposition error, in one step.
 - `modules/sextant/job_dialogs.py` — The small windows of a calculation in Sextant: the output of the program (OutputWindow), «Дополнительные настройки…» (OptionsDialog), the picker of methods and basis sets by family (FamilyPicker).

@@ -147,6 +147,8 @@
 
 如果找不到 xtb、CREST 或 MOPAC，六分仪运行卡片中该程序旁会有“安装到程序文件夹…”按钮。“安装计算程序…”窗口会自动勾选尚未安装的 xtb 和 MOPAC，对已找到的程序则显示“已安装”。每个程序旁都有“?”按钮——说明这是什么程序以及从哪里安装（0.285.0）。ORCA 一行不安装任何东西：“打开 ORCA 网站”指向作者的论坛，注册后即可下载。对于大型程序（Quantum ESPRESSO、NWChem、Psi4），会标明下载大小和磁盘占用。程序从 conda-forge 安装：若计算机上已有 conda 则用它，否则用一个小型安装器 micromamba——无需管理员权限，也不修改终端设置。程序安装在程序文件夹内的隐藏文件夹 `.tools` 中（打包好的应用则安装在 Mac 的 `~/Library/Application Support/Azimuth` 和 Windows 的 `%LOCALAPPDATA%\Azimuth`）。
 
+已安装的程序在同一窗口中有一个垃圾桶图标——“从计算机中删除”（0.357.0）。它只删除“Azimuth”自己安装到其 `.tools` 文件夹中的内容：程序自己的整个文件夹（Quantum ESPRESSO、NWChem、Psi4、CP2K），或共享文件夹 `.tools/calc` 中的软件包（xtb、CREST、MOPAC、MPI）。删除前窗口会询问，并说明将删除什么以及释放多少空间。以其他方式安装的程序（Homebrew、自己的 conda、ORCA）不会被删除——它们的图标不可用，提示中说明了来源。
+
 #### 如何安装 ORCA
 
 ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站下载。

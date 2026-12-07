@@ -7975,5 +7975,17 @@
   "σ-дырочные (галогенные, халькогенные…)": "σ-hole (halogen, chalcogen…)",
   "Ван-дер-ваальсовы контакты": "Van der Waals contacts",
   "Все нековалентные": "All non-covalent",
-  "Какие связи оставить в таблице и на модели — по характеру точки связи": "Which bonds to keep in the table and on the model — by the character of the bond critical point"
+  "Какие связи оставить в таблице и на модели — по характеру точки связи": "Which bonds to keep in the table and on the model — by the character of the bond critical point",
+  "Удалить {} с компьютера": "Remove {} from the computer",
+  "{} установлена не Азимутом ({}) — удалите её там, откуда ставили": "{} was not installed by Azimuth ({}) — remove it where it was installed from",
+  "Удалить {} с компьютера — папка {}": "Remove {} from the computer — the folder {}",
+  "Пакет {} будет удалён из папки {} (менеджером пакетов); остальные программы этой папки останутся.": "The package {} will be removed from the folder {} (by the package manager); the other programs of this folder stay.",
+  "Папка {} будет удалена целиком (≈ {} МБ).": "The folder {} will be deleted entirely (≈ {} MB).",
+  "Удаление программы": "Removing a program",
+  "Удалить {} с компьютера?": "Remove {} from the computer?",
+  "Поставить её снова можно здесь же.": "It can be installed again right here.",
+  "Удаление программ": "Removing programs",
+  "Удаляю программы… (лог — .tools/install.log)": "Removing programs… (log — .tools/install.log)",
+  "Программы удалены.": "The programs are removed.",
+  "Удалить не удалось (код {}): что случилось — в «Вывод программы» (.tools/install.log).": "The removal failed (code {}): what happened is in “Program output” (.tools/install.log)."
 }

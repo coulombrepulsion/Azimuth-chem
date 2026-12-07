@@ -78,6 +78,20 @@ QTAIM_STEP = {'description': 'ORCA only: true, or {"where": "here" | "server" (a
 TOOLS = [
     {'name': 'azimuth_programs', 'description': 'Which calculation programs are installed on this computer.',
      'inputSchema': {'type': 'object', 'properties': {}}},
+    {'name': 'azimuth_install', 'description': 'The programs of calculation Azimuth installs on this computer '
+                                               '(xtb, CREST, MOPAC, MPI, Quantum ESPRESSO, NWChem, Psi4, CP2K — from '
+                                               'conda-forge into its .tools; no administrator rights). action "list": '
+                                               'each with where it is found and whether Azimuth installed it; '
+                                               '"install": a job (minutes; follow it with azimuth_wait); "remove": '
+                                               'deletes from this computer only what Azimuth installed — ask the user '
+                                               'first and pass confirm: true. ORCA and GAMESS are free after a '
+                                               'registration on the sites of their authors: not installed here.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'action': {'type': 'string', 'enum': ['list', 'install', 'remove']},
+         'packages': {'type': 'array', 'items': {'type': 'string', 'enum': ['openmpi', 'xtb', 'crest', 'mopac', 'qe',
+                                                                           'nwchem', 'psi4', 'cp2k']}},
+         'confirm': {'type': 'boolean', 'description': 'remove: the user agreed to delete these programs'}},
+         'required': ['action']}},
     {'name': 'azimuth_options', 'description': 'The tasks, methods, basis sets, solvents and dispersions a program '
                                                'can be asked for in Azimuth.',
      'inputSchema': {'type': 'object', 'properties': {'program': PROGRAM}, 'required': ['program']}},
@@ -406,6 +420,16 @@ class Server:
     def call(self, name, args):
         if name == 'azimuth_programs':
             return headless.programs(self.configured)
+        if name == 'azimuth_install':
+            from azimuth import headless_install
+
+            action = args.get('action')
+            if action == 'list':
+                return headless_install.offered(self.configured)
+            if action not in ('install', 'remove'):
+                raise ValueError('action: list, install or remove')
+            return headless_install.start(self.jobs, args.get('packages') or [], remove=action == 'remove',
+                                          confirm=args.get('confirm') is True)
         if name == 'azimuth_options':
             return headless.options(args['program'])
         if name == 'azimuth_preview_input':

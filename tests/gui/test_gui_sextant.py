@@ -508,6 +508,39 @@ def test_install_menu_offers_mopac_and_ticks_what_is_missing(window, monkeypatch
     assert opened == [install_actions.ORCA_SITE]
 
 
+def test_the_bin_of_a_program_in_the_install_menu(window, monkeypatch, tmp_path):
+    """0.357.0 (the owner: «кнопку удалить в виде иконки, чтоб ненужные программы там же и удалять с компьютера»): on
+    for what Azimuth installed into its .tools, off with the reason for a program of the computer, none for one not
+    there; the question first, then the removal as a job, the choice closed."""
+    from PySide6.QtWidgets import QDialog, QMessageBox
+
+    from azimuth import quill
+    from modules.sextant import install_tools, runner
+
+    mine, theirs = tmp_path / '.tools' / 'calc', tmp_path / 'brew' / 'crest'
+    monkeypatch.setattr(runner, 'find_mpirun', lambda *a, **k: None)
+    monkeypatch.setattr(runner, 'find_program', lambda kind, configured=None, **k:
+                        {'xtb': mine / 'bin' / 'xtb', 'crest': theirs}.get(kind))
+    monkeypatch.setattr(install_tools, 'qe_program', lambda *a, **k: None)
+    monkeypatch.setattr(install_tools, 'cp2k_program', lambda *a, **k: None)
+    monkeypatch.setattr(install_tools, 'installed_here', lambda package, root=None: mine if package == 'xtb' else None)
+    monkeypatch.setattr(QDialog, 'exec', lambda self: QDialog.DialogCode.Rejected)
+    tool = window.install_tool
+    tool.choose_packages()
+    buttons = tool.remove_buttons
+    assert buttons['xtb'].isEnabled() and str(mine) in buttons['xtb'].toolTip()
+    if os.name != 'nt':
+        assert not buttons['crest'].isEnabled() and 'не Азимутом' in buttons['crest'].toolTip()
+    assert 'mopac' not in buttons  # not on this computer: nothing to remove
+    started, asked = [], []
+    monkeypatch.setattr(tool, '_start_install', lambda packages, remove=False: started.append((packages, remove)) or 'job')
+    monkeypatch.setattr(quill, 'question', lambda *a, **k: asked.append(a[2]) or QMessageBox.StandardButton.No)
+    assert tool.remove_program('xtb') is None and not started and 'Удалить xtb' in asked[0]
+    monkeypatch.setattr(quill, 'question', lambda *a, **k: QMessageBox.StandardButton.Yes)
+    assert tool.remove_program('xtb') == 'job' and started == [(('xtb',), True)]
+    assert tool.remove_program('mopac') is None  # not installed by Azimuth
+
+
 def test_sextant_job_window_and_options(window, app, tmp_path, monkeypatch):
     # the methods and basis sets follow the program (Gaussian: ωB97X-D, no r2SCAN; ORCA: the other way
     # round) under family headers; solvent, dispersion and memory in a non-modal dialog with a summary on the

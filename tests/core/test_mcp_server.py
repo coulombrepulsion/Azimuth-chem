@@ -44,6 +44,7 @@ def test_the_protocol_through_a_pipe():
     assert {'azimuth_run_queue', 'azimuth_wait', 'azimuth_calculations', 'azimuth_copy_outputs'} <= names
     assert {'azimuth_projects', 'azimuth_project', 'azimuth_reaction'} <= names  # 0.355.0
     assert {'azimuth_orbitals', 'azimuth_wavefunction'} <= names  # 0.356.0
+    assert 'azimuth_install' in names  # 0.357.0: install and remove the programs
     assert all('inputSchema' in t for t in by_id[2]['result']['tools'])
     # the server of SLURM (azimuth/headless_server.py): its three tools, and only ORCA, MOPAC and xtb are offered there
     assert {'azimuth_server', 'azimuth_run_server', 'azimuth_server_resume', 'azimuth_crystal_run_server'} <= names
