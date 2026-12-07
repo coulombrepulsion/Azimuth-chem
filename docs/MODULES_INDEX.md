@@ -43,6 +43,7 @@
 - `azimuth/headless_queue.py` — Queues, waiting and the journal of the jobs of azimuth/headless.py (0.354.0): what a language model asked for in tools/azimuth_mcp.py without polling by sleep and without losing a job when the server is restarted.
 - `azimuth/headless_server.py` — Azimuth without its window: a calculation sent to the SLURM server of a profile of Sextant, watched and read here.
 - `azimuth/headless_structure.py` — Structures without the window: a molecule or a crystal built and edited by commands — for a language model through tools/azimuth_mcp.py (the owner, 2026-11-27: «можно ли как-то сделать, чтоб можно было через языковую модель делать структ…
+- `azimuth/headless_wavefunction.py` — The wavefunction for a language model (0.356.0): orbitals, grids (cube files) with a picture of their isosurfaces, maps in a plane, the molecular graph of QTAIM, weak interactions (NCI, IRI), the ESP on the molecular surface and the spec…
 - `azimuth/i18n.py` — Languages of Compass, Sextant and Spectrum.
 - `azimuth/icons.py` — Original, scalable toolbar glyphs. No external icon assets or fonts.
 - `azimuth/isotope_table.py` — The stable isotopes of the elements: mass number, exact mass (u), natural abundance.

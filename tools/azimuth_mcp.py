@@ -214,6 +214,40 @@ TOOLS = [
          'qrrho': {'type': 'boolean'}, 'water': {'type': 'boolean'},
          'reference': {'type': 'array', 'items': {'type': 'number'}}, 'measured': {'type': 'number'},
          'table': {'type': 'boolean'}, 'build': {'type': 'boolean'}, 'program': PROGRAM, 'settings': SETTINGS}}},
+    {'name': 'azimuth_orbitals', 'description': 'The orbitals of a wavefunction (a Molden file, .fchk, an ORCA '
+                                                'output or .gbw — its .molden.input is made by orca_2mkl): `around` '
+                                                'orbitals on each side of the HOMO with labels HOMO−n / LUMO+n, '
+                                                'energies (Eh, eV), occupations, symmetry, the HOMO–LUMO gap.',
+     'inputSchema': {'type': 'object', 'properties': {'path': {'type': 'string'}, 'around': {'type': 'integer'}},
+                     'required': ['path']}},
+    {'name': 'azimuth_wavefunction', 'description': 'Pictures and files of a wavefunction (as azimuth_orbitals takes '
+                                                    'it), into `out` (default: «Анализ» beside it; never over a file). '
+                                                    'action "surface": a grid as a .cube and a PNG of its isosurface — '
+                                                    'what = orbital (orbital: "homo", "lumo+1", "beta:homo" or a '
+                                                    'number), density, spin, laplacian (−∇²ρ) by Azimuth itself; elf, '
+                                                    'lol by Multiwfn; iso, step (Å, 0.15), view [elevation, azimuth]. '
+                                                    '"plane": a map in the plane of three atoms (atoms from 1; without '
+                                                    'them — the best plane) — field rho, laplacian, orbital, or a '
+                                                    'function of Multiwfn (elf, lol, esp, rdg, sign …); half (Å), '
+                                                    'points; cps — the critical points and bond paths of the plane; '
+                                                    'PNG and CSV. "graph": the molecular graph of QTAIM — critical '
+                                                    'points (ρ, ∇²ρ, H, ellipticity) and bond paths, PNG and JSON. '
+                                                    '"nci": NCI / IRI / promolecular (kind) by Multiwfn — the two cubes, '
+                                                    'the scatter plot and the coloured isosurface. "esp": the ESP on '
+                                                    'the surface ρ = 0.001 by Multiwfn — the statistics and a picture. '
+                                                    '"spectrum": IR, Raman, UV-Vis or NMR (kind) of an output — PNG '
+                                                    'and the lines (width: cm⁻¹ or eV). Answers when done within '
+                                                    '`seconds` (default 150), else a job for azimuth_wait.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'path': {'type': 'string'},
+         'action': {'type': 'string', 'enum': ['surface', 'plane', 'graph', 'nci', 'esp', 'spectrum']},
+         'what': {'type': 'string'}, 'orbital': {'type': 'string'}, 'iso': {'type': 'number'},
+         'step': {'type': 'number'}, 'field': {'type': 'string'}, 'atoms': {'type': 'array', 'items': {'type': 'integer'}},
+         'half': {'type': 'number'}, 'points': {'type': 'integer'}, 'cps': {'type': 'boolean'},
+         'kind': {'type': 'string'}, 'grid': {'type': 'string', 'enum': ['low', 'medium', 'high']},
+         'width': {'type': 'number'}, 'view': {'type': 'array', 'items': {'type': 'number'}},
+         'out': {'type': 'string'}, 'cores': {'type': 'integer'}, 'seconds': {'type': 'integer'}},
+         'required': ['path', 'action']}},
     {'name': 'azimuth_status', 'description': 'The state of a job (calculation or tests): running or finished, its '
                                               'progress, the end of its output; for a finished calculation — its result.',
      'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'lines': {'type': 'integer'}},
@@ -425,6 +459,8 @@ class Server:
                 return hp.run_project(self.jobs, args['path'], args.get('program') or 'orca', args.get('settings'),
                                       args.get('ids'), int(args.get('cores') or 7), self.configured)
             return hp.project(args['path'])
+        if name in ('azimuth_orbitals', 'azimuth_wavefunction'):
+            return self.wavefunction(name, args)
         if name == 'azimuth_status':
             return self.jobs.status(args['job'], int(args.get('lines', 40)))
         if name == 'azimuth_stop':
@@ -461,6 +497,38 @@ class Server:
             return self.jobs.start_qtaim(args['paths'], args['out_folder'], args.get('cores') or 7,
                                          args.get('metals', True) is not False)
         raise ValueError(f'unknown tool {name!r}')
+
+    def wavefunction(self, name, args):
+        """azimuth_orbitals at once; azimuth_wavefunction as a task, answered when it ends within `seconds`."""
+        from azimuth import headless_wavefunction as hw
+
+        orca = (self.configured or {}).get('orca')
+        if name == 'azimuth_orbitals':
+            return hw.orbitals(args['path'], int(args.get('around') or 10), configured=orca)
+        action = args.get('action')
+        pick = lambda *keys: {k: args[k] for k in keys if args.get(k) is not None}  # noqa: E731
+        common = dict(path=args['path'], out=args.get('out'))
+        if action == 'surface':
+            call = hw.surface, dict(common, what=args.get('what') or 'orbital', configured=orca,
+                                    **pick('orbital', 'iso', 'step', 'view', 'cores'))
+        elif action == 'plane':
+            call = hw.plane_map, dict(common, field=args.get('field') or 'rho', configured=orca,
+                                      **pick('atoms', 'orbital', 'half', 'points', 'cps', 'cores'))
+        elif action == 'graph':
+            call = hw.graph, dict(common, configured=orca, **pick('view'))
+        elif action == 'nci':
+            call = hw.weak, dict(common, kind=args.get('kind') or 'nci', configured=orca, **pick('grid', 'cores', 'view'))
+        elif action == 'esp':
+            call = hw.esp_surface, dict(common, configured=orca, **pick('cores', 'view'))
+        elif action == 'spectrum':
+            call = hw.spectrum, dict(common, kind=args.get('kind') or 'ir', **pick('width'))
+        else:
+            raise ValueError('action: surface, plane, graph, nci, esp or spectrum')
+        started = self.jobs.start_task(f'{action}', call[0], call[1])
+        found = self.jobs.wait(started['job'], int(args.get('seconds') or 150))
+        if found['state'] == 'failed':
+            raise ValueError(found['error'])
+        return found
 
     def handle(self, message):
         """The answer to one JSON-RPC message (None for a notification)."""

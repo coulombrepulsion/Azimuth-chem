@@ -699,6 +699,8 @@ class Jobs(QueueJobs):
             return self._qtaim_status(ident, entry, lines)
         if entry['kind'] in ('queue', 'restored_queue'):
             return self._queue_status(ident, entry, lines)
+        if entry['kind'] == 'task':
+            return self._task_status(ident, entry)
         if entry['kind'] == 'restored':
             return self._restored_status(ident, entry, lines)
         if entry['kind'] == 'server':
@@ -730,6 +732,8 @@ class Jobs(QueueJobs):
             raise ValueError(f'no job {ident!r}')
         if entry['kind'] in ('queue', 'restored_queue'):
             return self._queue_stop(ident, entry)
+        if entry['kind'] == 'task':  # a function in a thread: it ends by itself
+            return {'job': ident, 'stopping': False, 'note': 'an analysis cannot be stopped; it ends by itself'}
         if entry['kind'] == 'restored':  # a calculation of an earlier server: its process group, by its id
             from azimuth.headless_queue import _alive
 

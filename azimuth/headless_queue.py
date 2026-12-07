@@ -21,7 +21,8 @@ tools/azimuth_mcp.py without polling by sleep and without losing a job when the 
        the user's folder).
 §3 INTERFACE
     JOURNAL_NAME; journal_path() -> Path; QueueJobs (a mixin of headless.Jobs): start_queue(items, cores=QUEUE_CORES,
-    root=None, configured=None, after=None) (after(index, child job) when a position ended), resume_queue(ident), wait(ident, seconds=None), _journal_write(entry),
+    root=None, configured=None, after=None) (after(index, child job) when a position ended), start_task(name,
+    function, kwargs) — a function in a thread as a job (0.356.0), resume_queue(ident), wait(ident, seconds=None), _journal_write(entry),
     _journal_restore().
 §7 TESTS tests/core/test_headless.py::test_a_queue_runs_one_after_another_and_is_waited_for,
     ::test_the_jobs_of_an_earlier_server_are_restored.
@@ -250,6 +251,35 @@ class QueueJobs:
             if self._running(child):
                 self.stop(child)
         return {'job': ident, 'stopping': True}
+
+    # -- a task of this process (a picture, a map, an analysis of Multiwfn) --------------------------------------------
+    def start_task(self, name, function, kwargs=None):
+        """function(**kwargs) in a thread of its own — a job 'task': running, then done with its result or failed
+        with the reason (0.356.0: the analyses of the wavefunction of tools/azimuth_mcp.py)."""
+        ident = self._id('wavefunction')
+        entry = {'kind': 'task', 'name': name, 'started': time.time(), 'state': 'running'}
+        self.jobs[ident] = entry
+
+        def run():
+            try:
+                entry['result'] = function(**(kwargs or {}))
+                entry['state'] = 'done'
+            except Exception as exc:  # noqa: BLE001 — the reason goes to the status
+                entry['error'] = f'{type(exc).__name__}: {exc}'
+                entry['state'] = 'failed'
+            entry['finished'] = time.time()
+
+        threading.Thread(target=run, name=f'azimuth-task-{ident}', daemon=True).start()
+        return {'job': ident, 'task': name}
+
+    def _task_status(self, ident, entry):
+        out = {'job': ident, 'task': entry['name'], 'state': entry['state'],
+               'seconds': round((entry.get('finished') or time.time()) - entry['started'])}
+        if entry['state'] == 'done':
+            out['result'] = entry['result']
+        elif entry['state'] == 'failed':
+            out['error'] = entry['error']
+        return out
 
     # -- waiting -----------------------------------------------------------------------------------------------------
     def wait(self, ident, seconds=None, clock=time.monotonic, sleep=time.sleep):

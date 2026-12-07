@@ -1,5 +1,19 @@
 # What’s new — Quail’s notes
 
+## 0.356.0 — 7 December 2026
+
+### Spectrum
+
+- ### 0.356.0 — Pictures of the wavefunction on request
+
+Through the MCP server the model builds orbitals, density, ELF and NCI as cube files with a picture, maps in the plane of three atoms, the QTAIM molecular graph and spectra — everything goes into the «Анализ» folder next to the calculation.
+
+### Compass
+
+- ### 0.356.0 — Orbitals without the window
+
+The model sees the orbitals of a calculation — HOMO, LUMO, their energies and the gap — and can show any of them as an isosurface.
+
 ## 0.355.0 — 7 December 2026
 
 ### Compass
