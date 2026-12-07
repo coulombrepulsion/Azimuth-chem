@@ -65,6 +65,9 @@ def _orbitals_page(self, column):
     header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
     header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
     header.setDefaultAlignment(Qt.AlignmentFlag.AlignCenter)
+    # never wider than the drawer: a long NBO label («BD*(1) C1-C2») scrolled «№» and «E» away and left the empty
+    # «Состав» at the right edge (the owner, 2026-12-07); long text is elided, the whole of it in the tip
+    table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
     table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
     table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
@@ -127,11 +130,26 @@ def _fill_table(self, lmo=None):
         for c, value in enumerate(cells):
             item = QTableWidgetItem(value)
             item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)  # every value in the middle of its cell
+            if c >= 3 and value:
+                item.setToolTip(value)
             table.setItem(k, c, item)
+    kinds = getattr(orbital_set, 'source', '') == 'NBO' or lmo is not None
+    table.horizontalHeaderItem(3).setText(tr('Тип') if kinds else '')
+    fit_columns(table)
     homo, _ = orbital_set.frontier('alpha')
     if homo is not None:
         table.selectRow(homo)
         table.scrollToItem(table.item(homo, 0), QTableWidget.ScrollHint.PositionAtCenter)
+
+
+def fit_columns(table):
+    """«Состав» shown only once it has something (show_composition); the last column shown takes the rest."""
+    filled = any((table.item(r, 4) is not None and table.item(r, 4).text()) for r in range(table.rowCount()))
+    table.setColumnHidden(4, not filled)
+    header = table.horizontalHeader()
+    header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents if filled
+                                else QHeaderView.ResizeMode.Stretch)
+    header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
 
 
 def choose_orbitals(self, key):
@@ -328,6 +346,7 @@ def show_composition(self):
         item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
         item.setToolTip('\n'.join(f'{symbols[a]}{a + 1}: {p:.1f} %' for a, p in ranked))
         self.orbitals_table.setItem(k, 4, item)
+    fit_columns(self.orbitals_table)
     self.composition = shares
     self.refresh_lights()
     self.panel.status.setText(tr(f'Состав посчитан для {len(shares)} орбиталей из {count}.'))

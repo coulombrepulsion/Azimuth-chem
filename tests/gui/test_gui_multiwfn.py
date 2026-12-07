@@ -96,6 +96,9 @@ def test_density_panel_in_compass(window, app):
         assert window.stack.currentIndex() == 0
         assert drawer.orbitals_table.rowCount() == len(dialog.orbital_set.orbitals) and drawer.current_orbital() == homo
         assert all(drawer.orbitals_table.item(homo, c).textAlignment() & Qt.AlignmentFlag.AlignHCenter for c in range(4))
+        # «Состав» empty until asked for — hidden, no scrolling sideways (the owner, 2026-12-07)
+        assert drawer.orbitals_table.isColumnHidden(4)
+        assert drawer.orbitals_table.horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
         assert not hasattr(drawer, 'density_button') and not hasattr(drawer, 'esp_button')  # ρ and ESP: «Поверхности»
         assert not drawer.spin_button.isVisibleTo(window.drawer)  # a closed shell
         drawer.grids[0].setCurrentIndex(0)  # coarse: quick
@@ -755,6 +758,7 @@ if answer(0) == '5':
         shares = drawer.show_composition()
         assert shares == {4: {0: 93.124, 1: 3.438, 2: 3.438}}
         assert drawer.orbitals_table.item(4, 4).text() == 'O1 93 % · H2 3 % · H3 3 %'
+        assert not drawer.orbitals_table.isColumnHidden(4)  # shown once it has something
         drawer.orbitals_table.selectRow(4)
         assert drawer.show_orbital()
         assert window.surface_source['cube'].values.shape[:3] == (25, 22, 22)  # Multiwfn's grid
@@ -1185,3 +1189,59 @@ def test_the_charges_of_aim_come_back_when_the_result_is_opened_again(window, tm
         assert props.charges['aim'] == (-1.1, 0.55, 0.55) and 'aim' not in props.spins
     finally:
         window.sibling_molden = old
+
+
+def test_the_bonds_kept_on_the_model_by_their_kind(app):
+    """0.356.5 (the owner: «какие на модели оставлять — все, ковалентные, координационные, ионные»): the list of the
+    bonds under the kinds — the groups the molecule has, with counts; it narrows the BCPs, their paths and the lines of
+    the weak interactions; nuclei, rings, cages stay."""
+    import numpy as np
+    from PySide6.QtWidgets import QComboBox
+
+    from azimuth.core import Atom, Molecule
+    from modules.spectrum.analysis import contacts
+    from modules.spectrum.analysis.density import CriticalPoint, Topology
+    from modules.spectrum.views import density_view as dv
+
+    rows = [('O', -1.551007, -0.114520, 0.0), ('H', -1.934259, 0.762503, 0.0), ('H', -0.599677, 0.040712, 0.0),
+            ('O', 1.350625, 0.111469, 0.0), ('H', 1.680398, -0.373741, -0.758561),
+            ('H', 1.680398, -0.373741, 0.758561)]
+    dimer = Molecule('dimer', tuple(Atom(s, x, y, z) for s, x, y, z in rows))
+    xyz = np.array([r[1:] for r in rows])
+
+    def bcp(i, j, rho, g=0.02, v=-0.016):
+        return CriticalPoint('bond', (xyz[i] + xyz[j]) / 2, rho, 0.08, np.array([-0.03, -0.03, 0.14]), 0.02, g, v,
+                             g + v, (i, j))
+
+    bonds = [bcp(0, 1, 0.36, 0.06, -0.6), bcp(0, 2, 0.36, 0.06, -0.6), bcp(3, 4, 0.36, 0.06, -0.6),
+             bcp(3, 5, 0.36, 0.06, -0.6), bcp(2, 3, 0.024)]
+    ring = CriticalPoint('ring', np.array([9.0, 9, 9]), 0.01, 0.05, np.array([-0.01, 0.02, 0.04]), None, 0.01,
+                         -0.005, 0.005, ())
+    paths = tuple(np.array([xyz[p.atoms[0]], p.position, xyz[p.atoms[1]]]) for p in bonds)
+    topology = Topology(tuple(bonds) + (ring,), paths, {}, 1)
+
+    class Tools:
+        bond_kinds, bond_kind_of, offer_bond_groups = (dv.DensityTools.bond_kinds, dv.DensityTools.bond_kind_of,
+                                                       dv.DensityTools.offer_bond_groups)
+        sync_bond_filter, bond_paths, weak_pairs = (dv.DensityTools.sync_bond_filter, dv.DensityTools.bond_paths,
+                                                    dv.DensityTools.weak_pairs)
+        chosen_points = dv.DensityTools.chosen_points
+
+    tools = Tools()
+    tools.topology = topology
+    tools.weak = contacts.classify(dimer, topology)
+    tools.contact_of = contacts.by_point(tools.weak)
+    tools.kind_filter, tools.bond_filter = QComboBox(), QComboBox()
+    for key, title in dv.KIND_FILTERS:
+        tools.kind_filter.addItem(title, key)
+    tools.offer_bond_groups()
+    offered = [tools.bond_filter.itemText(k) for k in range(tools.bond_filter.count())]
+    assert offered == ['Все связи · 5', 'Ковалентные · 4', 'Водородные · 1', 'Все нековалентные · 1']
+    assert tools.bond_groups == 2 and len(tools.chosen_points()) == 6
+    tools.bond_filter.setCurrentIndex(tools.bond_filter.findData('hydrogen'))
+    kept = tools.chosen_points()
+    assert [p.kind for p in kept] == ['bond', 'ring'] and kept[0].atoms == (2, 3)  # the ring stays
+    assert len(tools.bond_paths(kept)) == 1 and tools.weak_pairs() == [(2, 3, 'hydrogen')]
+    tools.bond_filter.setCurrentIndex(tools.bond_filter.findData('covalent'))
+    assert len(tools.chosen_points('bond')) == 4 and len(tools.bond_paths(tools.chosen_points())) == 4
+    assert tools.weak_pairs() == []  # the line of the hydrogen bond leaves the model too

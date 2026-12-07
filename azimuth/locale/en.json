@@ -7966,5 +7966,14 @@
   "Задача «Своя» — для HF, DFT и MP2: многоконфигурационные и связанные кластеры считайте отдельными задачами.": "The «Custom» task is for HF, DFT and MP2: compute multiconfigurational and coupled-cluster methods as separate tasks.",
   "TD-DFT (UV-Vis)": "TD-DFT (UV-Vis)",
   "Эту задачу Gaussian здесь не считает — выберите ORCA.": "Gaussian does not compute this task here — choose ORCA.",
-  "Задачу «Своя» здесь считает только ORCA — выберите ORCA.": "Only ORCA computes the «Custom» task here — choose ORCA."
+  "Задачу «Своя» здесь считает только ORCA — выберите ORCA.": "Only ORCA computes the «Custom» task here — choose ORCA.",
+  "Ковалентные": "Covalent",
+  "Координационные": "Coordination",
+  "Ионные": "Ionic",
+  "Металл–металл": "Metal–metal",
+  "Водородные": "Hydrogen bonds",
+  "σ-дырочные (галогенные, халькогенные…)": "σ-hole (halogen, chalcogen…)",
+  "Ван-дер-ваальсовы контакты": "Van der Waals contacts",
+  "Все нековалентные": "All non-covalent",
+  "Какие связи оставить в таблице и на модели — по характеру точки связи": "Which bonds to keep in the table and on the model — by the character of the bond critical point"
 }

@@ -32,6 +32,10 @@ HEADER two pages for the density of the orbitals open in the orbital window. «Q
     (iconic_model); the column «Тип» only for all the points. The column «Взаимодействие» of the detailed table names
     the interaction of every BCP (contacts.label; the criteria in its tooltip), the summary lists the hydrogen, halogen
     … bonds found by the geometry without a BCP, the CSV «<stem>_qtaim_contacts.csv» has all the contacts.
+    The bonds kept (0.356.5, the owner: «добавить выбор, какие на модели оставлять — все, ковалентные,
+    координационные, ионные и т.д.»): bond_filter, under the list of kinds while bonds are shown — the groups of
+    BOND_GROUPS present in the molecule, with their counts; it narrows the BCPs of the table and of the model, their
+    bond paths (bond_point_of_path) and the lines of the weak interactions; nuclei, rings and cages stay.
 §7 TEST CASES tests/test_gui.py::test_electron_density_window, ::test_density_panel_in_compass.
 """
 
@@ -68,6 +72,16 @@ KIND_FILTERS = (  # which critical points the table and the model show
     ('all', 'Все точки'), ('nucleus', 'Ядра (3, −3)'), ('bond', 'Связи (3, −1)'), ('ring', 'Циклы (3, +1)'),
     ('cage', 'Клетки (3, +3)'),
 )
+BOND_GROUPS = (  # which bonds the table and the model keep (contacts.Contact.kind of their BCP)
+    ('any', 'Все связи', ()), ('covalent', 'Ковалентные', ('covalent',)),
+    ('coordination', 'Координационные', ('coordination',)), ('ionic', 'Ионные', ('ionic',)),
+    ('metal', 'Металл–металл', ('metal',)), ('hydrogen', 'Водородные', ('hydrogen',)),
+    ('hole', 'σ-дырочные (галогенные, халькогенные…)', ('halogen', 'chalcogen', 'pnictogen', 'tetrel')),
+    ('vdw', 'Ван-дер-ваальсовы контакты', ('vdw',)),
+    ('weak', 'Все нековалентные', ('coordination', 'ionic', 'metal', 'hydrogen', 'halogen', 'chalcogen', 'pnictogen',
+                                   'tetrel', 'vdw')),
+)
+GROUP_KINDS = {key: kinds for key, _, kinds in BOND_GROUPS}
 KIND_SHORT = {'bond': 'связь', 'ring': 'цикл', 'cage': 'клетка', 'nucleus': 'ядро'}
 SHORT = ('№', 'Тип', 'Атомы', 'ρ', '∇²ρ', 'H')  # the list of Compass; + the number of the point
 # Spectrum; + «Взаимодействие»
@@ -372,6 +386,13 @@ class DensityTools:
         self.kind_filter.setToolTip(tr('Какие критические точки показать в таблице и на модели'))
         self.kind_filter.currentIndexChanged.connect(self.refresh_points)
         column.addWidget(self.kind_filter)
+        # which bonds: covalent, coordination, ionic, hydrogen … — those of the molecule only, while bonds are shown
+        self.bond_filter = QComboBox()
+        self.bond_filter.addItem(tr('Все связи'), 'any')
+        self.bond_filter.setToolTip(tr('Какие связи оставить в таблице и на модели — по характеру точки связи'))
+        self.bond_filter.currentIndexChanged.connect(self.refresh_points)
+        self.bond_filter.hide()
+        column.addWidget(self.bond_filter)
         # until the points are found — Quill with the flag at the middle of a bond (docs/art/QUAIL_ART_DIALOGS.md)
         self.points_note = quill.EmptyNote(tr('Критические точки ещё не найдены — нажмите «Найти точки».') if self.compact
                                            else tr('Критические точки ещё не найдены — нажмите «Найти критические точки».'),
@@ -564,6 +585,7 @@ class DensityTools:
             counts[kind] = sum(p.kind == kind for p in topology.points)
         for k, (key, title) in enumerate(KIND_FILTERS):
             self.kind_filter.setItemText(k, tr(title) + f' · {counts[key]}')
+        self.offer_bond_groups()
         self.refresh_points()
         c = topology.counts
         lines = [tr(f'Ядер n = {c["n"]}, связей b = {c["b"]}, циклов r = {c["r"]}, клеток c = {c["c"]}: '
@@ -597,8 +619,65 @@ class DensityTools:
             return ()
 
     def weak_pairs(self):
-        """(i, j, kind) of the weak interactions with a BCP of the points shown here."""
-        return [(c.atoms[0], c.atoms[1], c.kind) for c in self.weak if c.point is not None and c.kind != 'covalent']
+        """(i, j, kind) of the weak interactions with a BCP of the points shown here (of the bonds kept)."""
+        kept = self.bond_kinds()
+        return [(c.atoms[0], c.atoms[1], c.kind) for c in self.weak if c.point is not None and c.kind != 'covalent'
+                and (kept is None or c.kind in kept)]
+
+    def bond_kinds(self):
+        """The kinds of contact of the bonds kept (bond_filter), None — all."""
+        found = getattr(self, 'bond_filter', None)
+        key = found.currentData() if found is not None else 'any'
+        return None if key in (None, 'any') else set(GROUP_KINDS.get(key, ()))
+
+    def bond_kind_of(self, point):
+        contact = self.contact_of.get(id(point))
+        return contact.kind if contact is not None else 'covalent'  # a BCP the search did not name
+
+    def offer_bond_groups(self):
+        """The groups of BOND_GROUPS the bonds of this topology have, with their counts; the choice kept when the
+        new topology has it."""
+        box = self.bond_filter
+        before = box.currentData()
+        kinds = [self.bond_kind_of(p) for p in self.topology.points if p.kind == 'bond'] if self.topology else []
+        box.blockSignals(True)
+        box.clear()
+        box.addItem(tr('Все связи') + f' · {len(kinds)}', 'any')
+        present = 0
+        for key, title, group in BOND_GROUPS[1:]:
+            count = sum(k in group for k in kinds)
+            if count and (key != 'weak' or count < len(kinds)):
+                box.addItem(tr(title) + f' · {count}', key)
+                present += key != 'weak'
+        box.setCurrentIndex(max(0, box.findData(before)))
+        box.blockSignals(False)
+        self.bond_groups = present  # one group only — nothing to choose
+        self.sync_bond_filter()
+
+    def sync_bond_filter(self):
+        """The list of the bonds only while bonds are shown and there are two kinds of them or more."""
+        from azimuth.ui import set_shown
+
+        shown = self.kind_filter.currentData() in ('all', 'bond') and getattr(self, 'bond_groups', 0) > 1
+        set_shown(self.bond_filter, shown)
+
+    def bond_paths(self, points):
+        """The bond paths of the BCPs among points (each path goes through its BCP: the nearest one)."""
+        topology = self.topology
+        bonds = [p for p in topology.points if p.kind == 'bond']
+        if not bonds or self.bond_kinds() is None:
+            return tuple(topology.paths)
+        kept = {id(p) for p in points}
+        where = np.array([p.position for p in bonds], float)
+        chosen = []
+        for path in topology.paths:
+            line = np.asarray(path, float).reshape(-1, 3)
+            if not len(line):
+                continue
+            gap = np.linalg.norm(line[:, None, :] - where[None, :, :], axis=2).min(axis=0)
+            if id(bonds[int(np.argmin(gap))]) in kept:
+                chosen.append(path)
+        return tuple(chosen)
 
     def contacts_to_model(self):
         """Right after a search its weak interactions are drawn on the model of Compass — when it shows the
@@ -623,6 +702,9 @@ class DensityTools:
             return []
         key = key or self.kind_filter.currentData()
         everything = list(getattr(topology, 'nuclei', ())) + list(topology.points)
+        kept = self.bond_kinds()  # the bonds of the groups chosen (bond_filter)
+        if kept is not None:
+            everything = [p for p in everything if p.kind != 'bond' or self.bond_kind_of(p) in kept]
         return everything if key == 'all' else [p for p in everything if p.kind == key]
 
     def point_atoms(self, point):
@@ -655,6 +737,8 @@ class DensityTools:
                 *(f'{v:+.4f}' for v in point.eigenvalues)]
 
     def refresh_points(self):
+        if hasattr(self, 'bond_filter'):
+            self.sync_bond_filter()
         self.shown_points = self.chosen_points()
         symbols = [a.symbol for a in self.orbital_set.molecule.atoms] if self.orbital_set is not None else []
         self.table.blockSignals(True)
@@ -749,7 +833,7 @@ class DensityTools:
             return False
         key = kind or self.kind_filter.currentData()
         points = self.chosen_points(key)
-        paths = self.topology.paths if key in ('all', 'bond') else ()
+        paths = self.bond_paths(points) if key in ('all', 'bond') else ()
         row = self.chosen_row()
         selected = self.shown_points[row].position if row is not None and row < len(self.shown_points) else None
         shown_topology = _replace(self.topology, points=tuple(points), paths=tuple(paths))
@@ -879,3 +963,5 @@ class TopologyPanel(DensityTools, QWidget):
         self.sync_model_button(False)
         for k, (key, title) in enumerate(KIND_FILTERS):
             self.kind_filter.setItemText(k, tr(title))
+        self.bond_groups = 0
+        self.bond_filter.hide()

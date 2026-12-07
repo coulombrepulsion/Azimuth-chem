@@ -1,5 +1,17 @@
 # What’s new — Quail’s notes
 
+## 0.356.5 — 7 December 2026
+
+### Compass
+
+- ### 0.356.5 — The orbital table fits the panel
+
+The NBO and localized-orbital table no longer has an empty «Composition» column in the right corner: it appears once the composition is computed. The table no longer slides sideways, and the label column has the header «Type».
+
+- ### 0.356.5 — Which QTAIM bonds to show on the model
+
+Below the list of critical points there is now a choice of bonds: all, covalent, coordination, ionic, hydrogen and others — only those present in the molecule. It keeps the bond points of the chosen character, with their paths, on the model and in the table.
+
 ## 0.356.4 — 7 December 2026
 
 ### Spectrum
