@@ -1,0 +1,440 @@
+@@AZIMUTH {"kind": "start", "program": "PySCF", "version": "2.15.1", "method": "MP2", "basis": "cc-pvdz", "charge": 0, "multiplicity": 1}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+
+
+******** <class 'pyscf.scf.hf.RHF'> ********
+method = RHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp68vnf_n8
+max_memory 2000 MB (current use 122 MB)
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -75.8576785725046
+  HOMO = -0.476990357712251  LUMO = 0.10078182641459  gap/eV = 15.72198
+cycle= 1 E= -75.9878861781425  delta_E= -0.13  |g|= 0.448  |ddm|= 1.31
+  HOMO = -0.412738457431342  LUMO = 0.186626141868516  gap/eV = 16.30954
+cycle= 2 E= -76.0177632848094  delta_E= -0.0299  |g|= 0.228  |ddm|= 0.37
+  HOMO = -0.498228786434525  LUMO = 0.180960896832461  gap/eV = 18.48169
+cycle= 3 E= -76.0266110823309  delta_E= -0.00885  |g|= 0.0245  |ddm|= 0.13
+  HOMO = -0.491221437028576  LUMO = 0.185718178860946  gap/eV = 18.42047
+cycle= 4 E= -76.0267792992479  delta_E= -0.000168  |g|= 0.00586  |ddm|= 0.0181
+  HOMO = -0.492735803109271  LUMO = 0.185648548099242  gap/eV = 18.45978
+cycle= 5 E= -76.0267931553251  delta_E= -1.39e-05  |g|= 0.000974  |ddm|= 0.00643
+  HOMO = -0.493089252650086  LUMO = 0.185566102248599  gap/eV = 18.46715
+cycle= 6 E= -76.0267936327038  delta_E= -4.77e-07  |g|= 0.000149  |ddm|= 0.00137
+  HOMO = -0.493144466563401  LUMO = 0.185559748041223  gap/eV = 18.46848
+cycle= 7 E= -76.0267936448145  delta_E= -1.21e-08  |g|= 1.62e-05  |ddm|= 0.000263
+  HOMO = -0.493143370015567  LUMO = 0.185558980679894  gap/eV = 18.46843
+cycle= 8 E= -76.0267936449651  delta_E= -1.51e-10  |g|= 3.83e-06  |ddm|= 2.63e-05
+  HOMO = -0.493142382299259  LUMO = 0.185559017913401  gap/eV = 18.46841
+Extra cycle  E= -76.0267936449738  delta_E= -8.71e-12  |g|= 1.67e-06  |ddm|= 5.37e-06
+converged SCF energy = -76.0267936449738
+Create scanner for <class 'pyscf.grad.mp2.Gradients'>
+Set <class 'pyscf.mp.mp2.RMP2'> as a scanner
+Create scanner for <class 'pyscf.scf.hf.RHF'>
+geometric-optimize called with the following command line:
+mp2opt.py
+
+                                        [91m())))))))))))))))/[0m                     
+                                    [91m())))))))))))))))))))))))),[0m                
+                                [91m*)))))))))))))))))))))))))))))))))[0m             
+                        [94m#,[0m    [91m()))))))))/[0m                [91m.)))))))))),[0m          
+                      [94m#%%%%,[0m  [91m())))))[0m                        [91m.))))))))*[0m        
+                      [94m*%%%%%%,[0m  [91m))[0m              [93m..[0m              [91m,))))))).[0m      
+                        [94m*%%%%%%,[0m         [93m***************/.[0m        [91m.)))))))[0m     
+                [94m#%%/[0m      [94m(%%%%%%,[0m    [93m/*********************.[0m       [91m)))))))[0m    
+              [94m.%%%%%%#[0m      [94m*%%%%%%,[0m  [93m*******/,[0m     [93m**********,[0m      [91m.))))))[0m   
+                [94m.%%%%%%/[0m      [94m*%%%%%%,[0m  [93m**[0m              [93m********[0m      [91m.))))))[0m  
+          [94m##[0m      [94m.%%%%%%/[0m      [94m(%%%%%%,[0m                  [93m,******[0m      [91m/)))))[0m  
+        [94m%%%%%%[0m      [94m.%%%%%%#[0m      [94m*%%%%%%,[0m    [92m,/////.[0m       [93m******[0m      [91m))))))[0m 
+      [94m#%[0m      [94m%%[0m      [94m.%%%%%%/[0m      [94m*%%%%%%,[0m  [92m////////,[0m      [93m*****/[0m     [91m,)))))[0m 
+    [94m#%%[0m  [94m%%%[0m  [94m%%%#[0m      [94m.%%%%%%/[0m      [94m(%%%%%%,[0m  [92m///////.[0m     [93m/*****[0m      [91m))))).[0m
+  [94m#%%%%.[0m      [94m%%%%%#[0m      [94m/%%%%%%*[0m      [94m#%%%%%%[0m   [92m/////)[0m     [93m******[0m      [91m))))),[0m
+    [94m#%%%%##%[0m  [94m%%%#[0m      [94m.%%%%%%/[0m      [94m(%%%%%%,[0m  [92m///////.[0m     [93m/*****[0m      [91m))))).[0m
+      [94m##[0m     [94m%%%[0m      [94m.%%%%%%/[0m      [94m*%%%%%%,[0m  [92m////////.[0m      [93m*****/[0m     [91m,)))))[0m 
+        [94m#%%%%#[0m      [94m/%%%%%%/[0m      [94m(%%%%%%[0m      [92m/)/)//[0m       [93m******[0m      [91m))))))[0m 
+          [94m##[0m      [94m.%%%%%%/[0m      [94m(%%%%%%,[0m                  [93m*******[0m      [91m))))))[0m  
+                [94m.%%%%%%/[0m      [94m*%%%%%%,[0m  [93m**.[0m             [93m/*******[0m      [91m.))))))[0m  
+              [94m*%%%%%%/[0m      [94m(%%%%%%[0m   [93m********/*..,*/*********[0m       [91m*))))))[0m   
+                [94m#%%/[0m      [94m(%%%%%%,[0m    [93m*********************/[0m        [91m)))))))[0m    
+                        [94m*%%%%%%,[0m         [93m,**************/[0m         [91m,))))))/[0m     
+                      [94m(%%%%%%[0m   [91m()[0m                              [91m))))))))[0m       
+                      [94m#%%%%,[0m  [91m())))))[0m                        [91m,)))))))),[0m        
+                        [94m#,[0m    [91m())))))))))[0m                [91m,)))))))))).[0m          
+                                 [91m()))))))))))))))))))))))))))))))/[0m             
+                                    [91m())))))))))))))))))))))))).[0m                
+                                         [91m())))))))))))))),[0m                     
+
+-=# [1;94m geomeTRIC started. Version: 1.1.1 [0m #=-
+Current date and time: 2026-12-07 11:25:07
+#========================================================#
+#| [92m    Arguments passed to driver run_optimizer():     [0m |#
+#========================================================#
+customengine              <pyscf.geomopt.geometric_solver.PySCFEngine object at 0xe9a017183190> 
+input                     /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp9fi4r47h/52e8c5c6-7e18-49a2-8fc3-ddd53317e4aa 
+logIni                    /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/.local/lib/python3.10/site-packages/pyscf/geomopt/log.ini 
+maxiter                   100 
+----------------------------------------------------------
+Custom engine selected.
+Bonds will be generated from interatomic distances less than 1.20 times sum of covalent radii
+9 internal coordinates being used (instead of 9 Cartesians)
+Internal coordinate system (atoms numbered from 1):
+Distance 1-2
+Distance 1-3
+Angle 2-1-3
+Translation-X 1-3
+Translation-Y 1-3
+Translation-Z 1-3
+Rotation-A 1-3
+Rotation-B 1-3
+Rotation-C 1-3
+<class 'geometric.internal.Distance'> : 2
+<class 'geometric.internal.Angle'> : 1
+<class 'geometric.internal.TranslationX'> : 1
+<class 'geometric.internal.TranslationY'> : 1
+<class 'geometric.internal.TranslationZ'> : 1
+<class 'geometric.internal.RotationA'> : 1
+<class 'geometric.internal.RotationB'> : 1
+<class 'geometric.internal.RotationC'> : 1
+> ===== Optimization Info: ====
+> Job type: Energy minimization
+> Maximum number of optimization cycles: 100
+> Initial / maximum trust radius (Angstrom): 0.100 / 0.300
+> Convergence Criteria:
+> Will converge when all 5 criteria are reached:
+>  |Delta-E| < 1.00e-06
+>  RMS-Grad  < 3.00e-04
+>  Max-Grad  < 4.50e-04
+>  RMS-Disp  < 1.20e-03
+>  Max-Disp  < 1.80e-03
+> === End Optimization Info ===
+
+Geometry optimization cycle 1
+Cartesian coordinates (Angstrom)
+ Atom        New coordinates             dX        dY        dZ
+   O   0.000000   0.000000   0.117000    0.000000  0.000000  0.000000
+   H   0.000000   0.757000  -0.469000    0.000000  0.000000  0.000000
+   H   0.000000  -0.757000  -0.469000    0.000000  0.000000  0.000000
+
+WARN: Mole.unit (Angstrom) is changed to Bohr
+
+New geometry
+   1 O      0.000000000000   0.000000000000   0.117000000000 AA    0.000000000000   0.000000000000   0.221097956574 Bohr
+   2 H      0.000000000000   0.757000000000  -0.469000000000 AA    0.000000000000   1.430522676296  -0.886281552421 Bohr
+   3 H      0.000000000000  -0.757000000000  -0.469000000000 AA    0.000000000000  -1.430522676296  -0.886281552421 Bohr
+
+
+******** <class 'pyscf.scf.hf.RHF_Scanner'> ********
+method = RHF_Scanner
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp68vnf_n8
+max_memory 2000 MB (current use 128 MB)
+Set gradient conv threshold to 3.16228e-05
+init E= -76.0267936449738
+  HOMO = -0.493142418408809  LUMO = 0.185558942344453  gap/eV = 18.46840
+cycle= 1 E= -76.0267936449759  delta_E= -2.05e-12  |g|= 8.33e-07  |ddm|= 2.45e-06
+  HOMO = -0.493142155071666  LUMO = 0.185558945121545  gap/eV = 18.46840
+Extra cycle  E= -76.0267936449762  delta_E= -2.98e-13  |g|= 3.71e-07  |ddm|= 1.07e-06
+converged SCF energy = -76.0267936449762
+
+******** <class 'pyscf.mp.mp2.RMP2_Scanner'> ********
+nocc = 5, nmo = 24
+max_memory 2000 MB (current use 129 MB)
+E(RMP2_Scanner) = -76.2307619962973  E_corr = -0.203968351321129
+E(SCS-RMP2_Scanner) = -76.2269035722036  E_corr = -0.200109927227389
+E_corr(same-spin) = -0.0515216473361145
+E_corr(oppo-spin) = -0.152446703985015
+
+WARN: Krylov solver reached subspace convergence but true residual |aop(x)+x-b| = 1.344e-08 exceeds requested tolerance 1.0e-09. The solution may be inaccurate.
+
+--------------- RMP2_Scanner gradients ---------------
+         x                y                z
+0 O     0.0000000000     0.0000000000    -0.0129663883
+1 H     0.0000000000    -0.0023854856     0.0064831941
+2 H    -0.0000000000     0.0023854856     0.0064831941
+----------------------------------------------
+cycle 1: E = -76.2307619963  dE = -76.2308  norm(grad) = 0.0162349
+@@AZIMUTH {"kind": "step", "cycle": 1, "energy": -76.2307619962973, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+Step    0 : Gradient = 9.373e-03/1.297e-02 (rms/max) Energy = -76.2307619963
+Hessian Eigenvalues: 5.00000e-02 5.00000e-02 5.00000e-02 ... 1.60000e-01 5.60557e-01 5.60557e-01
+
+Geometry optimization cycle 2
+Cartesian coordinates (Angstrom)
+ Atom        New coordinates             dX        dY        dZ
+   O  -0.000000   0.000000   0.129691   -0.000000  0.000000  0.012691
+   H  -0.000000   0.748992  -0.475346   -0.000000 -0.008008 -0.006346
+   H   0.000000  -0.748992  -0.475346    0.000000  0.008008 -0.006346
+New geometry
+   1 O     -0.000000000000   0.000000000000   0.129691162781 AA   -0.000000000000   0.000000000000   0.245080778433 Bohr
+   2 H     -0.000000000000   0.748991650958  -0.475345581391 AA   -0.000000000000   1.415389089896  -0.898272963351 Bohr
+   3 H      0.000000000000  -0.748991650958  -0.475345581391 AA    0.000000000000  -1.415389089896  -0.898272963351 Bohr
+
+
+******** <class 'pyscf.scf.hf.RHF_Scanner'> ********
+method = RHF_Scanner
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp68vnf_n8
+max_memory 2000 MB (current use 132 MB)
+Set gradient conv threshold to 3.16228e-05
+init E= -76.0173154177558
+  HOMO = -0.496080413833566  LUMO = 0.181949732155385  gap/eV = 18.45014
+cycle= 1 E= -76.0263689569965  delta_E= -0.00905  |g|= 0.00523  |ddm|= 0.0242
+  HOMO = -0.492559893994613  LUMO = 0.184262263080629  gap/eV = 18.41727
+cycle= 2 E= -76.0263791669993  delta_E= -1.02e-05  |g|= 0.00252  |ddm|= 0.00655
+  HOMO = -0.493658020731416  LUMO = 0.184078458241569  gap/eV = 18.44215
+cycle= 3 E= -76.0263808489831  delta_E= -1.68e-06  |g|= 0.000909  |ddm|= 0.00202
+  HOMO = -0.493573258051486  LUMO = 0.184102018638568  gap/eV = 18.44048
+cycle= 4 E= -76.0263813436165  delta_E= -4.95e-07  |g|= 0.000196  |ddm|= 0.00157
+  HOMO = -0.493611065643971  LUMO = 0.184124512335301  gap/eV = 18.44212
+cycle= 5 E= -76.0263813722769  delta_E= -2.87e-08  |g|= 3.47e-05  |ddm|= 0.000397
+  HOMO = -0.493614977515036  LUMO = 0.184125006241544  gap/eV = 18.44224
+cycle= 6 E= -76.0263813730846  delta_E= -8.08e-10  |g|= 4.79e-06  |ddm|= 7.25e-05
+  HOMO = -0.493614177602165  LUMO = 0.184125226953357  gap/eV = 18.44223
+Extra cycle  E= -76.0263813730943  delta_E= -9.72e-12  |g|= 1.67e-06  |ddm|= 5.47e-06
+converged SCF energy = -76.0263813730943
+
+******** <class 'pyscf.mp.mp2.RMP2_Scanner'> ********
+nocc = 5, nmo = 24
+max_memory 2000 MB (current use 132 MB)
+E(RMP2_Scanner) = -76.2309845656299  E_corr = -0.204603192535558
+E(SCS-RMP2_Scanner) = -76.2271377716858  E_corr = -0.200756398591454
+E_corr(same-spin) = -0.0516547297514023
+E_corr(oppo-spin) = -0.152948462784156
+
+WARN: Krylov solver reached subspace convergence but true residual |aop(x)+x-b| = 1.435e-08 exceeds requested tolerance 1.0e-09. The solution may be inaccurate.
+
+--------------- RMP2_Scanner gradients ---------------
+         x                y                z
+0 O     0.0000000000    -0.0000000000    -0.0021491729
+1 H    -0.0000000000    -0.0009630312     0.0010745864
+2 H     0.0000000000     0.0009630312     0.0010745864
+----------------------------------------------
+cycle 2: E = -76.2309845656  dE = -0.000222569  norm(grad) = 0.00296366
+@@AZIMUTH {"kind": "step", "cycle": 2, "energy": -76.23098456562988, "atoms": [["O", -1.7374192015344453e-16, 2.9116497449026474e-14, 0.12969116278137272], ["H", -4.912477341950056e-15, 0.7489916509580055, -0.47534558139071353], ["H", 4.7475261181464395e-15, -0.7489916509579319, -0.47534558139073013]]}
+Step    1 : Displace = [0m1.110e-02[0m/[0m1.269e-02[0m (rms/max) Trust = 1.000e-01 (=) Grad = [0m1.711e-03[0m/[0m2.149e-03[0m (rms/max) E (change) = -76.2309845656 ([0m-2.226e-04[0m) Quality = [0m1.121[0m
+Hessian Eigenvalues: 5.00000e-02 5.00000e-02 5.00000e-02 ... 1.57376e-01 5.02248e-01 5.60557e-01
+
+Geometry optimization cycle 3
+Cartesian coordinates (Angstrom)
+ Atom        New coordinates             dX        dY        dZ
+   O  -0.000000   0.000000   0.131187   -0.000000 -0.000000  0.001496
+   H   0.000000   0.749202  -0.476094    0.000000  0.000210 -0.000748
+   H  -0.000000  -0.749202  -0.476094   -0.000000 -0.000210 -0.000748
+New geometry
+   1 O     -0.000000000000   0.000000000000   0.131187143711 AA   -0.000000000000   0.000000000000   0.247907772678 Bohr
+   2 H      0.000000000000   0.749201808257  -0.476093571856 AA    0.000000000000   1.415786229634  -0.899686460473 Bohr
+   3 H     -0.000000000000  -0.749201808257  -0.476093571856 AA   -0.000000000000  -1.415786229634  -0.899686460473 Bohr
+
+
+******** <class 'pyscf.scf.hf.RHF_Scanner'> ********
+method = RHF_Scanner
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp68vnf_n8
+max_memory 2000 MB (current use 132 MB)
+Set gradient conv threshold to 3.16228e-05
+init E= -76.0238729234451
+  HOMO = -0.494355309542183  LUMO = 0.18320914387978  gap/eV = 18.43747
+cycle= 1 E= -76.0262542013779  delta_E= -0.00238  |g|= 0.00122  |ddm|= 0.00296
+  HOMO = -0.493277409591453  LUMO = 0.183879835223305  gap/eV = 18.42639
+cycle= 2 E= -76.0262545716555  delta_E= -3.7e-07  |g|= 0.000657  |ddm|= 0.00132
+  HOMO = -0.493555323554613  LUMO = 0.183823735454489  gap/eV = 18.43242
+cycle= 3 E= -76.0262546508337  delta_E= -7.92e-08  |g|= 0.000134  |ddm|= 0.000375
+  HOMO = -0.493563493599407  LUMO = 0.18381560605629  gap/eV = 18.43242
+cycle= 4 E= -76.0262546624586  delta_E= -1.16e-08  |g|= 4.02e-05  |ddm|= 0.000229
+  HOMO = -0.493574572063816  LUMO = 0.183818415725747  gap/eV = 18.43280
+cycle= 5 E= -76.0262546635453  delta_E= -1.09e-09  |g|= 8.76e-06  |ddm|= 7.51e-05
+  HOMO = -0.493575500265392  LUMO = 0.18381934038023  gap/eV = 18.43285
+cycle= 6 E= -76.0262546636034  delta_E= -5.81e-11  |g|= 1.16e-06  |ddm|= 1.96e-05
+  HOMO = -0.493575415455596  LUMO = 0.183819362901624  gap/eV = 18.43285
+Extra cycle  E= -76.026254663604  delta_E= -5.54e-13  |g|= 4.4e-07  |ddm|= 1.26e-06
+converged SCF energy = -76.026254663604
+
+******** <class 'pyscf.mp.mp2.RMP2_Scanner'> ********
+nocc = 5, nmo = 24
+max_memory 2000 MB (current use 132 MB)
+E(RMP2_Scanner) = -76.2309893534494  E_corr = -0.204734689845436
+E(SCS-RMP2_Scanner) = -76.2271483214907  E_corr = -0.200893657886737
+E_corr(same-spin) = -0.0516784268397531
+E_corr(oppo-spin) = -0.153056263005682
+
+WARN: Krylov solver reached subspace convergence but true residual |aop(x)+x-b| = 1.454e-08 exceeds requested tolerance 1.0e-09. The solution may be inaccurate.
+
+--------------- RMP2_Scanner gradients ---------------
+         x                y                z
+0 O    -0.0000000000     0.0000000000     0.0000560449
+1 H    -0.0000000000     0.0000816537    -0.0000280224
+2 H     0.0000000000    -0.0000816537    -0.0000280224
+----------------------------------------------
+cycle 3: E = -76.2309893534  dE = -4.78782e-06  norm(grad) = 0.000134336
+@@AZIMUTH {"kind": "step", "cycle": 3, "energy": -76.2309893534494, "atoms": [["O", -1.9807273380829964e-16, 2.760392592057238e-14, 0.13118714371131263], ["H", 4.297322126504921e-16, 0.7492018082565959, -0.4760935718557607], ["H", -5.679889426387904e-16, -0.7492018082565952, -0.47609357185569556]]}
+Step    2 : Displace = [92m1.072e-03[0m/[92m1.496e-03[0m (rms/max) Trust = 1.414e-01 ([92m+[0m) Grad = [92m7.756e-05[0m/[92m8.633e-05[0m (rms/max) E (change) = -76.2309893534 ([0m-4.788e-06[0m) Quality = [0m0.969[0m
+Hessian Eigenvalues: 5.00000e-02 5.00000e-02 5.00000e-02 ... 1.51403e-01 5.38004e-01 5.60557e-01
+
+Geometry optimization cycle 4
+Cartesian coordinates (Angstrom)
+ Atom        New coordinates             dX        dY        dZ
+   O   0.000000   0.000000   0.131233    0.000000 -0.000000  0.000045
+   H   0.000000   0.749053  -0.476116    0.000000 -0.000149 -0.000023
+   H  -0.000000  -0.749053  -0.476116   -0.000000  0.000149 -0.000023
+New geometry
+   1 O      0.000000000000   0.000000000000   0.131232525994 AA    0.000000000000   0.000000000000   0.247993532764 Bohr
+   2 H      0.000000000000   0.749053213803  -0.476116262997 AA    0.000000000000   1.415505426814  -0.899729340516 Bohr
+   3 H     -0.000000000000  -0.749053213803  -0.476116262997 AA   -0.000000000000  -1.415505426814  -0.899729340516 Bohr
+
+
+******** <class 'pyscf.scf.hf.RHF_Scanner'> ********
+method = RHF_Scanner
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp68vnf_n8
+max_memory 2000 MB (current use 132 MB)
+Set gradient conv threshold to 3.16228e-05
+init E= -76.0263565546045
+  HOMO = -0.493546803143055  LUMO = 0.183854645706878  gap/eV = 18.43303
+cycle= 1 E= -76.0262577534734  delta_E= 9.88e-05  |g|= 7e-05  |ddm|= 0.000211
+  HOMO = -0.493600242865937  LUMO = 0.18382366860043  gap/eV = 18.43364
+cycle= 2 E= -76.0262577543718  delta_E= -8.98e-10  |g|= 3.23e-05  |ddm|= 6.66e-05
+  HOMO = -0.493585768050886  LUMO = 0.183827045361748  gap/eV = 18.43334
+cycle= 3 E= -76.0262577545508  delta_E= -1.79e-10  |g|= 5.79e-06  |ddm|= 1.97e-05
+  HOMO = -0.493587715448642  LUMO = 0.183827299768802  gap/eV = 18.43340
+Extra cycle  E= -76.0262577545603  delta_E= -9.49e-12  |g|= 2.97e-06  |ddm|= 6.13e-06
+converged SCF energy = -76.0262577545603
+
+******** <class 'pyscf.mp.mp2.RMP2_Scanner'> ********
+nocc = 5, nmo = 24
+max_memory 2000 MB (current use 132 MB)
+E(RMP2_Scanner) = -76.2309893611079  E_corr = -0.20473160654762
+E(SCS-RMP2_Scanner) = -76.2271478771112  E_corr = -0.200890122550882
+E_corr(same-spin) = -0.0516782368918399
+E_corr(oppo-spin) = -0.15305336965578
+
+WARN: Krylov solver reached subspace convergence but true residual |aop(x)+x-b| = 1.453e-08 exceeds requested tolerance 1.0e-09. The solution may be inaccurate.
+
+--------------- RMP2_Scanner gradients ---------------
+         x                y                z
+0 O     0.0000000000    -0.0000000000     0.0000013327
+1 H    -0.0000000000    -0.0000054916    -0.0000006663
+2 H     0.0000000000     0.0000054916    -0.0000006663
+----------------------------------------------
+cycle 4: E = -76.2309893611  dE = -7.65849e-09  norm(grad) = 7.93599e-06
+@@AZIMUTH {"kind": "step", "cycle": 4, "energy": -76.23098936110789, "atoms": [["O", 8.791694655761031e-16, 4.611898111294893e-15, 0.13123252599447793], ["H", 6.822378646052733e-15, 0.7490532138033411, -0.4761162629972795], ["H", -8.03850113534139e-15, -0.7490532138034012, -0.4761162629971918]]}
+Step    3 : Displace = [92m1.255e-04[0m/[92m1.503e-04[0m (rms/max) Trust = 2.000e-01 ([92m+[0m) Grad = [92m4.582e-06[0m/[92m5.532e-06[0m (rms/max) E (change) = -76.2309893611 ([92m-7.658e-09[0m) Quality = [0m0.396[0m
+Hessian Eigenvalues: 5.00000e-02 5.00000e-02 5.00000e-02 ... 1.51403e-01 5.38004e-01 5.60557e-01
+Converged! =D
+
+    #==========================================================================#
+    #| If this code has benefited your research, please support us by citing: |#
+    #|                                                                        |#
+    #| Wang, L.-P.; Song, C.C. (2016) "Geometry optimization made simple with |#
+    #| translation and rotation coordinates", J. Chem, Phys. 144, 214108.     |#
+    #| http://dx.doi.org/10.1063/1.4952956                                    |#
+    #==========================================================================#
+    Time elapsed since start of run_optimizer: 0.236 seconds
+@@AZIMUTH {"kind": "optimized", "converged": true, "atoms": [["O", 8.791694655761031e-16, 4.611898111294893e-15, 0.13123252599447793], ["H", 6.822378646052733e-15, 0.7490532138033411, -0.4761162629972795], ["H", -8.03850113534139e-15, -0.7490532138034012, -0.4761162629971918]]}
+
+
+******** <class 'pyscf.scf.hf.RHF'> ********
+method = RHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpa78f7sce
+max_memory 2000 MB (current use 132 MB)
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -75.8454145620301
+  HOMO = -0.47506521511499  LUMO = 0.0991381496644506  gap/eV = 15.62487
+cycle= 1 E= -75.9865811981913  delta_E= -0.141  |g|= 0.45  |ddm|=  1.3
+  HOMO = -0.412057516727413  LUMO = 0.184445879844993  gap/eV = 16.23168
+cycle= 2 E= -76.0169069749015  delta_E= -0.0303  |g|= 0.232  |ddm|= 0.376
+  HOMO = -0.498458207592854  LUMO = 0.179061734196023  gap/eV = 18.43626
+cycle= 3 E= -76.0260668996658  delta_E= -0.00916  |g|= 0.0247  |ddm|= 0.133
+  HOMO = -0.491516659001243  LUMO = 0.183998964986415  gap/eV = 18.38172
+cycle= 4 E= -76.026241710524  delta_E= -0.000175  |g|= 0.00613  |ddm|= 0.0182
+  HOMO = -0.493164484388341  LUMO = 0.183927803988374  gap/eV = 18.42462
+cycle= 5 E= -76.0262571845135  delta_E= -1.55e-05  |g|= 0.00103  |ddm|= 0.00679
+  HOMO = -0.493536214555305  LUMO = 0.183836145513941  gap/eV = 18.43224
+cycle= 6 E= -76.0262577394287  delta_E= -5.55e-07  |g|= 0.000162  |ddm|= 0.00149
+  HOMO = -0.493590752244054  LUMO = 0.183828729031081  gap/eV = 18.43352
+cycle= 7 E= -76.0262577542832  delta_E= -1.49e-08  |g|= 2.01e-05  |ddm|= 0.000289
+  HOMO = -0.493588277330073  LUMO = 0.183827681248382  gap/eV = 18.43343
+cycle= 8 E= -76.026257754543  delta_E= -2.6e-10  |g|= 5.06e-06  |ddm|= 3.46e-05
+  HOMO = -0.493586971788292  LUMO = 0.183827702800095  gap/eV = 18.43339
+Extra cycle  E= -76.0262577545586  delta_E= -1.56e-11  |g|= 2.22e-06  |ddm|= 6.95e-06
+converged SCF energy = -76.0262577545586
+
+******** <class 'pyscf.mp.mp2.RMP2'> ********
+nocc = 5, nmo = 24
+max_memory 2000 MB (current use 132 MB)
+E(RMP2) = -76.2309893919683  E_corr = -0.204731637409698
+E(SCS-RMP2) = -76.2271479097849  E_corr = -0.200890155226311
+E_corr(same-spin) = -0.0516782419215308
+E_corr(oppo-spin) = -0.153053395488167
+@@AZIMUTH {"kind": "energy", "method": "MP2", "energy": -76.2309893919683, "scf": -76.0262577545586, "atoms": [["O", 8.791694655761031e-16, 4.611898111294893e-15, 0.13123252599447793], ["H", 6.822378646052733e-15, 0.7490532138033411, -0.4761162629972795], ["H", -8.03850113534139e-15, -0.7490532138034012, -0.4761162629971918]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.30825628060289745, 0.1541281403014363, 0.15412814030144728]}
+@@AZIMUTH {"kind": "dipole", "au": [-2.15474761540621e-15, -5.140332604014475e-14, -0.826972784652568]}
+@@AZIMUTH {"kind": "done"}
+Azimuth: the PySCF job took 0.4 s

@@ -7,7 +7,7 @@ from modules.sextant import inputs
 
 PROGRAMS = (('orca', 'ORCA'), ('psi4', 'Psi4'),  # Gaussian — outputs only (0.358.0)
             ('xtb', 'xtb (GFN2-xTB)'),
-            ('mopac', 'MOPAC (PM7, PM6, AM1)'), ('gamess', 'GAMESS (US)'), ('nwchem', 'NWChem'))
+            ('mopac', 'MOPAC (PM7, PM6, AM1)'), ('gamess', 'GAMESS (US)'), ('nwchem', 'NWChem'), ('pyscf', 'PySCF'))
 NAMES = inputs.NAMES
 DISPERSION_NAMES = {'': 'нет', 'D3BJ': 'D3(BJ)', 'D3ZERO': 'D3(0)', 'D4': 'D4'}  # D3(0)
 # the dispersion of a new window: DEFAULT_DISPERSION of azimuth/core.py (D3(BJ), the owner, 2026-11-22);
@@ -15,7 +15,7 @@ DISPERSION_NAMES = {'': 'нет', 'D3BJ': 'D3(BJ)', 'D3ZERO': 'D3(0)', 'D4': 'D4
 # brings its own
 TITLES = {'orca': 'Входной файл ORCA', 'psi4': 'Входной файл Psi4',
           'xtb': 'Команда и файлы xtb', 'mopac': 'Входной файл MOPAC', 'gamess': 'Входной файл GAMESS',
-          'nwchem': 'Входной файл NWChem'}
+          'nwchem': 'Входной файл NWChem', 'pyscf': 'Скрипт PySCF'}
 PSI4_NOTICE = (
     'memory — память на весь расчёт\nmolecule — заряд, мультиплетность и геометрия\nset — базис, тип '
     'волновой функции, сходимость\nпоследние строки — что считать: energy, optimize, frequency'
@@ -42,7 +42,11 @@ NWCHEM_NOTICE = (
     'memory total — память на процесс\ngeometry — атомы (без симметрии и переноса); basis — базис из библиотеки\n'
     'dft — функционал (xc), мультиплетность; scf — для HF и MP2\nпоследние строки task — что считать'
 )
-NOTICES = {'orca': ORCA_NOTICE, 'psi4': PSI4_NOTICE, 'xtb': XTB_NOTICE, 'mopac': MOPAC_NOTICE,
+PYSCF_NOTICE = (
+    'SETTINGS — метод, базис, заряд, спин (2S), процессы, память, растворитель, задача\nATOMS — геометрия в ангстремах\n'
+    'дальше — сам расчёт на PySCF: SCF, оптимизация (geomeTRIC), частоты, TD-DFT; строки «@@AZIMUTH …» читает Спектр'
+)
+NOTICES = {'orca': ORCA_NOTICE, 'pyscf': PYSCF_NOTICE, 'psi4': PSI4_NOTICE, 'xtb': XTB_NOTICE, 'mopac': MOPAC_NOTICE,
            'gamess': GAMESS_NOTICE, 'nwchem': NWCHEM_NOTICE}
 EDIT_NOTE = ('Файл можно править прямо здесь — перед запуском он проверяется. Расчёт запускается в своей папке внутри '
              'папки расчётов (какая это папка, показывает кнопка с папкой); результат откроется в Компасе или в Спектре.')
@@ -58,4 +62,4 @@ def input_help(notice):
 DEFAULT_MOPAC_METHOD = 'PM7'
 DEFAULT_METHOD, DEFAULT_BASIS = 'B3LYP', 'def2-SVP'
 # the sign of a comment line in the input of each program (Ctrl+/ of the editor of the input)
-COMMENT_SIGNS = {'orca': '#', 'gamess': '!', 'mopac': '*', 'nwchem': '#', 'psi4': '#', 'xtb': '#'}
+COMMENT_SIGNS = {'orca': '#', 'pyscf': '#', 'gamess': '!', 'mopac': '*', 'nwchem': '#', 'psi4': '#', 'xtb': '#'}

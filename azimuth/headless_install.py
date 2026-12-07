@@ -33,6 +33,7 @@ def packages_here():
 
     found = ['openmpi', 'xtb', 'mopac', 'qe'] if os.name == 'nt' else ['openmpi', 'xtb', 'crest', 'mopac', 'qe',
                                                                        'nwchem', 'psi4']
+    found.append('pyscf')  # 0.359.0, every system
     if install_tools.cp2k_installable():
         found.append('cp2k')
     return found
@@ -51,6 +52,8 @@ def offered(configured=None):
             found = install_tools.qe_program()
         elif package == 'cp2k':
             found = install_tools.cp2k_program()
+        elif package == 'pyscf':
+            found = install_tools.pyscf_program() or runner.find_program('pyscf', configured.get('pyscf'))
         else:
             found = runner.find_program(package, configured.get(package))
         mine = install_tools.installed_here(package)

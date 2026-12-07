@@ -85,6 +85,7 @@ def test_xtb_solvent_and_refusals():
 
 def test_every_solvent_has_a_name_in_each_program_or_a_refusal():
     from azimuth.core import SOLVENTS
+    from modules.sextant.pyscf_inputs import EPSILON
 
     for key in SOLVENTS:
         calc = Calculation(task='Энергия', solvent=key)
@@ -98,6 +99,9 @@ def test_every_solvent_has_a_name_in_each_program_or_a_refusal():
                 continue
             if kind == 'mopac':  # COSMO takes the dielectric constant, not a name
                 assert not key or f'EPS={inputs.MOPAC_EPS[key]:g}' in text.splitlines()[0]
+                continue
+            if kind == 'pyscf':  # C-PCM of PySCF takes the dielectric constant too
+                assert not key or f"'epsilon': {EPSILON[key]}" in text
                 continue
             assert not key or inputs.solvent_name(kind, calc) in text
 

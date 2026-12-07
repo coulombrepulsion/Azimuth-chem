@@ -25,6 +25,9 @@ LANGUAGES = {
     'cp2k': {'comment': '#', 'keyword': r'^\s*@\w+.*$', 'block': r'^\s*&\w+|^\s*&END\b.*$', 'geometry': None},
     'psi4': {'comment': '#', 'keyword': r'^\s*(set|energy|optimize|frequency|frequencies|properties|memory)\b.*$',
              'block': r'^\s*molecule\b.*\{|^\s*\}', 'geometry': None},
+    # a script of PySCF (0.359.0): its imports and functions, its settings as the keywords
+    'pyscf': {'comment': '#', 'keyword': r'^\s*(SETTINGS|ATOMS|CONSTRAINTS)\s*=.*$',
+              'block': r'^\s*(def|import|from|if|for|try|except|return)\b.*$', 'geometry': None},
     'nwchem': {'comment': '#', 'keyword': r'^\s*(task|start|title|charge|memory|echo)\b.*$',
                'block': r'^\s*(geometry|basis|dft|scf|tddft|mp2|ccsd|driver|freq|cosmo)\b|^\s*end\b',
                'geometry': None},

@@ -1,0 +1,754 @@
+@@AZIMUTH {"kind": "start", "program": "PySCF", "version": "2.15.1", "method": "B3LYP", "basis": "def2-svp", "charge": 0, "multiplicity": 1}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+Create scanner for <class 'pyscf.solvent.grad.pcm.PCMGradients'>
+Create scanner for <class 'pyscf.solvent._attach_solvent.PCMRKS'>
+geometric-optimize called with the following command line:
+pcm.py
+
+                                        [91m())))))))))))))))/[0m                     
+                                    [91m())))))))))))))))))))))))),[0m                
+                                [91m*)))))))))))))))))))))))))))))))))[0m             
+                        [94m#,[0m    [91m()))))))))/[0m                [91m.)))))))))),[0m          
+                      [94m#%%%%,[0m  [91m())))))[0m                        [91m.))))))))*[0m        
+                      [94m*%%%%%%,[0m  [91m))[0m              [93m..[0m              [91m,))))))).[0m      
+                        [94m*%%%%%%,[0m         [93m***************/.[0m        [91m.)))))))[0m     
+                [94m#%%/[0m      [94m(%%%%%%,[0m    [93m/*********************.[0m       [91m)))))))[0m    
+              [94m.%%%%%%#[0m      [94m*%%%%%%,[0m  [93m*******/,[0m     [93m**********,[0m      [91m.))))))[0m   
+                [94m.%%%%%%/[0m      [94m*%%%%%%,[0m  [93m**[0m              [93m********[0m      [91m.))))))[0m  
+          [94m##[0m      [94m.%%%%%%/[0m      [94m(%%%%%%,[0m                  [93m,******[0m      [91m/)))))[0m  
+        [94m%%%%%%[0m      [94m.%%%%%%#[0m      [94m*%%%%%%,[0m    [92m,/////.[0m       [93m******[0m      [91m))))))[0m 
+      [94m#%[0m      [94m%%[0m      [94m.%%%%%%/[0m      [94m*%%%%%%,[0m  [92m////////,[0m      [93m*****/[0m     [91m,)))))[0m 
+    [94m#%%[0m  [94m%%%[0m  [94m%%%#[0m      [94m.%%%%%%/[0m      [94m(%%%%%%,[0m  [92m///////.[0m     [93m/*****[0m      [91m))))).[0m
+  [94m#%%%%.[0m      [94m%%%%%#[0m      [94m/%%%%%%*[0m      [94m#%%%%%%[0m   [92m/////)[0m     [93m******[0m      [91m))))),[0m
+    [94m#%%%%##%[0m  [94m%%%#[0m      [94m.%%%%%%/[0m      [94m(%%%%%%,[0m  [92m///////.[0m     [93m/*****[0m      [91m))))).[0m
+      [94m##[0m     [94m%%%[0m      [94m.%%%%%%/[0m      [94m*%%%%%%,[0m  [92m////////.[0m      [93m*****/[0m     [91m,)))))[0m 
+        [94m#%%%%#[0m      [94m/%%%%%%/[0m      [94m(%%%%%%[0m      [92m/)/)//[0m       [93m******[0m      [91m))))))[0m 
+          [94m##[0m      [94m.%%%%%%/[0m      [94m(%%%%%%,[0m                  [93m*******[0m      [91m))))))[0m  
+                [94m.%%%%%%/[0m      [94m*%%%%%%,[0m  [93m**.[0m             [93m/*******[0m      [91m.))))))[0m  
+              [94m*%%%%%%/[0m      [94m(%%%%%%[0m   [93m********/*..,*/*********[0m       [91m*))))))[0m   
+                [94m#%%/[0m      [94m(%%%%%%,[0m    [93m*********************/[0m        [91m)))))))[0m    
+                        [94m*%%%%%%,[0m         [93m,**************/[0m         [91m,))))))/[0m     
+                      [94m(%%%%%%[0m   [91m()[0m                              [91m))))))))[0m       
+                      [94m#%%%%,[0m  [91m())))))[0m                        [91m,)))))))),[0m        
+                        [94m#,[0m    [91m())))))))))[0m                [91m,)))))))))).[0m          
+                                 [91m()))))))))))))))))))))))))))))))/[0m             
+                                    [91m())))))))))))))))))))))))).[0m                
+                                         [91m())))))))))))))),[0m                     
+
+-=# [1;94m geomeTRIC started. Version: 1.1.1 [0m #=-
+Current date and time: 2026-12-07 11:25:21
+#========================================================#
+#| [92m    Arguments passed to driver run_optimizer():     [0m |#
+#========================================================#
+customengine              <pyscf.geomopt.geometric_solver.PySCFEngine object at 0xf4243104de40> 
+input                     /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp77sre6d5/d5b07ceb-a910-479c-bc58-ae752b73a511 
+logIni                    /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/.local/lib/python3.10/site-packages/pyscf/geomopt/log.ini 
+maxiter                   100 
+----------------------------------------------------------
+Custom engine selected.
+Bonds will be generated from interatomic distances less than 1.20 times sum of covalent radii
+9 internal coordinates being used (instead of 9 Cartesians)
+Internal coordinate system (atoms numbered from 1):
+Distance 1-2
+Distance 1-3
+Angle 2-1-3
+Translation-X 1-3
+Translation-Y 1-3
+Translation-Z 1-3
+Rotation-A 1-3
+Rotation-B 1-3
+Rotation-C 1-3
+<class 'geometric.internal.Distance'> : 2
+<class 'geometric.internal.Angle'> : 1
+<class 'geometric.internal.TranslationX'> : 1
+<class 'geometric.internal.TranslationY'> : 1
+<class 'geometric.internal.TranslationZ'> : 1
+<class 'geometric.internal.RotationA'> : 1
+<class 'geometric.internal.RotationB'> : 1
+<class 'geometric.internal.RotationC'> : 1
+> ===== Optimization Info: ====
+> Job type: Energy minimization
+> Maximum number of optimization cycles: 100
+> Initial / maximum trust radius (Angstrom): 0.100 / 0.300
+> Convergence Criteria:
+> Will converge when all 5 criteria are reached:
+>  |Delta-E| < 1.00e-06
+>  RMS-Grad  < 3.00e-04
+>  Max-Grad  < 4.50e-04
+>  RMS-Disp  < 1.20e-03
+>  Max-Disp  < 1.80e-03
+> === End Optimization Info ===
+
+Geometry optimization cycle 1
+Cartesian coordinates (Angstrom)
+ Atom        New coordinates             dX        dY        dZ
+   O   0.000000   0.000000   0.117000    0.000000  0.000000  0.000000
+   H   0.000000   0.757000  -0.469000    0.000000  0.000000  0.000000
+   H   0.000000  -0.757000  -0.469000    0.000000  0.000000  0.000000
+
+WARN: Mole.unit (Angstrom) is changed to Bohr
+
+New geometry
+   1 O      0.000000000000   0.000000000000   0.117000000000 AA    0.000000000000   0.000000000000   0.221097956574 Bohr
+   2 H      0.000000000000   0.757000000000  -0.469000000000 AA    0.000000000000   1.430522676296  -0.886281552421 Bohr
+   3 H      0.000000000000  -0.757000000000  -0.469000000000 AA    0.000000000000  -1.430522676296  -0.886281552421 Bohr
+
+
+******** <class 'pyscf.scf.hf.PCMRKS_Scanner'> ********
+method = PCMRKS_Scanner
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpux5eaupw
+max_memory 2000 MB (current use 124 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+small_rho_cutoff = 0
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+tot grids = 33704
+PCM E_diel = -0.000154540249553978
+Solvent Energy = -0.000154540249553978
+init E= -76.2912309216015
+  HOMO = -0.423652216720281  LUMO = 0.0122553512392045  gap/eV = 11.86165
+PCM E_diel = -0.01779129822291
+Solvent Energy = -0.01779129822291
+cycle= 1 E= -76.2845966505152  delta_E= 0.00663  |g|= 0.68  |ddm|=  1.4
+  HOMO = -0.133998913157911  LUMO = 0.100427210630953  gap/eV = 6.37906
+PCM E_diel = -0.00388984425765551
+Solvent Energy = -0.00388984425765551
+cycle= 2 E= -76.2179570300804  delta_E= 0.0666  |g|= 0.91  |ddm|= 0.96
+  HOMO = -0.29638920429866  LUMO = 0.0637406335447772  gap/eV = 9.79963
+PCM E_diel = -0.0101680528116553
+Solvent Energy = -0.0101680528116553
+cycle= 3 E= -76.3672676490984  delta_E= -0.149  |g|= 0.0204  |ddm|= 0.571
+  HOMO = -0.29186191648103  LUMO = 0.0665456423398476  gap/eV = 9.75277
+PCM E_diel = -0.0102152503558573
+Solvent Energy = -0.0102152503558573
+cycle= 4 E= -76.3673401697086  delta_E= -7.25e-05  |g|= 0.00237  |ddm|= 0.011
+  HOMO = -0.29198687357094  LUMO = 0.0664365295752543  gap/eV = 9.75320
+PCM E_diel = -0.0101928990208208
+Solvent Energy = -0.0101928990208208
+cycle= 5 E= -76.3673410912057  delta_E= -9.21e-07  |g|= 0.000308  |ddm|= 0.00139
+  HOMO = -0.292075435541667  LUMO = 0.0664098747643949  gap/eV = 9.75488
+PCM E_diel = -0.0101947676338992
+Solvent Energy = -0.0101947676338992
+cycle= 6 E= -76.3673411084999  delta_E= -1.73e-08  |g|= 5.02e-06  |ddm|= 0.000207
+  HOMO = -0.29207626502543  LUMO = 0.0664098881200954  gap/eV = 9.75491
+PCM E_diel = -0.0101948280596428
+Solvent Energy = -0.0101948280596428
+cycle= 7 E= -76.3673411085116  delta_E= -1.16e-11  |g|= 5.91e-07  |ddm|= 8.12e-06
+  HOMO = -0.292076098298538  LUMO = 0.0664099050274847  gap/eV = 9.75490
+PCM E_diel = -0.0101948242786532
+Solvent Energy = -0.0101948242786532
+Extra cycle  E= -76.3673411085116  delta_E= -5.68e-14  |g|= 5.5e-07  |ddm|= 7.99e-07
+converged SCF energy = -76.3673411085116
+
+
+******** <class 'pyscf.grad.rhf.PCMGradients_Scanner'> for <class 'pyscf.scf.hf.PCMRKS_Scanner'> ********
+unit = Eh/Bohr
+max_memory 2000 MB (current use 186 MB)
+grid_response = False
+--------------- PCMRKS_Scanner (+PCM) gradients ---------------
+         x                y                z
+0 O    -0.0000000000    -0.0000000000    -0.0170323798
+1 H    -0.0000000000    -0.0067691317     0.0085203889
+2 H     0.0000000000     0.0067691317     0.0085203889
+----------------------------------------------
+cycle 1: E = -76.3673411085  dE = -76.3673  norm(grad) = 0.0229551
+@@AZIMUTH {"kind": "step", "cycle": 1, "energy": -76.36734110851164, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+Step    0 : Gradient = 1.325e-02/1.703e-02 (rms/max) Energy = -76.3673411085
+Hessian Eigenvalues: 5.00000e-02 5.00000e-02 5.00000e-02 ... 1.60000e-01 5.60557e-01 5.60557e-01
+
+Geometry optimization cycle 2
+Cartesian coordinates (Angstrom)
+ Atom        New coordinates             dX        dY        dZ
+   O   0.000000  -0.000000   0.128411    0.000000 -0.000000  0.011411
+   H   0.000000   0.756131  -0.474839    0.000000 -0.000869 -0.005839
+   H  -0.000000  -0.756131  -0.474839   -0.000000  0.000869 -0.005839
+New geometry
+   1 O      0.000000000000  -0.000000000000   0.128410576844 AA    0.000000000000  -0.000000000000   0.242660821733 Bohr
+   2 H      0.000000000000   0.756130597509  -0.474838608112 AA    0.000000000000   1.428879743696  -0.897314922701 Bohr
+   3 H     -0.000000000000  -0.756130597509  -0.474838608112 AA   -0.000000000000  -1.428879743696  -0.897314922701 Bohr
+
+
+******** <class 'pyscf.scf.hf.PCMRKS_Scanner'> ********
+method = PCMRKS_Scanner
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpux5eaupw
+max_memory 2000 MB (current use 136 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+small_rho_cutoff = 0
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+Set gradient conv threshold to 3.16228e-05
+tot grids = 33704
+PCM E_diel = -0.0105529171259119
+Solvent Energy = -0.0105529171259119
+init E= -76.3580009594223
+  HOMO = -0.294371592789414  LUMO = 0.0635937365366019  gap/eV = 9.74073
+PCM E_diel = -0.0104368775940255
+Solvent Energy = -0.0104368775940255
+cycle= 1 E= -76.3676305070506  delta_E= -0.00963  |g|= 0.00912  |ddm|= 0.0283
+  HOMO = -0.289241087534664  LUMO = 0.0649600945707727  gap/eV = 9.63831
+PCM E_diel = -0.0102796477880506
+Solvent Energy = -0.0102796477880506
+cycle= 2 E= -76.3676218790639  delta_E= 8.63e-06  |g|= 0.0122  |ddm|= 0.0137
+  HOMO = -0.291580132797596  LUMO = 0.0643606851777774  gap/eV = 9.68564
+PCM E_diel = -0.0103699778761782
+Solvent Energy = -0.0103699778761782
+cycle= 3 E= -76.3676479314559  delta_E= -2.61e-05  |g|= 0.000519  |ddm|= 0.00719
+  HOMO = -0.291630969714307  LUMO = 0.0642808378336768  gap/eV = 9.68485
+PCM E_diel = -0.0103608347988334
+Solvent Energy = -0.0103608347988334
+cycle= 4 E= -76.3676479761288  delta_E= -4.47e-08  |g|= 0.000128  |ddm|= 0.000384
+  HOMO = -0.291662396139315  LUMO = 0.0642689273177619  gap/eV = 9.68538
+PCM E_diel = -0.0103612839402024
+Solvent Energy = -0.0103612839402024
+cycle= 5 E= -76.3676479792359  delta_E= -3.11e-09  |g|= 5.23e-06  |ddm|= 9.33e-05
+  HOMO = -0.291663498386102  LUMO = 0.0642683699239375  gap/eV = 9.68540
+PCM E_diel = -0.0103612150098246
+Solvent Energy = -0.0103612150098246
+cycle= 6 E= -76.3676479792468  delta_E= -1.09e-11  |g|= 2.8e-07  |ddm|= 1.01e-05
+  HOMO = -0.291663388000172  LUMO = 0.0642683855033428  gap/eV = 9.68540
+PCM E_diel = -0.0103612077800332
+Solvent Energy = -0.0103612077800332
+Extra cycle  E= -76.3676479792467  delta_E= 1.28e-13  |g|= 2.96e-07  |ddm|= 5.71e-07
+converged SCF energy = -76.3676479792467
+
+
+******** <class 'pyscf.grad.rhf.PCMGradients_Scanner'> for <class 'pyscf.scf.hf.PCMRKS_Scanner'> ********
+unit = Eh/Bohr
+max_memory 2000 MB (current use 186 MB)
+grid_response = False
+--------------- PCMRKS_Scanner (+PCM) gradients ---------------
+         x                y                z
+0 O    -0.0000000000     0.0000000000    -0.0025561378
+1 H     0.0000000000    -0.0005191731     0.0012818692
+2 H    -0.0000000000     0.0005191731     0.0012818692
+----------------------------------------------
+cycle 2: E = -76.3676479792  dE = -0.000306871  norm(grad) = 0.00321859
+@@AZIMUTH {"kind": "step", "cycle": 2, "energy": -76.36764797924671, "atoms": [["O", 2.4816759565498885e-15, -8.8643716351727e-15, 0.128410576844128], ["H", 5.468880399233888e-15, 0.7561305975093248, -0.4748386081116492], ["H", -4.275952448158535e-15, -0.7561305975093489, -0.4748386081116447]]}
+Step    1 : Displace = [0m8.162e-03[0m/[0m1.150e-02[0m (rms/max) Trust = 1.000e-01 (=) Grad = [0m1.858e-03[0m/[0m2.556e-03[0m (rms/max) E (change) = -76.3676479792 ([0m-3.069e-04[0m) Quality = [0m1.146[0m
+Hessian Eigenvalues: 4.99997e-02 5.00000e-02 5.00000e-02 ... 1.42869e-01 5.32152e-01 5.60557e-01
+
+Geometry optimization cycle 3
+Cartesian coordinates (Angstrom)
+ Atom        New coordinates             dX        dY        dZ
+   O   0.000000  -0.000000   0.131237    0.000000 -0.000000  0.002827
+   H   0.000000   0.754411  -0.476395    0.000000 -0.001720 -0.001557
+   H   0.000000  -0.754411  -0.476395    0.000000  0.001720 -0.001557
+New geometry
+   1 O      0.000000000000  -0.000000000000   0.131237381911 AA    0.000000000000  -0.000000000000   0.248002709117 Bohr
+   2 H      0.000000000000   0.754410945915  -0.476395149486 AA    0.000000000000   1.425630073153  -0.900256359601 Bohr
+   3 H      0.000000000000  -0.754410945915  -0.476395149486 AA    0.000000000000  -1.425630073153  -0.900256359601 Bohr
+
+
+******** <class 'pyscf.scf.hf.PCMRKS_Scanner'> ********
+method = PCMRKS_Scanner
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpux5eaupw
+max_memory 2000 MB (current use 135 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+small_rho_cutoff = 0
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+Set gradient conv threshold to 3.16228e-05
+tot grids = 33704
+PCM E_diel = -0.01042548481222
+Solvent Energy = -0.01042548481222
+init E= -76.3662014296985
+  HOMO = -0.291997465184046  LUMO = 0.063901054747344  gap/eV = 9.68449
+PCM E_diel = -0.0104109441851454
+Solvent Energy = -0.0104109441851454
+cycle= 1 E= -76.3676565463256  delta_E= -0.00146  |g|= 0.00105  |ddm|= 0.00714
+  HOMO = -0.291406844656748  LUMO = 0.0640449327983439  gap/eV = 9.67234
+PCM E_diel = -0.0103902082945138
+Solvent Energy = -0.0103902082945138
+cycle= 2 E= -76.367656485063  delta_E= 6.13e-08  |g|= 0.00134  |ddm|= 0.00164
+  HOMO = -0.291670529641056  LUMO = 0.0639771559410618  gap/eV = 9.67767
+PCM E_diel = -0.0104005539507926
+Solvent Energy = -0.0104005539507926
+cycle= 3 E= -76.3676568004643  delta_E= -3.15e-07  |g|= 5.51e-05  |ddm|= 0.000805
+  HOMO = -0.291675893880812  LUMO = 0.0639666296111852  gap/eV = 9.67753
+PCM E_diel = -0.0103992490728683
+Solvent Energy = -0.0103992490728683
+cycle= 4 E= -76.3676568011354  delta_E= -6.71e-10  |g|= 1.4e-05  |ddm|= 6.51e-05
+  HOMO = -0.291679558284645  LUMO = 0.0639663515028817  gap/eV = 9.67762
+PCM E_diel = -0.0103994705263378
+Solvent Energy = -0.0103994705263378
+Extra cycle  E= -76.3676568011463  delta_E= -1.09e-11  |g|= 1.24e-05  |ddm|= 1.51e-05
+converged SCF energy = -76.3676568011463
+
+
+******** <class 'pyscf.grad.rhf.PCMGradients_Scanner'> for <class 'pyscf.scf.hf.PCMRKS_Scanner'> ********
+unit = Eh/Bohr
+max_memory 2000 MB (current use 186 MB)
+grid_response = False
+--------------- PCMRKS_Scanner (+PCM) gradients ---------------
+         x                y                z
+0 O    -0.0000000000    -0.0000000000    -0.0000536092
+1 H     0.0000000000    -0.0001063116     0.0000303534
+2 H     0.0000000000     0.0001063116     0.0000303534
+----------------------------------------------
+cycle 3: E = -76.3676568011  dE = -8.8219e-06  norm(grad) = 0.00016529
+@@AZIMUTH {"kind": "step", "cycle": 3, "energy": -76.36765680114627, "atoms": [["O", 1.439173513001456e-14, -7.280813436804938e-14, 0.13123738191107062], ["H", 6.730002623348926e-15, 0.7544109459147562, -0.47639514948639344], ["H", 8.358191411944527e-15, -0.7544109459148312, -0.4763951494864727]]}
+Step    2 : Displace = [0m2.498e-03[0m/[0m2.922e-03[0m (rms/max) Trust = 1.414e-01 ([92m+[0m) Grad = [92m9.543e-05[0m/[92m1.106e-04[0m (rms/max) E (change) = -76.3676568011 ([0m-8.822e-06[0m) Quality = [0m0.988[0m
+Hessian Eigenvalues: 4.99911e-02 5.00000e-02 5.00000e-02 ... 1.52381e-01 5.05481e-01 5.60557e-01
+
+Geometry optimization cycle 4
+Cartesian coordinates (Angstrom)
+ Atom        New coordinates             dX        dY        dZ
+   O   0.000000  -0.000000   0.131083   -0.000000  0.000000 -0.000154
+   H   0.000000   0.754627  -0.476430   -0.000000  0.000216 -0.000035
+   H   0.000000  -0.754627  -0.476430   -0.000000 -0.000216 -0.000035
+New geometry
+   1 O      0.000000000000  -0.000000000000   0.131083196359 AA    0.000000000000  -0.000000000000   0.247711340651 Bohr
+   2 H      0.000000000000   0.754627421666  -0.476430116281 AA    0.000000000000   1.426039153035  -0.900322437265 Bohr
+   3 H      0.000000000000  -0.754627421666  -0.476430116281 AA    0.000000000000  -1.426039153035  -0.900322437266 Bohr
+
+
+******** <class 'pyscf.scf.hf.PCMRKS_Scanner'> ********
+method = PCMRKS_Scanner
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpux5eaupw
+max_memory 2000 MB (current use 135 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+small_rho_cutoff = 0
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+Set gradient conv threshold to 3.16228e-05
+tot grids = 33704
+PCM E_diel = -0.0104004332572084
+Solvent Energy = -0.0104004332572084
+init E= -76.3675799574463
+  HOMO = -0.291693616312738  LUMO = 0.0639361166934664  gap/eV = 9.67718
+PCM E_diel = -0.0103991212151615
+Solvent Energy = -0.0103991212151615
+cycle= 1 E= -76.367656834081  delta_E= -7.69e-05  |g|= 0.00012  |ddm|= 0.000378
+  HOMO = -0.291636571910128  LUMO = 0.0639540820126023  gap/eV = 9.67611
+PCM E_diel = -0.0103978831090637
+Solvent Energy = -0.0103978831090637
+cycle= 2 E= -76.3676568333057  delta_E= 7.75e-10  |g|= 0.000139  |ddm|= 0.000149
+  HOMO = -0.291665363667376  LUMO = 0.0639464372809901  gap/eV = 9.67669
+PCM E_diel = -0.0103989650425678
+Solvent Energy = -0.0103989650425678
+cycle= 3 E= -76.3676568366555  delta_E= -3.35e-09  |g|= 1.55e-05  |ddm|= 8.84e-05
+  HOMO = -0.291663760069605  LUMO = 0.063946014998244  gap/eV = 9.67663
+PCM E_diel = -0.0103987600796041
+Solvent Energy = -0.0103987600796041
+cycle= 4 E= -76.3676568366967  delta_E= -4.11e-11  |g|= 8.91e-07  |ddm|= 9.51e-06
+  HOMO = -0.291664176926512  LUMO = 0.0639458971808673  gap/eV = 9.67664
+PCM E_diel = -0.0103987743243693
+Solvent Energy = -0.0103987743243693
+Extra cycle  E= -76.3676568366967  delta_E=    0  |g|= 1.1e-06  |ddm|= 1.15e-06
+converged SCF energy = -76.3676568366967
+
+
+******** <class 'pyscf.grad.rhf.PCMGradients_Scanner'> for <class 'pyscf.scf.hf.PCMRKS_Scanner'> ********
+unit = Eh/Bohr
+max_memory 2000 MB (current use 186 MB)
+grid_response = False
+--------------- PCMRKS_Scanner (+PCM) gradients ---------------
+         x                y                z
+0 O    -0.0000000000     0.0000000000     0.0000069025
+1 H    -0.0000000000     0.0000062389     0.0000001115
+2 H     0.0000000000    -0.0000062389     0.0000001115
+----------------------------------------------
+cycle 4: E = -76.3676568367  dE = -3.55504e-08  norm(grad) = 1.12035e-05
+@@AZIMUTH {"kind": "step", "cycle": 4, "energy": -76.36765683669665, "atoms": [["O", 1.3012957723017234e-14, -3.4113121105896876e-14, 0.13108319635917726], ["H", 3.709626034165647e-15, 0.7546274216658457, -0.4764301162807969], ["H", 3.1672038003002444e-15, -0.754627421665842, -0.47643011628088383]]}
+Step    3 : Displace = [92m1.855e-04[0m/[92m2.201e-04[0m (rms/max) Trust = 2.000e-01 ([92m+[0m) Grad = [92m6.468e-06[0m/[92m6.903e-06[0m (rms/max) E (change) = -76.3676568367 ([92m-3.555e-08[0m) Quality = [0m0.943[0m
+Hessian Eigenvalues: 4.99911e-02 5.00000e-02 5.00000e-02 ... 1.52381e-01 5.05481e-01 5.60557e-01
+Converged! =D
+
+    #==========================================================================#
+    #| If this code has benefited your research, please support us by citing: |#
+    #|                                                                        |#
+    #| Wang, L.-P.; Song, C.C. (2016) "Geometry optimization made simple with |#
+    #| translation and rotation coordinates", J. Chem, Phys. 144, 214108.     |#
+    #| http://dx.doi.org/10.1063/1.4952956                                    |#
+    #==========================================================================#
+    Time elapsed since start of run_optimizer: 2.064 seconds
+@@AZIMUTH {"kind": "optimized", "converged": true, "atoms": [["O", 1.3012957723017234e-14, -3.4113121105896876e-14, 0.13108319635917726], ["H", 3.709626034165647e-15, 0.7546274216658457, -0.4764301162807969], ["H", 3.1672038003002444e-15, -0.754627421665842, -0.47643011628088383]]}
+
+
+******** <class 'pyscf.solvent._attach_solvent.PCMRKS'> ********
+method = PCMRKS
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp1x_sgpi6
+max_memory 2000 MB (current use 135 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+small_rho_cutoff = 0
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+tot grids = 33704
+PCM E_diel = -0.000155143000839898
+Solvent Energy = -0.000155143000839898
+init E= -76.2783799149822
+  HOMO = -0.420856283771223  LUMO = 0.00981633121250125  gap/eV = 11.71920
+PCM E_diel = -0.0185902865287093
+Solvent Energy = -0.0185902865287093
+cycle= 1 E= -76.284922540724  delta_E= -0.00654  |g|= 0.678  |ddm|= 1.39
+  HOMO = -0.133118185184066  LUMO = 0.0987845145591919  gap/eV = 6.31039
+PCM E_diel = -0.00365180874102273
+Solvent Energy = -0.00365180874102273
+cycle= 2 E= -76.2144527636079  delta_E= 0.0705  |g|= 0.919  |ddm|= 0.971
+  HOMO = -0.296076344444159  LUMO = 0.0611653331448183  gap/eV = 9.72104
+PCM E_diel = -0.010377374125223
+Solvent Energy = -0.010377374125223
+cycle= 3 E= -76.3675792545402  delta_E= -0.153  |g|= 0.0209  |ddm|= 0.581
+  HOMO = -0.291424230085693  LUMO = 0.0640979682422538  gap/eV = 9.67425
+PCM E_diel = -0.0104212623469272
+Solvent Energy = -0.0104212623469272
+cycle= 4 E= -76.3676558075377  delta_E= -7.66e-05  |g|= 0.00248  |ddm|= 0.0114
+  HOMO = -0.291568723156531  LUMO = 0.0639744795285826  gap/eV = 9.67482
+PCM E_diel = -0.010396495595151
+Solvent Energy = -0.010396495595151
+cycle= 5 E= -76.3676568168576  delta_E= -1.01e-06  |g|= 0.000329  |ddm|= 0.00146
+  HOMO = -0.29166310073192  LUMO = 0.0639460088960555  gap/eV = 9.67662
+PCM E_diel = -0.0103986989506083
+Solvent Energy = -0.0103986989506083
+cycle= 6 E= -76.3676568366837  delta_E= -1.98e-08  |g|= 5.32e-06  |ddm|= 0.00022
+  HOMO = -0.291664060843301  LUMO = 0.0639459248545098  gap/eV = 9.67664
+PCM E_diel = -0.0103987624369788
+Solvent Energy = -0.0103987624369788
+cycle= 7 E= -76.3676568366968  delta_E= -1.31e-11  |g|= 5.88e-07  |ddm|= 8.62e-06
+  HOMO = -0.291663889375653  LUMO = 0.063945948860868  gap/eV = 9.67664
+PCM E_diel = -0.0103987588295345
+Solvent Energy = -0.0103987588295345
+Extra cycle  E= -76.3676568366967  delta_E= 7.11e-14  |g|= 5.56e-07  |ddm|= 8.07e-07
+converged SCF energy = -76.3676568366967
+@@AZIMUTH {"kind": "energy", "method": "B3LYP", "energy": -76.36765683669668, "scf": -76.36765683669668, "atoms": [["O", 1.3012957723017234e-14, -3.4113121105896876e-14, 0.13108319635917726], ["H", 3.709626034165647e-15, 0.7546274216658457, -0.4764301162807969], ["H", 3.1672038003002444e-15, -0.754627421665842, -0.47643011628088383]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.3570994606364639, 0.1785497303182183, 0.17854973031823496]}
+@@AZIMUTH {"kind": "dipole", "au": [-1.3019137062291917e-14, 4.8405723873656825e-14, -0.8976560069349545]}
+
+WARN: Krylov solver reached subspace convergence but true residual |aop(x)+x-b| = 3.088e-04 exceeds tolerance 3.0e-08. Falling back to per-root solve.
+
+harmonic_analysis: Hessian symmetrized, max |H - H^T| = 7.18e-11 Eh/bohr^2
+New geometry
+   1 O      0.000000000000   0.000000000000   0.131792360421 AA    0.000000000000   0.000000000001   0.249051466505 Bohr
+   2 H      0.000000000000   0.750166879143  -0.482058050712 AA    0.000000000000   1.417609949301  -0.910957691987 Bohr
+   3 H      0.000000000000  -0.750166879149  -0.482058050716 AA    0.000000000000  -1.417609949311  -0.910957691996 Bohr
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+tot grids = 33704
+PCM E_diel = -0.0104615736654119
+PCM E_diel = -0.010457684825384
+PCM E_diel = -0.0104504760429921
+PCM E_diel = -0.01044825324718
+PCM E_diel = -0.0104498749052043
+PCM E_diel = -0.0104495058072516
+PCM E_diel = -0.0104495153130822
+New geometry
+   1 O      0.000000000000  -0.000000000000   0.130374032298 AA    0.000000000000  -0.000000000001   0.246371214798 Bohr
+   2 H      0.000000000000   0.759087964188  -0.470802181850 AA    0.000000000000   1.434468356770  -0.889687182544 Bohr
+   3 H      0.000000000000  -0.759087964183  -0.470802181845 AA    0.000000000000  -1.434468356759  -0.889687182536 Bohr
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+tot grids = 33704
+PCM E_diel = -0.0103386100899006
+PCM E_diel = -0.0103436372742801
+PCM E_diel = -0.0103465817424749
+PCM E_diel = -0.0103524030618616
+PCM E_diel = -0.0103496106386057
+PCM E_diel = -0.0103498762920505
+PCM E_diel = -0.0103498706754579
+New geometry
+   1 O      0.000000000000   0.000000000000   0.130553515037 AA    0.000000000000   0.000000000001   0.246710388019 Bohr
+   2 H      0.000000000000   0.748655422431  -0.472226559000 AA    0.000000000000   1.414753710064  -0.892378865255 Bohr
+   3 H      0.000000000000  -0.748655422437  -0.472226559005 AA    0.000000000000  -1.414753710077  -0.892378865265 Bohr
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+tot grids = 33704
+PCM E_diel = -0.0102160534895985
+PCM E_diel = -0.0102879212494537
+PCM E_diel = -0.010401339160743
+PCM E_diel = -0.010325703740531
+PCM E_diel = -0.0103350674426632
+PCM E_diel = -0.0103349664572892
+PCM E_diel = -0.0103350022041686
+PCM E_diel = -0.0103350062351709
+New geometry
+   1 O      0.000000000000  -0.000000000000   0.131612877681 AA    0.000000000000  -0.000000000001   0.248712293284 Bohr
+   2 H      0.000000000000   0.760599420901  -0.480633673562 AA    0.000000000000   1.437324596006  -0.908266009276 Bohr
+   3 H      0.000000000000  -0.760599420894  -0.480633673557 AA    0.000000000000  -1.437324595993  -0.908266009266 Bohr
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+tot grids = 33704
+PCM E_diel = -0.0106053509172097
+PCM E_diel = -0.0105147010036873
+PCM E_diel = -0.0103868882404876
+PCM E_diel = -0.0104713688965692
+PCM E_diel = -0.0104616726498529
+PCM E_diel = -0.0104617945029108
+PCM E_diel = -0.010461761908996
+PCM E_diel = -0.0104617573861544
+New geometry
+   1 O      0.000000000000   0.000705168228   0.131083196359 AA    0.000000000000   0.001332574822   0.247711340651 Bohr
+   2 H      0.000000000000   0.749031198221  -0.471924872833 AA    0.000000000000   1.415463823393  -0.891808761025 Bohr
+   3 H      0.000000000000  -0.760223645122  -0.480935359728 AA    0.000000000000  -1.436614482699  -0.908836113505 Bohr
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+tot grids = 33704
+PCM E_diel = -0.0104013258270665
+PCM E_diel = -0.0103993809126199
+PCM E_diel = -0.0103987258744739
+PCM E_diel = -0.0103998236788722
+PCM E_diel = -0.0103986081262412
+PCM E_diel = -0.0103992503083167
+PCM E_diel = -0.0103992400953866
+PCM E_diel = -0.0103992404237854
+New geometry
+   1 O      0.000000000000  -0.000705168228   0.131083196359 AA    0.000000000000  -0.001332574822   0.247711340651 Bohr
+   2 H      0.000000000000   0.760223645110  -0.480935359728 AA    0.000000000000   1.436614482677  -0.908836113505 Bohr
+   3 H      0.000000000000  -0.749031198210  -0.471924872834 AA    0.000000000000  -1.415463823371  -0.891808761026 Bohr
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf42421a9e8c0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf42421a9d2d0>
+******** <class 'pyscf.solvent.pcm.PCM'> (In testing) ********
+
+WARN: PCM is an experimental feature. It is still in testing.
+Features and APIs may be changed in the future.
+
+lebedev_order = 29 (302 grids per sphere)
+eps = 78.36
+eps_optical = None
+frozen = False
+tot grids = 33704
+PCM E_diel = -0.0104013258268902
+PCM E_diel = -0.0103993809125374
+PCM E_diel = -0.0103987258745324
+PCM E_diel = -0.0103998236787675
+PCM E_diel = -0.0103986081262461
+PCM E_diel = -0.0103992503082886
+PCM E_diel = -0.0103992400953581
+PCM E_diel = -0.0103992404237562
+@@AZIMUTH {"kind": "frequencies", "atoms": [["O", 1.3012957723017234e-14, -3.4113121105896876e-14, 0.13108319635917726], ["H", 3.709626034165647e-15, 0.7546274216658457, -0.4764301162807969], ["H", 3.1672038003002444e-15, -0.754627421665842, -0.47643011628088383]], "modes": [{"frequency": 1622.0134504824587, "ir": 90.42758864363093, "vector": [[1.04639977108969e-15, 3.193072703786032e-11, 0.06700629266673025], [-8.507803905389412e-15, -0.42146018672413776, -0.531762736093128], [-8.075531038110254e-15, 0.42146018621733045, -0.5317627365011355]]}, {"frequency": 3775.5077378453566, "ir": 21.996401085549877, "vector": [[-7.720805392996039e-16, 4.0264424782779043e-11, -0.050047631610632984], [5.836616481943385e-15, -0.564272148535096, 0.39717860052431475], [6.3965457266778726e-15, 0.5642721478960191, 0.39717860000992844]]}, {"frequency": 3851.5601250435097, "ir": 71.41569769103316, "vector": [[4.0916527955863425e-17, 0.06662874110929205, -1.8697961936837686e-12], [6.232676675225945e-15, -0.5287664820996919, 0.4256838119999884], [-6.911127285754691e-15, -0.5287664831855899, -0.42568381197031063]]}]}
+@@AZIMUTH {"kind": "done"}
+Azimuth: the PySCF job took 8.3 s

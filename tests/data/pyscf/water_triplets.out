@@ -1,0 +1,92 @@
+@@AZIMUTH {"kind": "start", "program": "PySCF", "version": "2.15.1", "method": "B3LYP", "basis": "def2-svp", "charge": 0, "multiplicity": 1}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+
+
+******** <class 'pyscf.dft.rks.RKS'> ********
+method = RKS
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp5ds6rc0p
+max_memory 2000 MB (current use 98 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf9b88353f640>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf9b88353e050>
+small_rho_cutoff = 0
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+tot grids = 33704
+init E= -76.291076381352
+  HOMO = -0.431682853535623  LUMO = 0.00364708358997223  gap/eV = 11.84593
+cycle= 1 E= -76.2673523473048  delta_E= 0.0237  |g|= 0.702  |ddm|=  1.4
+  HOMO = -0.124764000550216  LUMO = 0.0763630011769685  gap/eV = 5.47294
+cycle= 2 E= -76.1826779739119  delta_E= 0.0847  |g|= 0.975  |ddm|= 1.08
+  HOMO = -0.297562169641313  LUMO = 0.0433292080651952  gap/eV = 9.27613
+cycle= 3 E= -76.35801915174  delta_E= -0.175  |g|= 0.024  |ddm|= 0.665
+  HOMO = -0.291481475385077  LUMO = 0.0474631718402549  gap/eV = 9.22315
+cycle= 4 E= -76.3581228769534  delta_E= -0.000104  |g|= 0.0037  |ddm|= 0.0144
+  HOMO = -0.291790348075014  LUMO = 0.0471671877767519  gap/eV = 9.22350
+cycle= 5 E= -76.3581250882458  delta_E= -2.21e-06  |g|= 0.000425  |ddm|= 0.00208
+  HOMO = -0.291924903462384  LUMO = 0.0471438504639616  gap/eV = 9.22653
+cycle= 6 E= -76.3581251230299  delta_E= -3.48e-08  |g|= 8.17e-06  |ddm|= 0.000309
+  HOMO = -0.291925380316178  LUMO = 0.0471428367601625  gap/eV = 9.22652
+cycle= 7 E= -76.3581251230619  delta_E= -3.2e-11  |g|= 1.15e-06  |ddm|= 1.54e-05
+  HOMO = -0.291925022854831  LUMO = 0.047143016829553  gap/eV = 9.22651
+Extra cycle  E= -76.3581251230623  delta_E= -3.41e-13  |g|= 8.74e-07  |ddm|= 1.66e-06
+converged SCF energy = -76.3581251230623
+@@AZIMUTH {"kind": "energy", "method": "B3LYP", "energy": -76.35812512306228, "scf": -76.35812512306228, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.28966251457009484, 0.14483125728503865, 0.1448312572850512]}
+@@AZIMUTH {"kind": "dipole", "au": [5.000080225368901e-16, -9.103828801926284e-15, -0.779488358781771]}
+
+
+******** <class 'pyscf.tdscf.rks.TDA'> for <class 'pyscf.dft.rks.RKS'> ********
+nstates = 3 singlet
+deg_eia_thresh = 1.000e-03
+wfnsym = None
+conv_tol = 1e-05
+eigh lindep = 1e-12
+eigh level_shift = 0
+eigh max_cycle = 100
+chkfile = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp5ds6rc0p
+max_memory 2000 MB (current use 144 MB)
+
+
+Excitation energies (eV)
+[7.63063531 9.53743547 9.93313666]
+
+
+******** <class 'pyscf.tdscf.rks.TDA'> for <class 'pyscf.dft.rks.RKS'> ********
+nstates = 3 triplet
+deg_eia_thresh = 1.000e-03
+wfnsym = None
+conv_tol = 1e-05
+eigh lindep = 1e-12
+eigh level_shift = 0
+eigh max_cycle = 100
+chkfile = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp5ds6rc0p
+max_memory 2000 MB (current use 112 MB)
+
+
+Excitation energies (eV)
+[6.95826901 8.9770037  9.07311635]
+@@AZIMUTH {"kind": "excitations", "states": [{"energy_ev": 7.6306353711423505, "fosc": 0.018015514813795087, "multiplicity": 1}, {"energy_ev": 9.53743554717468, "fosc": 1.7022260413251543e-28, "multiplicity": 1}, {"energy_ev": 9.933136741593158, "fosc": 0.08539216915310827, "multiplicity": 1}, {"energy_ev": 6.958269068706907, "fosc": 0.0, "multiplicity": 3}, {"energy_ev": 8.977003774725262, "fosc": 0.0, "multiplicity": 3}, {"energy_ev": 9.073116420407512, "fosc": 0.0, "multiplicity": 3}]}
+@@AZIMUTH {"kind": "done"}
+Azimuth: the PySCF job took 1.6 s

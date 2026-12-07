@@ -1,0 +1,166 @@
+@@AZIMUTH {"kind": "start", "program": "PySCF", "version": "2.15.1", "method": "NEVPT2", "basis": "cc-pvdz", "charge": 0, "multiplicity": 1}
+@@AZIMUTH {"kind": "geometry", "atoms": [["C", 0.0, 0.0, 0.6669999999999999], ["C", 0.0, 0.0, -0.6669999999999999], ["H", 0.0, 0.923, 1.238], ["H", 0.0, -0.923, 1.238], ["H", 0.0, 0.923, -1.238], ["H", 0.0, -0.923, -1.238]]}
+
+
+******** <class 'pyscf.scf.hf.RHF'> ********
+method = RHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpmuoav8_q
+max_memory 2000 MB (current use 94 MB)
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -78.1448800362875
+  HOMO = -0.284354911655145  LUMO = 0.0492780520853495  gap/eV = 9.07862
+cycle= 1 E= -78.0198434307655  delta_E= 0.125  |g|= 0.224  |ddm|=    2
+  HOMO = -0.388230459003138  LUMO = 0.152247500065473  gap/eV = 14.70715
+cycle= 2 E= -78.0385519472145  delta_E= -0.0187  |g|= 0.0571  |ddm|= 0.218
+  HOMO = -0.369825653172609  LUMO = 0.171514717071497  gap/eV = 14.73062
+cycle= 3 E= -78.0398899025821  delta_E= -0.00134  |g|= 0.0107  |ddm|= 0.0737
+  HOMO = -0.374886906998063  LUMO = 0.167294940079896  gap/eV = 14.75352
+cycle= 4 E= -78.039927514956  delta_E= -3.76e-05  |g|= 0.00203  |ddm|= 0.0121
+  HOMO = -0.374020523198242  LUMO = 0.167797219247347  gap/eV = 14.74361
+cycle= 5 E= -78.0399293433454  delta_E= -1.83e-06  |g|= 0.000388  |ddm|= 0.0025
+  HOMO = -0.373991380597592  LUMO = 0.167793571543196  gap/eV = 14.74272
+cycle= 6 E= -78.0399294346141  delta_E= -9.13e-08  |g|= 6.96e-05  |ddm|= 0.000661
+  HOMO = -0.373967456025454  LUMO = 0.167801379703933  gap/eV = 14.74228
+cycle= 7 E= -78.0399294377684  delta_E= -3.15e-09  |g|= 5.04e-06  |ddm|= 0.000124
+  HOMO = -0.373966932847231  LUMO = 0.167801154319486  gap/eV = 14.74226
+cycle= 8 E= -78.0399294377826  delta_E= -1.43e-11  |g|= 5.1e-07  |ddm|= 9.94e-06
+  HOMO = -0.373966842111674  LUMO = 0.167801240413187  gap/eV = 14.74226
+Extra cycle  E= -78.0399294377827  delta_E= -8.53e-14  |g|= 1.59e-07  |ddm|= 7.94e-07
+converged SCF energy = -78.0399294377827
+
+******** <class 'pyscf.mcscf.mc1step.CASSCF'> ********
+CAS (1e+1e, 2o), ncore = 7, nvir = 39
+max_cycle_macro = 50
+max_cycle_micro = 4
+conv_tol = 1e-07
+conv_tol_grad = None
+orbital rotation max_stepsize = 0.02
+orbital rotation threshold for CI restart = 0.01
+augmented hessian ah_max_cycle = 30
+augmented hessian ah_conv_tol = 1e-12
+augmented hessian ah_linear dependence = 1e-14
+augmented hessian ah_level shift = 1e-08
+augmented hessian ah_start_tol = 2.5
+augmented hessian ah_start_cycle = 3
+augmented hessian ah_grad_trust_region = 3
+kf_trust_region = 3
+kf_interval = 4
+ci_response_space = 4
+ci_grad_trust_region = 3
+with_dep4 0
+natorb = False
+canonicalization = True
+sorting_mo_energy = False
+ao2mo_level = 2
+chkfile = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpmuoav8_q
+max_memory 2000 MB (current use 119 MB)
+internal_rotation = False
+******** <class 'pyscf.fci.direct_spin1.FCISolver'> ********
+max. cycles = 50
+conv_tol = 1e-08
+davidson only = False
+linear dependence = 1e-12
+level shift = 0.001
+max iter space = 12
+max_memory 2000 MB
+nroots = 1
+pspace_size = 400
+spin = None
+CASCI E = -78.0579996947350  S^2 = 0.0000000
+Set conv_tol_grad to 0.000316228
+macro iter   1 ( 21 JK    4 micro), CASSCF E = -78.0678427647609  dE = -9.84307003e-03  S^2 = 0.0000000
+               |grad[o]|=0.0342  |grad[c]|=0.00948  |ddm|=0.0391  |maxRot[o]|=0.314
+macro iter   2 (  7 JK    3 micro), CASSCF E = -78.0678635450647  dE = -2.07803037e-05  S^2 = 0.0000000
+               |grad[o]|=0.00605  |grad[c]|=1.87e-05  |ddm|=0.000624  |maxRot[o]|=0.00482
+macro iter   3 (  1 JK    1 micro), CASSCF E = -78.0678635450647  dE =  0.00000000e+00  S^2 = 0.0000000
+               |grad[o]|=3.69e-06  |grad[c]|=2.29e-07  |ddm|=    0  |maxRot[o]|=    0
+1-step CASSCF converged in   3 macro ( 29 JK   8 micro) steps
+CASSCF canonicalization
+Density matrix diagonal elements [1.91312904 0.08687096]
+CASSCF energy = -78.0678635450647
+CASCI E = -78.0678635450647  E(CI) = -1.22902860396968  S^2 = 0.0000000
+@@AZIMUTH {"kind": "cas", "energy": -78.06786354506465, "occupations": [1.9131290422764542, 0.08687095772354628]}
+
+******** <class 'pyscf.mrpt.nevpt2.NEVPT'> ********
+NEVPT2 (1e+1e, 2o), ncore = 7, nvir = 39
+root = 0
+Natural occ [1.91312904 0.08687096]
+Natural orbital (expansion on meta-Lowdin AOs) in CAS space
+               #1        #2       
+0 C 1s           0.00000  -0.00000
+0 C 2s           0.00000   0.00000
+0 C 3s           0.00000   0.00000
+0 C 2px          0.70551   0.70642
+0 C 2py         -0.00000  -0.00000
+0 C 2pz         -0.00000  -0.00000
+0 C 3px          0.03651   0.02378
+0 C 3py          0.00000  -0.00000
+0 C 3pz         -0.00000  -0.00000
+0 C 3dxy        -0.00000   0.00000
+0 C 3dyz         0.00000  -0.00000
+0 C 3dz^2       -0.00000  -0.00000
+0 C 3dxz        -0.02707   0.00824
+0 C 3dx2-y2     -0.00000   0.00000
+1 C 1s           0.00000  -0.00000
+1 C 2s           0.00000  -0.00000
+1 C 3s          -0.00000  -0.00000
+1 C 2px          0.70551  -0.70642
+1 C 2py         -0.00000  -0.00000
+1 C 2pz          0.00000  -0.00000
+1 C 3px          0.03651  -0.02378
+1 C 3py         -0.00000   0.00000
+1 C 3pz         -0.00000  -0.00000
+1 C 3dxy        -0.00000   0.00000
+1 C 3dyz         0.00000  -0.00000
+1 C 3dz^2       -0.00000   0.00000
+1 C 3dxz         0.02707   0.00824
+1 C 3dx2-y2      0.00000   0.00000
+2 H 1s          -0.00000   0.00000
+2 H 2s          -0.00000   0.00000
+2 H 2px          0.00972   0.01300
+2 H 2py          0.00000   0.00000
+2 H 2pz          0.00000   0.00000
+3 H 1s           0.00000  -0.00000
+3 H 2s           0.00000  -0.00000
+3 H 2px          0.00972   0.01300
+3 H 2py          0.00000  -0.00000
+3 H 2pz         -0.00000  -0.00000
+4 H 1s           0.00000   0.00000
+4 H 2s           0.00000   0.00000
+4 H 2px          0.00972  -0.01300
+4 H 2py         -0.00000   0.00000
+4 H 2pz          0.00000  -0.00000
+5 H 1s          -0.00000  -0.00000
+5 H 2s          -0.00000  -0.00000
+5 H 2px          0.00972  -0.01300
+5 H 2py         -0.00000   0.00000
+5 H 2pz         -0.00000   0.00000
+<CAS-nat-orb|mo-hf>  8      8        0.99977517
+<CAS-nat-orb|mo-hf>  9      9        0.94602282
+Sr    (-1)',   E = -0.00000000000009
+Si    (+1)',   E = -0.00000000000000
+Sijrs (0)  ,   E = -0.16081434527143
+Sijr  (+1) ,   E = -0.00828435358250
+Srsi  (-1) ,   E = -0.04830529044372
+Srs   (-2) ,   E = -0.00463369625297
+Sij   (+2) ,   E = -0.00098840568246
+Sir   (0)' ,   E = -0.03335057144399
+Nevpt2 Energy = -0.256376662677147
+@@AZIMUTH {"kind": "energy", "method": "NEVPT2", "energy": -78.3242402077418, "scf": -78.03992943778273, "atoms": [["C", 0.0, 0.0, 0.6669999999999999], ["C", 0.0, 0.0, -0.6669999999999999], ["H", 0.0, 0.923, 1.238], ["H", 0.0, -0.923, 1.238], ["H", 0.0, 0.923, -1.238], ["H", 0.0, -0.923, -1.238]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.09877451572134088, -0.09877451572130713, 0.0493872578606801, 0.04938725786064391, 0.04938725786064635, 0.04938725786067133]}
+@@AZIMUTH {"kind": "dipole", "au": [-3.0258769294318138e-15, -8.659739592076221e-15, 1.1731204353651735e-14]}
+@@AZIMUTH {"kind": "done"}
+Azimuth: the PySCF job took 0.4 s

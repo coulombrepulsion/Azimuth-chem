@@ -1,0 +1,73 @@
+@@AZIMUTH {"kind": "start", "program": "PySCF", "version": "2.15.1", "method": "CCSD(T)", "basis": "cc-pvdz", "charge": 0, "multiplicity": 1}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+
+
+******** <class 'pyscf.scf.hf.RHF'> ********
+method = RHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpu4x5cvdg
+max_memory 2000 MB (current use 95 MB)
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+init E= -75.8576785725046
+  HOMO = -0.476990357712252  LUMO = 0.100781826414594  gap/eV = 15.72198
+cycle= 1 E= -75.9878861781425  delta_E= -0.13  |g|= 0.448  |ddm|= 1.31
+  HOMO = -0.412738457431339  LUMO = 0.186626141868512  gap/eV = 16.30954
+cycle= 2 E= -76.0177632848095  delta_E= -0.0299  |g|= 0.228  |ddm|= 0.37
+  HOMO = -0.498228786434525  LUMO = 0.18096089683246  gap/eV = 18.48169
+cycle= 3 E= -76.0266110823308  delta_E= -0.00885  |g|= 0.0245  |ddm|= 0.13
+  HOMO = -0.49122143702858  LUMO = 0.185718178860946  gap/eV = 18.42047
+cycle= 4 E= -76.0267792992479  delta_E= -0.000168  |g|= 0.00586  |ddm|= 0.0181
+  HOMO = -0.492735803109275  LUMO = 0.185648548099246  gap/eV = 18.45978
+cycle= 5 E= -76.026793155325  delta_E= -1.39e-05  |g|= 0.000974  |ddm|= 0.00643
+  HOMO = -0.493089252650079  LUMO = 0.185566102248607  gap/eV = 18.46715
+cycle= 6 E= -76.0267936327037  delta_E= -4.77e-07  |g|= 0.000149  |ddm|= 0.00137
+  HOMO = -0.493144466563398  LUMO = 0.185559748041227  gap/eV = 18.46848
+cycle= 7 E= -76.0267936448145  delta_E= -1.21e-08  |g|= 1.62e-05  |ddm|= 0.000263
+  HOMO = -0.493143370015594  LUMO = 0.185558980679919  gap/eV = 18.46843
+cycle= 8 E= -76.0267936449651  delta_E= -1.51e-10  |g|= 3.83e-06  |ddm|= 2.63e-05
+  HOMO = -0.493142382299252  LUMO = 0.185559017913413  gap/eV = 18.46841
+Extra cycle  E= -76.0267936449739  delta_E= -8.78e-12  |g|= 1.67e-06  |ddm|= 5.37e-06
+converged SCF energy = -76.0267936449739
+
+******** <class 'pyscf.cc.ccsd.CCSD'> ********
+CC2 = 0
+CCSD nocc = 5, nmo = 24
+max_cycle = 50
+direct = 0
+conv_tol = 1e-07
+conv_tol_normt = 1e-05
+diis_space = 6
+diis_start_cycle = 0
+diis_start_energy_diff = 1e+09
+max_memory 2000 MB (current use 114 MB)
+Init t2, MP2 energy = -76.2307620011656  E_corr(MP2) -0.203968356191717
+Init E_corr(CCSD) = -0.203968356193012
+cycle = 1  E_corr(CCSD) = -0.208924288033699  dE = -0.00495593184  norm(t1,t2) = 0.0214845
+cycle = 2  E_corr(CCSD) = -0.212124854061484  dE = -0.00320056603  norm(t1,t2) = 0.00746873
+cycle = 3  E_corr(CCSD) = -0.213178304421347  dE = -0.00105345036  norm(t1,t2) = 0.00283156
+cycle = 4  E_corr(CCSD) = -0.213311901675925  dE = -0.000133597255  norm(t1,t2) = 0.000523453
+cycle = 5  E_corr(CCSD) = -0.213294803423536  dE = 1.70982524e-05  norm(t1,t2) = 0.000177953
+cycle = 6  E_corr(CCSD) = -0.213291268309426  dE = 3.53511411e-06  norm(t1,t2) = 5.06436e-05
+cycle = 7  E_corr(CCSD) = -0.213292860210464  dE = -1.59190104e-06  norm(t1,t2) = 1.56357e-05
+cycle = 8  E_corr(CCSD) = -0.213292270878591  dE = 5.89331874e-07  norm(t1,t2) = 2.94867e-06
+cycle = 9  E_corr(CCSD) = -0.213292260083152  dE = 1.07954384e-08  norm(t1,t2) = 7.93688e-07
+CCSD converged
+E(CCSD) = -76.24008590505707  E_corr = -0.2132922600831525
+CCSD(T) correction = -0.00305623252366069
+@@AZIMUTH {"kind": "energy", "method": "CCSD(T)", "energy": -76.24314213758073, "scf": -76.02679364497392, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.30556071566481435, 0.15278035783240562, 0.15278035783239463]}
+@@AZIMUTH {"kind": "dipole", "au": [-2.2593043447549075e-16, 4.107825191113079e-15, -0.8090553290818118]}
+@@AZIMUTH {"kind": "done"}
+Azimuth: the PySCF job took 0.2 s

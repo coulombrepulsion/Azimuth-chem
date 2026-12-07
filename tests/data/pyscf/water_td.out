@@ -1,0 +1,76 @@
+@@AZIMUTH {"kind": "start", "program": "PySCF", "version": "2.15.1", "method": "B3LYP", "basis": "def2-svp", "charge": 0, "multiplicity": 1}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+
+
+******** <class 'pyscf.dft.rks.RKS'> ********
+method = RKS
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpd6wn7xgz
+max_memory 2000 MB (current use 97 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xf22e2ab4f640>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xf22e2ab4e050>
+small_rho_cutoff = 0
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+tot grids = 33704
+init E= -76.291076381352
+  HOMO = -0.431682853535623  LUMO = 0.00364708358997223  gap/eV = 11.84593
+cycle= 1 E= -76.2673523473048  delta_E= 0.0237  |g|= 0.702  |ddm|=  1.4
+  HOMO = -0.124764000550213  LUMO = 0.0763630011769654  gap/eV = 5.47294
+cycle= 2 E= -76.182677973912  delta_E= 0.0847  |g|= 0.975  |ddm|= 1.08
+  HOMO = -0.29756216964131  LUMO = 0.0433292080651926  gap/eV = 9.27613
+cycle= 3 E= -76.3580191517399  delta_E= -0.175  |g|= 0.024  |ddm|= 0.665
+  HOMO = -0.291481475385078  LUMO = 0.0474631718402518  gap/eV = 9.22315
+cycle= 4 E= -76.3581228769534  delta_E= -0.000104  |g|= 0.0037  |ddm|= 0.0144
+  HOMO = -0.291790348075012  LUMO = 0.0471671877767523  gap/eV = 9.22350
+cycle= 5 E= -76.3581250882457  delta_E= -2.21e-06  |g|= 0.000425  |ddm|= 0.00208
+  HOMO = -0.291924903462381  LUMO = 0.047143850463963  gap/eV = 9.22653
+cycle= 6 E= -76.35812512303  delta_E= -3.48e-08  |g|= 8.17e-06  |ddm|= 0.000309
+  HOMO = -0.291925380316177  LUMO = 0.0471428367601625  gap/eV = 9.22652
+cycle= 7 E= -76.3581251230619  delta_E= -3.19e-11  |g|= 1.15e-06  |ddm|= 1.54e-05
+  HOMO = -0.291925022854831  LUMO = 0.0471430168295512  gap/eV = 9.22651
+Extra cycle  E= -76.3581251230623  delta_E= -3.69e-13  |g|= 8.74e-07  |ddm|= 1.66e-06
+converged SCF energy = -76.3581251230623
+@@AZIMUTH {"kind": "energy", "method": "B3LYP", "energy": -76.3581251230623, "scf": -76.3581251230623, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.28966251457010905, 0.14483125728505952, 0.1448312572850453]}
+@@AZIMUTH {"kind": "dipole", "au": [2.9386708029183585e-16, 1.5543122344752192e-15, -0.7794883587817956]}
+
+
+******** <class 'pyscf.tdscf.rks.TDA'> for <class 'pyscf.dft.rks.RKS'> ********
+nstates = 5 singlet
+deg_eia_thresh = 1.000e-03
+wfnsym = None
+conv_tol = 1e-05
+eigh lindep = 1e-12
+eigh level_shift = 0
+eigh max_cycle = 100
+chkfile = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmpd6wn7xgz
+max_memory 2000 MB (current use 144 MB)
+
+
+Excitation energies (eV)
+[ 7.63063531  9.53743547  9.93313666 11.94666093 14.0309127 ]
+@@AZIMUTH {"kind": "excitations", "states": [{"energy_ev": 7.630635371142323, "fosc": 0.018015514857849718, "multiplicity": 1}, {"energy_ev": 9.537435547174837, "fosc": 1.425153615131841e-26, "multiplicity": 1}, {"energy_ev": 9.933136741593797, "fosc": 0.08539217663539458, "multiplicity": 1}, {"energy_ev": 11.946661028064312, "fosc": 0.06956634150792915, "multiplicity": 1}, {"energy_ev": 14.030912820548576, "fosc": 0.3006653737477376, "multiplicity": 1}]}
+@@AZIMUTH {"kind": "done"}
+Azimuth: the PySCF job took 1.1 s

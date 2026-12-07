@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.359.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.359.0 — A new program: PySCF
+
+Sextant now has PySCF — a free quantum chemistry program that Azimuth installs by itself on a Mac, Windows and Linux. It computes energies, optimizations, frequencies with the IR spectrum and UV-Vis by Hartree–Fock and DFT, and energies also by MP2, CCSD(T), CASSCF and NEVPT2. Its results open in Spectrum as those of the other programs.
+
 ## 0.358.0 — 7 December 2026
 
 ### Sextant

@@ -95,6 +95,12 @@ NWCHEM_PACKAGES = {'nwchem': 'nwchem'}
 # Psi4 (conda-forge 1.11: osx-arm64, osx-64, linux-64) — its own prefix with its own Python, so that its libraries never
 # meet those of the shared .tools/calc
 PSI4_PACKAGES = {'psi4': 'psi4'}
+# PySCF (0.359.0; conda-forge 2.15.1 for osx-arm64, linux-64, win-64 — checked 2026-12-07 in current_repodata.json): its
+# own prefix with its own Python; geomeTRIC for the optimizations, pyscf-dispersion for D3 and D4 (no win-64 build)
+PYSCF_PACKAGES = {'pyscf': 'pyscf'}
+PYSCF_EXTRAS = ('geometric', 'pyscf-dispersion')
+PYSCF_CHECK = ('from pyscf import gto, scf\n'
+               'print("Azimuth check: E(He) =", scf.RHF(gto.M(atom="He 0 0 0", basis="sto-3g", verbose=0)).kernel())\n')
 # the dispersion corrections of Psi4 are programs of their own (QCEngine): without them «b3lyp-d3bj» stopped with
 # «Program s-dftd3 is registered with QCEngine, but cannot be found» (Psi4 1.11, 2026-11-22)
 PSI4_EXTRAS = ('dftd3-python', 'dftd4-python>=3.5', 'gcp-correction')
@@ -212,6 +218,21 @@ def nwchem_program(root=None):
     return None
 
 
+def pyscf_prefix(root):
+    """The prefix of PySCF (its own Python, 0.359.0)."""
+    return Path(root) / '.tools' / 'pyscf'
+
+
+def pyscf_program(root=None, windows=None):
+    """The Python of the prefix of PySCF (of another version next to this one too), else None."""
+    windows = os.name == 'nt' if windows is None else windows
+    for base in ([root] if root else tool_roots()):
+        path = pyscf_prefix(base) / ('python.exe' if windows else 'bin/python')
+        if (path.is_file() if windows else _executable(path)):
+            return path
+    return None
+
+
 def psi4_prefix(root):
     """The prefix of Psi4 (its own Python)."""
     return Path(root) / '.tools' / 'psi4'
@@ -234,7 +255,7 @@ def cp2k_prefix(root):
 def places(root, packages):
     """The folders the packages go to, in their order and each once: Quantum ESPRESSO, NWChem, Psi4 and CP2K have
     prefixes of their own, the rest share .tools/calc."""
-    own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix}
+    own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -372,6 +393,12 @@ def command(tool, root, packages, windows=None, darwin=None):
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 NWCHEM_PACKAGES['nwchem']]
+    if list(packages) == ['pyscf']:  # PySCF into its own prefix (0.359.0)
+        target = pyscf_prefix(root)
+        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+        extras = tuple(p for p in PYSCF_EXTRAS if not (windows and p == 'pyscf-dispersion'))
+        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
+                PYSCF_PACKAGES['pyscf'], *extras]
     if list(packages) == ['psi4']:  # Psi4 into its own prefix
         target = psi4_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -508,7 +535,7 @@ SHARED_NAMES = {'openmpi': ('openmpi', 'msmpi'), 'xtb': ('xtb',), 'crest': ('cre
 
 
 def _own_prefixes():
-    return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix}
+    return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix}
 
 
 def _shared_installed(root, package):
@@ -637,7 +664,7 @@ def main(argv=None):
         if not packages:
             return 2
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
-               and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES]
+               and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -654,9 +681,10 @@ def main(argv=None):
     cp2k = 'cp2k' in packages
     nwchem = 'nwchem' in packages
     psi4 = 'psi4' in packages
-    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4')]
-    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K — each into its own prefix
-        return _separate(tool, root, qe, nwchem, cp2k, psi4)
+    pyscf = 'pyscf' in packages
+    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf')]
+    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF — each into its own prefix
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -711,12 +739,13 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf)
 
 
-def _separate(tool, root, qe, nwchem, cp2k, psi4=False):
+def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
-    for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (cp2k, install_cp2k)):
+    for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (pyscf, install_pyscf),
+                            (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)
             if code != 0:
@@ -758,6 +787,35 @@ def install_nwchem(tool, root):
         return 1
     print('[tools] NWChem: ' + line, flush=True)
     print('[tools] done: NWChem is in ' + str(nwchem_prefix(root)), flush=True)
+    return 0
+
+
+def install_pyscf(tool, root):
+    """PySCF into .tools/pyscf; checked by the RHF energy of a helium atom in STO-3G (PYSCF_CHECK): its Python and
+    libraries load and compute."""
+    argv_ = command(tool, root, ['pyscf'])
+    print('[tools] PySCF: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    program = pyscf_program(root)
+    if program is None:
+        print('[tools] ERROR: the Python of PySCF was not installed', flush=True)
+        return 1
+    try:
+        said = subprocess.run([str(program), '-c', PYSCF_CHECK], capture_output=True, text=True, timeout=300,
+                              env=dict(env, PYTHONNOUSERSITE='1'), encoding='utf-8', errors='replace')
+        text = said.stdout + said.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if 'Azimuth check' in s), '')
+    if not line:
+        print('[tools] ERROR: PySCF does not start: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print('[tools] PySCF: ' + line, flush=True)
+    print('[tools] done: PySCF is in ' + str(pyscf_prefix(root)), flush=True)
     return 0
 
 

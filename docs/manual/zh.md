@@ -60,6 +60,7 @@
 | MOPAC | 输入文件、运行、解读 | 已验证 |
 | NWChem | 输入文件、运行、解读 | 已验证 |
 | Psi4 | 输入文件、运行、解读 | 已验证 |
+| PySCF | Python 脚本、运行、进度、解读 | 已验证（PySCF 2.15.1；水的频率和红外与 ORCA 对照） |
 | Gaussian | 仅解读输出 | 不再用 Gaussian 运行计算（自 0.358.0 起） |
 | GAMESS (US) | 输入文件、运行、解读 | 输入文件未经运行验证 |
 | Quantum ESPRESSO | 晶体计算 | 运行已验证（macOS、Linux、服务器）；晶格参数、带隙和磁矩已在六种晶体（Si、MgO、SrTiO₃、TiO₂、石墨烯、NiO）上与文献对照 |
@@ -143,6 +144,7 @@
 | MS-MPI（Windows） | Microsoft 网站上的安装程序 `msmpisetup.exe`；“安装 MS-MPI…”按钮会打开该页面 |
 | Multiwfn | 随“Azimuth”安装程序附带（自 0.293.0 起）：程序使用自带的 Multiwfn，不在计算机上查找；可在“设置”中指定其他版本。从 GitHub 获取的代码副本——macOS：`brew install multiwfn`；Windows 和 Linux——从 sobereva.com/multiwfn 下载 noGUI 版本 |
 | CP2K | Linux 和 Windows——“安装计算程序…”（Windows 上为 MSYS2 构建，下载约 390 MB）；macOS——`brew install cp2k`；服务器上——cp2k 模块 |
+| PySCF | “安装计算程序…”（macOS、Linux、Windows；Windows 上没有 D3/D4 色散） |
 | GAMESS (US) | 在作者网站注册后免费；按其说明安装 |
 
 如果找不到 xtb、CREST 或 MOPAC，六分仪运行卡片中该程序旁会有“安装到程序文件夹…”按钮。“安装计算程序…”窗口会自动勾选尚未安装的 xtb 和 MOPAC，对已找到的程序则显示“已安装”。每个程序旁都有“?”按钮——说明这是什么程序以及从哪里安装（0.285.0）。ORCA 一行不安装任何东西：“打开 ORCA 网站”指向作者的论坛，注册后即可下载。对于大型程序（Quantum ESPRESSO、NWChem、Psi4），会标明下载大小和磁盘占用。程序从 conda-forge 安装：若计算机上已有 conda 则用它，否则用一个小型安装器 micromamba——无需管理员权限，也不修改终端设置。程序安装在程序文件夹内的隐藏文件夹 `.tools` 中（打包好的应用则安装在 Mac 的 `~/Library/Application Support/Azimuth` 和 Windows 的 `%LOCALAPPDATA%\Azimuth`）。
@@ -971,7 +973,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 ### 准备计算
 
 1. 在罗盘中构建或打开分子，然后点击“前往计算参数”（或进入六分仪：`Ctrl+4`）。
-2. **程序**——ORCA、Psi4、xtb、CREST、MOPAC、GAMESS (US) 或 NWChem。输入文件未经运行验证的程序标有“未验证”。自 0.358.0 起列表中没有 Gaussian：Azimuth 读取其输出文件，但不再用它运行计算。
+2. **程序**——ORCA、Psi4、PySCF、xtb、CREST、MOPAC、GAMESS (US) 或 NWChem。输入文件未经运行验证的程序标有“未验证”。自 0.358.0 起列表中没有 Gaussian：Azimuth 读取其输出文件，但不再用它运行计算。
 3. **标题**——输入文件的第一行，也是计算文件的名称。字段为空时，标题自动生成：分子式_方法_基组_溶剂，例如 `H2O_B3LYP_def2-SVP_water.inp`。也可以用俄文输入自己的标题——在文件名中会转写为拉丁字母。
 4. **任务**——能量、优化、频率、光谱等（见“计算任务”一节）。列表中只有所选程序支持的任务。选择任务时，六分仪会自动设置推荐的方法、基组、色散和设置（例如，计算频率前使用严格的优化收敛标准，NMR 使用精细网格）；底部的提示会说明设置了什么——一切都可以修改。
 5. **方法**和**基组**按类别选择：点击字段会打开类别列表（Hartree–Fock、MP2、GGA、meta-GGA、杂化、范围分离、双杂化、耦合簇；Pople、def2、cc、pcseg 基组）。列表中只有所选程序支持的项目。按钮的提示显示针对该分子和任务的推荐；“★ 推荐：…”一项会应用它。
@@ -1529,40 +1531,42 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 
 表：六分仪的分子任务
 
-| 任务 | ORCA | Psi4 | xtb | MOPAC | NWChem | GAMESS |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|
-| 能量 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 几何优化 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 优化 + 频率 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 频率与热化学 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| 过渡态 + 频率 | ✓ | ✓ | | ✓ | ✓ | ✓ |
-| UV-Vis 光谱（TD-DFT） | ✓ | ✓ | | | ✓ | ✓ |
-| NMR（屏蔽） | ✓ | | | | ✓ | |
-| 激发态优化 | ✓ | | | | | |
-| 弛豫势能面扫描 | ✓ | | ✓ | | | |
-| 反应路径（NEB-CI） | ✓ | | | | | |
-| 从过渡态出发的路径（IRC） | ✓ | | | | | |
-| Fukui 函数 | ✓ | | | | | |
-| 给体–受体键 CDA | ✓ | | | | | |
-| 含 BSSE 的相互作用能 | ✓ | | | | | |
+| 任务 | ORCA | Psi4 | PySCF | xtb | MOPAC | NWChem | GAMESS |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 能量 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 几何优化 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 优化 + 频率 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 频率与热化学 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 过渡态 + 频率 | ✓ | ✓ | | | ✓ | ✓ | ✓ |
+| UV-Vis 光谱（TD-DFT） | ✓ | ✓ | ✓ | | | ✓ | ✓ |
+| NMR（屏蔽） | ✓ | | | | | ✓ | |
+| 激发态优化 | ✓ | | | | | | |
+| 弛豫势能面扫描 | ✓ | | | ✓ | | | |
+| 反应路径（NEB-CI） | ✓ | | | | | | |
+| 从过渡态出发的路径（IRC） | ✓ | | | | | | |
+| Fukui 函数 | ✓ | | | | | | |
+| 给体–受体键 CDA | ✓ | | | | | | |
+| 含 BSSE 的相互作用能 | ✓ | | | | | | |
 
 CREST 只做一项任务——构象搜索（iMTD-GC，GFN2-xTB）。xtb 不需要方法、基组和内存设置（GFN2-xTB 本身就是方法）。MOPAC 使用半经验方法 PM7（默认）、PM6、PM6-D3H4、AM1、RM1、MNDO，不需要基组，溶剂模型为 COSMO。GAMESS 没有 def2 基组——请使用 cc-pVDZ、pcseg-1 或 Pople 基组。GAMESS 由其自带的 `rungms` 脚本启动，NWChem 由 `nwchem` 程序启动（多进程通过 mpirun）。
+
+六分仪以 Python 脚本运行 PySCF（0.359.0）：`.py` 文件开头是设置，旁边是输出 `.out` 和轨道 `.molden`。方法有 HF、DFT 泛函、MP2（能量和优化）、CCSD(T)、CASSCF 和 NEVPT2（仅能量）；溶剂为按介电常数的 C-PCM；优化由 geomeTRIC 完成，固定的原子、键、角和二面角都传给它。PySCF 本身不计算红外强度——脚本沿简正模数值求偶极矩导数得到（水与 ORCA 相差不到 1 km/mol）。PySCF 安装在单独的 `.tools/pyscf` 文件夹中，带自己的 Python；Windows 版没有 D3/D4 色散。
 
 表：各程序的任务设置
 
 | 设置 | 程序 |
 |---|---|
 | 过渡态搜索 | ORCA、Psi4、MOPAC |
-| 优化收敛标准 | ORCA、Psi4、xtb、GAMESS |
-| 优化循环上限 | ORCA、Psi4、xtb、GAMESS、NWChem |
+| 优化收敛标准 | ORCA、Psi4、PySCF、xtb、GAMESS |
+| 优化循环上限 | ORCA、Psi4、PySCF、xtb、GAMESS、NWChem |
 | 精确 Hessian | ORCA、Psi4、GAMESS |
 | 热化学温度 | ORCA、Psi4、MOPAC、GAMESS、NWChem |
 | 压力、数值频率 | ORCA、Psi4 |
 | 拉曼 | ORCA |
 | 耦合常数（NMR） | ORCA |
-| 激发态数目 | ORCA、Psi4、GAMESS、NWChem |
-| TDA 或完整 TD-DFT | ORCA、Psi4 |
-| 三重态 | ORCA、Psi4、NWChem |
+| 激发态数目 | ORCA、Psi4、PySCF、GAMESS、NWChem |
+| TDA 或完整 TD-DFT | ORCA、Psi4、PySCF |
+| 三重态 | ORCA、Psi4、PySCF、NWChem |
 | 自然跃迁轨道 | ORCA |
 | 波函数稳定性检查 | ORCA |
 | 第二个扫描坐标 | ORCA |

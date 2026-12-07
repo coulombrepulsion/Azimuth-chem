@@ -75,7 +75,7 @@ DOCKED_PICTURE = 220  # in Sextant the panel has room for a bigger Quill
 BADGES = {  # the mark of each program in Sextant — letters on a colour, not the logos of the programs
     'orca': ('Or', '#2f6db5'), 'psi4': ('Ψ4', '#2a8f84'), 'xtb': ('xtb', '#c27a22'),
     'crest': ('cr', '#8a6a3a'), 'mopac': ('MP', '#5a7d2a'),
-    'gamess': ('Ga', '#9a4a3a'), 'nwchem': ('NW', '#3a6a9a'),
+    'gamess': ('Ga', '#9a4a3a'), 'nwchem': ('NW', '#3a6a9a'), 'pyscf': ('Py', '#6a4ab0'),
 }
 SUBSCRIPTS = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
 

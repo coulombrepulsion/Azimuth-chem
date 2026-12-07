@@ -1,0 +1,61 @@
+@@AZIMUTH {"kind": "start", "program": "PySCF", "version": "2.15.1", "method": "B3LYP", "basis": "def2-svp", "charge": 0, "multiplicity": 1}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+
+
+******** <class 'pyscf.dft.rks.RKS'> ********
+method = RKS
+initial guess = minao
+damping factor = 0
+level_shift factor = 0
+DIIS = <class 'pyscf.scf.diis.CDIIS'>
+diis_start_cycle = 1
+diis_space = 8
+diis_damp = 0
+SCF conv_tol = 1e-09
+SCF conv_tol_grad = None
+SCF max_cycles = 200
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/tmp/tmp7_b8u0le
+max_memory 2000 MB (current use 98 MB)
+XC library pyscf.dft.libxc version 7.1.2
+    S. Lehtola, C. Steigemann, M. J. T. Oliveira, and M. A. L. Marques,  SoftwareX 7, 1–5 (2018)
+XC functionals = b3lyp
+    P. J. Stephens, F. J. Devlin, C. F. Chabalowski, and M. J. Frisch,  J. Phys. Chem. 98, 11623 (1994)
+radial grids: 
+    Treutler-Ahlrichs [JCP 102, 346 (1995); DOI:10.1063/1.469408] (M4) radial grids
+    
+becke partition: Becke, JCP 88, 2547 (1988); DOI:10.1063/1.454033
+pruning grids: <function nwchem_prune at 0xed5c794cf6d0>
+grids dens level: 3
+symmetrized grids: False
+atomic radii adjust function: <function treutler_atomic_radii_adjust at 0xed5c794ce0e0>
+small_rho_cutoff = 0
+Set gradient conv threshold to 3.16228e-05
+Initial guess from minao.
+tot grids = 33704
+Calc dispersion correction with DFTD3.
+Parameters: xc=b3lyp, version=d3bj, atm=False
+init E= -76.2916502557748
+  HOMO = -0.43168285353562  LUMO = 0.00364708358997134  gap/eV = 11.84593
+cycle= 1 E= -76.2679262217276  delta_E= 0.0237  |g|= 0.702  |ddm|=  1.4
+  HOMO = -0.124764000550212  LUMO = 0.0763630011769738  gap/eV = 5.47294
+cycle= 2 E= -76.1832518483347  delta_E= 0.0847  |g|= 0.975  |ddm|= 1.08
+  HOMO = -0.297562169641312  LUMO = 0.0433292080651948  gap/eV = 9.27613
+cycle= 3 E= -76.3585930261628  delta_E= -0.175  |g|= 0.024  |ddm|= 0.665
+  HOMO = -0.291481475385079  LUMO = 0.0474631718402545  gap/eV = 9.22315
+cycle= 4 E= -76.3586967513762  delta_E= -0.000104  |g|= 0.0037  |ddm|= 0.0144
+  HOMO = -0.291790348075012  LUMO = 0.0471671877767568  gap/eV = 9.22350
+cycle= 5 E= -76.3586989626686  delta_E= -2.21e-06  |g|= 0.000425  |ddm|= 0.00208
+  HOMO = -0.291924903462383  LUMO = 0.0471438504639625  gap/eV = 9.22653
+cycle= 6 E= -76.3586989974528  delta_E= -3.48e-08  |g|= 8.17e-06  |ddm|= 0.000309
+  HOMO = -0.291925380316173  LUMO = 0.0471428367601696  gap/eV = 9.22652
+cycle= 7 E= -76.3586989974847  delta_E= -3.19e-11  |g|= 1.15e-06  |ddm|= 1.54e-05
+  HOMO = -0.291925022854832  LUMO = 0.0471430168295561  gap/eV = 9.22651
+Extra cycle  E= -76.3586989974851  delta_E= -4.41e-13  |g|= 8.74e-07  |ddm|= 1.66e-06
+converged SCF energy = -76.3586989974851
+@@AZIMUTH {"kind": "energy", "method": "B3LYP", "energy": -76.35869899748509, "scf": -76.35869899748509, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.2896625145701073, 0.14483125728505142, 0.14483125728505175]}
+@@AZIMUTH {"kind": "dipole", "au": [6.944514750771488e-16, -9.2148511043888e-15, -0.7794883587817913]}
+@@AZIMUTH {"kind": "done"}
+Azimuth: the PySCF job took 0.2 s

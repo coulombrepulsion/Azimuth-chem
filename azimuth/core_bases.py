@@ -112,7 +112,7 @@ PROGRAM_COLUMN = {'orca': 1, 'gaussian': 2, 'psi4': 3, 'mopac': 4}  # MOPAC — 
 
 
 PROGRAM_TITLES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'mopac': 'MOPAC', 'gamess': 'GAMESS',
-                  'nwchem': 'NWChem'}
+                  'nwchem': 'NWChem', 'pyscf': 'PySCF'}
 
 
 # GAMESS (US) and NWChem — their own tables, not columns of the two above: a basis set of GAMESS covers other
@@ -162,7 +162,19 @@ NWCHEM_BASES = {
 }
 
 
-OWN_TABLES = {'gamess': (GAMESS_METHODS, GAMESS_BASES), 'nwchem': (NWCHEM_METHODS, NWCHEM_BASES)}
+# PySCF (0.359.0): the names of Libxc as PySCF 2.15 parses them (dft.libxc.parse_xc), checked 2026-12-07 on PySCF 2.15.1
+# — ωB97X-D3 and B2PLYP it does not take; the correlated methods are its modules on the SCF (modules/sextant/
+# pyscf_inputs.py); the basis sets of its library (gto.M, the same names lowercase; not pcSseg)
+PYSCF_METHODS = {
+    'HF': 'hf', 'MP2': 'mp2', 'BLYP': 'blyp', 'BP86': 'bp86', 'PBE': 'pbe', 'TPSS': 'tpss', 'r2SCAN': 'r2scan',
+    'B3LYP': 'b3lyp', 'PBE0': 'pbe0', 'TPSSh': 'tpssh', 'M06-2X': 'm062x', 'CAM-B3LYP': 'camb3lyp',
+    'ωB97X-V': 'wb97x-v', 'CCSD(T)': 'ccsd(t)', 'CASSCF': 'casscf', 'NEVPT2': 'nevpt2',
+}
+PYSCF_BASES = {key: row[3] for key, row in BASIS_TABLE.items() if row[3]}
+
+
+OWN_TABLES = {'gamess': (GAMESS_METHODS, GAMESS_BASES), 'nwchem': (NWCHEM_METHODS, NWCHEM_BASES),
+              'pyscf': (PYSCF_METHODS, PYSCF_BASES)}
 
 
 def program_names(kind, calculation):

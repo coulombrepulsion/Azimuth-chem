@@ -14,7 +14,7 @@ from modules.sextant import runner
 
 
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
-         'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K'}
+         'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'pyscf': 'PySCF'}
 
 
 def size_note(package):
@@ -50,14 +50,17 @@ def about(package, prefix):
         'qe': tr('Кристаллы: плоские волны и псевдопотенциалы, зоны, плотность состояний, фононы.'),
         'nwchem': tr('Молекулы и кристаллы: DFT, связанные кластеры, плоские волны.'),
         'psi4': tr('Молекулы: Хартри–Фок, DFT, MP2, связанные кластеры, SAPT.'),
+        'pyscf': tr('Молекулы: Хартри–Фок, DFT, MP2, CCSD(T), CASSCF и NEVPT2, TD-DFT — библиотека Python; расчёт '
+                    'идёт скриптом, который пишет Секстант. Работает на macOS, Linux и Windows.'),
         'cp2k': tr('Кристаллы и большие системы в точке Γ: DFT с гауссовыми базисами и GFN1-xTB.'),
         'orca': tr('ORCA не ставится отсюда: её лицензия разрешает скачивать программу только с форума авторов, '
                    'после регистрации (для учёбы и науки бесплатно). Скачайте архив для своей системы, распакуйте '
                    'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
                    'кнопкой «Указать…».'),
     }[package]
-    if package in ('qe', 'nwchem', 'psi4', 'cp2k'):
-        where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k'}[package]
+    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf'):
+        where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k',
+                 'pyscf': '.tools/pyscf'}[package]
         if package == 'cp2k' and sys.platform == 'darwin':
             source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
                         'brew.sh.')
@@ -129,6 +132,8 @@ class InstallTool:
             found['nwchem'] = runner.find_program('nwchem', self.w.run_tool.configured_program('nwchem'))
             packages += ('psi4',)  # its own prefix and Python
             found['psi4'] = runner.find_program('psi4', self.w.run_tool.configured_program('psi4'))
+        packages += ('pyscf',)  # its own prefix and Python, every system (0.359.0)
+        found['pyscf'] = install_tools.pyscf_program() or runner.find_program('pyscf', self.w.run_tool.configured_program('pyscf'))
         if install_tools.cp2k_installable():  # Linux (conda-forge), a Mac (Homebrew), Windows (MSYS2)
             packages += ('cp2k',)
             found['cp2k'] = install_tools.cp2k_program()

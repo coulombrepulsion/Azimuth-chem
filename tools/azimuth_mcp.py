@@ -53,7 +53,7 @@ SETTINGS = {
                    '"solvent": "water", "dispersion": "D3BJ"}; tasks, methods and bases — azimuth_options.',
 }
 # the programs of calculation (inputs.KINDS): Gaussian no more (0.358.0) — its outputs are still read (azimuth_result)
-PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem']}
+PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf']}
 CRYSTAL_PROGRAM = {'type': 'string', 'enum': ['qe', 'cp2k'], 'description': 'qe — Quantum ESPRESSO, cp2k — CP2K.'}
 CRYSTAL = {
     'type': 'object',
@@ -80,7 +80,7 @@ TOOLS = [
     {'name': 'azimuth_programs', 'description': 'Which calculation programs are installed on this computer.',
      'inputSchema': {'type': 'object', 'properties': {}}},
     {'name': 'azimuth_install', 'description': 'The programs of calculation Azimuth installs on this computer '
-                                               '(xtb, CREST, MOPAC, MPI, Quantum ESPRESSO, NWChem, Psi4, CP2K — from '
+                                               '(xtb, CREST, MOPAC, MPI, Quantum ESPRESSO, NWChem, Psi4, PySCF, CP2K — from '
                                                'conda-forge into its .tools; no administrator rights). action "list": '
                                                'each with where it is found and whether Azimuth installed it; '
                                                '"install": a job (minutes; follow it with azimuth_wait); "remove": '
@@ -90,7 +90,7 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': {
          'action': {'type': 'string', 'enum': ['list', 'install', 'remove']},
          'packages': {'type': 'array', 'items': {'type': 'string', 'enum': ['openmpi', 'xtb', 'crest', 'mopac', 'qe',
-                                                                           'nwchem', 'psi4', 'cp2k']}},
+                                                                           'nwchem', 'psi4', 'cp2k', 'pyscf']}},
          'confirm': {'type': 'boolean', 'description': 'remove: the user agreed to delete these programs'}},
          'required': ['action']}},
     {'name': 'azimuth_options', 'description': 'The tasks, methods, basis sets, solvents and dispersions a program '

@@ -428,6 +428,7 @@
 - `modules/sextant/magnetism.py` — The magnetic order of a crystal: ferro- or antiferromagnetic starting moments of its d and f atoms.
 - `modules/sextant/molecule_card.py` — The molecule to be calculated, small, in Sextant.
 - `modules/sextant/program_actions.py` — ProgramTool: the program of Sextant shown and chosen — its mark, name and tick (the path in the tooltip), «Указать…», «Искать самой», «Установить…» shown when it is missing, and, with «Сервер», what the check of the server found there. W…
+- `modules/sextant/pyscf_inputs.py` — The input of PySCF — a Python script written for the Sextant settings (0.359.0).
 - `modules/sextant/qe_inputs.py` — The input of pw.x (Quantum ESPRESSO) for a crystal of Compass.
 - `modules/sextant/qe_local.py` — How a job of Quantum ESPRESSO is started on this computer: the command, its script and its environment.
 - `modules/sextant/qe_paths.py` — The path through the Brillouin zone for a band structure of Quantum ESPRESSO.
@@ -489,6 +490,7 @@
 - `modules/spectrum/readers/output_orbitals.py` — Orbitals printed in the outputs of GAMESS (US) / Firefly, NWChem and Q-Chem.
 - `modules/spectrum/readers/outputs.py` — One entry for the outputs of all supported programs.
 - `modules/spectrum/readers/psi4.py` — Read a Psi4 output (Psi4 1.2-1.7) into an Output.
+- `modules/spectrum/readers/pyscf_out.py` — Read the output of a PySCF job written by Sextant (modules/sextant/pyscf_inputs.py, 0.359.0) into an Output.
 - `modules/spectrum/readers/qchem.py` — Read a Q-Chem output (Q-Chem 4.x-6.x) into an Output.
 - `modules/spectrum/readers/qe.py` — The output of pw.x (Quantum ESPRESSO): energies, the relaxation, the final cell (внутр. 2026-11-11, для Секстанта и Спектра).
 - `modules/spectrum/readers/results.py` — The model of a read result, shared by the readers of all programs (was in orca.py — the audit of 2026-11-04, R6: «the general model lives inside the ORCA parser»).
