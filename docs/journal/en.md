@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.364.0 — 7 December 2026
+
+### Spectrum
+
+- ### 0.364.0 — Outputs of OpenMolcas, Dalton and CFOUR
+
+Spectrum now opens the results of OpenMolcas, Dalton and CFOUR — programs Azimuth does not install: energies, optimizations, frequencies with the IR spectrum, coupled-cluster energies, and for Dalton excited states too.
+
 ## 0.363.0 — 7 December 2026
 
 ### Sextant

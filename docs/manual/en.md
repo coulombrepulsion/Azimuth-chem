@@ -70,6 +70,7 @@ Table: Calculation programs
 | CP2K | Crystal calculations | Runs checked (macOS, Linux, Windows, a server); the numbers are not compared with the literature – marked «not checked» |
 | CRYSTAL | Input file and reading the result (no run) | Not checked |
 | Q-Chem, Firefly | Reading the result only | – |
+| OpenMolcas, Dalton, CFOUR | Reading the result only (0.364.0): energies, optimization, frequencies and IR, correlated energies; for Dalton excited states | Compared with cclib (OpenMolcas, Dalton) |
 | Multiwfn | Wavefunction analysis (charges, surfaces, QTAIM) | Checked (version 2026.7.15) |
 
 ## Installation and first start
@@ -1194,7 +1195,7 @@ The arrow next to the heading of the input file and the arrow in the corner of t
 
 ## Spectrum
 
-Spectrum reads the result of a calculation: energies and convergence, vibrations and IR, UV-Vis, NMR, thermochemistry, orbitals and electron density analysis. It reads the outputs of ORCA, Gaussian, Psi4, xtb, MOPAC, NWChem, Q-Chem, GAMESS (US) and Firefly, and for crystals Quantum ESPRESSO, CP2K and CRYSTAL.
+Spectrum reads the result of a calculation: energies and convergence, vibrations and IR, UV-Vis, NMR, thermochemistry, orbitals and electron density analysis. It reads the outputs of ORCA, Gaussian, Psi4, xtb, MOPAC, NWChem, Q-Chem, GAMESS (US), Firefly, PySCF, VeloxChem, DFTB+, Sparrow, OpenMolcas, Dalton and CFOUR, and for crystals Quantum ESPRESSO, CP2K and CRYSTAL.
 
 ### How to open a result
 
@@ -1444,7 +1445,7 @@ Table: What Azimuth opens
 | ChemDraw XML | `.cdxml` | Compass |
 | ORCA input file | `.inp` | Compass, Sextant |
 | Gaussian input file | `.gjf`, `.com`, `.gjc` | Compass, Sextant |
-| Calculation output | `.out`, `.log`, `.nwout`, `.qcout`, `.gamout` | Spectrum and Compass (ORCA, Gaussian, Psi4, xtb, MOPAC, NWChem, Q-Chem, GAMESS, Firefly) |
+| Calculation output | `.out`, `.log`, `.nwout`, `.qcout`, `.gamout` | Spectrum and Compass (ORCA, Gaussian, Psi4, xtb, MOPAC, NWChem, Q-Chem, GAMESS, Firefly, OpenMolcas, Dalton, CFOUR) |
 | MOPAC auxiliary file | `.aux` | Read together with the MOPAC output |
 | Orbitals | `.molden`, `.molf`, `.fchk`, `.fch`; for ORCA the `.gbw` next to the output | Spectrum, Compass |
 | Volume data | `.cube` | Spectrum |

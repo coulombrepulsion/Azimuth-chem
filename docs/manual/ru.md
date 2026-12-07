@@ -70,6 +70,7 @@
 | CP2K | Расчёты кристаллов | Запуск проверен (macOS, Linux, Windows, сервер); числа не сверены с литературой – пометка «не проверено» |
 | CRYSTAL | Входной файл и разбор результата (без запуска) | Не проверено |
 | Q-Chem, Firefly | Только разбор результата | – |
+| OpenMolcas, Dalton, CFOUR | Только разбор результата (0.364.0): энергии, оптимизация, частоты и ИК, коррелированные энергии; у Dalton – возбуждённые состояния | Сверено с cclib (OpenMolcas, Dalton) |
 | Multiwfn | Анализ волновой функции (заряды, поверхности, QTAIM) | Проверено (версия 2026.7.15) |
 
 ## Установка и первый запуск
@@ -1195,7 +1196,7 @@ ORCA бесплатна для учёбы и науки, но скачивает
 
 ## Спектр
 
-Спектр разбирает результат расчёта: энергии и сходимость, колебания и ИК, UV-Vis, ЯМР, термохимию, орбитали и анализ электронной плотности. Он читает выводы ORCA, Gaussian, Psi4, xtb, MOPAC, NWChem, Q-Chem, GAMESS (US) и Firefly, а у кристаллов – Quantum ESPRESSO, CP2K и CRYSTAL.
+Спектр разбирает результат расчёта: энергии и сходимость, колебания и ИК, UV-Vis, ЯМР, термохимию, орбитали и анализ электронной плотности. Он читает выводы ORCA, Gaussian, Psi4, xtb, MOPAC, NWChem, Q-Chem, GAMESS (US), Firefly, PySCF, VeloxChem, DFTB+, Sparrow, OpenMolcas, Dalton и CFOUR, а у кристаллов – Quantum ESPRESSO, CP2K и CRYSTAL.
 
 ### Как открыть результат
 
@@ -1444,7 +1445,7 @@ ORCA бесплатна для учёбы и науки, но скачивает
 | ChemDraw XML | `.cdxml` | Компас |
 | Входной файл ORCA | `.inp` | Компас, Секстант |
 | Входной файл Gaussian | `.gjf`, `.com`, `.gjc` | Компас, Секстант |
-| Вывод расчёта | `.out`, `.log`, `.nwout`, `.qcout`, `.gamout` | Спектр и Компас (ORCA, Gaussian, Psi4, xtb, MOPAC, NWChem, Q-Chem, GAMESS, Firefly) |
+| Вывод расчёта | `.out`, `.log`, `.nwout`, `.qcout`, `.gamout` | Спектр и Компас (ORCA, Gaussian, Psi4, xtb, MOPAC, NWChem, Q-Chem, GAMESS, Firefly, OpenMolcas, Dalton, CFOUR) |
 | Вспомогательный файл MOPAC | `.aux` | Читается вместе с выводом MOPAC |
 | Орбитали | `.molden`, `.molf`, `.fchk`, `.fch`; у ORCA – `.gbw` рядом с выводом | Спектр, Компас |
 | Объёмные данные | `.cube` | Спектр |

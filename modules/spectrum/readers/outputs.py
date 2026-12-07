@@ -16,8 +16,11 @@ import re
 
 from azimuth.i18n import tr
 from modules.spectrum.readers.dftb_out import is_dftb, read_dftb
+from modules.spectrum.readers.cfour import is_cfour, read_cfour
+from modules.spectrum.readers.dalton import is_dalton, read_dalton
 from modules.spectrum.readers.gamess import is_gamess, read_gamess
 from modules.spectrum.readers.gaussian import is_gaussian, read_gaussian
+from modules.spectrum.readers.molcas import is_molcas, read_molcas
 from modules.spectrum.readers.mopac import is_mopac, read_mopac
 from modules.spectrum.readers.nwchem import is_nwchem, read_nwchem
 from modules.spectrum.readers.orca import read_output
@@ -43,6 +46,12 @@ def program(text):
         return 'Sparrow'
     if is_veloxchem(text):  # the script of VeloxChem of Sextant (0.363.0)
         return 'VeloxChem'
+    if is_molcas(text):  # OpenMolcas — its outputs only (0.364.0)
+        return 'OpenMolcas'
+    if is_dalton(text):  # Dalton — its outputs only (0.364.0)
+        return 'Dalton'
+    if is_cfour(text):  # CFOUR — its outputs only (0.364.0)
+        return 'CFOUR'
     if is_gaussian(text):
         return 'Gaussian'
     if is_xtb(text):
@@ -62,7 +71,8 @@ def program(text):
 
 READERS = {'NWChem': read_nwchem, 'Q-Chem': read_qchem, 'GAMESS': read_gamess, 'PySCF': read_pyscf,
            'DFTB+': read_dftb, 'Sparrow': read_sparrow,
-           'VeloxChem': read_veloxchem}
+           'VeloxChem': read_veloxchem, 'OpenMolcas': read_molcas,
+           'Dalton': read_dalton, 'CFOUR': read_cfour}
 FILTER = 'ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC (*.out *.log *.nwout *.qcout *.gamout);;Все файлы (*)'
 
 

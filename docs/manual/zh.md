@@ -70,6 +70,7 @@
 | CP2K | 晶体计算 | 运行已验证（macOS、Linux、Windows、服务器）；数值尚未与文献对照——标记为“未验证” |
 | CRYSTAL | 输入文件和解读结果（不运行） | 未验证 |
 | Q-Chem、Firefly | 仅解读结果 | — |
+| OpenMolcas、Dalton、CFOUR | 仅解读结果（0.364.0）：能量、优化、频率和红外、相关能；Dalton 还包括激发态 | 与 cclib 对照（OpenMolcas、Dalton） |
 | Multiwfn | 波函数分析（电荷、表面、QTAIM） | 已验证（版本 2026.7.15） |
 
 ## 安装与首次启动
@@ -1195,7 +1196,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 
 ## 光谱
 
-光谱用于解读计算结果：能量与收敛、振动与红外、UV-Vis、NMR、热化学、轨道和电子密度分析。它可读取 ORCA、Gaussian、Psi4、xtb、MOPAC、NWChem、Q-Chem、GAMESS (US) 和 Firefly 的输出，晶体则可读取 Quantum ESPRESSO、CP2K 和 CRYSTAL 的输出。
+光谱用于解读计算结果：能量与收敛、振动与红外、UV-Vis、NMR、热化学、轨道和电子密度分析。它可读取 ORCA、Gaussian、Psi4、xtb、MOPAC、NWChem、Q-Chem、GAMESS (US)、Firefly、PySCF、VeloxChem、DFTB+、Sparrow、OpenMolcas、Dalton 和 CFOUR 的输出，晶体则可读取 Quantum ESPRESSO、CP2K 和 CRYSTAL 的输出。
 
 ### 如何打开结果
 
@@ -1443,7 +1444,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 | ChemDraw XML | `.cdxml` | 罗盘 |
 | ORCA 输入文件 | `.inp` | 罗盘、六分仪 |
 | Gaussian 输入文件 | `.gjf`、`.com`、`.gjc` | 罗盘、六分仪 |
-| 计算输出 | `.out`、`.log`、`.nwout`、`.qcout`、`.gamout` | 光谱和罗盘（ORCA、Gaussian、Psi4、xtb、MOPAC、NWChem、Q-Chem、GAMESS、Firefly） |
+| 计算输出 | `.out`、`.log`、`.nwout`、`.qcout`、`.gamout` | 光谱和罗盘（ORCA、Gaussian、Psi4、xtb、MOPAC、NWChem、Q-Chem、GAMESS、Firefly、OpenMolcas、Dalton、CFOUR） |
 | MOPAC 辅助文件 | `.aux` | 与 MOPAC 输出一起读取 |
 | 轨道 | `.molden`、`.molf`、`.fchk`、`.fch`；ORCA 为输出旁的 `.gbw` | 光谱、罗盘 |
 | 体数据 | `.cube` | 光谱 |
