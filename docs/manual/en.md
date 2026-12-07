@@ -62,6 +62,7 @@ Table: Calculation programs
 | Psi4 | Input file, run, reading | Checked |
 | PySCF | Python script, run, progress, reading | Checked (PySCF 2.15.1; the frequencies and IR of water compared with ORCA) |
 | DFTB+ | Job (a shell script), run, progress, reading | Checked (DFTB+ 25.1; the frequencies compared with the modes program) |
+| SCINE Sparrow | Python script, run, progress, reading | Checked (Sparrow 3.1.0; the frequencies compared with DFTB+ and the program itself) |
 | Gaussian | Reading outputs only | No calculations are run in Gaussian (since 0.358.0) |
 | GAMESS (US) | Input file, run, reading | Input files not checked by a run |
 | Quantum ESPRESSO | Crystal calculations | Runs checked (macOS, Linux, a server); lattice parameters, gaps and magnetic moments compared with the literature on six crystals (Si, MgO, SrTiO₃, TiO₂, graphene, NiO) |
@@ -139,7 +140,8 @@ Table: How the calculation programs are installed
 |---|---|
 | xtb, CREST, MOPAC | «Sextant → Calculation → Install calculation programs…» (CREST – not on Windows) |
 | Open MPI | The same, or the «Install Open MPI…» button in the run card (macOS, Linux) |
-| Psi4, NWChem | «Install calculation programs…» (macOS and Linux) |
+| NWChem | «Install calculation programs…» (macOS and Linux) |
+| Psi4 | «Install calculation programs…» (macOS, Linux; Windows – since 0.361.0, the conda-forge build) |
 | Quantum ESPRESSO | «Install calculation programs…» (macOS, Linux, Windows) |
 | ORCA | By hand from the developers' site (see below) |
 | MS-MPI (Windows) | The installer `msmpisetup.exe` from the Microsoft site; the «Install MS-MPI…» button opens the page |
@@ -147,6 +149,7 @@ Table: How the calculation programs are installed
 | CP2K | Linux and Windows – «Install calculation programs…» (on Windows – the MSYS2 build, ≈ 390 MB to download); macOS – `brew install cp2k`; on a server – the cp2k module |
 | PySCF | «Install calculation programs…» (macOS, Linux, Windows; on Windows without D3/D4 dispersion) |
 | DFTB+ | «Install calculation programs…» (macOS and Linux) – together with the parameter sets 3ob and mio |
+| SCINE Sparrow | «Install calculation programs…» (macOS and Linux) |
 | GAMESS (US) | Free after a registration on the site of its authors; installed by their instructions |
 
 If xtb, CREST or MOPAC is not found, the run card of Sextant has an «Install into the program folder…» button next to the program. The «Install calculation programs…» window checks xtb and MOPAC at once if they are not there yet and says «already here» for programs it found. Each program has a «?» button – what the program is and where it is installed from (0.285.0). The ORCA line installs nothing: «Open the ORCA site» leads to the forum of its authors, where the program is downloaded after a registration. For big programs (Quantum ESPRESSO, NWChem, Psi4) the download size and the disk space are given. The programs are installed from conda-forge through the conda of the computer if there is one, otherwise through a small micromamba installer – without administrator rights and without changing the terminal settings. They go into the program folder, into the hidden folder `.tools` (for a built application – into `~/Library/Application Support/Azimuth` on a Mac and `%LOCALAPPDATA%\Azimuth` on Windows).
@@ -974,7 +977,7 @@ The buttons of Sextant are icons; what each does is shown in its tooltip.
 ### Preparing a calculation
 
 1. In Compass build or open a molecule and click «To the calculation settings» (or go to Sextant: `Ctrl+4`).
-2. **Program** – ORCA, Psi4, PySCF, DFTB+, xtb, CREST, MOPAC, GAMESS (US) or NWChem. Programs whose input files have not been checked by a run are marked «not checked». Gaussian is not in the list since 0.358.0: Azimuth reads its outputs but does not run calculations in it.
+2. **Program** – ORCA, Psi4, PySCF, DFTB+, Sparrow, xtb, CREST, MOPAC, GAMESS (US) or NWChem. Programs whose input files have not been checked by a run are marked «not checked». Gaussian is not in the list since 0.358.0: Azimuth reads its outputs but does not run calculations in it.
 3. **Title** – the first line of the input file and the name of the calculation files. If the field is empty, the title is made up by itself: formula_method_basis_solvent, for example `H2O_B3LYP_def2-SVP_water.inp`. A title of your own can be typed in Russian – in the file name it becomes Latin letters.
 4. **Task** – energy, optimization, frequencies, a spectrum and others (section «Calculation tasks»). The list has only the tasks of the chosen program. When a task is chosen, Sextant itself sets the method, basis set, dispersion and settings recommended for it (for example tight optimization convergence before frequencies, a fine grid for NMR); a hint at the bottom says what was set – everything can be changed.
 5. **Method** and **basis set** are chosen by families: click the field – a list of families opens (Hartree–Fock, MP2, GGA, meta-GGA, hybrids, range-separated, double hybrids, coupled clusters; Pople, def2, cc, pcseg basis sets). The lists contain only what the chosen program knows. The tooltip of the button shows the recommendation for this molecule and task; the «★ Recommended: …» item sets it.
@@ -1534,22 +1537,22 @@ Table: The «Files on the server» window
 
 Table: Sextant tasks for molecules
 
-| Task | ORCA | Psi4 | PySCF | DFTB+ | xtb | MOPAC | NWChem | GAMESS |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Energy | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Optimization | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Optimization + frequencies | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Frequencies and thermochemistry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Transition state + frequencies | ✓ | ✓ | | | | ✓ | ✓ | ✓ |
-| UV-Vis spectrum (TD-DFT) | ✓ | ✓ | ✓ | | | | ✓ | ✓ |
-| NMR (shielding) | ✓ | | | | | | ✓ | |
-| Excited state optimization | ✓ | | | | | | | |
-| Relaxed PES scan | ✓ | | | | ✓ | | | |
-| Reaction path (NEB-CI) | ✓ | | | | | | | |
-| Path from the transition state (IRC) | ✓ | | | | | | | |
-| Fukui functions | ✓ | | | | | | | |
-| Donor–acceptor bond CDA | ✓ | | | | | | | |
-| Interaction energy with BSSE | ✓ | | | | | | | |
+| Task | ORCA | Psi4 | PySCF | DFTB+ | Sparrow | xtb | MOPAC | NWChem | GAMESS |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Energy | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Optimization | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Optimization + frequencies | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Frequencies and thermochemistry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Transition state + frequencies | ✓ | ✓ | | | | | ✓ | ✓ | ✓ |
+| UV-Vis spectrum (TD-DFT) | ✓ | ✓ | ✓ | | ✓ | | | ✓ | ✓ |
+| NMR (shielding) | ✓ | | | | | | | ✓ | |
+| Excited state optimization | ✓ | | | | | | | | |
+| Relaxed PES scan | ✓ | | | | | ✓ | | | |
+| Reaction path (NEB-CI) | ✓ | | | | | | | | |
+| Path from the transition state (IRC) | ✓ | | | | | | | | |
+| Fukui functions | ✓ | | | | | | | | |
+| Donor–acceptor bond CDA | ✓ | | | | | | | | |
+| Interaction energy with BSSE | ✓ | | | | | | | | |
 
 CREST does one task – the conformer search (iMTD-GC, GFN2-xTB). xtb needs no method, basis set or memory (GFN2-xTB is its own method). MOPAC computes with the semiempirical methods PM7 (by default), PM6, PM6-D3H4, AM1, RM1, MNDO without a basis set, the solvent is COSMO. GAMESS has no def2 basis sets – take cc-pVDZ, pcseg-1 or Pople basis sets. GAMESS is started by its own `rungms` script, NWChem by the `nwchem` program (several processes – through mpirun).
 
@@ -1557,21 +1560,23 @@ Sextant runs PySCF (0.359.0) as a Python script: a `.py` file with the settings 
 
 DFTB+ (0.360.0) is tight binding: DFTB3 with the parameter set 3ob (H, C, N, O, F, P, S, Cl, Br, I, Na, K, Mg, Ca, Zn) and DFTB2 with the set mio (H, C, N, O, P, S); there is no basis set – it is part of the set. Sextant writes a job – a shell script that runs DFTB+ once or twice (an optimization, then the frequencies). Only closed shells are computed, without a solvent; the dispersion is D3(BJ) with DFTB3 by the parameters of the authors of 3ob; only atoms can be fixed. Spectrum computes the frequencies and IR itself from the Hessian and the Born charges DFTB+ writes. The sets 3ob and mio are distributed under the CC-BY-SA 4.0 licence: works that use them must cite their papers (listed at the top of the job and in the README files next to the sets). There is no build of DFTB+ for Windows.
 
+SCINE Sparrow (0.362.0) offers the semiempirical methods MNDO, AM1, RM1, PM3, PM6 and the tight binding DFTB0, DFTB2 (the mio set), DFTB3 (3ob); there is no basis set. Sextant runs it by a Python script, as PySCF. The optimization is the BFGS of Sparrow itself (atoms can be fixed), the frequencies with IR come from the Hessian and the dipole derivative, the UV-Vis spectrum from NDDO-CIS with the NDDO methods and TD-DFTB with DFTB, singlets and, if asked, triplets. There is no solvent and no dispersion. The gradient of DFTB3 in Sparrow 3.1 does not agree with its energy, so Sextant does not write DFTB3 optimizations and frequencies for Sparrow – compute them in DFTB+; the DFTB3 energy and spectrum of Sparrow are right (they agree with DFTB+). There is no build of Sparrow for Windows.
+
 Table: Task settings by program
 
 | Setting | Programs |
 |---|---|
 | Transition state search | ORCA, Psi4, MOPAC |
-| Optimization convergence | ORCA, Psi4, PySCF, DFTB+, xtb, GAMESS |
-| Optimization cycle limit | ORCA, Psi4, PySCF, DFTB+, xtb, GAMESS, NWChem |
+| Optimization convergence | ORCA, Psi4, PySCF, DFTB+, Sparrow, xtb, GAMESS |
+| Optimization cycle limit | ORCA, Psi4, PySCF, DFTB+, Sparrow, xtb, GAMESS, NWChem |
 | Exact Hessian | ORCA, Psi4, GAMESS |
 | Thermochemistry temperature | ORCA, Psi4, MOPAC, GAMESS, NWChem |
 | Pressure, numerical frequencies | ORCA, Psi4 |
 | Raman | ORCA |
 | Coupling constants (NMR) | ORCA |
-| Number of excited states | ORCA, Psi4, PySCF, GAMESS, NWChem |
+| Number of excited states | ORCA, Psi4, PySCF, Sparrow, GAMESS, NWChem |
 | TDA or full TD-DFT | ORCA, Psi4, PySCF |
-| Triplets | ORCA, Psi4, PySCF, NWChem |
+| Triplets | ORCA, Psi4, PySCF, Sparrow, NWChem |
 | Natural transition orbitals | ORCA |
 | Wavefunction stability check | ORCA |
 | Second scan coordinate | ORCA |

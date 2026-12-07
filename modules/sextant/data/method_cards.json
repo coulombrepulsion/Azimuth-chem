@@ -666,6 +666,52 @@
     "zh": "无；此处不添加校正。"
    },
    "source": "Elstner et al., Phys. Rev. B 58, 7260 (1998)"
+  },
+  "PM3": {
+   "type": {
+    "ru": "Полуэмпирический NDDO (Стюарт, 1989).",
+    "en": "A semiempirical NDDO method (Stewart, 1989).",
+    "zh": "半经验 NDDO 方法（Stewart，1989）。"
+   },
+   "use": {
+    "ru": "Сравнение с AM1 и PM6, учебные расчёты органических молекул.",
+    "en": "A comparison with AM1 and PM6, teaching calculations of organic molecules.",
+    "zh": "与 AM1 和 PM6 比较；有机分子的教学计算。"
+   },
+   "pitfall": {
+    "ru": "Устарел: PM6 и PM7 точнее; водородные связи и гипервалентные атомы — плохо.",
+    "en": "Outdated: PM6 and PM7 are more accurate; hydrogen bonds and hypervalent atoms are poor.",
+    "zh": "已过时：PM6 和 PM7 更准确；氢键和高价原子描述较差。"
+   },
+   "dispersion": {
+    "ru": "Нет.",
+    "en": "None.",
+    "zh": "无。"
+   },
+   "source": "Stewart, J. Comput. Chem. 10, 209 (1989)"
+  },
+  "DFTB0 (mio)": {
+   "type": {
+    "ru": "Сильная связь без самосогласования зарядов (DFTB0, «non-SCC») с набором mio.",
+    "en": "Tight binding without self-consistent charges (DFTB0, «non-SCC») with the set mio.",
+    "zh": "无电荷自洽的紧束缚（DFTB0，“non-SCC”）配 mio 参数集。"
+   },
+   "use": {
+    "ru": "Самая быстрая оценка геометрии; сравнение с DFTB2, чтобы увидеть роль самосогласования.",
+    "en": "The fastest estimate of a geometry; a comparison with DFTB2 to see the role of self-consistency.",
+    "zh": "最快的几何估计；与 DFTB2 比较以了解自洽的作用。"
+   },
+   "pitfall": {
+    "ru": "Полярные молекулы и ионы — плохо: перенос заряда не учитывается.",
+    "en": "Polar molecules and ions are poor: no charge transfer is accounted for.",
+    "zh": "极性分子和离子描述较差：不考虑电荷转移。"
+   },
+   "dispersion": {
+    "ru": "Нет.",
+    "en": "None.",
+    "zh": "无。"
+   },
+   "source": "Porezag, Frauenheim et al., Phys. Rev. B 51, 12947 (1995)"
   }
  },
  "bases": {

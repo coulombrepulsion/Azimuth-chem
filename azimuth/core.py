@@ -256,7 +256,7 @@ def methods_for(kind):
 
 
 def bases_for(kind):
-    if kind in ('mopac', 'dftbplus'):  # a minimal basis is part of each method (NO_BASIS_KINDS)
+    if kind in NO_BASIS_KINDS:  # a minimal basis is part of each method
         return ()
     if kind in OWN_TABLES:
         return tuple(k for k in BASIS_TABLE if k in OWN_TABLES[kind][1])
@@ -743,7 +743,7 @@ def scan_plan2(molecule, calculation, constraints):
 
 # the name of a calculation ------------------------------------------------------------------------------
 XTB_KINDS = ('xtb', 'crest')
-NO_BASIS_KINDS = ('mopac', 'dftbplus')  # the method alone: a minimal basis is part of it (MOPAC, DFTB+ — 0.360.0)
+NO_BASIS_KINDS = ('mopac', 'dftbplus', 'sparrow')  # the method alone: a minimal basis is part of it (MOPAC, DFTB+ — 0.360.0)
 _NAME_MAP = str.maketrans({'ω': 'w', 'Ω': 'W', '*': 's', '(': '', ')': '', ',': '', ' ': '_', '/': '-'})
 _RU = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
                ['a', 'b', 'v', 'g', 'd', 'e', 'e', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u',

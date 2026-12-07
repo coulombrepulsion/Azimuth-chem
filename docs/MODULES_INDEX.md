@@ -452,6 +452,7 @@
 - `modules/sextant/server_panes.py` — The panes of «Файлы на сервере»: the list of files of a folder (FileTree), a pane — here or the server — with its path and its list (Pane), and the editor of a text file (TextEditor).
 - `modules/sextant/server_watch_actions.py` — ServerWatchTool: the server of the profile watched from Sextant — its dialog, «Проверить подключение» and the mark next to it (✓ free cores and memory, or ✗ and why), the probe again every SERVER_PING_S s in a thread of its own, «Файлы н…
 - `modules/sextant/setup_rows.py` — Which fields of «Постановка задачи» of Sextant stand in the card and which are in «Дополнительные настройки…».
+- `modules/sextant/sparrow_inputs.py` — The job of SCINE Sparrow Sextant writes (0.362.0): a Python script run by the Python of its prefix.
 - `modules/sextant/ssh.py` — Sextant: commands and files on a calculation server through the system ssh and scp.
 - `modules/sextant/unfinished.py` — Sextant at the start: a queue of calculations and a calculation on a server left unfinished when the program was closed are offered again.
 - `modules/sextant/vpn.py` — Sextant: OpenVPN Connect (or, on Windows, OpenVPN GUI) switched on by the program for a server that needs a VPN.
@@ -496,6 +497,7 @@
 - `modules/spectrum/readers/qchem.py` — Read a Q-Chem output (Q-Chem 4.x-6.x) into an Output.
 - `modules/spectrum/readers/qe.py` — The output of pw.x (Quantum ESPRESSO): energies, the relaxation, the final cell (внутр. 2026-11-11, для Секстанта и Спектра).
 - `modules/spectrum/readers/results.py` — The model of a read result, shared by the readers of all programs (was in orca.py — the audit of 2026-11-04, R6: «the general model lives inside the ORCA parser»).
+- `modules/spectrum/readers/sparrow_out.py` — Read the output of a SCINE Sparrow job written by Sextant (modules/sextant/sparrow_inputs.py, 0.362.0) into an Output.
 - `modules/spectrum/readers/vibration_data.py` — ORCA text normal modes: retain printed Cartesian displacement ratios.
 - `modules/spectrum/readers/xtb.py` — Read an xtb run (output and the files xtb writes next to it) into an Output.
 

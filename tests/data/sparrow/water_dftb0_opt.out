@@ -1,0 +1,15 @@
+@@AZIMUTH {"kind": "start", "program": "Sparrow", "version": "3.1.0", "method": "DFTB0 (mio)", "task": {"method": "DFTB0", "key": "DFTB0 (mio)", "charge": 0, "multiplicity": 1, "unrestricted": false, "optimize": true, "frequencies": false, "excited": false, "states": 10, "triplets": false, "max_cycles": 100, "tight": false, "fixed": [], "cores": 2, "base": "H2O_DFTB0_mio"}}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+Warning: Setting 'self_consistence_criterion' not implemented in the applied calculator.
+@@AZIMUTH {"kind": "step", "cycle": 1, "energy": -4.083916882199084, "atoms": [["O", -0.0, -0.0, 0.39066667], ["H", -0.0, 0.757, -0.19533333], ["H", -0.0, -0.757, -0.19533333]]}
+@@AZIMUTH {"kind": "step", "cycle": 2, "energy": -4.084302013878013, "atoms": [["O", -0.0, -0.0, 0.39860406], ["H", -0.0, 0.76359753, -0.19930203], ["H", -0.0, -0.76359753, -0.19930203]]}
+@@AZIMUTH {"kind": "step", "cycle": 3, "energy": -4.084352340844348, "atoms": [["O", -0.0, 0.0, 0.39811235], ["H", -0.0, 0.7682505, -0.19905618], ["H", -0.0, -0.7682505, -0.19905618]]}
+@@AZIMUTH {"kind": "step", "cycle": 4, "energy": -4.084382346804962, "atoms": [["O", -0.0, -0.0, 0.3950105], ["H", -0.0, 0.77386941, -0.19750525], ["H", -0.0, -0.77386941, -0.19750525]]}
+@@AZIMUTH {"kind": "step", "cycle": 5, "energy": -4.084389293345972, "atoms": [["O", -0.0, 0.0, 0.3925633], ["H", -0.0, 0.77622257, -0.19628165], ["H", -0.0, -0.77622257, -0.19628165]]}
+@@AZIMUTH {"kind": "step", "cycle": 6, "energy": -4.084390035672077, "atoms": [["O", -0.0, -0.0, 0.39180176], ["H", -0.0, 0.77646575, -0.19590088], ["H", -0.0, -0.77646575, -0.19590088]]}
+@@AZIMUTH {"kind": "step", "cycle": 7, "energy": -4.084390053104446, "atoms": [["O", -0.0, 0.0, 0.39176547], ["H", -0.0, 0.77638176, -0.19588274], ["H", -0.0, -0.77638176, -0.19588274]]}
+@@AZIMUTH {"kind": "optimized", "cycles": 7}
+@@AZIMUTH {"kind": "energy", "energy": -4.084390053104446, "atoms": [["O", -0.0, 0.0, 0.39176547], ["H", -0.0, 0.77638176, -0.19588274], ["H", -0.0, -0.77638176, -0.19588274]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.7918868504012208, 0.39594342520060893, 0.39594342520061115]}
+@@AZIMUTH {"kind": "dipole", "au": [-1.7657151314261416e-16, -5.4997160380510856e-14, -0.8793857339913413]}
+@@AZIMUTH {"kind": "done"}

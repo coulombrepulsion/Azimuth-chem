@@ -49,7 +49,7 @@ SAFE_OPTIONS = re.compile(r'^(-x|-q|-v|-vv|-ra|-rf|--lf|--ff|--tb=(short|line|no
 # the last form is a -k expression («crystal and not slow»): it never begins with «-», so no other option of pytest
 # (-p, --rootdir, -c …) gets through
 SEMIEMPIRICAL = ('xtb', 'crest', 'mopac')
-NO_BASIS = SEMIEMPIRICAL + ('dftbplus',)  # DFTB+ (0.360.0): the parameter set is part of the method
+NO_BASIS = SEMIEMPIRICAL + ('dftbplus', 'sparrow')  # DFTB+ (0.360.0), Sparrow (0.362.0): the method alone
 STRUCTURE_SUFFIXES = ('.xyz', '.mol', '.sdf', '.pdb', '.mol2', '.inp', '.gjf', '.com', '.out', '.log')
 
 
@@ -94,6 +94,10 @@ def options(kind):
         found.update(bases=[], solvents=[''], dispersions=['', 'D3BJ'])
         found['note'] = ('No basis set: the method names its Slater-Koster set (3ob: H C N O F P S Cl Br I Na K Mg Ca Zn; '
                          'mio: H C N O P S). Closed shells only; D3BJ only with DFTB3 (3ob).')
+    if kind == 'sparrow':  # SCINE Sparrow (0.362.0): NDDO and DFTB methods, no basis set, no solvent, no dispersion
+        found.update(bases=[], solvents=[''], dispersions=[''])
+        found['note'] = ('No basis set. NDDO methods (MNDO, AM1, RM1, PM3, PM6) and DFTB0/DFTB2 (mio), DFTB3 (3ob); '
+                         'UV-Vis by NDDO-CIS or TD-DFTB; no solvent or dispersion.')
     if kind in ('xtb', 'crest'):
         found['methods'] = ['GFN2-xTB']
         found['note'] = 'GFN2-xTB is the only method; settings "method" and "basis" are ignored.'

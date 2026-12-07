@@ -125,7 +125,7 @@ class InputTool:
             # the charge, the electrons and the multiplicity on one line: five lines and the time were taller than the
             # model beside them, and the card of a window of 1133 × 730 cut them (0.222.0)
             info = ' · '.join(line.strip() for line in info.split('\n') if line.strip())
-            if kind in ('mopac', 'dftbplus'):  # no basis set — no basis functions, the method alone
+            if kind in ('mopac', 'dftbplus', 'sparrow'):  # no basis set — no basis functions, the method alone
                 atoms = sum(1 for a in mol.atoms if a.symbol != 'X')
                 info += '\n' + tr(f'Атомов: {atoms}')
                 info += '\n' + f'{calc.method} · ' + tr(combo_key(self.w.task))

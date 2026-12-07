@@ -472,8 +472,8 @@ def test_install_menu_offers_mopac_and_ticks_what_is_missing(window, monkeypatch
     offered = [p for p, _, _ in tool.offered()]
     # + Quantum ESPRESSO (on Windows — the build of MSYS2), not ticked by itself
     # CP2K — conda-forge on Linux; Homebrew on a Mac; on Windows the build of MSYS2 (0.249.20)
-    assert offered == (['openmpi', 'xtb', 'mopac', 'qe', 'pyscf', 'cp2k'] if os.name == 'nt'  # PySCF everywhere (0.359.0)
-                       else ['openmpi', 'xtb', 'crest', 'mopac', 'qe', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'cp2k'])  # DFTB+ 0.360.0
+    assert offered == (['openmpi', 'xtb', 'mopac', 'qe', 'psi4', 'pyscf', 'cp2k'] if os.name == 'nt'  # PySCF, Psi4 everywhere
+                       else ['openmpi', 'xtb', 'crest', 'mopac', 'qe', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'sparrow', 'cp2k'])
     assert window.run_tool.install_tools_dialog(chosen=('mopac',)) == 'job' and started == [('mopac',)]
     from PySide6.QtWidgets import QCheckBox
 

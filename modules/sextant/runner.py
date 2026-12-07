@@ -91,13 +91,13 @@ from modules.sextant.runner_diagnosis import (  # noqa: F401 — moved there in 
 # the files are named after the calculation (core.file_base); here the output and what the program prints, by
 # the base name of the input: ORCA <base>.out (its stdout), Gaussian <base>.log (+ <base>.stdout), Psi4 <base>.out
 # (+ <base>.stdout), xtb and CREST print their output: <base>.out
-OUTPUT = {'orca': '{}.out', 'gaussian': '{}.log', 'psi4': '{}.out', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'xtb': '{}.out', 'crest': '{}.out', 'mopac': '{}.out',
+OUTPUT = {'orca': '{}.out', 'gaussian': '{}.log', 'psi4': '{}.out', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'xtb': '{}.out', 'crest': '{}.out', 'mopac': '{}.out',
           'gamess': '{}.log', 'nwchem': '{}.out'}  # both print their output: it is their stdout
-STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'xtb': '{}.out', 'crest': '{}.out',
+STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'xtb': '{}.out', 'crest': '{}.out',
           'mopac': '{}.stdout', 'gamess': '{}.log', 'nwchem': '{}.out'}  # MOPAC writes <name>.out itself
 # GAMESS is started by its script rungms (ASSUMPTION: «rungms JOB VERNO NCPUS» of the GAMESS distribution,
 # JOB without .inp; the script is set up for its own computer); NWChem — the program nwchem
-PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'pyscf': ('python3', 'python'), 'dftbplus': ('dftb+',), 'xtb': ('xtb',), 'crest': ('crest',),
+PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'pyscf': ('python3', 'python'), 'dftbplus': ('dftb+',), 'sparrow': ('python3', 'python'), 'xtb': ('xtb',), 'crest': ('crest',),
                  'mopac': ('mopac', 'MOPAC2016.exe'), 'gamess': ('rungms',), 'nwchem': ('nwchem',)}
 SYSTEM_BIN = ('/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin', '/usr/bin', '/bin')
 CONDA = ('miniconda3', 'miniforge3', 'mambaforge', 'anaconda3', 'opt/miniconda3', 'opt/anaconda3', 'micromamba')
@@ -121,16 +121,16 @@ def _is_orca(path):
     return _executable(p) and any(p.parent.glob('orca_*'))
 
 
-def _is_pyscf(path):
+def _is_pyscf(path, package='pyscf'):
     """A Python whose own packages hold PySCF (the prefix of «Установить программы», or an environment of the user):
-    found without starting it."""
+    found without starting it. package — the folder of another one (scine_sparrow of Sparrow, 0.362.0)."""
     p = Path(path)
     if not (_executable(p) or (os.name == 'nt' and p.suffix.lower() == '.exe' and p.is_file())):
         return False
     roots = [p.parent.parent / 'lib', p.parent / 'Lib', p.parent.parent / 'Lib']
     for root in roots:
         try:
-            if (root / 'site-packages' / 'pyscf').is_dir() or any(root.glob('python3*/site-packages/pyscf')):
+            if (root / 'site-packages' / package).is_dir() or any(root.glob(f'python3*/site-packages/{package}')):
                 return True
         except OSError:
             continue
@@ -142,6 +142,8 @@ def _is_kind(kind, path):
         return _is_orca(path)
     if kind == 'pyscf':
         return _is_pyscf(path)
+    if kind == 'sparrow':
+        return _is_pyscf(path, 'scine_sparrow')
     return _executable(path)
 
 
@@ -187,6 +189,10 @@ def _search_dirs(kind, home, system=True):
             from modules.sextant.install_tools import pyscf_prefix, tool_roots
 
             dirs += [d for root in tool_roots() for d in (pyscf_prefix(root) / 'bin', pyscf_prefix(root))]
+        if kind == 'sparrow' and system:  # «Установить программы для расчёта» puts it into .tools/sparrow (0.362.0)
+            from modules.sextant.install_tools import sparrow_prefix, tool_roots
+
+            dirs += [sparrow_prefix(root) / 'bin' for root in tool_roots()]
         if kind == 'dftbplus' and system:  # «Установить программы для расчёта» puts it into .tools/dftbplus (0.360.0)
             from modules.sextant.install_tools import dftb_prefix, tool_roots
 
@@ -194,7 +200,7 @@ def _search_dirs(kind, home, system=True):
         if kind == 'psi4' and system:  # «Установить программы для расчёта» puts it into .tools/psi4
             from modules.sextant.install_tools import psi4_prefix, tool_roots
 
-            dirs += [psi4_prefix(root) / 'bin' for root in tool_roots()]
+            dirs += [psi4_prefix(root) / ('Scripts' if os.name == 'nt' else 'bin') for root in tool_roots()]
         system_conda = [Path('/opt/homebrew/Caskroom/miniforge/base'), Path('/opt/miniconda3')] if system else []
         # on Windows conda keeps the programs of an environment in Library\bin (xtb.exe of conda-forge),
         # Scripts and the environment itself, not in bin
@@ -242,6 +248,9 @@ def check_program(kind, path):
                             '(«Расчёт → Установить программы для расчёта…»).'))
     if kind == 'dftbplus':
         dftb_sets_of(p)
+    if kind == 'sparrow' and not _is_pyscf(p, 'scine_sparrow'):
+        raise ValueError(tr('В этом Python нет SCINE Sparrow — поставьте Sparrow через «Расчёт → Установить программы для '
+                            'расчёта…» или укажите python окружения, где он есть.'))
     return p
 
 
@@ -472,6 +481,13 @@ def environment(program, kind, cores, mpirun=None, base=None, folder=None):
         env['OMP_MAX_ACTIVE_LEVELS'] = '1'
     if kind == 'psi4' and folder is not None:
         env['PSI_SCRATCH'] = str(folder)
+    if kind == 'psi4' and os.name == 'nt':  # Psi4 of a conda prefix on Windows (0.361.0): its DLLs in PATH
+        from modules.sextant.install_tools import conda_windows_path
+
+        env['PATH'] = os.pathsep.join(conda_windows_path(program) + [env['PATH']])
+    if kind == 'sparrow':  # the packages of its own prefix, not those of the user
+        env['PYTHONNOUSERSITE'] = '1'
+        env['PYTHONUNBUFFERED'] = '1'
     if kind == 'pyscf':  # its scratch in the job folder; the packages of its own prefix, not those of the user
         env['PYTHONNOUSERSITE'] = '1'
         env['PYTHONUNBUFFERED'] = '1'
@@ -575,6 +591,8 @@ def prepare(kind, program, molecule, calculation, constraints, root, now=None, m
     elif kind == 'psi4':
         command = (str(program), main, OUTPUT['psi4'].format(base), '-n', str(calculation.cores))
     elif kind == 'pyscf':  # the script of Sextant in the folder of the job (its .molden is written there)
+        command = (str(program), '-u', main)
+    elif kind == 'sparrow':  # the script of Sextant (modules/sextant/sparrow_inputs.py, 0.362.0)
         command = (str(program), '-u', main)
     elif kind == 'dftbplus':  # the shell script of Sextant: DFTB+ once or twice (modules/sextant/dftb_inputs.py)
         if os.name == 'nt':

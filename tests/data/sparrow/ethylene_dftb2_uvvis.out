@@ -1,0 +1,70 @@
+@@AZIMUTH {"kind": "start", "program": "Sparrow", "version": "3.1.0", "method": "DFTB2 (mio)", "task": {"method": "DFTB2", "key": "DFTB2 (mio)", "charge": 0, "multiplicity": 1, "unrestricted": false, "optimize": false, "frequencies": false, "excited": true, "states": 4, "triplets": false, "max_cycles": 100, "tight": false, "fixed": [], "cores": 2, "base": "C2H4_DFTB2_mio"}}
+@@AZIMUTH {"kind": "geometry", "atoms": [["C", 0.0, 0.0, 0.667], ["C", 0.0, 0.0, -0.667], ["H", 0.0, 0.923, 1.237], ["H", 0.0, -0.923, 1.237], ["H", 0.0, 0.923, -1.237], ["H", 0.0, -0.923, -1.237]]}
+@@AZIMUTH {"kind": "energy", "energy": -4.904258387124199, "atoms": [["C", 0.0, 0.0, 0.667], ["C", 0.0, 0.0, -0.667], ["H", 0.0, 0.923, 1.237], ["H", 0.0, -0.923, 1.237], ["H", 0.0, 0.923, -1.237], ["H", 0.0, -0.923, -1.237]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.17838535522892163, -0.17838535522891813, 0.0891926776144588, 0.08919267761445905, 0.08919267761445916, 0.0891926776144586]}
+@@AZIMUTH {"kind": "dipole", "au": [0.0, 5.480295066522921e-16, -4.16997462319026e-15]}
+SPARROW, command-line program
+Host: claude
+Start: Mon Dec  7 13:25:27 2026
+
+Program call:  /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/sp/bin/sparrow -x azimuth_excited.xyz -M DFTB2 -c 0 -s 1 -E -r 4 -b singlet
+Method:                  DFTB2
+Calculation Modus:       Spin-restricted formalism
+Molecular charge:          0
+Spin multiplicity:         1
+Convergence threshold:     1e-07 hartree
+Max Iterations:            100
+Convergence accelerator:   diis
+Parameters:                mio-1-1
+
+Excited states:          TD-DFTB
+Number of roots:         4
+Initial guess space:     0
+
+SCF converged!
+================================================================================
+Calculation: 
+
+Energy [hartree]:
+-4.904258387
+
+Excited states calculation with TD-DFTB.
+
+Singlet electronic transitions.
+Only principal singles CSF are printed out (CI Coef^2 > 0.1).
+Label is given as OccupiedOrbitalIndex -> VirtualOrbitalIndex (first orbital labelled 0).
+Vertical excitation energy 0:    0.253639 au    6.90187 eV    55667.3 cm-1    179.639 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                  -5.38008e-08                   1.07555e-08                   3.01021e-15                   5.09004e-16
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        4 -> 6                             1                             1
+
+Vertical excitation energy 1:    0.282916 au    7.69855 eV    62093 cm-1    161.049 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                  -2.91849e-06                       1.20839                       1.46022                      0.275413
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        5 -> 6                       0.99991                      0.999819
+
+Vertical excitation energy 2:    0.309322 au    8.41709 eV    67888.4 cm-1    147.301 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                  -3.26741e-08                   6.79848e-09                   1.11382e-15                   2.29686e-16
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        3 -> 6                             1                             1
+
+Vertical excitation energy 3:    0.337984 au    9.19702 eV    74179 cm-1    134.809 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                  -2.84326e-08                   6.05584e-09                   8.45084e-16                   1.90417e-16
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        2 -> 6                             1                             1
+
+
+================================================================================
+
+Ground state calculation time:              0 ms.
+Excited states calculation time:            0 ms.
+Total job duration:                         0 ms.
+
+End: Mon Dec  7 13:25:27 2026
+
+@@AZIMUTH {"kind": "excitations", "method": "TD-DFTB", "states": [{"energy_ev": 6.90187, "fosc": 5.09004e-16, "multiplicity": 1}, {"energy_ev": 7.69855, "fosc": 0.275413, "multiplicity": 1}, {"energy_ev": 8.41709, "fosc": 2.29686e-16, "multiplicity": 1}, {"energy_ev": 9.19702, "fosc": 1.90417e-16, "multiplicity": 1}]}
+@@AZIMUTH {"kind": "done"}

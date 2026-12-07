@@ -1,0 +1,11 @@
+@@AZIMUTH {"kind": "start", "program": "Sparrow", "version": "3.1.0", "method": "PM6", "task": {"method": "PM6", "key": "PM6", "charge": 0, "multiplicity": 2, "unrestricted": true, "optimize": true, "frequencies": false, "excited": false, "states": 10, "triplets": false, "max_cycles": 100, "tight": false, "fixed": [], "cores": 2, "base": "HO_PM6"}}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.0], ["H", 0.0, 0.0, 0.97]]}
+@@AZIMUTH {"kind": "step", "cycle": 1, "energy": -11.121667769312946, "atoms": [["O", -0.0, 0.0, -0.485], ["H", -0.0, 0.0, 0.485]]}
+@@AZIMUTH {"kind": "step", "cycle": 2, "energy": -11.12169765226155, "atoms": [["O", -0.0, 0.0, -0.48736484], ["H", -0.0, 0.0, 0.48736484]]}
+@@AZIMUTH {"kind": "step", "cycle": 3, "energy": -11.121707466092873, "atoms": [["O", -0.0, 0.0, -0.48969781], ["H", -0.0, 0.0, 0.48969781]]}
+@@AZIMUTH {"kind": "step", "cycle": 4, "energy": -11.121707466224406, "atoms": [["O", -0.0, 0.0, -0.48970637], ["H", -0.0, 0.0, 0.48970637]]}
+@@AZIMUTH {"kind": "optimized", "cycles": 4}
+@@AZIMUTH {"kind": "energy", "energy": -11.121707466224402, "atoms": [["O", -0.0, 0.0, -0.48970637], ["H", -0.0, 0.0, 0.48970637]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.26149914309644373, 0.2614991430964433]}
+@@AZIMUTH {"kind": "dipole", "au": [-6.34422182923216e-17, 1.5657959029891318e-17, 0.5917653746903955]}
+@@AZIMUTH {"kind": "done"}

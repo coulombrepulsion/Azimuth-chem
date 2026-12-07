@@ -8023,5 +8023,22 @@
   "скрипт оболочки: каждая стадия пишет dftb_in.hsd и запускает DFTB+\nGeometry — атомы в ангстремах; Driver — оптимизация (GeometryOptimization) или частоты (SecondDerivatives)\nHamiltonian — DFTB3/3ob или DFTB2/mio, заряд, D3(BJ); файлы Слейтера–Костера из SKDIR\nстроки «@@AZIMUTH …» читает Спектр": "shell 脚本：每个阶段写入 dftb_in.hsd 并运行 DFTB+\nGeometry——以埃为单位的原子；Driver——优化（GeometryOptimization）或频率（SecondDerivatives）\nHamiltonian——DFTB3/3ob 或 DFTB2/mio、电荷、D3(BJ)；Slater–Koster 文件来自 SKDIR\n光谱读取“@@AZIMUTH …”行",
   "Задание DFTB+": "DFTB+ 任务",
   "Сильная связь (DFTB+)": "紧束缚（DFTB+）",
-  "≈ 210 МБ на диске": "磁盘占用约 210 MB"
+  "≈ 210 МБ на диске": "磁盘占用约 210 MB",
+  "Эту задачу для Sparrow Секстант пока не пишет — выберите ORCA или xtb.": "六分仪尚不为 Sparrow 编写此任务——请选择 ORCA 或 xtb。",
+  "В Sparrow здесь методы MNDO, AM1, RM1, PM3, PM6 и DFTB0, DFTB2, DFTB3.": "这里 Sparrow 的方法为 MNDO、AM1、RM1、PM3、PM6 以及 DFTB0、DFTB2、DFTB3。",
+  "В Sparrow растворитель здесь не пишется — считайте в газе или выберите MOPAC (COSMO).": "这里不为 Sparrow 写入溶剂——请在气相中计算或选择 MOPAC（COSMO）。",
+  "Дисперсионной поправки к методам Sparrow здесь нет — выберите «нет».": "这里 Sparrow 的方法没有色散校正——请选择“无”。",
+  "Переходное состояние Sparrow здесь не ищет — выберите ORCA или xtb.": "这里 Sparrow 不搜索过渡态——请选择 ORCA 或 xtb。",
+  "Свои ключевые слова к Sparrow не добавляются: это скрипт Python — правьте его прямо в окне входного файла.": "Sparrow 不能附加自定义关键词：它是 Python 脚本——请直接在输入文件窗口中编辑。",
+  "Изотопы здесь пишутся для ORCA и Psi4, не для Sparrow.": "这里的同位素为 ORCA 和 Psi4 编写，不适用于 Sparrow。",
+  "Градиент DFTB3 в Sparrow 3.1 не согласован с его энергией — геометрию и частоты DFTB3 считайте в DFTB+ (энергию и спектр Sparrow даёт верно).": "Sparrow 3.1 中 DFTB3 的梯度与其能量不一致——DFTB3 的几何和频率请在 DFTB+ 中计算（Sparrow 的能量和光谱是正确的）。",
+  "Возбуждённые состояния Sparrow здесь считает для синглетного основного состояния.": "这里 Sparrow 只为单重态基态计算激发态。",
+  "В Sparrow здесь можно закрепить только атомы — связи, углы и двугранные углы нет.": "这里 Sparrow 只能固定原子——不能固定键、角或二面角。",
+  "В этом Python нет SCINE Sparrow — поставьте Sparrow через «Расчёт → Установить программы для расчёта…» или укажите python окружения, где он есть.": "此 Python 中没有 SCINE Sparrow——请通过“计算 → 安装计算程序…”安装 Sparrow，或指定含有它的环境中的 python。",
+  "Молекулы: полуэмпирические методы PM6, AM1, RM1, PM3, MNDO и DFTB; оптимизация, частоты с ИК и спектр UV-Vis (NDDO-CIS, TD-DFTB) за секунды. Для Windows сборки нет.": "分子：半经验方法 PM6、AM1、RM1、PM3、MNDO 和 DFTB；几秒内完成优化、带红外的频率和 UV-Vis 光谱（NDDO-CIS、TD-DFTB）。没有 Windows 版本。",
+  "Sparrow: полуэмпирические методы (PM6, AM1, RM1, PM3, MNDO) и DFTB — оптимизация, частоты с ИК и спектр UV-Vis (NDDO-CIS, TD-DFTB) за секунды.": "Sparrow：半经验方法（PM6、AM1、RM1、PM3、MNDO）和 DFTB——几秒内完成优化、带红外的频率和 UV-Vis 光谱（NDDO-CIS、TD-DFTB）。",
+  "SETTINGS — метод, заряд, мультиплетность, задача, закреплённые атомы, число возбуждённых состояний\nATOMS — геометрия в ангстремах\nдальше — расчёт через SCINE Sparrow: оптимизация (BFGS), гессиан, возбуждённые состояния; строки «@@AZIMUTH …» читает Спектр": "SETTINGS——方法、电荷、多重度、任务、固定原子、激发态数目\nATOMS——以埃为单位的几何结构\n之后——通过 SCINE Sparrow 计算：优化（BFGS）、Hessian、激发态；光谱读取“@@AZIMUTH …”行",
+  "Скрипт Sparrow": "Sparrow 脚本",
+  "Полуэмпирические (Sparrow)": "半经验（Sparrow）",
+  "≈ 510 МБ на диске": "磁盘占用约 510 MB"
 }

@@ -45,7 +45,7 @@ def progress(kind, text, folder=None):
         # are renamed by the script of Sextant («Displaced point», modules/sextant/dftb_inputs.py)
         cycles = len(re.findall(r'^\*\*\*\s+Geometry step:', text, re.M))
         energies = re.findall(r'^Total Energy:\s+(-?\d+\.\d+) H', text, re.M)
-    elif kind == 'pyscf':  # the records of the script of Sextant (modules/sextant/pyscf_inputs.py, 0.359.0)
+    elif kind in ('pyscf', 'sparrow'):  # the records of the scripts of Sextant (pyscf_inputs.py, sparrow_inputs.py)
         cycles = len(re.findall(r'^@@AZIMUTH \{"kind": "step"', text, re.M))
         energies = re.findall(r'^@@AZIMUTH \{"kind": "(?:step|energy)".*?"energy": (-?\d+\.\d+(?:[eE][-+]?\d+)?)', text, re.M)
     else:
@@ -369,7 +369,7 @@ class OutputProgress:
         self.stages += [(key, name) for key, name in milestones(self.spec.kind, text) if key not in known]
 
 
-_CHUNKED = ('orca', 'gaussian', 'psi4', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus')  # their cycles and energies are counted in the output itself
+_CHUNKED = ('orca', 'gaussian', 'psi4', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow')  # their cycles and energies are counted in the output itself
 
 
 def finished_normally(kind, text, code):
@@ -391,7 +391,7 @@ def finished_normally(kind, text, code):
         return bool(re.search(r'EXECUTION OF (?:GAMESS|FIREFLY) TERMINATED NORMALLY', text))
     if kind == 'nwchem':  # modules/spectrum/readers/nwchem.py
         return bool(re.search(r'^\s*Total times\s+cpu:', text, re.M))
-    if kind in ('pyscf', 'dftbplus'):  # the last record of the script of Sextant
+    if kind in ('pyscf', 'dftbplus', 'sparrow'):  # the last record of the script of Sextant
         return '@@AZIMUTH {"kind": "done"}' in text
     if kind == 'qe':  # every run of pw.x and dos.x ends «JOB DONE.»; an error is a block of «%»
         return 'JOB DONE.' in text and '%%%%%%%%%%' not in text

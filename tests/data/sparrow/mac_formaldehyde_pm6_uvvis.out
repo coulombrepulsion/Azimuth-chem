@@ -1,0 +1,138 @@
+@@AZIMUTH {"kind": "start", "program": "Sparrow", "version": "3.1.0", "method": "PM6", "task": {"method": "PM6", "key": "PM6", "charge": 0, "multiplicity": 1, "unrestricted": false, "optimize": false, "frequencies": false, "excited": true, "states": 6, "triplets": true, "max_cycles": 100, "tight": false, "fixed": [], "cores": 2, "base": "CH2O_PM6"}}
+@@AZIMUTH {"kind": "geometry", "atoms": [["C", 0.0, 0.0, 0.0], ["O", 0.0, 0.0, 1.21], ["H", 0.0, 0.94, -0.58], ["H", 0.0, -0.94, -0.58]]}
+@@AZIMUTH {"kind": "energy", "energy": -16.178113504915864, "atoms": [["C", 0.0, 0.0, 0.0], ["O", 0.0, 0.0, 1.21], ["H", 0.0, 0.94, -0.58], ["H", 0.0, -0.94, -0.58]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [0.23437516610626208, -0.42350731874053693, 0.09456607631713765, 0.0945660763171371]}
+@@AZIMUTH {"kind": "dipole", "au": [-2.8454698891153054e-17, 9.992007221626409e-16, -1.1094147429196615]}
+SPARROW, command-line program
+Host: AScInc-Laptop-SSA.local
+Start: Mon Dec  7 14:34:14 2026
+
+Program call:  /Users/aperturescience/Projects/Azimuth-программа/.tools/sparrow/bin/sparrow -x azimuth_excited.xyz -M PM6 -c 0 -s 1 -E -r 6 -b both
+Method:                  PM6
+Calculation Modus:       Spin-restricted formalism
+Molecular charge:          0
+Spin multiplicity:         1
+Convergence threshold:     1e-07 hartree
+Max Iterations:            100
+Convergence accelerator:   diis
+Parameters:                
+
+Excited states:          CIS-NDDO
+Number of roots:         6
+Initial guess space:     0
+
+SCF converged!
+================================================================================
+Calculation: 
+
+Energy [hartree]:
+-16.1781135
+
+Excited states calculation with NDDO-CIS.
+
+Singlet electronic transitions.
+Only principal singles CSF are printed out (CI Coef^2 > 0.1).
+Label is given as OccupiedOrbitalIndex -> VirtualOrbitalIndex (first orbital labelled 0).
+Vertical excitation energy 0:    0.0943889 au    2.56845 eV    20716 cm-1    482.72 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                   1.71044e-17                    3.6643e-16                  -1.58452e-15                   2.64528e-30                   1.66456e-31
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        5 -> 6                       0.99964                       0.99928
+
+Vertical excitation energy 1:    0.235688 au    6.41339 eV    51727.5 cm-1    193.321 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                   3.61184e-16                      0.618943                   1.40949e-16                       0.38309                     0.0601932
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        5 -> 7                     -0.815886                       0.66567
+                        5 -> 8                     -0.571394                      0.326491
+
+Vertical excitation energy 2:    0.26222 au    7.13538 eV    57550.7 cm-1    173.76 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                  -2.45351e-15                   7.60007e-15                     0.0792926                    0.00628732                    0.00109911
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        4 -> 6                      0.481999                      0.232323
+                        5 -> 9                      0.850457                      0.723277
+                        3 -> 8                     -0.117618                     0.0138339
+                        2 -> 9                     -0.163773                     0.0268216
+
+Vertical excitation energy 3:    0.273118 au    7.43193 eV    59942.5 cm-1    166.826 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                   1.15055e-14                      0.734279                   -2.4932e-15                      0.539166                     0.0981707
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        5 -> 7                     -0.557018                      0.310269
+                        5 -> 8                       0.81507                      0.664339
+                        2 -> 7                      0.145424                     0.0211481
+
+Vertical excitation energy 4:    0.274316 au    7.46451 eV    60205.3 cm-1    166.098 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                      -0.10196                   8.49567e-14                  -2.77209e-16                     0.0103959                    0.00190116
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        3 -> 6                      -0.99854                      0.997083
+
+Vertical excitation energy 5:    0.337824 au    9.19267 eV    74143.9 cm-1    134.873 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                    5.1711e-16                  -1.79403e-16                      -1.40042                       1.96117                      0.441688
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        4 -> 6                     -0.866427                      0.750695
+                        5 -> 9                      0.476713                      0.227255
+                        3 -> 7                     -0.100772                      0.010155
+
+
+Triplet electronic transitions.
+Only principal singles CSF are printed out (CI Coef^2 > 0.1).
+Label is given as OccupiedOrbitalIndex -> VirtualOrbitalIndex (first orbital labelled 0).
+Vertical excitation energy 0:    0.0634239 au    1.72585 eV    13919.9 cm-1    718.394 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                             0                             0                             0                             0
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        5 -> 6                      0.999838                      0.999677
+
+Vertical excitation energy 1:    0.181642 au    4.94272 eV    39865.7 cm-1    250.842 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                             0                             0                             0                             0
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        4 -> 6                      0.996285                      0.992584
+
+Vertical excitation energy 2:    0.181878 au    4.94915 eV    39917.6 cm-1    250.516 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                             0                             0                             0                             0
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        5 -> 7                      0.676839                      0.458111
+                        5 -> 8                      0.728486                      0.530692
+
+Vertical excitation energy 3:    0.223987 au    6.09499 eV    49159.4 cm-1    203.42 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                             0                             0                             0                             0
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        5 -> 7                     -0.682138                      0.465312
+                        5 -> 8                      0.656805                      0.431393
+                        3 -> 9                     -0.123883                     0.0153469
+                        2 -> 7                      0.257588                     0.0663513
+                        2 -> 8                     -0.109182                     0.0119208
+
+Vertical excitation energy 4:    0.22786 au    6.20039 eV    50009.5 cm-1    199.962 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                             0                             0                             0                             0
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        3 -> 6                      0.997217                      0.994442
+
+Vertical excitation energy 5:    0.235715 au    6.41414 eV    51733.5 cm-1    193.298 nm
+                 Dipole x [au]                 Dipole y [au]                 Dipole z [au]         Dipole Squared [au^2]           Oscillator Strength
+                             0                             0                             0                             0                             0
+          MO transition labels                CI Coefficient        CI Coefficient squared
+                        5 -> 9                      0.952767                      0.907766
+                        3 -> 7                      0.148141                     0.0219458
+                        2 -> 9                     -0.227601                     0.0518024
+                        1 -> 7                      0.106698                     0.0113846
+
+
+================================================================================
+
+Ground state calculation time:             37 ms.
+Excited states calculation time:            0 ms.
+Total job duration:                        37 ms.
+
+End: Mon Dec  7 14:34:14 2026
+
+@@AZIMUTH {"kind": "excitations", "method": "NDDO-CIS", "states": [{"energy_ev": 2.56845, "fosc": 1.66456e-31, "multiplicity": 1}, {"energy_ev": 6.41339, "fosc": 0.0601932, "multiplicity": 1}, {"energy_ev": 7.13538, "fosc": 0.00109911, "multiplicity": 1}, {"energy_ev": 7.43193, "fosc": 0.0981707, "multiplicity": 1}, {"energy_ev": 7.46451, "fosc": 0.00190116, "multiplicity": 1}, {"energy_ev": 9.19267, "fosc": 0.441688, "multiplicity": 1}, {"energy_ev": 1.72585, "fosc": 0.0, "multiplicity": 3}, {"energy_ev": 4.94272, "fosc": 0.0, "multiplicity": 3}, {"energy_ev": 4.94915, "fosc": 0.0, "multiplicity": 3}, {"energy_ev": 6.09499, "fosc": 0.0, "multiplicity": 3}, {"energy_ev": 6.20039, "fosc": 0.0, "multiplicity": 3}, {"energy_ev": 6.41414, "fosc": 0.0, "multiplicity": 3}]}
+@@AZIMUTH {"kind": "done"}

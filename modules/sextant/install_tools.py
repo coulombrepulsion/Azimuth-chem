@@ -28,7 +28,7 @@
     NWCHEM_PACKAGES = {'nwchem': 'nwchem'} — NWChem into .tools/nwchem (nwchem_prefix; its own MPI), not on Windows;
     nwchem_program(root); install_nwchem(tool, root) — checked by «Total SCF energy» of a helium atom (NWCHEM_CHECK);
     nwchem_environment(program) -> {OPAL_PREFIX, NWCHEM_BASIS_LIBRARY} of its conda prefix.
-    PSI4_PACKAGES = {'psi4': 'psi4'} — Psi4 into .tools/psi4 (psi4_prefix; its own Python), not on Windows, with
+    PSI4_PACKAGES = {'psi4': 'psi4'} — Psi4 into .tools/psi4 (psi4_prefix; its own Python; on Windows too since 0.361.0 — Scripts\\psi4.exe), with
     PSI4_EXTRAS (the D3 and D4 corrections it calls through QCEngine);
     psi4_program(root); install_psi4(tool, root) — checked by «Total Energy =» of a helium atom (PSI4_CHECK).
     tool_roots() -> [Path] — this folder, then the «Azimuth…» folders next to it and the folder of the
@@ -102,6 +102,17 @@ PYSCF_PACKAGES = {'pyscf': 'pyscf'}
 # parameter sets from GitHub (dftbparams, CC-BY-SA 4.0), pinned by tag and SHA-256 (taken 2026-12-07), into
 # share/slakos/<set> — where the script of Sextant looks (modules/sextant/dftb_inputs.py)
 DFTB_PACKAGES = {'dftbplus': 'dftbplus=*=nompi_*'}
+# SCINE Sparrow (0.362.0) into its own prefix with its Python: scine-sparrow (osx-arm64, osx-64, linux-64,
+# linux-aarch64; no win-64) and its Python interface (noarch); NOT «sparrow» of conda-forge — a library of Apache Arrow
+SPARROW_PACKAGES = {'sparrow': 'scine-sparrow'}
+SPARROW_EXTRAS = ('scine-sparrow-python',)
+SPARROW_CHECK = ('import scine_utilities as su, scine_sparrow\n'
+                 'calc = su.core.get_calculator("PM6", "Sparrow")\n'
+                 'calc.log = su.core.Log.silent()\n'
+                 'open("h2.xyz", "w").write("2\\nH2\\nH 0 0 0\\nH 0 0 0.74\\n")\n'
+                 'calc.structure = su.io.read("h2.xyz")[0]\n'
+                 'calc.set_required_properties([su.Property.Energy])\n'
+                 'print("Azimuth check", calc.calculate().energy)\n')
 DFTB_SETS = {
     '3ob': ('https://github.com/dftbparams/3ob/archive/refs/tags/v3.1.0.tar.gz', '3ob-3.1.0',
             '9dacb26ffa4f9d6e54b2ac627ed171001b47638474b6c7194b34666f2b0101a0'),
@@ -257,6 +268,20 @@ def dftb_program(root=None):
     return None
 
 
+def sparrow_prefix(root):
+    """The own prefix of SCINE Sparrow (0.362.0), with its Python."""
+    return Path(root) / '.tools' / 'sparrow'
+
+
+def sparrow_program(root=None):
+    """The Python of the Sparrow prefix, or None."""
+    for base in ([Path(root)] if root else tool_roots()):
+        path = sparrow_prefix(base) / 'bin' / 'python'
+        if _executable(path) and any((sparrow_prefix(base) / 'lib').glob('python3*/site-packages/scine_sparrow')):
+            return path
+    return None
+
+
 def dftb_sets(program):
     """The folder of the parameter sets of a dftb+ (share/slakos next to its bin) when it holds 3ob or mio, or None."""
     folder = Path(program).parent.parent / 'share' / 'slakos'
@@ -268,13 +293,28 @@ def psi4_prefix(root):
     return Path(root) / '.tools' / 'psi4'
 
 
-def psi4_program(root=None):
-    """psi4 of the prefix of the program (of another version next to this one too), else None."""
+def psi4_program(root=None, windows=None):
+    """psi4 of the prefix of the program (of another version next to this one too), else None. On Windows the conda
+    launcher Scripts\\psi4.exe (of psi4-script.py; the win-64 build of conda-forge 1.11, its file list 2026-12-07)."""
+    windows = os.name == 'nt' if windows is None else windows
     for base in ([root] if root else tool_roots()):
-        path = psi4_prefix(base) / 'bin' / 'psi4'
-        if _executable(path):
+        path = psi4_prefix(base) / ('Scripts/psi4.exe' if windows else 'bin/psi4')
+        if (path.is_file() if windows else _executable(path)):
             return path
     return None
+
+
+def conda_windows_path(program):
+    """The folders a program of a conda prefix on Windows needs in PATH without the activation of its environment (the
+    DLLs of the prefix: python3xx.dll at its top, the libraries in Library\\bin) — for a program in <prefix>\\Scripts or
+    <prefix>\\Library\\bin; [] for any other."""
+    here = Path(program).parent
+    top = here.parent.parent if here.name.lower() == 'bin' and here.parent.name.lower() == 'library' else (
+        here.parent if here.name.lower() == 'scripts' else None)
+    if top is None or not (top / 'conda-meta').is_dir():
+        return []
+    return [str(top), str(top / 'Library' / 'mingw-w64' / 'bin'), str(top / 'Library' / 'usr' / 'bin'),
+            str(top / 'Library' / 'bin'), str(top / 'Scripts')]
 
 
 def cp2k_prefix(root):
@@ -286,7 +326,7 @@ def places(root, packages):
     """The folders the packages go to, in their order and each once: Quantum ESPRESSO, NWChem, Psi4 and CP2K have
     prefixes of their own, the rest share .tools/calc."""
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
-           'dftbplus': dftb_prefix}
+           'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -430,6 +470,11 @@ def command(tool, root, packages, windows=None, darwin=None):
         extras = tuple(p for p in PYSCF_EXTRAS if not (windows and p == 'pyscf-dispersion'))
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 PYSCF_PACKAGES['pyscf'], *extras]
+    if list(packages) == ['sparrow']:  # SCINE Sparrow into its own prefix (0.362.0)
+        target = sparrow_prefix(root)
+        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
+                SPARROW_PACKAGES['sparrow'], *SPARROW_EXTRAS]
     if list(packages) == ['dftbplus']:  # DFTB+ into its own prefix (0.360.0); its parameter sets: install_dftb
         target = dftb_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -572,7 +617,7 @@ SHARED_NAMES = {'openmpi': ('openmpi', 'msmpi'), 'xtb': ('xtb',), 'crest': ('cre
 
 def _own_prefixes():
     return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
-            'dftbplus': dftb_prefix}
+            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix}
 
 
 def _shared_installed(root, package):
@@ -684,15 +729,14 @@ def main(argv=None):
         packages.remove('nwchem')
         if not packages:
             return 2
+    if windows and 'sparrow' in packages:  # no SCINE Sparrow for Windows on conda-forge (0.362.0)
+        print('[tools] Sparrow has no build for Windows — skipped (it runs on macOS and Linux, or on a server).', flush=True)
+        packages.remove('sparrow')
+        if not packages:
+            return 2
     if windows and 'dftbplus' in packages:  # no DFTB+ for Windows on conda-forge (0.360.0)
         print('[tools] DFTB+ has no build for Windows — skipped (it runs on macOS and Linux, or on a server).', flush=True)
         packages.remove('dftbplus')
-        if not packages:
-            return 2
-    if windows and 'psi4' in packages:  # ASSUMPTION: the win-64 build of conda-forge is not checked here
-        print('[tools] Psi4 is installed here on macOS and Linux only — on Windows: a server or its own installer '
-              '(psicode.org).', flush=True)
-        packages.remove('psi4')
         if not packages:
             return 2
     if 'cp2k' in packages and cp2k_by_brew():  # a Mac — the others from conda-forge, then CP2K of Homebrew
@@ -707,7 +751,7 @@ def main(argv=None):
             return 2
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
                and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES
-               and p not in DFTB_PACKAGES]
+               and p not in DFTB_PACKAGES and p not in SPARROW_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -726,9 +770,10 @@ def main(argv=None):
     psi4 = 'psi4' in packages
     pyscf = 'pyscf' in packages
     dftb = 'dftbplus' in packages
-    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus')]
-    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+ — each into its own prefix
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb)
+    sparrow = 'sparrow' in packages
+    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'sparrow')]
+    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+, Sparrow — each into its own prefix
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -783,13 +828,13 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow)
 
 
-def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False):
+def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False, sparrow=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
     for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (pyscf, install_pyscf),
-                            (dftb, install_dftb), (cp2k, install_cp2k)):
+                            (dftb, install_dftb), (sparrow, install_sparrow), (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)
             if code != 0:
@@ -903,6 +948,37 @@ def unpack_sets(archive, top, target):
     return count
 
 
+def install_sparrow(tool, root):
+    """SCINE Sparrow into .tools/sparrow; checked by a PM6 energy of H2 through its Python interface (SPARROW_CHECK)."""
+    import tempfile
+
+    argv_ = command(tool, root, ['sparrow'])
+    print('[tools] Sparrow: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    program = sparrow_program(root)
+    if program is None:
+        print('[tools] ERROR: the Python of Sparrow was not installed', flush=True)
+        return 1
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            said = subprocess.run([str(program), '-c', SPARROW_CHECK], cwd=folder, capture_output=True, text=True,
+                                  timeout=300, env=dict(env, PYTHONNOUSERSITE='1'), encoding='utf-8', errors='replace')
+            text = said.stdout + said.stderr
+        except (OSError, subprocess.SubprocessError) as exc:
+            text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if 'Azimuth check' in s), '')
+    if not line:
+        print('[tools] ERROR: Sparrow does not start: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print('[tools] Sparrow: ' + line, flush=True)
+    print('[tools] done: Sparrow is in ' + str(sparrow_prefix(root)), flush=True)
+    return 0
+
+
 def install_dftb(tool, root):
     """DFTB+ into .tools/dftbplus and its parameter sets 3ob and mio into share/slakos; checked by an energy of H2 with
     mio (DFTB_CHECK): the program starts and finds the sets."""
@@ -980,10 +1056,12 @@ def install_psi4(tool, root):
     if code != 0:
         print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
         return code
-    program = psi4_prefix(root) / 'bin' / 'psi4'
-    if not _executable(program):
+    program = psi4_program(root)  # Windows (0.361.0): Scripts\\psi4.exe of the win-64 build
+    if program is None:
         print('[tools] ERROR: psi4 was not installed', flush=True)
         return 1
+    if os.name == 'nt':  # its DLLs without the activation of the environment
+        env['PATH'] = os.pathsep.join(conda_windows_path(program) + [env.get('PATH', '')])
     with tempfile.TemporaryDirectory(prefix='azimuth-psi4-') as folder:
         (Path(folder) / 'check.in').write_text(PSI4_CHECK, encoding='ascii')
         env['PSI_SCRATCH'] = folder

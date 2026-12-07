@@ -31,11 +31,10 @@ REGISTRATION = {'orca': 'https://orcaforum.kofo.mpg.de/', 'gamess': 'https://www
 def packages_here():
     from modules.sextant import install_tools
 
-    found = ['openmpi', 'xtb', 'mopac', 'qe'] if os.name == 'nt' else ['openmpi', 'xtb', 'crest', 'mopac', 'qe',
-                                                                       'nwchem', 'psi4']
-    found.append('pyscf')  # 0.359.0, every system
+    found = ['openmpi', 'xtb', 'mopac', 'qe'] if os.name == 'nt' else ['openmpi', 'xtb', 'crest', 'mopac', 'qe', 'nwchem']
+    found += ['psi4', 'pyscf']  # every system: PySCF 0.359.0, Psi4 on Windows 0.361.0
     if os.name != 'nt':
-        found.append('dftbplus')  # 0.360.0: no build for Windows
+        found += ['dftbplus', 'sparrow']  # DFTB+ 0.360.0, Sparrow 0.362.0: no builds for Windows
     if install_tools.cp2k_installable():
         found.append('cp2k')
     return found
@@ -56,6 +55,8 @@ def offered(configured=None):
             found = install_tools.cp2k_program()
         elif package == 'pyscf':
             found = install_tools.pyscf_program() or runner.find_program('pyscf', configured.get('pyscf'))
+        elif package == 'sparrow':
+            found = install_tools.sparrow_program() or runner.find_program('sparrow', configured.get('sparrow'))
         elif package == 'dftbplus':
             found = install_tools.dftb_program() or runner.find_program('dftbplus', configured.get('dftbplus'))
         else:

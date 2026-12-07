@@ -1,5 +1,21 @@
 # What’s new — Quail’s notes
 
+## 0.362.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.362.0 — A new program: SCINE Sparrow
+
+Sextant now has SCINE Sparrow — a free program of semiempirical methods (PM6, AM1, RM1, PM3, MNDO) and DFTB. Besides optimizations and frequencies with the IR spectrum, it computes a UV-Vis spectrum in seconds. Azimuth installs it by itself on a Mac and Linux.
+
+## 0.361.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.361.0 — Psi4 on Windows
+
+Psi4 is now installed from the «Install calculation programs…» window on Windows too — as on a Mac and Linux, into the folder of the program.
+
 ## 0.360.0 — 7 December 2026
 
 ### Sextant

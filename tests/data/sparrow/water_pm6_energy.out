@@ -1,0 +1,6 @@
+@@AZIMUTH {"kind": "start", "program": "Sparrow", "version": "3.1.0", "method": "PM6", "task": {"method": "PM6", "key": "PM6", "charge": 0, "multiplicity": 1, "unrestricted": false, "optimize": false, "frequencies": false, "excited": false, "states": 10, "triplets": false, "max_cycles": 100, "tight": false, "fixed": [], "cores": 2, "base": "H2O_PM6"}}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "energy", "energy": -11.725587773582706, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.6092795501750796, 0.3046397750875408, 0.3046397750875409]}
+@@AZIMUTH {"kind": "dipole", "au": [-2.1483786274874586e-17, -2.016901412051533e-16, -0.8323932147886823]}
+@@AZIMUTH {"kind": "done"}

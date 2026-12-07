@@ -1,0 +1,6 @@
+@@AZIMUTH {"kind": "start", "program": "Sparrow", "version": "3.1.0", "method": "DFTB3 (3ob)", "task": {"method": "DFTB3", "key": "DFTB3 (3ob)", "charge": 0, "multiplicity": 1, "unrestricted": false, "optimize": false, "frequencies": false, "excited": false, "states": 10, "triplets": false, "max_cycles": 100, "tight": false, "fixed": [], "cores": 2, "base": "H2O_DFTB3_3ob"}}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "energy", "energy": -4.070961512382289, "atoms": [["O", 0.0, 0.0, 0.117], ["H", 0.0, 0.757, -0.469], ["H", 0.0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "charges", "mulliken": [-0.7090010244294082, 0.3545005122147041, 0.3545005122147041]}
+@@AZIMUTH {"kind": "dipole", "au": [0.0, 2.3035317308057797e-18, -0.7851332066806012]}
+@@AZIMUTH {"kind": "done"}

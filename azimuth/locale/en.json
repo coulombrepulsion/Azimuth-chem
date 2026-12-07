@@ -8023,5 +8023,22 @@
   "скрипт оболочки: каждая стадия пишет dftb_in.hsd и запускает DFTB+\nGeometry — атомы в ангстремах; Driver — оптимизация (GeometryOptimization) или частоты (SecondDerivatives)\nHamiltonian — DFTB3/3ob или DFTB2/mio, заряд, D3(BJ); файлы Слейтера–Костера из SKDIR\nстроки «@@AZIMUTH …» читает Спектр": "a shell script: each stage writes dftb_in.hsd and runs DFTB+\nGeometry — the atoms in ångströms; Driver — optimization (GeometryOptimization) or frequencies (SecondDerivatives)\nHamiltonian — DFTB3/3ob or DFTB2/mio, charge, D3(BJ); the Slater–Koster files from SKDIR\nSpectrum reads the «@@AZIMUTH …» lines",
   "Задание DFTB+": "DFTB+ job",
   "Сильная связь (DFTB+)": "Tight binding (DFTB+)",
-  "≈ 210 МБ на диске": "≈ 210 MB on disk"
+  "≈ 210 МБ на диске": "≈ 210 MB on disk",
+  "Эту задачу для Sparrow Секстант пока не пишет — выберите ORCA или xtb.": "Sextant does not write this task for Sparrow yet — choose ORCA or xtb.",
+  "В Sparrow здесь методы MNDO, AM1, RM1, PM3, PM6 и DFTB0, DFTB2, DFTB3.": "The methods of Sparrow here are MNDO, AM1, RM1, PM3, PM6 and DFTB0, DFTB2, DFTB3.",
+  "В Sparrow растворитель здесь не пишется — считайте в газе или выберите MOPAC (COSMO).": "A solvent is not written for Sparrow here — compute in the gas phase or choose MOPAC (COSMO).",
+  "Дисперсионной поправки к методам Sparrow здесь нет — выберите «нет».": "There is no dispersion correction for the methods of Sparrow here — choose «none».",
+  "Переходное состояние Sparrow здесь не ищет — выберите ORCA или xtb.": "Sparrow does not search for a transition state here — choose ORCA or xtb.",
+  "Свои ключевые слова к Sparrow не добавляются: это скрипт Python — правьте его прямо в окне входного файла.": "Keywords of your own are not added to Sparrow: it is a Python script — edit it right in the input file window.",
+  "Изотопы здесь пишутся для ORCA и Psi4, не для Sparrow.": "Isotopes are written here for ORCA and Psi4, not for Sparrow.",
+  "Градиент DFTB3 в Sparrow 3.1 не согласован с его энергией — геометрию и частоты DFTB3 считайте в DFTB+ (энергию и спектр Sparrow даёт верно).": "The gradient of DFTB3 in Sparrow 3.1 does not agree with its energy — compute DFTB3 geometries and frequencies in DFTB+ (Sparrow gives the energy and the spectrum correctly).",
+  "Возбуждённые состояния Sparrow здесь считает для синглетного основного состояния.": "Sparrow computes excited states here for a singlet ground state.",
+  "В Sparrow здесь можно закрепить только атомы — связи, углы и двугранные углы нет.": "In Sparrow only atoms can be fixed here — not bonds, angles or dihedrals.",
+  "В этом Python нет SCINE Sparrow — поставьте Sparrow через «Расчёт → Установить программы для расчёта…» или укажите python окружения, где он есть.": "This Python has no SCINE Sparrow — install Sparrow through «Calculation → Install calculation programs…» or choose the python of an environment that has it.",
+  "Молекулы: полуэмпирические методы PM6, AM1, RM1, PM3, MNDO и DFTB; оптимизация, частоты с ИК и спектр UV-Vis (NDDO-CIS, TD-DFTB) за секунды. Для Windows сборки нет.": "Molecules: the semiempirical methods PM6, AM1, RM1, PM3, MNDO and DFTB; optimization, frequencies with IR and the UV-Vis spectrum (NDDO-CIS, TD-DFTB) in seconds. No build for Windows.",
+  "Sparrow: полуэмпирические методы (PM6, AM1, RM1, PM3, MNDO) и DFTB — оптимизация, частоты с ИК и спектр UV-Vis (NDDO-CIS, TD-DFTB) за секунды.": "Sparrow: semiempirical methods (PM6, AM1, RM1, PM3, MNDO) and DFTB — optimization, frequencies with IR and the UV-Vis spectrum (NDDO-CIS, TD-DFTB) in seconds.",
+  "SETTINGS — метод, заряд, мультиплетность, задача, закреплённые атомы, число возбуждённых состояний\nATOMS — геометрия в ангстремах\nдальше — расчёт через SCINE Sparrow: оптимизация (BFGS), гессиан, возбуждённые состояния; строки «@@AZIMUTH …» читает Спектр": "SETTINGS — method, charge, multiplicity, task, fixed atoms, the number of excited states\nATOMS — the geometry in ångströms\nthen — the calculation through SCINE Sparrow: optimization (BFGS), Hessian, excited states; Spectrum reads the «@@AZIMUTH …» lines",
+  "Скрипт Sparrow": "Sparrow script",
+  "Полуэмпирические (Sparrow)": "Semiempirical (Sparrow)",
+  "≈ 510 МБ на диске": "≈ 510 MB on disk"
 }

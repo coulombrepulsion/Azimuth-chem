@@ -93,6 +93,7 @@ def test_every_solvent_has_a_name_in_each_program_or_a_refusal():
             given = replace(calc, method='PM7') if kind == 'mopac' else calc  # MOPAC has its own methods
             given = replace(given, basis='cc-pVDZ') if kind == 'gamess' else given  # GAMESS has no def2
             given = replace(given, method='DFTB3 (3ob)', dispersion='') if kind == 'dftbplus' else given  # its own
+            given = replace(given, method='PM6', dispersion='') if kind == 'sparrow' else given  # its own methods
             try:
                 text = inputs.preview(kind, WATER, given)
             except ValueError as exc:

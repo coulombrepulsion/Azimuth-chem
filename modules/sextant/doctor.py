@@ -255,7 +255,8 @@ REPEATS = {
     SMALL_IMAGINARY: 'Тот же сдвиг по мнимой моде, если нужен строгий минимум.',
 }
 PROGRAM_NAMES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'xtb': 'xtb', 'nwchem': 'NWChem',
-                 'mopac': 'MOPAC', 'crest': 'CREST', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+'}
+                 'mopac': 'MOPAC', 'crest': 'CREST', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+',
+                 'sparrow': 'Sparrow'}
 
 
 def reference_rows():
