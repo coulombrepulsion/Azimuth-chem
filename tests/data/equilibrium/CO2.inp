@@ -1,0 +1,14 @@
+# CO2_B3LYP_def2-TZVP
+! B3LYP D3BJ def2-TZVP Opt Freq TightSCF
+%pal nprocs 7 end
+%maxcore 1000
+
+%geom
+  MaxIter 100
+end
+
+* xyz 0 1
+O   0.03550235 -0.00000000  0.00000000
+C   1.27799999 -0.00000000  0.00000000
+O   2.52049766  0.00000000 -0.00000000
+*

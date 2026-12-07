@@ -19,10 +19,15 @@ the others found among the molecules of the project; then one protocol for all i
        equation (Sr2+, CH3COO-, H3O+); else advice.guess_state. The multiplicity: guess_state for neutral molecules
        built otherwise, the parity of the electrons with the charge found; O2 a triplet.
     4. One name on both sides is an error (a catalyst or a spectator does not enter K).
+    5. Ligand exchange (0.352.0): a bare metal ion in a continuum is off by tens of kcal/mol; aqua() writes it as the
+       aqua complex [M(H2O)n] with n H2O on the other side (M2+ + L ⇌ ML becomes [M(H2O)6]2+ + L ⇌ ML + 6 H2O — the
+       waters left on ML are the user's to move into its name), and structure() builds [M(H2O)n]z± (n 4–7) by
+       «Координационный центр» (coordination.build: an ideal polyhedron, M–O by covalent radii — to be optimized).
 §3 INTERFACE
     Row(name, coefficient, role, ident, source, kind, note); rows(equation, project) -> ([Row], note);
     structure(text, name='', lookup=None) -> (Molecule, kind, charge, multiplicity); charge_of_name(name) -> int | None;
-    assign(path, roles: {ident: (role, coeff)}) -> changed — the others lose their role.
+    assign(path, roles: {ident: (role, coeff)}) -> changed — the others lose their role;
+    aqua(equation, count=6) -> the text of the equation with the aqua complexes (§2.5).
 §7 TESTS tests/projects/test_reaction_input.py.
 """
 
@@ -37,7 +42,8 @@ from azimuth.i18n import tr
 
 FORMULA = re.compile(r'^(?:[A-Z][a-z]?\d*)+(?:\d*[+-])?$')
 CHARGE = re.compile(r'(?<=[A-Za-z\])])(\d*)([+-])$')
-KINDS = {'project': 'в проекте', 'library': 'библиотека', 'smiles': 'SMILES', 'pubchem': 'PubChem', '': 'не найдено'}
+KINDS = {'project': 'в проекте', 'library': 'библиотека', 'smiles': 'SMILES', 'pubchem': 'PubChem',
+         'aqua': 'аквакомплекс', '': 'не найдено'}
 
 
 @dataclass
@@ -175,6 +181,66 @@ def _pubchem(text, lookup):
     return made[0] if isinstance(made, tuple) else made
 
 
+AQUA = re.compile(r'^\[([A-Z][a-z]?)\(H2O\)(\d+)\](\d*)([+-])$')
+AQUA_GEOMETRY = {4: 'tetrahedral', 5: 'bipyramid', 6: 'octahedral', 7: 'pentagonal'}
+ION = re.compile(r'^([A-Z][a-z]?)(\d*)([+-])$')
+
+
+def _aqua(text):
+    """[M(H2O)n]z± (n 4–7) built by «Координационный центр» (coordination.build): (Molecule, charge)."""
+    from modules.compass.chemistry import coordination
+
+    found = AQUA.match(text.replace(' ', ''))
+    metal, count = found.group(1), int(found.group(2))
+    charge = (int(found.group(3)) if found.group(3) else 1) * (1 if found.group(4) == '+' else -1)
+    if count not in AQUA_GEOMETRY:
+        raise ValueError(tr('Аквакомплекс строится для 4–7 молекул воды (тетраэдр, бипирамида, октаэдр, '
+                            'пентагональная бипирамида), а не {}.').format(count))
+    built = coordination.build(metal, AQUA_GEOMETRY[count], 'H2O', charge)
+    return built.molecule, built.charge
+
+
+def aqua(equation, count=6):
+    """The text of the equation with every bare metal ion (Sr2+, Cu2+, Cs+) written as its aqua complex
+    [M(H2O)n] and n H2O for each on the other side — the scheme of ligand exchange (§2.5): ValueError when the
+    equation has no bare ion of a metal."""
+    from azimuth.core import Z
+
+    metals = {'Li', 'Na', 'K', 'Rb', 'Cs', 'Be', 'Mg', 'Ca', 'Sr', 'Ba', 'Al', 'Ga', 'In', 'Tl', 'Sn', 'Pb', 'Bi'}
+
+    def is_metal(symbol):
+        z = Z.get(symbol, 0)
+        return symbol in metals or 21 <= z <= 30 or 39 <= z <= 48 or 57 <= z <= 80 or z >= 89
+
+    sides = [[[t.coefficient, t.name] for t in equation.left], [[t.coefficient, t.name] for t in equation.right]]
+    water = [0.0, 0.0]
+    changed = False
+    for k, side in enumerate(sides):
+        for term in side:
+            found = ION.match(term[1].replace(' ', ''))
+            if found and is_metal(found.group(1)):
+                term[1] = f'[{found.group(1)}(H2O){count}]{found.group(2)}{found.group(3)}'
+                water[1 - k] += term[0] * count
+                changed = True
+    if not changed:
+        raise ValueError(tr('В уравнении нет голого иона металла (Sr2+, Cu2+, Cs+).'))
+
+    for k, side in enumerate(sides):  # the water written already: one net term on one side
+        for term in [t for t in side if _key(t[1]) == 'h2o']:
+            water[k] += term[0]
+            side.remove(term)
+    net = water[1] - water[0]
+    if net > 0:
+        sides[1].append([net, 'H2O'])
+    elif net < 0:
+        sides[0].append([-net, 'H2O'])
+
+    def text(side):
+        return ' + '.join((f'{nu:g} ' if nu != 1 else '') + name for nu, name in side)
+
+    return text(sides[0]) + ' ⇌ ' + text(sides[1])
+
+
 def structure(text, name='', lookup=None):
     """(Molecule titled name, kind, charge, multiplicity) of the source text (§2.2–2.3); ValueError when none of the
     ways builds it. lookup: the search of PubChem by name (pubchem.by_name; a stand-in in the tests)."""
@@ -185,6 +251,10 @@ def structure(text, name='', lookup=None):
         raise ValueError(tr('Пустой источник структуры.'))
     plain = CHARGE.sub('', text.replace(' ', '')) if FORMULA.match(text.replace(' ', '')) else text
     looks_formula = FORMULA.match(text.replace(' ', '')) is not None
+    if AQUA.match(text.replace(' ', '')):  # [Sr(H2O)6]2+ — the coordination centre (§2.5)
+        molecule, charge = _aqua(text)
+        multiplicity = 1 if molecule.electrons(charge) % 2 == 0 else 2
+        return replace(molecule, title=name or text), 'aqua', charge, multiplicity
     tries = [('library', lambda: _library(text))]
     if looks_formula:
         tries += [('pubchem', lambda: _pubchem(plain, lookup)), ('smiles', lambda: _smiles(text))]

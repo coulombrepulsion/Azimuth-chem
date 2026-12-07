@@ -248,8 +248,15 @@ def _kcal(x):
     return '—' if x is None else f'{x * KCAL:+.2f}'
 
 
-def report(result, equation, measured=None):
-    """The text of the result (measured — lg K of experiment to compare)."""
+def corrected(result, reference):
+    """lg K with the error of a reference reaction taken away (0.352.0): reference = (lg K calculated, lg K measured) of
+    a similar reaction by the same method — its error is assumed the same here."""
+    return result.lg_k - (reference[0] - reference[1])
+
+
+def report(result, equation, measured=None, reference=None):
+    """The text of the result (measured — lg K of experiment to compare; reference — (calculated, measured) lg K of a
+    reference reaction, corrected())."""
     d = result.delta
     state = (tr('стандартное состояние 1 моль/л (газ 1 атм → 1 М: +{:.2f} ккал/моль на частицу)').format(
         reaction.molar_shift(result.temperature, ATM) * KCAL) if result.standard == '1M'
@@ -263,8 +270,13 @@ def report(result, equation, measured=None):
              tr('ΔG°  = {} ккал/моль = {:+.2f} кДж/моль').format(_kcal(d['G']), d['G'] * KJ), '',
              tr('lg K = {:.2f}').format(result.lg_k) + (tr(';  K = {:.3g} {}').format(result.k, result.unit)
                                                          if result.k is not None else '')]
+    best = result.lg_k
+    if reference is not None:
+        best = corrected(result, reference)
+        lines.append(tr('С поправкой по опорной реакции (расчёт {:.2f}, опыт {:.2f}): lg K = {:.2f}.').format(
+            reference[0], reference[1], best))
     if measured is not None:
-        diff = result.lg_k - measured
+        diff = best - measured
         lines.append(tr('Опыт: lg K = {:.2f}; расчёт − опыт = {:+.2f} (ΔΔG° = {:+.2f} ккал/моль).').format(
             measured, diff, -diff * math.log(10) * thermo.R * result.temperature / 4184.0))
     lines += ['', tr('Вещество          ν      E, Eh            G°, Eh (с поправкой состояния)')]

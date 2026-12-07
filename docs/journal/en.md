@@ -1,5 +1,19 @@
 # What’s new — Quail’s notes
 
+## 0.352.0 — 7 December 2026
+
+### Spectrum
+
+- ### 0.352.0 — How far to trust lg K
+
+The program was checked against experiment on six gas-phase equilibria: where bonds change gently, lg K from B3LYP is off by 1–2 units, reactions with O2 and CO2 by 5–11. The table is in the manual; for accurate constants there is «Reference reaction»: the error of a similar reaction is subtracted.
+
+### Compass
+
+- ### 0.352.0 — A metal ion as an aqua complex
+
+The button «Metal ion → aqua complex» rewrites Sr2+ + L ⇌ SrL2+ as [Sr(H2O)6]2+ + L ⇌ SrL2+ + 6 H2O and builds the aqua complex — a bare ion in a solvent would give an error of tens of kcal/mol.
+
 ## 0.351.0 — 6 December 2026
 
 ### Compass

@@ -95,3 +95,32 @@ def test_the_window_of_the_equation_fills_the_project(window, tmp_path):  # noqa
     assert window.project_batch_mode()
     assert sorted(e['id'] for e in projects.queueable(project) if e['id'] not in project.data['excluded']) == \
         sorted(ids.values())
+
+
+def test_a_bare_metal_ion_becomes_its_aqua_complex():
+    """0.352.0: the scheme of ligand exchange — the waters given up go to the other side, one net term of water."""
+    assert ri.aqua(parse('Sr2+ + L ⇌ SrL2+')) == '[Sr(H2O)6]2+ + L ⇌ SrL2+ + 6 H2O'
+    assert ri.aqua(parse('Cs+ + H2O + L ⇌ CsL+')) == '[Cs(H2O)6]+ + L ⇌ CsL+ + 5 H2O'
+    assert ri.aqua(parse('Sr2+ + 2 L ⇌ SrL2 + 2 H2O'), 7) == '[Sr(H2O)7]2+ + 2 L ⇌ SrL2 + 9 H2O'
+    with pytest.raises(ValueError, match='голого иона'):
+        ri.aqua(parse('NH4+ + OH- ⇌ NH3 + H2O'))
+    molecule, kind, charge, multiplicity = ri.structure('[Sr(H2O)6]2+', '[Sr(H2O)6]2+')
+    assert (kind, molecule.formula, charge, multiplicity) == ('aqua', 'H12O6Sr', 2, 1)
+    _, _, charge, multiplicity = ri.structure('[Cu(H2O)4]2+')
+    assert (charge, multiplicity) == (2, 2)  # d9
+    with pytest.raises(ValueError, match='4–7'):
+        ri.structure('[Sr(H2O)8]2+')
+
+
+def test_the_window_writes_the_aqua_complex(window, tmp_path):  # noqa: F811
+    empty(window)
+    window.opening_tool.open_path(ions(tmp_path))
+    shown = window.project_reaction_input(lookup)
+    try:
+        shown.equation.setText('Sr2+ + 2 NO2 ⇌ Sr(NO2)2')
+        assert shown.to_aqua() == '[Sr(H2O)6]2+ + 2 NO2 ⇌ Sr(NO2)2 + 6 H2O'
+        assert shown.table.rowCount() == 4 and 'H12O6Sr' in shown.table.item(0, 4).text()
+        shown.equation.setText('A ⇌ B')
+        assert shown.to_aqua() is None and 'голого иона' in shown.note.text()
+    finally:
+        shown.close()

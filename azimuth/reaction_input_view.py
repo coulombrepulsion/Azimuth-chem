@@ -11,8 +11,8 @@ the multiplicity), «Добавить в проект и отметить для
 """
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog, QHBoxLayout, QHeaderView, QLineEdit, QTableWidget, QTableWidgetItem,
-                               QVBoxLayout)
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QHeaderView, QLineEdit, QSpinBox, QTableWidget,
+                               QTableWidgetItem, QVBoxLayout)
 
 from azimuth import projects
 from azimuth import reaction_input as ri
@@ -32,6 +32,15 @@ HELP = ('Напишите уравнение реакции: «2 NO2 ⇌ N2O4»,
         '«Проект → Константа равновесия…» даст ΔG° и lg K.')
 
 
+HELP_AQUA = ('Голый ион металла в континуальном растворителе (CPCM, SMD) даёт ошибку энергии сольватации в десятки '
+             'ккал/моль, и lg K выходит бессмысленным. Надёжнее схема обмена лигандов: ион берётся аквакомплексом, '
+             'а вытесненная вода — продуктом: Sr2+ + L ⇌ SrL2+ превращается в [Sr(H2O)6]2+ + L ⇌ SrL2+ + 6 H2O. '
+             'Если в комплексе с лигандом остаётся вода, впишите её в имя и формулу комплекса и уменьшите число '
+             'H2O справа. Аквакомплекс строится идеальным многогранником (4 — тетраэдр, 5 — бипирамида, 6 — '
+             'октаэдр, 7 — пентагональная бипирамида) с длинами M–O по ковалентным радиусам — его нужно '
+             'оптимизировать. Вода в «Константе равновесия» считается чистой жидкостью (55,34 моль/л).')
+
+
 class EquationWindow(QDialog):
     def __init__(self, parent, project_path, apply, lookup=None):
         super().__init__(parent)
@@ -48,6 +57,16 @@ class EquationWindow(QDialog):
         head.addWidget(button(tr('Разобрать'), self.analyse))
         head.addWidget(help_button(tr(HELP)))
         lay.addLayout(head)
+        exchange = QHBoxLayout()  # 0.352.0: a bare ion of a metal → its aqua complex and the waters it gives up
+        self.waters = QSpinBox()
+        self.waters.setRange(4, 7)
+        self.waters.setValue(6)
+        self.waters.setPrefix(tr('воды: '))
+        exchange.addWidget(button(tr('Ион металла → аквакомплекс'), self.to_aqua))
+        exchange.addWidget(self.waters)
+        exchange.addWidget(help_button(tr(HELP_AQUA)))
+        exchange.addStretch(1)
+        lay.addLayout(exchange)
         self.table = QTableWidget(0, 5)
         self.table.setHorizontalHeaderLabels([tr('Вещество'), 'ν', tr('Сторона'), tr('Структура'), tr('Найдено')])
         self.table.horizontalHeader().setSectionResizeMode(FOUND, QHeaderView.ResizeMode.Stretch)
@@ -85,6 +104,18 @@ class EquationWindow(QDialog):
         self._fill()
         self.note.setText(note)
         return self.rows
+
+    def to_aqua(self):
+        """The equation rewritten for ligand exchange (reaction_input.aqua) and analysed again."""
+        from modules.spectrum.analysis.reaction_constant import parse
+
+        try:
+            text = ri.aqua(parse(self.equation.text()), self.waters.value())
+        except ValueError as exc:
+            self.note.setText(str(exc))
+            return None
+        self.analyse(text)
+        return text
 
     def _build(self, row):
         self.built.pop(row.name, None)

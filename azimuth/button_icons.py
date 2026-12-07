@@ -469,6 +469,7 @@ BUTTON_GLYPHS = {
     # the equilibrium of a reaction (0.350.0): the two half-arrows ⇌ and K; the same along a thermometer
     'equilibrium-k': '<path d="M3 7.5h12l-3-3M15 11.5H3l3 3"/><path d="M17 14v7M21.5 14l-4.5 3.5 4.5 3.5"/>',
     'equation-in': '<path d="M3 5h4M5 3v4M10 5h4"/><path d="M16 4h5l-2-2M21 7h-5l2 2"/><rect x="3" y="12" width="18" height="8" rx="1.5"/><path d="M6 16h7"/>',
+    'aqua-ion': '<circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="4" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="20" cy="12" r="1.6"/><path d="M12 5.6v3.8M12 14.6v3.8M5.6 12h3.8M14.6 12h3.8"/>',
     'k-temperature': '<path d="M6 4.5a2 2 0 014 0v9.2a3.5 3.5 0 11-4 0z"/><path d="M8 9v6.5"/><path d="M14 4v7M18.5 4L14 7.5l4.5 3.5"/><path d="M13.5 15h7M13.5 18h7M13.5 21h4.5"/>',
     'save-topond': '<circle cx="8" cy="8.5" r="1.2"/><circle cx="8" cy="8.5" r="4.5" stroke-dasharray="1.6 1.8"/><path d="M3 15.5h10"/><path d="M18 12.5v8M15 17.5l3 3 3-3"/>',
 }
@@ -877,6 +878,7 @@ TEXT_ICONS = {
     'ΔG реакции…': 'delta-g',  # the reaction of the project
     'Реакция из уравнения…': 'equation-in',  # the equation typed → the molecules of the project (0.351.0)
     'Разобрать': 'equation-in',
+    'Ион металла → аквакомплекс': 'aqua-ion',  # the scheme of ligand exchange (0.352.0)
     'Добавить в проект и отметить для расчёта': 'plus',
     'Константа равновесия…': 'equilibrium-k',  # lg K of the reaction of the project (0.350.0)
     'Таблица по температуре': 'k-temperature',

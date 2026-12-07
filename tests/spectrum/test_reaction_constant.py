@@ -138,3 +138,63 @@ def test_two_no2_to_n2o4_from_orca():
     shift = 8.314462618 * 298.15 * math.log(0.082057366 * 298.15) / 4184.0
     assert solution.delta['G'] * rc.KCAL == pytest.approx(gas.delta['G'] * rc.KCAL - shift, abs=1e-3)
     assert solution.unit == '(моль/л)^-1'
+
+
+def test_the_error_of_a_reference_reaction_is_taken_away():
+    """0.352.0: lg K − (lg K calculated − lg K measured of a similar reaction)."""
+    from modules.spectrum.analysis import reaction
+
+    a = reaction.typed_species('A', -100.0, gibbs=0.01, formula='C', charge=0)
+    b = reaction.typed_species('B', -100.005, gibbs=0.01, formula='C', charge=0)
+    equation = rc.parse('A ⇌ B')
+    result = rc.evaluate(equation, [a, b], standard='gas')
+    assert rc.corrected(result, (5.0, 3.5)) == pytest.approx(result.lg_k - 1.5)
+    text = rc.report(result, equation, measured=2.0, reference=(5.0, 3.5))
+    assert f'lg K = {result.lg_k - 1.5:.2f}' in text and 'опорной' in text
+    assert f'расчёт − опыт = {result.lg_k - 1.5 - 2.0:+.2f}' in text
+
+
+# 0.352.0: reference equilibria in the gas, B3LYP-D3BJ/def2-TZVP (tests/data/equilibrium/README.md) against ΔrG°
+# of the NIST-JANAF tables (kJ/mol, 298.15 K, 1 bar); the bound is the error of the method, the table of the manual
+JANAF = {  # ΔfG°, kJ/mol
+    'H2': 0.0, 'N2': 0.0, 'O2': 0.0, 'NH3': -16.367, 'CO': -137.163, 'CO2': -394.389, 'H2O': -228.582,
+    'CH4': -50.768, 'SO2': -300.125, 'SO3': -371.016, 'NO2': 51.258, 'N2O4': 97.787}
+REFERENCE = ('N2 + 3 H2 ⇌ 2 NH3', 'CO + H2O ⇌ CO2 + H2', 'CH4 + H2O ⇌ CO + 3 H2', '2 SO2 + O2 ⇌ 2 SO3',
+             '2 H2 + O2 ⇌ 2 H2O', '2 NO2 ⇌ N2O4')
+
+
+def reference_errors():
+    """{equation: (lg K calculated at 1 bar, lg K of JANAF)}."""
+    from pathlib import Path
+
+    from modules.spectrum.analysis import reaction
+
+    data = Path(__file__).resolve().parents[1] / 'data' / 'equilibrium'
+    out = {}
+    for text in REFERENCE:
+        equation = rc.parse(text)
+        species = [reaction.read_species(str(data / f'{name}.out'), name) for _, name in equation.terms]
+        result = rc.evaluate(equation, species, standard='gas')
+        rt10 = 8.314462618e-3 * 298.15 * math.log(10)
+        delta_n = sum(nu for nu, _ in equation.terms)
+        bar = result.lg_k + delta_n * math.log10(rc.ATM / 1e5)  # K in atm^Δn → bar^Δn
+        measured = -sum(nu * JANAF[name] for nu, name in equation.terms) / rt10
+        out[text] = (bar, measured)
+    return out
+
+
+# lg K (1 bar) calculated and of JANAF — the table «Насколько точен lg K» of the manual (docs/manual/ru.md)
+TABLE = {'N2 + 3 H2 ⇌ 2 NH3': (4.76, 5.73), 'CO + H2O ⇌ CO2 + H2': (11.18, 5.02),
+         'CH4 + H2O ⇌ CO + 3 H2': (-23.25, -24.91), '2 SO2 + O2 ⇌ 2 SO3': (19.19, 24.84),
+         '2 H2 + O2 ⇌ 2 H2O': (69.20, 80.09), '2 NO2 ⇌ N2O4': (0.01, 0.83)}
+
+
+def test_reference_equilibria_against_janaf():
+    """The numbers of the manual, read again from the outputs; the errors of B3LYP are those known for it: the
+    bonds of O2 and CO2 (tens of kJ/mol), so lg K of reactions with them is off by 5–11 units."""
+    errors = reference_errors()
+    assert set(errors) == set(TABLE)
+    for text, (calc, exp) in errors.items():
+        assert (calc, exp) == (pytest.approx(TABLE[text][0], abs=0.006), pytest.approx(TABLE[text][1], abs=0.006))
+    small = [abs(c - e) for t, (c, e) in errors.items() if 'O2' not in t.replace('NO2', '')]
+    assert max(small) < 2.0  # without O2 and CO2: within 2 units

@@ -25,6 +25,9 @@ HELP = ('Константа равновесия реакции проекта: 
         'lg K: абсолютная константа надёжна до 1–2 единиц, сравнение похожих реакций точнее. Для иона металла в '
         'воде вместо голого иона берите аквакомплекс и обмен лигандов: M(H2O)n + L ⇌ ML + n H2O. Роли и '
         'коэффициенты задаются правым щелчком по молекуле в списке проекта.')
+HELP_REFERENCE = ('Опорная реакция: похожая реакция с известной константой, посчитанная тем же методом (например, '
+                  'комплекс того же иона с родственным лигандом). Её ошибка расчёт − опыт вычитается из lg K — '
+                  'систематические ошибки метода и модели растворителя во многом сокращаются.')
 
 
 class ConstantWindow(QDialog):
@@ -59,6 +62,17 @@ class ConstantWindow(QDialog):
         self.measured = QLineEdit()
         self.measured.setPlaceholderText(tr('lg K опыта — для сравнения'))
         form.addRow(tr('Опыт:'), self.measured)
+        reference = QHBoxLayout()  # 0.352.0: the error of a similar reaction by the same method taken away
+        self.reference_calc, self.reference_exp = QLineEdit(), QLineEdit()
+        self.reference_calc.setPlaceholderText(tr('расчёт'))
+        self.reference_exp.setPlaceholderText(tr('опыт'))
+        for w in (self.reference_calc, self.reference_exp):
+            w.editingFinished.connect(self.refresh)
+            reference.addWidget(w)
+        reference.addWidget(help_button(tr(HELP_REFERENCE)))
+        self.reference_calc.setToolTip(tr('lg K похожей реакции, посчитанной тем же методом, и её опытное значение: '
+                                          'их разность вычитается из lg K этой реакции'))
+        form.addRow(tr('Опорная реакция, lg K:'), reference)
         lay.addLayout(form)
         self.text = QTextBrowser()
         lay.addWidget(self.text, 1)
@@ -86,11 +100,19 @@ class ConstantWindow(QDialog):
         return {'standard': self.standard.currentData(), 'qrrho': self.qrrho.isChecked(),
                 'liquid': None if self.water.isChecked() else {}}
 
-    def _measured(self):
+    @staticmethod
+    def _number(field):
         try:
-            return float(self.measured.text().replace(',', '.')) if self.measured.text().strip() else None
+            return float(field.text().replace(',', '.')) if field.text().strip() else None
         except ValueError:
             return None
+
+    def _measured(self):
+        return self._number(self.measured)
+
+    def _reference(self):
+        pair = self._number(self.reference_calc), self._number(self.reference_exp)
+        return pair if None not in pair else None
 
     def refresh(self):
         try:
@@ -100,7 +122,7 @@ class ConstantWindow(QDialog):
             self.text.setPlainText(str(exc))
             return None
         self.results = [self.result]
-        self.text.setPlainText(rc.report(self.result, self.equation, self._measured()))
+        self.text.setPlainText(rc.report(self.result, self.equation, self._measured(), self._reference()))
         return self.result
 
     def along(self):
