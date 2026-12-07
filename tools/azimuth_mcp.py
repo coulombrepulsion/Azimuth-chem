@@ -174,6 +174,46 @@ TOOLS = [
          'paths': {'type': 'array', 'items': {'type': 'string'}}, 'to': {'type': 'string'},
          'kinds': {'type': 'array', 'items': {'type': 'string'}}, 'names': {'type': 'object'}},
          'required': ['paths', 'to']}},
+    {'name': 'azimuth_projects', 'description': 'The projects of Compass on this computer, the newest first: folder, '
+                                                'name, number of molecules. text — a part of the folder name.',
+     'inputSchema': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'limit': {'type': 'integer'}}}},
+    {'name': 'azimuth_project', 'description': 'One project (its folder or project.qcc). action "show" (default): its '
+                                               'molecules — formula, charge, multiplicity, role and coefficient in the '
+                                               'reaction, the current result (state, energy, G, output). "add": '
+                                               'molecules [{"molecule": {smiles | xyz | path}, "name", "charge", '
+                                               '"multiplicity"}] with the settings of their calculation (charge — '
+                                               'from the structure when not given). "roles": roles {"id or name": '
+                                               '["reactant" | "product" | "ts", coefficient]} or an equation (the '
+                                               'molecules of the project by name or formula); the others lose their '
+                                               'role. "run": the molecules (ids/names; default — those of the reaction '
+                                               'without a result, else all without one) calculated one after another '
+                                               'by one protocol (program, settings, cores — default 7) as a queue; '
+                                               'each result is recorded in the project. A project open for writing in '
+                                               'a window of Azimuth is not written to (its message says so).',
+     'inputSchema': {'type': 'object', 'properties': {
+         'path': {'type': 'string'}, 'action': {'type': 'string', 'enum': ['show', 'add', 'roles', 'run']},
+         'molecules': {'type': 'array', 'items': {'type': 'object'}}, 'settings': SETTINGS,
+         'roles': {'type': 'object'}, 'equation': {'type': 'string'}, 'program': PROGRAM,
+         'ids': {'type': 'array', 'items': {'type': 'string'}}, 'cores': {'type': 'integer'}},
+         'required': ['path']}},
+    {'name': 'azimuth_reaction', 'description': 'ΔE, ΔH°, −TΔS°, ΔG° and lg K of a reaction from the outputs of '
+                                                'frequency calculations of its species (one method for all): equation '
+                                                '(«2 NO2 ⇌ N2O4», arrows ⇌ → -> or « = ») with outputs {name: path}; '
+                                                'or project — the roles of its molecules (or the equation, its names '
+                                                'found in the project). standard "1M" (solution, default) | "gas" '
+                                                '(1 atm); water — H2O as the pure liquid (55.34 M, not in K; default '
+                                                'true); qrrho (default true); reference [lg K calculated, lg K '
+                                                'measured] of a similar reaction — its error is taken away; measured '
+                                                '— to compare; table — 250–400 K. build with settings: the species '
+                                                'without an output are built (library, SMILES, PubChem; a bare metal '
+                                                'ion «Sr2+» — write it as [Sr(H2O)6]2+ for ligand exchange) and queued '
+                                                '— the answer is the queue; call again with their outputs.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'equation': {'type': 'string'}, 'outputs': {'type': 'object'}, 'project': {'type': 'string'},
+         'temperature': {'type': 'number'}, 'standard': {'type': 'string', 'enum': ['1M', 'gas']},
+         'qrrho': {'type': 'boolean'}, 'water': {'type': 'boolean'},
+         'reference': {'type': 'array', 'items': {'type': 'number'}}, 'measured': {'type': 'number'},
+         'table': {'type': 'boolean'}, 'build': {'type': 'boolean'}, 'program': PROGRAM, 'settings': SETTINGS}}},
     {'name': 'azimuth_status', 'description': 'The state of a job (calculation or tests): running or finished, its '
                                               'progress, the end of its output; for a finished calculation — its result.',
      'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'lines': {'type': 'integer'}},
@@ -365,6 +405,26 @@ class Server:
                                                    args.get('limit') or 50)
             return headless_files.copy_outputs(args.get('paths'), args['to'], args.get('kinds') or None,
                                                args.get('names'))
+        if name in ('azimuth_projects', 'azimuth_project', 'azimuth_reaction'):
+            from azimuth import headless_projects as hp
+
+            if name == 'azimuth_projects':
+                return hp.projects(text=args.get('text', ''), limit=args.get('limit') or 50)
+            if name == 'azimuth_reaction':
+                keys = ('equation', 'outputs', 'project', 'temperature', 'standard', 'qrrho', 'water', 'reference',
+                        'measured', 'table', 'build', 'program', 'settings')
+                return hp.reaction(**{k: args[k] for k in keys if k in args}, jobs=self.jobs,
+                                   configured=self.configured)
+            action = args.get('action') or 'show'
+            if action == 'add':
+                return {'added': hp.add_molecules(args['path'], args.get('molecules'), args.get('settings')),
+                        'project': hp.project(args['path'])}
+            if action == 'roles':
+                return hp.set_roles(args['path'], args.get('roles'), args.get('equation'))
+            if action == 'run':
+                return hp.run_project(self.jobs, args['path'], args.get('program') or 'orca', args.get('settings'),
+                                      args.get('ids'), int(args.get('cores') or 7), self.configured)
+            return hp.project(args['path'])
         if name == 'azimuth_status':
             return self.jobs.status(args['job'], int(args.get('lines', 40)))
         if name == 'azimuth_stop':

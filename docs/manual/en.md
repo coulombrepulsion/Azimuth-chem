@@ -1378,6 +1378,7 @@ Table: Tools of the Azimuth MCP server
 | Status and result | The progress and the result: energy, convergence, frequencies, thermochemistry, excitations, errors and the advice of the doctor |
 | Queue and waiting (0.354.0) | Several calculations strictly one after another (7 cores by default) as one job; waiting for a job to end without polling; jobs are written to the journal `mcp-jobs.jsonl` next to the calculations folder and are seen again after the server restarts, an interrupted queue goes on |
 | Files and pictures (0.354.0) | A list of calculation folders with their outcome (normal end, last energy), filtered by name, program and date; copying outputs into a chosen folder without overwriting, with renaming; a picture of the window – and of all open windows of the program – into a chosen file or folder |
+| Projects and reactions (0.355.0) | Compass projects and their molecules with roles and results; adding molecules, setting roles from an equation, calculating a project by one protocol as a queue – the results are recorded in the project; ΔH°, −TΔS°, ΔG° and lg K of a reaction from outputs or from a project – solution or gas, water as the solvent, a reference reaction, a table over temperature; missing species are built and queued |
 | Server | An ORCA or MOPAC calculation on the SLURM server of a Sextant profile – with the limits below |
 | Tests | Runs the tests of the program |
 

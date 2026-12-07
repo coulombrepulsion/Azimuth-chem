@@ -1,5 +1,19 @@
 # What’s new — Quail’s notes
 
+## 0.355.0 — 7 December 2026
+
+### Compass
+
+- ### 0.355.0 — Projects for a language model
+
+Through the MCP server the model sees projects and their molecules, adds molecules, sets roles in a reaction and calculates a project by one protocol — the results appear in the project, as after a calculation from the window.
+
+### Spectrum
+
+- ### 0.355.0 — The equilibrium constant on request
+
+The model gets ΔG° and lg K of a reaction by the same code as the «Equilibrium constant…» window — from calculation outputs or from a project — and can build and calculate missing species itself.
+
 ## 0.354.0 — 7 December 2026
 
 ### Sextant
