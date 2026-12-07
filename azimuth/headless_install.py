@@ -21,6 +21,7 @@
 
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -33,6 +34,8 @@ def packages_here():
 
     found = ['openmpi', 'xtb', 'mopac', 'qe'] if os.name == 'nt' else ['openmpi', 'xtb', 'crest', 'mopac', 'qe', 'nwchem']
     found += ['psi4', 'pyscf', 'veloxchem']  # every system: PySCF 0.359.0, Psi4 on Windows 0.361.0, VeloxChem 0.363.0
+    if not sys.platform.startswith('win'):
+        found.append('gpaw')  # macOS and Linux (conda-forge has no Windows build), 0.366.0
     if os.name != 'nt':
         found += ['dftbplus', 'sparrow']  # DFTB+ 0.360.0, Sparrow 0.362.0: no builds for Windows
     if install_tools.cp2k_installable():
@@ -55,6 +58,8 @@ def offered(configured=None):
             found = install_tools.cp2k_program()
         elif package == 'pyscf':
             found = install_tools.pyscf_program() or runner.find_program('pyscf', configured.get('pyscf'))
+        elif package == 'gpaw':
+            found = install_tools.gpaw_program() or runner.find_program('gpaw', configured.get('gpaw'))
         elif package == 'veloxchem':
             found = install_tools.veloxchem_program() or runner.find_program('veloxchem', configured.get('veloxchem'))
         elif package == 'sparrow':

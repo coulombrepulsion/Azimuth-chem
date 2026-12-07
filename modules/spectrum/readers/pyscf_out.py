@@ -112,7 +112,9 @@ def read_pyscf(text, name='PySCF'):
     properties = None
     if geometry is not None and (charges or dipole):
         moment = tuple(float(x) for x in dipole['au']) if dipole else None
-        props = Properties(geometry, {'mulliken': tuple(charges['mulliken'])} if charges else {}, {}, None, (),
+        # Mulliken (PySCF), Hirshfeld (GPAW, 0.366.0)
+        kept = {key: tuple(charges[key]) for key in ('mulliken', 'hirshfeld') if charges and key in charges}
+        props = Properties(geometry, kept, {}, None, (),
                            moment, sqrt(sum(x * x for x in moment)) * AU_DEBYE if moment else None, None)
         properties = None if props.empty else props
     cas_record = next((r for r in reversed(found) if r['kind'] == 'cas'), None)

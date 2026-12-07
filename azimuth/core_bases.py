@@ -63,6 +63,10 @@ METHOD_TABLE = {
     'DFTB3 (3ob)': ('Сильная связь (DFTB+)', None, None, None, None),
     'DFTB2 (mio)': ('Сильная связь (DFTB+)', None, None, None, None),
     'DFTB0 (mio)': ('Сильная связь (DFTB+)', None, None, None, None),  # non-self-consistent DFTB of Sparrow (0.362.0)
+    # GPAW (0.366.0): functionals of its PAW datasets (gpaw-data) — not in the columns of the other programs
+    'LDA': ('DFT: LDA', None, None, None),
+    'RPBE': ('DFT: GGA', None, None, None),
+    'revPBE': ('DFT: GGA', None, None, None),
 }
 
 
@@ -110,6 +114,12 @@ BASIS_TABLE = {
                             ((1, 18), (31, 36))),
     'CBS(def2-SVP/TZVPP)': ('Экстраполяция к полному базису (CBS)', 'Extrapolate(2/3,def2)', None, None, _DEF2),
     'CBS(def2-TZVPP/QZVPP)': ('Экстраполяция к полному базису (CBS)', 'Extrapolate(3/4,def2)', None, None, _DEF2),
+    # GPAW (0.366.0): not a basis set but the representation of the valence electrons with PAW — atomic orbitals (LCAO,
+    # its dzp basis), a real-space grid of spacing h (FD) or plane waves to a cut-off (PW); its datasets: H–Bi, Rn
+    'LCAO dzp': ('PAW (GPAW)', None, None, None, ((1, 83), (86, 86))),
+    'FD h 0.20 Å': ('PAW (GPAW)', None, None, None, ((1, 83), (86, 86))),
+    'PW 400 эВ': ('PAW (GPAW)', None, None, None, ((1, 83), (86, 86))),
+    'PW 600 эВ': ('PAW (GPAW)', None, None, None, ((1, 83), (86, 86))),
 }
 CBS_BASES = frozenset(k for k in BASIS_TABLE if k.startswith('CBS('))
 
@@ -119,7 +129,7 @@ PROGRAM_COLUMN = {'orca': 1, 'gaussian': 2, 'psi4': 3, 'mopac': 4}  # MOPAC — 
 
 PROGRAM_TITLES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'mopac': 'MOPAC', 'gamess': 'GAMESS',
                   'nwchem': 'NWChem', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+',
-                  'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem'}
+                  'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW'}
 
 
 # GAMESS (US) and NWChem — their own tables, not columns of the two above: a basis set of GAMESS covers other
@@ -200,9 +210,15 @@ VELOXCHEM_BASES = {key: key for key in ('STO-3G', '6-31G', '6-31G*', '6-31G**', 
                    if key in BASIS_TABLE}
 
 
+# GPAW (0.366.0): the key -> its xc; the «basis» -> (mode, size): LCAO basis name, FD spacing Å, PW cut-off eV
+GPAW_METHODS = {'LDA': 'LDA', 'PBE': 'PBE', 'RPBE': 'RPBE', 'revPBE': 'revPBE', 'PBE0': 'PBE0'}
+GPAW_BASES = {'LCAO dzp': ('lcao', 'dzp'), 'FD h 0.20 Å': ('fd', 0.20), 'PW 400 эВ': ('pw', 400.0),
+              'PW 600 эВ': ('pw', 600.0)}
+
+
 OWN_TABLES = {'gamess': (GAMESS_METHODS, GAMESS_BASES), 'nwchem': (NWCHEM_METHODS, NWCHEM_BASES),
               'pyscf': (PYSCF_METHODS, PYSCF_BASES), 'dftbplus': (DFTB_METHODS, {}), 'sparrow': (SPARROW_METHODS, {}),
-              'veloxchem': (VELOXCHEM_METHODS, VELOXCHEM_BASES)}
+              'veloxchem': (VELOXCHEM_METHODS, VELOXCHEM_BASES), 'gpaw': (GPAW_METHODS, GPAW_BASES)}
 
 
 def program_names(kind, calculation):

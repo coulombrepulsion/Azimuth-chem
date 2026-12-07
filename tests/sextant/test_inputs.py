@@ -95,6 +95,7 @@ def test_every_solvent_has_a_name_in_each_program_or_a_refusal():
             given = replace(given, method='DFTB3 (3ob)', dispersion='') if kind == 'dftbplus' else given  # its own
             given = replace(given, method='PM6', dispersion='') if kind == 'sparrow' else given  # its own methods
             given = replace(given, dispersion='') if kind == 'veloxchem' else given  # D4 only there
+            given = replace(given, method='PBE', basis='LCAO dzp', dispersion='') if kind == 'gpaw' else given  # PAW
             try:
                 text = inputs.preview(kind, WATER, given)
             except ValueError as exc:
@@ -161,7 +162,10 @@ def test_methods_and_bases_of_each_program():
     assert 'pcseg-1' in bases_for('psi4') and 'pcseg-1' not in bases_for('gaussian') and 'def2-SVPD' not in bases_for('gaussian')
     assert 'pcSseg-2' in bases_for('orca') and 'pcSseg-2' not in bases_for('psi4')  # a basis for shieldings: ORCA alone
     assert methods_for('xtb') == () and bases_for('crest') == ()
-    assert set(methods_for('orca')) <= set(METHODS) and set(bases_for('orca')) == set(BASES)
+    from azimuth.core_bases import GPAW_BASES
+
+    # every basis set but the representations of GPAW (0.366.0: LCAO, FD, PW — not basis sets of the others)
+    assert set(methods_for('orca')) <= set(METHODS) and set(bases_for('orca')) == set(BASES) - set(GPAW_BASES)
     first = lambda text: text.splitlines()[1]  # noqa: E731
     assert first(orca_input(WATER, Calculation('M06-2X', '6-31G**'))) == '! M062X 6-31G** Opt Freq TightSCF'
     assert first(orca_input(WATER, Calculation('B2PLYP', 'def2-TZVP', dispersion='D3BJ'))) == '! B2PLYP D3BJ def2-TZVP AutoAux Opt Freq TightSCF'

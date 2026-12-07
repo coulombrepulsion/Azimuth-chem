@@ -29,6 +29,8 @@ LANGUAGES = {
     'pyscf': {'comment': '#', 'keyword': r'^\s*(SETTINGS|ATOMS|CONSTRAINTS)\s*=.*$',
               'block': r'^\s*(def|import|from|if|for|try|except|return)\b.*$', 'geometry': None},
     # a script of VeloxChem (0.363.0), as that of PySCF
+    'gpaw': {'comment': '#', 'keyword': r'^\s*(SETTINGS|ATOMS)\s*=.*$',
+             'block': r'^\s*(def|import|from|if|for|try|except|return)\b.*$', 'geometry': None},  # 0.366.0
     'veloxchem': {'comment': '#', 'keyword': r'^\s*(SETTINGS|ATOMS)\s*=.*$',
                   'block': r'^\s*(def|import|from|if|for|try|except|return)\b.*$', 'geometry': None},
     # a script of SCINE Sparrow (0.362.0), as that of PySCF

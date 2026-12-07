@@ -412,6 +412,7 @@
 - `modules/sextant/doctor_actions.py` — DoctorTool: the doctor of a calculation in the window — after a calculation that failed (or an optimization that ran out of cycles) the remedy the doctor knows (modules/sextant/doctor.py) is offered as one button of the window of the cal…
 - `modules/sextant/estimate.py` — A rough estimate of the time of a calculation, shown in Sextant.
 - `modules/sextant/finite_field.py` — The dipole moment and the static polarizability by the finite-field method: a queue of single points of ORCA in a homogeneous electric field.
+- `modules/sextant/gpaw_inputs.py` — The job of GPAW Sextant writes (0.366.0): a Python script (ASE + GPAW) run by the Python of its prefix.
 - `modules/sextant/history.py` — Sextant: the history of calculations — the calculation is not lost when the program is closed.
 - `modules/sextant/history_actions.py` — HistoryTool: «Расчёт → История расчётов…» — the row of a calculation remembered at its start, the window of the history, «Открыть результат», «Папка», «Убрать из списка», «Очистить список». RunTool keeps the same methods, which hand the …
 - `modules/sextant/history_dialog.py` — Sextant: the window «История расчётов» — the calculations of history.py with their state now.
@@ -486,6 +487,7 @@
 - `modules/spectrum/readers/dynamics.py` — The trajectory of a molecular dynamics run of xtb or ORCA as the steps of its result.
 - `modules/spectrum/readers/gamess.py` — Read a GAMESS (US) or Firefly output into an Output.
 - `modules/spectrum/readers/gaussian.py` — Read a Gaussian log file (Gaussian 09/16) into the same Output as an ORCA output.
+- `modules/spectrum/readers/gpaw_out.py` — Read the output of a GPAW job written by Sextant (modules/sextant/gpaw_inputs.py, 0.366.0) into an Output.
 - `modules/spectrum/readers/molcas.py` — Read an output of OpenMolcas (and Molcas 8) into an Output — results only: Sextant does not run it (0.364.0).
 - `modules/spectrum/readers/mopac.py` — MOPAC results: the output (.out) and its auxiliary file (.aux) — semiempirical PM7, PM6, AM1, RM1, MNDO.
 - `modules/spectrum/readers/mopac_orbitals.py` — MOPAC orbitals from the auxiliary file (.aux): Slater functions as fitted Gaussians.

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.366.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.366.0 — A new program: GPAW
+
+Sextant now has GPAW, a free DFT program with projector augmented waves (PAW). Instead of a basis set you choose how the electrons are described: atomic orbitals (fast), a real-space grid or plane waves — the way crystals are computed. GPAW optimizes a molecule, computes frequencies with the IR spectrum, Hirshfeld charges and the dipole moment; the functionals are LDA, PBE, RPBE, revPBE and PBE0. It installs with one button on macOS and Linux (there is no build for Windows).
+
 ## 0.365.0 — 7 December 2026
 
 ### Program

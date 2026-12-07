@@ -712,6 +712,75 @@
     "zh": "无。"
    },
    "source": "Porezag, Frauenheim et al., Phys. Rev. B 51, 12947 (1995)"
+  },
+  "LDA": {
+   "type": {
+    "ru": "Приближение локальной плотности: энергия обмена и корреляции — как у однородного электронного газа.",
+    "en": "The local density approximation: exchange and correlation as in the uniform electron gas.",
+    "zh": "局域密度近似：交换相关能取自均匀电子气。"
+   },
+   "use": {
+    "ru": "Учебное сравнение с GGA; плотные твёрдые тела.",
+    "en": "A teaching comparison with GGA; dense solids.",
+    "zh": "与 GGA 的教学对比；致密固体。"
+   },
+   "pitfall": {
+    "ru": "Пережимает связи и сильно завышает энергии связывания.",
+    "en": "Overbinds: bonds too short, binding energies far too large.",
+    "zh": "过度成键：键过短，结合能明显偏大。"
+   },
+   "dispersion": {
+    "ru": "Нет; в сборке GPAW поправки нет.",
+    "en": "None; the GPAW build has no correction.",
+    "zh": "无；GPAW 构建中没有校正。"
+   },
+   "source": "Perdew, Zunger, Phys. Rev. B 23, 5048 (1981); Perdew, Wang, Phys. Rev. B 45, 13244 (1992)"
+  },
+  "RPBE": {
+   "type": {
+    "ru": "GGA — пересмотренный PBE Хаммера, Хансена и Нёрскова.",
+    "en": "A GGA — the revised PBE of Hammer, Hansen and Nørskov.",
+    "zh": "GGA——Hammer、Hansen 与 Nørskov 修订的 PBE。"
+   },
+   "use": {
+    "ru": "Энергии адсорбции на поверхностях, катализ.",
+    "en": "Adsorption energies on surfaces, catalysis.",
+    "zh": "表面吸附能、催化。"
+   },
+   "pitfall": {
+    "ru": "Связывает слабее PBE: для молекулярных геометрий не лучше PBE.",
+    "en": "Binds weaker than PBE: no better than PBE for molecular geometries.",
+    "zh": "比 PBE 结合更弱：分子几何并不优于 PBE。"
+   },
+   "dispersion": {
+    "ru": "Нет; в сборке GPAW поправки нет.",
+    "en": "None; the GPAW build has no correction.",
+    "zh": "无；GPAW 构建中没有校正。"
+   },
+   "source": "Hammer, Hansen, Nørskov, Phys. Rev. B 59, 7413 (1999)"
+  },
+  "revPBE": {
+   "type": {
+    "ru": "GGA — PBE с изменённым параметром κ обмена (Чжан и Ян).",
+    "en": "A GGA — PBE with the exchange parameter κ changed (Zhang and Yang).",
+    "zh": "GGA——改变交换参数 κ 的 PBE（Zhang 与 Yang）。"
+   },
+   "use": {
+    "ru": "Энергии атомизации и хемосорбции точнее, чем у PBE.",
+    "en": "Atomization and chemisorption energies more accurate than with PBE.",
+    "zh": "原子化能与化学吸附能比 PBE 更准确。"
+   },
+   "pitfall": {
+    "ru": "Без дисперсии не описывает слабые взаимодействия.",
+    "en": "Without dispersion it misses weak interactions.",
+    "zh": "没有色散校正时无法描述弱相互作用。"
+   },
+   "dispersion": {
+    "ru": "Нет; в сборке GPAW поправки нет.",
+    "en": "None; the GPAW build has no correction.",
+    "zh": "无；GPAW 构建中没有校正。"
+   },
+   "source": "Zhang, Yang, Phys. Rev. Lett. 80, 890 (1998)"
   }
  },
  "bases": {
@@ -1074,6 +1143,78 @@
     "zh": "昂贵。"
    },
    "source": "Jensen, WIREs Comput. Mol. Sci. 3, 273 (2013) — atomic orbital basis sets"
+  },
+  "LCAO dzp": {
+   "type": {
+    "ru": "PAW: валентные электроны в атомных орбиталях — двухэкспонентный базис GPAW с поляризацией.",
+    "en": "PAW: the valence electrons in atomic orbitals — the double-zeta polarized basis of GPAW.",
+    "zh": "PAW：价电子用原子轨道表示——GPAW 的双 zeta 极化基组。"
+   },
+   "use": {
+    "ru": "Быстрые оптимизации и частоты молекул в GPAW.",
+    "en": "Fast optimizations and frequencies of molecules in GPAW.",
+    "zh": "GPAW 中快速的分子优化和频率计算。"
+   },
+   "pitfall": {
+    "ru": "Энергии не сходятся к пределу базиса — для них FD или PW.",
+    "en": "Energies do not converge to the basis-set limit — use FD or PW for them.",
+    "zh": "能量不会收敛到基组极限——请用 FD 或 PW。"
+   },
+   "source": "Mortensen et al., J. Chem. Phys. 160, 092503 (2024) — GPAW"
+  },
+  "FD h 0.20 Å": {
+   "type": {
+    "ru": "PAW: волновые функции на сетке в пространстве с шагом 0,20 Å.",
+    "en": "PAW: the wavefunctions on a real-space grid of spacing 0.20 Å.",
+    "zh": "PAW：波函数位于间距 0.20 Å 的实空间网格上。"
+   },
+   "use": {
+    "ru": "Точные энергии молекул в ящике вакуума; сходится уменьшением шага.",
+    "en": "Accurate energies of molecules in a box of vacuum; converges as the spacing shrinks.",
+    "zh": "真空盒中分子的精确能量；减小间距即可收敛。"
+   },
+   "pitfall": {
+    "ru": "Медленнее LCAO; шаг 0,20 Å — для проверки возьмите 0,15–0,18.",
+    "en": "Slower than LCAO; a spacing of 0.20 Å — check with 0.15–0.18.",
+    "zh": "比 LCAO 慢；间距 0.20 Å——可用 0.15–0.18 检验。"
+   },
+   "source": "Mortensen et al., J. Chem. Phys. 160, 092503 (2024) — GPAW"
+  },
+  "PW 400 эВ": {
+   "type": {
+    "ru": "PAW: плоские волны до энергии 400 эВ; ящик периодический.",
+    "en": "PAW: plane waves up to 400 eV; the box is periodic.",
+    "zh": "PAW：截断能 400 eV 的平面波；盒子是周期性的。"
+   },
+   "use": {
+    "ru": "Гибридные функционалы (PBE0) в GPAW; подготовка к расчётам кристаллов.",
+    "en": "Hybrid functionals (PBE0) in GPAW; a step towards crystal calculations.",
+    "zh": "GPAW 中的杂化泛函（PBE0）；为晶体计算做准备。"
+   },
+   "pitfall": {
+    "ru": "Заряженная молекула в периодическом ящике видит свои копии — нужен большой ящик.",
+    "en": "A charged molecule in a periodic box sees its images — a large box is needed.",
+    "zh": "周期盒中的带电分子会感受到其镜像——需要大盒子。"
+   },
+   "source": "Mortensen et al., J. Chem. Phys. 160, 092503 (2024) — GPAW"
+  },
+  "PW 600 эВ": {
+   "type": {
+    "ru": "PAW: плоские волны до энергии 600 эВ; ящик периодический.",
+    "en": "PAW: plane waves up to 600 eV; the box is periodic.",
+    "zh": "PAW：截断能 600 eV 的平面波；盒子是周期性的。"
+   },
+   "use": {
+    "ru": "Гибридные функционалы (PBE0) в GPAW; подготовка к расчётам кристаллов.",
+    "en": "Hybrid functionals (PBE0) in GPAW; a step towards crystal calculations.",
+    "zh": "GPAW 中的杂化泛函（PBE0）；为晶体计算做准备。"
+   },
+   "pitfall": {
+    "ru": "Заряженная молекула в периодическом ящике видит свои копии — нужен большой ящик.",
+    "en": "A charged molecule in a periodic box sees its images — a large box is needed.",
+    "zh": "周期盒中的带电分子会感受到其镜像——需要大盒子。"
+   },
+   "source": "Mortensen et al., J. Chem. Phys. 160, 092503 (2024) — GPAW"
   }
  },
  "cbs": {

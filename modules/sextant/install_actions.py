@@ -15,7 +15,7 @@ from modules.sextant import runner
 
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'pyscf': 'PySCF',
-         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem'}
+         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW'}
 
 
 def size_note(package):
@@ -32,7 +32,8 @@ def size_note(package):
         'psi4': tr('≈ 220 МБ загрузки, ≈ 1,1 ГБ на диске'),
         'dftbplus': tr('≈ 210 МБ на диске'),
         'sparrow': tr('≈ 510 МБ на диске'),
-        'veloxchem': tr('≈ 790 МБ на диске'),  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
+        'veloxchem': tr('≈ 790 МБ на диске'),
+        'gpaw': tr('≈ 650 МБ на диске'),  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
     }.get(package, '')
 
 
@@ -60,6 +61,9 @@ def about(package, prefix):
         'veloxchem': tr('Молекулы: Хартри–Фок и DFT, оптимизация, частоты с ИК, TD-DFT со спектрами UV-Vis и ЭКД — '
                         'библиотека Python; расчёт идёт скриптом, который пишет Секстант. Работает на macOS, Linux и '
                         'Windows.'),
+        'gpaw': tr('Молекулы: DFT с проекционными присоединёнными волнами (PAW) — атомные орбитали, сетка или '
+                   'плоские волны; оптимизация, частоты с ИК, заряды Хиршфельда. Библиотека Python (ASE); расчёт идёт '
+                   'скриптом, который пишет Секстант. Для Windows сборки нет.'),
         'sparrow': tr('Молекулы: полуэмпирические методы PM6, AM1, RM1, PM3, MNDO и DFTB; оптимизация, частоты с ИК и '
                       'спектр UV-Vis (NDDO-CIS, TD-DFTB) за секунды. Для Windows сборки нет.'),
         'dftbplus': tr('Молекулы: DFTB3 и DFTB2 (сильная связь) — секунды на оптимизацию и частоты органической '
@@ -70,10 +74,10 @@ def about(package, prefix):
                    'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
                    'кнопкой «Указать…».'),
     }[package]
-    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem'):
+    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw'):
         where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k',
                  'pyscf': '.tools/pyscf', 'dftbplus': '.tools/dftbplus', 'sparrow': '.tools/sparrow',
-                 'veloxchem': '.tools/veloxchem'}[package]
+                 'veloxchem': '.tools/veloxchem', 'gpaw': '.tools/gpaw'}[package]
         if package == 'cp2k' and sys.platform == 'darwin':
             source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
                         'brew.sh.')
@@ -157,6 +161,9 @@ class InstallTool:
             packages += ('sparrow',)  # SCINE Sparrow (0.362.0): no build for Windows either
             found['sparrow'] = install_tools.sparrow_program() or runner.find_program(
                 'sparrow', self.w.run_tool.configured_program('sparrow'))
+            packages += ('gpaw',)  # GPAW (0.366.0): no build for Windows
+            found['gpaw'] = install_tools.gpaw_program() or runner.find_program(
+                'gpaw', self.w.run_tool.configured_program('gpaw'))
         if install_tools.cp2k_installable():  # Linux (conda-forge), a Mac (Homebrew), Windows (MSYS2)
             packages += ('cp2k',)
             found['cp2k'] = install_tools.cp2k_program()

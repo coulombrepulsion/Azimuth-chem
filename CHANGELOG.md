@@ -1,5 +1,25 @@
 # Изменения
 
+## 0.366.0 — 2026-12-07: GPAW — DFT с PAW (LCAO, сетка, плоские волны; macOS, Linux)
+
+Основание: владелец, 2026-12-07 — «Потом продолжай с программами» (по списку: SIESTA и GPAW). GPAW 26.11.0 есть в
+conda-forge для osx-arm64, osx-64 и linux-64 (без Windows) вместе с gpaw-data — наборами PAW и базисами dzp.
+
+- Added (Секстант): программа GPAW (`modules/sextant/gpaw_inputs.py`) — скрипт Python (ASE + GPAW) с записями
+  @@AZIMUTH, общий с PySCF разбор. «Базис» — представление: LCAO dzp, FD h 0.20 Å, PW 400 и 600 эВ (`GPAW_BASES`);
+  функционалы с наборами PAW — LDA, PBE, RPBE, revPBE, и PBE0 только в PW (`GPAW_METHODS`; BLYP и PBEsol без наборов,
+  TPSS в LCAO не идёт, B3LYP в LCAO даёт неверную энергию — проверено). Молекула в ящике с 5 Å вакуума; энергия
+  полная (прибавлена `get_reference_energy`). Оптимизация — BFGS ASE (fmax 0,05 эВ/Å, tight 0,01), закрепление
+  атомов и длин связей; частоты — Infrared ASE (±0,01 Å, ИК в км/моль), в PW — без ИК; заряды Хиршфельда (legacy
+  GPAW), диполь. Растворителя и дисперсии нет (в сборке нет DFT-D3/D4), symmetry 'off'.
+- Added: `install_tools.install_gpaw` — `.tools/gpaw` (gpaw без MPI + gpaw-data), проверка энергией H2;
+  `runner` (python своего префикса, отказ на Windows), диагностика, подсветка, `headless`, MCP-перечни.
+- Added (Спектр): `modules/spectrum/readers/gpaw_out.py`; `pyscf_out` читает и заряды Хиршфельда.
+- Added: строки LDA, RPBE, revPBE в `METHOD_TABLE`, четыре представления GPAW в `BASIS_TABLE`, их карточки.
+- Образцы: `tests/data/gpaw` (вода: оптимизация + частоты, FD, PW PBE0, закреплённая связь; OH). SIESTA пока нет:
+  его псевдопотенциалы (PseudoDojo psml) лежат только на pseudo-dojo.org, недоступном из машины проверки.
+- Руководство (ru/en/zh): таблица задач, строки программ, абзац о GPAW; «О программе».
+
 ## 0.365.0 — 2026-12-07: столбцы таблиц, подсказки колонкой и за «?», настройки на вкладках, исправления окон
 
 Основание: владелец, 2026-12-07 (сообщения о таблицах, таблице Менделеева, «Справке», горячих клавишах, меню «Проект»,

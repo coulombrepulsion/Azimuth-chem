@@ -703,7 +703,7 @@ def spectrum_menus(self, studio, menu, own, help_menu, picture_menu, compare_men
     # «Открыть…» as in Compass (0.249.38; was «Открыть результат расчёта…»): the outputs of the programs; no keys of its
     # own — Ctrl+O is the «Открыть…» of the window, which opens an output here too
     opened = own('Открыть…', studio.open_result_file)
-    opened.setToolTip(tr('Вывод расчёта: ORCA, Gaussian, Psi4, xtb и ещё 12 программ'))
+    opened.setToolTip(tr('Вывод расчёта: ORCA, Gaussian, Psi4, xtb и ещё 13 программ'))
     export = self._spectrum_export_menu(menu, own)
     examples = menu(
         'Учебные примеры',

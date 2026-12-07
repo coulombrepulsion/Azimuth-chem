@@ -91,13 +91,13 @@ from modules.sextant.runner_diagnosis import (  # noqa: F401 — moved there in 
 # the files are named after the calculation (core.file_base); here the output and what the program prints, by
 # the base name of the input: ORCA <base>.out (its stdout), Gaussian <base>.log (+ <base>.stdout), Psi4 <base>.out
 # (+ <base>.stdout), xtb and CREST print their output: <base>.out
-OUTPUT = {'orca': '{}.out', 'gaussian': '{}.log', 'psi4': '{}.out', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'veloxchem': '{}.out', 'xtb': '{}.out', 'crest': '{}.out', 'mopac': '{}.out',
+OUTPUT = {'orca': '{}.out', 'gaussian': '{}.log', 'psi4': '{}.out', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'veloxchem': '{}.out', 'gpaw': '{}.out', 'xtb': '{}.out', 'crest': '{}.out', 'mopac': '{}.out',
           'gamess': '{}.log', 'nwchem': '{}.out'}  # both print their output: it is their stdout
-STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'veloxchem': '{}.out', 'xtb': '{}.out', 'crest': '{}.out',
+STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'veloxchem': '{}.out', 'gpaw': '{}.out', 'xtb': '{}.out', 'crest': '{}.out',
           'mopac': '{}.stdout', 'gamess': '{}.log', 'nwchem': '{}.out'}  # MOPAC writes <name>.out itself
 # GAMESS is started by its script rungms (ASSUMPTION: «rungms JOB VERNO NCPUS» of the GAMESS distribution,
 # JOB without .inp; the script is set up for its own computer); NWChem — the program nwchem
-PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'pyscf': ('python3', 'python'), 'dftbplus': ('dftb+',), 'sparrow': ('python3', 'python'), 'veloxchem': ('python3', 'python'), 'xtb': ('xtb',), 'crest': ('crest',),
+PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'pyscf': ('python3', 'python'), 'dftbplus': ('dftb+',), 'sparrow': ('python3', 'python'), 'veloxchem': ('python3', 'python'), 'gpaw': ('python3', 'python'), 'xtb': ('xtb',), 'crest': ('crest',),
                  'mopac': ('mopac', 'MOPAC2016.exe'), 'gamess': ('rungms',), 'nwchem': ('nwchem',)}
 SYSTEM_BIN = ('/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin', '/usr/bin', '/bin')
 CONDA = ('miniconda3', 'miniforge3', 'mambaforge', 'anaconda3', 'opt/miniconda3', 'opt/anaconda3', 'micromamba')
@@ -146,6 +146,8 @@ def _is_kind(kind, path):
         return _is_pyscf(path, 'scine_sparrow')
     if kind == 'veloxchem':
         return _is_pyscf(path, 'veloxchem')
+    if kind == 'gpaw':
+        return _is_pyscf(path, 'gpaw')
     return _executable(path)
 
 
@@ -191,6 +193,10 @@ def _search_dirs(kind, home, system=True):
             from modules.sextant.install_tools import pyscf_prefix, tool_roots
 
             dirs += [d for root in tool_roots() for d in (pyscf_prefix(root) / 'bin', pyscf_prefix(root))]
+        if kind == 'gpaw' and system:  # «Установить программы для расчёта» puts it into .tools/gpaw (0.366.0)
+            from modules.sextant.install_tools import gpaw_prefix, tool_roots
+
+            dirs += [d for root in tool_roots() for d in (gpaw_prefix(root) / 'bin', gpaw_prefix(root))]
         if kind == 'veloxchem' and system:  # «Установить программы для расчёта» puts it into .tools/veloxchem (0.363.0)
             from modules.sextant.install_tools import tool_roots, veloxchem_prefix
 
@@ -256,6 +262,9 @@ def check_program(kind, path):
         dftb_sets_of(p)
     if kind == 'veloxchem' and not _is_pyscf(p, 'veloxchem'):
         raise ValueError(tr('В этом Python нет VeloxChem — поставьте VeloxChem через «Расчёт → Установить программы для '
+                            'расчёта…» или укажите python окружения, где он есть.'))
+    if kind == 'gpaw' and not _is_pyscf(p, 'gpaw'):
+        raise ValueError(tr('В этом Python нет GPAW — поставьте GPAW через «Расчёт → Установить программы для '
                             'расчёта…» или укажите python окружения, где он есть.'))
     if kind == 'sparrow' and not _is_pyscf(p, 'scine_sparrow'):
         raise ValueError(tr('В этом Python нет SCINE Sparrow — поставьте Sparrow через «Расчёт → Установить программы для '
@@ -494,7 +503,7 @@ def environment(program, kind, cores, mpirun=None, base=None, folder=None):
         from modules.sextant.install_tools import conda_windows_path
 
         env['PATH'] = os.pathsep.join(conda_windows_path(program) + [env['PATH']])
-    if kind in ('sparrow', 'veloxchem'):  # the packages of its own prefix, not those of the user
+    if kind in ('sparrow', 'veloxchem', 'gpaw'):  # the packages of its own prefix, not those of the user
         env['PYTHONNOUSERSITE'] = '1'
         env['PYTHONUNBUFFERED'] = '1'
     if kind == 'pyscf':  # its scratch in the job folder; the packages of its own prefix, not those of the user
@@ -602,6 +611,10 @@ def prepare(kind, program, molecule, calculation, constraints, root, now=None, m
     elif kind == 'pyscf':  # the script of Sextant in the folder of the job (its .molden is written there)
         command = (str(program), '-u', main)
     elif kind == 'veloxchem':  # the script of Sextant (modules/sextant/veloxchem_inputs.py, 0.363.0)
+        command = (str(program), '-u', main)
+    elif kind == 'gpaw':  # the script of Sextant (modules/sextant/gpaw_inputs.py, 0.366.0)
+        if os.name == 'nt':
+            raise ValueError(tr('GPAW для Windows не собран — считайте на сервере, на macOS или Linux.'))
         command = (str(program), '-u', main)
     elif kind == 'sparrow':  # the script of Sextant (modules/sextant/sparrow_inputs.py, 0.362.0)
         command = (str(program), '-u', main)

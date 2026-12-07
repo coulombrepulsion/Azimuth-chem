@@ -1,0 +1,290 @@
+@@AZIMUTH {"kind": "start", "program": "GPAW", "version": "26.11.0", "method": "PBE", "basis": "FD h 0.20 \u00c5"}
+@@AZIMUTH {"kind": "geometry", "atoms": [["O", 0.0, 0.0, 0.119], ["H", 0.0, 0.763, -0.477], ["H", 0.0, -0.763, -0.477]]}
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.11.0
+
+User:   rcw-01buwnnesjrdx4f1ixr3x6ep@claude
+Date:   Mon Dec  7 15:41:22 2026
+Arch:   aarch64
+Pid:    12
+CWD:    /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/gp/run
+units:  Angstrom and eV
+cores:  1
+OpenMP: True
+
+Versions:
+  Python: 3.14.10
+  ASE:    3.30.0
+  Numpy:  2.5.5
+  Scipy:  1.18.1
+  Libxc:  7.1.2
+
+Paths:
+  gpaw:  /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/gpaw/lib/python3.14/site-packages/gpaw
+  _gpaw: /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/gpaw/lib/python3.14/site-packages/
+        _gpaw.cpython-314-aarch64-linux-gnu.so
+  ase:   /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/gpaw/lib/python3.14/site-packages/ase
+  numpy: /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/gpaw/lib/python3.14/site-packages/numpy
+  scipy: /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/gpaw/lib/python3.14/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 2
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    serial
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=FD(),
+  charge=0.0,
+  h=0.2,
+  symmetry=Symmetry(point_group=False, time_reversal=False),
+  xc=XC(name='PBE')
+
+Diagonalizing LCAO Hamiltonian
+Converting LCAO to fd mode
+        .------------------------.  
+       /|                        |  
+      / |                        |  
+     /  |                        |  
+    /   |                        |  
+   /    |                        |  
+  /     |                        |  
+ *      |                        |  
+ |      |                        |  
+ |      |                        |  
+ |      |        O               |  
+ |      |        H               |  
+ |      |                        |  
+ |      .------------------------.  
+ |     /                        /   
+ |    /                        /    
+ |   /                        /     
+ |  /                        /      
+ | /                        /       
+ |/                        /        
+ *------------------------*         
+
+Atoms  # Å, Bohr magnetons
+|   | symbol |        x |        y |        z |    initial magnetic moments |
+|---|--------|----------|----------|----------|-----------------------------|
+| 0 |      O | 5.000000 | 5.763000 | 5.596000 | ( 0.0000,  0.0000,  0.0000) |
+| 1 |      H | 5.000000 | 6.526000 | 5.000000 | ( 0.0000,  0.0000,  0.0000) |
+| 2 |      H | 5.000000 | 5.000000 | 5.000000 | ( 0.0000,  0.0000,  0.0000) |
+
+
+Unit cell  # Å
+| periodic |         x |         y |         z |   lengths |    angles |
+|----------|-----------|-----------|-----------|-----------|-----------|
+|       no | 10.000000 |  0.000000 |  0.000000 | 10.000000 | 90.000000 |
+|       no |  0.000000 | 11.526000 |  0.000000 | 11.526000 | 90.000000 |
+|       no |  0.000000 |  0.000000 | 10.596000 | 10.596000 | 90.000000 |
+
+
+Number of symmetries: 1
+Symmetry operations  # r_c * U_cc + t_c -> r_c
+|   | kind |            matrix            |
+|---|------|------------------------------|
+| 0 |  E   |  1, 0, 0,  0, 1, 0,  0, 0, 1 |
+
+BZ-sampling:
+  Number of BZ points: 1
+  Number of IBZ points: 1
+
+  Monkhorst-Pack size: [1, 1, 1]
+  Monkhorst-Pack shift: [0, 0, 0]
+
+K-points  # in reciprocal-cell coordinates
+|   |                                coordinates |     weight |
+|---|--------------------------------------------|------------|
+| 0 | (  0.00000000,   0.00000000,   0.00000000) | 1.00000000 |
+
+Uniform wave function grid shape: (np.int64(47), np.int64(55), np.int64(51))
+Spin-components: 1 (collinear spins)
+Bands:           6
+Projectors:      11
+Spin-degeneracy: 2
+Datatype:        float64
+
+Memory:
+  Storage: CPU
+  Wave functions: 6_328_080 bytes (6_328_080 per core)
+
+Parallelization:
+  kpt/spin: 1
+  domain:   1
+  band:     1
+
+Density:
+  Valence electrons: 8.0
+  Components: 1
+  Grid points: [48 56 52]
+  Charge: 0.0  # |e|
+
+Potential:
+  Grid points: [48 56 52]
+
+species:
+  O:
+    name:    Oxygen
+    id:      32ecd46bf208036f09c70b0ec9a88b78
+    Z:       8.0
+    valence: 6
+    core:    2
+    charge:  0.0  # [|e|]
+    file:    /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/gpaw/lib/python3.14/site-packages/gpaw_data/setups/O.PBE.gz
+    compensation charges:
+      type: gauss
+      rc: 0.21  # [Å]
+      lmax: 2
+    cutoffs:
+      filter: 1.17  # [Å]
+      core: 0.83  # [Å]
+    projectors
+    | kind |    occ | energy [eV] | rcut [Å] |
+    |------|--------|-------------|----------|
+    |   2s |  2.000 |     -23.961 |    0.688 |
+    |   2p |  4.000 |      -9.029 |    0.598 |
+    |    s |        |       3.251 |    0.688 |
+    |    p |        |      18.182 |    0.598 |
+    |    d |        |       0.000 |    0.619 |
+  
+    Using partial waves for O as LCAO basis
+
+  H:
+    name:    Hydrogen
+    id:      d65de229564ff8ea4db303e23b6d1ecf
+    Z:       1.0
+    valence: 1
+    core:    0
+    charge:  0.0  # [|e|]
+    file:    /sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/gpaw/lib/python3.14/site-packages/gpaw_data/setups/H.PBE.gz
+    compensation charges:
+      type: gauss
+      rc: 0.15  # [Å]
+      lmax: 2
+    cutoffs:
+      filter: 0.85  # [Å]
+      core: 0.53  # [Å]
+    projectors
+    | kind |    occ | energy [eV] | rcut [Å] |
+    |------|--------|-------------|----------|
+    |   1s |  1.000 |      -6.494 |    0.476 |
+    |    s |        |      20.717 |    0.476 |
+    |    p |        |       0.000 |    0.476 |
+  
+    Using partial waves for H as LCAO basis
+
+Reference energy: -2065.832626  # eV
+
+eigensolver:
+  PPCG
+  Converge bands: occupied
+  niter=2
+  
+density mixing:
+  MSR1-Mixer
+  Pratt-step length: 0.05
+  Maximum mixing coefficient: 0.75
+  Old densities: 10
+  SVD Regularization: 0.005
+  Good broyden scale: 1.0
+  Trust region scale: 1.0
+  Backstep threshold: 4.0
+  History deletion threshold: 6.0
+  Fourier metric: weight=20.0, sigma=0.015
+  
+occupation numbers:
+  # Zero width
+
+FastPoissonSolver using
+    Stencil: 6*3+1=19 point O(h^6) finite-difference Laplacian
+    FFT axes: []
+    FST axes: [np.int64(0), np.int64(2), np.int64(1)]
+
+xc functional:
+  name: PBE with 2 nearest neighbor stencil
+interpolation: tri-quintic # 5. degree polynomial
+
+Initialization done in: 0.622 s
+
+convergence criteria:
+- Maximum [total energy] change in last 3 cyles: 0.0005 eV / valence electron
+- Maximum integral of absolute [dens]ity residual: 1e-06 electrons / valence electron
+- Maximum integral of absolute [eigenst]ate residual squared: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 15:41:23 |  -16.593669 | +1.13 |       |
+|iter:   2| 15:41:23 |  -16.147799 | +0.05 | -0.65 |
+|iter:   3| 15:41:23 |  -14.668392 | +0.35 | -0.70 |
+|iter:   4| 15:41:24 |  -14.655626 | -0.68 | -1.21 |
+|iter:   5| 15:41:24 |  -14.649235 | -1.40 | -1.50 |
+|iter:   6| 15:41:24 |  -14.649079 | -2.41 | -2.51 |
+|iter:   7| 15:41:24 |  -14.649107c| -3.47 | -2.88 |
+|iter:   8| 15:41:25 |  -14.649105c| -4.50 | -3.55 |
+|iter:   9| 15:41:25 |  -14.649105c| -5.05 | -4.14 |
+|iter:  10| 15:41:25 |  -14.649105c| -5.94 | -4.30 |
+|iter:  11| 15:41:26 |  -14.649105c| -6.84 | -4.91 |
+|iter:  12| 15:41:26 |  -14.649105c| -7.48c| -5.45 |
+|iter:  13| 15:41:26 |  -14.649105c| -8.02c| -5.78 |
+|iter:  14| 15:41:26 |  -14.649105c| -8.22c| -6.31c|
+
+Converged in 14 steps
+SCF loop duration: 3.516 s (0.251 s/step)
+Energy contributions relative to reference atoms: (reference = -2065.832626)
+
+Energy contributions:
+  Kinetic:           16.998626
+  Coulomb:          -19.621474
+  Zero:               0.697514
+  External:           0.000000
+  Xc:               -12.723772
+  Entropy:            0.000000
+  Spinorbit:          0.000000
+  -----------------------------
+  Free energy:      -14.649105
+  Extrapolated:     -14.649105
+
+dipole moment: (0.000000, 0.000000, -0.378500)  # |e|*Ang
+
+
+Fermi level: -4.074
+Eigenvalues  # (at kpt = [0.000, 0.000, 0.000])
+| band index |      eig [eV] | occ [0-2] |
+|------------|---------------|-----------|
+|          0 |       -25.233 |     2.000 |
+|          1 |       -13.086 |     2.000 |
+|          2 |        -9.348 |     2.000 |
+|          3 |        -7.257 |     2.000 |
+|          4 |        -0.891 |     0.000 |
+|          5 |         0.674 |     0.000 |
+
+
+Gap: 6.366 eV
+Transition (v -> c):
+  (s=0, k=0, n=3, [0.00, 0.00, 0.00]) -> (s=0, k=0, n=4, [0.00, 0.00, 0.00])
+No difference between direct/indirect transitions
+vacuum-level: 0.000  # V
+@@AZIMUTH {"kind": "energy", "energy": -76.45629340405422, "atoms": [["O", 0.0, 0.0, 0.119], ["H", 0.0, 0.763, -0.477], ["H", 0.0, -0.763, -0.477]]}
+@@AZIMUTH {"kind": "dipole", "au": [0.0, 0.0, -0.7152614550828861]}
+@@AZIMUTH {"kind": "charges", "hirshfeld": [-0.28787435283718565, 0.14456398462817943, 0.14456398462818]}
+@@AZIMUTH {"kind": "done"}
+
+timing:  # [seconds]
+  Total: 9.258  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Init:  0.622  # ━━━━
+  SCF:   3.516  # ━━━━━━━━━━━━━━━━━━━━━━╸
+
+Max RSS: 457.367  # MiB
