@@ -720,7 +720,10 @@ class SextantWorkspace:
                     tr('xtb: метод GFN2-xTB — быстрая предварительная оценка геометрии и частот.') if self.program_kind() == 'xtb'
                     else tr('MOPAC: полуэмпирические методы — секунды даже для больших молекул; результат — теплота '
                             'образования, сравнивать её можно только с MOPAC тем же методом. PM7 — новейший.')
-                    if self.program_kind() == 'mopac' else ''
+                    if self.program_kind() == 'mopac' else
+                    tr('DFTB+: сильная связь (DFTB3 с набором 3ob, DFTB2 с mio) — геометрии и частоты органических '
+                       'молекул за секунды; точность ближе к полуэмпирике, чем к DFT.')
+                    if self.program_kind() == 'dftbplus' else ''
                 )
             return None
         disp = DISPERSION_NAMES.get(found.dispersion, '')
@@ -803,18 +806,18 @@ class SextantWorkspace:
         self.update_solvent_model()
         if hasattr(self, 'main_form'):  # what the program does not take is not shown
             self.show_row(self.method_picker, kind != 'xtb')
-            self.show_row(self.basis_picker, kind not in ('xtb', 'mopac'))
+            self.show_row(self.basis_picker, kind not in ('xtb', 'mopac', 'dftbplus'))
             self.show_row(self.dispersion, kind not in ('xtb', 'mopac'))
             for item in (self.memory, self.memory_times):
-                item.setVisible(kind not in ('xtb', 'mopac'))
+                item.setVisible(kind not in ('xtb', 'mopac', 'dftbplus'))
         if hasattr(self, 'guess'):  # in «Дополнительные настройки…» — ORCA only (MORead)
             self.guess.setEnabled(kind == 'orca')
             self.guess.setToolTip('' if kind == 'orca' else tr('Начальные орбитали прошлого расчёта — только для ORCA'))
             self.scf_guess.setEnabled(kind == 'orca')
         if kind != 'xtb':  # the methods and basis sets of this program; xtb keeps the last ones (off)
-            default = DEFAULT_MOPAC_METHOD if kind == 'mopac' else DEFAULT_METHOD
+            default = DEFAULT_MOPAC_METHOD if kind == 'mopac' else 'DFTB3 (3ob)' if kind == 'dftbplus' else DEFAULT_METHOD
             fill_grouped(self.method, methods_for(kind), METHOD_TABLE, self.method.currentData(), default)
-            if kind != 'mopac':  # MOPAC has no basis set — the last one is kept (off), as for xtb
+            if kind not in ('mopac', 'dftbplus'):  # MOPAC and DFTB+ have no basis set — the last one is kept (off), as for xtb
                 fill_grouped(self.basis, bases_for(kind), BASIS_TABLE, self.basis.currentData(),
                              'cc-pVDZ' if kind == 'gamess' else DEFAULT_BASIS)  # GAMESS has no def2
         # xtb keeps the last method and MOPAC the last basis set (off) — but at a start with them chosen there
@@ -829,7 +832,7 @@ class SextantWorkspace:
                 picker.sync()  # the refill does not signal
         for item in (self.method, self.basis, self.memory):
             item.setEnabled(kind != 'xtb')  # GFN2-xTB: its own Hamiltonian, D4 included
-        if kind == 'mopac':  # a method without a basis set; MOPAC takes no memory setting
+        if kind in ('mopac', 'dftbplus'):  # a method without a basis set; neither takes a memory setting
             self.basis.setEnabled(False)
             self.memory.setEnabled(False)
         if hasattr(self, 'rijcosx'):
@@ -841,9 +844,9 @@ class SextantWorkspace:
             self.couplings.setEnabled(kind == 'orca')
             self.polar.setEnabled(kind == 'orca')
             self.relativistic.setEnabled(kind == 'orca')
-            self.slow_conv.setEnabled(kind not in ('xtb', 'mopac'))
+            self.slow_conv.setEnabled(kind not in ('xtb', 'mopac', 'dftbplus'))
             for item in (self.tddft_mode, self.triplets, self.root, self.num_freq):
-                item.setEnabled(kind not in ('xtb', 'mopac'))  # nor in MOPAC
+                item.setEnabled(kind not in ('xtb', 'mopac', 'dftbplus'))  # nor in MOPAC, DFTB+
             for item in (self.tddft_mode, self.root, self.num_freq):  # not written for GAMESS, NWChem
                 if kind in ('gamess', 'nwchem'):
                     item.setEnabled(False)

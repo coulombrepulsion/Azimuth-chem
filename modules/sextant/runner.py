@@ -91,13 +91,13 @@ from modules.sextant.runner_diagnosis import (  # noqa: F401 — moved there in 
 # the files are named after the calculation (core.file_base); here the output and what the program prints, by
 # the base name of the input: ORCA <base>.out (its stdout), Gaussian <base>.log (+ <base>.stdout), Psi4 <base>.out
 # (+ <base>.stdout), xtb and CREST print their output: <base>.out
-OUTPUT = {'orca': '{}.out', 'gaussian': '{}.log', 'psi4': '{}.out', 'pyscf': '{}.out', 'xtb': '{}.out', 'crest': '{}.out', 'mopac': '{}.out',
+OUTPUT = {'orca': '{}.out', 'gaussian': '{}.log', 'psi4': '{}.out', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'xtb': '{}.out', 'crest': '{}.out', 'mopac': '{}.out',
           'gamess': '{}.log', 'nwchem': '{}.out'}  # both print their output: it is their stdout
-STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'pyscf': '{}.out', 'xtb': '{}.out', 'crest': '{}.out',
+STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'xtb': '{}.out', 'crest': '{}.out',
           'mopac': '{}.stdout', 'gamess': '{}.log', 'nwchem': '{}.out'}  # MOPAC writes <name>.out itself
 # GAMESS is started by its script rungms (ASSUMPTION: «rungms JOB VERNO NCPUS» of the GAMESS distribution,
 # JOB without .inp; the script is set up for its own computer); NWChem — the program nwchem
-PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'pyscf': ('python3', 'python'), 'xtb': ('xtb',), 'crest': ('crest',),
+PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'pyscf': ('python3', 'python'), 'dftbplus': ('dftb+',), 'xtb': ('xtb',), 'crest': ('crest',),
                  'mopac': ('mopac', 'MOPAC2016.exe'), 'gamess': ('rungms',), 'nwchem': ('nwchem',)}
 SYSTEM_BIN = ('/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin', '/usr/bin', '/bin')
 CONDA = ('miniconda3', 'miniforge3', 'mambaforge', 'anaconda3', 'opt/miniconda3', 'opt/anaconda3', 'micromamba')
@@ -187,6 +187,10 @@ def _search_dirs(kind, home, system=True):
             from modules.sextant.install_tools import pyscf_prefix, tool_roots
 
             dirs += [d for root in tool_roots() for d in (pyscf_prefix(root) / 'bin', pyscf_prefix(root))]
+        if kind == 'dftbplus' and system:  # «Установить программы для расчёта» puts it into .tools/dftbplus (0.360.0)
+            from modules.sextant.install_tools import dftb_prefix, tool_roots
+
+            dirs += [dftb_prefix(root) / 'bin' for root in tool_roots()]
         if kind == 'psi4' and system:  # «Установить программы для расчёта» puts it into .tools/psi4
             from modules.sextant.install_tools import psi4_prefix, tool_roots
 
@@ -236,7 +240,22 @@ def check_program(kind, path):
     if kind == 'pyscf' and not _is_pyscf(p):
         raise ValueError(tr('В этом Python нет PySCF — укажите python окружения, где он установлен, или поставьте PySCF '
                             '(«Расчёт → Установить программы для расчёта…»).'))
+    if kind == 'dftbplus':
+        dftb_sets_of(p)
     return p
+
+
+def dftb_sets_of(program):
+    """The folder of the parameter sets for a dftb+: share/slakos beside it (installed by «Установить программы»), else
+    that of the DFTB+ of «Установить программы»; ValueError when there is none."""
+    from modules.sextant.install_tools import dftb_prefix, dftb_sets, tool_roots
+
+    found = dftb_sets(program) or next((dftb_sets(dftb_prefix(root) / 'bin' / 'dftb+') for root in tool_roots()
+                                        if dftb_sets(dftb_prefix(root) / 'bin' / 'dftb+')), None)
+    if found is None:
+        raise ValueError(tr('Для DFTB+ нет наборов параметров (3ob, mio) — поставьте DFTB+ через «Расчёт → Установить '
+                            'программы для расчёта…»: он ставится вместе с ними.'))
+    return found
 
 
 # the scratch files a program leaves when it stops on an error or is stopped (ORCA removes its own .tmp only
@@ -458,6 +477,12 @@ def environment(program, kind, cores, mpirun=None, base=None, folder=None):
         env['PYTHONUNBUFFERED'] = '1'
         if folder is not None:
             env['PYSCF_TMPDIR'] = str(folder)
+    if kind == 'dftbplus':  # the program and its parameter sets for the script of Sextant
+        env['DFTB'] = str(program)
+        try:
+            env['SKDIR'] = str(dftb_sets_of(program))
+        except ValueError:
+            pass
     if kind == 'nwchem':  # a NWChem of conda-forge: its own MPI and basis library without activating its environment
         from modules.sextant.install_tools import nwchem_environment
 
@@ -551,6 +576,11 @@ def prepare(kind, program, molecule, calculation, constraints, root, now=None, m
         command = (str(program), main, OUTPUT['psi4'].format(base), '-n', str(calculation.cores))
     elif kind == 'pyscf':  # the script of Sextant in the folder of the job (its .molden is written there)
         command = (str(program), '-u', main)
+    elif kind == 'dftbplus':  # the shell script of Sextant: DFTB+ once or twice (modules/sextant/dftb_inputs.py)
+        if os.name == 'nt':
+            raise ValueError(tr('DFTB+ для Windows не собран — считайте на сервере, на macOS или Linux.'))
+        dftb_sets_of(program)
+        command = ('/bin/sh', main)
     elif kind == 'crest':
         command = (str(program), *crest_arguments(calculation, quick, xyz=main, **(crest or {})))  # ewin, mdlen
     elif kind == 'mopac':  # «mopac name.mop» in the folder of the job

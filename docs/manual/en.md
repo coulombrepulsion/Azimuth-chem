@@ -61,6 +61,7 @@ Table: Calculation programs
 | NWChem | Input file, run, reading | Checked |
 | Psi4 | Input file, run, reading | Checked |
 | PySCF | Python script, run, progress, reading | Checked (PySCF 2.15.1; the frequencies and IR of water compared with ORCA) |
+| DFTB+ | Job (a shell script), run, progress, reading | Checked (DFTB+ 25.1; the frequencies compared with the modes program) |
 | Gaussian | Reading outputs only | No calculations are run in Gaussian (since 0.358.0) |
 | GAMESS (US) | Input file, run, reading | Input files not checked by a run |
 | Quantum ESPRESSO | Crystal calculations | Runs checked (macOS, Linux, a server); lattice parameters, gaps and magnetic moments compared with the literature on six crystals (Si, MgO, SrTiO₃, TiO₂, graphene, NiO) |
@@ -145,6 +146,7 @@ Table: How the calculation programs are installed
 | Multiwfn | comes with the installer of «Azimuth» (since 0.293.0): the program uses its own Multiwfn and does not look for one on the computer; another one can be chosen in «Settings». In a copy of the code from GitHub – macOS: `brew install multiwfn`, Windows and Linux – the noGUI build from sobereva.com/multiwfn |
 | CP2K | Linux and Windows – «Install calculation programs…» (on Windows – the MSYS2 build, ≈ 390 MB to download); macOS – `brew install cp2k`; on a server – the cp2k module |
 | PySCF | «Install calculation programs…» (macOS, Linux, Windows; on Windows without D3/D4 dispersion) |
+| DFTB+ | «Install calculation programs…» (macOS and Linux) – together with the parameter sets 3ob and mio |
 | GAMESS (US) | Free after a registration on the site of its authors; installed by their instructions |
 
 If xtb, CREST or MOPAC is not found, the run card of Sextant has an «Install into the program folder…» button next to the program. The «Install calculation programs…» window checks xtb and MOPAC at once if they are not there yet and says «already here» for programs it found. Each program has a «?» button – what the program is and where it is installed from (0.285.0). The ORCA line installs nothing: «Open the ORCA site» leads to the forum of its authors, where the program is downloaded after a registration. For big programs (Quantum ESPRESSO, NWChem, Psi4) the download size and the disk space are given. The programs are installed from conda-forge through the conda of the computer if there is one, otherwise through a small micromamba installer – without administrator rights and without changing the terminal settings. They go into the program folder, into the hidden folder `.tools` (for a built application – into `~/Library/Application Support/Azimuth` on a Mac and `%LOCALAPPDATA%\Azimuth` on Windows).
@@ -972,7 +974,7 @@ The buttons of Sextant are icons; what each does is shown in its tooltip.
 ### Preparing a calculation
 
 1. In Compass build or open a molecule and click «To the calculation settings» (or go to Sextant: `Ctrl+4`).
-2. **Program** – ORCA, Psi4, PySCF, xtb, CREST, MOPAC, GAMESS (US) or NWChem. Programs whose input files have not been checked by a run are marked «not checked». Gaussian is not in the list since 0.358.0: Azimuth reads its outputs but does not run calculations in it.
+2. **Program** – ORCA, Psi4, PySCF, DFTB+, xtb, CREST, MOPAC, GAMESS (US) or NWChem. Programs whose input files have not been checked by a run are marked «not checked». Gaussian is not in the list since 0.358.0: Azimuth reads its outputs but does not run calculations in it.
 3. **Title** – the first line of the input file and the name of the calculation files. If the field is empty, the title is made up by itself: formula_method_basis_solvent, for example `H2O_B3LYP_def2-SVP_water.inp`. A title of your own can be typed in Russian – in the file name it becomes Latin letters.
 4. **Task** – energy, optimization, frequencies, a spectrum and others (section «Calculation tasks»). The list has only the tasks of the chosen program. When a task is chosen, Sextant itself sets the method, basis set, dispersion and settings recommended for it (for example tight optimization convergence before frequencies, a fine grid for NMR); a hint at the bottom says what was set – everything can be changed.
 5. **Method** and **basis set** are chosen by families: click the field – a list of families opens (Hartree–Fock, MP2, GGA, meta-GGA, hybrids, range-separated, double hybrids, coupled clusters; Pople, def2, cc, pcseg basis sets). The lists contain only what the chosen program knows. The tooltip of the button shows the recommendation for this molecule and task; the «★ Recommended: …» item sets it.
@@ -1532,34 +1534,36 @@ Table: The «Files on the server» window
 
 Table: Sextant tasks for molecules
 
-| Task | ORCA | Psi4 | PySCF | xtb | MOPAC | NWChem | GAMESS |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Energy | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Optimization | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Optimization + frequencies | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Frequencies and thermochemistry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Transition state + frequencies | ✓ | ✓ | | | ✓ | ✓ | ✓ |
-| UV-Vis spectrum (TD-DFT) | ✓ | ✓ | ✓ | | | ✓ | ✓ |
-| NMR (shielding) | ✓ | | | | | ✓ | |
-| Excited state optimization | ✓ | | | | | | |
-| Relaxed PES scan | ✓ | | | ✓ | | | |
-| Reaction path (NEB-CI) | ✓ | | | | | | |
-| Path from the transition state (IRC) | ✓ | | | | | | |
-| Fukui functions | ✓ | | | | | | |
-| Donor–acceptor bond CDA | ✓ | | | | | | |
-| Interaction energy with BSSE | ✓ | | | | | | |
+| Task | ORCA | Psi4 | PySCF | DFTB+ | xtb | MOPAC | NWChem | GAMESS |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Energy | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Optimization | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Optimization + frequencies | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Frequencies and thermochemistry | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Transition state + frequencies | ✓ | ✓ | | | | ✓ | ✓ | ✓ |
+| UV-Vis spectrum (TD-DFT) | ✓ | ✓ | ✓ | | | | ✓ | ✓ |
+| NMR (shielding) | ✓ | | | | | | ✓ | |
+| Excited state optimization | ✓ | | | | | | | |
+| Relaxed PES scan | ✓ | | | | ✓ | | | |
+| Reaction path (NEB-CI) | ✓ | | | | | | | |
+| Path from the transition state (IRC) | ✓ | | | | | | | |
+| Fukui functions | ✓ | | | | | | | |
+| Donor–acceptor bond CDA | ✓ | | | | | | | |
+| Interaction energy with BSSE | ✓ | | | | | | | |
 
 CREST does one task – the conformer search (iMTD-GC, GFN2-xTB). xtb needs no method, basis set or memory (GFN2-xTB is its own method). MOPAC computes with the semiempirical methods PM7 (by default), PM6, PM6-D3H4, AM1, RM1, MNDO without a basis set, the solvent is COSMO. GAMESS has no def2 basis sets – take cc-pVDZ, pcseg-1 or Pople basis sets. GAMESS is started by its own `rungms` script, NWChem by the `nwchem` program (several processes – through mpirun).
 
 Sextant runs PySCF (0.359.0) as a Python script: a `.py` file with the settings at its top, the output `.out` and the orbitals `.molden` next to it. The methods are HF, DFT functionals, MP2 (energy and optimization), CCSD(T), CASSCF and NEVPT2 (energy only); the solvent is C-PCM by the dielectric constant; geomeTRIC does the optimization, and fixed atoms, bonds, angles and dihedrals go into it. PySCF does not compute IR intensities itself – the script finds them numerically, by the derivative of the dipole moment along the normal modes (for water within 1 km/mol of ORCA). PySCF is installed into a folder of its own, `.tools/pyscf`, with its own Python; the D3/D4 dispersion is not built for Windows.
+
+DFTB+ (0.360.0) is tight binding: DFTB3 with the parameter set 3ob (H, C, N, O, F, P, S, Cl, Br, I, Na, K, Mg, Ca, Zn) and DFTB2 with the set mio (H, C, N, O, P, S); there is no basis set – it is part of the set. Sextant writes a job – a shell script that runs DFTB+ once or twice (an optimization, then the frequencies). Only closed shells are computed, without a solvent; the dispersion is D3(BJ) with DFTB3 by the parameters of the authors of 3ob; only atoms can be fixed. Spectrum computes the frequencies and IR itself from the Hessian and the Born charges DFTB+ writes. The sets 3ob and mio are distributed under the CC-BY-SA 4.0 licence: works that use them must cite their papers (listed at the top of the job and in the README files next to the sets). There is no build of DFTB+ for Windows.
 
 Table: Task settings by program
 
 | Setting | Programs |
 |---|---|
 | Transition state search | ORCA, Psi4, MOPAC |
-| Optimization convergence | ORCA, Psi4, PySCF, xtb, GAMESS |
-| Optimization cycle limit | ORCA, Psi4, PySCF, xtb, GAMESS, NWChem |
+| Optimization convergence | ORCA, Psi4, PySCF, DFTB+, xtb, GAMESS |
+| Optimization cycle limit | ORCA, Psi4, PySCF, DFTB+, xtb, GAMESS, NWChem |
 | Exact Hessian | ORCA, Psi4, GAMESS |
 | Thermochemistry temperature | ORCA, Psi4, MOPAC, GAMESS, NWChem |
 | Pressure, numerical frequencies | ORCA, Psi4 |

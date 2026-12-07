@@ -64,9 +64,9 @@ from azimuth.i18n import tr
 
 # Gaussian is no longer offered for calculations (0.358.0, the owner: «с гауссианом оставить чтение выходных файлов, но
 # убрать из расчётов» — a paid program, never run here by a real one); its outputs are still read (Spectrum, projects)
-KINDS = ('orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf')  # GAMESS, NWChem; PySCF — 0.359.0
+KINDS = ('orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus')  # PySCF — 0.359.0, DFTB+ — 0.360.0
 NAMES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
-         'gamess': 'GAMESS', 'nwchem': 'NWChem', 'pyscf': 'PySCF'}
+         'gamess': 'GAMESS', 'nwchem': 'NWChem', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+'}
 # outside the beta (AGENTS.md §0): the programs whose inputs Sextant writes but no real run has checked — marked
 # «не проверено» in the list of programs (docs/plans/MAIN_PATH.md)
 UNVERIFIED = {
@@ -391,6 +391,7 @@ PROGRAM_TASKS = {
     # what both write here
     'gamess': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, TDDFT_TASK),
     'pyscf': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TDDFT_TASK),  # pyscf_inputs.PYSCF_TASKS
+    'dftbplus': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK),  # dftb_inputs.DFTB_TASKS
     'nwchem': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, TDDFT_TASK, NMR_TASK),
     # CREST does one thing — its conformer search (iMTD-GC, GFN2-xTB), ending with optimized conformers; the molecule is
     # checked as for an optimization (input_files). Without this entry it was offered all the tasks of ORCA and the
@@ -405,8 +406,8 @@ def task_title(kind, task):
     return TASK_TITLES.get((kind, task), task)
 TASK_OPTIONS = {  # key: (when — 'opt' | 'freq' | 'td' | 'spectrum' (TD-DFT spectrum only) | 'root', programs)
     'ts': ('opt', ('orca', 'psi4', 'mopac')),
-    'opt_conv': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'pyscf')),
-    'max_cycles': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'nwchem', 'pyscf')),
+    'opt_conv': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'pyscf', 'dftbplus')),
+    'max_cycles': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'nwchem', 'pyscf', 'dftbplus')),
     'calc_hessian': ('opt', ('orca', 'psi4', 'gamess')),
     'temperature': ('freq', ('orca', 'psi4', 'mopac', 'gamess', 'nwchem')),
     'pressure': ('freq', ('orca', 'psi4')),
@@ -592,6 +593,10 @@ def input_files(kind, molecule, calculation, constraints=(), neb=None):
         from modules.sextant.pyscf_inputs import pyscf_script
 
         return {f'{base}.py': pyscf_script(molecule, calculation, constraints)}
+    if kind == 'dftbplus':  # a shell script that runs DFTB+ (modules/sextant/dftb_inputs.py, 0.360.0)
+        from modules.sextant.dftb_inputs import dftb_script
+
+        return {f'{base}.sh': dftb_script(molecule, calculation, constraints)}
     if kind == 'crest':
         validate_xtb(molecule, replace(calculation, task='Оптимизация'))
         return {f'{base}.xyz': molecule.xyz()}

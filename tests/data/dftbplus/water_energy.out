@@ -1,0 +1,162 @@
+@@AZIMUTH {"kind": "start", "program": "DFTB+", "method": "DFTB3 (3ob)", "set": "3ob", "dispersion": "D3BJ", "task": "Энергия", "charge": 0, "atoms": [["O", 0, 0, 0.117], ["H", 0, 0.757, -0.469], ["H", 0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "stage", "stage": "energy"}
+|===============================================================================
+|
+|  DFTB+ development version (commit: a23bfb2)
+|
+|  Copyright (C) 2006 - 2025  DFTB+ developers group
+|
+|===============================================================================
+|
+|  When publishing results obtained with DFTB+, please cite the following
+|  reference:
+|
+|    Recent Developments in DFTB+, a Software Package for Efficient Atomistic
+|    Quantum Mechanical Simulations, J. Phys. Chem. A 129, 5373−5390 (2025).
+|    [https://doi.org/10.1021/acs.jpca.5c01146]
+|
+|  You should also cite additional publications crediting the parametrization
+|  data you use. Please consult the documentation of the SK-files for the
+|  references.
+|
+|===============================================================================
+
+Reading input file 'dftb_in.hsd'
+Parser version: 14
+
+--------------------------------------------------------------------------------
+Reading SK-files:
+/sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/slakos/3ob/O-O.skf
+/sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/slakos/3ob/O-H.skf
+/sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/slakos/3ob/H-H.skf
+Done.
+
+
+Processed input in HSD format written to 'dftb_pin.hsd'
+
+Starting initialization...
+--------------------------------------------------------------------------------
+OpenMP threads:              2
+Chosen random seed:          8053383
+Current stacksize:           unlimited
+Mode:                        Static calculation
+Self consistent charges:     Yes
+SCC-tolerance:                 0.100000E-07
+Max. scc iterations:                    200
+Shell resolved Hubbard:      No
+Spin polarisation:           No
+Nr. of up electrons:             4.000000
+Nr. of down electrons:           4.000000
+Periodic boundaries:         No
+Electronic solver:           Relatively robust
+Mixer:                       Broyden mixer
+Mixing parameter:                  0.200000
+Nr. of chrg. vec. in memory:            200
+Max. SCC-cycles:                        200
+Electronic temperature:              0.100000E-07 H      0.272114E-06 eV
+Initial charges:             Set automatically (system chrg:   0.000E+00)
+Included shells:             O:  s, p
+                             H:  s
+s-dftd3 library version:     1.0.0
+-> damping function:         rational damping
+Full 3rd order correction    Yes
+Damped SCC                   Yes
+Damped species(s):           H                                                 
+Extra options:
+                             Mulliken analysis
+
+--------------------------------------------------------------------------------
+
+***  Geometry step: 0
+
+ iSCC Total electronic   Diff electronic      SCC error    
+    1   -0.41311707E+01    0.00000000E+00    0.78580527E+00
+    2   -0.41317698E+01   -0.41311707E+01    0.60404341E+00
+    3   -0.41322824E+01   -0.59915449E-03    0.31002843E-01
+    4   -0.41322828E+01   -0.51257290E-03    0.21552220E-02
+    5   -0.41322828E+01   -0.37198427E-06    0.23823069E-04
+>> Charges saved for restart in charges.bin
+    6   -0.41322828E+01   -0.16279120E-08    0.43241828E-08
+
+Total Energy:                       -4.0711825835 H         -110.7825 eV
+Extrapolated to 0K:                 -4.0711825835 H         -110.7825 eV
+Total Mermin free energy:           -4.0711825835 H         -110.7825 eV
+Force related energy:               -4.0711825835 H         -110.7825 eV
+
+
+--------------------------------------------------------------------------------
+DFTB+ running times                          cpu [s]             wall clock [s]
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+Missing                                +       0.00 (100.0%)       0.00 (100.0%)
+Total                                  =       0.00 (100.0%)       0.00 (100.0%)
+--------------------------------------------------------------------------------
+@@AZIMUTH {"kind": "detailed"}
+ Fermi distribution function
+
+Calculation with static geometry
+
+
+********************************************************************************
+ iSCC Total electronic   Diff electronic      SCC error    
+    6   -0.41322828E+01   -0.16279120E-08    0.43241828E-08
+********************************************************************************
+
+ Total charge:    -0.00000000
+
+ Atomic gross charges (e)
+ Atom           Charge
+    1      -0.70900103
+    2       0.35450052
+    3       0.35450052
+
+Nr. of electrons (up):      8.00000000
+Atom populations (up)
+ Atom       Population
+    1       6.70900103
+    2       0.64549948
+    3       0.64549948
+
+l-shell populations (up)
+ Atom Sh.   l       Population
+    1   1   0       1.76625460
+    1   2   1       4.94274643
+    2   1   0       0.64549948
+    3   1   0       0.64549948
+
+Orbital populations (up)
+ Atom Sh.   l   m       Population  Label
+    1   1   0   0       1.76625460  s
+    1   2   1  -1       1.24547704  p_y
+    1   2   1   0       1.69726939  p_z
+    1   2   1   1       2.00000000  p_x
+    2   1   0   0       0.64549948  s
+    3   1   0   0       0.64549948  s
+
+Fermi level:                         0.0507036719 H            1.3797 eV
+Band energy:                        -3.8694097826 H         -105.2920 eV
+TS:                                  0.0000000000 H            0.0000 eV
+Band free energy (E-TS):            -3.8694097826 H         -105.2920 eV
+Extrapolated E(0K):                 -3.8694097826 H         -105.2920 eV
+Input / Output electrons (q):      8.0000000000      8.0000000000
+
+Energy H0:                          -4.1441580379 H         -112.7683 eV
+Energy SCC:                          0.0157827139 H            0.4295 eV
+Energy 3rd:                         -0.0039074692 H           -0.1063 eV
+Total Electronic energy:            -4.1322827932 H         -112.4451 eV
+Repulsive energy:                    0.0613212811 H            1.6686 eV
+Dispersion energy:                  -0.0002210714 H           -0.0060 eV
+Total energy:                       -4.0711825835 H         -110.7825 eV
+Extrapolated to 0:                  -4.0711825835 H         -110.7825 eV
+Total Mermin free energy:           -4.0711825835 H         -110.7825 eV
+Force related energy:               -4.0711825835 H         -110.7825 eV
+
+Non-constrained calculation
+
+SCC converged
+
+Dipole moment:    0.00000000    0.00000000   -0.78513316 au
+Dipole moment:    0.00000000    0.00000000   -1.99560960 Debye
+
+
+@@AZIMUTH {"kind": "done"}

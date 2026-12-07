@@ -28,6 +28,9 @@ LANGUAGES = {
     # a script of PySCF (0.359.0): its imports and functions, its settings as the keywords
     'pyscf': {'comment': '#', 'keyword': r'^\s*(SETTINGS|ATOMS|CONSTRAINTS)\s*=.*$',
               'block': r'^\s*(def|import|from|if|for|try|except|return)\b.*$', 'geometry': None},
+    # the job of DFTB+ (0.360.0): a shell script with the inputs of DFTB+ (HSD) in its heredocs
+    'dftbplus': {'comment': '#', 'keyword': r'^\s*(Driver|Hamiltonian|Geometry|Analysis|Options|ParserOptions)\s*=.*$',
+                 'block': r'^\s*(run|mark|cat|grep|export|ulimit|DFTB|SKDIR)\b.*$|^\s*\}\s*$', 'geometry': None},
     'nwchem': {'comment': '#', 'keyword': r'^\s*(task|start|title|charge|memory|echo)\b.*$',
                'block': r'^\s*(geometry|basis|dft|scf|tddft|mp2|ccsd|driver|freq|cosmo)\b|^\s*end\b',
                'geometry': None},

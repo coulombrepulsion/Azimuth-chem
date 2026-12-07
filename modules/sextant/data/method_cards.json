@@ -620,6 +620,52 @@
     "zh": "部分包含。"
    },
    "source": "Angeli, Cimiraglia, Evangelisti, Leininger, Malrieu, J. Chem. Phys. 114, 10252 (2001)"
+  },
+  "DFTB3 (3ob)": {
+   "type": {
+    "ru": "Сильная связь третьего порядка (DFTB3) с набором параметров 3ob (Гаус, Гёз, Эльстнер, 2013).",
+    "en": "Third-order tight binding (DFTB3) with the parameter set 3ob (Gaus, Goez, Elstner, 2013).",
+    "zh": "三阶紧束缚（DFTB3）配 3ob 参数集（Gaus、Goez、Elstner，2013）。"
+   },
+   "use": {
+    "ru": "Быстрые геометрии и частоты органических и биомолекул, водородные связи; элементы H, C, N, O, F, P, S, Cl, Br, I, Na, K, Mg, Ca, Zn.",
+    "en": "Fast geometries and frequencies of organic and biological molecules, hydrogen bonds; the elements H, C, N, O, F, P, S, Cl, Br, I, Na, K, Mg, Ca, Zn.",
+    "zh": "有机和生物分子的快速几何与频率、氢键；元素 H、C、N、O、F、P、S、Cl、Br、I、Na、K、Mg、Ca、Zn。"
+   },
+   "pitfall": {
+    "ru": "Частоты и энергии реакций хуже DFT (минимальный базис); элементов вне набора нет.",
+    "en": "Frequencies and reaction energies are worse than DFT (a minimal basis); no elements outside the set.",
+    "zh": "频率和反应能不如 DFT（最小基组）；参数集之外的元素不可用。"
+   },
+   "dispersion": {
+    "ru": "D3(BJ) с параметрами авторов набора.",
+    "en": "D3(BJ) with the parameters of the authors of the set.",
+    "zh": "D3(BJ)，参数由参数集作者给出。"
+   },
+   "source": "Gaus, Goez, Elstner, J. Chem. Theory Comput. 9, 338 (2013)"
+  },
+  "DFTB2 (mio)": {
+   "type": {
+    "ru": "Самосогласованная сильная связь второго порядка (SCC-DFTB) с набором mio (Эльстнер и др., 1998).",
+    "en": "Second-order self-consistent-charge tight binding (SCC-DFTB) with the set mio (Elstner et al., 1998).",
+    "zh": "二阶自洽电荷紧束缚（SCC-DFTB）配 mio 参数集（Elstner 等，1998）。"
+   },
+   "use": {
+    "ru": "Первые геометрии молекул из H, C, N, O, P, S; сравнение с DFTB3.",
+    "en": "First geometries of molecules of H, C, N, O, P, S; a comparison with DFTB3.",
+    "zh": "由 H、C、N、O、P、S 组成的分子的初步几何；与 DFTB3 比较。"
+   },
+   "pitfall": {
+    "ru": "Водородные связи и энергии связывания хуже, чем у DFTB3/3ob, который его заменил.",
+    "en": "Hydrogen bonds and binding energies are worse than with DFTB3/3ob, which supersedes it.",
+    "zh": "氢键和结合能不如取代它的 DFTB3/3ob。"
+   },
+   "dispersion": {
+    "ru": "Нет; поправка здесь не добавляется.",
+    "en": "None; no correction is added here.",
+    "zh": "无；此处不添加校正。"
+   },
+   "source": "Elstner et al., Phys. Rev. B 58, 7260 (1998)"
   }
  },
  "bases": {

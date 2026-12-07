@@ -232,7 +232,8 @@ XTB_ORCA = 'GFN2-xTB'  # the method «! XTB2» of ORCA: no basis set, the progra
 CBS_METHODS = frozenset(('MP2', 'CCSD(T)', 'DLPNO-CCSD(T)'))  # a basis of CBS_BASES: the correlation energy extrapolated
 WAVEFUNCTION = ('HF', 'MP2', 'CCSD(T)', 'DLPNO-CCSD(T)', 'CASSCF', 'NEVPT2')  # no grid of DFT, the reference of the SCF is HF
 # a D3(BJ) / D4 correction is added only to functionals without their own dispersion and with parameters for it
-DISPERSION_METHODS = frozenset(('BLYP', 'BP86', 'PBE', 'TPSS', 'r2SCAN', 'B3LYP', 'PBE0', 'TPSSh', 'CAM-B3LYP', 'B2PLYP'))
+DISPERSION_METHODS = frozenset(('BLYP', 'BP86', 'PBE', 'TPSS', 'r2SCAN', 'B3LYP', 'PBE0', 'TPSSh', 'CAM-B3LYP', 'B2PLYP',
+                                'DFTB3 (3ob)'))  # DFTB3/3ob: D3(BJ) of the authors of the set (DFTB+, 0.360.0)
 # the dispersion of a new calculation: D3(BJ) — the owner, 2026-11-22 (the defaults of teaching: B3LYP-D3(BJ)/def2-SVP).
 # One place for the window of Sextant (modules/sextant/workspace.py) and a calculation sent without it
 # (azimuth/headless.py): kept in the window alone till 0.222.26, the two gave different numbers for one molecule
@@ -255,7 +256,7 @@ def methods_for(kind):
 
 
 def bases_for(kind):
-    if kind == 'mopac':  # a minimal basis of Slater functions is part of each method
+    if kind in ('mopac', 'dftbplus'):  # a minimal basis is part of each method (NO_BASIS_KINDS)
         return ()
     if kind in OWN_TABLES:
         return tuple(k for k in BASIS_TABLE if k in OWN_TABLES[kind][1])
@@ -742,6 +743,7 @@ def scan_plan2(molecule, calculation, constraints):
 
 # the name of a calculation ------------------------------------------------------------------------------
 XTB_KINDS = ('xtb', 'crest')
+NO_BASIS_KINDS = ('mopac', 'dftbplus')  # the method alone: a minimal basis is part of it (MOPAC, DFTB+ — 0.360.0)
 _NAME_MAP = str.maketrans({'ω': 'w', 'Ω': 'W', '*': 's', '(': '', ')': '', ',': '', ' ': '_', '/': '-'})
 _RU = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
                ['a', 'b', 'v', 'g', 'd', 'e', 'e', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u',
@@ -753,7 +755,7 @@ def auto_title(molecule, calculation, kind='orca'):
     """formula_method_basis[_solvent], e.g. «H2O_B3LYP_def2-SVP_water»; xtb and CREST: formula_GFN2-xTB[_solvent]."""
     c = calculation
     parts = [molecule.formula or 'molecule']
-    parts += ['GFN2-xTB'] if kind in XTB_KINDS else [c.method] if kind == 'mopac' or c.method == XTB_ORCA \
+    parts += ['GFN2-xTB'] if kind in XTB_KINDS else [c.method] if kind in NO_BASIS_KINDS or c.method == XTB_ORCA \
         else [c.method, c.basis]  # no basis
     if c.solvent:
         parts.append(c.solvent)

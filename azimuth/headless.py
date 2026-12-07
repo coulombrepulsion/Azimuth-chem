@@ -49,6 +49,7 @@ SAFE_OPTIONS = re.compile(r'^(-x|-q|-v|-vv|-ra|-rf|--lf|--ff|--tb=(short|line|no
 # the last form is a -k expression («crystal and not slow»): it never begins with «-», so no other option of pytest
 # (-p, --rootdir, -c …) gets through
 SEMIEMPIRICAL = ('xtb', 'crest', 'mopac')
+NO_BASIS = SEMIEMPIRICAL + ('dftbplus',)  # DFTB+ (0.360.0): the parameter set is part of the method
 STRUCTURE_SUFFIXES = ('.xyz', '.mol', '.sdf', '.pdb', '.mol2', '.inp', '.gjf', '.com', '.out', '.log')
 
 
@@ -89,6 +90,10 @@ def options(kind):
     found['checked'] = kind not in inputs.UNVERIFIED  # outside the beta: inputs never run by the real program
     if kind in SEMIEMPIRICAL:  # no basis set; the dispersion is a part of the method (D4 of GFN2, PM6-D3H4)
         found.update(bases=[], dispersions=[])
+    if kind == 'dftbplus':  # no basis set and no solvent; D3(BJ) with DFTB3/3ob (modules/sextant/dftb_inputs.py)
+        found.update(bases=[], solvents=[''], dispersions=['', 'D3BJ'])
+        found['note'] = ('No basis set: the method names its Slater-Koster set (3ob: H C N O F P S Cl Br I Na K Mg Ca Zn; '
+                         'mio: H C N O P S). Closed shells only; D3BJ only with DFTB3 (3ob).')
     if kind in ('xtb', 'crest'):
         found['methods'] = ['GFN2-xTB']
         found['note'] = 'GFN2-xTB is the only method; settings "method" and "basis" are ignored.'

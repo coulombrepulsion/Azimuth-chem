@@ -593,7 +593,7 @@ class RunTool:
         title = title or tr(f'Расчёт: {subscript(self.w.coordinate_tool.table_molecule().formula)} · {NAMES[kind]}')
         if place:
             title += ' · ' + place  # on a server
-        what = tr(calc.task or combo_key(self.w.task)) + ('' if kind == 'xtb' else f' · {calc.method}' if kind == 'mopac'
+        what = tr(calc.task or combo_key(self.w.task)) + ('' if kind == 'xtb' else f' · {calc.method}' if kind in ('mopac', 'dftbplus')
                                                else f' · {calc.method}/{calc.basis}')
         if place:
             what += tr(f' · {calc.cores} проц. × {calc.memory_mb} МБ')

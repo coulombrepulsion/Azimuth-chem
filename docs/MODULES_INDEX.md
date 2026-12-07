@@ -405,6 +405,7 @@
 - `modules/sextant/crystal_mode.py` — Sextant for a crystal: the page of the calculation of a crystal tab, as that of a molecule.
 - `modules/sextant/custom_task.py` — The task «Своя» of Sextant (0.353.0): the main task and the properties computed with it, in one input file.
 - `modules/sextant/descriptor_view.py` — «Дескрипторы и logK»: the descriptors of a finished queue next to the constants of its records, one fitted against another. The numbers: modules/spectrum/analysis/descriptors.py; this is the window.
+- `modules/sextant/dftb_inputs.py` — The job of DFTB+ Sextant writes (0.360.0): a POSIX shell script that runs DFTB+ once or twice and its output.
 - `modules/sextant/doctor.py` — The doctor of a calculation: what went wrong in a calculation, why, and — where a safe remedy is known — the settings to repeat it with. §1 PURPOSE     Sextant told what went wrong (runner.diagnose) and what to change by hand. The remedy…
 - `modules/sextant/doctor_actions.py` — DoctorTool: the doctor of a calculation in the window — after a calculation that failed (or an optimization that ran out of cycles) the remedy the doctor knows (modules/sextant/doctor.py) is offered as one button of the window of the cal…
 - `modules/sextant/estimate.py` — A rough estimate of the time of a calculation, shown in Sextant.
@@ -475,6 +476,7 @@
 - `modules/spectrum/readers/cp2k.py` — The output of CP2K (Quickstep) for a crystal: the energy, the optimisation, the final cell.
 - `modules/spectrum/readers/crystal_out.py` — The output of CRYSTAL (CRYSTAL14, CRYSTAL17, CRYSTAL23; Dovesi et al.) and of its program properties with TOPOND: the energy, the optimization with its steps, the external pressure, the band gap, the elastic constants, the critical point…
 - `modules/spectrum/readers/cube.py` — Bounded Gaussian CUBE reader. Grid basis and geometry returned in angstrom.
+- `modules/spectrum/readers/dftb_out.py` — Read the output of a DFTB+ job written by Sextant (modules/sextant/dftb_inputs.py, 0.360.0) into an Output.
 - `modules/spectrum/readers/dynamics.py` — The trajectory of a molecular dynamics run of xtb or ORCA as the steps of its result.
 - `modules/spectrum/readers/gamess.py` — Read a GAMESS (US) or Firefly output into an Output.
 - `modules/spectrum/readers/gaussian.py` — Read a Gaussian log file (Gaussian 09/16) into the same Output as an ORCA output.

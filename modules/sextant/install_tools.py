@@ -98,6 +98,16 @@ PSI4_PACKAGES = {'psi4': 'psi4'}
 # PySCF (0.359.0; conda-forge 2.15.1 for osx-arm64, linux-64, win-64 — checked 2026-12-07 in current_repodata.json): its
 # own prefix with its own Python; geomeTRIC for the optimizations, pyscf-dispersion for D3 and D4 (no win-64 build)
 PYSCF_PACKAGES = {'pyscf': 'pyscf'}
+# DFTB+ (0.360.0) into its own prefix: the build without MPI (conda-forge osx-arm64, osx-64, linux-64; no win-64) and its
+# parameter sets from GitHub (dftbparams, CC-BY-SA 4.0), pinned by tag and SHA-256 (taken 2026-12-07), into
+# share/slakos/<set> — where the script of Sextant looks (modules/sextant/dftb_inputs.py)
+DFTB_PACKAGES = {'dftbplus': 'dftbplus=*=nompi_*'}
+DFTB_SETS = {
+    '3ob': ('https://github.com/dftbparams/3ob/archive/refs/tags/v3.1.0.tar.gz', '3ob-3.1.0',
+            '9dacb26ffa4f9d6e54b2ac627ed171001b47638474b6c7194b34666f2b0101a0'),
+    'mio': ('https://github.com/dftbparams/mio/archive/refs/tags/v1.1.0.tar.gz', 'mio-1.1.0',
+            'f798d9f69f3e38a8de2dd478fedb078222ad56ee1c0f4aa2aa17b7098ba084ce'),
+}
 PYSCF_EXTRAS = ('geometric', 'pyscf-dispersion')
 PYSCF_CHECK = ('from pyscf import gto, scf\n'
                'print("Azimuth check: E(He) =", scf.RHF(gto.M(atom="He 0 0 0", basis="sto-3g", verbose=0)).kernel())\n')
@@ -233,6 +243,26 @@ def pyscf_program(root=None, windows=None):
     return None
 
 
+def dftb_prefix(root):
+    """The own prefix of DFTB+ (0.360.0): the program in bin, the parameter sets in share/slakos."""
+    return Path(root) / '.tools' / 'dftbplus'
+
+
+def dftb_program(root=None):
+    """dftb+ installed here (its parameter sets beside it), or None."""
+    for base in ([Path(root)] if root else tool_roots()):
+        path = dftb_prefix(base) / 'bin' / 'dftb+'
+        if _executable(path) and dftb_sets(path):
+            return path
+    return None
+
+
+def dftb_sets(program):
+    """The folder of the parameter sets of a dftb+ (share/slakos next to its bin) when it holds 3ob or mio, or None."""
+    folder = Path(program).parent.parent / 'share' / 'slakos'
+    return folder if any((folder / name / 'H-H.skf').is_file() for name in DFTB_SETS) else None
+
+
 def psi4_prefix(root):
     """The prefix of Psi4 (its own Python)."""
     return Path(root) / '.tools' / 'psi4'
@@ -255,7 +285,8 @@ def cp2k_prefix(root):
 def places(root, packages):
     """The folders the packages go to, in their order and each once: Quantum ESPRESSO, NWChem, Psi4 and CP2K have
     prefixes of their own, the rest share .tools/calc."""
-    own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix}
+    own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
+           'dftbplus': dftb_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -399,6 +430,11 @@ def command(tool, root, packages, windows=None, darwin=None):
         extras = tuple(p for p in PYSCF_EXTRAS if not (windows and p == 'pyscf-dispersion'))
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 PYSCF_PACKAGES['pyscf'], *extras]
+    if list(packages) == ['dftbplus']:  # DFTB+ into its own prefix (0.360.0); its parameter sets: install_dftb
+        target = dftb_prefix(root)
+        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
+                DFTB_PACKAGES['dftbplus']]
     if list(packages) == ['psi4']:  # Psi4 into its own prefix
         target = psi4_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -535,7 +571,8 @@ SHARED_NAMES = {'openmpi': ('openmpi', 'msmpi'), 'xtb': ('xtb',), 'crest': ('cre
 
 
 def _own_prefixes():
-    return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix}
+    return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
+            'dftbplus': dftb_prefix}
 
 
 def _shared_installed(root, package):
@@ -647,6 +684,11 @@ def main(argv=None):
         packages.remove('nwchem')
         if not packages:
             return 2
+    if windows and 'dftbplus' in packages:  # no DFTB+ for Windows on conda-forge (0.360.0)
+        print('[tools] DFTB+ has no build for Windows — skipped (it runs on macOS and Linux, or on a server).', flush=True)
+        packages.remove('dftbplus')
+        if not packages:
+            return 2
     if windows and 'psi4' in packages:  # ASSUMPTION: the win-64 build of conda-forge is not checked here
         print('[tools] Psi4 is installed here on macOS and Linux only — on Windows: a server or its own installer '
               '(psicode.org).', flush=True)
@@ -664,7 +706,8 @@ def main(argv=None):
         if not packages:
             return 2
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
-               and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES]
+               and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES
+               and p not in DFTB_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -682,9 +725,10 @@ def main(argv=None):
     nwchem = 'nwchem' in packages
     psi4 = 'psi4' in packages
     pyscf = 'pyscf' in packages
-    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf')]
-    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF — each into its own prefix
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf)
+    dftb = 'dftbplus' in packages
+    packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus')]
+    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+ — each into its own prefix
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -739,13 +783,13 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb)
 
 
-def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False):
+def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
     for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (pyscf, install_pyscf),
-                            (cp2k, install_cp2k)):
+                            (dftb, install_dftb), (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)
             if code != 0:
@@ -817,6 +861,111 @@ def install_pyscf(tool, root):
     print('[tools] PySCF: ' + line, flush=True)
     print('[tools] done: PySCF is in ' + str(pyscf_prefix(root)), flush=True)
     return 0
+
+
+def download(url, sha256):
+    """The bytes of url, refused unless their SHA-256 is the one given."""
+    import hashlib
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(url, timeout=300) as response:
+            data = response.read()
+    except urllib.error.URLError as exc:
+        if 'CERTIFICATE_VERIFY_FAILED' not in str(exc):
+            raise
+        data = curl(url)  # the Python of python.org on macOS without root certificates (download_micromamba)
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != sha256:
+        raise ValueError(f'{url}: the checksum {digest} is not the expected one')
+    return data
+
+
+def unpack_sets(archive, top, target):
+    """The skfiles of a dftbparams archive (a .tar.gz of GitHub, its folder top) into target, with its README and
+    LICENSE; only plain files, by their names (no paths from the archive are trusted)."""
+    import io
+    import tarfile
+
+    target = Path(target)
+    target.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as tar:
+        for member in tar.getmembers():
+            parts = member.name.split('/')
+            wanted = (len(parts) == 3 and parts[0] == top and parts[1] == 'skfiles' and parts[2].endswith('.skf')) or (
+                len(parts) == 2 and parts[0] == top and parts[1] in ('README', 'LICENSE'))
+            if not (wanted and member.isfile()):
+                continue
+            (target / parts[-1]).write_bytes(tar.extractfile(member).read())
+            count += parts[-1].endswith('.skf')
+    return count
+
+
+def install_dftb(tool, root):
+    """DFTB+ into .tools/dftbplus and its parameter sets 3ob and mio into share/slakos; checked by an energy of H2 with
+    mio (DFTB_CHECK): the program starts and finds the sets."""
+    import tempfile
+
+    argv_ = command(tool, root, ['dftbplus'])
+    print('[tools] DFTB+: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    program = dftb_prefix(root) / 'bin' / 'dftb+'
+    if not _executable(program):
+        print('[tools] ERROR: dftb+ was not installed', flush=True)
+        return 1
+    slakos = dftb_prefix(root) / 'share' / 'slakos'
+    for name, (url, top, sha256) in DFTB_SETS.items():
+        print(f'[tools] DFTB+: the parameter set {name} (CC-BY-SA 4.0): {url}', flush=True)
+        try:
+            count = unpack_sets(download(url, sha256), top, slakos / name)
+        except (OSError, ValueError) as exc:
+            print(f'[tools] ERROR: the parameter set {name}: {exc}', flush=True)
+            return 1
+        print(f'[tools] DFTB+: {count} files of {name}', flush=True)
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / 'dftb_in.hsd').write_text(DFTB_CHECK.replace('SKDIR', str(slakos)), encoding='utf-8')
+        try:
+            said = subprocess.run([str(program)], cwd=folder, capture_output=True, text=True, timeout=300,
+                                  encoding='utf-8', errors='replace', env=dict(env, OMP_NUM_THREADS='1'))
+            text = said.stdout + said.stderr
+        except (OSError, subprocess.SubprocessError) as exc:
+            text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if s.startswith('Total Energy:')), '')
+    if not line:
+        print('[tools] ERROR: DFTB+ does not compute: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print('[tools] DFTB+: H2 ' + line, flush=True)
+    print('[tools] done: DFTB+ is in ' + str(dftb_prefix(root)), flush=True)
+    return 0
+
+
+DFTB_CHECK = '''Geometry = xyzFormat {
+2
+check
+H 0 0 0
+H 0 0 0.74
+}
+Hamiltonian = DFTB {
+  SCC = Yes
+  MaxAngularMomentum {
+    H = "s"
+  }
+  SlaterKosterFiles = Type2FileNames {
+    Prefix = "SKDIR/mio/"
+    Separator = "-"
+    Suffix = ".skf"
+  }
+}
+ParserOptions {
+  ParserVersion = 14
+}
+'''
 
 
 def install_psi4(tool, root):

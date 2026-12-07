@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.360.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.360.0 — A new program: DFTB+
+
+Sextant now has DFTB+ — a free tight-binding program (DFTB3 and DFTB2). The optimization and frequencies of an organic molecule take seconds; the accuracy is closer to semiempirics than to DFT. Azimuth installs it by itself on a Mac and Linux with its parameter sets, and the frequencies and IR spectrum open in Spectrum.
+
 ## 0.359.0 — 7 December 2026
 
 ### Sextant

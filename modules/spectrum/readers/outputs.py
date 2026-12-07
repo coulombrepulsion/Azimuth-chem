@@ -15,6 +15,7 @@ Tests: tests/spectrum/test_outputs.py.
 import re
 
 from azimuth.i18n import tr
+from modules.spectrum.readers.dftb_out import is_dftb, read_dftb
 from modules.spectrum.readers.gamess import is_gamess, read_gamess
 from modules.spectrum.readers.gaussian import is_gaussian, read_gaussian
 from modules.spectrum.readers.mopac import is_mopac, read_mopac
@@ -34,6 +35,8 @@ def program(text):
         return 'GROMACS'
     if is_pyscf(text):  # first: the log of PySCF inside may look like nothing else (0.359.0)
         return 'PySCF'
+    if is_dftb(text):  # the job of DFTB+ of Sextant (0.360.0)
+        return 'DFTB+'
     if is_gaussian(text):
         return 'Gaussian'
     if is_xtb(text):
@@ -51,7 +54,8 @@ def program(text):
     return 'ORCA'
 
 
-READERS = {'NWChem': read_nwchem, 'Q-Chem': read_qchem, 'GAMESS': read_gamess, 'PySCF': read_pyscf}
+READERS = {'NWChem': read_nwchem, 'Q-Chem': read_qchem, 'GAMESS': read_gamess, 'PySCF': read_pyscf,
+           'DFTB+': read_dftb}
 FILTER = 'ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC (*.out *.log *.nwout *.qcout *.gamout);;Все файлы (*)'
 
 

@@ -1,0 +1,287 @@
+@@AZIMUTH {"kind": "start", "program": "DFTB+", "method": "DFTB3 (3ob)", "set": "3ob", "dispersion": "", "task": "Оптимизация", "charge": 0, "atoms": [["O", 0, 0, 0.117], ["H", 0, 0.757, -0.469], ["H", 0, -0.757, -0.469]]}
+@@AZIMUTH {"kind": "stage", "stage": "opt"}
+|===============================================================================
+|
+|  DFTB+ development version (commit: a23bfb2)
+|
+|  Copyright (C) 2006 - 2025  DFTB+ developers group
+|
+|===============================================================================
+|
+|  When publishing results obtained with DFTB+, please cite the following
+|  reference:
+|
+|    Recent Developments in DFTB+, a Software Package for Efficient Atomistic
+|    Quantum Mechanical Simulations, J. Phys. Chem. A 129, 5373−5390 (2025).
+|    [https://doi.org/10.1021/acs.jpca.5c01146]
+|
+|  You should also cite additional publications crediting the parametrization
+|  data you use. Please consult the documentation of the SK-files for the
+|  references.
+|
+|===============================================================================
+
+Reading input file 'dftb_in.hsd'
+Parser version: 14
+
+--------------------------------------------------------------------------------
+Reading SK-files:
+/sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/slakos/3ob/O-O.skf
+/sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/slakos/3ob/O-H.skf
+/sessions/rcw-01buwnnesjrdx4f1ixr3x6ep/dftb/slakos/3ob/H-H.skf
+Done.
+
+
+Processed input in HSD format written to 'dftb_pin.hsd'
+
+Starting initialization...
+--------------------------------------------------------------------------------
+OpenMP threads:              2
+Chosen random seed:          8053963
+Current stacksize:           unlimited
+Mode:                        Geometry optimisation relaxation
+Self consistent charges:     Yes
+SCC-tolerance:                 0.100000E-07
+Max. scc iterations:                    200
+Shell resolved Hubbard:      No
+Spin polarisation:           No
+Nr. of up electrons:             4.000000
+Nr. of down electrons:           4.000000
+Periodic boundaries:         No
+Electronic solver:           Relatively robust
+Mixer:                       Broyden mixer
+Mixing parameter:                  0.200000
+Nr. of chrg. vec. in memory:            200
+Max. SCC-cycles:                        200
+Max. nr. of geometry steps:             100
+Electronic temperature:              0.100000E-07 H      0.272114E-06 eV
+Initial charges:             Set automatically (system chrg:   0.000E+00)
+Included shells:             O:  s, p
+                             H:  s
+Full 3rd order correction    Yes
+Damped SCC                   Yes
+Damped species(s):           H                                                 
+Extra options:
+                             Mulliken analysis
+Force type                   original
+
+--------------------------------------------------------------------------------
+
+***  Geometry step: 0
+
+ iSCC Total electronic   Diff electronic      SCC error    
+    1   -0.41311707E+01    0.00000000E+00    0.78580527E+00
+    2   -0.41317698E+01   -0.41311707E+01    0.60404341E+00
+    3   -0.41322824E+01   -0.59915449E-03    0.31002843E-01
+    4   -0.41322828E+01   -0.51257290E-03    0.21552220E-02
+    5   -0.41322828E+01   -0.37198427E-06    0.23823069E-04
+    6   -0.41322828E+01   -0.16279120E-08    0.43241828E-08
+
+Total Energy:                       -4.0709615121 H         -110.7765 eV
+Extrapolated to 0K:                 -4.0709615121 H         -110.7765 eV
+Total Mermin free energy:           -4.0709615121 H         -110.7765 eV
+Force related energy:               -4.0709615121 H         -110.7765 eV
+
+>> Charges saved for restart in charges.bin
+
+total energy  -4.0709615E+00 H       energy change -4.0709615E+00 H
+gradient norm  6.9589485E-03 H/a0    max. gradient  5.0662856E-03 H/a0
+step length    0.0000000E+00 a0      max. step      0.0000000E+00 a0
+
+--------------------------------------------------------------------------------
+
+***  Geometry step: 1
+
+ iSCC Total electronic   Diff electronic      SCC error    
+    1   -0.41321523E+01    0.00000000E+00    0.44628059E-03
+    2   -0.41321523E+01    0.13051275E-03    0.35305563E-03
+    3   -0.41321523E+01   -0.50621729E-10    0.59192797E-05
+    4   -0.41321523E+01   -0.76970430E-10    0.42103643E-07
+    5   -0.41321523E+01   -0.60840222E-12    0.11919354E-11
+
+Total Energy:                       -4.0710086335 H         -110.7778 eV
+Extrapolated to 0K:                 -4.0710086335 H         -110.7778 eV
+Total Mermin free energy:           -4.0710086335 H         -110.7778 eV
+Force related energy:               -4.0710086335 H         -110.7778 eV
+
+>> Charges saved for restart in charges.bin
+
+total energy  -4.0710086E+00 H       energy change -4.7121448E-05 H
+gradient norm  6.6092154E-03 H/a0    max. gradient  4.9409686E-03 H/a0
+step length    6.9589485E-03 a0      max. step      5.0662856E-03 a0
+
+--------------------------------------------------------------------------------
+
+***  Geometry step: 2
+
+ iSCC Total electronic   Diff electronic      SCC error    
+    1   -0.41300738E+01    0.00000000E+00    0.98304947E-02
+    2   -0.41300738E+01    0.20785061E-02    0.77964488E-02
+    3   -0.41300738E+01   -0.12073536E-07    0.88278637E-04
+    4   -0.41300738E+01   -0.18544182E-07    0.55387188E-04
+    5   -0.41300738E+01   -0.80730977E-10    0.15892772E-07
+    6   -0.41300738E+01   -0.66067152E-10    0.83986151E-11
+
+Total Energy:                       -4.0714801501 H         -110.7906 eV
+Extrapolated to 0K:                 -4.0714801501 H         -110.7906 eV
+Total Mermin free energy:           -4.0714801501 H         -110.7906 eV
+Force related energy:               -4.0714801501 H         -110.7906 eV
+
+>> Charges saved for restart in charges.bin
+
+total energy  -4.0714802E+00 H       energy change -4.7151652E-04 H
+gradient norm  8.7736127E-03 H/a0    max. gradient  6.4330053E-03 H/a0
+step length    1.3669991E-01 a0      max. step      1.0120349E-01 a0
+
+--------------------------------------------------------------------------------
+
+***  Geometry step: 3
+
+ iSCC Total electronic   Diff electronic      SCC error    
+    1   -0.41310099E+01    0.00000000E+00    0.12379142E-02
+    2   -0.41310099E+01   -0.93612221E-03    0.98218675E-03
+    3   -0.41310099E+01   -0.87017149E-09    0.36531647E-04
+    4   -0.41310099E+01   -0.12081749E-08    0.35480985E-06
+    5   -0.41310099E+01   -0.21825208E-10    0.24212632E-10
+
+Total Energy:                       -4.0715388100 H         -110.7922 eV
+Extrapolated to 0K:                 -4.0715388100 H         -110.7922 eV
+Total Mermin free energy:           -4.0715388100 H         -110.7922 eV
+Force related energy:               -4.0715388100 H         -110.7922 eV
+
+>> Charges saved for restart in charges.bin
+
+total energy  -4.0715388E+00 H       energy change -5.8659958E-05 H
+gradient norm  6.0114511E-03 H/a0    max. gradient  4.4083627E-03 H/a0
+step length    1.4611445E-02 a0      max. step      1.4392877E-02 a0
+
+--------------------------------------------------------------------------------
+
+***  Geometry step: 4
+
+ iSCC Total electronic   Diff electronic      SCC error    
+    1   -0.41329870E+01    0.00000000E+00    0.26867404E-02
+    2   -0.41329870E+01   -0.19770855E-02    0.21343546E-02
+    3   -0.41329870E+01   -0.34372043E-08    0.75263116E-04
+    4   -0.41329870E+01   -0.47629891E-08    0.29697137E-05
+    5   -0.41329870E+01   -0.94159347E-10    0.26747227E-09
+
+Total Energy:                       -4.0715920473 H         -110.7937 eV
+Extrapolated to 0K:                 -4.0715920473 H         -110.7937 eV
+Total Mermin free energy:           -4.0715920473 H         -110.7937 eV
+Force related energy:               -4.0715920473 H         -110.7937 eV
+
+>> Charges saved for restart in charges.bin
+
+total energy  -4.0715920E+00 H       energy change -5.3237250E-05 H
+gradient norm  1.3775463E-04 H/a0    max. gradient  9.9959506E-05 H/a0
+step length    3.1646131E-02 a0      max. step      3.1183572E-02 a0
+
+Geometry converged
+
+--------------------------------------------------------------------------------
+DFTB+ running times                          cpu [s]             wall clock [s]
+--------------------------------------------------------------------------------
+SCC                                    +       0.01 ( 85.2%)       0.01 ( 90.0%)
+--------------------------------------------------------------------------------
+Missing                                +       0.00 ( 14.8%)       0.00 ( 10.0%)
+Total                                  =       0.01 (100.0%)       0.01 (100.0%)
+--------------------------------------------------------------------------------
+@@AZIMUTH {"kind": "detailed"}
+ Fermi distribution function
+
+Geometry optimization step: 4
+
+
+********************************************************************************
+ iSCC Total electronic   Diff electronic      SCC error    
+    5   -0.41329870E+01   -0.94159347E-10    0.26747227E-09
+********************************************************************************
+
+ Total charge:    -0.00000000
+
+ Atomic gross charges (e)
+ Atom           Charge
+    1      -0.72274911
+    2       0.36135721
+    3       0.36139189
+
+Nr. of electrons (up):      8.00000000
+Atom populations (up)
+ Atom       Population
+    1       6.72274911
+    2       0.63864279
+    3       0.63860811
+
+l-shell populations (up)
+ Atom Sh.   l       Population
+    1   1   0       1.76177190
+    1   2   1       4.96097720
+    2   1   0       0.63864279
+    3   1   0       0.63860811
+
+Orbital populations (up)
+ Atom Sh.   l   m       Population  Label
+    1   1   0   0       1.76177190  s
+    1   2   1  -1       1.23448065  p_y
+    1   2   1   0       1.72649655  p_z
+    1   2   1   1       2.00000000  p_x
+    2   1   0   0       0.63864279  s
+    3   1   0   0       0.63860811  s
+
+Fermi level:                         0.0626959808 H            1.7060 eV
+Band energy:                        -3.8642443863 H         -105.1514 eV
+TS:                                  0.0000000000 H            0.0000 eV
+Band free energy (E-TS):            -3.8642443863 H         -105.1514 eV
+Extrapolated E(0K):                 -3.8642443863 H         -105.1514 eV
+Input / Output electrons (q):      8.0000000000      8.0000000000
+
+Energy H0:                          -4.1441959998 H         -112.7693 eV
+Energy SCC:                          0.0154983001 H            0.4217 eV
+Energy 3rd:                         -0.0042893237 H           -0.1167 eV
+Total Electronic energy:            -4.1329870234 H         -112.4643 eV
+Repulsive energy:                    0.0613949761 H            1.6706 eV
+Total energy:                       -4.0715920473 H         -110.7937 eV
+Extrapolated to 0:                  -4.0715920473 H         -110.7937 eV
+Total Mermin free energy:           -4.0715920473 H         -110.7937 eV
+Force related energy:               -4.0715920473 H         -110.7937 eV
+
+Non-constrained calculation
+
+SCC converged
+
+Full geometry written in geo_end.{xyz|gen}
+
+Dipole moment:    0.00000000   -0.03794885   -0.74558832 au
+Dipole moment:    0.00000000   -0.09645636   -1.89509662 Debye
+
+Geometry converged
+
+@@AZIMUTH {"kind": "trajectory"}
+    3
+Geometry Step: 0
+    O      0.00000000      0.00000000      0.11700000      6.70900103
+    H      0.00000000      0.75700000     -0.46900000      0.64549948
+    H      0.00000000     -0.75700000     -0.46900000      0.64549948
+    3
+Geometry Step: 1
+    O      0.00000000      0.00000000      0.11700000      6.70942832
+    H      0.00000000      0.75700000     -0.46900000      0.64524020
+    H      0.00000000     -0.75968096     -0.46647545      0.64533148
+    3
+Geometry Step: 2
+    O      0.00000000      0.00000000      0.11700000      6.71893629
+    H      0.00000000      0.75700000     -0.46900000      0.63984429
+    H      0.00000000     -0.80830979     -0.41292086      0.64121942
+    3
+Geometry Step: 3
+    O      0.00000000      0.00000000      0.11700000      6.72013505
+    H      0.00000000      0.75700000     -0.46900000      0.63947618
+    H      0.00000000     -0.80964216     -0.40530448      0.64038876
+    3
+Geometry Step: 4
+    O      0.00000000      0.00000000      0.11700000      6.72274911
+    H      0.00000000      0.75700000     -0.46900000      0.63864279
+    H      0.00000000     -0.81249493     -0.38880284      0.63860811
+@@AZIMUTH {"kind": "optimized"}
+@@AZIMUTH {"kind": "done"}

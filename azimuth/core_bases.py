@@ -57,6 +57,10 @@ METHOD_TABLE = {
     'AM1': ('Полуэмпирические (MOPAC)', None, None, None, 'AM1'),
     'RM1': ('Полуэмпирические (MOPAC)', None, None, None, 'RM1'),
     'MNDO': ('Полуэмпирические (MOPAC)', None, None, None, 'MNDO'),
+    # density-functional tight binding of DFTB+ (0.360.0): the method and its set of Slater–Koster parameters
+    # (modules/sextant/dftb_inputs.py); no basis set — the minimal valence basis is part of the set
+    'DFTB3 (3ob)': ('Сильная связь (DFTB+)', None, None, None, None),
+    'DFTB2 (mio)': ('Сильная связь (DFTB+)', None, None, None, None),
 }
 
 
@@ -112,7 +116,7 @@ PROGRAM_COLUMN = {'orca': 1, 'gaussian': 2, 'psi4': 3, 'mopac': 4}  # MOPAC — 
 
 
 PROGRAM_TITLES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'mopac': 'MOPAC', 'gamess': 'GAMESS',
-                  'nwchem': 'NWChem', 'pyscf': 'PySCF'}
+                  'nwchem': 'NWChem', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+'}
 
 
 # GAMESS (US) and NWChem — their own tables, not columns of the two above: a basis set of GAMESS covers other
@@ -173,8 +177,12 @@ PYSCF_METHODS = {
 PYSCF_BASES = {key: row[3] for key, row in BASIS_TABLE.items() if row[3]}
 
 
+# DFTB+ (0.360.0): the method -> its parameter set; no basis sets
+DFTB_METHODS = {'DFTB3 (3ob)': '3ob', 'DFTB2 (mio)': 'mio'}
+
+
 OWN_TABLES = {'gamess': (GAMESS_METHODS, GAMESS_BASES), 'nwchem': (NWCHEM_METHODS, NWCHEM_BASES),
-              'pyscf': (PYSCF_METHODS, PYSCF_BASES)}
+              'pyscf': (PYSCF_METHODS, PYSCF_BASES), 'dftbplus': (DFTB_METHODS, {})}
 
 
 def program_names(kind, calculation):

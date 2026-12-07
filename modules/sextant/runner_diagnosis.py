@@ -41,6 +41,10 @@ def progress(kind, text, folder=None):
     elif kind == 'nwchem':  # NWChem 7.0 (tests/data/nwchem)
         cycles = len(re.findall(r'^\s+Step\s+\d+\s*$', text, re.M))
         energies = re.findall(r'Total (?:DFT|SCF) energy =\s+(-?\d+\.\d+)', text)
+    elif kind == 'dftbplus':  # DFTB+ (0.360.0): the steps of an optimization; the displaced points of the frequencies
+        # are renamed by the script of Sextant («Displaced point», modules/sextant/dftb_inputs.py)
+        cycles = len(re.findall(r'^\*\*\*\s+Geometry step:', text, re.M))
+        energies = re.findall(r'^Total Energy:\s+(-?\d+\.\d+) H', text, re.M)
     elif kind == 'pyscf':  # the records of the script of Sextant (modules/sextant/pyscf_inputs.py, 0.359.0)
         cycles = len(re.findall(r'^@@AZIMUTH \{"kind": "step"', text, re.M))
         energies = re.findall(r'^@@AZIMUTH \{"kind": "(?:step|energy)".*?"energy": (-?\d+\.\d+(?:[eE][-+]?\d+)?)', text, re.M)
@@ -365,7 +369,7 @@ class OutputProgress:
         self.stages += [(key, name) for key, name in milestones(self.spec.kind, text) if key not in known]
 
 
-_CHUNKED = ('orca', 'gaussian', 'psi4', 'mopac', 'gamess', 'nwchem', 'pyscf')  # their cycles and energies are counted in the output itself
+_CHUNKED = ('orca', 'gaussian', 'psi4', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus')  # their cycles and energies are counted in the output itself
 
 
 def finished_normally(kind, text, code):
@@ -387,7 +391,7 @@ def finished_normally(kind, text, code):
         return bool(re.search(r'EXECUTION OF (?:GAMESS|FIREFLY) TERMINATED NORMALLY', text))
     if kind == 'nwchem':  # modules/spectrum/readers/nwchem.py
         return bool(re.search(r'^\s*Total times\s+cpu:', text, re.M))
-    if kind == 'pyscf':  # the last record of the script of Sextant
+    if kind in ('pyscf', 'dftbplus'):  # the last record of the script of Sextant
         return '@@AZIMUTH {"kind": "done"}' in text
     if kind == 'qe':  # every run of pw.x and dos.x ends «JOB DONE.»; an error is a block of «%»
         return 'JOB DONE.' in text and '%%%%%%%%%%' not in text
