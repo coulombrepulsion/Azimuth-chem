@@ -31,8 +31,8 @@
     those of the manual and of the cclib inputs (§2). NWChem 7.3.0 ran every task of its list on macOS, 2026-11-22
     (docs/plans/TASK_MATRIX.md)."""
 
-from azimuth.core import (EXCITED_OPT_TASK, FREQ_TASK, NEB_TASK, SCAN_TASK, TASKS, TDDFT_TASK, TS_TASK, Z,
-                          calculation_title, file_base, program_names)
+from azimuth.core import (EXCITED_OPT_TASK, FREQ_TASK, NEB_TASK, SCAN_TASK, TDDFT_TASK, TS_TASK, Z,
+                          calculation_title, file_base, program_names, task_keywords)
 from azimuth.i18n import tr
 
 NMR_TASK = 'ЯМР (экранирование)'
@@ -53,7 +53,7 @@ def _common(kind, molecule, c, constraints):
         raise ValueError(tr(f'Эту задачу для {name} Секстант не пишет — выберите ORCA или Gaussian.'))
     if c.solvent:
         raise ValueError(tr(f'Секстант пока не пишет растворитель для {name} — уберите его или выберите ORCA или Gaussian.'))
-    if constraints and 'Opt' in TASKS[c.task]:
+    if constraints and 'Opt' in task_keywords(c):
         raise ValueError(tr(f'Ограничения оптимизации для {name} Секстант пока не пишет — снимите их или выберите ORCA.'))
     if c.dispersion in ('D4', 'D3ZERO'):
         raise ValueError(tr(f'В {name} здесь из дисперсии — только D3(BJ).'))
@@ -99,7 +99,7 @@ def gamess_input(molecule, calculation, constraints=()):
              f' $SYSTEM MWORDS={max(1, c.memory_mb // 8)} $END',
              f' $BASIS  {keywords} $END',
              ' $SCF    DIRSCF=.TRUE. $END']
-    if 'Opt' in TASKS[c.task]:
+    if 'Opt' in task_keywords(c):
         statpt = [f'OPTTOL={"1.0E-5" if c.opt_conv == "tight" else "1.0E-4"}', f'NSTEP={c.max_cycles or 100}']
         if c.task in ('Оптимизация + частоты', TS_TASK):
             statpt.append('HSSEND=.TRUE.')
@@ -110,7 +110,7 @@ def gamess_input(molecule, calculation, constraints=()):
         lines.append(' $DFT    IDCVER=4 $END')
     if c.task == TDDFT_TASK:
         lines.append(f' $TDDFT  NSTATE={c.states} $END')
-    if 'Freq' in TASKS[c.task] and c.thermo_changed():
+    if 'Freq' in task_keywords(c) and c.thermo_changed():
         lines.append(f' $FORCE  TEMP(1)={c.temperature:g} $END')
     if c.extra.strip():
         lines += [' ' + line.strip() for line in c.extra.strip().splitlines()]
@@ -176,12 +176,12 @@ def nwchem_input(molecule, calculation, constraints=()):
         tasks = {'Энергия': ['energy'], 'Оптимизация': ['optimize'], 'Оптимизация + частоты': ['optimize', 'freq'],
                  FREQ_TASK: ['freq'], TS_TASK: ['saddle', 'freq']}[c.task]
         tasks = [f'task {theory} {t}' for t in tasks]
-    if 'Opt' in TASKS[c.task] and c.max_cycles:
+    if 'Opt' in task_keywords(c) and c.max_cycles:
         # «Предел циклов» of Sextant (0 — the limit of NWChem): without it the remedy of the doctor «Продолжить с
         # последней геометрии, циклов: N» changed nothing in the file. NWChem 7.3.0 ends such an optimization with
         # «Failed to converge in maximum number of steps or available time» (glycine, maxiter 3, 2026-11-22)
         lines += ['', 'driver', f'  maxiter {c.max_cycles}', 'end']
-    if 'Freq' in TASKS[c.task] and c.thermo_changed():
+    if 'Freq' in task_keywords(c) and c.thermo_changed():
         lines += ['', 'freq', f'  temp 1 {c.temperature:g}', 'end']
     if c.extra.strip():
         lines += [''] + c.extra.strip().splitlines()

@@ -269,6 +269,12 @@ def calculation_page(self):
     self.chain_steps = ChainSteps(self)
     form.insertRow(form.getWidgetPosition(self.task)[0] + 1, self.chain_steps)
     form.setRowVisible(self.chain_steps, False)
+    # «Своя» (0.353.0): its main task and extras, under «Задача» (shown for it only — update_task_box)
+    from modules.sextant.custom_task import CustomTask
+
+    self.custom_task = CustomTask()
+    form.insertRow(form.getWidgetPosition(self.task)[0] + 1, tr('Состав'), self.custom_task)
+    form.setRowVisible(self.custom_task, False)
     self.main_form = form  # rows a program does not use are hidden (apply_program)
     self.options_dialog = OptionsDialog(  # all the groups folded — the dialog as tall as their headings
         page, extra, tr('Ограничения оптимизации и путь реакции задаются в Компасе («Правка»).'), opened=0
@@ -298,6 +304,7 @@ def calculation_page(self):
                    self.cda_mult2, self.scan2_end, self.scan2_steps, self.cas_electrons, self.cas_orbitals,
                    self.md_time, self.md_step):
         widget.valueChanged.connect(self.settings_changed)
+    self.custom_task.changed.connect(lambda: (self.update_task_box(), self.settings_changed()))  # «Своя» (0.353.0)
     self.cda_atoms.textChanged.connect(self.settings_changed)
     self.qm_atoms.textChanged.connect(self.settings_changed)
     self.qm_atoms.textChanged.connect(lambda *_: self.update_task_box())

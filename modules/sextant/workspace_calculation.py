@@ -74,6 +74,8 @@ def calculation(self):
         qm2_method=self.qm2_method.currentData() or 'XTB',
         qm_charge=self.qm_charge.value(),
         qm_mult=self.qm_mult.value(),
+        custom_main=self.custom_task.values()[0] if hasattr(self, 'custom_task') else 'opt',
+        custom_extras=self.custom_task.values()[1] if hasattr(self, 'custom_task') else 'freq',
     )
 
 
@@ -173,5 +175,7 @@ def apply_calculation_options(self, calc):
     self.qm2_method.setCurrentIndex(max(0, self.qm2_method.findData(getattr(calc, 'qm2_method', 'XTB'))))
     self.qm_charge.setValue(getattr(calc, 'qm_charge', 0))
     self.qm_mult.setValue(getattr(calc, 'qm_mult', 1))
+    if hasattr(self, 'custom_task'):  # «Своя» (0.353.0)
+        self.custom_task.set_values(getattr(calc, 'custom_main', 'opt'), getattr(calc, 'custom_extras', 'freq'))
     self._extra = calc.extra  # the next refresh_input writes it (a project of an older version)
     self._isotopes = getattr(calc, 'isotopes', '')

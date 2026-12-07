@@ -231,6 +231,7 @@ class OptionsDialog(QDialog):
             'QListWidget#optionSections::item:selected {background: #2a62b8; color: white;}')
         body_row.addWidget(self.sections)
         frame, card_layout = card('')
+        card_layout.setContentsMargins(22, 20, 8, 20)  # the scroll bar near the edge of the card (0.353.0)
         self.page_title = card_layout.itemAt(0).widget()
         self.pages = QStackedWidget()
         card_layout.addWidget(self.pages, 1)
@@ -243,7 +244,9 @@ class OptionsDialog(QDialog):
             if widget is None or form is None:
                 page = QWidget()
                 column = QVBoxLayout(page)
-                column.setContentsMargins(0, 0, 0, 0)
+                # the fields stop short of the scroll bar (the owner, 2026-12-07: «смести вправо ползунок, чтоб он
+                # не был впритык к полям»)
+                column.setContentsMargins(0, 0, 18, 0)
                 form = QFormLayout()
                 form.setSpacing(12)
                 form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
@@ -281,14 +284,18 @@ class OptionsDialog(QDialog):
                 # and the page itself grew past the window
                 widget.setSizePolicy(QSizePolicy.Policy.Ignored, widget.sizePolicy().verticalPolicy())
                 form.addRow(widget)
+        self.sections.currentRowChanged.connect(self.show_section)
+        # the note and «Готово» in one row (the owner, 2026-12-07: «выровни кнопку Готово и текст слева про
+        # ограничения в одну строку»)
+        self.buttons_row = row = QHBoxLayout()
+        row.setSpacing(12)
         if note:
             self.note = label(note, 'subtitle')
             self.note.setWordWrap(True)
-            outer.addWidget(self.note)
-        self.sections.currentRowChanged.connect(self.show_section)
-        self.buttons_row = row = QHBoxLayout()
-        row.addStretch(1)
-        row.addWidget(button(tr('Готово'), self.close))  # what closes is white
+            row.addWidget(self.note, 1, Qt.AlignmentFlag.AlignVCenter)
+        else:
+            row.addStretch(1)
+        row.addWidget(button(tr('Готово'), self.close), 0, Qt.AlignmentFlag.AlignVCenter)  # what closes is white
         outer.addLayout(row)
         self.setFixedSize(self.WIDTH, self.HEIGHT)
         # the list as wide as its longest section («Возбуждённые состояния (TD-DFT)» was cut, with a scroll bar)

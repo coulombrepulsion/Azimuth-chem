@@ -2866,19 +2866,24 @@ def test_the_fields_of_the_setup_move_between_the_card_and_the_dialog(window, ap
     assert window.task_box.isHidden()  # no row of the task in the card: no heading
     rows.toggle('opt_conv', True)
     assert not window.task_box.isHidden()
-    # «Поля…»: an item per movable field, checked when it stands outside
+    # «Поля…»: an item per field of this task (0.353.0: the others are not listed), checked when it stands outside
     menu = rows.menu()
     items = [a for a in menu.actions() if a.isCheckable()]
-    assert [a.data() for a in items] == [k for _, keys in sr.GROUPS for k in keys]  # in sections (0.324.0)
-    assert sorted(a.data() for a in items) == sorted(sr.MOVABLE)
-    assert {a.data() for a in items if a.isChecked()} == rows.outside()
+    used = [k for _, keys in sr.GROUPS for k in keys if rows.used(k)]
+    assert [a.data() for a in items] == used and 'ts' in used and 'states' not in used  # in sections (0.324.0)
+    assert {a.data() for a in items if a.isChecked()} == rows.outside() & set(used)
     sections = [a.text() for a in menu.actions() if a.isSeparator() and a.text()]
-    assert sections == [title for title, _ in sr.GROUPS]
-    # a field the program or the task does not use: greyed in words, still chosen
-    window.task.setCurrentIndex(window.task.findData('Энергия') if window.task.findData('Энергия') >= 0 else 0)
+    assert sections == [title for title, keys in sr.GROUPS if any(k in used for k in keys)]
+    assert 'Возбуждённые состояния' not in sections and not any('не для этой задачи' in a.text() for a in items)
+    # «Своя»: every field, those its main task and extras do not use greyed in words, still chosen
+    set_combo_key(window.task, 'Своя')
+    app.processEvents()
     again = rows.menu()  # kept: a menu without a parent goes with its last reference
-    unused = [a for a in again.actions() if a.isCheckable() and not rows.used(a.data())]
+    every = [a for a in again.actions() if a.isCheckable()]
+    assert sorted(a.data() for a in every) == sorted(sr.MOVABLE)
+    unused = [a for a in every if not rows.used(a.data())]
     assert unused and all(a.text().endswith(' — не для этой задачи') for a in unused)
+    set_combo_key(window.task, 'Оптимизация + частоты')
     # the same choice from the section «Задача» of «Дополнительные настройки…»
     from PySide6.QtWidgets import QPushButton
 
@@ -3371,3 +3376,39 @@ def test_the_card_says_what_is_waited_for_while_the_server_is_opened(window, app
                 window.preferences.remove(key)
             else:
                 window.preferences.setValue(key, value)
+
+
+def test_the_custom_task_builds_its_input(window, app):
+    """«Своя» (0.353.0): the main task and the extras in one ORCA input; TD-DFT and the stability with an energy only."""
+    from azimuth.i18n import combo_key, set_combo_key
+    from modules.sextant import inputs
+
+    window.navigate(1)
+    window.program.setCurrentIndex(window.program.findData('orca'))
+    set_combo_key(window.task, 'Своя')
+    app.processEvents()
+    assert combo_key(window.task) == 'Своя' and window.setup_rows.visible(window.custom_task)
+    custom = window.custom_task
+    custom.set_values('opt', 'freq,nmr,polar')
+    custom.changed.emit()
+    calc = window.calculation()
+    assert (calc.custom_main, calc.custom_extras) == ('opt', 'freq,nmr,polar')
+    shown = window.update_task_box()
+    assert 'opt_conv' in shown and 'temperature' in shown and 'couplings' in shown and 'states' not in shown
+    from azimuth.core import orca_input, read_xyz
+
+    water = read_xyz('3\nw\nO 0 0 0\nH 0.96 0 0\nH -0.24 0.93 0\n')
+    line = next(l for l in orca_input(water, calc).splitlines() if l.startswith('!'))
+    assert ' Opt Freq NMR ' in line + ' ' and '%elprop' in orca_input(water, calc)
+    # TD-DFT and the stability: off and disabled unless the main task is the energy
+    assert not custom.boxes['tddft'].isEnabled()
+    custom.main.setCurrentIndex(custom.main.findData('energy'))
+    custom.boxes['tddft'].setChecked(True)
+    assert 'states' in window.update_task_box()
+    custom.main.setCurrentIndex(custom.main.findData('ts'))
+    assert not custom.boxes['tddft'].isChecked() and window.calculation().is_ts
+    # the other programs do not offer it; another task hides its row
+    assert 'Своя' not in inputs.tasks_for('gaussian') and 'Своя' in inputs.tasks_for('orca')
+    set_combo_key(window.task, 'Оптимизация + частоты')
+    app.processEvents()
+    assert not window.setup_rows.visible(window.custom_task)

@@ -297,7 +297,37 @@ TASKS = {
     # ab initio molecular dynamics: ORCA «! MD» with its %md block (md_block), xtb «--md» with $md of xcontrol; the
     # trajectory opens in Compass as steps
     'Молекулярная динамика': 'MD',
+    # 0.353.0 (the owner, 2026-12-07: «вариант "Своя", где можно настроить под себя основные и дополнительные
+    # задачи»): the main task (custom_main) and the properties computed with it (custom_extras) — task_keywords()
+    'Своя': '',
 }
+CUSTOM_TASK = 'Своя'
+CUSTOM_MAINS = {'energy': 'Энергия', 'opt': 'Оптимизация', 'ts': 'Переходное состояние'}
+# what is computed with it, in one file; TD-DFT and the stability of the SCF only with an energy (ORCA would optimize
+# the excited state, and checks the stability of a single point only)
+CUSTOM_EXTRAS = {'freq': 'Частоты и термохимия', 'nmr': 'ЯМР (экранирование)', 'polar': 'Поляризуемость',
+                 'tddft': 'Спектр UV-Vis (TD-DFT)', 'stability': 'Устойчивость решения SCF'}
+CUSTOM_ENERGY_ONLY = ('tddft', 'stability')
+
+
+def custom_extras(c):
+    """The keys of CUSTOM_EXTRAS chosen in the calculation c, in their order (none for another task)."""
+    if getattr(c, 'task', '') != CUSTOM_TASK:
+        return ()
+    chosen = {k.strip() for k in str(getattr(c, 'custom_extras', '')).split(',')}
+    return tuple(k for k in CUSTOM_EXTRAS if k in chosen)
+
+
+def task_keywords(c):
+    """The keywords of the task of the calculation (TASKS); of «Своя» — made of its main task and its extras."""
+    if c.task != CUSTOM_TASK:
+        return TASKS[c.task]
+    extras = custom_extras(c)
+    words = ['Opt' if c.custom_main in ('opt', 'ts') else '', 'Freq' if 'freq' in extras else '',
+             'NMR' if 'nmr' in extras else '']
+    return ' '.join(w for w in words if w)
+
+
 FUKUI_TASK = 'Функции Фукуи (N, N+1, N−1)'
 CDA_TASK = 'Донорно-акцепторная связь CDA (комплекс и фрагменты)'
 INTERACTION_TASK = 'Энергия взаимодействия с BSSE (две молекулы)'
@@ -447,6 +477,9 @@ class Calculation:
     # isotopes of some atoms, «3 H 2.014102; 7 C 13.003355» (1-based numbers, the element they were set on,
     # the mass in u — isotope_masses); ORCA takes them as «M = …» in the coordinates
     isotopes: str = ''
+    # CUSTOM_TASK «Своя»: the main task (a key of CUSTOM_MAINS) and the extras (keys of CUSTOM_EXTRAS, comma separated)
+    custom_main: str = 'opt'
+    custom_extras: str = 'freq'
 
     def validate_settings(self):
         if self.method not in METHODS or self.basis not in BASES or self.task not in TASKS:
@@ -486,6 +519,7 @@ class Calculation:
             if self.element_basis.strip() or self.relativistic:
                 raise ValueError(tr('С экстраполяцией к полному базису (CBS) свои базисы элементов и релятивистский '
                                     'гамильтониан здесь не сочетаются — уберите их.'))
+        self.validate_custom()
         self.validate_advanced()
         if type(self.cores) is not int or not 1 <= self.cores <= 128:
             raise ValueError(tr('Число процессов должно быть от 1 до 128.'))
@@ -498,6 +532,25 @@ class Calculation:
             or not -20 <= self.charge <= 20
         ):
             raise ValueError(tr('Недопустимые заряд или мультиплетность.'))
+
+    def validate_custom(self):
+        """«Своя»: a known main task and extras; TD-DFT and the stability with an energy only."""
+        if type(getattr(self, 'custom_main', 'opt')) is not str or self.custom_main not in CUSTOM_MAINS \
+                or type(getattr(self, 'custom_extras', '')) is not str or len(self.custom_extras) > 200:
+            raise ValueError(tr('Повреждены настройки задачи «Своя».'))
+        if self.task != CUSTOM_TASK:
+            return
+        extras = custom_extras(self)
+        late = [tr(CUSTOM_EXTRAS[k]) for k in extras if k in CUSTOM_ENERGY_ONLY]
+        if late and self.custom_main != 'energy':
+            raise ValueError(tr('Только с основной задачей «Энергия» считаются: {}. На оптимизированной геометрии '
+                                'посчитайте это вторым расчётом (или цепочкой).').format(', '.join(late)))
+        if self.custom_main == 'energy' and not extras:
+            raise ValueError(tr('В задаче «Своя» с основной задачей «Энергия» отметьте хотя бы одно свойство — '
+                                'или выберите задачу «Энергия».'))
+        if self.method in CC_METHODS or self.method in CAS_METHODS:
+            raise ValueError(tr('Задача «Своя» — для HF, DFT и MP2: многоконфигурационные и связанные кластеры '
+                                'считайте отдельными задачами.'))
 
     def validate_advanced(self):
         """The settings of «Дополнительные настройки…»."""
@@ -562,7 +615,8 @@ class Calculation:
     @property
     def is_ts(self):
         """A transition state is searched — the switch, or the task «Переходное состояние + частоты»."""
-        return self.ts and self.task != SCAN_TASK or self.task == TS_TASK  # a scan is a series of minima
+        return (self.ts and self.task not in (SCAN_TASK, CUSTOM_TASK) or self.task == TS_TASK  # a scan: minima
+                or self.task == CUSTOM_TASK and self.custom_main == 'ts')
 
     def validate(self, molecule):
         self.validate_settings()

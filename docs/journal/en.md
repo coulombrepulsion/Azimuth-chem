@@ -1,5 +1,23 @@
 # What’s new — Quail’s notes
 
+## 0.353.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.353.0 — A custom task
+
+The ORCA task list has «Custom»: choose the main task — energy, optimization or transition state — and tick what to compute with it in the same calculation: frequencies, NMR, polarizability, and with an energy also TD-DFT and SCF stability.
+
+- ### 0.353.0 — The field menu follows the task
+
+«Fields…» shows only the fields of the chosen task, without greyed «not for this task»; all fields are in «Custom». In «Additional settings» the note and «Done» stand in one row, and the scroll bar no longer sticks to the fields.
+
+### Compass
+
+- ### 0.353.0 — A custom task for a project too
+
+The «Custom» task can be chosen for the batch calculation of a project's molecules too: for example, «Optimization» + «Frequencies» + «NMR» — one calculation per molecule instead of three.
+
 ## 0.352.0 — 7 December 2026
 
 ### Spectrum

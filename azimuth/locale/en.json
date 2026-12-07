@@ -7954,5 +7954,17 @@
   "lg K похожей реакции, посчитанной тем же методом, и её опытное значение: их разность вычитается из lg K этой реакции": "lg K of a similar reaction computed with the same method and its experimental value: their difference is subtracted from lg K of this reaction",
   "Опорная реакция, lg K:": "Reference reaction, lg K:",
   "Опорная реакция: похожая реакция с известной константой, посчитанная тем же методом (например, комплекс того же иона с родственным лигандом). Её ошибка расчёт − опыт вычитается из lg K — систематические ошибки метода и модели растворителя во многом сокращаются.": "Reference reaction: a similar reaction with a known constant, computed with the same method (for example, a complex of the same ion with a related ligand). Its calculation − experiment error is subtracted from lg K — the systematic errors of the method and of the solvent model largely cancel.",
-  "С поправкой по опорной реакции (расчёт {:.2f}, опыт {:.2f}): lg K = {:.2f}.": "Corrected by the reference reaction (calculation {:.2f}, experiment {:.2f}): lg K = {:.2f}."
+  "С поправкой по опорной реакции (расчёт {:.2f}, опыт {:.2f}): lg K = {:.2f}.": "Corrected by the reference reaction (calculation {:.2f}, experiment {:.2f}): lg K = {:.2f}.",
+  "Своя": "Custom",
+  "Устойчивость решения SCF": "Stability of the SCF solution",
+  "Устойчивость SCF": "SCF stability",
+  "Основная задача «Своей»: что делается с геометрией": "The main task of «Custom»: what is done with the geometry",
+  " — только с основной задачей «Энергия»": " — only with the main task «Energy»",
+  "Повреждены настройки задачи «Своя».": "The settings of the «Custom» task are damaged.",
+  "Только с основной задачей «Энергия» считаются: {}. На оптимизированной геометрии посчитайте это вторым расчётом (или цепочкой).": "Only with the main task «Energy» can these be computed: {}. Compute them as a second calculation (or a chain) at the optimized geometry.",
+  "В задаче «Своя» с основной задачей «Энергия» отметьте хотя бы одно свойство — или выберите задачу «Энергия».": "In the «Custom» task with the main task «Energy», tick at least one property — or choose the task «Energy».",
+  "Задача «Своя» — для HF, DFT и MP2: многоконфигурационные и связанные кластеры считайте отдельными задачами.": "The «Custom» task is for HF, DFT and MP2: compute multiconfigurational and coupled-cluster methods as separate tasks.",
+  "TD-DFT (UV-Vis)": "TD-DFT (UV-Vis)",
+  "Эту задачу Gaussian здесь не считает — выберите ORCA.": "Gaussian does not compute this task here — choose ORCA.",
+  "Задачу «Своя» здесь считает только ORCA — выберите ORCA.": "Only ORCA computes the «Custom» task here — choose ORCA."
 }

@@ -74,7 +74,7 @@ import sys
 import time
 
 from modules.sextant.inputs import KINDS, crest_arguments, input_files, validate_xtb, xcontrol, xtb_arguments, xtb_preview  # noqa: F401
-from azimuth.core import TASKS, XTB_ORCA, validate_constraints
+from azimuth.core import XTB_ORCA, task_keywords, validate_constraints
 from azimuth.i18n import tr
 from modules.sextant.runner_diagnosis import (  # noqa: F401 — moved there in 0.315.1, still named here
     _CHUNKED,
@@ -563,7 +563,7 @@ def prepare(kind, program, molecule, calculation, constraints, root, now=None, m
         else:
             command = (str(program), main)
     else:
-        fixed = validate_constraints(constraints, len(molecule.atoms)) if 'Opt' in TASKS[calculation.task] else ()
+        fixed = validate_constraints(constraints, len(molecule.atoms)) if 'Opt' in task_keywords(calculation) else ()
         command = (str(program), *xtb_arguments(calculation, fixed, xyz=main))
     env = environment(program, kind, calculation.cores, mpirun if kind == 'orca' else None, folder=folder)
     if xtb is not None:  # ORCA starts the program xtb for «! XTB2» by this variable

@@ -58,8 +58,8 @@
 """
 
 from azimuth.core import (
-    QM_TASKS, BASIS_TABLE, CDA_TASK, FIELD_TASK, MD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
-    NBO_HERE_MARK, calculation_title, file_base,
+    QM_TASKS, BASIS_TABLE, CDA_TASK, CUSTOM_TASK, FIELD_TASK, MD_TASK, WAVEFUNCTION, INTERACTION_TASK, IRC_TASK, EXCITED_OPT_TASK, FREQ_TASK, FUKUI_TASK, NEB_TASK, PROGRAM_COLUMN, SCAN_TASK, SOLVENTS, TASKS, TDDFT_TASK, TS_TASK, Z,
+    NBO_HERE_MARK, calculation_title, file_base, task_keywords,
     orca_input, program_names,
     validate_constraints,
 )
@@ -118,7 +118,7 @@ def _atoms(molecule, c=None, style=''):
 
 
 def _constraints(molecule, calculation, constraints):
-    return validate_constraints(constraints, len(molecule.atoms)) if 'Opt' in TASKS[calculation.task] else ()
+    return validate_constraints(constraints, len(molecule.atoms)) if 'Opt' in task_keywords(calculation) else ()
 
 
 def _no_neb(kind, calculation):
@@ -172,6 +172,8 @@ def gaussian_input(molecule, calculation, constraints=()):
         kind, atoms, start, end, steps, fixed = scan_plan(molecule, c, fixed)
         step = (end - start) / (steps - 1)
         scan = f'{kind} {" ".join(str(i + 1) for i in atoms)} S {steps - 1} {step:.{4 if kind == "B" else 3}f}\n'
+    if c.task not in GAUSSIAN_TASK:  # «Своя» and the queues of ORCA (0.353.0: was a KeyError)
+        raise ValueError(tr('Эту задачу Gaussian здесь не считает — выберите ORCA.'))
     task = GAUSSIAN_TASK[c.task].format(td=_gaussian_td(c))
     if c.num_freq and 'Freq' in task:
         task = task.replace('Freq', 'Freq=Numer')
@@ -282,7 +284,7 @@ def psi4_input(molecule, calculation, constraints=()):
         raise ValueError(tr('Psi4 не запускается с памятью меньше {} МБ на весь расчёт (сейчас {} МБ) — увеличьте '
                             '«Память / процесс».').format(PSI4_MIN_MEMORY, c.memory_mb * c.cores))
     solvent = solvent_name('psi4', c)
-    if solvent and 'Opt' in TASKS[c.task]:
+    if solvent and 'Opt' in task_keywords(c):
         raise ValueError(tr('В Psi4 нет градиентов с растворителем (PCM): оптимизацию в растворе сделайте в ORCA или Gaussian.'))
     if c.dispersion == 'D4':
         # the conda-forge build of Psi4 1.11 registers no «-d4» functional, dftd4-python and gcp-correction installed
@@ -319,10 +321,10 @@ def psi4_input(molecule, calculation, constraints=()):
         options.append('damping_percentage ' + ('20' if c.slow_conv == 'SlowConv' else '40'))
     if c.grid == 'fine' and c.method not in WAVEFUNCTION:
         options += ['dft_radial_points 99', 'dft_spherical_points 590']
-    if 'Opt' in TASKS[c.task]:
+    if 'Opt' in task_keywords(c):
         options += (['opt_type ts'] if c.is_ts else []) + (['full_hess_every 0'] if c.is_ts or c.calc_hessian else [])
         options += (['g_convergence gau_tight'] if c.opt_conv == 'tight' else []) + ([f'geom_maxiter {c.max_cycles}'] if c.max_cycles else [])
-    if 'Freq' in TASKS[c.task] and c.thermo_changed():
+    if 'Freq' in task_keywords(c) and c.thermo_changed():
         options += [f't {c.temperature:g}', f'p {c.pressure * 101325:g}']
     if c.orbitals:
         options.append('molden_write true')
@@ -330,7 +332,7 @@ def psi4_input(molecule, calculation, constraints=()):
     # 1.11 stopped «Point group changed! (c2v <-- cs)» when the steps made it C2v (2026-11-22, water)
     # TD-DFT too: with the symmetry Psi4 shares the states out among the irreps, and the Davidson solver of Psi4 1.11 did
     # not converge those of A″ of formaldehyde (Cs) in 60 iterations; without it the states are the lowest ones, as asked
-    lowest = '\nsymmetry c1' if 'Opt' in TASKS[c.task] or c.task == TDDFT_TASK else ''
+    lowest = '\nsymmetry c1' if 'Opt' in task_keywords(c) or c.task == TDDFT_TASK else ''
     text = (
         f'# {calculation_title(molecule, c, "psi4")}\nmemory {c.memory_mb * c.cores} mb\n\nmolecule {{\n{c.charge} {c.multiplicity}\n'
         f'{_atoms(molecule, c, "psi4")}{lowest}\n}}\n\nset {{\n' + ''.join(f'  {o}\n' for o in options) + '}\n'
@@ -381,7 +383,7 @@ def validate_xtb(molecule, calculation):
         raise ValueError(tr('xtb не считает TD-DFT и ЯМР — выберите ORCA (или Gaussian, Psi4 для UV-Vis).'))
     if calculation.relativistic:
         raise ValueError(tr('В GFN2-xTB нет релятивистских поправок — выберите «Нет» или ORCA.'))
-    if calculation.is_ts and 'Opt' in TASKS[calculation.task]:
+    if calculation.is_ts and 'Opt' in task_keywords(calculation):
         raise ValueError(tr('xtb не ищет переходные состояния — снимите «Переходное состояние» или выберите ORCA, Gaussian, Psi4.'))
     solvent_name('xtb', calculation)
 
@@ -446,13 +448,13 @@ def xtb_arguments(calculation, constraints=(), xyz='molecule.xyz'):
     method = ['--gfnff'] if c.xtb_method == 'gfnff' else ['--gfn', '2']  # the force field of xtb
     args = [xyz] + method + ['--chrg', str(c.charge), '--uhf', str(c.multiplicity - 1)]
     task = list(XTB_TASK[c.task])
-    optimizing = 'Opt' in TASKS[c.task]  # --hess (frequencies alone) takes no optimization options
+    optimizing = 'Opt' in task_keywords(c)  # --hess (frequencies alone) takes no optimization options
     if optimizing and c.opt_conv == 'tight':  # --opt tight / --ohess tight
         task.append('tight')
     args += task
     if c.solvent:
         args += ['--alpb', solvent_name('xtb', c)]
-    if (constraints and 'Opt' in TASKS[c.task]) or c.task in (SCAN_TASK, MD_TASK):  # a scan and MD — xcontrol
+    if (constraints and 'Opt' in task_keywords(c)) or c.task in (SCAN_TASK, MD_TASK):  # a scan and MD — xcontrol
         args += ['--input', 'xcontrol']
     if c.max_cycles and optimizing:
         args += ['--cycles', str(c.max_cycles)]
@@ -508,7 +510,7 @@ MOPAC_TASKS = ('Энергия', 'Оптимизация', 'Оптимизаци
 PROGRAM_TASKS = {
     'orca': tuple(TASKS),
     'gaussian': tuple(t for t in TASKS if t not in (NEB_TASK, IRC_TASK, FUKUI_TASK, CDA_TASK, INTERACTION_TASK,
-                                                    FIELD_TASK, MD_TASK)),  # no file of
+                                                    FIELD_TASK, MD_TASK, CUSTOM_TASK)),  # «Своя» — ORCA (0.353.0)  # no file of
     # orbitals for Fukui (nor for CDA)
     'psi4': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, TDDFT_TASK),  # no scan
     'xtb': tuple(XTB_TASK),
@@ -579,6 +581,11 @@ def task_options(kind, task):
     """The keys of TASK_OPTIONS shown under the task for the program, in their order."""
     if task not in TASKS:
         return ()
+    if task == CUSTOM_TASK:  # «Своя»: the options of its main task and extras — of the default ones here
+        from azimuth.core import Calculation
+
+        default = Calculation()
+        return custom_options(kind, default.custom_main, default.custom_extras.split(',')) if kind == 'orca' else ()
     when = {'energy', 'any'} if task == 'Энергия' else {'any'}
     if 'Opt' in TASKS[task]:
         when.add('opt')
@@ -608,6 +615,22 @@ def task_options(kind, task):
     # the task is the transition state: the switch and the exact Hessian (computed for a TS anyway) are not choices
     # a scan is a series of minima — no switch of the transition state
     return tuple(k for k in shown if not (task == TS_TASK and k in ('ts', 'calc_hessian') or task == SCAN_TASK and k == 'ts'))
+
+
+def custom_options(kind, main, extras):
+    """The keys of TASK_OPTIONS of «Своя» (0.353.0) — of its main task ('energy' | 'opt' | 'ts') and of its extras
+    (CUSTOM_EXTRAS keys): what the tasks they stand for show; polar and stability are extras themselves."""
+    when = {'any'}
+    if main in ('opt', 'ts'):
+        when.add('opt')
+    if 'freq' in extras:
+        when.add('freq')
+    if 'nmr' in extras:
+        when.add('nmr')
+    if 'tddft' in extras:
+        when.update(('td', 'spectrum'))
+    shown = tuple(key for key, (need, programs) in TASK_OPTIONS.items() if need in when and kind in programs)
+    return tuple(k for k in shown if k not in ('ts', 'stability', 'polar') and not (main == 'ts' and k == 'calc_hessian'))
 
 
 def mopac_input(molecule, calculation, constraints=()):
@@ -681,6 +704,8 @@ def input_files(kind, molecule, calculation, constraints=(), neb=None):
     """neb = (end Molecule, images) for the NEB task of ORCA. The files are named after the
     calculation (core.file_base: its title or formula_method_basis[_solvent]); the main input is the first key."""
     base = file_base(molecule, calculation, kind)
+    if calculation.task == CUSTOM_TASK and kind != 'orca':  # «Своя» is assembled from keywords of ORCA (0.353.0)
+        raise ValueError(tr('Задачу «Своя» здесь считает только ORCA — выберите ORCA.'))
     if kind == 'orca':
         end, images = neb if neb else (None, 8)
         files = {f'{base}.inp': orca_input(molecule, calculation, constraints, end, images)}

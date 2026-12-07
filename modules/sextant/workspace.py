@@ -522,6 +522,12 @@ class SextantWorkspace:
             return ()
         kind, task = self.program_kind(), combo_key(self.task)
         shown = inputs.task_options(kind, task)
+        if hasattr(self, 'custom_task'):  # «Своя» (0.353.0): its row, the options of its main task and extras
+            custom = task == inputs.CUSTOM_TASK
+            self.show_row(self.custom_task, custom)
+            if custom:
+                main, extras = self.custom_task.values()
+                shown = inputs.custom_options(kind, main, extras.split(','))
         form = self.main_form
         rows = getattr(self, 'setup_rows', None)
         for widget, keys, caption in self.task_rows:
@@ -577,6 +583,8 @@ class SextantWorkspace:
                 ('chain_steps', self.chain_steps), ('method', self.method_picker), ('basis', self.basis_picker),
                 ('solvent', self.solvent_widget), ('dispersion', self.dispersion), ('resources', self.resources_widget),
                 ('task_box', self.task_box)]
+        if hasattr(self, 'custom_task'):
+            rows.insert(3, ('custom_task', self.custom_task))
         rows += [(keys[0], widget) for widget, keys, _ in self.task_rows] + [('task_note', self.task_note)]
         self.setup_rows = SetupRows(self, self.main_form, self.options_dialog.forms[-1], rows,
                                     after=self.update_task_box)

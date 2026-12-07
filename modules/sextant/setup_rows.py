@@ -18,6 +18,10 @@
        properties, excited states, scan, CDA, QM/QM2); a field the program or the task of the moment does not use is
        greyed with «— не для этой задачи» (it can still be chosen: it stands where chosen once a task uses it). The
        section «Задача» of the dialog has its own button «Поля в постановке задачи…» with the same menu.
+    6. (0.353.0, the owner: «в других задачах в меню Показывать в постановке задач оставить только те, что
+       относятся к данной задаче») The menu lists only the fields the program and the task use (a section left empty
+       is not shown); the choice of the others is kept. The task «Своя» (custom_task.py) lists every field — greyed
+       «— не для этой задачи» where its main task and extras do not use it.
     3. The choice is kept in the preferences (KEY: the keys outside, comma separated); an unknown key is ignored.
     4. A row keeps its place among the rows of its form (the order of the form), and its visibility (a program or a
        task without the field hides it) wherever it stands: show(widget, flag) is the only way the window hides one.
@@ -44,7 +48,7 @@ from PySide6.QtWidgets import QCheckBox, QMenu
 from azimuth.i18n import tr
 
 KEY = 'sextant_setup_outside'
-FIXED = ('program', 'task', 'chain_steps', 'method', 'basis', 'task_box', 'scan_index', 'scan_end', 'cda_atoms',
+FIXED = ('program', 'task', 'custom_task', 'chain_steps', 'method', 'basis', 'task_box', 'scan_index', 'scan_end', 'cda_atoms',
          'task_note')
 MOVABLE = ('calc_title', 'solvent', 'dispersion', 'resources', 'stability', 'polar', 'ts', 'opt_conv', 'calc_hessian',
            'temperature', 'num_freq', 'raman', 'couplings', 'states', 'tddft_mode', 'triplets', 'nto', 'scan2_index',
@@ -220,13 +224,28 @@ class SetupRows:
             out.append((tr('Другое') if out else '', rest))
         return out
 
+    def everything(self):
+        """Every field in the menu: the task «Своя» is assembled by the user (rule 6)."""
+        from azimuth.core import CUSTOM_TASK
+        from azimuth.i18n import combo_key
+
+        task = getattr(self.w, 'task', None)
+        try:
+            return task is not None and combo_key(task) == CUSTOM_TASK
+        except (AttributeError, TypeError):
+            return False
+
     def menu(self, parent=None):
         """Checkable items in sections: the fields shown in the card; then the default choice."""
         menu = QMenu(parent)
         menu.setToolTipsVisible(True)
         heading = menu.addAction(tr('Показывать в «Постановке задачи»:'))
         heading.setEnabled(False)
+        everything = self.everything()
         for title, keys in self.sections():
+            keys = [k for k in keys if everything or self.used(k)]  # rule 6: only the fields of this task
+            if not keys:
+                continue
             if title:
                 menu.addSection(title)
             for key in keys:

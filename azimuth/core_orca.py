@@ -27,6 +27,8 @@ from azimuth.core import (  # noqa: F401 — the tables of the calculation stay 
     SCAN_TASK,
     SOLVENTS,
     TASKS,
+    task_keywords,
+    custom_extras,
     TDDFT_TASK,
     TDDFT_TASKS,
     validate_constraints,
@@ -177,7 +179,7 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
     # atoms; the own basis sets of elements
     basis, fitting, heavy = orca_bases(c, molecule)
     fitting = '' if aux == 'AutoAux' or c.no_ri else fitting
-    task = TASKS[c.task]
+    task = task_keywords(c)
     optimizing = 'Opt' in task
     if c.is_ts and optimizing:  # 0.48.0; or the task «Переходное состояние + частоты»
         task = task.replace('Opt', 'OptTS', 1)
@@ -227,12 +229,14 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
             rows += '  Calc_Hess true\n'
     blocks = '%geom\n' + rows + 'end\n' if rows else ''
     blocks += heavy
-    if c.task in TDDFT_TASKS:  # 0.37.0; TDA or not, triplets, the root of an excited-state optimization
+    extras = custom_extras(c)  # «Своя» (0.353.0): its TD-DFT spectrum, polarizability, stability
+    spectrum = c.task == TDDFT_TASK or 'tddft' in extras
+    if c.task in TDDFT_TASKS or spectrum:  # 0.37.0; TDA or not, triplets, the root of an excited-state optimization
         rows = f'  nroots {c.states}\n'
         rows += {'tda': '  tda true\n', 'full': '  tda false\n'}.get(c.tddft_mode, '')
         rows += '  triplets true\n' if c.triplets else ''
         rows += f'  iroot {c.root}\n' if c.task == EXCITED_OPT_TASK else ''
-        rows += '  DoNTO true\n' if c.nto and c.task == TDDFT_TASK else ''  # NTOStates empty — every state
+        rows += '  DoNTO true\n' if c.nto and spectrum else ''  # NTOStates empty — every state
         blocks += '%tddft\n' + rows + 'end\n'
     output = ('  Print[P_Hirshfeld] 1\n' if c.population == 'hirshfeld' else '') + (
         '  Print[P_MOs] 1\n  Print[P_Basis] 2\n' if c.orbitals else ''
@@ -241,7 +245,7 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         blocks += '%output\n' + output + 'end\n'
     if 'Freq' in task and c.thermo_changed():
         blocks += f'%freq\n  Temp {c.temperature:g}\n  Pressure {c.pressure:g}\nend\n'
-    if c.raman and 'Freq' in task or c.polar and c.task == 'Энергия':  # the polarizability (and its derivatives)
+    if c.raman and 'Freq' in task or c.polar and c.task == 'Энергия' or 'polar' in extras:  # the polarizability (and its derivatives)
         blocks += '%elprop\n  Polar 1\nend\n'
     if c.task == NEB_TASK:
         blocks += neb_block(molecule, neb_end, neb_images)
@@ -255,7 +259,7 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         blocks += f'%casscf\n  nel {c.cas_electrons}\n  norb {c.cas_orbitals}\n  mult {c.multiplicity}\nend\n'
     if c.broken_sym:  # the high-spin state first, then the spins of N electrons turned (ORCA switches to UHF/UKS)
         blocks += f'%scf\n  BrokenSym {c.broken_sym}\nend\n'
-    if c.stability and c.task == 'Энергия':  # the SCF solution checked (and followed) for instabilities
+    if c.stability and c.task == 'Энергия' or 'stability' in extras:  # the SCF solution checked (and followed) for instabilities
         blocks += '%scf\n  STABPerform true\nend\n'
     if c.guess:  # the copy in the job folder (runner.prepare)
         blocks += f'%moinp "{GUESS_FILE}"\n'

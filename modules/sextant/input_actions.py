@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor, QDesktopServices, QTextCursor, QTextFormat
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QTextEdit
 
 from azimuth import quill
-from azimuth.core import NEB_TASK, TASKS, auto_title, file_base, orca_input
+from azimuth.core import NEB_TASK, auto_title, file_base, orca_input, task_keywords
 from azimuth.i18n import combo_key, set_combo_key, tr
 from modules.sextant import advice, input_check, inputs, runner
 from modules.sextant.inputs import NAMES
@@ -139,7 +139,7 @@ class InputTool:
             if fixed:
                 info += '\n' + (
                     tr(f'Ограничений оптимизации: {len(fixed)} ({tr(CONSTRAINT_PLACE[kind])}).')
-                    if 'Opt' in TASKS[calc.task]
+                    if 'Opt' in task_keywords(calc)
                     else tr('Ограничения заданы, но задача — не оптимизация: в файл они не входят.')
                 )
             neb = self.neb_settings()
