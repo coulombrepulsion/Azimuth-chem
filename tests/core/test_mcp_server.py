@@ -40,6 +40,8 @@ def test_the_protocol_through_a_pipe():
     assert by_id[1]['result']['protocolVersion'] == '2025-06-18' and 'tools' in by_id[1]['result']['capabilities']
     names = {t['name'] for t in by_id[2]['result']['tools']}
     assert {'azimuth_run', 'azimuth_status', 'azimuth_result', 'azimuth_tests', 'azimuth_preview_input'} <= names
+    # 0.354.0: the queue, waiting, the folders of the calculations
+    assert {'azimuth_run_queue', 'azimuth_wait', 'azimuth_calculations', 'azimuth_copy_outputs'} <= names
     assert all('inputSchema' in t for t in by_id[2]['result']['tools'])
     # the server of SLURM (azimuth/headless_server.py): its three tools, and only ORCA, MOPAC and xtb are offered there
     assert {'azimuth_server', 'azimuth_run_server', 'azimuth_server_resume', 'azimuth_crystal_run_server'} <= names

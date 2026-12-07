@@ -133,8 +133,47 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': {'atoms': {'type': 'array', 'items': {'type': 'integer'}}},
                      'required': ['atoms']}},
     {'name': 'azimuth_window_snapshot', 'description': 'A picture (PNG) of the open window of Azimuth; its path is '
-                                                       'answered.',
-     'inputSchema': {'type': 'object', 'properties': {}}},
+                                                       'answered. out — a .png or a folder under the home folder '
+                                                       '(nothing is written over: a number is added); what = '
+                                                       '"windows" — the window and every other window of the program '
+                                                       'shown now (dialogs, tool windows), each a picture.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'out': {'type': 'string'}, 'what': {'type': 'string', 'enum': ['window', 'windows']}}}},
+    {'name': 'azimuth_run_queue', 'description': 'Calculations of this computer strictly one after another (the next '
+                                                 'starts when the one before ended): items — [{"program", "molecule", '
+                                                 '"settings", "title"}], each checked before the first runs; cores of '
+                                                 'an item without them — `cores` (default 7). One job id: '
+                                                 'azimuth_status lists every position with its own job, azimuth_wait '
+                                                 'waits for the whole queue, azimuth_stop stops the running one and '
+                                                 'cancels the rest. resume — the id of a queue of an earlier server '
+                                                 '(restarted): the positions never started go on.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'items': {'type': 'array', 'items': {'type': 'object', 'properties': {
+             'program': PROGRAM, 'molecule': MOLECULE, 'settings': SETTINGS, 'title': {'type': 'string'}},
+             'required': ['program', 'molecule']}},
+         'cores': {'type': 'integer', 'default': 7}, 'resume': {'type': 'string'}}}},
+    {'name': 'azimuth_wait', 'description': 'Wait until a job (a calculation, a queue, the tests, QTAIM, a server) no '
+                                            'longer runs — at most `seconds` (default 170, at most 600); answers its '
+                                            'status with waited and timed_out. Call it again when timed_out.',
+     'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'seconds': {'type': 'integer'}},
+                     'required': ['job']}},
+    {'name': 'azimuth_calculations', 'description': 'The folders of the calculations of this computer, the newest '
+                                                    'first: the output, whether it ended normally, the last energy. '
+                                                    'text — a part of the name (a formula, a title), program, since — '
+                                                    'YYYY-MM-DD, limit (default 50, at most 300).',
+     'inputSchema': {'type': 'object', 'properties': {
+         'text': {'type': 'string'}, 'program': {'type': 'string'}, 'since': {'type': 'string'},
+         'limit': {'type': 'integer'}}}},
+    {'name': 'azimuth_copy_outputs', 'description': 'Copy files of calculations (files or whole folders) into a folder '
+                                                    'under the home folder or the folder of the program (the data of '
+                                                    'tests, a project, an article): only the kinds asked (default '
+                                                    '.inp .out .xyz), never over a file (a number is added); names '
+                                                    'renames by the stem of the source, e.g. {"H3N_B3LYP_def2-TZVP": '
+                                                    '"NH3"}. Nothing is moved or deleted.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'paths': {'type': 'array', 'items': {'type': 'string'}}, 'to': {'type': 'string'},
+         'kinds': {'type': 'array', 'items': {'type': 'string'}}, 'names': {'type': 'object'}},
+         'required': ['paths', 'to']}},
     {'name': 'azimuth_status', 'description': 'The state of a job (calculation or tests): running or finished, its '
                                               'progress, the end of its output; for a finished calculation — its result.',
      'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'lines': {'type': 'integer'}},
@@ -274,8 +313,11 @@ def settings_store():
 
 
 class Server:
-    def __init__(self):
-        self.jobs = headless.Jobs()
+    def __init__(self, journal=True):
+        from azimuth import headless_queue
+
+        # the jobs of an earlier server process too (0.354.0: the journal beside the folder of the calculations)
+        self.jobs = headless.Jobs(journal=headless_queue.journal_path() if journal is True else journal or None)
         self.configured = configured_programs()
 
     def call(self, name, args):
@@ -306,8 +348,23 @@ class Server:
             from azimuth import window_client
 
             op = name[len('azimuth_window_'):]
-            fields = {'path': args['path']} if op == 'show' else {'atoms': args['atoms']} if op == 'select' else {}
+            fields = ({'path': args['path']} if op == 'show' else {'atoms': args['atoms']} if op == 'select' else
+                      {k: args[k] for k in ('out', 'what') if args.get(k)} if op == 'snapshot' else {})
             return window_client.ask(op, **fields)
+        if name == 'azimuth_run_queue':
+            if args.get('resume'):
+                return self.jobs.resume_queue(args['resume'])
+            return self.jobs.start_queue(args.get('items'), int(args.get('cores') or 7), configured=self.configured)
+        if name == 'azimuth_wait':
+            return self.jobs.wait(args['job'], args.get('seconds'))
+        if name in ('azimuth_calculations', 'azimuth_copy_outputs'):
+            from azimuth import headless_files
+
+            if name == 'azimuth_calculations':
+                return headless_files.calculations(args.get('text', ''), args.get('program', ''), args.get('since', ''),
+                                                   args.get('limit') or 50)
+            return headless_files.copy_outputs(args.get('paths'), args['to'], args.get('kinds') or None,
+                                               args.get('names'))
         if name == 'azimuth_status':
             return self.jobs.status(args['job'], int(args.get('lines', 40)))
         if name == 'azimuth_stop':
@@ -356,7 +413,9 @@ class Server:
             return self._ok(ident, {'protocolVersion': version, 'capabilities': {'tools': {}},
                                     'serverInfo': {'name': NAME, 'version': VERSION},
                                     'instructions': 'Azimuth (quantum chemistry): preview an input before running it; '
-                                                    'calculations and tests are jobs — poll azimuth_status.'})
+                                                    'calculations and tests are jobs — azimuth_wait waits for one, '
+                                                    'azimuth_status shows it; a batch goes by azimuth_run_queue, '
+                                                    'one after another.'})
         if method == 'ping':
             return self._ok(ident, {})
         if method == 'tools/list':

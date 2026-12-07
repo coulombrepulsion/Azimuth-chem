@@ -36,8 +36,10 @@
 - `azimuth/handbook_window.py` — «Справка → Справочник»: units and constants, solvents, scaling factors of frequencies, where to find measured data (azimuth/handbook.py — the data and their sources) and the character tables of the point groups (azimuth/character_tables.…
 - `azimuth/headless.py` — Azimuth without its window: a molecule, the settings of a calculation, its input file, the run on this computer, its state and its result — the same code Sextant and Spectrum use; and the checks of the program (tools/test.py) as jobs.
 - `azimuth/headless_crystal.py` — Azimuth without its window: a calculation of a crystal in Quantum ESPRESSO or CP2K on this computer.
+- `azimuth/headless_files.py` — The folders of the calculations for a language model (0.354.0): which there are, and their files copied where the work needs them — tools/azimuth_mcp.py (azimuth_calculations, azimuth_copy_outputs).
 - `azimuth/headless_qtaim.py` — QTAIM of ORCA results without the window — the MCP tool azimuth_qtaim (the owner, 2026-11-28: «Нужен MCP-инструмент azimuth_qtaim(paths, cores = 7)»).
 - `azimuth/headless_qtaim_server.py` — QTAIM of calculations made on the server, run by Multiwfn of the server — the MCP tool azimuth_qtaim_server and the step «qtaim» after azimuth_run_server (the owner, 2026-11-29: «а можно это все тоже сделать возможным для расчета mcp инс…
+- `azimuth/headless_queue.py` — Queues, waiting and the journal of the jobs of azimuth/headless.py (0.354.0): what a language model asked for in tools/azimuth_mcp.py without polling by sleep and without losing a job when the server is restarted.
 - `azimuth/headless_server.py` — Azimuth without its window: a calculation sent to the SLURM server of a profile of Sextant, watched and read here.
 - `azimuth/headless_structure.py` — Structures without the window: a molecule or a crystal built and edited by commands — for a language model through tools/azimuth_mcp.py (the owner, 2026-11-27: «можно ли как-то сделать, чтоб можно было через языковую модель делать структ…
 - `azimuth/i18n.py` — Languages of Compass, Sextant and Spectrum.

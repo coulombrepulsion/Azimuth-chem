@@ -27,7 +27,8 @@ state and its result — the same code Sextant and Spectrum use; and the checks 
     start_tests(profile, area=None, options=()), start_qtaim(paths, out_folder, cores=7, metals=True, server=None,
     hours=None, after=None) (here: one after another), start_calculation(…, qtaim=None), start_server(…, qtaim=None)
     (qtaim: true | {where 'here' | 'server', cores, metals, out_folder} — QTAIM when the calculation ends),
-    status(id, lines=40), stop(id), listing(); result(path, kind=None,
+    status(id, lines=40), stop(id), listing(); the queues, wait and the journal — azimuth/headless_queue.py (0.354.0:
+    start_queue, resume_queue, wait; Jobs(journal=path) keeps and restores the jobs); result(path, kind=None,
     settings=None) -> dict (energy, convergence, frequencies, thermochemistry, problems and the doctor's remedies).
 §7 TESTS tests/core/test_headless.py.
 """
@@ -358,19 +359,26 @@ def crest_result(path, text, code=None):
     return summary
 
 
-class Jobs:
-    """The jobs started by this process: calculations of this computer and runs of tools/test.py."""
+from azimuth.headless_queue import QueueJobs  # noqa: E402 — queues, waiting, the journal (0.354.0)
 
-    def __init__(self, python=None):
+
+class Jobs(QueueJobs):
+    """The jobs started by this process: calculations of this computer and runs of tools/test.py; with a journal
+    (headless_queue.journal_path) — those of an earlier process too."""
+
+    def __init__(self, python=None, journal=None):
         self.jobs = {}
         self.python = python or sys.executable
         self.counter = 0
+        self.journal = journal
+        self._journal_restore()
 
     def _id(self, kind):
         self.counter += 1
         return f'{kind[0]}{self.counter}-{time.strftime("%H%M%S")}'
 
-    def start_calculation(self, kind, spec, settings=None, root=None, program=None, configured=None, qtaim=None):
+    def start_calculation(self, kind, spec, settings=None, root=None, program=None, configured=None, qtaim=None,
+                          queue=None):
         from modules.sextant import runner
 
         made, calc = _prepared(kind, spec, settings)
@@ -384,7 +392,8 @@ class Jobs:
         job.start()
         ident = self._id('calculation')
         self.jobs[ident] = {'kind': 'calculation', 'program': kind, 'job': job, 'spec': spec_, 'settings': settings,
-                            'started': time.time()}
+                            'started': time.time(), 'queue': queue}
+        self._journal_calculation(ident, self.jobs[ident])
         out = {'job': ident, 'folder': str(spec_.folder), 'output': str(spec_.output)}
         if qtaim:
             out['qtaim'] = self._qtaim_after(ident, qtaim)
@@ -688,6 +697,10 @@ class Jobs:
             return out
         if entry['kind'] == 'qtaim':
             return self._qtaim_status(ident, entry, lines)
+        if entry['kind'] in ('queue', 'restored_queue'):
+            return self._queue_status(ident, entry, lines)
+        if entry['kind'] == 'restored':
+            return self._restored_status(ident, entry, lines)
         if entry['kind'] == 'server':
             return self._server_status(ident, entry, lines)
         from modules.sextant import runner
@@ -715,6 +728,19 @@ class Jobs:
         entry = self.jobs.get(ident)
         if entry is None:
             raise ValueError(f'no job {ident!r}')
+        if entry['kind'] in ('queue', 'restored_queue'):
+            return self._queue_stop(ident, entry)
+        if entry['kind'] == 'restored':  # a calculation of an earlier server: its process group, by its id
+            from azimuth.headless_queue import _alive
+
+            if _alive(entry.get('pid')) and os.name != 'nt':
+                import signal
+
+                try:
+                    os.killpg(int(entry['pid']), signal.SIGTERM)
+                except OSError:
+                    pass
+            return {'job': ident, 'stopping': True}
         if entry['kind'] in ('tests', 'qtaim'):
             process = entry['process']
             entry['stopped'] = True
@@ -736,7 +762,11 @@ class Jobs:
 
     def listing(self):
         return [{'job': k, 'kind': v['kind'], 'seconds': round(time.time() - v['started']),
-                 **({'server': v['server'], 'folder': str(v['spec'].folder)} if v['kind'] == 'server' else {})}
+                 **({'server': v['server'], 'folder': str(v['spec'].folder)} if v['kind'] == 'server' else {}),
+                 **({'folder': v['folder'], 'program': v['program']} if v['kind'] == 'restored' else {}),
+                 **({'program': v['program'], 'folder': str(v['spec'].folder)} if v['kind'] == 'calculation' else {}),
+                 **({'positions': len(v['items'])} if v['kind'] in ('queue', 'restored_queue') else {}),
+                 **({'queue': v['queue']} if v.get('queue') else {})}
                 for k, v in self.jobs.items()]
 
 

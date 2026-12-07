@@ -222,3 +222,99 @@ def test_g_is_that_of_orca_for_a_floppy_molecule():
     assert abs(ours.total(ours.gibbs) - (-308.35173860)) <= 1e-5  # the same scheme and σ: ORCA to 10⁻⁵ Eh
     rrho = th.thermochemistry(geometry, output.frequencies, energy, sigma=1, qrrho=False)
     assert rrho.total(rrho.gibbs) < ours.total(ours.gibbs) - 1e-4  # pure RRHO: the soft torsion overcounts S
+
+
+def _fake_xtb(tmp_path, seconds=0.6):
+    fake = tmp_path / 'bin' / 'xtb'
+    fake.parent.mkdir(parents=True, exist_ok=True)
+    output = (DATA / 'xtb' / 'dvb_sp' / 'dvb_sp.out').read_text(encoding='utf-8')
+    (tmp_path / 'printed.out').write_text(output, encoding='utf-8')
+    fake.write_text(f'#!{sys.executable}\nimport sys, time\ntime.sleep({seconds})\n'
+                    f'sys.stdout.write(open({str(tmp_path / "printed.out")!r}, encoding="utf-8").read())\n')
+    fake.chmod(0o755)
+    return fake
+
+
+@POSIX
+def test_a_queue_runs_one_after_another_and_is_waited_for(tmp_path):
+    """0.354.0 (azimuth/headless_queue.py): the next calculation starts when the one before ended; wait blocks until the
+    queue ended; a wrong item is refused before anything runs."""
+    fake = _fake_xtb(tmp_path)
+    jobs = headless.Jobs(journal=tmp_path / 'journal.jsonl')
+    with pytest.raises(ValueError, match='item 2'):
+        jobs.start_queue([{'program': 'xtb', 'molecule': {'smiles': 'O'}}, {'molecule': {'smiles': 'N'}}])
+    items = [{'program': 'xtb', 'molecule': {'smiles': 'O', 'title': 'water'}, 'settings': {'task': 'Энергия'}},
+             {'program': 'xtb', 'molecule': {'smiles': 'N'}, 'settings': {'task': 'Энергия'}}]
+    started = jobs.start_queue(items, cores=1, root=tmp_path / 'jobs', configured={'xtb': str(fake)})
+    assert started['positions'] == 2
+    first = jobs.status(started['job'])
+    assert first['state'] == 'running' and first['positions'][1]['state'] == 'waiting'
+    done = jobs.wait(started['job'], 60)
+    assert done['state'] == 'done' and not done['timed_out'] and done['waited'] >= 1
+    children = [p['job'] for p in done['positions']]
+    assert [p['state'] for p in done['positions']] == ['done', 'done'] and done['positions'][0]['title'] == 'water'
+    one, two = (jobs.jobs[c]['job'] for c in children)
+    assert one.finished is not None and two.started >= one.finished - 0.05  # strictly one after another
+    assert {'job': started['job'], 'kind': 'queue', 'positions': 2} in [
+        {k: v for k, v in row.items() if k in ('job', 'kind', 'positions')} for row in jobs.listing()]
+    # a calculation waited for a little only: timed_out, still running
+    slow = _fake_xtb(tmp_path / 'slow', 3)
+    running = jobs.start_calculation('xtb', {'smiles': 'O'}, {'task': 'Энергия', 'cores': 1}, root=tmp_path / 'jobs',
+                                     program=str(slow))
+    short = jobs.wait(running['job'], 1)
+    assert short['timed_out'] and short['state'] == 'running'
+    jobs.stop(running['job'])
+
+
+@POSIX
+def test_the_jobs_of_an_earlier_server_are_restored(tmp_path):
+    """0.354.0: a new process with the same journal sees the calculations and the queue of the earlier one."""
+    fake = _fake_xtb(tmp_path, 0.2)
+    journal = tmp_path / 'journal.jsonl'
+    earlier = headless.Jobs(journal=journal)
+    queue = earlier.start_queue([{'program': 'xtb', 'molecule': {'smiles': 'O'}, 'settings': {'task': 'Энергия'}}],
+                                cores=1, root=tmp_path / 'jobs', configured={'xtb': str(fake)})
+    earlier.wait(queue['job'], 60)
+    child = earlier.status(queue['job'])['positions'][0]['job']
+    later = headless.Jobs(journal=journal)  # the server restarted
+    again = later.status(child)
+    assert again['restored'] and again['state'] == 'done'
+    assert again['result']['energy_hartree'] == pytest.approx(-26.425939358406)
+    restored = later.status(queue['job'])
+    assert restored['state'] == 'done' and restored['positions'][0]['job'] == child
+    fresh = later.start_calculation('xtb', {'smiles': 'O'}, {'task': 'Энергия', 'cores': 1}, root=tmp_path / 'jobs',
+                                    program=str(fake))
+    assert fresh['job'] not in (child, queue['job'])  # a new id never repeats one restored
+    later.wait(fresh['job'], 30)
+    assert headless.Jobs().journal is None  # without a journal nothing is written or read
+
+
+def test_the_folders_of_the_calculations_are_listed_and_copied(tmp_path):
+    """0.354.0 (azimuth/headless_files.py): the newest first, filtered; copied without writing over a file."""
+    import shutil
+
+    from azimuth import headless_files
+
+    root = tmp_path / 'Расчёты'
+    for name, source in (('2026-12-06_11-39-00_NO2_orca', 'NO2'), ('2026-12-07_01-49-35_N2O4_orca', 'N2O4')):
+        (root / name).mkdir(parents=True)
+        shutil.copy(DATA / 'equilibrium' / f'{source}.out', root / name / f'{source}_B3LYP_def2-TZVP.out')
+        shutil.copy(DATA / 'equilibrium' / f'{source}.inp', root / name / f'{source}_B3LYP_def2-TZVP.inp')
+        time.sleep(0.05)
+    found = headless_files.calculations(root=root)
+    assert [Path(r['folder']).name[:10] for r in found] == ['2026-12-07', '2026-12-06']
+    assert all(r['ended_normally'] and r['program'] == 'orca' and r['last_energy_hartree'] < -200 for r in found)
+    assert [Path(r['folder']).name for r in headless_files.calculations('no2', root=root)] == [
+        '2026-12-06_11-39-00_NO2_orca']
+    assert headless_files.calculations(since='2026-12-07', root=root)[0]['folder'].endswith('N2O4_orca')
+    with pytest.raises(ValueError, match='YYYY'):
+        headless_files.calculations(since='вчера', root=root)
+    target = tmp_path / 'data'
+    copied = headless_files.copy_outputs([found[1]['folder']], str(target), names={'NO2_B3LYP_def2-TZVP': 'NO2'},
+                                         program_root=tmp_path)
+    assert sorted(Path(to).name for _, to in copied['copied']) == ['NO2.inp', 'NO2.out']
+    again = headless_files.copy_outputs([found[1]['output']], str(target), names={'NO2_B3LYP_def2-TZVP': 'NO2'},
+                                        program_root=tmp_path)
+    assert Path(again['copied'][0][1]).name == 'NO2 2.out'  # never over a file
+    with pytest.raises(ValueError, match='home folder'):
+        headless_files.copy_outputs([found[1]['folder']], '/etc/azimuth', program_root=tmp_path)

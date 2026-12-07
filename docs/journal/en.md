@@ -1,5 +1,19 @@
 # What’s new — Quail’s notes
 
+## 0.354.0 — 7 December 2026
+
+### Sextant
+
+- ### 0.354.0 — A queue for a language model
+
+Through the MCP server the model puts calculations in a queue — strictly one after another, on 7 cores — and waits for them to end; after the server restarts, jobs are not lost and an interrupted queue goes on.
+
+### Compass
+
+- ### 0.354.0 — Pictures of all windows
+
+The model can take a picture of the Azimuth window and of all open dialogs into a chosen folder, and copy calculation outputs where they are needed — into a project or next to an article.
+
 ## 0.353.1 — 7 December 2026
 
 ### Sextant

@@ -58,6 +58,26 @@ def test_the_window_answers_this_computer_with_its_token(hub, app, tmp_path):
             asked(app, 'select', state, atoms=[4])
         picture = asked(app, 'snapshot', state)
         assert Path(picture['path']).is_file() and Path(picture['path']).read_bytes()[:4] == b'\x89PNG'
+        # 0.354.0: where it is asked, never over a file; the other windows of the program too
+        target = tmp_path / 'pictures' / 'card.png'
+        first = asked(app, 'snapshot', state, out=str(target))
+        again = asked(app, 'snapshot', state, out=str(target))
+        assert first['path'] == str(target.resolve()) and again['path'].endswith('card 2.png')
+        from PySide6.QtWidgets import QDialog
+
+        dialog = QDialog()
+        dialog.setWindowTitle('Окно для снимка')
+        dialog.resize(200, 120)
+        dialog.show()
+        app.processEvents()
+        try:
+            every = asked(app, 'snapshot', state, out=str(tmp_path / 'all'), what='windows')
+        finally:
+            dialog.close()
+        titles = [p['title'] for p in every['pictures']]
+        assert 'Окно для снимка' in titles and all(Path(p['path']).is_file() for p in every['pictures'])
+        with pytest.raises(ValueError, match='home folder'):
+            asked(app, 'snapshot', state, out='/etc/azimuth.png')
         # only a structure is opened, and only what is asked
         script = tmp_path / 'x.sh'
         script.write_text('echo\n')

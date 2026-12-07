@@ -14,7 +14,10 @@
        show {path} — a structure, a crystal or a project of this computer opened in Compass as by «Файл → Открыть…»
        (SHOWN — the kinds of files; not a result of a calculation, not anything else);
        select {atoms: [1-based numbers]} — the atoms chosen on the model of Compass (an empty list — none);
-       snapshot — the window as a PNG in PICTURES (a folder of the user's temporary files), its path answered.
+       snapshot — the window as a PNG in PICTURES (a folder of the user's temporary files), its path answered;
+       0.354.0: {out} — a .png under the home folder of the user, or a folder there (never over a file: a number is
+       added), and {what: 'window' | 'windows'} — 'windows' is the window and every other window of the program shown
+       now (a dialog, «Дополнительные настройки…», a window of a tool), each a picture, the list answered.
     4. The file STATE goes when the window closes (stop); a file left by a window that crashed names a port nobody
        answers — the client says the window is not open.
 §3 INTERFACE
@@ -95,12 +98,55 @@ def handle(window, request):
             raise ValueError(f'atoms are numbers from 1 to {count}')
         viewer.set_selection([n - 1 for n in atoms])
         return _state(window)
-    # snapshot
-    PICTURES.mkdir(parents=True, exist_ok=True)
-    path = PICTURES / time.strftime('window-%Y%m%d-%H%M%S.png')
-    if not window.grab().save(str(path)):
-        raise ValueError('the picture of the window was not written')
-    return {'path': str(path), 'width': window.width(), 'height': window.height()}
+    return _snapshot(window, request.get('out'), request.get('what') or 'window')
+
+
+def free_name(path):
+    """path, or «name 2.png», «name 3.png» … when it is taken (nothing is written over)."""
+    path = Path(path)
+    stem, number = path.stem, 2
+    while path.exists():
+        path = path.with_name(f'{stem} {number}{path.suffix}')
+        number += 1
+    return path
+
+
+def _target(out, stamp, index):
+    """The file of a picture: in PICTURES, or out (a .png or a folder) under the home folder of the user."""
+    if not out:
+        PICTURES.mkdir(parents=True, exist_ok=True)
+        return PICTURES / f'window-{stamp}{"" if index == 0 else f"-{index + 1}"}.png'
+    given = Path(str(out)).expanduser().resolve()
+    roots = [Path.home().resolve(), Path(tempfile.gettempdir()).resolve()]
+    if not any(given == r or r in given.parents for r in roots):
+        raise ValueError(f'a picture is written under the home folder only ({roots[0]}), not {given}')
+    if given.suffix.lower() == '.png':
+        folder, name = given.parent, given.stem + ('' if index == 0 else f'-{index + 1}') + '.png'
+    else:
+        folder, name = given, f'window-{stamp}{"" if index == 0 else f"-{index + 1}"}.png'
+    folder.mkdir(parents=True, exist_ok=True)
+    return free_name(folder / name)
+
+
+def _snapshot(window, out=None, what='window'):
+    if what not in ('window', 'windows'):
+        raise ValueError("what is 'window' or 'windows'")
+    shown = [window]
+    if what == 'windows':
+        from PySide6.QtWidgets import QApplication
+
+        shown += [w for w in QApplication.topLevelWidgets()
+                  if w is not window and w.isVisible() and w.isWindow() and w.width() > 40 and w.height() > 40]
+    stamp = time.strftime('%Y%m%d-%H%M%S')
+    pictures = []
+    for index, widget in enumerate(shown):
+        path = _target(out, stamp, index)
+        if not widget.grab().save(str(path)):
+            raise ValueError(f'the picture of {widget.windowTitle() or "the window"} was not written')
+        pictures.append({'path': str(path), 'title': widget.windowTitle(), 'width': widget.width(),
+                         'height': widget.height()})
+    first = pictures[0]
+    return {'path': first['path'], 'width': first['width'], 'height': first['height'], 'pictures': pictures}
 
 
 class Control:
