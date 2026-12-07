@@ -53,6 +53,24 @@ def test_an_orbital_and_the_density_as_cubes_and_pictures(tmp_path):
         hw.surface(WATER, 'colour', out=tmp_path)
 
 
+def test_a_surface_drawn_off_the_main_thread_keeps_the_process(tmp_path):
+    """0.356.3: the MCP server draws in a thread of a task — VTK there (OpenGL off the main thread of macOS) killed the
+    server 5 times of 5; now a child process draws, and this process lives to compare its picture."""
+    import threading
+
+    found = {}
+    worker = threading.Thread(target=lambda: found.update(hw.surface(FCHK, 'density', iso=0.02, step=0.3,
+                                                                     out=tmp_path)))
+    worker.start()
+    worker.join(180)
+    assert not worker.is_alive() and _png(found['picture'])
+    here = hw.surface(FCHK, 'density', iso=0.02, step=0.3, out=tmp_path)  # the main thread: drawn here
+    if here['engine'] == 'vtk':
+        assert found['engine'] == 'vtk (child process)'
+    else:  # no OpenGL here: both by matplotlib
+        assert found['engine'].startswith('matplotlib')
+
+
 def test_a_map_in_the_plane_and_the_molecular_graph(tmp_path):
     made = hw.plane_map(WATER, 'rho', atoms=[1, 2, 3], points=81, out=tmp_path)
     assert _png(made['picture']) and Path(made['table']).read_text().count('\n') == 81 * 81 + 1

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.356.3 — 7 December 2026
+
+### Spectrum
+
+- ### 0.356.3 — Surfaces through MCP work again
+
+Isosurfaces and the ESP on a surface requested through the MCP server crashed it on macOS. The 3D picture is now drawn by a separate process, and the server stays alive.
+
 ## 0.356.2 — 7 December 2026
 
 ### Spectrum

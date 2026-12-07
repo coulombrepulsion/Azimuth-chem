@@ -21,7 +21,8 @@ surface and the spectra of an output — as files and pictures, by the code of S
        it (the owner: «в азимуте картинки поверхностей смотрятся лучше»): the meshes of modules/compass/view/surfaces.py
        (orbitals + blue / − red, NCI coloured by sign(λ₂)ρ, the ESP on SCALE: − red, 0 white, + blue) with the
        balls and sticks of the colours of Compass, by its off-screen VTK (vtk_model.render: its light and
-       material), on white; where VTK cannot draw (no OpenGL) — by matplotlib (the answer says which: engine).
+       material), on white — off the main thread (the tasks of the MCP server) in a child process, as OpenGL on macOS
+       lives on the main thread only (0.356.3); where VTK cannot draw (no OpenGL) — by matplotlib (engine says which).
        The molecule is in the frame of its axes (PCA), seen obliquely (VIEW) unless view = [elevation, azimuth] —
        [90, -90] looks along the normal of a planar molecule. With scale (default) a picture carries its scale for an
        article (the owner: «без шкалы — непорядок»): the colour bar of the ESP (kcal/mol) and of NCI (sign(λ₂)ρ, a.u.),
@@ -42,7 +43,9 @@ surface and the spectra of an output — as files and pictures, by the code of S
 
 import gzip
 import json
+import os
 import re
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -672,6 +675,39 @@ def _view_matrix(positions, view=None):
     return centre, rotation.T @ turn @ lean
 
 
+def _render_in_child(path, molecule, meshes, title, view, opacity, legend):
+    """_render_model in a child Python (its main thread); RuntimeError when it did not make the picture."""
+    import pickle
+    import subprocess
+    import sys
+    import tempfile
+
+    root = Path(__file__).resolve().parents[1]
+    with tempfile.TemporaryDirectory(prefix='azimuth-render-') as folder:
+        job = Path(folder) / 'picture.pickle'
+        job.write_bytes(pickle.dumps((str(path), molecule, meshes, title, view, opacity, legend)))
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, [str(root), os.environ.get('PYTHONPATH')])))
+        try:
+            done = subprocess.run([sys.executable, '-c', 'import sys; from azimuth.headless_wavefunction import '
+                                   '_render_child; _render_child(sys.argv[1])', str(job)], cwd=str(root), env=env,
+                                  capture_output=True, text=True, encoding='utf-8', errors='replace',
+                                  timeout=RENDER_SECONDS)
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f'VTK in a child process: no picture in {RENDER_SECONDS} s') from exc
+    if done.returncode != 0 or not Path(path).is_file():
+        reason = (done.stderr or '').strip().splitlines()[-1:] or [f'exit code {done.returncode}']
+        raise RuntimeError(f'VTK in a child process: {reason[0][:200]}')
+    return str(path)
+
+
+def _render_child(job):
+    """The child of _render_in_child: draws the picture of the pickle in its main thread."""
+    import pickle
+
+    path, molecule, meshes, title, view, opacity, legend = pickle.loads(Path(job).read_bytes())
+    _render_model(path, molecule, meshes, title, view, opacity, legend=legend)
+
+
 def _render_model(path, molecule, meshes, title, view=None, opacity=OPACITY, size=SIZE, legend=None):
     """The atoms (ball and stick, the colours of Compass), the bonds and the meshes (surfaces.Mesh) drawn by the
     off-screen VTK of Compass (vtk_model.render: its light and material), on white, with the title; PNG path."""
@@ -810,10 +846,21 @@ def _scale_text(legend):
     return ', '.join(text for _, text in legend['signs'])
 
 
+RENDER_SECONDS = 120  # the child process drawing one picture
+
+
 def _model_picture(path, molecule, meshes, title, view=None, opacity=OPACITY, legend=None):
-    """Compass's VTK when it can draw here; the picture of matplotlib otherwise (a machine without OpenGL)."""
+    """Compass's VTK when it can draw here; the picture of matplotlib otherwise (a machine without OpenGL).
+
+    VTK draws through OpenGL, which on macOS lives on the main thread only: an analysis of the MCP server runs in a
+    thread of its own (headless_queue.start_task), and drawing there killed the whole server — every surface and ESP,
+    5 times of 5 (2026-12-07, 0.356.3). Off the main thread the picture is drawn by a child Python in its main thread;
+    if the child fails, only it dies and matplotlib draws instead (the reason in engine).
+    """
     try:
-        return _render_model(path, molecule, meshes, title, view, opacity, legend=legend), 'vtk'
+        if threading.current_thread() is threading.main_thread():
+            return _render_model(path, molecule, meshes, title, view, opacity, legend=legend), 'vtk'
+        return _render_in_child(path, molecule, meshes, title, view, opacity, legend), 'vtk (child process)'
     except (RuntimeError, ImportError, OSError) as exc:
         surfaces = [(m.vertices, m.triangles, m.color if m.colors is None else
                      np.asarray(m.colors, float)[m.triangles].mean(axis=1), 0.6) for m in meshes]
