@@ -703,6 +703,8 @@ class Jobs(QueueJobs):
             return self._task_status(ident, entry)
         if entry['kind'] == 'restored':
             return self._restored_status(ident, entry, lines)
+        if entry['kind'] == 'restored_task':
+            return self._restored_task_status(ident, entry)
         if entry['kind'] == 'server':
             return self._server_status(ident, entry, lines)
         from modules.sextant import runner
@@ -732,7 +734,7 @@ class Jobs(QueueJobs):
             raise ValueError(f'no job {ident!r}')
         if entry['kind'] in ('queue', 'restored_queue'):
             return self._queue_stop(ident, entry)
-        if entry['kind'] == 'task':  # a function in a thread: it ends by itself
+        if entry['kind'] in ('task', 'restored_task'):  # a function in a thread: it ends by itself
             return {'job': ident, 'stopping': False, 'note': 'an analysis cannot be stopped; it ends by itself'}
         if entry['kind'] == 'restored':  # a calculation of an earlier server: its process group, by its id
             from azimuth.headless_queue import _alive
@@ -770,6 +772,7 @@ class Jobs(QueueJobs):
                  **({'folder': v['folder'], 'program': v['program']} if v['kind'] == 'restored' else {}),
                  **({'program': v['program'], 'folder': str(v['spec'].folder)} if v['kind'] == 'calculation' else {}),
                  **({'positions': len(v['items'])} if v['kind'] in ('queue', 'restored_queue') else {}),
+                 **({'task': v['name']} if v['kind'] in ('task', 'restored_task') else {}),
                  **({'queue': v['queue']} if v.get('queue') else {})}
                 for k, v in self.jobs.items()]
 

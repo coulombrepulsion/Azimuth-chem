@@ -289,6 +289,44 @@ def test_the_jobs_of_an_earlier_server_are_restored(tmp_path):
     assert headless.Jobs().journal is None  # without a journal nothing is written or read
 
 
+def test_a_task_of_an_earlier_server_is_done_or_lost(tmp_path):
+    """0.356.2: the analyses go into the journal — a new process gives the result of an ended one, a task of a living
+    other server as running, and one whose process died as lost with the request to start it again (never «no job»)."""
+    import json
+    import subprocess
+    import sys
+
+    journal = tmp_path / 'journal.jsonl'
+    earlier = headless.Jobs(journal=journal)
+    request = {'tool': 'azimuth_wavefunction', 'arguments': {'path': 'x.fchk', 'action': 'esp'}}
+    done = earlier.start_task('esp', lambda value: {'picture': value}, {'value': 'a.png'}, request=request)
+    assert earlier.wait(done['job'], 10)['result'] == {'picture': 'a.png'}
+    failed = earlier.start_task('nci', lambda: 1 / 0)
+    earlier.wait(failed['job'], 10)
+    other = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])
+    try:
+        with open(journal, 'a', encoding='utf-8') as handle:
+            for ident, pid in (('w90-000000', 2 ** 22 + 12345), ('w91-000000', other.pid)):
+                handle.write(json.dumps({'event': 'task', 'job': ident, 'name': 'esp', 'request': request,
+                                         'started': time.time(), 'server_pid': pid}) + '\n')
+        later = headless.Jobs(journal=journal)  # the server restarted
+        again = later.status(done['job'])
+        assert again['restored'] and again['state'] == 'done' and again['result'] == {'picture': 'a.png'}
+        assert later.status(failed['job'])['state'] == 'failed' and 'ZeroDivisionError' in later.status(failed['job'])['error']
+        lost = later.wait('w90-000000', 5)
+        assert lost['state'] == 'lost' and lost['retry'] == request and not lost['timed_out'] and 'заново' in lost['error']
+        assert later.status('w91-000000')['state'] == 'running'  # another session's server still at it
+        with open(journal, 'a', encoding='utf-8') as handle:
+            handle.write(json.dumps({'event': 'task_end', 'job': 'w91-000000', 'state': 'done',
+                                     'result': {'picture': 'b.png'}, 'finished': time.time()}) + '\n')
+        assert later.status('w91-000000')['result'] == {'picture': 'b.png'}  # its end read from the journal
+        assert {'job': 'w90-000000', 'kind': 'restored_task', 'task': 'esp'}.items() <= next(
+            j for j in later.listing() if j['job'] == 'w90-000000').items()
+        assert later.start_task('graph', lambda: 0)['job'].split('-')[0] not in ('w90', 'w91')
+    finally:
+        other.kill()
+
+
 def test_the_folders_of_the_calculations_are_listed_and_copied(tmp_path):
     """0.354.0 (azimuth/headless_files.py): the newest first, filtered; copied without writing over a file."""
     import shutil

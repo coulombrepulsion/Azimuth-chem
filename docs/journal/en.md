@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.356.2 — 7 December 2026
+
+### Spectrum
+
+- ### 0.356.2 — An analysis never vanishes silently
+
+If the MCP server restarts in the middle of an ESP or NCI, the job no longer disappears: the new process knows how it ended, and if it was cut off it says so and offers to start it again. Waiting is shorter so the connection does not drop.
+
 ## 0.356.1 — 7 December 2026
 
 ### Spectrum

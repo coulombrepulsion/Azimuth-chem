@@ -153,7 +153,7 @@ TOOLS = [
              'required': ['program', 'molecule']}},
          'cores': {'type': 'integer', 'default': 7}, 'resume': {'type': 'string'}}}},
     {'name': 'azimuth_wait', 'description': 'Wait until a job (a calculation, a queue, the tests, QTAIM, a server) no '
-                                            'longer runs — at most `seconds` (default 170, at most 600); answers its '
+                                            'longer runs — at most `seconds` (default 120, at most 150 — a longer call is cut by the bridge); answers its '
                                             'status with waited and timed_out. Call it again when timed_out.',
      'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'seconds': {'type': 'integer'}},
                      'required': ['job']}},
@@ -237,7 +237,7 @@ TOOLS = [
                                                     'the surface ρ = 0.001 by Multiwfn — the statistics and a picture. '
                                                     '"spectrum": IR, Raman, UV-Vis or NMR (kind) of an output — PNG '
                                                     'and the lines (width: cm⁻¹ or eV). Answers when done within '
-                                                    '`seconds` (default 150), else a job for azimuth_wait.',
+                                                    '`seconds` (default 120), else a job for azimuth_wait.',
      'inputSchema': {'type': 'object', 'properties': {
          'path': {'type': 'string'},
          'action': {'type': 'string', 'enum': ['surface', 'plane', 'graph', 'nci', 'esp', 'spectrum']},
@@ -527,8 +527,8 @@ class Server:
             call = hw.spectrum, dict(common, kind=args.get('kind') or 'ir', **pick('width'))
         else:
             raise ValueError('action: surface, plane, graph, nci, esp or spectrum')
-        started = self.jobs.start_task(f'{action}', call[0], call[1])
-        found = self.jobs.wait(started['job'], int(args.get('seconds') or 150))
+        started = self.jobs.start_task(f'{action}', call[0], call[1], request={'tool': name, 'arguments': args})
+        found = self.jobs.wait(started['job'], int(args.get('seconds') or 120))
         if found['state'] == 'failed':
             raise ValueError(found['error'])
         return found

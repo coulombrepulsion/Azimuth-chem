@@ -11,7 +11,8 @@ tools/azimuth_mcp.py without polling by sleep and without losing a job when the 
        ('queue'): the status lists every position (waiting | running | done | failed | stopped | cancelled) with the
        job of the calculation; stop stops the running one and cancels the rest.
     2. wait(id, seconds) blocks until the job (a calculation, a queue, the tests, QTAIM, a server) is no longer
-       running, at most WAIT_LIMIT seconds (the clients of MCP give a call a few minutes), polling every POLL seconds;
+       running, at most WAIT_LIMIT seconds, polling every POLL seconds (0.356.2: 150 — the bridge to the Mac closes a
+       call of about 2.5–3 minutes with «Connection closed»; 600 cut the waits of 2026-12-07);
        it answers the status, with 'waited' and 'timed_out'.
     3. The journal (JOURNAL beside the folder of the calculations, one JSON line per event) keeps the calculations and
        the queues started here: their id, program, folder, output, settings, the process id. A new server reads it:
@@ -19,13 +20,19 @@ tools/azimuth_mcp.py without polling by sleep and without losing a job when the 
        failed by its output; a queue of an earlier process shows its positions, and resume_queue goes on with those
        never started after the one still running ends. Only Jobs given a journal write one (the tests do not touch
        the user's folder).
+    4. (0.356.2) The tasks (start_task: the analyses of the wavefunction) go into the journal too — the start with the
+       request of the client and the server process, the end with the result or the reason. A task of an earlier
+       process is a job again ('restored_task'): done or failed as its end says; running while that server process
+       lives (another session of the client has its own); else 'lost' — the process ended before the task (the
+       owner, 2026-12-07: the ESP of 15-crown-5 vanished twice as «jobs: none» — the bridge to the Mac restarted the
+       server), with the request to start it again. Never a silent «no job».
 §3 INTERFACE
     JOURNAL_NAME; journal_path() -> Path; QueueJobs (a mixin of headless.Jobs): start_queue(items, cores=QUEUE_CORES,
     root=None, configured=None, after=None) (after(index, child job) when a position ended), start_task(name,
-    function, kwargs) — a function in a thread as a job (0.356.0), resume_queue(ident), wait(ident, seconds=None), _journal_write(entry),
+    function, kwargs, request=None) — a function in a thread as a job (0.356.0; journalled 0.356.2), resume_queue(ident), wait(ident, seconds=None), _journal_write(entry),
     _journal_restore().
 §7 TESTS tests/core/test_headless.py::test_a_queue_runs_one_after_another_and_is_waited_for,
-    ::test_the_jobs_of_an_earlier_server_are_restored.
+    ::test_the_jobs_of_an_earlier_server_are_restored, ::test_a_task_of_an_earlier_server_is_done_or_lost.
 """
 
 import json
@@ -35,11 +42,13 @@ import time
 from pathlib import Path
 
 QUEUE_CORES = 7
-WAIT_LIMIT = 600
-WAIT_DEFAULT = 170
+WAIT_LIMIT = 150
+WAIT_DEFAULT = 120
 POLL = 2.0
 JOURNAL_NAME = 'mcp-jobs.jsonl'
 KEEP = 300  # the last entries read back
+LOST = ('процесс сервера Азимута закончился раньше задания (перезапуск MCP-сервера или обрыв моста до компьютера); '
+        'результата нет — запустите заново с тем же запросом (retry)')
 RUNNING = ('running', 'queued', 'waiting', 'sending', 'new', 'offline')  # a job not yet ended (a server: all but done)
 
 
@@ -47,6 +56,11 @@ def journal_path():
     from modules.sextant import runner
 
     return runner.default_jobs_root().parent / JOURNAL_NAME
+
+
+def _task_end(record):
+    return {'state': record.get('state'), 'result': record.get('result'), 'error': record.get('error'),
+            'finished': record.get('finished')}
 
 
 def _alive(pid):
@@ -108,6 +122,13 @@ class QueueJobs:
                                     'cores': record.get('cores') or QUEUE_CORES, 'root': record.get('root'),
                                     'started': record.get('started') or time.time(), 'children': {}}
                 restored += 1
+            elif record.get('event') == 'task':
+                self.jobs[ident] = {'kind': 'restored_task', 'name': record.get('name'), 'request': record.get('request'),
+                                    'server_pid': record.get('server_pid'),
+                                    'started': record.get('started') or time.time()}
+                restored += 1
+            elif record.get('event') == 'task_end' and ident in self.jobs:
+                self.jobs[ident].update(_task_end(record))
             elif record.get('event') == 'position' and ident in self.jobs:
                 self.jobs[ident].setdefault('children', {})[int(record['index'])] = record.get('child')
         numbers = [int(k.split('-')[0][1:]) for k in self.jobs if k[:1].isalpha() and k.split('-')[0][1:].isdigit()]
@@ -253,12 +274,15 @@ class QueueJobs:
         return {'job': ident, 'stopping': True}
 
     # -- a task of this process (a picture, a map, an analysis of Multiwfn) --------------------------------------------
-    def start_task(self, name, function, kwargs=None):
+    def start_task(self, name, function, kwargs=None, request=None):
         """function(**kwargs) in a thread of its own — a job 'task': running, then done with its result or failed
-        with the reason (0.356.0: the analyses of the wavefunction of tools/azimuth_mcp.py)."""
+        with the reason (0.356.0: the analyses of the wavefunction of tools/azimuth_mcp.py); the start and the end in
+        the journal, request — what the client asked, to start it again (rule 4)."""
         ident = self._id('wavefunction')
         entry = {'kind': 'task', 'name': name, 'started': time.time(), 'state': 'running'}
         self.jobs[ident] = entry
+        self._journal_write({'event': 'task', 'job': ident, 'name': name, 'request': request,
+                             'started': entry['started'], 'server_pid': os.getpid()})
 
         def run():
             try:
@@ -268,6 +292,9 @@ class QueueJobs:
                 entry['error'] = f'{type(exc).__name__}: {exc}'
                 entry['state'] = 'failed'
             entry['finished'] = time.time()
+            self._journal_write({'event': 'task_end', 'job': ident, 'state': entry['state'],
+                                 'result': entry.get('result'), 'error': entry.get('error'),
+                                 'finished': entry['finished']})
 
         threading.Thread(target=run, name=f'azimuth-task-{ident}', daemon=True).start()
         return {'job': ident, 'task': name}
@@ -280,6 +307,32 @@ class QueueJobs:
         elif entry['state'] == 'failed':
             out['error'] = entry['error']
         return out
+
+    def _restored_task_status(self, ident, entry):
+        """A task of an earlier process (rule 4): its end from the journal, read again while it has none."""
+        if entry.get('state') is None and self.journal is not None:
+            try:
+                lines = Path(self.journal).read_text(encoding='utf-8', errors='replace').splitlines()[-KEEP:]
+            except OSError:
+                lines = []
+            for line in reversed(lines):
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    continue
+                if record.get('event') == 'task_end' and record.get('job') == ident:
+                    entry.update(_task_end(record))
+                    break
+        out = {'job': ident, 'task': entry['name'], 'restored': True,
+               'seconds': round((entry.get('finished') or time.time()) - entry['started'])}
+        if entry.get('state') == 'done':
+            return dict(out, state='done', result=entry.get('result'))
+        if entry.get('state') == 'failed':
+            return dict(out, state='failed', error=entry.get('error'))
+        pid = entry.get('server_pid')
+        if pid and int(pid) != os.getpid() and _alive(pid):
+            return dict(out, state='running', note=f'идёт в другом процессе сервера (pid {pid}); его конец — в журнале')
+        return dict(out, state='lost', error=LOST, retry=entry.get('request'))
 
     # -- waiting -----------------------------------------------------------------------------------------------------
     def wait(self, ident, seconds=None, clock=time.monotonic, sleep=time.sleep):
