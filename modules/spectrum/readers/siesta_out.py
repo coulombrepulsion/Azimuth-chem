@@ -13,7 +13,8 @@ from modules.spectrum.readers.pyscf_out import MARK, read_pyscf
 
 
 def is_siesta(text):
-    return MARK + '{"kind": "start", "program": "SIESTA"' in text[:200000]
+    head = text[:200000]  # a crystal job of SIESTA (its start has «task», no «method») — readers/gpaw_crystal (0.369.0)
+    return MARK + '{"kind": "start", "program": "SIESTA"' in head and '"method": ' in head
 
 
 def read_siesta(text):

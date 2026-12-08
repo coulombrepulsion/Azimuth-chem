@@ -284,6 +284,18 @@ class ProjectRows:
             return 0
         self.unfolded_conformers().add(root)
         self.folded_conformers().discard(root)
+        # the molecule shown has the geometry of the lowest conformer now — as one change of its tab, undone by Ctrl+Z
+        document = self.document() if hasattr(self, 'document') else None
+        if (document is not None and getattr(document, 'research_molecule_id', None) == root
+                and hasattr(self, 'model_menu_tool')):
+            from dataclasses import replace as _replace
+
+            shown = getattr(self, 'molecule', None)
+            lowest = found[0][0]
+            if shown is not None and len(shown.atoms) == len(lowest.atoms):
+                lowest = _replace(lowest, title=shown.title, bonds=shown.bonds)
+            self.model_menu_tool.edit_structure(lowest, tr('Молекула — в геометрии нижнего конформера.'))
+            self.save_research_project()
         self.refresh_project_navigation()
         self.notify(tr('Конформеры ({}) — в проекте под «{}»: разверните ▸, чтобы выбрать, какие считать.').format(
             len(added), name), 9000)

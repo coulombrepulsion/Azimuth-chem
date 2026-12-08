@@ -2,6 +2,7 @@
 
 from tests.gui_support import *  # noqa: F401,F403 — the fixtures app, window and the helpers
 from tests.fake_programs import program_script
+from azimuth.core import ETHANE_START  # noqa: E402 — the ethane of the tests of fragments
 
 
 def test_mouse_places_atom_at_clicked_position(window, app):
@@ -274,7 +275,7 @@ def test_mode_specific_controls(window, app):
 
 def test_right_click_on_bond_sets_its_order(window, app):
     show_model(window, app)
-    window.load_molecule(read_xyz(EXAMPLES['Этан · C₂H₆ · перемещение фрагмента']))
+    window.load_molecule(read_xyz(ETHANE_START))
     a, b = 0, 1
     menu = window.model_menu_tool.bond_menu(a, b)
     assert [x.text() for x in menu.actions() if not x.isSeparator()] == [
@@ -959,7 +960,7 @@ def test_constraints_and_zmatrix(window, app):
 
 def test_selection_tools(window, app):
     show_model(window, app)
-    window.load_molecule(read_xyz(EXAMPLES['Этан · C₂H₆ · перемещение фрагмента']))
+    window.load_molecule(read_xyz(ETHANE_START))
     app.processEvents()
     v = window.viewer
     pts = [p for p, _ in v.projected()]

@@ -519,6 +519,10 @@ def set_conformers(project, ident, found):
     [(molecule, energy | None, delta | None, share | None)], the lowest first. Those of an earlier search that were not
     calculated are replaced; those with calculations stay (their results are kept). The new ones stand after the
     molecule and its conformers kept, with its settings, charges and kind; they are in the batch (no tick taken off).
+    The molecule itself (0.368.1, the owner: «Имеет ли смысл оставлять изначальную?» — «Да, сделай») takes the
+    geometry of the lowest conformer found — the one drawn kept as 'drawn_structure'; a molecule with conformers is
+    their folder and not in a queue itself (project_menus.selected_project_molecules): its conformers are calculated,
+    not the start once more.
     Returns the new entries."""
     root = conformer_root(project, ident)
     parent = project.entry(root)
@@ -541,6 +545,10 @@ def set_conformers(project, ident, found):
         added.append(entry)
     place = max(k for k, e in enumerate(project.molecules) if e['id'] == root or e.get('conformer_of') == root) + 1
     project.molecules[place:place] = added
+    if found:
+        lowest = found[0][0]
+        parent.setdefault('drawn_structure', parent['structure'])
+        parent['structure'] = project.structure(replace(lowest, title=parent['name']), calc)
     return added
 
 

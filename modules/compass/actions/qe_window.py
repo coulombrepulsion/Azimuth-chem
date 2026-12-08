@@ -92,18 +92,19 @@ class QePanel(QWidget):
     show_rows = _controls.show_rows
 
     def set_program(self, kind):
-        """'qe', 'cp2k' or 'gpaw' (0.368.0) — its tasks, its rows, its input."""
-        from modules.sextant import cp2k_inputs, gpaw_crystal, qe_inputs
+        """'qe', 'cp2k', 'gpaw' (0.368.0) or 'siesta' (0.369.0) — its tasks, its rows, its input."""
+        from modules.compass.actions.qe_common import SCRIPTED, scripted
+        from modules.sextant import cp2k_inputs, qe_inputs
 
         if self.job is not None and self.job.running:
             return False
-        kind = kind if kind in ('cp2k', 'gpaw') and self.program_box.findData(kind) >= 0 else 'qe'
+        kind = kind if kind in ('cp2k', *SCRIPTED) and self.program_box.findData(kind) >= 0 else 'qe'
         self.program = kind
         self.program_box.blockSignals(True)
         self.program_box.setCurrentIndex(self.program_box.findData(kind))
         self.program_box.blockSignals(False)
         chosen = self.task.currentData()
-        tasks = (tuple(cp2k_inputs.TASKS) if kind == 'cp2k' else tuple(gpaw_crystal.TASKS) if kind == 'gpaw'
+        tasks = (tuple(cp2k_inputs.TASKS) if kind == 'cp2k' else tuple(scripted(kind).TASKS) if kind in SCRIPTED
                  else qe_inputs.ALL_TASKS)
         self.task.blockSignals(True)
         self.task.clear()
@@ -426,7 +427,7 @@ class QePanel(QWidget):
         other = next((r.get('program', 'qe') for r in reversed(every)
                       if r.get('program', 'qe') != self.program and (manifest.parent / str(r.get('folder', ''))).is_dir()),
                      None)
-        if choose_program and not runs and other in ('qe', 'cp2k', 'gpaw') and not getattr(self, '_choosing_program', False):
+        if choose_program and not runs and other in ('qe', 'cp2k', 'gpaw', 'siesta') and not getattr(self, '_choosing_program', False):
             self._choosing_program = True
             try:
                 self.set_program(other)  # it shows that run (show_last_run again)
@@ -442,7 +443,7 @@ class QePanel(QWidget):
             if not output.is_file():
                 continue
             text = output.read_text(encoding='utf-8', errors='replace')
-            if self.program == 'gpaw':
+            if self.program in ('gpaw', 'siesta'):
                 from modules.spectrum.readers import gpaw_crystal
 
                 result = gpaw_crystal.read(text)

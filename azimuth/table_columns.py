@@ -8,8 +8,8 @@
     purpose: the column «№» of the molecules of a project, as wide as its widest number with its tick).
 §2 ALGORITHM
     ColumnSizer — an event filter of QApplication: at the Show of a horizontal QHeaderView not seen before, its own
-    modes are remembered and the sizes they laid out kept; the sections become Interactive, the last one Fixed
-    and given the rest of the width by squeeze (0.368.0; Qt's stretch of the last section before). Until the user drags a section, a change of the content (rows inserted, model reset,
+    modes are remembered and the sizes they laid out kept; the sections become Interactive, the last one
+    given the rest of the width by squeeze (0.368.0; Qt's stretch of the last section before). Until the user drags a section, a change of the content (rows inserted, model reset,
     layout changed) fits the columns that were ResizeToContents again and the last one keeps the rest. A drag (a
     sectionResized while the mouse button is down on the header) stops that for this table and saves the widths
     under its key — the class of its window, its object name and the labels of its columns — in the settings
@@ -19,9 +19,10 @@
     панели при смещении столбцов … Чтоб таблица не могла быть уже панели, но и шире тоже»): the last column stretches
     to the edge, no horizontal scroll bar; a column widened takes its room from the columns to its right (the nearest
     first, down to MIN_WIDTH), then from those to its left, and is held back when there is no more; a narrower panel
-    narrows the columns in proportion (squeeze). The right edge of the last column is not to be dragged (Fixed: its
-    border jerked against the stretch — the owner, 0.368.0: «убрать возможность захвата границ таблицы, только внутри
-    таблицы между столбцами»); the borders between the columns are.
+    narrows the columns in proportion (squeeze). The right edge of the last column is not to be dragged (the owner,
+    0.368.0: «убрать возможность захвата границ таблицы, только внутри таблицы между столбцами»): a press there is not
+    let through to the header (at_the_edge, 0.368.1 — a Fixed last column of 0.368.0 missed tables whose columns were
+    hidden or Interactive); the borders between the columns are. Interactive tables are as wide as their panel too.
 §4 SPECIFICATION install(app); ColumnSizer.adopt(header) (for a header shown before install); key(header) -> str;
     MIN_WIDTH; _Table.squeeze(keep=None).
 §7 TESTS tests/gui/test_table_columns.py.
@@ -30,7 +31,7 @@
 import hashlib
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
-from PySide6.QtWidgets import QApplication, QHeaderView
+from PySide6.QtWidgets import QAbstractItemView, QApplication, QHeaderView
 
 ADOPTED = 'azimuthColumnsAdopted'
 GROUP = 'columns'
@@ -57,6 +58,8 @@ def key(header):
 class _Table(QObject):
     """The state of one header: its modes of before, whether the user sized it, its model watched."""
 
+    EDGE = 6  # px about the right edge of the last column where a press is not taken (no handle there)
+
     def __init__(self, header, modes):
         super().__init__(header)
         self.header, self.modes, self.user, self.pressed = header, modes, False, False
@@ -80,11 +83,27 @@ class _Table(QObject):
                        model.dataChanged):
             signal.connect(self.changed)
 
+    def at_the_edge(self, event):
+        """The mouse at the right edge of the last shown column — the edge of the table, not a border between two."""
+        header = self.header
+        shown = [c for c in range(header.count()) if not header.isSectionHidden(c)]
+        if not shown or not hasattr(event, 'position'):
+            return False
+        edge = header.sectionViewportPosition(shown[-1]) + header.sectionSize(shown[-1])
+        return abs(event.position().x() - edge) <= self.EDGE
+
     def eventFilter(self, watched, event):
         kind = event.type()
         if kind == QEvent.Type.Resize and watched is not self.header.viewport():
             QTimer.singleShot(0, self.squeeze)
             return False
+        if watched is self.header.viewport() and kind in (
+                QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick, QEvent.Type.MouseMove) \
+                and not self.pressed and self.at_the_edge(event):
+            # the right edge of the table is not dragged (0.368.1, the owner: «правая граница таблицы все еще не
+            # зафиксирована»): no press, no double click, no cursor of a border there
+            self.header.unsetCursor()
+            return True
         if kind == QEvent.Type.MouseButtonPress:
             self.pressed = True
         elif kind == QEvent.Type.MouseButtonRelease:
@@ -119,7 +138,7 @@ class _Table(QObject):
         others = shown[:-1]
         sizes = {c: header.sectionSize(c) for c in others}
         over = sum(sizes.values()) + MIN_WIDTH - room
-        free = [c for c in others if c >= len(self.modes) or self.modes[c] != QHeaderView.ResizeMode.Fixed]
+        free = [c for c in others if header.sectionResizeMode(c) != QHeaderView.ResizeMode.Fixed]
         self.busy = True
         try:
             if over > 0:
@@ -183,9 +202,16 @@ class ColumnSizer(QObject):
         if header.orientation() != Qt.Orientation.Horizontal or header.count() == 0:
             return
         modes = [header.sectionResizeMode(c) for c in range(header.count())]
-        if not any(mode in FREE for mode in modes):
-            return  # Interactive and Fixed tables are as their authors made them (or adopted already)
         old = header.property('azimuthColumnsTable')
+        if not any(mode in FREE for mode in modes):
+            # Interactive and Fixed tables keep their modes and their own widths, but are as wide as their panel too
+            # (0.368.1: the molecules of a project were narrower than it after a drag)
+            if old is None and isinstance(header.parent(), QAbstractItemView):
+                header.setStretchLastSection(False)
+                table = _Table(header, modes)
+                header.setProperty('azimuthColumnsTable', table)
+                QTimer.singleShot(0, table.squeeze)
+            return
         if header.property(ADOPTED) and old is not None:  # its code set Stretch again (a refill): sizeable again
             old.modes = modes
             for column, mode in enumerate(modes):
@@ -193,7 +219,6 @@ class ColumnSizer(QObject):
                     size = header.sectionSize(column)
                     header.setSectionResizeMode(column, QHeaderView.ResizeMode.Interactive)
                     header.resizeSection(column, size)
-            _hold_the_edge(header)
             return
         header.setProperty(ADOPTED, True)
         sizes = [header.sectionSize(c) for c in range(header.count())]
@@ -202,7 +227,6 @@ class ColumnSizer(QObject):
                 header.setSectionResizeMode(column, QHeaderView.ResizeMode.Interactive)
                 header.resizeSection(column, max(sizes[column], header.minimumSectionSize()))
         header.setStretchLastSection(False)  # the last column sized by squeeze (rule 3): Qt's stretch let it overflow
-        _hold_the_edge(header)
         table = _Table(header, modes)
         header.setProperty('azimuthColumnsTable', table)
         saved = _saved(header)
@@ -212,13 +236,6 @@ class ColumnSizer(QObject):
                     header.resizeSection(column, size)
             table.user = True
         QTimer.singleShot(0, table.squeeze)
-
-
-def _hold_the_edge(header):
-    """The last shown column Fixed: no handle at the right edge of the table (squeeze gives it the rest of the width)."""
-    shown = [c for c in range(header.count()) if not header.isSectionHidden(c)]
-    if shown:
-        header.setSectionResizeMode(shown[-1], QHeaderView.ResizeMode.Fixed)
 
 
 def _saved(header):

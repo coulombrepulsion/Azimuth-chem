@@ -411,22 +411,10 @@ class SchemeWindow(QDialog):
         self.fit_screen()
 
     def fit_screen(self):
-        """The window inside the free part of its screen (without the Dock and the menu bar), 24 px from its edges."""
-        screen = self.screen()
-        if screen is None:
-            return
-        room = screen.availableGeometry().adjusted(24, 24, -24, -24)
-        frame = self.frameGeometry()
-        extra_w, extra_h = frame.width() - self.width(), frame.height() - self.height()
-        width = max(self.minimumSizeHint().width(), min(self.width(), room.width() - extra_w))
-        height = max(self.minimumSizeHint().height(), min(self.height(), room.height() - extra_h))
-        if (width, height) != (self.width(), self.height()):
-            self.resize(width, height)
-        frame = self.frameGeometry()
-        x = min(max(frame.x(), room.left()), max(room.left(), room.right() - frame.width()))
-        y = min(max(frame.y(), room.top()), max(room.top(), room.bottom() - frame.height()))
-        if (x, y) != (frame.x(), frame.y()):
-            self.move(x, y)
+        """The window inside the free part of its screen (azimuth.ui.fit_to_screen)."""
+        from azimuth.ui import fit_to_screen
+
+        return fit_to_screen(self)
 
     @property
     def scheme(self):

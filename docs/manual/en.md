@@ -71,6 +71,7 @@ Table: Calculation programs
 | Quantum ESPRESSO | Crystal calculations | Runs checked (macOS, Linux, a server); lattice parameters, gaps and magnetic moments compared with the literature on six crystals (Si, MgO, SrTiO₃, TiO₂, graphene, NiO) |
 | CP2K | Crystal calculations | Runs checked (macOS, Linux, Windows, a server); the numbers are not compared with the literature – marked «not checked» |
 | GPAW (crystal) | Crystal calculations (0.368.0) | Run checked (macOS, Linux); the lattice parameter of Si (5.47 Å) and the gaps of Si, NaCl as those of PBE in the literature; marked «not checked» |
+| SIESTA (crystal) | Crystal calculations (0.369.0) | Run checked (Linux); the lattice parameter of Si 5.48 Å and the gap 0.60 eV (PBE/DZP), the gap of NaCl 5.15 eV; marked «not checked» |
 | CRYSTAL | Input file and reading the result (no run) | Not checked |
 | Q-Chem, Firefly | Reading the result only | – |
 | OpenMolcas, Dalton, CFOUR | Reading the result only (0.364.0): energies, optimization, frequencies and IR, correlated energies; for Dalton excited states | Compared with cclib (OpenMolcas, Dalton) |
@@ -898,13 +899,13 @@ A periodic calculation of a crystal is set up in Sextant: the «To the crystal c
 
 Table: Programs for periodic calculations
 
-| | Quantum ESPRESSO | CP2K | GPAW |
-|---|---|---|---|
-| Basis | Plane waves, SSSP efficiency pseudopotentials | MOLOPT Gaussian basis sets and plane waves for the density, Γ point | PAW and plane waves (the gpaw-data datasets) |
-| Good for | Small cells, solids | Big cells (from ~10 Å), molecular crystals | Small cells on this computer (macOS, Linux) |
-| Tasks | Energy, atom optimization, optimization with the cell, band structure, density of states, frequencies at Γ, phonon branches and density of states | Energy, atom optimization, optimization with the cell, frequencies at Γ | Energy, optimization of the atoms, optimization with the cell |
-| Methods | PBE, PBEsol, LDA, vdW-DF2, rev-vdW-DF2, vdW-DF-cx, rVV10, PBE0, HSE06 | PBE, PBEsol, revPBE, BLYP, GFN1-xTB | PBE, LDA |
-| Where to run | This computer (macOS, Linux) or a server | This computer or a server | This computer (macOS, Linux) |
+| | Quantum ESPRESSO | CP2K | GPAW | SIESTA |
+|---|---|---|---|---|
+| Basis | Plane waves, SSSP efficiency pseudopotentials | MOLOPT Gaussian basis sets and plane waves for the density, Γ point | PAW and plane waves (the gpaw-data datasets) | PseudoDojo pseudopotentials and numerical atomic orbitals DZP |
+| Good for | Small cells, solids | Big cells (from ~10 Å), molecular crystals | Small cells on this computer (macOS, Linux) | Small cells on this computer (macOS, Linux); fast for insulators |
+| Tasks | Energy, atom optimization, optimization with the cell, band structure, density of states, frequencies at Γ, phonon branches and density of states | Energy, atom optimization, optimization with the cell, frequencies at Γ | Energy, optimization of the atoms, optimization with the cell | Energy, optimization of the atoms, optimization with the cell |
+| Methods | PBE, PBEsol, LDA, vdW-DF2, rev-vdW-DF2, vdW-DF-cx, rVV10, PBE0, HSE06 | PBE, PBEsol, revPBE, BLYP, GFN1-xTB | PBE, LDA | PBE |
+| Where to run | This computer (macOS, Linux) or a server | This computer or a server | This computer (macOS, Linux) | This computer (macOS, Linux) |
 
 **Features of the methods.**
 
@@ -915,6 +916,7 @@ Table: Programs for periodic calculations
 - CP2K basis sets: DZVP-MOLOPT-SR – for all elements and for solids; the full DZVP, TZVP and TZV2P exist only for H, C, N, O, F, Si, P, S, Cl.
 - The density grid of CP2K (CUTOFF) is proposed by the elements of the crystal (0.240.0): 400 Ry for Si, 450 Ry for C, H, O, 950 Ry with Na and 1250 Ry with Mg – these two keep the 2s and 2p shells in the valence, and on a coarse grid the energy of the cell changes with its size more than the lattice itself costs: an optimization of the cell wanders. A number typed by hand is kept. To check the grid for your crystal, compute «Energy» with CUTOFF one and a half times larger.
 - GPAW (0.368.0) computes a crystal in plane waves with PAW datasets: the cut-off comes from the ecutwfc row (Ry converted to eV; «auto» – 500 eV), the k-points from the spacing of the grid, as in Quantum ESPRESSO; it optimizes the whole cell (FrechetCellFilter of ASE). It is there on macOS and Linux; there is no build for Windows, and GPAW is not run on a server yet.
+- SIESTA (0.369.0) computes a crystal in DZP atomic orbitals with the PseudoDojo pseudopotentials (those of the molecules), PBE; the density mesh is 300 Ry, the k-points come from the spacing of the grid (Monkhorst–Pack). The optimization is SIESTA's own Broyden, with the cell MD.VariableCell; the pressure is given for an «Energy» too. The rows of the cut-off and of the functional are hidden for SIESTA. It is there on macOS and Linux; SIESTA is not run on a server yet.
 
 **Electronic state** («Additional settings… → Electronic state»):
 

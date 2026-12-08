@@ -159,6 +159,19 @@ class _Follower(QObject):
         return False
 
 
+class _HeightWatch(QObject):
+    """A text changed or a width changed — the heights of the areas of JobWindow are set again (once, later)."""
+
+    def __init__(self, timer):
+        super().__init__(timer)
+        self.timer = timer
+
+    def eventFilter(self, watched, event):
+        if event.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize):
+            self.timer.start()
+        return False
+
+
 class JobWindow(QWidget):
     """In the style of the program — a card on the background of the sections: the title, the task and the
     method, a thin progress bar, the stages passed («✓ Самосогласованное поле сошлось · 0:04»), the status, the end
@@ -262,6 +275,14 @@ class JobWindow(QWidget):
         # the list takes the height that is left in the panel (it was held at up to QUEUE_HEIGHT px, more than the panel
         # had under the stages — its bottom went below the card); at least QUEUE_MIN_LINES lines, the rest scrolls
         column.addWidget(self.queue_scroll, 1000)
+        column.addStretch(1)  # what neither needs (both no taller than their text — _balance) stays below them
+        # each area as high as its text and no higher (0.368.1, the owner: «после расчета вроде много места еще, а все
+        # равно какая-то прокрутка»): the list of 3 lines took all the height by its stretch, the status scrolled in two
+        self._balancer = QTimer(self, singleShot=True, interval=0)
+        self._balancer.timeout.connect(self._balance)
+        self._watch_heights = _HeightWatch(self._balancer)
+        for item in (self.info, self.queue, self.info_scroll.viewport(), self.queue_scroll.viewport()):
+            item.installEventFilter(self._watch_heights)
         # no stretch under them: it took half of the free height from the stages (stretch 1 each), and «Ход расчёта»
         # scrolled with room left below (the owner, 2026-11-24). No copy of the output here — «Вывод программы» opens it
         body.addLayout(column, 1)
@@ -558,8 +579,26 @@ class JobWindow(QWidget):
         wide and cut the stages and the button of the doctor under it (EYE_CHECK §3, 2026-11-29)."""
         return DOCKED_PICTURE if self.width() >= self.NARROW else PICTURE
 
+    def _balance(self):
+        """The status area and the list of a queue no higher than their text: the room they do not need is left below,
+        and a scroll bar comes only when the card is too low for both."""
+        try:
+            width = self.info_scroll.viewport().width()
+            layout = self.info.layout()
+            need = layout.heightForWidth(width) if layout.hasHeightForWidth() else layout.sizeHint().height()
+            self.info_scroll.setMaximumHeight(max(need, self.info.minimumSizeHint().height(), 1) + 2)
+            if self.queue.text():
+                lines = self.queue.heightForWidth(self.queue_scroll.viewport().width())
+                self.queue_scroll.setMaximumHeight(max(lines, self.queue.sizeHint().height()) + 2)
+            else:
+                self.queue_scroll.setMaximumHeight(16777215)
+        except RuntimeError:  # deleted
+            pass
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        if hasattr(self, '_balancer'):
+            self._balancer.start()
         if getattr(self, 'docked', False):
             self.set_picture_size(self.docked_picture())
         if getattr(self, '_queue_follow', False):

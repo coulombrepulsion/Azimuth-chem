@@ -9,7 +9,7 @@ from datetime import datetime
 import os
 from pathlib import Path
 from azimuth.i18n import tr
-from modules.compass.actions.qe_common import HEADER
+from modules.compass.actions.qe_common import HEADER, OUTPUTS, PROGRAM_NAMES, SCRIPTED, script_of, script_program, scripted
 
 
 def steps(self, pseudo_dir=None):
@@ -19,12 +19,10 @@ def steps(self, pseudo_dir=None):
     root = self.root()
     if self.crystal is None:
         raise ValueError(tr('Нет кристалла: откройте файл CIF в «Компас · Кристалл».'))
-    if self.program == 'gpaw':  # one script, the PAW datasets of GPAW itself (0.368.0)
-        from modules.sextant import gpaw_crystal
-
+    if self.program in SCRIPTED:  # one script: GPAW (0.368.0), SIESTA (0.369.0)
         crystal, _ = self.computed()
-        return [(gpaw_crystal.INPUT, 'gpaw', gpaw_crystal.gpaw_script(crystal, self.task.currentData(), self.options(),
-                                                                      self.spacing.value()))]
+        return [(scripted(self.program).INPUT, self.program,
+                 script_of(self.program, crystal, self.task.currentData(), self.options(), self.spacing.value()))]
     if self.program == 'cp2k':  # one input, the basis sets and the potentials of CP2K itself
         from modules.sextant import cp2k_inputs
 
@@ -83,8 +81,8 @@ def run_steps(self):
     if len(parts) == 1:
         if self.program == 'cp2k':
             return [('azimuth.inp', 'cp2k', text.rstrip('\n') + '\n')]
-        if self.program == 'gpaw':
-            return [('azimuth.py', 'gpaw', text.rstrip('\n') + '\n')]
+        if self.program in SCRIPTED:
+            return [('azimuth.py', self.program, text.rstrip('\n') + '\n')]
         return [('pw.in', 'pw.x', text.rstrip('\n') + '\n')]
     return [(parts[k], parts[k + 1], parts[k + 2].strip('\n') + '\n') for k in range(1, len(parts) - 2, 3)]
 
@@ -104,15 +102,14 @@ def refresh(self):
         self._filling = False
     if ready and not (self.job and self.job.running) and self.on_server():
         self.status.setText(tr('Готово к отправке на сервер {} (очередь SLURM).').format(self.server_profile().title()))
-    elif ready and not (self.job and self.job.running) and self.program == 'gpaw':
-        from modules.sextant import install_tools
-
-        program = install_tools.gpaw_program(self.root())
+    elif ready and not (self.job and self.job.running) and self.program in SCRIPTED:
+        program = script_program(self.program, self.root())
+        name = PROGRAM_NAMES[self.program]
         if program is None:
-            self.status.setText(tr('GPAW не найден: «Расчёт → Установить программы для расчёта…» → GPAW.'))
+            self.status.setText(tr('{0} не найден: «Расчёт → Установить программы для расчёта…» → {0}.').format(name))
             ready = False
         else:
-            self.status.setText(tr('GPAW найден — готово к запуску'))
+            self.status.setText(tr('{} найден — готово к запуску').format(name))
             self.status.setToolTip(str(program))
     elif ready and not (self.job and self.job.running) and self.program == 'cp2k':
         from modules.sextant import install_tools
@@ -152,8 +149,8 @@ def start(self):
     if not self.input_edited and not self.ask_magnetism():
         return None
     cp2k = self.program == 'cp2k'
-    gpaw = self.program == 'gpaw'
-    program = (install_tools.cp2k_program(self.root()) if cp2k else install_tools.gpaw_program(self.root()) if gpaw
+    gpaw = self.program in SCRIPTED  # GPAW or SIESTA: a script of Python
+    program = (install_tools.cp2k_program(self.root()) if cp2k else script_program(self.program, self.root()) if gpaw
                else install_tools.qe_program(self.root()))
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
     named = self.batch_name or getattr(self, 'title_text', '') or self.name  # «Название» of Sextant
@@ -173,7 +170,8 @@ def start(self):
         pass
     server = self.on_server()
     if gpaw and server:
-        self.status.setText(tr('GPAW на сервере пока не запускается — считайте на этом компьютере.'))
+        self.status.setText(tr('{} на сервере пока не запускается — считайте на этом компьютере.').format(
+            PROGRAM_NAMES[self.program]))
         return None
     try:
         steps = self.run_steps()
@@ -333,13 +331,14 @@ def _start_cp2k(self, program):
 
 
 def _start_gpaw(self, program):
-    """GPAW (0.368.0): the script by the Python of .tools/gpaw, the processes as OpenMP threads (its build has no
-    MPI)."""
+    """GPAW (0.368.0) and SIESTA (0.369.0): the script by the Python of their own prefix, the processes as OpenMP
+    threads (their builds have no MPI)."""
     from modules.sextant import runner
 
     env = {**os.environ, 'OMP_NUM_THREADS': str(self.processes.value()), 'PYTHONNOUSERSITE': '1',
            'PYTHONUNBUFFERED': '1'}
-    spec = runner.JobSpec('gpaw', self.folder, (str(program), '-u', 'azimuth.py'), self.folder / 'gpaw.out', env)
+    spec = runner.JobSpec(self.program, self.folder, (str(program), '-u', 'azimuth.py'),
+                          self.folder / OUTPUTS[self.program], env)
     try:
         self.job = runner.Job(spec).start()
     except ValueError as exc:
@@ -423,7 +422,7 @@ def progress_parts(self, text, result):
     import re
 
     parts = []
-    if self.program == 'gpaw':  # the steps of the optimization and the last energy (0.368.0)
+    if self.program in SCRIPTED:  # the steps of the optimization and the last energy (0.368.0)
         if result.steps:
             parts.append(tr('шаг оптимизации {}').format(result.steps))
         if result.energies:
@@ -465,7 +464,7 @@ def poll(self):
         return None
     code = self.job.poll()
     text = self.job.text()
-    if self.program == 'gpaw':
+    if self.program in SCRIPTED:
         from modules.spectrum.readers import gpaw_crystal
 
         result = gpaw_crystal.read(text)
@@ -494,7 +493,7 @@ def poll(self):
     if code != 0 and not result.error and result.done:  # a later step failed
         result.error = tr('шаг после scf закончился с кодом {}').format(code)
     if result.error or not result.done or result.energy is None:
-        program = {'cp2k': 'CP2K', 'gpaw': 'GPAW'}.get(self.program, 'pw.x')
+        program = {'cp2k': 'CP2K', 'gpaw': 'GPAW', 'siesta': 'SIESTA'}.get(self.program, 'pw.x')
         why = result.error or (tr('остановлен') if self.job.stopped else tr('{} закончил с кодом {}').format(program, code))
         # the name of the output only — the whole path, a word without spaces, widened the page; the
         # path is in the tooltip (and the folder — the button under the calculation)

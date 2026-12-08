@@ -71,6 +71,7 @@
 | Quantum ESPRESSO | 晶体计算 | 运行已验证（macOS、Linux、服务器）；晶格参数、带隙和磁矩已在六种晶体（Si、MgO、SrTiO₃、TiO₂、石墨烯、NiO）上与文献对照 |
 | CP2K | 晶体计算 | 运行已验证（macOS、Linux、Windows、服务器）；数值尚未与文献对照——标记为“未验证” |
 | GPAW（晶体） | 晶体计算（0.368.0） | 运行已验证（macOS、Linux）；Si 的晶格常数（5.47 Å）以及 Si、NaCl 的带隙与文献中的 PBE 一致；标记为“未验证” |
+| SIESTA（晶体） | 晶体计算（0.369.0） | 运行已验证（Linux）；Si 晶格常数 5.48 Å、带隙 0.60 eV（PBE/DZP），NaCl 带隙 5.15 eV；标记为“未验证” |
 | CRYSTAL | 输入文件和解读结果（不运行） | 未验证 |
 | Q-Chem、Firefly | 仅解读结果 | — |
 | OpenMolcas、Dalton、CFOUR | 仅解读结果（0.364.0）：能量、优化、频率和红外、相关能；Dalton 还包括激发态 | 与 cclib 对照（OpenMolcas、Dalton） |
@@ -899,13 +900,13 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 
 表：周期性计算程序
 
-| | Quantum ESPRESSO | CP2K | GPAW |
-|---|---|---|---|
-| 基组 | 平面波，SSSP efficiency 赝势 | MOLOPT 高斯基组和用于密度的平面波，Γ 点 | PAW 与平面波（gpaw-data 数据集） |
-| 适用于 | 小晶胞，固体 | 大晶胞（约 10 Å 以上），分子晶体 | 本机上的小晶胞（macOS、Linux） |
-| 任务 | 能量、原子优化、含晶胞优化、能带结构、态密度、Γ 点频率、声子色散与态密度 | 能量、原子优化、含晶胞优化、Γ 点频率 | 能量、原子优化、含晶胞优化 |
-| 方法 | PBE、PBEsol、LDA、vdW-DF2、rev-vdW-DF2、vdW-DF-cx、rVV10、PBE0、HSE06 | PBE、PBEsol、revPBE、BLYP、GFN1-xTB | PBE、LDA |
-| 计算位置 | 本机（macOS、Linux）或服务器 | 本机或服务器 | 本机（macOS、Linux） |
+| | Quantum ESPRESSO | CP2K | GPAW | SIESTA |
+|---|---|---|---|---|
+| 基组 | 平面波，SSSP efficiency 赝势 | MOLOPT 高斯基组和用于密度的平面波，Γ 点 | PAW 与平面波（gpaw-data 数据集） | PseudoDojo 赝势与数值原子轨道 DZP |
+| 适用于 | 小晶胞，固体 | 大晶胞（约 10 Å 以上），分子晶体 | 本机上的小晶胞（macOS、Linux） | 本机上的小晶胞（macOS、Linux）；绝缘体计算快 |
+| 任务 | 能量、原子优化、含晶胞优化、能带结构、态密度、Γ 点频率、声子色散与态密度 | 能量、原子优化、含晶胞优化、Γ 点频率 | 能量、原子优化、含晶胞优化 | 能量、原子优化、含晶胞优化 |
+| 方法 | PBE、PBEsol、LDA、vdW-DF2、rev-vdW-DF2、vdW-DF-cx、rVV10、PBE0、HSE06 | PBE、PBEsol、revPBE、BLYP、GFN1-xTB | PBE、LDA | PBE |
+| 计算位置 | 本机（macOS、Linux）或服务器 | 本机或服务器 | 本机（macOS、Linux） | 本机（macOS、Linux） |
 
 **各方法的特点。**
 
@@ -916,6 +917,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 - CP2K 基组：DZVP-MOLOPT-SR——适用于所有元素和固体；完整的 DZVP、TZVP 和 TZV2P 仅适用于 H、C、N、O、F、Si、P、S、Cl。
 - CP2K 的密度网格（CUTOFF）按晶体的元素给出（0.240.0）：Si 为 400 Ry，C、H、O 为 450 Ry，含 Na 为 950 Ry，含 Mg 为 1250 Ry——这两种元素的 2s 和 2p 壳层算作价层，网格过稀时晶胞能量随晶胞大小的变化比晶格本身的贡献还大，晶胞优化会来回游走。手动输入的数值保持不变。要检验自己晶体的网格，可用 1.5 倍的 CUTOFF 计算一次“能量”。
 - GPAW（0.368.0）用 PAW 数据集以平面波计算晶体：截断能取自 ecutwfc 一行（Ry 换算为 eV；“自动”为 500 eV），k 点按网格间距取，与 Quantum ESPRESSO 相同；它优化整个晶胞（ASE 的 FrechetCellFilter）。可在 macOS 和 Linux 上使用；没有 Windows 版本，暂不在服务器上运行。
+- SIESTA（0.369.0）用 DZP 原子轨道和 PseudoDojo 赝势（与分子相同）计算晶体，泛函为 PBE；密度网格 300 Ry，k 点按网格间距取（Monkhorst–Pack）。优化使用 SIESTA 自带的 Broyden，含晶胞时用 MD.VariableCell；“能量”任务也给出压强。对 SIESTA 隐藏截断能和泛函两行。可在 macOS 和 Linux 上使用；暂不在服务器上运行。
 
 **电子态**（“其他设置… → 电子态”）：
 

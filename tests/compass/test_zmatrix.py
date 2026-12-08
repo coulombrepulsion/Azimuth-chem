@@ -17,6 +17,7 @@ from azimuth.core import (
 )
 from modules.compass.chemistry import zmatrix
 from modules.compass.chemistry.formats import from_smiles, read_gaussian_input, read_orca_input
+from azimuth.core import ETHANE_START  # noqa: E402 — the ethane of the tests of fragments
 
 
 def same_shape(a, b):
@@ -32,7 +33,7 @@ def same_shape(a, b):
     [
         read_xyz(EXAMPLES['Вода · H₂O']),
         read_xyz(EXAMPLES['Метан · CH₄']),
-        read_xyz(EXAMPLES['Этан · C₂H₆ · перемещение фрагмента']),
+        read_xyz(ETHANE_START),
     ],
 )
 def test_round_trip(molecule):

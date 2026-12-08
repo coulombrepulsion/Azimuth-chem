@@ -897,8 +897,10 @@ EXAMPLES = {
     'Метан · CH₄': '5\nМетан\nC 0 0 0\nH 0.63 0.63 0.63\nH -0.63 -0.63 0.63\nH -0.63 0.63 -0.63\nH 0.63 -0.63 -0.63',
 }
 
-# Approximate ethane starting geometry for demonstrating rigid fragment edits.
-EXAMPLES['Этан · C₂H₆ · перемещение фрагмента'] = (
+# Ethane, staggered (C–C 1.54 Å): a start for the tests of the moving of a fragment, not in the menu (0.369.0). It was
+# «Этан · C₂H₆ · перемещение фрагмента» of the examples till 0.368.x — the name of the demo showed in the menu (the owner:
+# «А что значит Этан . Перемещение фрагмента?»); the ethane of the menu is that of the library («Алканы»).
+ETHANE_START = (
     '8\nЭтан — учебная начальная геометрия\nC -0.77 0 0\nC 0.77 0 0\nH -1.133 1.028 0\nH -1.133 -0.514 0.890\nH -1.133 -0.514 -0.890\nH 1.133 -1.028 0\nH 1.133 0.514 0.890\nH 1.133 0.514 -0.890'
 )
 

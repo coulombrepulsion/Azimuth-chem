@@ -36,8 +36,7 @@ def test_a_shown_table_gets_columns_the_user_can_size():
     table.show()
     QApplication.processEvents()
     header = table.horizontalHeader()
-    # the last one Fixed (0.368.0): no handle at the right edge of the table, the border between 1 and 2 is dragged
-    assert [header.sectionResizeMode(c) for c in range(3)] == [M.Fixed, M.Interactive, M.Fixed]
+    assert [header.sectionResizeMode(c) for c in range(3)] == [M.Fixed, M.Interactive, M.Interactive]
     assert header.sectionSize(1) > 20 and sum(header.sectionSize(c) for c in range(3)) == table.viewport().width()
     width = header.sectionSize(1)
     for row in range(3):  # new longer content fits the column again while the user has not sized it
@@ -59,7 +58,7 @@ def test_a_table_its_code_stretches_again_is_sizeable_again_and_an_interactive_o
     table.hide()
     table.show()
     QApplication.processEvents()
-    assert header.sectionResizeMode(0) == M.Interactive and header.sectionResizeMode(1) == M.Fixed
+    assert header.sectionResizeMode(0) == M.Interactive
     plain = _table([M.Interactive, M.Interactive])
     plain.show()
     QApplication.processEvents()
@@ -113,4 +112,37 @@ def test_the_columns_are_as_wide_as_the_panel_never_wider_never_narrower():
     QApplication.processEvents()
     QApplication.processEvents()
     assert _sum(header) == room()
+    table.close()
+
+
+def test_an_interactive_table_is_as_wide_as_its_panel_and_its_edge_is_not_taken():
+    # 0.368.1, the owner: «можно почему-то вот так таблицы смещать, то есть правая граница таблицы все еще не
+    # зафиксирована» — the molecules of a project (Interactive columns) were left narrower than the panel
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+
+    table_columns.install(QApplication.instance())
+    M = QHeaderView.ResizeMode
+    table = _table([M.Interactive, M.Interactive, M.Interactive])
+    table.show()
+    QApplication.processEvents()
+    QApplication.processEvents()
+    header = table.horizontalHeader()
+    assert header.property(table_columns.ADOPTED) is None  # its modes kept …
+    assert _sum(header) == table.viewport().width()  # … but as wide as the panel
+    sizer = header.property('azimuthColumnsTable')
+    sizer.pressed = True  # the user narrows the first column: the last one takes the room, no gap at the right
+    header.resizeSection(0, 30)
+    sizer.pressed = False
+    QApplication.processEvents()
+    QApplication.processEvents()
+    assert _sum(header) == table.viewport().width()
+    widths = [header.sectionSize(c) for c in range(3)]
+    edge = QPoint(header.sectionViewportPosition(2) + header.sectionSize(2) - 2, header.height() // 2)
+    QTest.mousePress(header.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, edge)
+    QTest.mouseMove(header.viewport(), edge - QPoint(120, 0))
+    QTest.mouseRelease(header.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                       edge - QPoint(120, 0))
+    QApplication.processEvents()
+    assert [header.sectionSize(c) for c in range(3)] == widths  # the right edge of the table is not dragged
     table.close()

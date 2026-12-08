@@ -58,10 +58,12 @@ def _make_controls(self):
     # the program of the crystal — Quantum ESPRESSO (plane waves) or CP2K (Gaussians and plane waves, Γ)
     from modules.sextant import cp2k_inputs
 
-    self.program_box = combo([('qe', 'Quantum ESPRESSO'), ('cp2k', 'CP2K')] + ([] if os.name == 'nt' else [('gpaw', 'GPAW')]),
+    self.program_box = combo([('qe', 'Quantum ESPRESSO'), ('cp2k', 'CP2K')]
+                             + ([] if os.name == 'nt' else [('gpaw', 'GPAW'), ('siesta', 'SIESTA')]),
                              tr('Кристалл считается периодически: Quantum ESPRESSO — плоские волны, k-точки, зоны и '
                                 'плотность состояний; CP2K — гауссовы базисы с плоскими волнами (GPW), Γ-точка, быстрее '
-                                'на больших ячейках (молекулярные кристаллы); GPAW — PAW и плоские волны (не на Windows). '
+                                'на больших ячейках (молекулярные кристаллы); GPAW — PAW и плоские волны; SIESTA — атомные '
+                                'орбитали DZP (GPAW и SIESTA — не на Windows). '
                                 'ORCA и другие молекулярные программы '
                                 'периодических расчётов не делают.'))
     self.basis = combo(list(cp2k_inputs.BASES.items()),
@@ -332,18 +334,19 @@ def show_rows(self):
 
     self.pressure.setVisible(calculation == 'vc-relax')
     self.dofree.setVisible(calculation == 'vc-relax' and self.program == 'qe')
-    gpaw = self.program == 'gpaw'  # 0.368.0: the rows of pw.x it reads; no ecutrho, no vdW, no U
+    gpaw = self.program in ('gpaw', 'siesta')  # 0.368.0: the rows of pw.x they read; no ecutrho, no vdW, no U
+    siesta = self.program == 'siesta'  # no cut-off of plane waves, PBE only
     smear = self.occupations.currentData() != 'fixed'
     xtb = cp2k and self.cp2k_functional.currentData() == 'GFN1-XTB'  # no basis, grid, D3 choice or U
     shown = {self.grid_line: manual and not cp2k, self.smear_line: smear and not cp2k,
              self.relax_line: calculation in ('relax', 'vc-relax') and not cp2k,
-             self.cut_line: not self.cut_auto.isChecked() and not cp2k,
+             self.cut_line: not self.cut_auto.isChecked() and not cp2k and not siesta,
              # the spin and its order for CP2K too (not GFN1-xTB); the starting magnetization is of pw.x
              self.spin_line: self.spin.isChecked() and not xtb, self.magnetization: not cp2k,
              self.magnetization_label: not cp2k,
              # the rows of one program only
-             self.k_line: not cp2k, self.cut_auto: not cp2k, self.vdw: not cp2k and not gpaw, self.spin: not xtb,
-             self.functional_line: not cp2k, self.cp2k_functional: cp2k,
+             self.k_line: not cp2k, self.cut_auto: not cp2k and not siesta, self.vdw: not cp2k and not gpaw,
+             self.spin: not xtb, self.functional_line: not cp2k and not siesta, self.cp2k_functional: cp2k,
              self.conv: not cp2k, self.basis: cp2k and not xtb, self.cp2k_cut_line: cp2k and not xtb,
              self.temperature_line: cp2k and smear, self.cp2k_vdw: cp2k and not xtb, self.eps_scf: cp2k,
              self.hubbard: not xtb and not gpaw}

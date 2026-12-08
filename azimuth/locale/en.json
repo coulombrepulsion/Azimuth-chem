@@ -5467,7 +5467,7 @@
  "Дисперсионная поправка Гримме": "The dispersion correction of Grimme",
  "Дисперсия ": "Dispersion ",
  "Для Windows нет сборки CP2K: считайте на сервере.": "There is no build of CP2K for Windows: compute on a server.",
- "Кристалл считается периодически: Quantum ESPRESSO — плоские волны, k-точки, зоны и плотность состояний; CP2K — гауссовы базисы с плоскими волнами (GPW), Γ-точка, быстрее на больших ячейках (молекулярные кристаллы); GPAW — PAW и плоские волны (не на Windows). ORCA и другие молекулярные программы периодических расчётов не делают.": "A crystal is computed periodically: Quantum ESPRESSO — plane waves, k-points, bands and density of states; CP2K — Gaussian basis sets with plane waves (GPW), the Γ point, faster on large cells (molecular crystals); GPAW — PAW and plane waves (not on Windows). ORCA and the other molecular programs do no periodic calculations.",
+ "Кристалл считается периодически: Quantum ESPRESSO — плоские волны, k-точки, зоны и плотность состояний; CP2K — гауссовы базисы с плоскими волнами (GPW), Γ-точка, быстрее на больших ячейках (молекулярные кристаллы); GPAW — PAW и плоские волны; SIESTA — атомные орбитали DZP (GPAW и SIESTA — не на Windows). ORCA и другие молекулярные программы периодических расчётов не делают.": "A crystal is computed periodically: Quantum ESPRESSO — plane waves, k-points, bands and density of states; CP2K — Gaussian basis sets with plane waves (GPW), the Γ point, faster on large cells (molecular crystals); GPAW — PAW and plane waves; SIESTA — atomic orbitals DZP (GPAW and SIESTA — not on Windows). ORCA and the other molecular programs do no periodic calculations.",
  "На сервере {} не нашёлся CP2K ни в PATH, ни среди модулей. Впишите строки окружения в «Сервер…» (например, module load cp2k).": "CP2K was found on the server {} neither in PATH nor among the modules. Write the environment lines in «Server…» (for example, module load cp2k).",
  "Сетка плотности": "Density grid",
  "Сходимость SCF ": "SCF convergence ",
@@ -8122,5 +8122,18 @@
   "Скорость 1s-электрона": "1s electron speed",
   "По Бору: v/c = Z_eff/(137·n); γ = {:.3f} — во столько раз электрон «тяжелее»; с v/c > 0.3 нужны релятивистские методы (DKH, ZORA, ECP).": "After Bohr: v/c = Z_eff/(137·n); γ = {:.3f} — so many times “heavier” the electron is; from v/c > 0.3 relativistic methods are needed (DKH, ZORA, ECP).",
   "{}: светлее — меньше, темнее — больше; серые — нет значения.": "{}: lighter — smaller, darker — larger; grey — no value.",
-  "нет значения": "no value"
+  "нет значения": "no value",
+  "Отметьте галочками молекулы проекта для пакетного расчёта.": "Tick the molecules of the project for a batch calculation.",
+  "Молекула — в геометрии нижнего конформера.": "The molecule — in the geometry of the lowest conformer.",
+  "SIESTA: задачу «{}» для кристалла Секстант пока не пишет — выберите Quantum ESPRESSO.": "SIESTA: Sextant does not write the task «{}» for a crystal yet — choose Quantum ESPRESSO.",
+  "SIESTA: дисперсионной поправки в этой сборке нет — выберите «нет».": "SIESTA: this build has no dispersion correction — choose «none».",
+  "SIESTA: DFT+U здесь не пишется — выберите Quantum ESPRESSO.": "SIESTA: DFT+U is not written here — choose Quantum ESPRESSO.",
+  "SIESTA: антиферромагнитный порядок здесь не пишется — выберите Quantum ESPRESSO.": "SIESTA: an antiferromagnetic order is not written here — choose Quantum ESPRESSO.",
+  "SIESTA: оптимизирует всю ячейку — выберите «вся ячейка».": "SIESTA: optimizes the whole cell — choose «whole cell».",
+  "SIESTA: псевдопотенциалы PseudoDojo и численные атомные орбитали DZP (PBE), k-точки по шагу сетки; энергия, давление, оптимизация атомов и ячейки.": "SIESTA: PseudoDojo pseudopotentials and numerical atomic orbitals DZP (PBE), k-points by the spacing of the grid; the energy, the pressure, the optimization of the atoms and of the cell.",
+  "Расчёт кристалла в SIESTA проверен на Si и NaCl (параметр решётки Si — 5,48 Å, щель 0,60 эВ по PBE/DZP), но не на шести кристаллах сверки Quantum ESPRESSO — сверяйте результаты сами.": "The calculation of a crystal in SIESTA was checked on Si and NaCl (the lattice parameter of Si 5.48 Å, the gap 0.60 eV with PBE/DZP), but not on the six crystals of the check of Quantum ESPRESSO — compare the results yourself.",
+  "SIESTA закончил работу": "SIESTA has finished",
+  "{0} не найден: «Расчёт → Установить программы для расчёта…» → {0}.": "{0} not found: «Calculation → Install the programs of calculation…» → {0}.",
+  "{} найден — готово к запуску": "{} found — ready to run",
+  "{} на сервере пока не запускается — считайте на этом компьютере.": "{} is not run on a server yet — calculate on this computer."
 }

@@ -7,6 +7,7 @@ import pytest
 
 from azimuth.core import Atom, EXAMPLES, Molecule, read_xyz
 from modules.compass.chemistry.symmetry import analyze, group_html
+from azimuth.core import ETHANE_START  # noqa: E402 — the ethane of the tests of fragments
 
 
 @pytest.mark.parametrize(
@@ -15,11 +16,12 @@ from modules.compass.chemistry.symmetry import analyze, group_html
         ('Вода · H₂O', 'C2v'),
         ('Аммиак · NH₃', 'C3v'),
         ('Метан · CH₄', 'Td'),
-        ('Этан · C₂H₆ · перемещение фрагмента', 'D3d'),
+        ('ethane', 'D3d'),
     ],
 )
 def test_examples(key, group):
-    assert analyze(read_xyz(EXAMPLES[key]))['name'] == group
+    text = ETHANE_START if key == 'ethane' else EXAMPLES[key]  # ethane: no example of the menu since 0.369.0
+    assert analyze(read_xyz(text))['name'] == group
 
 
 def test_noisy_methane_is_symmetrised_in_place_without_scaling():

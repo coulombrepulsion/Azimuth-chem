@@ -847,3 +847,26 @@ def remember_split(split, key, shares=(1, 1), settings=None):
     split.apply_shares = apply
     split.save_shares = save
     return split
+
+
+def fit_to_screen(window, margin=24):
+    """The window inside the free part of its screen (without the Dock and the menu bar), margin px from its edges: no
+    wider nor taller than it, moved into it (0.368.1, the owner: «окно диаграммы реакции … открывается по ширине больше,
+    чем мой экран»). Not below its minimum size — that is for its layout to keep small."""
+    screen = window.screen()
+    if screen is None:
+        return False
+    room = screen.availableGeometry().adjusted(margin, margin, -margin, -margin)
+    frame = window.frameGeometry()
+    extra_w, extra_h = frame.width() - window.width(), frame.height() - window.height()
+    hint = window.minimumSizeHint()
+    width = max(hint.width(), min(window.width(), room.width() - extra_w))
+    height = max(hint.height(), min(window.height(), room.height() - extra_h))
+    if (width, height) != (window.width(), window.height()):
+        window.resize(width, height)
+    frame = window.frameGeometry()
+    x = min(max(frame.x(), room.left()), max(room.left(), room.right() - frame.width()))
+    y = min(max(frame.y(), room.top()), max(room.top(), room.bottom() - frame.height()))
+    if (x, y) != (frame.x(), frame.y()):
+        window.move(x, y)
+    return True

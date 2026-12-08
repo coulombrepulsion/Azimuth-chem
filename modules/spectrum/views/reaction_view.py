@@ -362,23 +362,31 @@ class ReactionWindow(QWidget):
             widget.currentIndexChanged.connect(self.refresh)
         for widget in (self.temperature, self.pressure):
             widget.valueChanged.connect(self.refresh)
-        controls.addWidget(self.quantity)
-        controls.addWidget(self.unit)
-        controls.addWidget(QLabel(tr('T:')))
-        controls.addWidget(self.temperature)
-        controls.addWidget(QLabel(tr('P:')))
-        controls.addWidget(self.pressure)
+        # two rows, the options one under the other, the buttons in two rows (0.368.1, the owner: «Окно диаграммы
+        # реакции у меня открывается по ширине больше, чем мой экран» — every group was one row)
+        for combo in (self.quantity, self.reference):
+            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(14)
+        controls.addWidget(self.quantity, 2)
+        controls.addWidget(self.unit, 1)
         controls.addWidget(QLabel(tr('от:')))
         controls.addWidget(self.reference, 1)
         side.addLayout(controls)
-        options = QHBoxLayout()
+        conditions = QHBoxLayout()
+        conditions.addWidget(QLabel(tr('T:')))
+        conditions.addWidget(self.temperature)
+        conditions.addWidget(QLabel(tr('P:')))
+        conditions.addWidget(self.pressure)
+        conditions.addStretch(1)
+        side.addLayout(conditions)
+        options = QVBoxLayout()
+        options.setSpacing(4)
         self.qrrho = QCheckBox(tr('Квази-RRHO (Гримме) для мод ниже 100 см⁻¹'))
         self.molar = QCheckBox(tr('Стандартное состояние 1 моль/л (раствор)'))
         self.molar.setToolTip(tr('К G каждого вещества добавляется RT·ln(RT·c°/P) — 1,89 ккал/моль при 298 K и 1 атм; важно, когда меняется число молекул. Сам растворитель (правая кнопка по веществу) — чистая жидкость: вода ещё +2,38 ккал/моль'))
         for box in (self.qrrho, self.molar):
             box.toggled.connect(self.refresh)
             options.addWidget(box)
-        options.addStretch()
         side.addLayout(options)
         self.view = DiagramView()
         side.addWidget(self.view, 1)
@@ -410,18 +418,27 @@ class ReactionWindow(QWidget):
                                            'переходное состояние'))
         self.kinetics_button.setEnabled(False)
         self.kinetics_button.clicked.connect(lambda: self.show_kinetics())
-        for b in (self.open_button, self.save_button):
+        for b in (self.open_button, self.save_button, self.picture_button):
             files.addWidget(b)
         files.addStretch()
-        for b in (self.picture_button, self.copy_button, self.rates_button, self.kinetics_button):
-            files.addWidget(b)
         side.addLayout(files)
+        more = QHBoxLayout()
+        for b in (self.copy_button, self.rates_button, self.kinetics_button):
+            more.addWidget(b)
+        more.addStretch()
+        side.addLayout(more)
         split.addWidget(right)
         split.setSizes([360, 740])
         from azimuth.ui import remember_split
 
         remember_split(split, 'spectrum.reaction', (360, 740))  # the widths set by the user, kept
         self._fill()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        from azimuth.ui import fit_to_screen
+
+        fit_to_screen(self)
 
     # -- settings --------------------------------------------------------------------------------------
     def settings(self):

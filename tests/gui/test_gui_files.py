@@ -923,7 +923,7 @@ def test_sextant_quantum_espresso(window, tmp_path, monkeypatch):
     assert window.stack.currentIndex() == 1 and tool.active and window.calc_stack.currentWidget() is tool.page
     assert window.compass_mode == 'crystal' and window.crystal is not None  # the crystal tabs stay
     assert [tool.program_combo.itemData(k) for k in range(tool.program_combo.count())] == ['qe', 'cp2k'] + (
-        [] if os.name == 'nt' else ['gpaw'])  # GPAW: 0.368.0, not on Windows  # + CP2K
+        [] if os.name == 'nt' else ['gpaw', 'siesta'])  # GPAW: 0.368.0, not on Windows  # + CP2K
     panel = tool.panel
     panel.processes.setValue(1)  # the fake pw.x runs alone
     assert 'nat = 2' in panel.preview.toPlainText() and panel.run_button.isEnabled()  # silicon, its primitive cell
@@ -1069,7 +1069,7 @@ sys.stdout.write(open({str(data / 'cellopt.out')!r}).read())
     tool = window.crystal_mode_tool
     panel = tool.panel
     assert [tool.program_combo.itemData(k) for k in range(tool.program_combo.count())] == ['qe', 'cp2k'] + (
-        [] if os.name == 'nt' else ['gpaw'])  # GPAW: 0.368.0, not on Windows
+        [] if os.name == 'nt' else ['gpaw', 'siesta'])  # GPAW: 0.368.0, not on Windows
     tool.program_combo.setCurrentIndex(tool.program_combo.findData('cp2k'))
     # the fourth task of CP2K — the frequencies at Γ (cp2k_inputs.TASKS)
     assert panel.program == 'cp2k' and panel.task.count() == 4 and 'CP2K' in tool.preview_title.text()
@@ -1304,7 +1304,7 @@ def test_sextant_follows_the_kind_of_the_project_tab(window, monkeypatch):
     window.project_tabs.setCurrentIndex(window.project_sessions.index(crystal))
     programs = window.crystal_mode_tool.panel.program_box
     assert [programs.itemData(k) for k in range(programs.count())] == ['qe', 'cp2k'] + (
-        [] if os.name == 'nt' else ['gpaw'])  # GPAW: 0.368.0
+        [] if os.name == 'nt' else ['gpaw', 'siesta'])  # GPAW: 0.368.0
     # with the server chosen the crystal page has the buttons of the server and of its files, as a molecule (the owner's
     # Windows, 2026-11-24: there were none)
     tool, panel = window.crystal_mode_tool, window.crystal_mode_tool.panel
@@ -3718,6 +3718,54 @@ def test_the_model_as_a_povray_scene(window, tmp_path):
                                       'NaCl_rock_salt.cif'))
     text = window.view_tool.save_povray(tmp_path / 'salt.pov').read_text(encoding='utf-8')
     assert text.count('sphere {') == len(window.viewer.molecule.atoms) and 'rgb <0.8392, 0.3294, 0.3294>' in text
+
+
+def test_a_crystal_in_siesta(window, tmp_path, monkeypatch):
+    # 0.369.0: SIESTA as the fourth program of a crystal — the script as the input, a run of a fake Python that prints
+    # the real vc-relax of silicon (tests/data/siesta_crystal), the summary, the steps of the relaxation
+    import os
+    import sys
+    import time
+
+    import pytest
+
+    if os.name == 'nt':
+        pytest.skip('SIESTA has no build for Windows here: the program is not offered there')
+    from modules.compass.chemistry import surface
+    from modules.sextant import install_tools
+    from tests.sextant.test_qe_inputs import silicon
+
+    data = Path(__file__).resolve().parents[1] / 'data' / 'siesta_crystal' / 'si_vc.out'
+    fake = tmp_path / 'python'
+    fake.write_text(f"""#!{sys.executable}
+import sys
+assert sys.argv[1:] == ['-u', 'azimuth.py'] and 'kgrid_Monkhorst_Pack' in open('azimuth.py').read()
+sys.stdout.write(open({str(data)!r}).read())
+""", encoding='utf-8')
+    fake.chmod(0o755)
+    monkeypatch.setattr(install_tools, 'siesta_program', lambda *a, **k: fake)
+    monkeypatch.setattr(window.run_tool, 'jobs_root', lambda: tmp_path / 'jobs')
+    path = tmp_path / 'si.cif'
+    path.write_text(surface.write_cif(silicon()), encoding='utf-8')
+    window.dirty = False
+    window.opening_tool.open_path(str(path))
+    panel = window.crystal_window.show_qe()
+    panel.processes.setValue(1)
+    assert panel.set_program('siesta') and panel.program == 'siesta'
+    assert [panel.task.itemData(k) for k in range(panel.task.count())] == ['Энергия', 'Оптимизация атомов',
+                                                                           'Оптимизация с ячейкой']
+    panel.task.setCurrentIndex(panel.task.findData('Оптимизация с ячейкой'))
+    text = panel.preview.toPlainText()
+    assert "'task': 'vc-relax'" in text and 'MD.VariableCell true' in text and panel.run_button.isEnabled()
+    assert panel.start() is not None and (panel.folder / 'azimuth.py').is_file()
+    deadline = time.monotonic() + 20
+    while panel.result is None and time.monotonic() < deadline:
+        time.sleep(0.1)
+        panel.poll()
+    r = panel.result
+    assert r is not None and r.done and r.version == 'SIESTA 5.4.2'
+    assert (panel.folder / 'siesta.out').is_file() and len(panel.optimization_steps()) == 4
+    assert panel.set_program('qe') and panel.program == 'qe'
 
 
 def test_a_crystal_in_gpaw(window, tmp_path, monkeypatch):

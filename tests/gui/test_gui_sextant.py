@@ -2312,6 +2312,31 @@ def test_the_list_of_a_long_queue_stays_inside_the_card(window, app):
     jw.hide()
 
 
+def test_a_short_queue_over_leaves_the_status_unscrolled(window, app):
+    # 0.368.1, the owner: «после расчета вроде много места еще, а все равно какая-то прокрутка» — the list of 3 lines
+    # took the height by its stretch and the status of the end scrolled in two lines
+    from types import SimpleNamespace
+
+    items = [SimpleNamespace(name=name, state='done', energy=-154.8, note='') for name in ('этанол', 'C2H6O · 1',
+                                                                                          'C2H6O · 2')]
+    counts = {'done': 3, 'failed': 0}
+    queue = SimpleNamespace(items=items, counts=lambda: counts, done=lambda: True)
+    jw = window.job_window
+    jw.undock()
+    jw.begin('Очередь 3 из 3: C2H6O · 2 · ORCA', 'Оптимизация + частоты · B3LYP/def2-SVP')
+    jw.show_batch(queue)
+    jw.status.setText('Очередь закончена: готово 3, с ошибкой 0, остановлено 0. Результаты — в молекулах проекта: '
+                      '«Перейти в Компас». Таблица: batch_energies.csv')
+    jw.show()
+    jw.resize(1100, 640)
+    for _ in range(8):
+        app.processEvents()
+    assert not jw.info_scroll.verticalScrollBar().isVisible()
+    assert not jw.queue_scroll.verticalScrollBar().isVisible()
+    assert jw.status.height() >= 2 * jw.status.fontMetrics().lineSpacing() - 2
+    jw.hide()
+
+
 def test_a_conformer_search_reports_in_the_window_of_its_place(window):
     # the timer of a search wrote into the window of the place chosen now
     import time

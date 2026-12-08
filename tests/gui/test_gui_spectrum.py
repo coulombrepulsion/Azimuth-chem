@@ -536,6 +536,25 @@ def test_drawer_page_of_vibrations(window, app):
         window.dirty = False
 
 
+def test_the_reaction_diagram_fits_a_laptop_screen(app):
+    # 0.368.1, the owner: «Окно диаграммы реакции у меня открывается по ширине больше, чем мой экран» (a MacBook,
+    # about 1180 px of free width): the buttons, the settings and the options were one row each
+    from modules.spectrum.views.reaction_view import ReactionWindow
+
+    w = ReactionWindow()
+    try:
+        assert w.minimumSizeHint().width() <= 1100, w.minimumSizeHint()
+        w.resize(5000, 4000)
+        w.show()
+        app.processEvents()
+        room = w.screen().availableGeometry()  # 800 × 800 offscreen: narrower than the window can be
+        least = w.minimumSizeHint()
+        assert w.width() <= max(room.width(), least.width()) and w.height() <= max(room.height(), least.height())
+        assert w.frameGeometry().left() >= room.left() and w.frameGeometry().top() >= room.top()
+    finally:
+        w.close()
+
+
 def test_reaction_diagram_window(window, app, tmp_path):
     # Spectrum → «Диаграмма реакции»: a result as a stage, a typed transition state, another result;
     # ΔE and ΔG, renaming and moving, PNG / SVG / CSV, saving and opening the diagram

@@ -27,7 +27,10 @@ def selected_project_molecules(self):
         if project is not None:
             queued = {e['id'] for e in projects.queueable(project)}
             excluded = set(project.data.get('excluded', ()))
-            return [e['id'] for e in projects.ordered(project) if e['id'] in queued and e['id'] not in excluded]
+            # a molecule with conformers is their folder: they are calculated, not it (0.368.1)
+            folders = {e.get('conformer_of') for e in project.molecules if e.get('conformer_of')}
+            return [e['id'] for e in projects.ordered(project)
+                    if e['id'] in queued and e['id'] not in excluded and e['id'] not in folders]
         return [table.item(row, 0).data(Qt.ItemDataRole.UserRole) for row in range(table.rowCount())
                 if table.item(row, 0) is not None and table.item(row, 0).flags() & Qt.ItemFlag.ItemIsUserCheckable
                 and table.item(row, 0).checkState() == Qt.CheckState.Checked]
@@ -347,7 +350,11 @@ def project_plan_changed(self, indices):
         return
     project = projects.Project.view(path)
     chosen = set(indices)
-    excluded = [e['id'] for k, e in enumerate(projects.queueable(project)) if k not in chosen]
+    # a molecule with conformers is no item of a queue (selected_project_molecules): its tick is kept as it is
+    folders = {e.get('conformer_of') for e in project.molecules if e.get('conformer_of')}
+    before = set(project.data.get('excluded', []))
+    excluded = [e['id'] for k, e in enumerate(projects.queueable(project))
+                if (e['id'] in before if e['id'] in folders else k not in chosen)]
     if sorted(project.data.get('excluded', [])) == sorted(excluded):
         return  # nothing changed: project.qcc is not written again
     with projects.edit(path) as fresh:

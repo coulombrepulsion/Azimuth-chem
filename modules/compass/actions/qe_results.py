@@ -792,7 +792,7 @@ def optimization_steps(self):
     try:
         if self.program == 'cp2k':
             raw = cp2k.steps(self.folder) if self.folder is not None else []
-        elif self.program == 'gpaw':
+        elif self.program in ('gpaw', 'siesta'):
             from modules.spectrum.readers import gpaw_crystal
 
             raw = gpaw_crystal.steps(self.job.text() if self.job is not None else '')

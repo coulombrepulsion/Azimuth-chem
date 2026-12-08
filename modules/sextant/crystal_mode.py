@@ -52,6 +52,11 @@ GPAW_STAGES = (  # the stages of a run of GPAW (0.368.0) — the records of its 
     ('result', '"kind": "result"', 'Расчёт закончен'),
     ('done', '"kind": "done"', 'GPAW закончил работу'),
 )
+SIESTA_STAGES = (  # the same records (0.369.0)
+    ('scf', '"kind": "cell_step"', 'Первая геометрия посчитана'),
+    ('result', '"kind": "result"', 'Расчёт закончен'),
+    ('done', '"kind": "done"', 'SIESTA закончил работу'),
+)
 from modules.compass.actions.qe_common import PROGRAM_NAMES  # noqa: E402 — the names of the programs of a crystal
 
 
@@ -108,9 +113,12 @@ def make_job_card(window, panel):
 # Quantum ESPRESSO is compared with the literature on six crystals (docs/plans/CRYSTAL_VALIDATION.md); CP2K is not yet
 CRYSTALS_UNVERIFIED = ('Запуск CP2K проверен (на этом компьютере и на сервере), но числа ещё не сверены с литературой '
                        'на известных кристаллах — сверяйте результаты сами. Расчёты Quantum ESPRESSO сверены.')
-UNVERIFIED_PROGRAMS = ('cp2k', 'gpaw')
+UNVERIFIED_PROGRAMS = ('cp2k', 'gpaw', 'siesta')
 UNVERIFIED_NOTES = {'gpaw': 'Расчёт кристалла в GPAW проверен на Si и NaCl (параметр решётки Si по PBE — 5,47 Å, как в '
-                            'литературе), но не на шести кристаллах сверки Quantum ESPRESSO — сверяйте результаты сами.'}
+                            'литературе), но не на шести кристаллах сверки Quantum ESPRESSO — сверяйте результаты сами.',
+                    'siesta': 'Расчёт кристалла в SIESTA проверен на Si и NaCl (параметр решётки Si — 5,48 Å, щель 0,60 '
+                              'эВ по PBE/DZP), но не на шести кристаллах сверки Quantum ESPRESSO — сверяйте результаты '
+                              'сами.'}
 
 
 class CrystalModeTool:
@@ -608,7 +616,7 @@ class CrystalModeTool:
         text = panel.job.text() if panel.job is not None else ''
         spent = int(time.monotonic() - getattr(self, '_started_at', time.monotonic()))
         when = f'{spent // 60}:{spent % 60:02d}'
-        for key, mark, words in {'cp2k': CP2K_STAGES, 'gpaw': GPAW_STAGES}.get(panel.program, STAGES):
+        for key, mark, words in {'cp2k': CP2K_STAGES, 'gpaw': GPAW_STAGES, 'siesta': SIESTA_STAGES}.get(panel.program, STAGES):
             if mark in text and (key != 'molden' or (panel.folder is not None
                                                      and (panel.folder / 'azimuth-MOS-1_0.molden').exists())):
                 card.add_stage(key, tr(words), when)

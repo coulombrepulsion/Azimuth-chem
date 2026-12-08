@@ -455,6 +455,7 @@
 - `modules/sextant/server_panes.py` — The panes of «Файлы на сервере»: the list of files of a folder (FileTree), a pane — here or the server — with its path and its list (Pane), and the editor of a text file (TextEditor).
 - `modules/sextant/server_watch_actions.py` — ServerWatchTool: the server of the profile watched from Sextant — its dialog, «Проверить подключение» and the mark next to it (✓ free cores and memory, or ✗ and why), the probe again every SERVER_PING_S s in a thread of its own, «Файлы н…
 - `modules/sextant/setup_rows.py` — Which fields of «Постановка задачи» of Sextant stand in the card and which are in «Дополнительные настройки…».
+- `modules/sextant/siesta_crystal.py` — The calculation of a crystal in SIESTA (0.369.0): a Python script that writes the fdf of the cell and runs SIESTA.
 - `modules/sextant/siesta_inputs.py` — The job of SIESTA Sextant writes (0.367.0): a Python script that writes the fdf files and runs SIESTA.
 - `modules/sextant/sparrow_inputs.py` — The job of SCINE Sparrow Sextant writes (0.362.0): a Python script run by the Python of its prefix.
 - `modules/sextant/ssh.py` — Sextant: commands and files on a calculation server through the system ssh and scp.
@@ -488,7 +489,7 @@
 - `modules/spectrum/readers/dynamics.py` — The trajectory of a molecular dynamics run of xtb or ORCA as the steps of its result.
 - `modules/spectrum/readers/gamess.py` — Read a GAMESS (US) or Firefly output into an Output.
 - `modules/spectrum/readers/gaussian.py` — Read a Gaussian log file (Gaussian 09/16) into the same Output as an ORCA output.
-- `modules/spectrum/readers/gpaw_crystal.py` — Read the output of a GPAW job of a crystal (modules/sextant/gpaw_crystal.py, 0.368.0) as a result of Quantum ESPRESSO (readers/qe.Result) — the window of the crystal shows both the same way.
+- `modules/spectrum/readers/gpaw_crystal.py` — Read the output of a GPAW job of a crystal (modules/sextant/gpaw_crystal.py, 0.368.0) — and of SIESTA (modules/sextant/siesta_crystal.py, 0.369.0: the same records) — as a result of Quantum ESPRESSO (readers/qe.Result): the window of the…
 - `modules/spectrum/readers/gpaw_out.py` — Read the output of a GPAW job written by Sextant (modules/sextant/gpaw_inputs.py, 0.366.0) into an Output.
 - `modules/spectrum/readers/molcas.py` — Read an output of OpenMolcas (and Molcas 8) into an Output — results only: Sextant does not run it (0.364.0).
 - `modules/spectrum/readers/mopac.py` — MOPAC results: the output (.out) and its auxiliary file (.aux) — semiempirical PM7, PM6, AM1, RM1, MNDO.

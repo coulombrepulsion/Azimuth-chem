@@ -1,5 +1,6 @@
-"""Read the output of a GPAW job of a crystal (modules/sextant/gpaw_crystal.py, 0.368.0) as a result of Quantum
-ESPRESSO (readers/qe.Result) — the window of the crystal shows both the same way.
+"""Read the output of a GPAW job of a crystal (modules/sextant/gpaw_crystal.py, 0.368.0) — and of SIESTA
+(modules/sextant/siesta_crystal.py, 0.369.0: the same records) — as a result of Quantum ESPRESSO (readers/qe.Result):
+the window of the crystal shows them the same way.
 
 §1 THEORY
     The records «@@AZIMUTH {json}» of the script: start, cell_step (each geometry of a relaxation), result (the energy in
@@ -28,9 +29,13 @@ def records(text):
     return found
 
 
-def is_gpaw_crystal(text):
+def is_gpaw_crystal(text, program='GPAW'):
     head = text[:200000]
-    return MARK + '{"kind": "start", "program": "GPAW"' in head and '"task": ' in head
+    return MARK + '{"kind": "start", "program": "' + program + '"' in head and '"task": ' in head
+
+
+def is_siesta_crystal(text):
+    return is_gpaw_crystal(text, 'SIESTA')
 
 
 def _geometry(record):
@@ -43,7 +48,8 @@ def read(text):
     found = records(text)
     r = Result()
     start = next((x for x in found if x['kind'] == 'start'), {})
-    r.version = 'GPAW ' + str(start.get('version', ''))
+    name = str(start.get('program', 'GPAW'))
+    r.version = f"{name} {start.get('version', '')}".strip()
     r.calculation = start.get('task', '')
     stepped = [x for x in found if x['kind'] == 'cell_step']
     final = next((x for x in reversed(found) if x['kind'] == 'result'), None)
@@ -60,7 +66,7 @@ def read(text):
     r.steps = len(stepped)
     r.done = any(x['kind'] == 'done' for x in found)
     r.converged = bool(final and final.get('converged'))
-    r.error = f"GPAW: {error.get('type', '')}: {error.get('message', '')}" if error else ''
+    r.error = f"{name}: {error.get('type', '')}: {error.get('message', '')}" if error else ''
     if final is not None:
         r.cell, r.atoms = _geometry(final)
         r.nat = len(r.atoms)

@@ -1,5 +1,21 @@
 # What’s new — Quail’s notes
 
+## 0.369.0 — 8 December 2026
+
+### Compass
+
+- ### 0.369.0 — Crystals in SIESTA
+
+A crystal can now be computed in SIESTA too — a fourth program next to Quantum ESPRESSO, CP2K and GPAW: DZP atomic orbitals with the PseudoDojo pseudopotentials, the PBE functional, k-points by the spacing of the grid. SIESTA computes the energy and the pressure, optimizes the atoms and the cell, shows the gap or the Fermi level, and the steps of the optimization open in Compass. The lattice parameter of silicon came out at 5.48 Å, the gap at 0.60 eV. The window of the reaction diagram of Spectrum is no longer wider than the screen.
+
+## 0.368.1 — 8 December 2026
+
+### Compass
+
+- ### 0.368.1 — The quick xtb of a batch, and conformers
+
+The quick xtb calculation in the batch mode now runs every ticked molecule in turn. After a conformer search the molecule itself takes the shape of the lowest one, and the conformers found go to the batch — the starting geometry drawn by hand is no longer calculated once more (an undo brings it back). The list of the molecules of a project keeps the width of its panel too, and the right edge of any table no longer drags. The window of a calculation no longer hides the status behind a scroll bar after a queue.
+
 ## 0.368.0 — 8 December 2026
 
 ### Compass

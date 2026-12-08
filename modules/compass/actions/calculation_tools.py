@@ -132,6 +132,8 @@ class CalculationTool:
     the names of PORT (azimuth/window_port.WindowPort)."""
 
     PORT = (
+        '_project_batch_source',
+        'batch_tool',
         'calc_tool_actions',
         'calc_tool_menus',
         'calculation',
@@ -144,7 +146,11 @@ class CalculationTool:
         'job_window',
         'molecule',
         'notify',
+        'project_batch_mode',
+        'research_document_path',
+        'research_path',
         'run_tool',
+        'selected_project_molecules',
         'stack',
         'spin',
         'structure_tool',
@@ -214,6 +220,8 @@ class CalculationTool:
                        calc_hessian=False, num_freq=False, title='')
         if method:  # 'gfnff' — Calculation.xtb_method (the method of the form stays: it is validated)
             calc = replace(calc, xtb_method=method)
+        if scan is None and self._batch_mode():  # the molecules with a tick, one after another (0.368.1)
+            return self.quick_xtb_batch(calc)
         constraints = tuple(self.w.calculation_constraints())
         if scan is not None:
             atoms = tuple(self.w.viewer.selected)
@@ -235,6 +243,47 @@ class CalculationTool:
             job.follow = lambda what: self.follow_quick(job, what)  # no window — the pill (RunTool.job_started)
         except AttributeError:
             pass
+        return self.w.run_tool.job_started(job, calc, 'xtb', None)
+
+    def _batch_mode(self):
+        try:
+            return bool(self.w.has('project_batch_mode') and self.w.project_batch_mode()
+                        and self.w.has('research_document_path') and self.w.research_document_path())
+        except RuntimeError:
+            return False
+
+    def quick_xtb_batch(self, calc):
+        """The quick xtb of the batch mode (the owner, 2026-12-08: «быстрый расчет xtb в компасе не работает пакетно»):
+        the molecules of the project with a tick as a queue of xtb with calc, through the queue of Sextant (its window
+        shows it, the results go to the rows of the project). → the queue, or None (the reason said)."""
+        from azimuth import projects
+
+        chosen = set(self.w.selected_project_molecules())
+        try:
+            queued = [e['id'] for e in projects.queueable(projects.Project.view(self.w.research_path()))]
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            self.w.error(exc)
+            return None
+        indices = [k for k, ident in enumerate(queued) if ident in chosen]
+        if not indices:
+            self.w.notify(tr('Отметьте галочками молекулы проекта для пакетного расчёта.'), 6000)
+            return None
+        source, rows = self.w.batch_tool.batch_source()
+        if not (self.w.has('_project_batch_source') and self.w._project_batch_source):  # one molecule only: as a single calculation
+            return None if len(indices) != 1 else self._single_quick(calc)
+        return self.w.batch_tool.start_batch(indices, place='local', kind='xtb', calc=calc)
+
+    def _single_quick(self, calc):
+        from modules.sextant import runner
+
+        program = runner.find_program('xtb', self.w.run_tool.configured_program('xtb'))
+        try:
+            spec = runner.prepare('xtb', program, self.w.calculation_molecule(), calc,
+                                  tuple(self.w.calculation_constraints()), self.w.run_tool.jobs_root())
+            job = runner.Job(spec).start()
+        except (ValueError, OSError) as exc:
+            self.w.error(exc)
+            return None
         return self.w.run_tool.job_started(job, calc, 'xtb', None)
 
     def follow_quick(self, job, what):

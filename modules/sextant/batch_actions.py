@@ -433,8 +433,10 @@ class BatchTool:
                                 {QMessageBox.StandardButton.Yes: tr('Запустить по настройкам')})
         return answer == QMessageBox.StandardButton.Yes
 
-    def start_batch(self, indices, place=None, binding=None):
-        """The chosen rows of batch_source as a queue at the place chosen (or place); the first job is started."""
+    def start_batch(self, indices, place=None, binding=None, kind=None, calc=None):
+        """The chosen rows of batch_source as a queue at the place chosen (or place); the first job is started.
+        kind and calc — a queue not of the form of Sextant (the quick xtb of Compass in the batch mode, 0.368.1)."""
+        given = calc
 
         place = place or getattr(self.w, 'where', 'local')
         if self.w.has('research_path') and self.w.research_path():
@@ -447,17 +449,17 @@ class BatchTool:
         if self.w.run_tool.job_running(place):
             self.w.notify(tr('Здесь уже идёт расчёт: дождитесь его конца или остановите.'), 6000)
             return None
-        kind = self.w.program_kind()
+        kind = kind or self.w.program_kind()
         from modules.sextant.remote_job import REMOTE_KINDS
 
         if place == 'server' and kind not in REMOTE_KINDS:  # MOPAC too
             self.w.error(tr('На сервере считаются ORCA, MOPAC и xtb — выберите одну из них.'))
             return None
         try:
-            calc = self.w.calculation()
+            calc = given if given is not None else self.w.calculation()
             if kind == 'xtb':
                 calc = replace(calc, dispersion='')
-            if self.w.input_tool.edited_input() is not None and not self.run_without_edit(tr('Входной файл, исправленный вручную, в очередь не идёт: файлы собираются по настройкам.')):
+            if given is None and self.w.input_tool.edited_input() is not None and not self.run_without_edit(tr('Входной файл, исправленный вручную, в очередь не идёт: файлы собираются по настройкам.')):
                 return None
             folder = batches.batch_folder(self.w.run_tool.jobs_root(), chosen[0][1], kind)
         except (ValueError, OSError) as exc:

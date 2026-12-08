@@ -1,11 +1,14 @@
 """A visible tab is a project; molecule selection and scientific state follow the section, not new tabs."""
 from pathlib import Path
 
+import pytest
+
 
 from azimuth.core import Molecule
 from azimuth import projects
 from tests.projects.test_projects import app, window, source_queue  # shared isolated Qt fixtures
 from tests.compass.test_formal_charges import CHLORIDE, NITRATE
+from azimuth.core import ETHANE_START  # noqa: E402 — the ethane of the tests of fragments
 
 NEW_NAME = 'Новый проект'
 PAIR = 2
@@ -794,7 +797,7 @@ def test_a_name_that_is_a_formula_follows_the_molecule(window):
     path = window.research_path()
     assert [e['name'] for e in projects.Project.load(path).molecules] == ['CH4']
     assert projects.Project.load(path).data['name'] == 'CH4'
-    ethane = read_xyz(EXAMPLES['Этан · C₂H₆ · перемещение фрагмента'])
+    ethane = read_xyz(ETHANE_START)
     # the molecule of the project made another one (new_molecule_command left «Новая молекула» on screen: back to it)
     window.open_project_molecule(projects.Project.load(path).molecules[0]['id'])
     window.load_molecule(ethane)
@@ -822,21 +825,26 @@ def test_the_conformers_of_a_molecule_are_a_group_of_the_list(window, tmp_path):
     found = [(replace(molecule, atoms=tuple(replace(a, x=a.x + 0.01 * k) for a in molecule.atoms)), -10.0 + k, 0.5 * k,
               0.5 / (k + 1)) for k in range(3)]
     assert window.add_project_conformers(path, first, found) == 3
+    # the molecule takes the geometry of the lowest conformer, the drawn one kept (0.368.1)
+    entry = projects.Project.view(path).entry(first)
+    moved, _ = projects.Project.view(path).read_structure(entry['structure'])
+    assert entry.get('drawn_structure') and [a.x for a in moved.atoms] == pytest.approx([a.x for a in found[0][0].atoms])
     labels = [table.item(k, 0).text() for k in range(table.rowCount())]
     assert labels == ['1', '1.1', '1.2', '1.3', '2'] and table.item(0, 1).text().startswith('▾ ')
     assert 'конформеров: 3' in table.item(0, 1).text() and 'ΔE 0.50' in table.item(2, 1).text()
     window.toggle_conformers(first)  # folded: the molecule and the next one
     assert table.rowCount() == 2 and table.item(0, 1).text().startswith('▸ ')
     window.set_project_batch_mode(True)
-    assert len(window.selected_project_molecules()) == 5  # the conformers of the folded molecule are in the batch
+    # the conformers of the folded molecule are in the batch, the molecule itself is their folder (0.368.1)
+    assert len(window.selected_project_molecules()) == 4 and first not in window.selected_project_molecules()
     table.item(0, 0).setCheckState(Qt.CheckState.Unchecked)  # the tick of the molecule takes off its conformers too
     assert len(window.selected_project_molecules()) == 1
     table.item(0, 0).setCheckState(Qt.CheckState.Checked)
-    assert len(window.selected_project_molecules()) == 5
+    assert len(window.selected_project_molecules()) == 4
     window.toggle_conformers(first)
     table.item(2, 0).setCheckState(Qt.CheckState.Unchecked)  # unfolded: one conformer left out
     chosen = window.selected_project_molecules()
-    assert len(chosen) == 4 and table.item(2, 0).data(Qt.ItemDataRole.UserRole) not in chosen
+    assert len(chosen) == 3 and table.item(2, 0).data(Qt.ItemDataRole.UserRole) not in chosen
     # a new search replaces the conformers not calculated; the molecule taken out takes them along
     with projects.edit(path) as project:
         assert len(projects.set_conformers(project, first, found[:2])) == 2
@@ -1337,3 +1345,23 @@ def test_the_list_opened_in_the_crystal_makes_no_project_of_the_molecule(window)
         assert window.compass_mode == 'crystal'
     finally:
         window.crystal_tool.set_compass_mode('molecule')
+
+
+def test_the_quick_xtb_of_compass_runs_the_ticked_molecules_in_the_batch_mode(window, tmp_path, monkeypatch):
+    # 0.368.1, the owner: «быстрый расчет xtb в компасе не работает пакетно» — it took the molecule of the tab only
+    from modules.sextant import runner
+
+    empty(window)
+    window.opening_tool.open_path(ions(tmp_path))
+    window.set_project_batch_mode(True)
+    fake = tmp_path / 'xtb'
+    fake.write_text('#!/bin/sh\n')
+    fake.chmod(0o755)
+    monkeypatch.setattr(runner, 'find_program', lambda kind, configured=None, **k: fake if kind == 'xtb' else None)
+    started = []
+    monkeypatch.setattr(window.batch_tool, 'start_batch',
+                        lambda indices, place=None, binding=None, kind=None, calc=None:
+                        started.append((list(indices), kind, calc.task, calc.dispersion)) or 'queue')
+    assert window.calculation_tool.quick_xtb('Оптимизация') == 'queue'
+    assert started == [([0, 1], 'xtb', 'Оптимизация', '')]
+    window.set_project_batch_mode(False)

@@ -15,10 +15,34 @@ NOTES = {  # under the settings, by the program
     'cp2k': 'CP2K: гауссовы базисы MOLOPT и плоские волны для плотности (GPW) с псевдопотенциалами GTH или GFN1-xTB, '
             'расчёт в Γ-точке — для ячеек от ~10 Å (молекулярные кристаллы); маленькую ячейку считайте в суперячейке.',
     'gpaw': 'GPAW: PAW и плоские волны (функционалы PBE и LDA), k-точки по шагу сетки; энергия, давление, оптимизация '
-            'атомов и ячейки.'}
-# the programs of a crystal (0.368.0: GPAW): the name shown and the output of a run
-PROGRAM_NAMES = {'qe': 'Quantum ESPRESSO', 'cp2k': 'CP2K', 'gpaw': 'GPAW'}
-OUTPUTS = {'qe': 'pw.out', 'cp2k': 'cp2k.out', 'gpaw': 'gpaw.out'}
+            'атомов и ячейки.',
+    'siesta': 'SIESTA: псевдопотенциалы PseudoDojo и численные атомные орбитали DZP (PBE), k-точки по шагу сетки; '
+              'энергия, давление, оптимизация атомов и ячейки.'}
+# the programs of a crystal (0.368.0: GPAW, 0.369.0: SIESTA): the name shown and the output of a run
+PROGRAM_NAMES = {'qe': 'Quantum ESPRESSO', 'cp2k': 'CP2K', 'gpaw': 'GPAW', 'siesta': 'SIESTA'}
+OUTPUTS = {'qe': 'pw.out', 'cp2k': 'cp2k.out', 'gpaw': 'gpaw.out', 'siesta': 'siesta.out'}
+# the programs run as a Python script that prints the records of readers/gpaw_crystal: (module, function of the script)
+SCRIPTED = {'gpaw': ('modules.sextant.gpaw_crystal', 'gpaw_script'),
+            'siesta': ('modules.sextant.siesta_crystal', 'siesta_crystal_script')}
+
+
+def scripted(kind):
+    """The module of a scripted program of a crystal (TASKS, INPUT, OUTPUT, the script), or None."""
+    import importlib
+
+    return importlib.import_module(SCRIPTED[kind][0]) if kind in SCRIPTED else None
+
+
+def script_of(kind, crystal, task, options, spacing):
+    module = scripted(kind)
+    return getattr(module, SCRIPTED[kind][1])(crystal, task, options, spacing)
+
+
+def script_program(kind, root):
+    """The Python that runs the script of a scripted program (that of its own prefix), or None."""
+    from modules.sextant import install_tools
+
+    return {'gpaw': install_tools.gpaw_program, 'siesta': install_tools.siesta_program}[kind](root)
 
 
 def task_title(title, kind='qe'):
@@ -26,9 +50,7 @@ def task_title(title, kind='qe'):
     papers and the manuals call it: calculation of pw.x, RUN_TYPE of CP2K)."""
     from modules.sextant import cp2k_inputs, qe_inputs
 
-    from modules.sextant import gpaw_crystal
-
-    words = ({k: v for k, v in cp2k_inputs.TASKS.items()} if kind == 'cp2k' else dict(gpaw_crystal.TASKS) if kind == 'gpaw' else
+    words = ({k: v for k, v in cp2k_inputs.TASKS.items()} if kind == 'cp2k' else dict(scripted(kind).TASKS) if kind in SCRIPTED else
              {**qe_inputs.TASKS, qe_inputs.BANDS_TASK: 'bands', qe_inputs.DOS_TASK: 'dos', qe_inputs.EOS_TASK: 'E(V)', qe_inputs.ELASTIC_TASK: 'E(ε)', qe_inputs.CUTOFF_TASK: 'ecutwfc', qe_inputs.KGRID_TASK: 'K_POINTS', qe_inputs.VACUUM_TASK: 'CELL_PARAMETERS', qe_inputs.HUBBARD_TASK: 'HUBBARD', qe_inputs.MAGNETIC_TASK: 'nspin',
               qe_inputs.PHONON_TASK: 'ph.x', qe_inputs.DISPERSION_TASK: 'ph.x, matdyn.x', qe_inputs.BADER_TASK: 'pp.x', qe_inputs.OPTICS_TASK: 'epsilon.x'})
     word = words.get(title)

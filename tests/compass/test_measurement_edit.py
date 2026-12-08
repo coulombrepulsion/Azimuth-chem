@@ -3,6 +3,7 @@ import pytest
 from azimuth.core import Atom, Molecule
 from modules.compass.chemistry.geometry_tools import measurement
 from modules.compass.chemistry.transforms import set_measurement
+from azimuth.core import ETHANE_START  # noqa: E402 — the ethane of the tests of fragments
 
 
 @pytest.fixture
@@ -58,7 +59,7 @@ def test_linear_angle_gets_deterministic_plane():
 def test_ethane_demo_distinguishes_fragment_and_last_atom():
     from azimuth.core import EXAMPLES, read_xyz
 
-    m = read_xyz(EXAMPLES['Этан · C₂H₆ · перемещение фрагмента'])
+    m = read_xyz(ETHANE_START)
     fragment = set_measurement(m, [0, 1], 1.8, True)
     single = set_measurement(m, [0, 1], 1.8, False)
     for i in [5, 6, 7]:
