@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.367.0 — 8 December 2026
+
+### Sextant
+
+- ### 0.367.0 — A new program: SIESTA
+
+Sextant now has SIESTA, a free DFT program with pseudopotentials and numerical atomic orbitals (the SZP and DZP basis sets), widely used for crystals and large systems. It optimizes a molecule, computes frequencies with the IR spectrum, Hirshfeld charges and the dipole moment; the functional is PBE. The PseudoDojo pseudopotentials for 72 elements are downloaded with the program. It installs with one button on macOS and Linux (there is no build for Windows).
+
 ## 0.366.0 — 7 December 2026
 
 ### Sextant

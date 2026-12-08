@@ -15,7 +15,7 @@ from modules.sextant import runner
 
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'pyscf': 'PySCF',
-         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW'}
+         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA'}
 
 
 def size_note(package):
@@ -33,7 +33,8 @@ def size_note(package):
         'dftbplus': tr('≈ 210 МБ на диске'),
         'sparrow': tr('≈ 510 МБ на диске'),
         'veloxchem': tr('≈ 790 МБ на диске'),
-        'gpaw': tr('≈ 650 МБ на диске'),  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
+        'gpaw': tr('≈ 650 МБ на диске'),
+        'siesta': tr('≈ 500 МБ на диске'),  # .tools/siesta with Python, NumPy and the psml (linux-aarch64, 2026-12-08)  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
     }.get(package, '')
 
 
@@ -61,6 +62,9 @@ def about(package, prefix):
         'veloxchem': tr('Молекулы: Хартри–Фок и DFT, оптимизация, частоты с ИК, TD-DFT со спектрами UV-Vis и ЭКД — '
                         'библиотека Python; расчёт идёт скриптом, который пишет Секстант. Работает на macOS, Linux и '
                         'Windows.'),
+        'siesta': tr('Молекулы: DFT (PBE) с псевдопотенциалами PseudoDojo и численными атомными орбиталями SZP и DZP; '
+                     'оптимизация, частоты с ИК, заряды Хиршфельда. Расчёт идёт скриптом, который пишет Секстант. Для '
+                     'Windows сборки нет.'),
         'gpaw': tr('Молекулы: DFT с проекционными присоединёнными волнами (PAW) — атомные орбитали, сетка или '
                    'плоские волны; оптимизация, частоты с ИК, заряды Хиршфельда. Библиотека Python (ASE); расчёт идёт '
                    'скриптом, который пишет Секстант. Для Windows сборки нет.'),
@@ -74,10 +78,11 @@ def about(package, prefix):
                    'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
                    'кнопкой «Указать…».'),
     }[package]
-    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw'):
+    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta'):
         where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k',
                  'pyscf': '.tools/pyscf', 'dftbplus': '.tools/dftbplus', 'sparrow': '.tools/sparrow',
-                 'veloxchem': '.tools/veloxchem', 'gpaw': '.tools/gpaw'}[package]
+                 'veloxchem': '.tools/veloxchem', 'gpaw': '.tools/gpaw',
+                 'siesta': '.tools/siesta'}[package]
         if package == 'cp2k' and sys.platform == 'darwin':
             source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
                         'brew.sh.')
@@ -164,6 +169,9 @@ class InstallTool:
             packages += ('gpaw',)  # GPAW (0.366.0): no build for Windows
             found['gpaw'] = install_tools.gpaw_program() or runner.find_program(
                 'gpaw', self.w.run_tool.configured_program('gpaw'))
+            packages += ('siesta',)  # SIESTA (0.367.0): no build for Windows
+            found['siesta'] = install_tools.siesta_program() or runner.find_program(
+                'siesta', self.w.run_tool.configured_program('siesta'))
         if install_tools.cp2k_installable():  # Linux (conda-forge), a Mac (Homebrew), Windows (MSYS2)
             packages += ('cp2k',)
             found['cp2k'] = install_tools.cp2k_program()

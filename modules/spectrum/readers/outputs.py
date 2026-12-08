@@ -29,6 +29,7 @@ from modules.spectrum.readers.psi4 import is_psi4, read_psi4
 from modules.spectrum.readers.pyscf_out import is_pyscf, read_pyscf
 from modules.spectrum.readers.sparrow_out import is_sparrow, read_sparrow
 from modules.spectrum.readers.gpaw_out import is_gpaw, read_gpaw
+from modules.spectrum.readers.siesta_out import is_siesta, read_siesta
 from modules.spectrum.readers.veloxchem_out import is_veloxchem, read_veloxchem
 from modules.spectrum.readers.qchem import is_qchem, read_qchem
 from modules.spectrum.readers.xtb import is_xtb, read_xtb
@@ -45,6 +46,8 @@ def program(text):
         return 'DFTB+'
     if is_sparrow(text):  # the script of SCINE Sparrow of Sextant (0.362.0)
         return 'Sparrow'
+    if is_siesta(text):  # the script of SIESTA of Sextant (0.367.0)
+        return 'SIESTA'
     if is_gpaw(text):  # the script of GPAW of Sextant (0.366.0)
         return 'GPAW'
     if is_veloxchem(text):  # the script of VeloxChem of Sextant (0.363.0)
@@ -74,7 +77,7 @@ def program(text):
 
 READERS = {'NWChem': read_nwchem, 'Q-Chem': read_qchem, 'GAMESS': read_gamess, 'PySCF': read_pyscf,
            'DFTB+': read_dftb, 'Sparrow': read_sparrow,
-           'VeloxChem': read_veloxchem, 'GPAW': read_gpaw, 'OpenMolcas': read_molcas,
+           'VeloxChem': read_veloxchem, 'GPAW': read_gpaw, 'SIESTA': read_siesta, 'OpenMolcas': read_molcas,
            'Dalton': read_dalton, 'CFOUR': read_cfour}
 FILTER = 'ORCA, Gaussian, xtb, Psi4, NWChem, Q-Chem, GAMESS, MOPAC (*.out *.log *.nwout *.qcout *.gamout);;Все файлы (*)'
 

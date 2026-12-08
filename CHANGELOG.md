@@ -1,5 +1,28 @@
 # Изменения
 
+## 0.367.0 — 2026-12-08: SIESTA — DFT с псевдопотенциалами PseudoDojo (SZP, DZP; macOS, Linux)
+
+Основание: владелец, 2026-12-07 — «Потом продолжай с программами» (SIESTA после GPAW). SIESTA 5.4.2 есть в
+conda-forge для osx-arm64, osx-64 и linux-64 (без Windows); псевдопотенциалы PseudoDojo в psml нашлись на GitHub
+(github.com/PseudoDojo/ONCVPSP-PBE-SR, коммит 823b18f) — сайт pseudo-dojo.org из машины проверки недоступен.
+
+- Added (Секстант): программа SIESTA (`modules/sextant/siesta_inputs.py`) — скрипт Python, который пишет fdf и
+  запускает siesta своего префикса; записи @@AZIMUTH, общий с PySCF разбор. Базисы SIESTA SZP и DZP
+  (`SIESTA_BASES`, PAO.BasisSize), функционал PBE (псевдопотенциалы PBE), кубическая ячейка с 6 Å вакуума.
+  Оптимизация — Broyden самой SIESTA (MD.MaxForceTol 0,04 эВ/Å, tight 0,01; WriteCoorStep), закрепление атомов
+  (Geometry.Constraints); частоты — центральные разности сил и диполя (±0,01 Å, DM переиспользуется), гармонический
+  анализ как `dftb_out.harmonic`, ИК; заряды Хиршфельда (Write.HirshfeldPop — Write.Hirshfeld их не пишет), диполь.
+  Открытая оболочка — Spin.Fix и Spin.Total с мягким смешиванием (0,05, история 10: у OH с 0,25 SCF качался 220 циклов).
+  DFT-D3 в сборке нет («Need to compile with DFTD3 support») — дисперсии нет; растворителя нет.
+- Added: `install_tools.install_siesta` — `.tools/siesta` (siesta без MPI, Python, NumPy) и 72 файла psml
+  в `share/azimuth-pseudos`, каждый проверен SHA-256 (`modules/sextant/data/siesta_pseudos.json`); `runner`
+  (отказ на Windows), диагностика, подсветка, `headless`, MCP-перечни.
+- Added (Спектр): `modules/spectrum/readers/siesta_out.py`.
+- Образцы: `tests/data/siesta` (вода: оптимизация + частоты, закреплённый атом, энергия; OH). Частоты воды сверены с
+  силовыми константами самой SIESTA (MD.TypeOfRun FC): валентные — до 3 см⁻¹, деформационное — 13 см⁻¹ (разные
+  геометрии оптимизации).
+- Руководство (ru/en/zh): таблица задач, строки программ, абзац о SIESTA; «О программе».
+
 ## 0.366.0 — 2026-12-07: GPAW — DFT с PAW (LCAO, сетка, плоские волны; macOS, Linux)
 
 Основание: владелец, 2026-12-07 — «Потом продолжай с программами» (по списку: SIESTA и GPAW). GPAW 26.11.0 есть в

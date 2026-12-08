@@ -95,7 +95,7 @@ def _family(method):
 # with RIJCOSX grows as N^2.3, not N³ (the 40-process runs of 1000+ functions were overestimated tenfold); the
 # processes share the work as cores^0.9. The middle of the estimate is within a factor of 2 of most runs, 3.6 at
 # worst (an optimization ended after one cycle, or took 40): the number of cycles is not known in advance.
-START_S = {'orca': 1.5, 'psi4': 2.0, 'pyscf': 2.0, 'xtb': 0.5, 'mopac': 0.2, 'dftbplus': 0.1, 'sparrow': 1.0, 'veloxchem': 3.0, 'gpaw': 3.0}
+START_S = {'orca': 1.5, 'psi4': 2.0, 'pyscf': 2.0, 'xtb': 0.5, 'mopac': 0.2, 'dftbplus': 0.1, 'sparrow': 1.0, 'veloxchem': 3.0, 'gpaw': 3.0, 'siesta': 3.0}
 PARALLEL_START_S = {'orca': 6.0}  # the first mpirun and the modules of the start, with several processes
 STEP_S = {'orca': 5.0}  # each energy or gradient with several processes (mpirun of its modules); one process: STEP_1
 STEP_1 = 0.05

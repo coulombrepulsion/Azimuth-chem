@@ -53,7 +53,7 @@ SETTINGS = {
                    '"solvent": "water", "dispersion": "D3BJ"}; tasks, methods and bases — azimuth_options.',
 }
 # the programs of calculation (inputs.KINDS): Gaussian no more (0.358.0) — its outputs are still read (azimuth_result)
-PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw']}
+PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta']}
 CRYSTAL_PROGRAM = {'type': 'string', 'enum': ['qe', 'cp2k'], 'description': 'qe — Quantum ESPRESSO, cp2k — CP2K.'}
 CRYSTAL = {
     'type': 'object',
@@ -91,7 +91,7 @@ TOOLS = [
          'action': {'type': 'string', 'enum': ['list', 'install', 'remove']},
          'packages': {'type': 'array', 'items': {'type': 'string', 'enum': ['openmpi', 'xtb', 'crest', 'mopac', 'qe',
                                                                            'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem',
-                                                                           'gpaw']}},
+                                                                           'gpaw', 'siesta']}},
          'confirm': {'type': 'boolean', 'description': 'remove: the user agreed to delete these programs'}},
          'required': ['action']}},
     {'name': 'azimuth_options', 'description': 'The tasks, methods, basis sets, solvents and dispersions a program '

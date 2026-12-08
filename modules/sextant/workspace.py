@@ -869,7 +869,7 @@ class SextantWorkspace:
     def update_dispersion(self):
         """D3(BJ)/D4 only for a functional that takes it (core.DISPERSION_METHODS); off for xtb."""
         method = self.method.currentData() or self.method.currentText()
-        fits = self.program_kind() not in ('xtb', 'sparrow', 'gpaw') and method in DISPERSION_METHODS  # Sparrow, GPAW: none
+        fits = self.program_kind() not in ('xtb', 'sparrow', 'gpaw', 'siesta') and method in DISPERSION_METHODS  # none there
         if self.program_kind() == 'orca':  # GFN2-xTB through ORCA has no basis set
             self.basis.setEnabled(method != XTB_ORCA)
             self.basis.setToolTip(tr('У GFN2-xTB нет базиса: это полуэмпирический метод со своим набором функций')

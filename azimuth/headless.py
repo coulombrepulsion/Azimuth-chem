@@ -94,6 +94,9 @@ def options(kind):
         found.update(bases=[], solvents=[''], dispersions=['', 'D3BJ'])
         found['note'] = ('No basis set: the method names its Slater-Koster set (3ob: H C N O F P S Cl Br I Na K Mg Ca Zn; '
                          'mio: H C N O P S). Closed shells only; D3BJ only with DFTB3 (3ob).')
+    if kind == 'siesta':  # SIESTA (0.367.0): PBE with the pseudopotentials of PseudoDojo, no dispersion, no solvent
+        found.update(dispersions=[''])
+        found['note'] = 'Numerical atomic orbitals (SZP, DZP), PBE pseudopotentials of PseudoDojo. No dispersion, no solvent.'
     if kind == 'gpaw':  # GPAW (0.366.0): no dispersion, no solvent; the «basis» is the mode (LCAO, FD, PW)
         found.update(dispersions=[''])
         found['note'] = 'PAW: the basis is the representation (LCAO dzp, FD grid, PW cut-off). No dispersion, no solvent.'

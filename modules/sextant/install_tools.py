@@ -111,6 +111,12 @@ VELOXCHEM_PACKAGES = {'veloxchem': 'veloxchem'}
 # GPAW (0.366.0) into its own prefix: conda-forge (osx-arm64, osx-64, linux-64; no Windows), the build without MPI,
 # with gpaw-data — the PAW datasets and dzp basis sets (H–Bi, Rn)
 GPAW_PACKAGES = {'gpaw': 'gpaw=*=*nompi*'}
+# SIESTA (0.367.0) into its own prefix: conda-forge (osx-arm64, osx-64, linux-64; no Windows), the build without MPI,
+# with Python and NumPy for the script of Sextant; the pseudopotentials of PseudoDojo (psml) from GitHub, each checked
+# by its SHA-256 (modules/sextant/data/siesta_pseudos.json)
+SIESTA_PACKAGES = {'siesta': 'siesta=*=nompi*'}
+SIESTA_EXTRAS = ('python', 'numpy')
+SIESTA_RAW = 'https://raw.githubusercontent.com/{repository}/{commit}/{path}'
 GPAW_EXTRAS = ('gpaw-data',)
 GPAW_CHECK = ('from ase import Atoms\n'
               'from gpaw import GPAW\n'
@@ -303,6 +309,27 @@ def sparrow_program(root=None):
     return None
 
 
+def siesta_prefix(root):
+    """The own prefix of SIESTA (0.367.0), with its Python and the pseudopotentials (share/azimuth-pseudos)."""
+    return Path(root) / '.tools' / 'siesta'
+
+
+def siesta_program(root=None):
+    """The Python of the SIESTA prefix (it runs the script of Sextant, which runs bin/siesta), or None."""
+    for base in ([Path(root)] if root else tool_roots()):
+        prefix_ = siesta_prefix(base)
+        path = prefix_ / 'bin' / 'python'
+        if path.is_file() and _executable(prefix_ / 'bin' / 'siesta'):
+            return path
+    return None
+
+
+def siesta_pseudos():
+    import json
+
+    return json.loads((Path(__file__).parent / 'data' / 'siesta_pseudos.json').read_text(encoding='utf-8'))
+
+
 def gpaw_prefix(root):
     """The own prefix of GPAW (0.366.0), with its Python."""
     return Path(root) / '.tools' / 'gpaw'
@@ -381,7 +408,7 @@ def places(root, packages):
     prefixes of their own, the rest share .tools/calc."""
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
-           'gpaw': gpaw_prefix}
+           'gpaw': gpaw_prefix, 'siesta': siesta_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -525,6 +552,11 @@ def command(tool, root, packages, windows=None, darwin=None):
         extras = tuple(p for p in PYSCF_EXTRAS if not (windows and p == 'pyscf-dispersion'))
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 PYSCF_PACKAGES['pyscf'], *extras]
+    if list(packages) == ['siesta']:  # SIESTA into its own prefix (0.367.0)
+        target = siesta_prefix(root)
+        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
+                SIESTA_PACKAGES['siesta'], *SIESTA_EXTRAS]
     if list(packages) == ['gpaw']:  # GPAW into its own prefix (0.366.0)
         target = gpaw_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -683,7 +715,7 @@ SHARED_NAMES = {'openmpi': ('openmpi', 'msmpi'), 'xtb': ('xtb',), 'crest': ('cre
 def _own_prefixes():
     return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
             'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
-           'gpaw': gpaw_prefix}
+           'gpaw': gpaw_prefix, 'siesta': siesta_prefix}
 
 
 def _shared_installed(root, package):
@@ -818,7 +850,7 @@ def main(argv=None):
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
                and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES
                and p not in DFTB_PACKAGES and p not in SPARROW_PACKAGES and p not in VELOXCHEM_PACKAGES
-               and p not in GPAW_PACKAGES]
+               and p not in GPAW_PACKAGES and p not in SIESTA_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -840,10 +872,11 @@ def main(argv=None):
     sparrow = 'sparrow' in packages
     veloxchem = 'veloxchem' in packages
     gpaw = 'gpaw' in packages
+    siesta = 'siesta' in packages
     packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'sparrow',
-                                                 'veloxchem', 'gpaw')]
-    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+, Sparrow, VeloxChem, GPAW — each own prefix
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw)
+                                                 'veloxchem', 'gpaw', 'siesta')]
+    if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+, Sparrow, VeloxChem, GPAW, SIESTA — own prefixes
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -898,14 +931,14 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta)
 
 
 def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False, sparrow=False, veloxchem=False,
-              gpaw=False):
+              gpaw=False, siesta=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
     for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (pyscf, install_pyscf),
-                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem), (gpaw, install_gpaw),
+                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem), (gpaw, install_gpaw), (siesta, install_siesta),
                             (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)
@@ -1018,6 +1051,53 @@ def unpack_sets(archive, top, target):
             (target / parts[-1]).write_bytes(tar.extractfile(member).read())
             count += parts[-1].endswith('.skf')
     return count
+
+
+def install_siesta(tool, root):
+    """SIESTA into .tools/siesta and the pseudopotentials of PseudoDojo into share/azimuth-pseudos (<element>.psml);
+    checked by the version of the program."""
+    argv_ = command(tool, root, ['siesta'])
+    print('[tools] SIESTA: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    program = siesta_prefix(root) / 'bin' / 'siesta'
+    if not _executable(program):
+        print('[tools] ERROR: siesta was not installed', flush=True)
+        return 1
+    data = siesta_pseudos()
+    target = siesta_prefix(root) / 'share' / 'azimuth-pseudos'
+    target.mkdir(parents=True, exist_ok=True)
+    print(f"[tools] SIESTA: the pseudopotentials {data['version']} ({len(data['files'])} elements) from GitHub",
+          flush=True)
+    import hashlib
+
+    for symbol, (path, sha256) in data['files'].items():
+        kept = target / f'{symbol}.psml'
+        if kept.is_file() and hashlib.sha256(kept.read_bytes()).hexdigest() == sha256:
+            continue
+        try:
+            kept.write_bytes(download(SIESTA_RAW.format(repository=data['repository'], commit=data['commit'],
+                                                       path=path), sha256))
+        except (OSError, ValueError) as exc:
+            print(f'[tools] ERROR: the pseudopotential of {symbol}: {exc}', flush=True)
+            return 1
+    try:
+        said = subprocess.run([str(program), '--version'], capture_output=True, text=True, timeout=120,
+                              stdin=subprocess.DEVNULL, env=dict(env, OMP_NUM_THREADS='1'), encoding='utf-8',
+                              errors='replace')
+        text = said.stdout + said.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if s.strip().startswith('Version')), '')
+    if not line:
+        print('[tools] ERROR: SIESTA does not start: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print('[tools] SIESTA: ' + ' '.join(line.split()), flush=True)
+    print('[tools] done: SIESTA is in ' + str(siesta_prefix(root)), flush=True)
+    return 0
 
 
 def install_gpaw(tool, root):

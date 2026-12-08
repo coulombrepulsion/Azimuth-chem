@@ -1215,6 +1215,42 @@
     "zh": "周期盒中的带电分子会感受到其镜像——需要大盒子。"
    },
    "source": "Mortensen et al., J. Chem. Phys. 160, 092503 (2024) — GPAW"
+  },
+  "SIESTA SZP": {
+   "type": {
+    "ru": "Численные атомные орбитали SIESTA: одна функция на валентную орбиталь и поляризация.",
+    "en": "The numerical atomic orbitals of SIESTA: one function per valence orbital and polarization.",
+    "zh": "SIESTA 的数值原子轨道：每个价轨道一个函数，加极化函数。"
+   },
+   "use": {
+    "ru": "Первые геометрии и проба больших систем.",
+    "en": "First geometries and a first look at large systems.",
+    "zh": "初步几何与大体系的初步尝试。"
+   },
+   "pitfall": {
+    "ru": "Связи длиннее, энергии грубые — итог считайте с DZP.",
+    "en": "Bonds too long, energies rough — compute the final result with DZP.",
+    "zh": "键偏长、能量粗糙——最终结果请用 DZP。"
+   },
+   "source": "Soler et al., J. Phys.: Condens. Matter 14, 2745 (2002); García et al., J. Chem. Phys. 152, 204108 (2020) — SIESTA"
+  },
+  "SIESTA DZP": {
+   "type": {
+    "ru": "Численные атомные орбитали SIESTA: две функции на валентную орбиталь и поляризация — его стандарт.",
+    "en": "The numerical atomic orbitals of SIESTA: two functions per valence orbital and polarization — its standard.",
+    "zh": "SIESTA 的数值原子轨道：每个价轨道两个函数，加极化函数——其标准基组。"
+   },
+   "use": {
+    "ru": "Геометрии, частоты и заряды молекул в SIESTA.",
+    "en": "Geometries, frequencies and charges of molecules in SIESTA.",
+    "zh": "SIESTA 中分子的几何、频率和电荷。"
+   },
+   "pitfall": {
+    "ru": "Энергия SIESTA — энергия с псевдопотенциалами: сравнивайте только с расчётами SIESTA с теми же псевдопотенциалами.",
+    "en": "The energy of SIESTA is a pseudopotential energy: compare it only with SIESTA runs with the same pseudopotentials.",
+    "zh": "SIESTA 的能量是赝势能量：只能与使用相同赝势的 SIESTA 计算比较。"
+   },
+   "source": "Soler et al., J. Phys.: Condens. Matter 14, 2745 (2002); García et al., J. Chem. Phys. 152, 204108 (2020) — SIESTA"
   }
  },
  "cbs": {

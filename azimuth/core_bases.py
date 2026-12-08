@@ -120,6 +120,10 @@ BASIS_TABLE = {
     'FD h 0.20 Å': ('PAW (GPAW)', None, None, None, ((1, 83), (86, 86))),
     'PW 400 эВ': ('PAW (GPAW)', None, None, None, ((1, 83), (86, 86))),
     'PW 600 эВ': ('PAW (GPAW)', None, None, None, ((1, 83), (86, 86))),
+    # SIESTA (0.367.0): its numerical atomic orbitals, made from the pseudopotentials of PseudoDojo (H–Rn without
+    # Ce–Yb); SZP — single-ζ polarized, DZP — double-ζ polarized (PAO.BasisSize)
+    'SIESTA SZP': ('Численные атомные орбитали (SIESTA)', None, None, None, ((1, 57), (71, 84), (86, 86))),
+    'SIESTA DZP': ('Численные атомные орбитали (SIESTA)', None, None, None, ((1, 57), (71, 84), (86, 86))),
 }
 CBS_BASES = frozenset(k for k in BASIS_TABLE if k.startswith('CBS('))
 
@@ -129,7 +133,7 @@ PROGRAM_COLUMN = {'orca': 1, 'gaussian': 2, 'psi4': 3, 'mopac': 4}  # MOPAC — 
 
 PROGRAM_TITLES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'mopac': 'MOPAC', 'gamess': 'GAMESS',
                   'nwchem': 'NWChem', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+',
-                  'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW'}
+                  'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA'}
 
 
 # GAMESS (US) and NWChem — their own tables, not columns of the two above: a basis set of GAMESS covers other
@@ -216,9 +220,15 @@ GPAW_BASES = {'LCAO dzp': ('lcao', 'dzp'), 'FD h 0.20 Å': ('fd', 0.20), 'PW 400
               'PW 600 эВ': ('pw', 600.0)}
 
 
+# SIESTA (0.367.0): PBE — the functional of its pseudopotentials (PseudoDojo PBE); the «basis» -> PAO.BasisSize
+SIESTA_METHODS = {'PBE': 'PBE'}
+SIESTA_BASES = {'SIESTA SZP': 'SZP', 'SIESTA DZP': 'DZP'}
+
+
 OWN_TABLES = {'gamess': (GAMESS_METHODS, GAMESS_BASES), 'nwchem': (NWCHEM_METHODS, NWCHEM_BASES),
               'pyscf': (PYSCF_METHODS, PYSCF_BASES), 'dftbplus': (DFTB_METHODS, {}), 'sparrow': (SPARROW_METHODS, {}),
-              'veloxchem': (VELOXCHEM_METHODS, VELOXCHEM_BASES), 'gpaw': (GPAW_METHODS, GPAW_BASES)}
+              'veloxchem': (VELOXCHEM_METHODS, VELOXCHEM_BASES), 'gpaw': (GPAW_METHODS, GPAW_BASES),
+              'siesta': (SIESTA_METHODS, SIESTA_BASES)}
 
 
 def program_names(kind, calculation):

@@ -35,7 +35,7 @@ def packages_here():
     found = ['openmpi', 'xtb', 'mopac', 'qe'] if os.name == 'nt' else ['openmpi', 'xtb', 'crest', 'mopac', 'qe', 'nwchem']
     found += ['psi4', 'pyscf', 'veloxchem']  # every system: PySCF 0.359.0, Psi4 on Windows 0.361.0, VeloxChem 0.363.0
     if not sys.platform.startswith('win'):
-        found.append('gpaw')  # macOS and Linux (conda-forge has no Windows build), 0.366.0
+        found += ['gpaw', 'siesta']  # macOS and Linux (conda-forge has no Windows build): GPAW 0.366.0, SIESTA 0.367.0
     if os.name != 'nt':
         found += ['dftbplus', 'sparrow']  # DFTB+ 0.360.0, Sparrow 0.362.0: no builds for Windows
     if install_tools.cp2k_installable():
@@ -58,6 +58,8 @@ def offered(configured=None):
             found = install_tools.cp2k_program()
         elif package == 'pyscf':
             found = install_tools.pyscf_program() or runner.find_program('pyscf', configured.get('pyscf'))
+        elif package == 'siesta':
+            found = install_tools.siesta_program() or runner.find_program('siesta', configured.get('siesta'))
         elif package == 'gpaw':
             found = install_tools.gpaw_program() or runner.find_program('gpaw', configured.get('gpaw'))
         elif package == 'veloxchem':
