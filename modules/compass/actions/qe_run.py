@@ -19,6 +19,12 @@ def steps(self, pseudo_dir=None):
     root = self.root()
     if self.crystal is None:
         raise ValueError(tr('Нет кристалла: откройте файл CIF в «Компас · Кристалл».'))
+    if self.program == 'gpaw':  # one script, the PAW datasets of GPAW itself (0.368.0)
+        from modules.sextant import gpaw_crystal
+
+        crystal, _ = self.computed()
+        return [(gpaw_crystal.INPUT, 'gpaw', gpaw_crystal.gpaw_script(crystal, self.task.currentData(), self.options(),
+                                                                      self.spacing.value()))]
     if self.program == 'cp2k':  # one input, the basis sets and the potentials of CP2K itself
         from modules.sextant import cp2k_inputs
 
@@ -77,6 +83,8 @@ def run_steps(self):
     if len(parts) == 1:
         if self.program == 'cp2k':
             return [('azimuth.inp', 'cp2k', text.rstrip('\n') + '\n')]
+        if self.program == 'gpaw':
+            return [('azimuth.py', 'gpaw', text.rstrip('\n') + '\n')]
         return [('pw.in', 'pw.x', text.rstrip('\n') + '\n')]
     return [(parts[k], parts[k + 1], parts[k + 2].strip('\n') + '\n') for k in range(1, len(parts) - 2, 3)]
 
@@ -96,6 +104,16 @@ def refresh(self):
         self._filling = False
     if ready and not (self.job and self.job.running) and self.on_server():
         self.status.setText(tr('Готово к отправке на сервер {} (очередь SLURM).').format(self.server_profile().title()))
+    elif ready and not (self.job and self.job.running) and self.program == 'gpaw':
+        from modules.sextant import install_tools
+
+        program = install_tools.gpaw_program(self.root())
+        if program is None:
+            self.status.setText(tr('GPAW не найден: «Расчёт → Установить программы для расчёта…» → GPAW.'))
+            ready = False
+        else:
+            self.status.setText(tr('GPAW найден — готово к запуску'))
+            self.status.setToolTip(str(program))
     elif ready and not (self.job and self.job.running) and self.program == 'cp2k':
         from modules.sextant import install_tools
 
@@ -134,7 +152,9 @@ def start(self):
     if not self.input_edited and not self.ask_magnetism():
         return None
     cp2k = self.program == 'cp2k'
-    program = install_tools.cp2k_program(self.root()) if cp2k else install_tools.qe_program(self.root())
+    gpaw = self.program == 'gpaw'
+    program = (install_tools.cp2k_program(self.root()) if cp2k else install_tools.gpaw_program(self.root()) if gpaw
+               else install_tools.qe_program(self.root()))
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
     named = self.batch_name or getattr(self, 'title_text', '') or self.name  # «Название» of Sextant
     if named.lower().endswith('.cif'):
@@ -152,13 +172,16 @@ def start(self):
     except (OSError, ValueError, KeyError):
         pass
     server = self.on_server()
+    if gpaw and server:
+        self.status.setText(tr('GPAW на сервере пока не запускается — считайте на этом компьютере.'))
+        return None
     try:
         steps = self.run_steps()
     except ValueError as exc:
         self.status.setText(str(exc))
         return None
-    beside = os.name == 'nt' and not server and not cp2k  # Windows: see windows_command
-    if (server or beside) and not cp2k:  # the pseudopotentials go with the folder
+    beside = os.name == 'nt' and not server and not cp2k and not gpaw  # Windows: see windows_command
+    if (server or beside) and not cp2k and not gpaw:  # the pseudopotentials go with the folder
         import re
 
         steps = [(n, t, re.sub(r"pseudo_dir\s*=\s*'[^']*'", "pseudo_dir = './pseudo'", x)) for n, t, x in steps]
@@ -178,6 +201,8 @@ def start(self):
         return self.start_server(steps, safe)
     if cp2k:
         return self._start_cp2k(program)
+    if gpaw:
+        return self._start_gpaw(program)
     if beside:
         try:
             copy_pseudo(self, steps)
@@ -307,8 +332,26 @@ def _start_cp2k(self, program):
     return self._started(tr('Считается… Папка расчёта: ') + str(self.folder))
 
 
+def _start_gpaw(self, program):
+    """GPAW (0.368.0): the script by the Python of .tools/gpaw, the processes as OpenMP threads (its build has no
+    MPI)."""
+    from modules.sextant import runner
+
+    env = {**os.environ, 'OMP_NUM_THREADS': str(self.processes.value()), 'PYTHONNOUSERSITE': '1',
+           'PYTHONUNBUFFERED': '1'}
+    spec = runner.JobSpec('gpaw', self.folder, (str(program), '-u', 'azimuth.py'), self.folder / 'gpaw.out', env)
+    try:
+        self.job = runner.Job(spec).start()
+    except ValueError as exc:
+        self.status.setText(str(exc))
+        return None
+    return self._started(tr('Считается… Папка расчёта: ') + str(self.folder))
+
+
 def output_path(self):
-    return self.folder / ('cp2k.out' if self.program == 'cp2k' else 'pw.out')
+    from modules.compass.actions.qe_common import OUTPUTS
+
+    return self.folder / OUTPUTS[self.program]
 
 
 def _tell(self, event):
@@ -380,6 +423,14 @@ def progress_parts(self, text, result):
     import re
 
     parts = []
+    if self.program == 'gpaw':  # the steps of the optimization and the last energy (0.368.0)
+        if result.steps:
+            parts.append(tr('шаг оптимизации {}').format(result.steps))
+        if result.energies:
+            parts.append(tr('энергия {} Eh').format(f'{result.energy_hartree:.8f}'))
+        if result.pressures:
+            parts.append(f'P = {result.pressures[-1]:.2f} kbar')
+        return parts
     if self.program == 'cp2k':
         from modules.spectrum.readers import cp2k
 
@@ -414,7 +465,11 @@ def poll(self):
         return None
     code = self.job.poll()
     text = self.job.text()
-    if self.program == 'cp2k':
+    if self.program == 'gpaw':
+        from modules.spectrum.readers import gpaw_crystal
+
+        result = gpaw_crystal.read(text)
+    elif self.program == 'cp2k':
         from modules.spectrum.readers import cp2k as reader
 
         result = reader.read(text, self.folder if code is not None else None)
@@ -439,7 +494,7 @@ def poll(self):
     if code != 0 and not result.error and result.done:  # a later step failed
         result.error = tr('шаг после scf закончился с кодом {}').format(code)
     if result.error or not result.done or result.energy is None:
-        program = 'CP2K' if self.program == 'cp2k' else 'pw.x'
+        program = {'cp2k': 'CP2K', 'gpaw': 'GPAW'}.get(self.program, 'pw.x')
         why = result.error or (tr('остановлен') if self.job.stopped else tr('{} закончил с кодом {}').format(program, code))
         # the name of the output only — the whole path, a word without spaces, widened the page; the
         # path is in the tooltip (and the folder — the button under the calculation)
@@ -477,16 +532,16 @@ def poll(self):
             from modules.compass.chemistry import layer
 
             text += '<br>' + layer.text(cone[0])
-    strained = self.elastic_data() if self.program != 'cp2k' else None
+    strained = self.elastic_data() if self.program == 'qe' else None
     if strained is not None:
         text = '<br>'.join(self.elastic_lines(strained)) + '<br>' + tr('Ниже — последний расчёт ряда.') + '<br>' + text
-    series = self.eos_data() if self.program != 'cp2k' else None
+    series = self.eos_data() if self.program == 'qe' else None
     if series is not None:  # the fit first: the energy above is that of the last volume of the series
         text = '<br>'.join(self.eos_lines(series)) + '<br>' + tr('Ниже — последний объём ряда.') + '<br>' + text
-    converging = self.series_data() if self.program != 'cp2k' else None
+    converging = self.series_data() if self.program == 'qe' else None
     if converging is not None:
         text = '<br>'.join(self.series_lines(converging)) + '<br>' + tr('Ниже — последняя точка ряда.') + '<br>' + text
-    states = self.states_data() if self.program != 'cp2k' else None
+    states = self.states_data() if self.program == 'qe' else None
     if states is not None and states[1]:
         text = self.states_table(states) + '<br>' + tr('Ниже — последний расчёт ряда.') + '<br>' + text
     if self.program == 'cp2k':

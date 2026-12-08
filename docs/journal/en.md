@@ -1,5 +1,17 @@
 # What’s new — Quail’s notes
 
+## 0.368.0 — 8 December 2026
+
+### Compass
+
+- ### 0.368.0 — Crystals in GPAW
+
+A crystal can now be computed in GPAW too — a third program next to Quantum ESPRESSO and CP2K: plane waves with PAW datasets, k-points by the spacing of the grid, the PBE and LDA functionals. GPAW computes the energy and the pressure, optimizes the atoms and the whole cell, shows the gap or the Fermi level, and the steps of the optimization open in Compass. The PBE lattice parameter of silicon came out at 5.47 Å — as in the literature. GPAW works on macOS and Linux.
+
+- ### 0.368.0 — Small things of the interface
+
+Tables no longer run past the edge of their panel nor leave a gap at the right: the columns are always as wide in all as the panel, and the right edge of a table cannot be grabbed — only the borders between the columns are dragged. The «+» of a reaction scheme is selected evenly. The task «Custom» is now first in the list, under a line. The menu search stays only at the top of «Help» (`Ctrl+?`); the magnifier of the left panel is gone. In the periodic table the electrons go round the faster the greater the charge of the nucleus: the K electrons of gold fly at 0.57 of the speed of light and glow orange — hence the relativistic effects; the card of an element is lower, three isotopes are seen under it, and a colouring by a property shows a colour scale. The window of a reaction scheme is no wider than the screen, and the digits of indices (¹⁴N, cm⁻¹) stand even on a Mac — Inter draws them now.
+
 ## 0.367.2 — 8 December 2026
 
 ### Program

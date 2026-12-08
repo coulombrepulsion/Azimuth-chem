@@ -90,3 +90,45 @@ def test_a_scheme_saved_and_opened_again(window, app, tmp_path):
     assert shown.note.text() == 'Это не схема реакции Азимута (или файл повреждён).'
     assert len(shown.scheme.pieces) == 3  # the scheme drawn stays
     shown.close()
+
+
+def test_a_text_piece_is_drawn_inside_its_frame(app):
+    # 0.368.0, the owner: «как-то криво выделяется +» — the «+» was drawn 120 px left of the frame of its choice
+    from PySide6.QtGui import QColor, QImage
+
+    from modules.compass.actions.scheme_reaction import Formula, Scheme, SchemeCanvas, Sketch, Text
+
+    scheme = Scheme()
+    scheme.place(Formula(Sketch([('C', 0.0, 0.0, 0)], []), 0.0, 0.0, ''))
+    plus = Text('+', 3.0, 0.0)
+    scheme.place(plus)
+    canvas = SchemeCanvas(scheme)
+    canvas.resize(600, 320)
+    image = QImage(canvas.size(), QImage.Format.Format_ARGB32)
+    canvas.render(image)
+    background = canvas.palette().window().color()
+    left, bottom, right, top = plus.bounds()
+    a, b = canvas.to_screen(left, top), canvas.to_screen(right, bottom)
+    found = [(x, y) for x in range(int(a.x()) - 30, int(b.x()) + 30) for y in range(int(a.y()) - 10, int(b.y()) + 10)
+             if 0 <= x < image.width() and 0 <= y < image.height() and QColor(image.pixel(x, y)) != background]
+    assert found  # the «+» is drawn near its anchor (its frame and 30 px about it, the C of the formula 120 px away) …
+    assert all(a.x() - 2 <= x <= b.x() + 2 for x, _ in found)  # … and inside the frame of its choice
+
+
+def test_the_window_of_a_scheme_fits_its_screen(window, app):
+    # 0.368.0, the owner: «Окно диаграммы реакции у меня открывается по ширине больше, чем мой экран»
+    from modules.compass.chemistry.formats_smiles import from_smiles
+
+    window.new_document('очень длинное название вкладки проекта ' * 4, from_smiles('CCO'))
+    shown = window.scheme_reaction_tool.open_window()
+    try:
+        shown.refresh_tabs()
+        assert shown.minimumSizeHint().width() <= 900, shown.minimumSizeHint()
+        shown.resize(5000, 4000)
+        shown.show()
+        app.processEvents()
+        shown.fit_screen()
+        room = shown.screen().availableGeometry()
+        assert room.contains(shown.frameGeometry()), (room, shown.frameGeometry())
+    finally:
+        shown.close()

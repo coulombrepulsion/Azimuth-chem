@@ -66,7 +66,7 @@ def test_a_surface_drawn_off_the_main_thread_keeps_the_process(tmp_path):
     worker.join(180)
     assert not worker.is_alive() and _png(found['picture'])
     here = hw.surface(FCHK, 'density', iso=0.02, step=0.3, out=tmp_path)  # the main thread: drawn here
-    if here['engine'] == 'vtk':
+    if here['engine'].startswith('vtk'):  # 'vtk (child process)' on Windows too (0.368.0)
         assert found['engine'] == 'vtk (child process)'
     else:  # no OpenGL here: both by matplotlib
         assert found['engine'].startswith('matplotlib')

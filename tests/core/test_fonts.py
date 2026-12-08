@@ -62,3 +62,46 @@ def test_the_files_are_in_the_manifest():
     for name in fonts.FILES + ('LICENSE-inter.txt',):
         path = fonts.FOLDER / name
         assert manifest[f'assets/fonts/{name}'] == hashlib.sha256(path.read_bytes()).hexdigest(), name
+
+
+def test_the_indices_come_from_inter_and_the_rest_from_the_system():
+    # 0.369.0, the owner: «часто вижу вот такие скачущие цифры в индексе» (¹⁴N: Helvetica Neue draws ¹²³ lower than
+    # ⁴…⁹); «оставляй helvetica, индексы пусть будут Inter»
+    import sys
+
+    import pytest
+    from PySide6.QtGui import QTextLayout
+    from PySide6.QtWidgets import QLabel
+
+    from fontTools.ttLib import TTFont
+
+    from tools.make_index_font import CHARACTERS
+
+    manifest = json.loads((ROOT / 'assets-manifest.json').read_text(encoding='utf-8'))
+    for name in fonts.INDEX_FILES:  # the files, in the manifest, with the indices only
+        path = fonts.FOLDER / name
+        assert manifest[f'assets/fonts/{name}'] == hashlib.sha256(path.read_bytes()).hexdigest(), name
+        assert set(TTFont(path).getBestCmap()) == {ord(c) for c in CHARACTERS}, name
+    assert fonts.index_sheet(STYLE, 'win32') == STYLE and fonts.index_sheet(STYLE, 'linux') == STYLE
+    if sys.platform != 'darwin':
+        pytest.skip('Helvetica Neue and the indices of Inter — macOS only')
+    app()
+    sheet = fonts.index_sheet(STYLE)
+    assert f"font-family: '{fonts.INDEX_FAMILY}', 'Helvetica Neue'" in sheet
+    plain, indexed = QLabel('¹⁴N'), QLabel('¹⁴N')
+    plain.setStyleSheet(STYLE)
+    indexed.setStyleSheet(sheet)
+    for label in (plain, indexed):
+        label.ensurePolished()
+    layout = QTextLayout('¹⁴N см⁻¹ H₂O', indexed.font())
+    layout.beginLayout()
+    layout.createLine()
+    layout.endLayout()
+    used = {run.rawFont().familyName() for run in layout.glyphRuns()}
+    assert fonts.INDEX_FAMILY in used and 'Helvetica Neue' in used, used
+    # ¹ and ⁴ of one height now
+    metrics = QFontMetrics(indexed.font())
+    one, four = metrics.tightBoundingRect('¹'), metrics.tightBoundingRect('⁴')
+    assert abs(one.top() - four.top()) <= 1 and abs(one.height() - four.height()) <= 1, (one, four)
+    # the lines as high as before
+    assert abs(QFontMetrics(indexed.font()).height() - QFontMetrics(plain.font()).height()) <= 1

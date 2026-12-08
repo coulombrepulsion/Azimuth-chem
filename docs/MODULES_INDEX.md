@@ -131,7 +131,6 @@
 - `hub/molecule_art.py` — MoleculeArt — the little line drawings of molecules and crystal cells (moved from hub/chrome.py, 0.314.0 — the split of large files; the site draws the same, tests/hub/test_hub.py).
 - `hub/places.py` — The places of the program a link of the user manual leads to: a section, an item of the menus of a section.
 - `hub/registry.py` — Section registry of the Azimuth hub (contract: docs/MODULES.md §4).
-- `hub/sidebar_search.py` — The search of the menus and the buttons in the side panel: a magnifier in a rounded square over the languages; the field slides out of the square to the right, the results are listed over it.
 - `hub/sidebar_widgets.py` — The small widgets of the side panel and the window (moved from hub/chrome.py, 0.314.0 — the split of large files): the wordmark appearing letter by letter (BrandMark), the veil over the page while the panel is open (Scrim), the side pane…
 - `hub/texts.py` — Hub texts per language and shared sizes/colours of the hub chrome (moved from window.py).
 - `hub/theme_wipe.py` — The change of theme as a circle from the theme button.
@@ -412,6 +411,7 @@
 - `modules/sextant/doctor_actions.py` — DoctorTool: the doctor of a calculation in the window — after a calculation that failed (or an optimization that ran out of cycles) the remedy the doctor knows (modules/sextant/doctor.py) is offered as one button of the window of the cal…
 - `modules/sextant/estimate.py` — A rough estimate of the time of a calculation, shown in Sextant.
 - `modules/sextant/finite_field.py` — The dipole moment and the static polarizability by the finite-field method: a queue of single points of ORCA in a homogeneous electric field.
+- `modules/sextant/gpaw_crystal.py` — The calculation of a crystal in GPAW (0.368.0): a Python script (ASE + GPAW) run by the Python of .tools/gpaw.
 - `modules/sextant/gpaw_inputs.py` — The job of GPAW Sextant writes (0.366.0): a Python script (ASE + GPAW) run by the Python of its prefix.
 - `modules/sextant/history.py` — Sextant: the history of calculations — the calculation is not lost when the program is closed.
 - `modules/sextant/history_actions.py` — HistoryTool: «Расчёт → История расчётов…» — the row of a calculation remembered at its start, the window of the history, «Открыть результат», «Папка», «Убрать из списка», «Очистить список». RunTool keeps the same methods, which hand the …
@@ -488,6 +488,7 @@
 - `modules/spectrum/readers/dynamics.py` — The trajectory of a molecular dynamics run of xtb or ORCA as the steps of its result.
 - `modules/spectrum/readers/gamess.py` — Read a GAMESS (US) or Firefly output into an Output.
 - `modules/spectrum/readers/gaussian.py` — Read a Gaussian log file (Gaussian 09/16) into the same Output as an ORCA output.
+- `modules/spectrum/readers/gpaw_crystal.py` — Read the output of a GPAW job of a crystal (modules/sextant/gpaw_crystal.py, 0.368.0) as a result of Quantum ESPRESSO (readers/qe.Result) — the window of the crystal shows both the same way.
 - `modules/spectrum/readers/gpaw_out.py` — Read the output of a GPAW job written by Sextant (modules/sextant/gpaw_inputs.py, 0.366.0) into an Output.
 - `modules/spectrum/readers/molcas.py` — Read an output of OpenMolcas (and Molcas 8) into an Output — results only: Sextant does not run it (0.364.0).
 - `modules/spectrum/readers/mopac.py` — MOPAC results: the output (.out) and its auxiliary file (.aux) — semiempirical PM7, PM6, AM1, RM1, MNDO.
@@ -624,6 +625,7 @@
 - `tools/dialog_gallery.py` — Галерея окон «Азимута»: снимки всех диалогов, окон сообщений и меню в светлой и тёмной теме.
 - `tools/fit_sto.py` — Fit Slater-type radial functions with K Gaussians; writes modules/spectrum/analysis/sto_fits.py.
 - `tools/make_crystal_tables.py` — Make the crystal data tables of Compass from spglib and xraydb.
+- `tools/make_index_font.py` — Build assets/fonts/AzimuthIndices-*.otf: the super- and subscripts of Inter alone, under a family of their own.
 - `tools/make_keyword_help.py` — Writes modules/sextant/data/keyword_help.json and method_cards.json (run once; the JSON is what the program reads).
 - `tools/make_wyckoff_table.py` — Make modules/compass/chemistry/data/wyckoff.json — the Wyckoff positions of the 230 space groups in their standard settings (origin choice 2, hexagonal axes, unique axis b) from pyxtal 1.1.5 (MIT, © Scott Fredericks, Qiang Zhu; the text …
 - `tools/manual_pdf.py` — The user manual as one PDF: docs/manual/<lang>.md → docs/manual/Azimuth-manual-<lang>.pdf.

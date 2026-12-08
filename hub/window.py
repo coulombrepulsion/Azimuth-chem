@@ -210,9 +210,9 @@ class HubWindow(HubMenus, QMainWindow):
             shortcut = QShortcut(QKeySequence(f'Ctrl+{number}'), self)
             shortcut.activated.connect(lambda ident=ident: self.show_section(ident))
             self.shortcuts.append(shortcut)
-        # ⌘? (Ctrl+? elsewhere) — the field of the search slides out of its square in the side panel
+        # ⌘? (Ctrl+? elsewhere) — «Справка» opens with its field of the search (0.368.0: no magnifier in the panel)
         self.help_search_shortcut = QShortcut(QKeySequence('Ctrl+?'), self)
-        self.help_search_shortcut.activated.connect(lambda: self.search.open())
+        self.help_search_shortcut.activated.connect(self.open_help_search)
 
         self._theme_changed()
         # While the panel is open a light veil lies over the page; a click on it closes the panel.
@@ -384,8 +384,19 @@ class HubWindow(HubMenus, QMainWindow):
         for key, button in self.buttons.items():
             button.setChecked(key == ident)
 
+    def open_help_search(self):
+        """«Справка» opened under its button, the cursor in its field of the search; returns the menu (None without it)."""
+        from azimuth.i18n import to_source
+
+        button = next((b for b in self.header.menu_buttons if to_source(b.text()) == 'Справка'), None)
+        if button is None or button.menu() is None:
+            return None
+        menu = button.menu()
+        menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+        return menu
+
     def _place_job_indicator(self):
-        """The hourglass over the bottom of the background, just above the magnifier of the search and the languages."""
+        """The hourglass over the bottom of the background, just above the languages."""
         indicator, row = getattr(self, 'job_indicator', None), getattr(self, 'language_row', None)
         if indicator is None or row is None or row.parentWidget() is None:
             return
@@ -394,10 +405,6 @@ class HubWindow(HubMenus, QMainWindow):
         left = row.geometry().left()
         width = bar.width() - 2 * left if bar.width() > 2 * left else row.width()
         top = row.geometry().top()
-        # the magnifier of the search stands between it and the languages (0.248.0): above both, not over the glass
-        search = getattr(getattr(self, 'search', None), 'button', None)
-        if search is not None and search.parentWidget() is row.parentWidget() and not search.isHidden():
-            top = min(top, search.geometry().top())
         indicator.setGeometry(left, top - self._indicator_gap - height, width, height)
         indicator.raise_()
 
@@ -481,10 +488,6 @@ class HubWindow(HubMenus, QMainWindow):
             button.setVisible(not self.collapsed or code == self.language)
             button.setToolTip(text['language'])
         self.about_button.setText('' if self.collapsed else text['about'])
-        if hasattr(self, 'search'):
-            from azimuth.i18n import tr
-
-            self.search.button.setText('' if self.collapsed else tr('Поиск'))
         self.settings_button.setText('' if self.collapsed else text['settings'])
         self.settings_button.setToolTip(text['settings'])
         self.settings_button.setAccessibleName(text['settings'])

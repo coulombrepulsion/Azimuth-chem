@@ -88,7 +88,10 @@ class Text:
     size: float = 0.5
 
     def bounds(self):
-        return (self.x - 0.4, self.y - 0.4, self.x + 0.4 * max(1, len(self.words)), self.y + 0.4)
+        # the text is drawn from x (its left edge) at the height y of its middle; a character about 0.62 of the size
+        # wide (0.368.0: the frame of a chosen «+» stood to the right of it — the text was drawn 120 px further left)
+        half = 0.6 * self.size
+        return (self.x - 0.08, self.y - half, self.x + 0.62 * self.size * max(1, len(self.words)) + 0.08, self.y + half)
 
 
 @dataclass
@@ -250,7 +253,11 @@ class SchemeCanvas(QWidget):
         p.setFont(font)
         p.setPen(ink)
         point = self.to_screen(x, y)
-        box = QRectF(point.x() - 120, point.y() - 14, 240, 28)
+        high = max(28.0, font.pixelSize() * 1.6)
+        if align & Qt.AlignmentFlag.AlignHCenter:  # a caption under a formula: centred on x
+            box = QRectF(point.x() - 240, point.y() - high / 2, 480, high)
+        else:  # a text piece: it starts at x, as its frame (Text.bounds)
+            box = QRectF(point.x(), point.y() - high / 2, 1000, high)
         p.drawText(box, align | Qt.AlignmentFlag.AlignVCenter, text)
 
     def _arrow(self, p, arrow, ink):
@@ -350,14 +357,27 @@ class SchemeWindow(QDialog):
         tools = QHBoxLayout()
         tools.addWidget(button(tr('Из вкладок проекта'), lambda: self.from_tabs()))
         self.which = QComboBox()
+        # a long title of a tab no longer widens the window past the screen (0.368.0, the owner: «открывается по
+        # ширине больше, чем мой экран»): the combos as wide as some 16 letters, the title whole in the list
+        for combo in (self.which,):
+            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(16)
         tools.addWidget(self.which)
         tools.addWidget(button(tr('Формула из вкладки'), lambda: self.add_from_tab()))
         tools.addWidget(button(tr('Пустая формула'), lambda: self.add_formula()))
+        tools.addStretch(1)
+        lay.addLayout(tools)
+        # the arrows and the words a row of their own (0.368.0: all in one row made the window wider than a screen)
+        tools = QHBoxLayout()
         self.kind = QComboBox()
+        self.kind.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.kind.setMinimumContentsLength(12)
         for key, name in ARROW_KINDS.items():
             self.kind.addItem(tr(name), key)
         tools.addWidget(self.kind)
         tools.addWidget(button(tr('Стрелку'), lambda: self.add_arrow()))
+        tools.addWidget(button(tr('Подпись «+»'), lambda: self.add_text('+')))
+        tools.addWidget(button(tr('Удалить'), lambda: self.remove_chosen()))
         tools.addStretch(1)
         lay.addLayout(tools)
         self.canvas = SchemeCanvas()
@@ -370,8 +390,6 @@ class SchemeWindow(QDialog):
         for item in (self.over, self.under):
             texts.addWidget(item)
             item.textChanged.connect(lambda _t: self.set_words())
-        texts.addWidget(button(tr('Подпись «+»'), lambda: self.add_text('+')))
-        texts.addWidget(button(tr('Удалить'), lambda: self.remove_chosen()))
         lay.addLayout(texts)
         self.note = label('', 'subtitle')
         lay.addWidget(self.note)
@@ -387,6 +405,28 @@ class SchemeWindow(QDialog):
         self.resize(900, 640)
         self.refresh_tabs()
         self.refresh()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.fit_screen()
+
+    def fit_screen(self):
+        """The window inside the free part of its screen (without the Dock and the menu bar), 24 px from its edges."""
+        screen = self.screen()
+        if screen is None:
+            return
+        room = screen.availableGeometry().adjusted(24, 24, -24, -24)
+        frame = self.frameGeometry()
+        extra_w, extra_h = frame.width() - self.width(), frame.height() - self.height()
+        width = max(self.minimumSizeHint().width(), min(self.width(), room.width() - extra_w))
+        height = max(self.minimumSizeHint().height(), min(self.height(), room.height() - extra_h))
+        if (width, height) != (self.width(), self.height()):
+            self.resize(width, height)
+        frame = self.frameGeometry()
+        x = min(max(frame.x(), room.left()), max(room.left(), room.right() - frame.width()))
+        y = min(max(frame.y(), room.top()), max(room.top(), room.bottom() - frame.height()))
+        if (x, y) != (frame.x(), frame.y()):
+            self.move(x, y)
 
     @property
     def scheme(self):

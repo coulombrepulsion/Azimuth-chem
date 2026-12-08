@@ -237,6 +237,11 @@ def run_steps(folder, program, original, title):
     folder = Path(folder)
     if program == 'cp2k':
         raw = cp2k.steps(folder)
+    elif program == 'gpaw':  # 0.368.0
+        from modules.spectrum.readers import gpaw_crystal
+
+        output = folder / 'gpaw.out'
+        raw = gpaw_crystal.steps(output.read_text(encoding='utf-8', errors='replace')) if output.is_file() else []
     else:
         output = folder / 'pw.out'
         if not output.is_file():

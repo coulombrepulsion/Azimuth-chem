@@ -92,18 +92,19 @@ class QePanel(QWidget):
     show_rows = _controls.show_rows
 
     def set_program(self, kind):
-        """'qe' or 'cp2k' — its tasks, its rows, its input."""
-        from modules.sextant import cp2k_inputs, qe_inputs
+        """'qe', 'cp2k' or 'gpaw' (0.368.0) — its tasks, its rows, its input."""
+        from modules.sextant import cp2k_inputs, gpaw_crystal, qe_inputs
 
         if self.job is not None and self.job.running:
             return False
-        kind = 'cp2k' if kind == 'cp2k' else 'qe'
+        kind = kind if kind in ('cp2k', 'gpaw') and self.program_box.findData(kind) >= 0 else 'qe'
         self.program = kind
         self.program_box.blockSignals(True)
         self.program_box.setCurrentIndex(self.program_box.findData(kind))
         self.program_box.blockSignals(False)
         chosen = self.task.currentData()
-        tasks = tuple(cp2k_inputs.TASKS) if kind == 'cp2k' else qe_inputs.ALL_TASKS
+        tasks = (tuple(cp2k_inputs.TASKS) if kind == 'cp2k' else tuple(gpaw_crystal.TASKS) if kind == 'gpaw'
+                 else qe_inputs.ALL_TASKS)
         self.task.blockSignals(True)
         self.task.clear()
         for title in tasks:
@@ -121,7 +122,7 @@ class QePanel(QWidget):
         self.aim_button.hide()
         self.charges_button.hide()
         self.settings_changed()
-        self.preview.set_language('cp2k' if kind == 'cp2k' else 'qe')  # its colours and Ctrl+/ («#», «!»)
+        self.preview.set_language(kind)  # its colours and Ctrl+/ («#», «!»)
         if self.program_listener is not None:  # the page of Sextant: the title of its input file
             self.program_listener(kind)
         self.show_last_run()
@@ -318,7 +319,7 @@ class QePanel(QWidget):
             from modules.sextant import qe_pseudo
 
             try:
-                missing = self.program != 'cp2k' and not qe_pseudo.installed(self.root(), self.library())
+                missing = self.program == 'qe' and not qe_pseudo.installed(self.root(), self.library())
             except (OSError, ValueError):
                 missing = False
             # the PBE library comes with Quantum ESPRESSO — but on Windows (no build) or for the server it is downloaded
@@ -425,7 +426,7 @@ class QePanel(QWidget):
         other = next((r.get('program', 'qe') for r in reversed(every)
                       if r.get('program', 'qe') != self.program and (manifest.parent / str(r.get('folder', ''))).is_dir()),
                      None)
-        if choose_program and not runs and other in ('qe', 'cp2k') and not getattr(self, '_choosing_program', False):
+        if choose_program and not runs and other in ('qe', 'cp2k', 'gpaw') and not getattr(self, '_choosing_program', False):
             self._choosing_program = True
             try:
                 self.set_program(other)  # it shows that run (show_last_run again)
@@ -433,13 +434,19 @@ class QePanel(QWidget):
                 self._choosing_program = False
             return bool(self.result)
         cp2k = self.program == 'cp2k'
+        from modules.compass.actions.qe_common import OUTPUTS
+
         for run in reversed(runs):
             folder = manifest.parent / str(run.get('folder', ''))
-            output = folder / ('cp2k.out' if cp2k else 'pw.out')
+            output = folder / OUTPUTS[self.program]
             if not output.is_file():
                 continue
             text = output.read_text(encoding='utf-8', errors='replace')
-            if cp2k:
+            if self.program == 'gpaw':
+                from modules.spectrum.readers import gpaw_crystal
+
+                result = gpaw_crystal.read(text)
+            elif cp2k:
                 from modules.spectrum.readers import cp2k as reader
 
                 result = reader.read(text, folder)
@@ -518,6 +525,7 @@ class QePanel(QWidget):
     run_clicked = _run.run_clicked
     set_crystal_for_batch = _run.set_crystal_for_batch
     _start_cp2k = _run._start_cp2k
+    _start_gpaw = _run._start_gpaw
     output_path = _run.output_path
     _tell = _run._tell
     _started = _run._started

@@ -58,10 +58,11 @@ def _make_controls(self):
     # the program of the crystal — Quantum ESPRESSO (plane waves) or CP2K (Gaussians and plane waves, Γ)
     from modules.sextant import cp2k_inputs
 
-    self.program_box = combo([('qe', 'Quantum ESPRESSO'), ('cp2k', 'CP2K')],
+    self.program_box = combo([('qe', 'Quantum ESPRESSO'), ('cp2k', 'CP2K')] + ([] if os.name == 'nt' else [('gpaw', 'GPAW')]),
                              tr('Кристалл считается периодически: Quantum ESPRESSO — плоские волны, k-точки, зоны и '
                                 'плотность состояний; CP2K — гауссовы базисы с плоскими волнами (GPW), Γ-точка, быстрее '
-                                'на больших ячейках (молекулярные кристаллы). ORCA и другие молекулярные программы '
+                                'на больших ячейках (молекулярные кристаллы); GPAW — PAW и плоские волны (не на Windows). '
+                                'ORCA и другие молекулярные программы '
                                 'периодических расчётов не делают.'))
     self.basis = combo(list(cp2k_inputs.BASES.items()),
                        tr('Базис MOLOPT: SR (короткодиффузный) — для всех элементов и для твёрдых тел; полные DZVP, '
@@ -330,7 +331,8 @@ def show_rows(self):
     self.spacing.setVisible(not manual)
 
     self.pressure.setVisible(calculation == 'vc-relax')
-    self.dofree.setVisible(calculation == 'vc-relax' and self.program != 'cp2k')
+    self.dofree.setVisible(calculation == 'vc-relax' and self.program == 'qe')
+    gpaw = self.program == 'gpaw'  # 0.368.0: the rows of pw.x it reads; no ecutrho, no vdW, no U
     smear = self.occupations.currentData() != 'fixed'
     xtb = cp2k and self.cp2k_functional.currentData() == 'GFN1-XTB'  # no basis, grid, D3 choice or U
     shown = {self.grid_line: manual and not cp2k, self.smear_line: smear and not cp2k,
@@ -340,11 +342,11 @@ def show_rows(self):
              self.spin_line: self.spin.isChecked() and not xtb, self.magnetization: not cp2k,
              self.magnetization_label: not cp2k,
              # the rows of one program only
-             self.k_line: not cp2k, self.cut_auto: not cp2k, self.vdw: not cp2k, self.spin: not xtb,
+             self.k_line: not cp2k, self.cut_auto: not cp2k, self.vdw: not cp2k and not gpaw, self.spin: not xtb,
              self.functional_line: not cp2k, self.cp2k_functional: cp2k,
              self.conv: not cp2k, self.basis: cp2k and not xtb, self.cp2k_cut_line: cp2k and not xtb,
              self.temperature_line: cp2k and smear, self.cp2k_vdw: cp2k and not xtb, self.eps_scf: cp2k,
-             self.hubbard: not xtb}
+             self.hubbard: not xtb and not gpaw}
     # Sextant keeps some rows in «Дополнительные настройки…» (extra_forms) — hidden there as rows too
     forms = [f for f in [getattr(self, 'form', None), *getattr(self, 'extra_forms', ())] if f is not None]
     for widget, flag in shown.items():

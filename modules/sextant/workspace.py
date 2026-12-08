@@ -628,12 +628,21 @@ class SextantWorkspace:
         tasks = inputs.tasks_for(kind)
         blocked = self.task.blockSignals(True)
         self.task.clear()
-        for key in tasks:
+        from azimuth.core import CUSTOM_TASK
+        from azimuth.ui import thin_separators
+
+        # «Своя» first, a thin line under it (0.368.0, the owner: «Пусть задача Своя будет всегда сверху и отделена
+        # линией тонкой»)
+        shown = ([CUSTOM_TASK] if CUSTOM_TASK in tasks else []) + [key for key in tasks if key != CUSTOM_TASK]
+        for key in shown:
             title = inputs.task_title(kind, key)  # CREST: «Поиск конформеров», its one task
             self.task.addItem(tr(title))
             self.task.setItemData(self.task.count() - 1, key, KEY_ROLE)
             if title != key:
                 self.task.setItemData(self.task.count() - 1, title, TEXT_ROLE)
+            if key == CUSTOM_TASK and len(shown) > 1:
+                thin_separators(self.task)
+                self.task.insertSeparator(self.task.count())
         # the chains the program can do, after a line;
         # their key is the task of their first step (the form and the input file shown are of that step)
         chains = [key for key in chain.PRESETS if chain.available(key, kind)]

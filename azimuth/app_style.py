@@ -268,4 +268,6 @@ def theme_style_sheet():
     made (hub/launch.py), it costs nothing at the start, and _apply_theme finds it in place."""
     from azimuth import theme_sheet
 
-    return theme_sheet.both(STYLE + theme_extra(False), DARK_STYLE + theme_extra(True))
+    from azimuth.fonts import index_sheet
+
+    return index_sheet(theme_sheet.both(STYLE + theme_extra(False), DARK_STYLE + theme_extra(True)))

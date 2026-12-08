@@ -3,7 +3,14 @@ small animation of its atom — the nucleus of protons and neutrons, the electro
 how many protons, neutrons and electrons, its electron configuration, its electronegativity and radii, and its isotopes
 (azimuth/elements.py, azimuth/isotope_table.py). «Окраска» colours the table by the families or by a property
 (elements.PROPERTIES): lighter — smaller, darker — larger, grey — no value; the trends along a period and down a group
-seen at once. colour_by(key) -> {symbol: colour} of the buttons."""
+seen at once. colour_by(key) -> {symbol: colour} of the buttons; speed(z, shell) -> v/c of an electron of that shell.
+The electrons go round as fast as Bohr's v/c = Z_eff/(137·n) has it (0.368.0, the owner: «можно ли увеличивать скорость
+с ростом Z?»), Z_eff by Slater's rules over the shells: the K electrons of gold at 0.57 c, of hydrogen at 0.007 c — on
+the picture as √(v/c), so that both are seen; the K electrons faster than 0.3 c are drawn in another colour (the
+relativistic effects), and the card says v/c and γ of a 1s electron. A property colours in its own colours (PALETTES)
+and a bar under the legend shows its scale, least to greatest (0.368.0, the owner: «какая-нибудь шкала вместо описания …
+пусть у разных окрасок хоть цвет отличается»). The card is short enough to show three rows of
+the isotopes (0.368.0, the owner: «чтоб хотя бы 3 влезало строчки таблицы»)."""
 
 from math import cos, pi, sin, sqrt
 
@@ -19,19 +26,106 @@ from azimuth.isotope_table import STABLE, SUPERSCRIPT
 
 SHELLS = 'KLMNOPQ'
 PROTON, NEUTRON, ELECTRON = '#d65454', '#8a9bb0', '#2a62b8'
+FAST = '#d9822b'  # the electrons faster than RELATIVISTIC
+ALPHA = 1 / 137.035999
+RELATIVISTIC = 0.3  # v/c from which the relativistic effects matter
+
+
+def speed(z, shell):
+    """v/c of an electron of the shell (0 — K) of the atom z: Bohr's Z_eff·α/n, Z_eff by Slater's rules over whole
+    shells (0.30 or 0.35 for each other electron of the same shell, 0.85 of the shell below, 1 deeper)."""
+    counts = elements.shells(z)
+    if not 0 <= shell < len(counts) or not counts[shell]:
+        return 0.0
+    screen = (0.30 if shell == 0 else 0.35) * (counts[shell] - 1)
+    if shell >= 1:
+        screen += 0.85 * counts[shell - 1] + sum(counts[:shell - 1])
+    return min(0.999, max(0.0, z - screen) * ALPHA / (shell + 1))
+
+
+def gamma(v):
+    return 1 / sqrt(1 - v * v)
 GOLDEN = pi * (3 - sqrt(5))
 LIGHT, DARK, NONE = QColor('#fbf1dc'), QColor('#b4521f'), '#e3e5ea'  # the scale of a property; no value
+PALETTES = {  # each property its own colours, the least light, the greatest dark
+    'electronegativity': (LIGHT, DARK),
+    'covalent': (QColor('#e6f0fb'), QColor('#1f4f9a')),
+    'vdw': (QColor('#e5f5ee'), QColor('#16725a')),
+}
 
 
-def _mix(t):
-    """The colour of the share t (0 — the least, 1 — the greatest) of the scale LIGHT → DARK."""
+def _mix(t, key='electronegativity'):
+    """The colour of the share t (0 — the least, 1 — the greatest) of the scale of the property key."""
+    light, dark = PALETTES.get(key, (LIGHT, DARK))
     t = min(1.0, max(0.0, t))
-    return QColor.fromRgbF(*(a + (b - a) * t for a, b in zip(LIGHT.getRgbF()[:3], DARK.getRgbF()[:3]))).name()
+    return QColor.fromRgbF(*(a + (b - a) * t for a, b in zip(light.getRgbF()[:3], dark.getRgbF()[:3]))).name()
+
+
+class ColourScale(QWidget):
+    """The scale of a colouring: its title, a bar light → dark with the least and the greatest value under its ends,
+    and the grey of «нет значения». show_scale(key); text() — what it says, for the tests."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.key, self.title, self.least, self.greatest, self.unit = 'electronegativity', '', 0.0, 1.0, ''
+        self.setMinimumHeight(64)
+        self.setMinimumWidth(260)
+
+    def show_scale(self, key):
+        title, unit = elements.PROPERTIES[key]
+        self.key, self.title, self.unit = key, tr(title), unit
+        self.least, self.greatest = elements.span(key)
+        self.setToolTip(tr('{}: светлее — меньше, темнее — больше; серые — нет значения.').format(self.title))
+        self.update()
+
+    def _number(self, value):
+        return f'{value:.2f} {self.unit}'.strip()
+
+    def text(self):
+        return f'{self.title}: {self._number(self.least)} … {self._number(self.greatest)}'
+
+    def paintEvent(self, event):
+        from PySide6.QtCore import QRectF
+        from PySide6.QtGui import QLinearGradient
+
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        ink = self.palette().windowText().color()
+        font = p.font()
+        font.setPixelSize(12)
+        p.setFont(font)
+        line = p.fontMetrics().height()
+        left, right = 6.0, self.width() - 6.0
+        p.setPen(ink)
+        p.drawText(QRectF(left, 0, right - left, line), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                   self.title + (f', {self.unit}' if self.unit else ''))
+        none = tr('нет значения')
+        gap = p.fontMetrics().horizontalAdvance(none) + 28
+        bar = QRectF(left, line + 4, max(40.0, right - left - gap), 14)
+        light, dark = PALETTES.get(self.key, (LIGHT, DARK))
+        gradient = QLinearGradient(bar.topLeft(), bar.topRight())
+        gradient.setColorAt(0, light)
+        gradient.setColorAt(1, dark)
+        p.setPen(QPen(dark.darker(115), 1))
+        p.setBrush(gradient)
+        p.drawRoundedRect(bar, 3, 3)
+        p.setPen(ink)
+        under = QRectF(bar.left(), bar.bottom() + 2, bar.width(), line)
+        p.drawText(under, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop, self._number(self.least))
+        p.drawText(under, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop, self._number(self.greatest))
+        swatch = QRectF(bar.right() + 12, bar.top(), 14, 14)
+        p.setPen(QPen(QColor(NONE).darker(120), 1))
+        p.setBrush(QColor(NONE))
+        p.drawRoundedRect(swatch, 3, 3)
+        p.setPen(ink)
+        p.drawText(QRectF(swatch.right() + 4, bar.top() - 2, right - swatch.right(), 18),
+                   Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, none)
+        p.end()
 
 
 class AtomView(QWidget):
     """The atom drawn: the nucleus (protons red, neutrons grey, packed as a disc), the shells K, L … as circles with
-    their electrons going round — the outer ones slower. set_atom(z, a)."""
+    their electrons going round as fast as speed(z, shell) has it (as √(v/c)). set_atom(z, a)."""
 
     FRAME_MS = 33
 
@@ -59,6 +153,12 @@ class AtomView(QWidget):
         self.timer.stop()
         super().hideEvent(event)
 
+    @staticmethod
+    def turn(v):
+        """Radians a second on the picture of an electron at v/c: H 1s 1.3, Au 1s 5.3 — √ of the speed, so that the
+        eighty times between them are seen and the fastest is not a blur."""
+        return 0.8 + 6.0 * sqrt(v)
+
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -77,11 +177,12 @@ class AtomView(QWidget):
             p.setPen(QPen(faint, 1))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawEllipse(centre, radius, radius)  # no K 2, L 8 … on the picture: they ran into one another
-            speed = 1.6 / (k + 1)
+            v = speed(self.z, k)
+            turn = self.turn(v)
             p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QColor(ELECTRON if not dark else '#6ea2f0'))
+            p.setBrush(QColor(FAST if v >= RELATIVISTIC else ELECTRON if not dark else '#6ea2f0'))
             for e in range(count):
-                angle = self.t * speed + 2 * pi * e / count + k * 0.7
+                angle = self.t * turn + 2 * pi * e / count + k * 0.7
                 p.drawEllipse(QPointF(centre.x() + radius * cos(angle), centre.y() + radius * sin(angle)), 3.2, 3.2)
         # the nucleus: A balls on a disc (sunflower), Z of them protons spread evenly
         count = self.a
@@ -110,7 +211,8 @@ class ElementsDialog(QDialog):
     # the atom and the counts side by
     # side, the configuration and the shells in full lines under them; the mass and the share of the isotope are in its
     # table (its row chosen) — not repeated
-    FACTS = ('Атомная масса', 'Изотоп', 'Протонов', 'Нейтронов', 'Электронов', 'Всего частиц')
+    FACTS = ('Атомная масса', 'Изотоп', 'Протонов', 'Нейтронов', 'Электронов', 'Всего частиц', 'Скорость 1s-электрона')
+    ATOM = 176  # px: the picture of the atom (200 before 0.368.0 — three rows of isotopes under it now)
     # the radii one per line (0.365.0: «Ван-дер-ваальсов радиус не влезает» — the owner, 2026-12-07)
     WIDE = ('Электронная конфигурация', 'Электроны по оболочкам', 'Электроотрицательность (Полинг)',
             'Ковалентный радиус, Å', 'Ван-дер-ваальсов радиус, Å')
@@ -178,9 +280,7 @@ class ElementsDialog(QDialog):
         stack.addLayout(line)
         self.legend = self._legend()
         stack.addWidget(self.legend)
-        self.scale = QLabel()
-        self.scale.setWordWrap(True)
-        self.scale.setStyleSheet('font-size: 12px;')
+        self.scale = ColourScale()
         self.scale.hide()
         stack.addWidget(self.scale)
         grid.addWidget(above, 1, 3, 3, 10)
@@ -191,23 +291,24 @@ class ElementsDialog(QDialog):
         self.card.setFixedWidth(self.CARD_WIDTH)
         card = QGridLayout(self.card)
         card.setHorizontalSpacing(12)
-        card.setVerticalSpacing(8)
+        card.setVerticalSpacing(6)
+        card.setContentsMargins(8, 6, 8, 8)
         self.atom = AtomView()
-        self.atom.setFixedSize(200, 200)
+        self.atom.setFixedSize(self.ATOM, self.ATOM)
         card.addWidget(self.atom, 0, 0)
         facts = QGridLayout()
-        facts.setVerticalSpacing(4)
+        facts.setVerticalSpacing(3)
         facts.setHorizontalSpacing(10)
         wide = QGridLayout()
-        wide.setVerticalSpacing(4)
+        wide.setVerticalSpacing(2)
         wide.setHorizontalSpacing(10)
         self.facts = {}
         for layout, keys in ((facts, self.FACTS), (wide, self.WIDE)):
             for k, key in enumerate(keys):
                 name = QLabel(tr(key) + ':')
                 name.setStyleSheet('color: #5b6474;')
-                name.setWordWrap(layout is wide)  # a long name on two lines rather than cut
                 value = QLabel()
+                value.setWordWrap(layout is wide)  # a long configuration on two lines rather than cut — the names on one
                 value.setStyleSheet('font-weight: 600;')
                 value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
                 layout.addWidget(name, k, 0)
@@ -223,7 +324,8 @@ class ElementsDialog(QDialog):
         self.isotopes.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.isotopes.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.isotopes.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.isotopes.setMinimumHeight(90)
+        self.isotopes.verticalHeader().setDefaultSectionSize(24)
+        self.isotopes.setMinimumHeight(self.isotopes.horizontalHeader().sizeHint().height() + 3 * 24 + 6)
         self.isotopes.currentCellChanged.connect(lambda row, *_: self.show_isotope(row))
         card.addWidget(self.isotopes, 2, 0, 1, 2)
         card.setRowStretch(2, 1)
@@ -250,7 +352,7 @@ class ElementsDialog(QDialog):
                 tip = f'{name} — {tr(family).lower()}'
             else:
                 found = elements.value(key, symbol)
-                colour = NONE if found is None else _mix((found - least) / (greatest - least))
+                colour = NONE if found is None else _mix((found - least) / (greatest - least), key)
                 tip = f'{name} — {tr(title).lower()}: ' + ('—' if found is None else f'{found:.2f} {unit}'.strip())
             dark = key != 'family' and colour != NONE and QColor(colour).lightnessF() < 0.55
             button.setToolTip(tip)
@@ -263,8 +365,7 @@ class ElementsDialog(QDialog):
         self.legend.setVisible(key == 'family')
         self.scale.setVisible(key != 'family')
         if key != 'family':
-            self.scale.setText(tr('{}: светлее — меньше ({}), темнее — больше ({}); серые — нет значения.').format(
-                tr(title), f'{least:.2f} {unit}'.strip(), f'{greatest:.2f} {unit}'.strip()))
+            self.scale.show_scale(key)
         return colours
 
     def click(self, symbol):
@@ -383,6 +484,7 @@ class ElementsDialog(QDialog):
             'Атомная масса': f'{average:.4f}' if average is not None else f'[{number}]',
             'Изотоп': str(number).translate(SUPERSCRIPT) + symbol,
             'Протонов': str(z), 'Нейтронов': str(number - z), 'Электронов': str(z), 'Всего частиц': str(number + z),
+            'Скорость 1s-электрона': f'{speed(z, 0):.3g} c',
             'Электронная конфигурация': elements.text(z),
             'Электроны по оболочкам': ' '.join(f'{SHELLS[k]}{c}' for k, c in enumerate(elements.shells(z))),
             'Электроотрицательность (Полинг)': self._number('electronegativity', symbol),
@@ -391,4 +493,8 @@ class ElementsDialog(QDialog):
         }
         for key, value in values.items():
             self.facts[key].setText(value)
+        v = speed(z, 0)
+        self.facts['Скорость 1s-электрона'].setToolTip(
+            tr('По Бору: v/c = Z_eff/(137·n); γ = {:.3f} — во столько раз электрон «тяжелее»; с v/c > 0.3 '
+               'нужны релятивистские методы (DKH, ZORA, ECP).').format(gamma(v)))
         return number

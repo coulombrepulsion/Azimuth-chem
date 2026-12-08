@@ -2161,6 +2161,8 @@ def test_the_periodic_table_offers_the_isotopes_of_an_element(window):
 
 
 def test_the_periodic_table_of_help_shows_an_atom(window):
+    from PySide6.QtGui import QColor
+
     from azimuth.element_window import ElementsDialog
 
     dialog = ElementsDialog(window)
@@ -2181,12 +2183,35 @@ def test_the_periodic_table_of_help_shows_an_atom(window):
         assert dialog.show_element('Tc') == 43 and dialog.atom.a == 98  # no natural Tc: its most stable isotope
         assert dialog.isotopes.item(0, 2).text() == 'нет в природе'
         dialog.atom.grab()  # drawn without an error
+        # 0.368.0: the electrons faster with Z (Bohr, Slater), the K ones of gold relativistic; three isotope rows seen
+        from azimuth.element_window import RELATIVISTIC, speed
+        assert speed(1, 0) == pytest.approx(1 / 137.036, rel=1e-3)
+        assert speed(79, 0) == pytest.approx(78.7 / 137.036, rel=1e-3)
+        assert speed(79, 0) > RELATIVISTIC > speed(26, 0)
+        assert speed(79, 5) < speed(79, 0) / 50  # the 6s of gold slow, screened
+        assert dialog.atom.turn(speed(79, 0)) > 3 * dialog.atom.turn(speed(1, 0))
+        dialog.show_element('Ba')
+        assert dialog.fact('Скорость 1s-электрона') == f'{speed(56, 0):.3g} c' and 'γ' in dialog.facts[
+            'Скорость 1s-электрона'].toolTip()
+        dialog.show()
+        app = QApplication.instance()
+        app.processEvents()
+        rows = dialog.isotopes
+        assert rows.viewport().height() >= 3 * rows.rowHeight(0), (rows.viewport().height(), rows.rowHeight(0))
+        dialog.hide()
+        dialog.show_element('Tc')  # as before this block: the second click below hides it
         # coloured by a property: F the most electronegative (the darkest), Cs the least, He without a value grey
         colours = dialog.colour_by('electronegativity')
         assert colours['F'] == '#b4521f' and colours['Cs'] == '#fbf1dc' and colours['He'] == '#e3e5ea'
         assert dialog.legend.isHidden() and '3.98' in dialog.scale.text() and '0.79' in dialog.scale.text()
         dialog.colouring.setCurrentIndex(dialog.colouring.findData('covalent'))
         assert '0.76 Å' in dialog.buttons['C'].toolTip()
+        # 0.368.0: each colouring its own colours, a bar for its scale
+        blue = QColor(dialog.colour_by('covalent')['Cs'])
+        assert blue.blue() > blue.red() and dialog.scale.key == 'covalent' and 'Å' in dialog.scale.text()
+        green = QColor(dialog.colour_by('vdw')['Cs'])
+        assert green.green() > green.red()
+        dialog.scale.grab()  # drawn without an error
         dialog.colouring.setCurrentIndex(0)
         assert '#f5e9b8' in dialog.buttons['Fe'].styleSheet() and not dialog.legend.isHidden()
         dialog.click('Tc')  # the second click on the same element hides its card

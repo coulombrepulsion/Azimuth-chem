@@ -851,7 +851,7 @@ def test_job_window_before_any_calculation_and_the_note_of_frequencies(window, a
     note = window.task_note
     assert note.isVisible() and 'без оптимизации' in note.text()
     assert note.height() >= note.heightForWidth(note.width())  # all its lines at its width
-    window.task.setCurrentIndex(0)
+    __import__('azimuth.i18n', fromlist=['set_combo_key']).set_combo_key(window.task, 'Энергия')  # «Своя» is first (0.368.0)
     window._job_shown = False
 
 

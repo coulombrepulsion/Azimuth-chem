@@ -47,6 +47,14 @@ CP2K_STAGES = (  # the stages of a run of CP2K
 )
 
 
+GPAW_STAGES = (  # the stages of a run of GPAW (0.368.0) — the records of its script
+    ('scf', '"kind": "cell_step"', 'Первая геометрия посчитана'),
+    ('result', '"kind": "result"', 'Расчёт закончен'),
+    ('done', '"kind": "done"', 'GPAW закончил работу'),
+)
+from modules.compass.actions.qe_common import PROGRAM_NAMES  # noqa: E402 — the names of the programs of a crystal
+
+
 def to_compass(window, panel):
     """«Открыть в Компасе» of a finished calculation of a crystal: the steps of its optimization go to the drawer of
     the tab (QePanel.open_relaxed), then Compass is shown; a calculation without steps — Compass only."""
@@ -100,7 +108,9 @@ def make_job_card(window, panel):
 # Quantum ESPRESSO is compared with the literature on six crystals (docs/plans/CRYSTAL_VALIDATION.md); CP2K is not yet
 CRYSTALS_UNVERIFIED = ('Запуск CP2K проверен (на этом компьютере и на сервере), но числа ещё не сверены с литературой '
                        'на известных кристаллах — сверяйте результаты сами. Расчёты Quantum ESPRESSO сверены.')
-UNVERIFIED_PROGRAMS = ('cp2k',)
+UNVERIFIED_PROGRAMS = ('cp2k', 'gpaw')
+UNVERIFIED_NOTES = {'gpaw': 'Расчёт кристалла в GPAW проверен на Si и NaCl (параметр решётки Si по PBE — 5,47 Å, как в '
+                            'литературе), но не на шести кристаллах сверки Quantum ESPRESSO — сверяйте результаты сами.'}
 
 
 class CrystalModeTool:
@@ -402,7 +412,7 @@ class CrystalModeTool:
         UNVERIFIED_PROGRAMS."""
         marked = kind in UNVERIFIED_PROGRAMS
         self.unverified.setText(tr('Постановка задачи') + (' · ' + tr('не проверено') if marked else ''))
-        self.unverified.setToolTip(tr(CRYSTALS_UNVERIFIED) if marked else '')
+        self.unverified.setToolTip(tr(UNVERIFIED_NOTES.get(kind, CRYSTALS_UNVERIFIED)) if marked else '')
         return marked
 
     def update_card(self):
@@ -588,7 +598,7 @@ class CrystalModeTool:
         if event == 'start':
             task = panel.task.currentData()
             where = tr('сервер') if panel.on_server() else tr('этот компьютер')
-            card.begin(f"{'CP2K' if panel.program == 'cp2k' else 'Quantum ESPRESSO'} · {panel.name}", f'{tr(task)} · {panel.processes.value()} ' + tr('проц.') + f' · {where}')
+            card.begin(f"{PROGRAM_NAMES[panel.program]} · {panel.name}", f'{tr(task)} · {panel.processes.value()} ' + tr('проц.') + f' · {where}')
             card.stop_button.setEnabled(True)
             card.output_button.setEnabled(True)
             card.folder_button.setEnabled(True)
@@ -598,7 +608,7 @@ class CrystalModeTool:
         text = panel.job.text() if panel.job is not None else ''
         spent = int(time.monotonic() - getattr(self, '_started_at', time.monotonic()))
         when = f'{spent // 60}:{spent % 60:02d}'
-        for key, mark, words in (CP2K_STAGES if panel.program == 'cp2k' else STAGES):
+        for key, mark, words in {'cp2k': CP2K_STAGES, 'gpaw': GPAW_STAGES}.get(panel.program, STAGES):
             if mark in text and (key != 'molden' or (panel.folder is not None
                                                      and (panel.folder / 'azimuth-MOS-1_0.molden').exists())):
                 card.add_stage(key, tr(words), when)
@@ -632,7 +642,7 @@ class CrystalModeTool:
         key = self.BOARD_KEY
         here = bool(self.w.sextant_shown())
         if event == 'start':
-            program = 'CP2K' if panel.program == 'cp2k' else 'Quantum ESPRESSO'
+            program = PROGRAM_NAMES[panel.program]
             item = board.start(key, f'{program} · {panel.name}', None, parked=not here)
             item.section = 'sextant'
             return item
@@ -691,6 +701,7 @@ class CrystalModeTool:
     # both. The list of programs of the molecule page gets, under
     # a separator, the programs of a crystal; one of them chosen opens a CIF (the project becomes a crystal one) and
     # its page with that program. The list of the molecule programs stays chosen meanwhile (program_changed).
+    # GPAW of a crystal is chosen on the page of the crystal: 'gpaw' in this list is its molecule program (0.368.0)
     CRYSTAL_PROGRAMS = (('qe', 'Quantum ESPRESSO — кристалл (CIF)'), ('cp2k', 'CP2K — кристалл (CIF)'))
 
     def sync_programs(self):

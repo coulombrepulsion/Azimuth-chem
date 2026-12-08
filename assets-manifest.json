@@ -822,5 +822,10 @@
   "assets/fonts/Inter-Medium.otf": "f0ebb694249dcb507b7195c016ef80c35cb63a924cd46dca434b5b280041f3c1",
   "assets/fonts/Inter-SemiBold.otf": "26e7d7f5660e9d9f66d22723cdf4554fdb7f53945dfde881514d0bbb11ea32ef",
   "assets/fonts/Inter-Bold.otf": "013bf2d45de94b98d765a4c958b92407f78375b66320078644a14ae40ff80aac",
-  "assets/fonts/LICENSE-inter.txt": "49586abd680d74405c3e3f09e3cc06f11ad9584b3b8cbb5e6ac370d52574e0be"
+  "assets/fonts/LICENSE-inter.txt": "49586abd680d74405c3e3f09e3cc06f11ad9584b3b8cbb5e6ac370d52574e0be",
+  "assets/fonts/AzimuthIndices-Regular.otf": "16e85ef42b4c247f60c1c75ed7f012d8851831bb6435979b2605489acad23d09",
+  "assets/fonts/AzimuthIndices-Italic.otf": "83be3cf7bf0e2dec8f5bd2c67d2fe2eb20718bef14ba6a8871a755541c060eb5",
+  "assets/fonts/AzimuthIndices-Medium.otf": "e51464ee77889f0ca7175b542615113ad2a454877f3b6b7555d417f77ecf9f75",
+  "assets/fonts/AzimuthIndices-SemiBold.otf": "d38bddf0b853429a17695703dcae8a5e8e7dbb9d45c89981c88a952a9cce8e94",
+  "assets/fonts/AzimuthIndices-Bold.otf": "09a2143ba4de3e228f32a235db684f510b3b7c2a77aa6436ed74acdcbad487a3"
 }

@@ -1585,7 +1585,7 @@ def test_relaxed_scan_task_takes_its_coordinate_from_the_constraints(window, app
     finally:
         window.constraints = saved
         window.program.setCurrentIndex(window.program.findData('orca'))
-        window.task.setCurrentIndex(0)
+        __import__('azimuth.i18n', fromlist=['set_combo_key']).set_combo_key(window.task, 'Энергия')  # «Своя» is first (0.368.0)
         window.input_tool.refresh_input()
 
 
@@ -1622,7 +1622,7 @@ def test_two_dimensional_scan_in_sextant(window, app):
         window.setup_rows.reset()
         window.constraints = saved
         window.program.setCurrentIndex(window.program.findData('orca'))
-        window.task.setCurrentIndex(0)
+        __import__('azimuth.i18n', fromlist=['set_combo_key']).set_combo_key(window.task, 'Энергия')  # «Своя» is first (0.368.0)
         window.input_tool.refresh_input()
 
 
@@ -1678,7 +1678,10 @@ def test_sextant_tasks_and_their_settings_follow_the_program(window, app):
         # the chains after the tasks, after a line (their own key: CHAIN_ROLE)
         plain = lambda: [window.task.itemData(i, KEY_ROLE) for i in range(window.task.count())  # noqa: E731
                          if window.task.itemData(i, KEY_ROLE) and not window.task.itemData(i, CHAIN_ROLE)]
-        assert plain() == list(TASKS)
+        from azimuth.core import CUSTOM_TASK
+
+        # «Своя» first, under a line (0.368.0), the others in their order
+        assert plain() == [CUSTOM_TASK] + [t for t in TASKS if t != CUSTOM_TASK]
         # a task chosen by the user brings its method and its settings
         window.task.setCurrentIndex(window.task.findText('Спектр UV-Vis (TD-DFT)'))
         window.task_chosen()
@@ -2822,7 +2825,7 @@ def test_the_setup_fits_its_column_for_every_task(window, app):
         need = scroll.widget().minimumSizeHint().width()
         assert column.minimumWidth() >= need - 1, (window.task.itemText(k), need)
         assert scroll.widget().width() >= need, window.task.itemText(k)  # nothing cut on the right
-    window.task.setCurrentIndex(0)
+    __import__('azimuth.i18n', fromlist=['set_combo_key']).set_combo_key(window.task, 'Энергия')  # «Своя» is first (0.368.0)
     app.processEvents()
     # the card of the setup is as white as the card of the molecule: the style of its scroll area made it see through
     # to the grey of the window (0.222.4)
@@ -3444,3 +3447,13 @@ def test_the_custom_task_builds_its_input(window, app):
     set_combo_key(window.task, 'Оптимизация + частоты')
     app.processEvents()
     assert not window.setup_rows.visible(window.custom_task)
+
+
+def test_the_own_task_is_first_under_a_line(window):
+    # 0.368.0, the owner: «Пусть задача Своя будет всегда сверху и отделена линией тонкой»
+    from azimuth.i18n import KEY_ROLE
+
+    window.program.setCurrentIndex(window.program.findData('orca'))
+    assert window.task.itemData(0, KEY_ROLE) == 'Своя'
+    assert window.task.itemData(1, __import__('PySide6.QtCore', fromlist=['Qt']).Qt.ItemDataRole.AccessibleDescriptionRole) == 'separator'
+    assert window.task.itemData(2, KEY_ROLE) != 'Своя'

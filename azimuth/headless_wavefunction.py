@@ -954,10 +954,12 @@ def _model_picture(path, molecule, meshes, title, view=None, opacity=OPACITY, le
     VTK draws through OpenGL, which on macOS lives on the main thread only: an analysis of the MCP server runs in a
     thread of its own (headless_queue.start_task), and drawing there killed the whole server — every surface and ESP,
     5 times of 5 (2026-12-07, 0.356.3). Off the main thread the picture is drawn by a child Python in its main thread;
-    if the child fails, only it dies and matplotlib draws instead (the reason in engine).
+    if the child fails, only it dies and matplotlib draws instead (the reason in engine). On Windows always in a child
+    (0.368.0): the software OpenGL of GitHub's Windows machines died in _draw with an access violation and took the
+    tests with it — a driver that crashes kills the child only, and matplotlib draws.
     """
     try:
-        if threading.current_thread() is threading.main_thread():
+        if threading.current_thread() is threading.main_thread() and os.name != 'nt':
             return _render_model(path, molecule, meshes, title, view, opacity, legend=legend), 'vtk'
         return _render_in_child(path, molecule, meshes, title, view, opacity, legend), 'vtk (child process)'
     except (RuntimeError, ImportError, OSError) as exc:

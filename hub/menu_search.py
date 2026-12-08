@@ -1,8 +1,8 @@
 """The magnifier of the header: a search of the menus by a word, as in the Help menu of macOS, pointing to the item found.
 
 §1 PURPOSE
-    The magnifier of the side panel (hub/sidebar_search.py, 0.248.0; at the right end of the row of the menus in
-    0.244.0–0.247.0, in «Справка» before) opens a field: a word typed — the items of the menus of the section (with their
+    The field at the top of «Справка» (hub/menus.py _help_search; there till 0.244.0 and again since 0.365.0 — the
+    magnifier of the side panel of 0.248.0–0.367.x removed in 0.368.0): a word typed — the items of the menus of the section (with their
     submenus) and the buttons of the window whose name or tooltip has it are listed under the field, with their path
     («Кристалл ▸ Межмолекулярные взаимодействия ▸ Поверхность Хиршфельда…»). A result chosen is shown where it is, as
     the Help menu of macOS does: its menus open one after another and the item is highlighted (Enter runs it), or the
@@ -29,6 +29,21 @@ from azimuth.i18n import tr
 
 LIMIT = 12
 FIELD = 'Поиск по меню'  # the text of the action of the field (tests/hub/test_hub.py lists it)
+
+
+def picture_of(entry):
+    """The icon of what a result names: that of its button or of its item of a menu; None when it has none (0.248.5,
+    in the results of «Справка» since 0.368.0)."""
+    for source in (entry.widget, entry.action):
+        if source is None:
+            continue
+        try:
+            picture = source.icon()
+        except (AttributeError, RuntimeError):  # deleted since the search, or without icons
+            continue
+        if picture is not None and not picture.isNull():
+            return picture
+    return None
 
 
 @dataclass

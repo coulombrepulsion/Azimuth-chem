@@ -258,7 +258,7 @@ class HubMenus:
         """The field of the search at the top of «Справка» (0.365.0, the owner: «давай все же поиск вернем в Справку»;
         it was there till 0.244.0): a word typed — the items found (hub/menu_search.find) listed under the field in the
         menu itself, as the Help menu of macOS; one chosen — shown where it is (menu_search.reveal); Enter — the first.
-        The magnifier of the side panel stays."""
+        The only search since 0.368.0 (the magnifier of the side panel removed); Ctrl+? opens it (hub/window.py)."""
         from PySide6.QtCore import QTimer
         from PySide6.QtWidgets import QLineEdit, QWidgetAction
 
@@ -291,6 +291,9 @@ class HubMenus:
             for entry in found:
                 action = QAction(' ▸ '.join(tuple(entry.path) + (entry.title,)), box)
                 action.setProperty('menuSearchResult', True)
+                picture = menu_search.picture_of(entry)
+                if picture is not None:
+                    action.setIcon(picture)
                 action.setEnabled(entry.enabled if hasattr(entry, 'enabled') else True)
                 action.triggered.connect(lambda checked=False, e=entry: show(e))
                 box.insertAction(line, action)

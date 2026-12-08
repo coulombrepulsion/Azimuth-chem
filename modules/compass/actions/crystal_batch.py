@@ -65,7 +65,9 @@ def ask_and_run(panel, idents):
     box = QDialog(panel)
     box.setWindowTitle(tr('Пакет кристаллов'))
     layout = QVBoxLayout(box)
-    program = 'CP2K' if panel.program == 'cp2k' else 'Quantum ESPRESSO'
+    from modules.compass.actions.qe_common import PROGRAM_NAMES
+
+    program = PROGRAM_NAMES[panel.program]
     names = ''.join(f'<br>· {c.get("title") or c["id"]}' + (
         tr(' — {} ГПа').format(f'{crystal_projects.pressure(c):g}') if crystal_projects.pressure(c) is not None else '')
         for c in chosen)

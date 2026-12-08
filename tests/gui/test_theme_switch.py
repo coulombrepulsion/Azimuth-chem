@@ -42,7 +42,9 @@ def test_dark_theme_by_property_is_the_dark_sheet(window, app):
     assert window.window().property(theme_sheet.PROPERTY) is True
     new = settled(window, app)
     try:
-        app.setStyleSheet(appmod.DARK_STYLE + appmod.Studio.theme_extra(True))
+        from azimuth.fonts import index_sheet  # the indices of Inter first on macOS (0.368.0), as theme_style_sheet
+
+        app.setStyleSheet(index_sheet(appmod.DARK_STYLE + appmod.Studio.theme_extra(True)))
         app.processEvents()
         old = settled(window, app)
     finally:

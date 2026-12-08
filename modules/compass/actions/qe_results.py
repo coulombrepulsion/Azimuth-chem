@@ -636,7 +636,7 @@ def summary_text(self, r):
                 lines.append(measured_solids.lattice_line(measured, file_cell[0]))
     if self.program != 'cp2k':
         lines += magnetic_lines(r)
-    if self.program != 'cp2k' and getattr(self, 'folder', None) is not None:
+    if self.program == 'qe' and getattr(self, 'folder', None) is not None:
         from modules.spectrum.readers import qe
 
         found = qe.phonons(self.folder)
@@ -762,7 +762,9 @@ def open_relaxed(self):
                                          self.crystal.title or self.name, *self.computed_as())
     if not steps or not hasattr(self.owner, 'trajectory_tool'):
         return False
-    program = 'CP2K' if self.program == 'cp2k' else 'Quantum ESPRESSO'
+    from modules.compass.actions.qe_common import PROGRAM_NAMES
+
+    program = PROGRAM_NAMES[self.program]
     if getattr(self.owner, 'compass_mode', 'crystal') != 'crystal' and hasattr(self.owner, 'crystal_tool'):
         self.owner.crystal_tool.set_compass_mode('crystal')
     self.owner.trajectory_tool.load_crystal_steps(steps, tr('оптимизация {} · {}').format(program, self.name),
@@ -790,6 +792,10 @@ def optimization_steps(self):
     try:
         if self.program == 'cp2k':
             raw = cp2k.steps(self.folder) if self.folder is not None else []
+        elif self.program == 'gpaw':
+            from modules.spectrum.readers import gpaw_crystal
+
+            raw = gpaw_crystal.steps(self.job.text() if self.job is not None else '')
         else:
             text = self.job.text() if self.job is not None else ''
             raw = qe.steps((qe.runs(text) or [text])[0])

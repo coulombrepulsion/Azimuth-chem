@@ -12,7 +12,8 @@ from modules.spectrum.readers.pyscf_out import MARK, read_pyscf
 
 
 def is_gpaw(text):
-    return MARK + '{"kind": "start", "program": "GPAW"' in text[:200000]
+    head = text[:200000]  # a crystal job of GPAW (its start has «task») is read by readers/gpaw_crystal
+    return MARK + '{"kind": "start", "program": "GPAW", "version": ' in head and '"method": ' in head
 
 
 def read_gpaw(text):

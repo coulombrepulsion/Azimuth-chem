@@ -70,6 +70,7 @@ Table: Calculation programs
 | GAMESS (US) | Input file, run, reading | Input files not checked by a run |
 | Quantum ESPRESSO | Crystal calculations | Runs checked (macOS, Linux, a server); lattice parameters, gaps and magnetic moments compared with the literature on six crystals (Si, MgO, SrTiO₃, TiO₂, graphene, NiO) |
 | CP2K | Crystal calculations | Runs checked (macOS, Linux, Windows, a server); the numbers are not compared with the literature – marked «not checked» |
+| GPAW (crystal) | Crystal calculations (0.368.0) | Run checked (macOS, Linux); the lattice parameter of Si (5.47 Å) and the gaps of Si, NaCl as those of PBE in the literature; marked «not checked» |
 | CRYSTAL | Input file and reading the result (no run) | Not checked |
 | Q-Chem, Firefly | Reading the result only | – |
 | OpenMolcas, Dalton, CFOUR | Reading the result only (0.364.0): energies, optimization, frequencies and IR, correlated energies; for Dalton excited states | Compared with cclib (OpenMolcas, Dalton) |
@@ -275,7 +276,7 @@ The «File» menu is in every section. The main items:
 
 A structure by name or from the clipboard goes into an empty tab, otherwise into a new one.
 
-**Menu search** (since 0.248.0) is the magnifier in a small square on the left panel above the languages, in every section. Press it – a field slides out of the square; type a word, and the menu items and window buttons whose name or tooltip contains it appear below, with the path to them («Crystal ▸ Intermolecular interactions ▸ Hirshfeld surface…»). The chosen item is shown in its place: the menus open one after another, the item is highlighted, `Enter` runs it. `Esc` or a click elsewhere puts the field away. While the field is out, the magnifier is a little bigger with a gold star in its glass; the cross at the right of the field clears what was typed, and closes an empty field. `Ctrl+?` opens the search from the keyboard. In 0.244.0–0.247.0 the magnifier stood at the right end of the menu row, before that the field was in the «Help» menu; since 0.365.0 such a field is again at the top of the «Help» menu. **The «Help» menu** has «Manual», «What's new» (the change journal), «Periodic table», «Handbook», the installation check, the folder of logs, the error report and «About».
+**Menu search** is the field at the top of the «Help» menu, in every section. Type a word, and the menu items and window buttons whose name or tooltip contains it appear below the field, with the path to them («Crystal ▸ Intermolecular interactions ▸ Hirshfeld surface…»), the buttons with their icons. The chosen item is shown in its place: the menus open one after another, the item is highlighted, `Enter` runs it; `Enter` in the field takes the first one found. `Ctrl+?` opens «Help» with the cursor in the field. In 0.248.0–0.367.x the search was also a magnifier on the left panel; since 0.368.0 it is only in «Help». **The «Help» menu** has «Manual», «What's new» (the change journal), «Periodic table», «Handbook», the installation check, the folder of logs, the error report and «About».
 
 **Changelog** (0.284.0). «About → Changelog» shows the latest ten versions; the «Whole history» button opens the whole journal. The program has one version – Compass, Sextant and Spectrum no longer have numbers of their own.
 
@@ -897,13 +898,13 @@ A periodic calculation of a crystal is set up in Sextant: the «To the crystal c
 
 Table: Programs for periodic calculations
 
-| | Quantum ESPRESSO | CP2K |
-|---|---|---|
-| Basis | Plane waves, SSSP efficiency pseudopotentials | MOLOPT Gaussian basis sets and plane waves for the density, Γ point |
-| Good for | Small cells, solids | Big cells (from ~10 Å), molecular crystals |
-| Tasks | Energy, atom optimization, optimization with the cell, band structure, density of states, frequencies at Γ, phonon branches and density of states | Energy, atom optimization, optimization with the cell, frequencies at Γ |
-| Methods | PBE, PBEsol, LDA, vdW-DF2, rev-vdW-DF2, vdW-DF-cx, rVV10, PBE0, HSE06 | PBE, PBEsol, revPBE, BLYP, GFN1-xTB |
-| Where to run | This computer (macOS, Linux) or a server | This computer or a server |
+| | Quantum ESPRESSO | CP2K | GPAW |
+|---|---|---|---|
+| Basis | Plane waves, SSSP efficiency pseudopotentials | MOLOPT Gaussian basis sets and plane waves for the density, Γ point | PAW and plane waves (the gpaw-data datasets) |
+| Good for | Small cells, solids | Big cells (from ~10 Å), molecular crystals | Small cells on this computer (macOS, Linux) |
+| Tasks | Energy, atom optimization, optimization with the cell, band structure, density of states, frequencies at Γ, phonon branches and density of states | Energy, atom optimization, optimization with the cell, frequencies at Γ | Energy, optimization of the atoms, optimization with the cell |
+| Methods | PBE, PBEsol, LDA, vdW-DF2, rev-vdW-DF2, vdW-DF-cx, rVV10, PBE0, HSE06 | PBE, PBEsol, revPBE, BLYP, GFN1-xTB | PBE, LDA |
+| Where to run | This computer (macOS, Linux) or a server | This computer or a server | This computer (macOS, Linux) |
 
 **Features of the methods.**
 
@@ -913,6 +914,7 @@ Table: Programs for periodic calculations
 - GFN1-xTB in CP2K is hundreds of times faster than DFT: it is convenient for a preliminary optimization of big cells, with the geometry refined with PBE afterwards.
 - CP2K basis sets: DZVP-MOLOPT-SR – for all elements and for solids; the full DZVP, TZVP and TZV2P exist only for H, C, N, O, F, Si, P, S, Cl.
 - The density grid of CP2K (CUTOFF) is proposed by the elements of the crystal (0.240.0): 400 Ry for Si, 450 Ry for C, H, O, 950 Ry with Na and 1250 Ry with Mg – these two keep the 2s and 2p shells in the valence, and on a coarse grid the energy of the cell changes with its size more than the lattice itself costs: an optimization of the cell wanders. A number typed by hand is kept. To check the grid for your crystal, compute «Energy» with CUTOFF one and a half times larger.
+- GPAW (0.368.0) computes a crystal in plane waves with PAW datasets: the cut-off comes from the ecutwfc row (Ry converted to eV; «auto» – 500 eV), the k-points from the spacing of the grid, as in Quantum ESPRESSO; it optimizes the whole cell (FrechetCellFilter of ASE). It is there on macOS and Linux; there is no build for Windows, and GPAW is not run on a server yet.
 
 **Electronic state** («Additional settings… → Electronic state»):
 
@@ -1480,7 +1482,7 @@ Table: Common keys
 | Keys | Action |
 |---|---|
 | `Ctrl+1` … `Ctrl+5` | Atlas, «Compass · Molecule», «Compass · Crystal», Sextant, Spectrum |
-| `Ctrl+?` | Menu search (the magnifier on the left panel) |
+| `Ctrl+?` | Menu search (the field at the top of «Help») |
 | `Ctrl+N` | New molecule |
 | `Ctrl+O` | Open a file |
 | `Ctrl+S` / `Ctrl+Shift+S` | Save / save as |
