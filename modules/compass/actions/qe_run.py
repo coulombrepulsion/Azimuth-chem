@@ -20,9 +20,15 @@ def steps(self, pseudo_dir=None):
     if self.crystal is None:
         raise ValueError(tr('Нет кристалла: откройте файл CIF в «Компас · Кристалл».'))
     if self.program in SCRIPTED:  # one script: GPAW (0.368.0), SIESTA (0.369.0)
-        crystal, _ = self.computed()
+        crystal, basis = self.computed()
+        qpoints = None
+        if self.task.currentData() == qe_inputs.DISPERSION_TASK:  # the path of path.json (_write_path): one count
+            from modules.sextant import qe_paths
+
+            qpoints = qe_paths.path(self.crystal, basis).fractions
         return [(scripted(self.program).INPUT, self.program,
-                 script_of(self.program, crystal, self.task.currentData(), self.options(), self.spacing.value()))]
+                 script_of(self.program, crystal, self.task.currentData(), self.options(), self.spacing.value(),
+                           qpoints))]
     if self.program == 'cp2k':  # one input, the basis sets and the potentials of CP2K itself
         from modules.sextant import cp2k_inputs
 
@@ -152,6 +158,11 @@ def start(self):
     gpaw = self.program in SCRIPTED  # GPAW or SIESTA: a script of Python
     program = (install_tools.cp2k_program(self.root()) if cp2k else script_program(self.program, self.root()) if gpaw
                else install_tools.qe_program(self.root()))
+    if self.program == 'gpaw' and program is not None and self.task.currentData() == qe_inputs.DISPERSION_TASK \
+            and not install_tools.gpaw_has_phonopy(program):  # GPAW installed before 0.372.0
+        self.status.setText(tr('В установке GPAW нет Phonopy: установите GPAW ещё раз («Расчёт → Установить программы '
+                               'для расчёта…»).'))
+        return None
     stamp = datetime.now().strftime('%Y%m%d-%H%M%S')
     named = self.batch_name or getattr(self, 'title_text', '') or self.name  # «Название» of Sextant
     if named.lower().endswith('.cif'):
@@ -423,6 +434,12 @@ def progress_parts(self, text, result):
 
     parts = []
     if self.program in SCRIPTED:  # the steps of the optimization and the last energy (0.368.0)
+        from modules.spectrum.readers import gpaw_crystal
+
+        moved = [x for x in gpaw_crystal.records(text) if x['kind'] == 'displacement']
+        if moved:  # the phonons of Phonopy (0.372.0): the supercell being computed
+            parts.append(tr('смещение {} из {} ({} атомов)').format(moved[-1]['step'], moved[-1]['total'],
+                                                                     moved[-1]['atoms']))
         if result.steps:
             parts.append(tr('шаг оптимизации {}').format(result.steps))
         if result.energies:

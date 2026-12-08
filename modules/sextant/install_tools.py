@@ -147,7 +147,7 @@ GXTB_FILES = {
 }
 SIESTA_EXTRAS = ('python', 'numpy')
 SIESTA_RAW = 'https://raw.githubusercontent.com/{repository}/{commit}/{path}'
-GPAW_EXTRAS = ('gpaw-data',)
+GPAW_EXTRAS = ('gpaw-data', 'phonopy')  # Phonopy (0.372.0): the phonons of a crystal
 GPAW_CHECK = ('from ase import Atoms\n'
               'from gpaw import GPAW\n'
               'h2 = Atoms("H2", positions=[(0, 0, 0), (0, 0, 0.74)])\n'
@@ -547,6 +547,12 @@ def install_gxtb(tool, root):
 def gpaw_prefix(root):
     """The own prefix of GPAW (0.366.0), with its Python."""
     return Path(root) / '.tools' / 'gpaw'
+
+
+def gpaw_has_phonopy(program):
+    """Whether the prefix of the Python of GPAW has Phonopy (0.372.0: GPAW_EXTRAS; an older install has not)."""
+    prefix_ = Path(program).resolve().parent.parent
+    return any(p.is_dir() for p in (prefix_ / 'lib').glob('python3*/site-packages/phonopy'))
 
 
 def gpaw_program(root=None):

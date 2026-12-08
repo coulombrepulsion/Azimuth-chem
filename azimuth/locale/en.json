@@ -8162,5 +8162,7 @@
   "В этом Python нет AIMNet2 — поставьте AIMNet2 через «Расчёт → Установить программы для расчёта…» или укажите python окружения, где он есть.": "This Python has no AIMNet2 — install AIMNet2 by «Calculation → Install calculation programs…» or give the python of an environment that has it.",
   "≈ 1 ГБ на диске": "≈ 1 GB on disk",
   "Молекулы: нейросетевой потенциал AIMNet2 (Исаев и др., 2025), обученный на DFT ωB97M-D3 и B97-3c, — энергия, оптимизация и частоты с ИК органической молекулы за секунды с точностью, близкой к DFT; элементы H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I, ионы и радикалы. PyTorch для процессора; расчёт идёт скриптом, который пишет Секстант.": "Molecules: the neural-network potential AIMNet2 (Isayev et al., 2025), trained on the DFT ωB97M-D3 and B97-3c — the energy, the optimization and the frequencies with IR of an organic molecule in seconds with an accuracy close to DFT; the elements H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I, ions and radicals. PyTorch for the processor; the calculation is a script Sextant writes.",
-  "Заряды AIMNet2": "AIMNet2 charges"
+  "Заряды AIMNet2": "AIMNet2 charges",
+  "смещение {} из {} ({} атомов)": "displacement {} of {} ({} atoms)",
+  "В установке GPAW нет Phonopy: установите GPAW ещё раз («Расчёт → Установить программы для расчёта…»).": "The GPAW install has no Phonopy: install GPAW again («Calculation → Install calculation programs…»)."
 }

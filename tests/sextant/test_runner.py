@@ -637,3 +637,24 @@ def test_orca_cannot_write_its_files():
     found = runner.problem_keys('orca', tail, 1)
     assert found and found[0][0] == 'ORCA не может записать свои файлы в папку расчёта.'
     assert all(not what.startswith('Сбой параллельного') for what, _ in found)
+
+
+def test_an_entry_of_path_the_system_refuses_is_skipped(tmp_path, monkeypatch):
+    """0.372.0, a student's Windows: PATH held «…\\WindowsApps\\python3.11.exe» (an alias of the Microsoft Store — a
+    file); Path.is_file of «…\\python3.11.exe\\orca.exe» raised OSError (WinError 1920) and Azimuth did not start."""
+    import pathlib
+
+    from modules.sextant import runner as r
+
+    refused = tmp_path / 'WindowsApps' / 'python3.11.exe'
+    real = pathlib.Path.is_file
+
+    def is_file(self):
+        if str(refused) in str(self):
+            raise OSError(1920, 'Доступ к этому файлу из системы отсутствует')
+        return real(self)
+
+    monkeypatch.setattr(pathlib.Path, 'is_file', is_file)
+    for kind in ('orca', 'xtb', 'pyscf', 'gpaw'):
+        assert r.find_program(kind, home=tmp_path, path_env=str(refused), system=False) is None
+    assert not r._executable(refused / 'orca.exe', windows=True)

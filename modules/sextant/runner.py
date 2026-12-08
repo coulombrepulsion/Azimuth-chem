@@ -111,9 +111,13 @@ def _executable(path, windows=None):
     passed for xtb) — there a program is a file of the kinds Windows starts (WINDOWS_PROGRAMS)."""
     p = Path(path)
     windows = os.name == 'nt' if windows is None else windows
+    try:  # a place the system refuses to look at is no program (0.372.0: WinError 1920 — below an alias of
+        found = p.is_file()  # the Microsoft Store, «WindowsApps\\python3.11.exe\\orca.exe», an entry of PATH)
+    except OSError:
+        return False
     if windows:
-        return p.is_file() and p.suffix.lower() in WINDOWS_PROGRAMS
-    return p.is_file() and os.access(p, os.X_OK)
+        return found and p.suffix.lower() in WINDOWS_PROGRAMS
+    return found and os.access(p, os.X_OK)
 
 
 def _is_orca(path):
@@ -254,8 +258,11 @@ def find_program(kind, configured=None, home=None, path_env=None, system=True):
     dirs = [Path(d) for d in path_env.split(os.pathsep) if d] + _search_dirs(kind, home or Path.home(), system)
     for d in dirs:
         for name in names:
-            if _is_kind(kind, d / name):
-                return d / name
+            try:
+                if _is_kind(kind, d / name):
+                    return d / name
+            except OSError:  # an entry of PATH the system will not open (a file, an alias of the Store): skipped
+                continue
     return None
 
 

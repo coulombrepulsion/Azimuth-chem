@@ -33,9 +33,11 @@ def scripted(kind):
     return importlib.import_module(SCRIPTED[kind][0]) if kind in SCRIPTED else None
 
 
-def script_of(kind, crystal, task, options, spacing):
+def script_of(kind, crystal, task, options, spacing, qpoints=None):
+    """The script; qpoints — the path of the phonon branches in fractions of the reciprocal cell computed."""
     module = scripted(kind)
-    return getattr(module, SCRIPTED[kind][1])(crystal, task, options, spacing)
+    extra = {} if qpoints is None else {'qpoints': qpoints}
+    return getattr(module, SCRIPTED[kind][1])(crystal, task, options, spacing, **extra)
 
 
 def script_program(kind, root):

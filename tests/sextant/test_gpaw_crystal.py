@@ -72,3 +72,44 @@ def test_the_outputs_read_as_those_of_pw_x():
     failed = reader.read('@@AZIMUTH {"kind": "start", "program": "GPAW", "version": "26.11.0", "task": "scf"}\n'
                          '@@AZIMUTH {"kind": "error", "type": "KohnShamConvergenceError", "message": "Did not converge!"}\n')
     assert not failed.done and 'Did not converge' in failed.error and failed.energy is None
+
+
+def test_the_phonons_by_phonopy_0_372_0():
+    """«Фононные ветви и плотность состояний»: the supercell of edges ≥ 10 Å, its k-grid divided, the q of the path
+    given (those of path.json — one count), the files of matdyn.x."""
+    from modules.sextant import qe_paths
+
+    si = crystal('Si_diamond.cif')
+    assert gpaw_crystal.TASKS[qe_inputs.DISPERSION_TASK] == 'phonons'
+    assert gpaw_crystal.supercell(si) == (3, 3, 3)  # |a| = 3.84 Å of the fcc primitive cell
+    path = qe_paths.path(si).fractions
+    script = gpaw_crystal.gpaw_script(si, qe_inputs.DISPERSION_TASK, qe_inputs.Options(), 0.25, qpoints=path[:5])
+    compile(script, 'azimuth.py', 'exec')
+    s = settings(script)
+    assert s['task'] == 'phonons' and s['supercell'] == [3, 3, 3] and len(s['qpoints']) == 5
+    assert s['supercell_kpts'] == [-(-k // 3) for k in s['kpts']]
+    assert (s['freq_file'], s['phdos_file']) == (qe_inputs.FREQ_FILE, qe_inputs.PHDOS_FILE)
+    whole = settings(gpaw_crystal.gpaw_script(si, qe_inputs.DISPERSION_TASK, qe_inputs.Options(), 0.25))
+    assert len(whole['qpoints']) == len(path)
+    assert "&plot nbnd={:4d}, nks={:4d} /\\n" in script  # one line of the header in the script
+
+
+def test_the_phonons_of_silicon_shown_as_those_of_matdyn_x():
+    """A run of Phonopy + GPAW (tests/data/gpaw_crystal/si_phonons: the primitive cell of Si_diamond.cif, a = 5.43 Å,
+    300 eV, a supercell 2×2×2 of 16 atoms, its grid 2×2×2 centred on Γ): read by the window as the files of matdyn.x.
+    Oracles: the optical mode at Γ of silicon ≈ 517 cm⁻¹ (experiment; PBE ≈ 510), threefold; no imaginary frequency;
+    the density of states integrates to 3N = 6 per cell."""
+    from types import SimpleNamespace
+
+    from modules.compass.actions import qe_results
+
+    folder = DATA / 'si_phonons'
+    branches, path, dos = qe_results.phonon_data(SimpleNamespace(folder=folder))
+    assert len(branches) == len(path['x']) == 297 and [t[1] for t in path['ticks']][:2] == ['Γ', 'X']
+    gamma = branches[0]
+    assert gamma[:3] == pytest.approx([0, 0, 0], abs=1e-3) and gamma[3:] == pytest.approx([511.9] * 3, abs=0.5)
+    assert min(v for row in branches for v in row) > -1.0
+    nu, g = np.array(dos[0]), np.array(dos[1])
+    assert float(np.sum(g) * (nu[1] - nu[0])) == pytest.approx(6.0, abs=0.1)
+    done = reader.read((folder / 'gpaw.out').read_text(encoding='utf-8'))
+    assert done.done and done.calculation == 'phonons' and done.energy_hartree == pytest.approx(-580.032, abs=1e-3)

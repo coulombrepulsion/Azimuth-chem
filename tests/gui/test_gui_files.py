@@ -3801,7 +3801,8 @@ sys.stdout.write(open({str(data)!r}).read())
     panel.processes.setValue(1)
     assert panel.set_program('gpaw') and panel.program == 'gpaw'
     assert [panel.task.itemData(k) for k in range(panel.task.count())] == ['Энергия', 'Оптимизация атомов',
-                                                                           'Оптимизация с ячейкой']
+                                                                           'Оптимизация с ячейкой',
+                                                                           'Фононные ветви и плотность состояний']  # 0.372.0
     panel.task.setCurrentIndex(panel.task.findData('Оптимизация с ячейкой'))
     text = panel.preview.toPlainText()
     assert "'task': 'vc-relax'" in text and 'from gpaw import GPAW, PW' in text and panel.run_button.isEnabled()

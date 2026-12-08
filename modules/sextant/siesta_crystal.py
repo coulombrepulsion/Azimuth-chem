@@ -54,7 +54,7 @@ def validate(crystal, task, options):
         raise ValueError(tr('Для SIESTA нет псевдопотенциала элемента: ') + ', '.join(missing))
 
 
-def siesta_crystal_script(crystal, task, options, spacing):
+def siesta_crystal_script(crystal, task, options, spacing, qpoints=None):
     import numpy as np
 
     from modules.compass.chemistry import crystal as cr

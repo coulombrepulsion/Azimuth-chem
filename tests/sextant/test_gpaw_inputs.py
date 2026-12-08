@@ -87,5 +87,5 @@ def test_the_installation_of_gpaw():
     root = Path('/x/Azimuth')
     argv = install_tools.command('/bin/mamba', root, ['gpaw'], windows=False, darwin=True)
     assert argv[4] == str(root / '.tools' / 'gpaw')
-    assert argv[-2:] == ['gpaw=*=*nompi*', 'gpaw-data']  # the build without MPI, and its PAW datasets
+    assert argv[-3:] == ['gpaw=*=*nompi*', 'gpaw-data', 'phonopy']  # no MPI, the PAW datasets, Phonopy (0.372.0)
     compile(install_tools.GPAW_CHECK, 'check', 'exec')

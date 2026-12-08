@@ -1,5 +1,17 @@
 # What’s new — Quail’s notes
 
+## 0.372.0 — 8 December 2026
+
+### Sextant
+
+- ### 0.372.0 — Crystal phonons in GPAW
+
+GPAW now computes the phonons of a crystal: the task «Phonon branches and density of states» calls Phonopy — the atoms are displaced in a supercell, GPAW computes the forces, and you get the same branches along the path in the Brillouin zone, density of states, heat capacity and thermodynamics as with Quantum ESPRESSO. For silicon the optical mode at Γ is 512 cm⁻¹ against 517 in experiment. Phonopy is installed with GPAW: if GPAW is already installed, install it again.
+
+- ### 0.372.0 — Starting on Windows with Python from the Microsoft Store
+
+With Python from the Microsoft Store, Azimuth on Windows could fail to start with «The file cannot be accessed by the system» (WinError 1920): the search for programs ran into the alias of the Store in PATH. Such entries are now skipped.
+
 ## 0.371.0 — 8 December 2026
 
 ### Sextant
