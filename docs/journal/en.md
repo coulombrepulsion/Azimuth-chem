@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.367.1 — 8 December 2026
+
+### Program
+
+- ### 0.367.1 — Checks on GitHub
+
+A rare error is fixed: an analysis task that ended with an error could be listed as «lost» after the MCP server restarted. The checks on GitHub now say in more detail which part of the tests stopped and why.
+
 ## 0.367.0 — 8 December 2026
 
 ### Sextant

@@ -285,16 +285,21 @@ class QueueJobs:
                              'started': entry['started'], 'server_pid': os.getpid()})
 
         def run():
+            end = {}
             try:
-                entry['result'] = function(**(kwargs or {}))
-                entry['state'] = 'done'
+                end['result'] = function(**(kwargs or {}))
+                end['state'] = 'done'
             except Exception as exc:  # noqa: BLE001 — the reason goes to the status
-                entry['error'] = f'{type(exc).__name__}: {exc}'
-                entry['state'] = 'failed'
-            entry['finished'] = time.time()
-            self._journal_write({'event': 'task_end', 'job': ident, 'state': entry['state'],
-                                 'result': entry.get('result'), 'error': entry.get('error'),
-                                 'finished': entry['finished']})
+                end['error'] = f'{type(exc).__name__}: {exc}'
+                end['state'] = 'failed'
+            end['finished'] = time.time()
+            # the journal first, the state of the job last (0.367.1): a waiter saw «failed» and a new server read the
+            # journal before its end was there — «lost» (Linux of GitHub Actions, test_a_task_of_an_earlier_server…)
+            self._journal_write({'event': 'task_end', 'job': ident, 'state': end['state'],
+                                 'result': end.get('result'), 'error': end.get('error'), 'finished': end['finished']})
+            state = end.pop('state')
+            entry.update(end)
+            entry['state'] = state
 
         threading.Thread(target=run, name=f'azimuth-task-{ident}', daemon=True).start()
         return {'job': ident, 'task': name}

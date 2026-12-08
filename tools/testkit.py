@@ -267,7 +267,7 @@ def merge(folder, results, seconds):
                'exit_code': max((r.code for r in results), default=0, key=lambda c: (c != 0, abs(c))),
                'workers': len(results),
                'parts': [{'folder': r.folder.name, 'status': r.status, 'seconds': round(r.seconds, 1),
-                          'tests': r.summary.get('selected_count', 0)} for r in results],
+                          'tests': r.summary.get('selected_count', 0), 'code': r.code} for r in results],
                'tests': [t for s in summaries for t in s.get('tests', ())]}
     (folder / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding='utf-8')
     suites = []

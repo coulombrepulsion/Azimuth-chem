@@ -61,6 +61,27 @@ jobs:
               logs = sorted(glob.glob('artifacts/tests/*/log.txt'))
               tail = open(logs[-1], encoding='utf-8', errors='replace').read()[-3000:] if logs else 'no report'
               say('no junit report', tail)
+          # every part: its status and exit code, the tests that never ended, and the tail of a part that did not pass
+          # (Windows 0.357–0.366: «no junit report» with every visible test passed — which part, which code?)
+          import json, re
+          for path in sorted(glob.glob('artifacts/tests/*/summary.json')):
+              summary = json.load(open(path, encoding='utf-8'))
+              parts = summary.get('parts') or []
+              say('parts', '\n'.join(f"{p.get('folder')}: {p.get('status')} code {p.get('code')} "
+                                     f"{p.get('tests')} tests {p.get('seconds')} s" for p in parts)
+                  + '\nunfinished: ' + ', '.join(summary.get('unfinished') or []))
+              for p in parts:
+                  if p.get('status') == 'passed':
+                      continue
+                  log = path.rsplit('summary.json', 1)[0] + p.get('folder', '') + '/log.txt'
+                  try:
+                      text = open(log, encoding='utf-8', errors='replace').read()
+                  except OSError:
+                      continue
+                  fatal = [m.start() for m in re.finditer(r'Fatal Python error|Windows fatal exception|Timeout \(', text)]
+                  if fatal:
+                      say(f"{p.get('folder')} fatal", text[max(0, fatal[0] - 1500):fatal[0] + 3000])
+                  say(f"{p.get('folder')} tail", text[-3000:])
           PY
       # the report of the run (log, junit.xml) when something failed
       - if: failure()
