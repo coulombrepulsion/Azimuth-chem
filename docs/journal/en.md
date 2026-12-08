@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.367.2 — 8 December 2026
+
+### Program
+
+- ### 0.367.2 — Checks on GitHub
+
+The checks of the program under Windows on GitHub have more time: they now take a whole hour.
+
 ## 0.367.1 — 8 December 2026
 
 ### Program

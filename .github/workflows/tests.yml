@@ -16,7 +16,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # Windows: about 60 minutes of tests by 0.367 (the font cache of offscreen Qt, the slower process start) — the job
+    # was cancelled at 60 (0.367.0, 2026-12-08); the others end in 30–50
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 120 || 75 }}
     env:
       QT_QPA_PLATFORM: offscreen
       # the machines of GitHub have no GPU: the 3D view of VTK is not probed there (0.91.57 — an access violation on
