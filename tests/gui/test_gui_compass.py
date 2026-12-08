@@ -1613,8 +1613,10 @@ def test_calculation_menu_of_compass(window, app, tmp_path, monkeypatch):
     window.load_molecule(read_xyz('3\nwater\nO 0 0 0\nH 0.96 0 0\nH -0.24 0.93 0'))
     menus = window.calc_tool_menus
     assert [a.text() for a in menus['quick_xtb'].actions()] == [
-        'Энергия (xtb)', 'Оптимизация (xtb)', 'Оптимизация + частоты (xtb)', 'Оптимизация GFN-FF (xtb)',
+        'Энергия (xtb)', 'Оптимизация (xtb)', 'Оптимизация + частоты (xtb)', 'Оптимизация GFN-FF (xtb)', 'g-xTB',
         'Скан по выделенным атомам (xtb)…']
+    assert [a.text() for a in menus['quick_gxtb'].actions()] == [  # 0.370.0
+        'Энергия (g-xTB)', 'Оптимизация (g-xTB)', 'Оптимизация + частоты (g-xTB)']
     # the quick xtb: whatever program Sextant shows, an xtb job with the charge and multiplicity of the tab
     fake = tmp_path / 'xtb'
     fake = program_script(fake, '')
@@ -1631,6 +1633,17 @@ def test_calculation_menu_of_compass(window, app, tmp_path, monkeypatch):
     gfnff = window.calculation_tool.quick_xtb('Оптимизация', 'gfnff')
     assert not errors, errors
     assert '--gfnff' in gfnff.spec.command and '--gfn' not in gfnff.spec.command and '--opt' in gfnff.spec.command
+    # g-xTB (0.370.0): its own xtb (.tools/gxtb), --gxtb; none installed — the way to install it said
+    from modules.sextant import install_tools
+
+    monkeypatch.setattr(install_tools, 'gxtb_program', lambda *a, **k: None)
+    assert window.calculation_tool.quick_xtb('Энергия', 'gxtb') is None and 'g-xTB' in str(errors.pop())
+    own = program_script(tmp_path / 'gxtb' / 'xtb', '')
+    monkeypatch.setattr(install_tools, 'gxtb_program', lambda *a, **k: own)
+    gxtb = window.calculation_tool.quick_xtb('Оптимизация + частоты', 'gxtb')
+    assert not errors, errors
+    assert gxtb.spec.command[0] == str(own) and '--gxtb' in gxtb.spec.command and '--gfn' not in gxtb.spec.command
+    assert '--ohess' in gxtb.spec.command and gxtb.spec.output.name.endswith('_g-xTB.out')
     # the pill over the model with the turning compass; no window; at the end a line of how it went
     from types import SimpleNamespace
 

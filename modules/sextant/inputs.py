@@ -254,8 +254,12 @@ def validate_xtb(molecule, calculation):
     if not molecule.atoms:
         raise ValueError(tr('Добавьте атомы перед созданием входного файла.'))
     molecule.validate_state(calculation.charge, calculation.multiplicity)
-    if any(Z[a.symbol] > 86 for a in molecule.atoms):
-        raise ValueError(tr('GFN2-xTB определён для элементов H–Rn (Z ≤ 86).'))
+    gxtb = getattr(calculation, 'xtb_method', '') == 'gxtb'
+    if any(Z[a.symbol] > (103 if gxtb else 86) for a in molecule.atoms):
+        raise ValueError(tr('g-xTB определён для элементов H–Lr (Z ≤ 103).') if gxtb else
+                         tr('GFN2-xTB определён для элементов H–Rn (Z ≤ 86).'))
+    if gxtb and calculation.solvent:  # the authors: the solvent of the preliminary version is not reliable
+        raise ValueError(tr('g-xTB пока считается без растворителя — выберите «Газовая фаза» или GFN2-xTB.'))
     if calculation.task not in XTB_TASK:
         raise ValueError(tr('xtb не считает TD-DFT и ЯМР — выберите ORCA (или Psi4 для UV-Vis).'))
     if calculation.relativistic:
@@ -322,7 +326,8 @@ def xtb_control(molecule, calculation, fixed):
 def xtb_arguments(calculation, constraints=(), xyz='molecule.xyz'):
     """Xyz — the name of the coordinate file (file_base(…, 'xtb') + '.xyz' in a job)."""
     c = calculation
-    method = ['--gfnff'] if c.xtb_method == 'gfnff' else ['--gfn', '2']  # the force field of xtb
+    # the force field of xtb; g-xTB (0.370.0) — the xtb of grimme-lab/g-xtb with --gxtb
+    method = {'gfnff': ['--gfnff'], 'gxtb': ['--gxtb']}.get(c.xtb_method, ['--gfn', '2'])
     args = [xyz] + method + ['--chrg', str(c.charge), '--uhf', str(c.multiplicity - 1)]
     task = list(XTB_TASK[c.task])
     optimizing = 'Opt' in task_keywords(c)  # --hess (frequencies alone) takes no optimization options

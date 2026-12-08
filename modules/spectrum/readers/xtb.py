@@ -171,6 +171,8 @@ def read_xtb(text, path=None):
         raise ValueError('not an xtb output')
     version = re.search(r'xtb version (\S+)', text)
     program = f'xtb {version[1]}' if version else 'xtb'
+    if re.search(r'program call\s*:.*\s--gxtb\b', text):  # g-xTB (0.370.0): the xtb of grimme-lab/g-xtb
+        program += ' · g-xTB'
     energies = tuple(_number(m[1]) for m in re.finditer(r'\|\s*TOTAL ENERGY\s+(' + NUMBER + r')\s+Eh\s*\|', text))
     converged = 'GEOMETRY OPTIMIZATION CONVERGED' in text
     error = bool(re.search(r'\[ERROR\]|abnormal termination of xtb', text))

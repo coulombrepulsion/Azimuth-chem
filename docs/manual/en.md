@@ -156,6 +156,7 @@ Table: How the calculation programs are installed
 | PySCF | «Install calculation programs…» (macOS, Linux, Windows; on Windows without D3/D4 dispersion) |
 | VeloxChem | «Install calculation programs…» (macOS, Linux, Windows) |
 | GPAW | «Install calculation programs…» (macOS, Linux) |
+| g-xTB | «Install calculation programs…» (macOS, Linux x86_64, Windows): the ready program from GitHub (grimme-lab/g-xtb) |
 | SIESTA | «Install calculation programs…» (macOS, Linux) |
 | DFTB+ | «Install calculation programs…» (macOS and Linux) – together with the parameter sets 3ob and mio |
 | SCINE Sparrow | «Install calculation programs…» (macOS and Linux) |
@@ -632,6 +633,7 @@ The «Calculation» menu of Compass:
 
 - **«Charge and multiplicity…»** – the fields of Sextant right from Compass.
 - **«Quick xtb calculation»**: «Energy», «Optimization», «Optimization + frequencies», «GFN-FF optimization» and «Scan along the selected atoms…» (a length, an angle or a dihedral angle is changed to the final value in a given number of points, the rest is optimized). A GFN2-xTB calculation with the charge and multiplicity of the tab starts at once, whatever program is set in Sextant, and comes to the tab like an ordinary one.
+- **g-xTB** (0.370.0) is the submenu «Quick xtb calculation → g-xTB»: the same «Energy», «Optimization» and «Optimization + frequencies» with g-xTB (Grimme, 2025). It is notably more accurate than GFN2-xTB for reaction energies, barriers and geometries at the same speed and is defined for H–Lr; its absolute energy is close to DFT (water −76.44 Eh). It is a preliminary version of its authors (a modified xtb 6.7.1), so no solvent is chosen with it. It is installed separately: «Calculation → Install calculation programs… → g-xTB» (about 40 MB, macOS, Linux x86_64 and Windows). In the batch mode of a project the quick calculation — xtb and g-xTB alike — runs as a queue over the ticked molecules.
 - **«Calculation steps»**: «Save the steps as one XYZ…», «Coordinates of all steps (CSV)…» and «Parameter along the steps…» – a length, angle or dihedral of the selected atoms along the steps of an optimization, a scan or an IRC.
 - **«Modes involving the selected atoms…»** – vibrations sorted by the share of the selected atoms in the displacements; this is how, for example, the C=O stretch is found quickly.
 

@@ -28,7 +28,7 @@ def method_of(attempt):
     calc = attempt.get('calculation') or {}
     kind = attempt.get('kind', '')
     if kind == 'xtb':
-        return {'gfnff': 'GFN-FF', 'gfn1': 'GFN1-xTB', 'gfn0': 'GFN0-xTB'}.get(calc.get('xtb_method') or '', 'GFN2-xTB')
+        return {'gfnff': 'GFN-FF', 'gfn1': 'GFN1-xTB', 'gfn0': 'GFN0-xTB', 'gxtb': 'g-xTB'}.get(calc.get('xtb_method') or '', 'GFN2-xTB')
     if kind == 'mopac':
         return str(calc.get('method', ''))
     return f"{calc.get('method', '')} / {calc.get('basis', '')}"

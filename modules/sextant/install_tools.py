@@ -115,6 +115,20 @@ GPAW_PACKAGES = {'gpaw': 'gpaw=*=*nompi*'}
 # with Python and NumPy for the script of Sextant; the pseudopotentials of PseudoDojo (psml) from GitHub, each checked
 # by its SHA-256 (modules/sextant/data/siesta_pseudos.json)
 SIESTA_PACKAGES = {'siesta': 'siesta=*=nompi*'}
+# g-xTB (0.370.0): no conda package — the binaries of grimme-lab/g-xtb (a modified xtb 6.7.1, «xtb --gxtb», the
+# parameters inside), the archive of the system unpacked into .tools/gxtb, each checked by its SHA-256 (release v2.0.1)
+GXTB_PACKAGES = {'gxtb': 'g-xTB'}
+GXTB_URL = 'https://github.com/grimme-lab/g-xtb/releases/download/v2.0.1/{}'
+GXTB_FILES = {
+    ('darwin', 'arm64'): ('xtb-6.7.1-gxtb-140526-macos-arm64.tar.gz',
+                          '035a37f241a24067eb854177ea0dd3e1d1b48aca2155cf934aae315351e098af'),
+    ('darwin', 'x86_64'): ('xtb-6.7.1-gxtb-140526-macos-x86_64.tar.gz',
+                           '3f5f7ee80a66bce911cd51dcca894fa087e7039b51e8c2e036ba74208a8e3b62'),
+    ('linux', 'x86_64'): ('xtb-6.7.1-gxtb-140526-linux-x86_64.tar.xz',
+                          'cdfb81164f8d3300fc451dbbf2414528b533e71f7a30ec824b564cd30d6d9e5c'),
+    ('win32', 'x86_64'): ('xtb-6.7.1-gxtb-140526-windows-x86_64.zip',
+                          'fa6d6491b38d895196e2312c6ce34b74e60cd974f9c01da6c3ee567b3ca41830'),
+}
 SIESTA_EXTRAS = ('python', 'numpy')
 SIESTA_RAW = 'https://raw.githubusercontent.com/{repository}/{commit}/{path}'
 GPAW_EXTRAS = ('gpaw-data',)
@@ -330,6 +344,109 @@ def siesta_pseudos():
     return json.loads((Path(__file__).parent / 'data' / 'siesta_pseudos.json').read_text(encoding='utf-8'))
 
 
+def gxtb_prefix(root):
+    """The folder of g-xTB (0.370.0): the unpacked archive of grimme-lab/g-xtb."""
+    return Path(root) / '.tools' / 'gxtb'
+
+
+def gxtb_file(system=None, machine=None):
+    """(archive, sha256) of g-xTB for this system, or None (no build: Linux on ARM, for one)."""
+    import platform
+
+    system = system or ('win32' if sys.platform.startswith('win') else sys.platform)
+    machine = (machine or platform.machine()).lower()
+    machine = {'amd64': 'x86_64', 'aarch64': 'arm64'}.get(machine, machine)
+    return GXTB_FILES.get(('linux' if system.startswith('linux') else system, machine))
+
+
+def gxtb_program(root=None):
+    """The xtb of g-xTB (it takes --gxtb), or None."""
+    name = 'xtb.exe' if os.name == 'nt' else 'xtb'
+    for base in ([Path(root)] if root else tool_roots()):
+        folder = gxtb_prefix(base)
+        if not folder.is_dir():
+            continue
+        for path in sorted(folder.rglob(name)):
+            if path.is_file() and _executable(path):
+                return path
+    return None
+
+
+def unpack_gxtb(archive, name, target):
+    """The files of the archive of g-xTB into target — plain files and folders only, no path out of it; the programs
+    of bin/ executable. Returns the number of files."""
+    import io
+    import zipfile
+
+    target = Path(target).resolve()
+    target.mkdir(parents=True, exist_ok=True)
+    count = 0
+
+    def place(member_name):
+        parts = [p for p in member_name.replace('\\', '/').split('/') if p not in ('', '.')]
+        if not parts or any(p == '..' for p in parts):
+            return None
+        path = target.joinpath(*parts).resolve()
+        return path if target in path.parents else None
+
+    if name.endswith('.zip'):
+        with zipfile.ZipFile(io.BytesIO(archive)) as box:
+            for info in box.infolist():
+                path = place(info.filename)
+                if path is None or info.is_dir():
+                    continue
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(box.read(info))
+                count += 1
+        return count
+    mode = 'r:xz' if name.endswith('.xz') else 'r:gz'
+    with tarfile.open(fileobj=io.BytesIO(archive), mode=mode) as tar:
+        for member in tar.getmembers():
+            path = place(member.name)
+            if path is None or not member.isfile():
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(tar.extractfile(member).read())
+            if member.mode & 0o111:
+                path.chmod(0o755)
+            count += 1
+    return count
+
+
+def install_gxtb(tool, root):
+    """g-xTB into .tools/gxtb: the archive of the system from GitHub (its SHA-256 checked), unpacked; checked by the
+    version its xtb prints."""
+    found = gxtb_file()
+    if found is None:
+        print('[tools] ERROR: g-xTB has no build for this system (macOS, Linux x86_64 and Windows only)', flush=True)
+        return 1
+    name, sha256 = found
+    print('[tools] g-xTB: ' + GXTB_URL.format(name), flush=True)
+    try:
+        archive = download(GXTB_URL.format(name), sha256)
+    except (OSError, ValueError) as exc:
+        print(f'[tools] ERROR: the archive of g-xTB: {exc}', flush=True)
+        return 1
+    count = unpack_gxtb(archive, name, gxtb_prefix(root))
+    program = gxtb_program(root)
+    if program is None:
+        print(f'[tools] ERROR: no xtb in the archive of g-xTB ({count} files)', flush=True)
+        return 1
+    try:
+        said = subprocess.run([str(program), '--version'], capture_output=True, text=True, timeout=120,
+                              stdin=subprocess.DEVNULL, encoding='utf-8', errors='replace')
+        text = said.stdout + said.stderr
+    except (OSError, subprocess.SubprocessError) as exc:
+        text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if 'version' in s.lower()), '')
+    if not line:
+        print('[tools] ERROR: g-xTB does not start: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print('[tools] g-xTB: ' + ' '.join(line.split()), flush=True)
+    print('[tools] done: g-xTB is in ' + str(gxtb_prefix(root)), flush=True)
+    return 0
+
+
 def gpaw_prefix(root):
     """The own prefix of GPAW (0.366.0), with its Python."""
     return Path(root) / '.tools' / 'gpaw'
@@ -408,7 +525,7 @@ def places(root, packages):
     prefixes of their own, the rest share .tools/calc."""
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
-           'gpaw': gpaw_prefix, 'siesta': siesta_prefix}
+           'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -715,7 +832,7 @@ SHARED_NAMES = {'openmpi': ('openmpi', 'msmpi'), 'xtb': ('xtb',), 'crest': ('cre
 def _own_prefixes():
     return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
             'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
-           'gpaw': gpaw_prefix, 'siesta': siesta_prefix}
+           'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix}
 
 
 def _shared_installed(root, package):
@@ -837,6 +954,10 @@ def main(argv=None):
         packages.remove('dftbplus')
         if not packages:
             return 2
+    if 'gxtb' in packages:  # g-xTB: an archive of GitHub, no package manager (0.370.0)
+        rest = [p for p in packages if p != 'gxtb']
+        code = main(rest + ['--root', str(root)]) if rest else 0
+        return install_gxtb(None, root) if code == 0 else code
     if 'cp2k' in packages and cp2k_by_brew():  # a Mac — the others from conda-forge, then CP2K of Homebrew
         rest = [p for p in packages if p != 'cp2k']
         code = main(rest + ['--root', str(root)]) if rest else 0
@@ -850,7 +971,7 @@ def main(argv=None):
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
                and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES
                and p not in DFTB_PACKAGES and p not in SPARROW_PACKAGES and p not in VELOXCHEM_PACKAGES
-               and p not in GPAW_PACKAGES and p not in SIESTA_PACKAGES]
+               and p not in GPAW_PACKAGES and p not in SIESTA_PACKAGES and p not in GXTB_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -873,10 +994,11 @@ def main(argv=None):
     veloxchem = 'veloxchem' in packages
     gpaw = 'gpaw' in packages
     siesta = 'siesta' in packages
+    gxtb = 'gxtb' in packages
     packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'sparrow',
-                                                 'veloxchem', 'gpaw', 'siesta')]
+                                                 'veloxchem', 'gpaw', 'siesta', 'gxtb')]
     if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+, Sparrow, VeloxChem, GPAW, SIESTA — own prefixes
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta)
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -931,14 +1053,14 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb)
 
 
 def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False, sparrow=False, veloxchem=False,
-              gpaw=False, siesta=False):
+              gpaw=False, siesta=False, gxtb=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
     for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (pyscf, install_pyscf),
-                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem), (gpaw, install_gpaw), (siesta, install_siesta),
+                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem), (gpaw, install_gpaw), (siesta, install_siesta), (gxtb, install_gxtb),
                             (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)

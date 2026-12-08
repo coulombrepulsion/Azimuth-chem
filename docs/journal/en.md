@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.370.0 — 8 December 2026
+
+### Compass
+
+- ### 0.370.0 — g-xTB
+
+«Quick xtb calculation» now has g-xTB — Grimme's new semiempirical method (2025). It is as fast as GFN2-xTB but notably more accurate for reaction energies, barriers and geometries, and its energy is close to DFT. It is installed with one button: «Calculation → Install calculation programs… → g-xTB» (about 40 MB). For now it is a preliminary version of its authors, so there is no solvent with it.
+
 ## 0.369.0 — 8 December 2026
 
 ### Compass

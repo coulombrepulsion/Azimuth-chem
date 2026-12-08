@@ -15,7 +15,7 @@ from modules.sextant import runner
 
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'pyscf': 'PySCF',
-         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA'}
+         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'gxtb': 'g-xTB'}
 
 
 def size_note(package):
@@ -34,7 +34,8 @@ def size_note(package):
         'sparrow': tr('≈ 510 МБ на диске'),
         'veloxchem': tr('≈ 790 МБ на диске'),
         'gpaw': tr('≈ 650 МБ на диске'),
-        'siesta': tr('≈ 500 МБ на диске'),  # .tools/siesta with Python, NumPy and the psml (linux-aarch64, 2026-12-08)  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
+        'siesta': tr('≈ 500 МБ на диске'),
+        'gxtb': tr('≈ 40 МБ загрузки'),  # the archives of g-xTB v2.0.1 (36–45 MB)  # .tools/siesta with Python, NumPy and the psml (linux-aarch64, 2026-12-08)  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
     }.get(package, '')
 
 
@@ -65,6 +66,11 @@ def about(package, prefix):
         'siesta': tr('Молекулы: DFT (PBE) с псевдопотенциалами PseudoDojo и численными атомными орбиталями SZP и DZP; '
                      'оптимизация, частоты с ИК, заряды Хиршфельда. Расчёт идёт скриптом, который пишет Секстант. Для '
                      'Windows сборки нет.'),
+        'gxtb': tr('Молекулы: g-xTB (Гримме, 2025) — полуэмпирический метод нового поколения, заметно точнее GFN2-xTB '
+                   'по энергиям реакций, барьерам и геометриям при той же скорости; элементы H–Lr. Предварительная '
+                   'версия авторов (изменённый xtb 6.7.1, xtb --gxtb), без растворителя. Готовые программы с GitHub '
+                   '(grimme-lab/g-xtb) для macOS, Linux x86_64 и Windows, в папку .tools/gxtb. В «Быстром расчёте '
+                   'xtb» Компаса — подменю «g-xTB».'),
         'gpaw': tr('Молекулы: DFT с проекционными присоединёнными волнами (PAW) — атомные орбитали, сетка или '
                    'плоские волны; оптимизация, частоты с ИК, заряды Хиршфельда. Библиотека Python (ASE); расчёт идёт '
                    'скриптом, который пишет Секстант. Для Windows сборки нет.'),
@@ -92,7 +98,7 @@ def about(package, prefix):
         else:
             source = tr('С conda-forge в отдельную папку {}.').format(where)
         return text + ' ' + source
-    if package == 'orca':
+    if package in ('orca', 'gxtb'):
         return text
     # the small ones: their size together (the note under the list once said it)
     return text + ' ' + conda + ' ' + tr('xtb, MOPAC, CREST и MPI вместе — около 30 МБ загрузки и 75 МБ на диске; '
@@ -175,6 +181,9 @@ class InstallTool:
         if install_tools.cp2k_installable():  # Linux (conda-forge), a Mac (Homebrew), Windows (MSYS2)
             packages += ('cp2k',)
             found['cp2k'] = install_tools.cp2k_program()
+        if install_tools.gxtb_file() is not None:  # g-xTB (0.370.0): macOS, Linux x86_64, Windows
+            packages += ('gxtb',)
+            found['gxtb'] = install_tools.gxtb_program()
         return [(p, names[p], found.get(p)) for p in packages]
 
     def choose_packages(self, chosen=None):

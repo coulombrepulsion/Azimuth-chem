@@ -455,7 +455,7 @@ class Calculation:
     scan2_index: int = -1
     scan2_end: float = 0.0
     scan2_steps: int = 5
-    xtb_method: str = ''  # '' — GFN2-xTB, 'gfnff' — the force field GFN-FF (xtb --gfnff)
+    xtb_method: str = ''  # '' — GFN2-xTB, 'gfnff' — the force field GFN-FF (xtb --gfnff), 'gxtb' — g-xTB (0.370.0)
     # the start from the orbitals of an earlier calculation — the path of its .gbw (ORCA MORead); the job
     # folder gets a copy named GUESS_FILE
     guess: str = ''
@@ -755,7 +755,8 @@ def auto_title(molecule, calculation, kind='orca'):
     """formula_method_basis[_solvent], e.g. «H2O_B3LYP_def2-SVP_water»; xtb and CREST: formula_GFN2-xTB[_solvent]."""
     c = calculation
     parts = [molecule.formula or 'molecule']
-    parts += ['GFN2-xTB'] if kind in XTB_KINDS else [c.method] if kind in NO_BASIS_KINDS or c.method == XTB_ORCA \
+    xtb_name = {'gfnff': 'GFN-FF', 'gxtb': 'g-xTB'}.get(getattr(c, 'xtb_method', ''), 'GFN2-xTB')
+    parts += [xtb_name] if kind in XTB_KINDS else [c.method] if kind in NO_BASIS_KINDS or c.method == XTB_ORCA \
         else [c.method, c.basis]  # no basis
     if c.solvent:
         parts.append(c.solvent)

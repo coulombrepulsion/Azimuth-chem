@@ -181,6 +181,15 @@ class CalculationTool:
                                  'GFN2-xTB с зарядом и мультиплетностью вкладки — сразу, без Секстанта'))
         quick.addAction(make('xtb_gfnff', 'Оптимизация GFN-FF (xtb)', lambda: self.quick_xtb('Оптимизация', 'gfnff'),
                              'Силовое поле GFN-FF Гримме (xtb --gfnff): быстро и для больших молекул, грубее GFN2-xTB'))
+        # g-xTB (0.370.0): the same tasks by the xtb of grimme-lab/g-xtb («Установить программы для расчёта» → g-xTB)
+        gxtb = smooth(QMenu(tr('g-xTB'), self.w.widget))
+        gxtb.setToolTipsVisible(True)
+        for key, title in QUICK_TASKS:
+            gxtb.addAction(make('gxtb_' + key, title + ' (g-xTB)', lambda t=key: self.quick_xtb(t, 'gxtb'),
+                                'g-xTB Гримме (2025): точнее GFN2-xTB при той же скорости; предварительная версия, '
+                                'без растворителя'))
+        menus['quick_gxtb'] = gxtb
+        quick.addMenu(gxtb)
         quick.addAction(make('xtb_scan', 'Скан по выделенным атомам (xtb)…', self.quick_scan_dialog,
                              'Выделите 2, 3 или 4 атома: длина, угол или двугранный угол меняется'))
         menus['quick_xtb'] = quick
@@ -210,7 +219,16 @@ class CalculationTool:
         if self.w.run_tool.job_running():
             self.w.notify(tr('Расчёт уже идёт: дождитесь его конца или остановите.'), 6000)
             return None
-        program = runner.find_program('xtb', self.w.run_tool.configured_program('xtb'))
+        if method == 'gxtb':
+            from modules.sextant import install_tools
+
+            program = install_tools.gxtb_program()
+            if program is None:
+                self.w.error(ValueError(tr('g-xTB не установлен: «Расчёт → Установить программы для расчёта…» в '
+                                         'Секстанте → g-xTB.')))
+                return None
+        else:
+            program = runner.find_program('xtb', self.w.run_tool.configured_program('xtb'))
         if program is None:
             self.w.error(ValueError(tr('xtb не найдена: «Расчёт → Установить программы для расчёта…» в Секстанте или '
                                      '«Файл → Настройки → Программы».')))
@@ -221,7 +239,7 @@ class CalculationTool:
         if method:  # 'gfnff' — Calculation.xtb_method (the method of the form stays: it is validated)
             calc = replace(calc, xtb_method=method)
         if scan is None and self._batch_mode():  # the molecules with a tick, one after another (0.368.1)
-            return self.quick_xtb_batch(calc)
+            return self.quick_xtb_batch(calc, program)
         constraints = tuple(self.w.calculation_constraints())
         if scan is not None:
             atoms = tuple(self.w.viewer.selected)
@@ -252,7 +270,7 @@ class CalculationTool:
         except RuntimeError:
             return False
 
-    def quick_xtb_batch(self, calc):
+    def quick_xtb_batch(self, calc, program=None):
         """The quick xtb of the batch mode (the owner, 2026-12-08: «быстрый расчет xtb в компасе не работает пакетно»):
         the molecules of the project with a tick as a queue of xtb with calc, through the queue of Sextant (its window
         shows it, the results go to the rows of the project). → the queue, or None (the reason said)."""
@@ -270,13 +288,13 @@ class CalculationTool:
             return None
         source, rows = self.w.batch_tool.batch_source()
         if not (self.w.has('_project_batch_source') and self.w._project_batch_source):  # one molecule only: as a single calculation
-            return None if len(indices) != 1 else self._single_quick(calc)
+            return None if len(indices) != 1 else self._single_quick(calc, program)
         return self.w.batch_tool.start_batch(indices, place='local', kind='xtb', calc=calc)
 
-    def _single_quick(self, calc):
+    def _single_quick(self, calc, program=None):
         from modules.sextant import runner
 
-        program = runner.find_program('xtb', self.w.run_tool.configured_program('xtb'))
+        program = program or runner.find_program('xtb', self.w.run_tool.configured_program('xtb'))
         try:
             spec = runner.prepare('xtb', program, self.w.calculation_molecule(), calc,
                                   tuple(self.w.calculation_constraints()), self.w.run_tool.jobs_root())

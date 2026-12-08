@@ -542,6 +542,10 @@ class BatchTool:
                 from modules.sextant.workspace_texts import NAMES
 
                 program = runner.find_program(queue.kind, self.w.run_tool.configured_program(queue.kind))
+                if queue.kind == 'xtb' and getattr(queue.calc, 'xtb_method', '') == 'gxtb':  # 0.370.0
+                    from modules.sextant import install_tools
+
+                    program = install_tools.gxtb_program()
                 if program is None:
                     self.w.error(tr(f'{NAMES[queue.kind]} не найдена. Укажите файл программы кнопкой «Указать…».'))
                     return None

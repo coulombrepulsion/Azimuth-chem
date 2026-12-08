@@ -8135,5 +8135,15 @@
   "SIESTA закончил работу": "SIESTA has finished",
   "{0} не найден: «Расчёт → Установить программы для расчёта…» → {0}.": "{0} not found: «Calculation → Install the programs of calculation…» → {0}.",
   "{} найден — готово к запуску": "{} found — ready to run",
-  "{} на сервере пока не запускается — считайте на этом компьютере.": "{} is not run on a server yet — calculate on this computer."
+  "{} на сервере пока не запускается — считайте на этом компьютере.": "{} is not run on a server yet — calculate on this computer.",
+  "g-xTB определён для элементов H–Lr (Z ≤ 103).": "g-xTB is defined for the elements H–Lr (Z ≤ 103).",
+  "g-xTB пока считается без растворителя — выберите «Газовая фаза» или GFN2-xTB.": "g-xTB runs without a solvent for now — choose «Gas phase» or GFN2-xTB.",
+  "≈ 40 МБ загрузки": "≈ 40 MB to download",
+  "Молекулы: g-xTB (Гримме, 2025) — полуэмпирический метод нового поколения, заметно точнее GFN2-xTB по энергиям реакций, барьерам и геометриям при той же скорости; элементы H–Lr. Предварительная версия авторов (изменённый xtb 6.7.1, xtb --gxtb), без растворителя. Готовые программы с GitHub (grimme-lab/g-xtb) для macOS, Linux x86_64 и Windows, в папку .tools/gxtb. В «Быстром расчёте xtb» Компаса — подменю «g-xTB».": "Molecules: g-xTB (Grimme, 2025) — a semiempirical method of a new generation, notably more accurate than GFN2-xTB for reaction energies, barriers and geometries at the same speed; the elements H–Lr. The preliminary version of its authors (a modified xtb 6.7.1, xtb --gxtb), without a solvent. Ready programs from GitHub (grimme-lab/g-xtb) for macOS, Linux x86_64 and Windows, into the folder .tools/gxtb. In «Quick xtb calculation» of Compass — the submenu «g-xTB».",
+  "g-xTB": "g-xTB",
+  "g-xTB Гримме (2025): точнее GFN2-xTB при той же скорости; предварительная версия, без растворителя": "g-xTB of Grimme (2025): more accurate than GFN2-xTB at the same speed; a preliminary version, without a solvent",
+  "g-xTB не установлен: «Расчёт → Установить программы для расчёта…» в Секстанте → g-xTB.": "g-xTB is not installed: «Calculation → Install the programs of calculation…» in Sextant → g-xTB.",
+  "Энергия (g-xTB)": "Energy (g-xTB)",
+  "Оптимизация (g-xTB)": "Optimization (g-xTB)",
+  "Оптимизация + частоты (g-xTB)": "Optimization + frequencies (g-xTB)"
 }
