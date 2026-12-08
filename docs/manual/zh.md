@@ -158,6 +158,7 @@
 | GPAW | “安装计算程序…”（macOS、Linux） |
 | g-xTB | “安装计算程序…”（macOS、Linux x86_64、Windows）：来自 GitHub（grimme-lab/g-xtb）的现成程序 |
 | SIESTA | “安装计算程序…”（macOS、Linux） |
+| AIMNet2 | “安装计算程序…”（macOS、Linux、Windows；约 1 GB：CPU 版 PyTorch 与模型权重） |
 | DFTB+ | “安装计算程序…”（macOS 和 Linux）——与 3ob、mio 参数集一起安装 |
 | SCINE Sparrow | “安装计算程序…”（macOS 和 Linux） |
 | GAMESS (US) | 在作者网站注册后免费；按其说明安装 |
@@ -991,7 +992,7 @@ ORCA 可免费用于教学和科研，但只能在注册后从其开发者网站
 ### 准备计算
 
 1. 在罗盘中构建或打开分子，然后点击“前往计算参数”（或进入六分仪：`Ctrl+4`）。
-2. **程序**——ORCA、Psi4、PySCF、VeloxChem、GPAW、SIESTA、DFTB+、Sparrow、xtb、CREST、MOPAC、GAMESS (US) 或 NWChem。输入文件未经运行验证的程序标有“未验证”。自 0.358.0 起列表中没有 Gaussian：Azimuth 读取其输出文件，但不再用它运行计算。
+2. **程序**——ORCA、Psi4、PySCF、VeloxChem、GPAW、SIESTA、AIMNet2、DFTB+、Sparrow、xtb、CREST、MOPAC、GAMESS (US) 或 NWChem。输入文件未经运行验证的程序标有“未验证”。自 0.358.0 起列表中没有 Gaussian：Azimuth 读取其输出文件，但不再用它运行计算。
 3. **标题**——输入文件的第一行，也是计算文件的名称。字段为空时，标题自动生成：分子式_方法_基组_溶剂，例如 `H2O_B3LYP_def2-SVP_water.inp`。也可以用俄文输入自己的标题——在文件名中会转写为拉丁字母。
 4. **任务**——能量、优化、频率、光谱等（见“计算任务”一节）。列表中只有所选程序支持的任务。选择任务时，六分仪会自动设置推荐的方法、基组、色散和设置（例如，计算频率前使用严格的优化收敛标准，NMR 使用精细网格）；底部的提示会说明设置了什么——一切都可以修改。
 5. **方法**和**基组**按类别选择：点击字段会打开类别列表（Hartree–Fock、MP2、GGA、meta-GGA、杂化、范围分离、双杂化、耦合簇；Pople、def2、cc、pcseg 基组）。列表中只有所选程序支持的项目。按钮的提示显示针对该分子和任务的推荐；“★ 推荐：…”一项会应用它。
@@ -1577,6 +1578,8 @@ SCINE Sparrow（0.362.0）提供半经验方法 MNDO、AM1、RM1、PM3、PM6 以
 VeloxChem（0.363.0）提供 Hartree–Fock 和 DFT（从 BLYP 到 CAM-B3LYP 和 M06-2X 的泛函；没有 ωB97X 和双杂化泛函）、D4 色散和 C-PCM 溶剂。六分仪像 PySCF 一样用 Python 脚本运行它：优化使用 geomeTRIC 及相同的约束，带红外的频率来自 VeloxChem 自身的解析 Hessian，TD-DFT 和 TDA 给出 UV-Vis 光谱以及 ECD（速度规范下的旋转强度，由光谱显示）。VeloxChem 可在 macOS、Linux 和 Windows 上安装。
 
 GPAW（0.366.0）是采用投影缀加波（PAW）的 DFT：不选基组，而是选择价电子的表示方式——原子轨道（LCAO dzp，快速）、实空间网格（FD，间距 0.20 Å）或平面波（PW，400 或 600 eV；盒子为周期性）。可用的泛函是有 PAW 数据集的那些：LDA、PBE、RPBE、revPBE；杂化泛函 PBE0 只能与平面波一起使用。分子放在每侧有 5 Å 真空的盒子中；能量为总能量（GPAW 给出的是相对于自由原子的能量，六分仪把原子的能量加回去）。优化使用 ASE 的 BFGS（可固定原子和键长），带红外的频率由 ASE 对偶极的有限差分得到，电荷为 Hirshfeld 电荷。没有溶剂和色散校正。GPAW 可安装在 macOS 和 Linux 上；没有 Windows 版本。
+
+AIMNet2（0.371.0）是神经网络势（Isayev 等，2025）：在数百万次 DFT 计算上训练的网络在不到一秒内给出分子的能量、力、原子电荷和偶极，精度接近 DFT 本身。“AIMNet2”方法在 ωB97M-D3 上训练，“AIMNet2 (B97-3c)”在 B97-3c 上训练；自由基（多重度大于 1）由 AIMNet2-NSE 模型计算。没有基组；已内含 D3 色散。元素为 H、B、C、N、O、F、Si、P、S、Cl、As、Se、Br、I，适用于分子和离子。任务有能量、优化（ASE 的 BFGS，可固定原子）以及含红外的频率（力和偶极的中心差分）。势函数没有电子和轨道——轨道、UV-Vis 光谱和密度分析请用 DFT 计算。超出训练数据（特殊成键、过渡态、金属）时可能出错且没有提示——重要结果请用 DFT 核对。不含溶剂。可在“安装计算程序”中安装，支持 macOS、Linux 和 Windows（约 1 GB）。
 
 SIESTA（0.367.0）是使用赝势和数值原子轨道的 DFT：基组为 SZP（每个价轨道一个函数加极化）或 DZP（两个——SIESTA 的标准）。赝势为 psml 格式的 PseudoDojo PBE（72 种元素，H–Rn，不含镧系）；它们随程序从 GitHub 下载，因此泛函为 PBE。分子放在每侧有 6 Å 真空的立方晶胞中。SIESTA 的能量是赝势能量：只能与其他 SIESTA 计算比较。六分仪用 Python 脚本运行它：优化使用 SIESTA 自身的 Broyden（可固定原子），带红外的频率由力和偶极的中心差分得到，电荷为 Hirshfeld 电荷。没有溶剂和色散校正。SIESTA 可安装在 macOS 和 Linux 上；没有 Windows 版本。
 

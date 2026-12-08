@@ -15,7 +15,8 @@ from modules.sextant import runner
 
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'pyscf': 'PySCF',
-         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'gxtb': 'g-xTB'}
+         'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'gxtb': 'g-xTB',
+         'aimnet2': 'AIMNet2'}
 
 
 def size_note(package):
@@ -35,7 +36,8 @@ def size_note(package):
         'veloxchem': tr('≈ 790 МБ на диске'),
         'gpaw': tr('≈ 650 МБ на диске'),
         'siesta': tr('≈ 500 МБ на диске'),
-        'gxtb': tr('≈ 40 МБ загрузки'),  # the archives of g-xTB v2.0.1 (36–45 MB)  # .tools/siesta with Python, NumPy and the psml (linux-aarch64, 2026-12-08)  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
+        'gxtb': tr('≈ 40 МБ загрузки'),
+        'aimnet2': tr('≈ 1 ГБ на диске'),  # PyTorch for the processor with its Python, aimnet and three weights  # the archives of g-xTB v2.0.1 (36–45 MB)  # .tools/siesta with Python, NumPy and the psml (linux-aarch64, 2026-12-08)  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
     }.get(package, '')
 
 
@@ -71,6 +73,10 @@ def about(package, prefix):
                    'версия авторов (изменённый xtb 6.7.1, xtb --gxtb), без растворителя. Готовые программы с GitHub '
                    '(grimme-lab/g-xtb) для macOS, Linux x86_64 и Windows, в папку .tools/gxtb. В «Быстром расчёте '
                    'xtb» Компаса — подменю «g-xTB».'),
+        'aimnet2': tr('Молекулы: нейросетевой потенциал AIMNet2 (Исаев и др., 2025), обученный на DFT ωB97M-D3 и '
+                      'B97-3c, — энергия, оптимизация и частоты с ИК органической молекулы за секунды с точностью, '
+                      'близкой к DFT; элементы H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I, ионы и радикалы. '
+                      'PyTorch для процессора; расчёт идёт скриптом, который пишет Секстант.'),
         'gpaw': tr('Молекулы: DFT с проекционными присоединёнными волнами (PAW) — атомные орбитали, сетка или '
                    'плоские волны; оптимизация, частоты с ИК, заряды Хиршфельда. Библиотека Python (ASE); расчёт идёт '
                    'скриптом, который пишет Секстант. Для Windows сборки нет.'),
@@ -84,11 +90,12 @@ def about(package, prefix):
                    'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
                    'кнопкой «Указать…».'),
     }[package]
-    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta'):
+    if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta',
+                   'aimnet2'):
         where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k',
                  'pyscf': '.tools/pyscf', 'dftbplus': '.tools/dftbplus', 'sparrow': '.tools/sparrow',
                  'veloxchem': '.tools/veloxchem', 'gpaw': '.tools/gpaw',
-                 'siesta': '.tools/siesta'}[package]
+                 'siesta': '.tools/siesta', 'aimnet2': '.tools/aimnet2'}[package]
         if package == 'cp2k' and sys.platform == 'darwin':
             source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
                         'brew.sh.')
@@ -181,6 +188,9 @@ class InstallTool:
         if install_tools.cp2k_installable():  # Linux (conda-forge), a Mac (Homebrew), Windows (MSYS2)
             packages += ('cp2k',)
             found['cp2k'] = install_tools.cp2k_program()
+        packages += ('aimnet2',)  # AIMNet2 (0.371.0): PyTorch of conda-forge on every system
+        found['aimnet2'] = install_tools.aimnet2_program() or runner.find_program(
+            'aimnet2', self.w.run_tool.configured_program('aimnet2'))
         if install_tools.gxtb_file() is not None:  # g-xTB (0.370.0): macOS, Linux x86_64, Windows
             packages += ('gxtb',)
             found['gxtb'] = install_tools.gxtb_program()

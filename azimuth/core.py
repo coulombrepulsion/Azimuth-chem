@@ -743,7 +743,7 @@ def scan_plan2(molecule, calculation, constraints):
 
 # the name of a calculation ------------------------------------------------------------------------------
 XTB_KINDS = ('xtb', 'crest')
-NO_BASIS_KINDS = ('mopac', 'dftbplus', 'sparrow')  # the method alone: a minimal basis is part of it (MOPAC, DFTB+ — 0.360.0)
+NO_BASIS_KINDS = ('mopac', 'dftbplus', 'sparrow', 'aimnet2')  # the method alone: a minimal basis is part of it (MOPAC, DFTB+ — 0.360.0)
 _NAME_MAP = str.maketrans({'ω': 'w', 'Ω': 'W', '*': 's', '(': '', ')': '', ',': '', ' ': '_', '/': '-'})
 _RU = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
                ['a', 'b', 'v', 'g', 'd', 'e', 'e', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u',

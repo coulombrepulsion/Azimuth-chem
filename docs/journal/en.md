@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.371.0 — 8 December 2026
+
+### Sextant
+
+- ### 0.371.0 — AIMNet2: a neural network instead of DFT
+
+Sextant now has AIMNet2 — a neural-network potential trained on millions of DFT calculations. It gives the energy, the geometry and the frequencies of an organic molecule in seconds with an accuracy close to ωB97M-D3 — handy for quick optimizations and conformers. The elements are H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I, ions and radicals. A neural network has no orbitals, and outside its data it may be wrong — check what matters with DFT. It installs from «Install calculation programs» (about 1 GB).
+
 ## 0.370.0 — 8 December 2026
 
 ### Compass

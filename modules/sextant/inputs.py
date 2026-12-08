@@ -64,10 +64,10 @@ from azimuth.i18n import tr
 
 # Gaussian is no longer offered for calculations (0.358.0, the owner: «с гауссианом оставить чтение выходных файлов, но
 # убрать из расчётов» — a paid program, never run here by a real one); its outputs are still read (Spectrum, projects)
-KINDS = ('orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta')  # 0.359–0.367
+KINDS = ('orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta', 'aimnet2')  # 0.359–0.371
 NAMES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'gamess': 'GAMESS', 'nwchem': 'NWChem', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+',
-         'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA'}
+         'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'aimnet2': 'AIMNet2'}
 # outside the beta (AGENTS.md §0): the programs whose inputs Sextant writes but no real run has checked — marked
 # «не проверено» in the list of programs (docs/plans/MAIN_PATH.md)
 UNVERIFIED = {
@@ -401,6 +401,7 @@ PROGRAM_TASKS = {
     'sparrow': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TDDFT_TASK),  # sparrow_inputs.SPARROW_TASKS
     'gpaw': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK),  # gpaw_inputs (0.366.0)
     'siesta': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK),  # siesta_inputs (0.367.0)
+    'aimnet2': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK),  # aimnet2_inputs (0.371.0)
     'veloxchem': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TDDFT_TASK),  # veloxchem_inputs
     'nwchem': ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, TDDFT_TASK, NMR_TASK),
     # CREST does one thing — its conformer search (iMTD-GC, GFN2-xTB), ending with optimized conformers; the molecule is
@@ -417,9 +418,9 @@ def task_title(kind, task):
 TASK_OPTIONS = {  # key: (when — 'opt' | 'freq' | 'td' | 'spectrum' (TD-DFT spectrum only) | 'root', programs)
     'ts': ('opt', ('orca', 'psi4', 'mopac')),
     'opt_conv': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw',
-                         'siesta')),
+                         'siesta', 'aimnet2')),
     'max_cycles': ('opt', ('orca', 'psi4', 'xtb', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem',
-                           'gpaw', 'siesta')),
+                           'gpaw', 'siesta', 'aimnet2')),
     'calc_hessian': ('opt', ('orca', 'psi4', 'gamess')),
     'temperature': ('freq', ('orca', 'psi4', 'mopac', 'gamess', 'nwchem')),
     'pressure': ('freq', ('orca', 'psi4')),
@@ -613,6 +614,10 @@ def input_files(kind, molecule, calculation, constraints=(), neb=None):
         from modules.sextant.sparrow_inputs import sparrow_script
 
         return {f'{base}.py': sparrow_script(molecule, calculation, constraints)}
+    if kind == 'aimnet2':  # a script of Python with the potential AIMNet2 (aimnet2_inputs.py, 0.371.0)
+        from modules.sextant.aimnet2_inputs import aimnet2_script
+
+        return {f'{base}.py': aimnet2_script(molecule, calculation, constraints)}
     if kind == 'siesta':  # a script of Python that writes the fdf and runs SIESTA (siesta_inputs.py, 0.367.0)
         from modules.sextant.siesta_inputs import siesta_script
 

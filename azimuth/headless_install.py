@@ -40,6 +40,7 @@ def packages_here():
         found += ['dftbplus', 'sparrow']  # DFTB+ 0.360.0, Sparrow 0.362.0: no builds for Windows
     if install_tools.cp2k_installable():
         found.append('cp2k')
+    found.append('aimnet2')  # AIMNet2 (0.371.0): PyTorch of conda-forge on every system
     if install_tools.gxtb_file() is not None:  # g-xTB (0.370.0): the binaries of GitHub — macOS, Linux x86_64, Windows
         found.append('gxtb')
     return found
@@ -66,6 +67,8 @@ def offered(configured=None):
             found = install_tools.gpaw_program() or runner.find_program('gpaw', configured.get('gpaw'))
         elif package == 'gxtb':
             found = install_tools.gxtb_program()
+        elif package == 'aimnet2':
+            found = install_tools.aimnet2_program() or runner.find_program('aimnet2', configured.get('aimnet2'))
         elif package == 'veloxchem':
             found = install_tools.veloxchem_program() or runner.find_program('veloxchem', configured.get('veloxchem'))
         elif package == 'sparrow':

@@ -91,13 +91,13 @@ from modules.sextant.runner_diagnosis import (  # noqa: F401 — moved there in 
 # the files are named after the calculation (core.file_base); here the output and what the program prints, by
 # the base name of the input: ORCA <base>.out (its stdout), Gaussian <base>.log (+ <base>.stdout), Psi4 <base>.out
 # (+ <base>.stdout), xtb and CREST print their output: <base>.out
-OUTPUT = {'orca': '{}.out', 'gaussian': '{}.log', 'psi4': '{}.out', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'veloxchem': '{}.out', 'gpaw': '{}.out', 'siesta': '{}.out', 'xtb': '{}.out', 'crest': '{}.out', 'mopac': '{}.out',
+OUTPUT = {'orca': '{}.out', 'gaussian': '{}.log', 'psi4': '{}.out', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'veloxchem': '{}.out', 'gpaw': '{}.out', 'siesta': '{}.out', 'aimnet2': '{}.out', 'xtb': '{}.out', 'crest': '{}.out', 'mopac': '{}.out',
           'gamess': '{}.log', 'nwchem': '{}.out'}  # both print their output: it is their stdout
-STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'veloxchem': '{}.out', 'gpaw': '{}.out', 'siesta': '{}.out', 'xtb': '{}.out', 'crest': '{}.out',
+STDOUT = {'orca': '{}.out', 'gaussian': '{}.stdout', 'psi4': '{}.stdout', 'pyscf': '{}.out', 'dftbplus': '{}.out', 'sparrow': '{}.out', 'veloxchem': '{}.out', 'gpaw': '{}.out', 'siesta': '{}.out', 'aimnet2': '{}.out', 'xtb': '{}.out', 'crest': '{}.out',
           'mopac': '{}.stdout', 'gamess': '{}.log', 'nwchem': '{}.out'}  # MOPAC writes <name>.out itself
 # GAMESS is started by its script rungms (ASSUMPTION: «rungms JOB VERNO NCPUS» of the GAMESS distribution,
 # JOB without .inp; the script is set up for its own computer); NWChem — the program nwchem
-PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'pyscf': ('python3', 'python'), 'dftbplus': ('dftb+',), 'sparrow': ('python3', 'python'), 'veloxchem': ('python3', 'python'), 'gpaw': ('python3', 'python'), 'siesta': ('python3', 'python'), 'xtb': ('xtb',), 'crest': ('crest',),
+PROGRAM_NAMES = {'orca': ('orca',), 'psi4': ('psi4',), 'pyscf': ('python3', 'python'), 'dftbplus': ('dftb+',), 'sparrow': ('python3', 'python'), 'veloxchem': ('python3', 'python'), 'gpaw': ('python3', 'python'), 'siesta': ('python3', 'python'), 'aimnet2': ('python3', 'python'), 'xtb': ('xtb',), 'crest': ('crest',),
                  'mopac': ('mopac', 'MOPAC2016.exe'), 'gamess': ('rungms',), 'nwchem': ('nwchem',)}
 SYSTEM_BIN = ('/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin', '/usr/bin', '/bin')
 CONDA = ('miniconda3', 'miniforge3', 'mambaforge', 'anaconda3', 'opt/miniconda3', 'opt/anaconda3', 'micromamba')
@@ -150,6 +150,8 @@ def _is_kind(kind, path):
         return _is_pyscf(path, 'gpaw')
     if kind == 'siesta':  # the Python of the prefix of SIESTA: bin/siesta next to it (0.367.0)
         return _executable(path) and _executable(Path(path).parent / 'siesta')
+    if kind == 'aimnet2':  # the Python of its prefix with the package aimnet (0.371.0)
+        return _is_pyscf(path, 'aimnet')
     return _executable(path)
 
 
@@ -199,6 +201,10 @@ def _search_dirs(kind, home, system=True):
             from modules.sextant.install_tools import siesta_prefix, tool_roots
 
             dirs += [d for root in tool_roots() for d in (siesta_prefix(root) / 'bin', siesta_prefix(root))]
+        if kind == 'aimnet2' and system:  # «Установить программы для расчёта» puts it into .tools/aimnet2 (0.371.0)
+            from modules.sextant.install_tools import aimnet2_prefix, tool_roots
+
+            dirs += [d for root in tool_roots() for d in (aimnet2_prefix(root) / 'bin', aimnet2_prefix(root))]
         if kind == 'gpaw' and system:  # «Установить программы для расчёта» puts it into .tools/gpaw (0.366.0)
             from modules.sextant.install_tools import gpaw_prefix, tool_roots
 
@@ -272,6 +278,9 @@ def check_program(kind, path):
     if kind == 'siesta' and not _executable(p.parent / 'siesta'):
         raise ValueError(tr('Рядом с этим Python нет программы siesta — поставьте SIESTA через «Расчёт → Установить '
                             'программы для расчёта…» или укажите python окружения, где она есть.'))
+    if kind == 'aimnet2' and not _is_pyscf(p, 'aimnet'):
+        raise ValueError(tr('В этом Python нет AIMNet2 — поставьте AIMNet2 через «Расчёт → Установить программы для '
+                            'расчёта…» или укажите python окружения, где он есть.'))
     if kind == 'gpaw' and not _is_pyscf(p, 'gpaw'):
         raise ValueError(tr('В этом Python нет GPAW — поставьте GPAW через «Расчёт → Установить программы для '
                             'расчёта…» или укажите python окружения, где он есть.'))
@@ -512,7 +521,7 @@ def environment(program, kind, cores, mpirun=None, base=None, folder=None):
         from modules.sextant.install_tools import conda_windows_path
 
         env['PATH'] = os.pathsep.join(conda_windows_path(program) + [env['PATH']])
-    if kind in ('sparrow', 'veloxchem', 'gpaw', 'siesta'):  # the packages of its own prefix, not those of the user
+    if kind in ('sparrow', 'veloxchem', 'gpaw', 'siesta', 'aimnet2'):  # the packages of its own prefix, not the user's
         env['PYTHONNOUSERSITE'] = '1'
         env['PYTHONUNBUFFERED'] = '1'
     if kind == 'pyscf':  # its scratch in the job folder; the packages of its own prefix, not those of the user
@@ -629,7 +638,7 @@ def prepare(kind, program, molecule, calculation, constraints, root, now=None, m
         if os.name == 'nt':
             raise ValueError(tr('GPAW для Windows не собран — считайте на сервере, на macOS или Linux.'))
         command = (str(program), '-u', main)
-    elif kind == 'sparrow':  # the script of Sextant (modules/sextant/sparrow_inputs.py, 0.362.0)
+    elif kind in ('sparrow', 'aimnet2'):  # the scripts of Sextant (sparrow_inputs.py 0.362.0, aimnet2_inputs.py 0.371.0)
         command = (str(program), '-u', main)
     elif kind == 'dftbplus':  # the shell script of Sextant: DFTB+ once or twice (modules/sextant/dftb_inputs.py)
         if os.name == 'nt':

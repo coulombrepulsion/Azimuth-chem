@@ -781,6 +781,52 @@
     "zh": "无；GPAW 构建中没有校正。"
    },
    "source": "Zhang, Yang, Phys. Rev. Lett. 80, 890 (1998)"
+  },
+  "AIMNet2": {
+   "type": {
+    "ru": "Нейросетевой потенциал, обученный на DFT ωB97M-D3/def2-TZVPP (Исаев и др., 2025).",
+    "en": "A neural-network potential trained on the DFT ωB97M-D3/def2-TZVPP (Isayev et al., 2025).",
+    "zh": "在 DFT ωB97M-D3/def2-TZVPP 上训练的神经网络势（Isayev 等，2025）。"
+   },
+   "use": {
+    "ru": "Быстрые геометрии, частоты и конформеры органических молекул, ионов и радикалов с точностью, близкой к DFT.",
+    "en": "Fast geometries, frequencies and conformers of organic molecules, ions and radicals at an accuracy close to DFT.",
+    "zh": "以接近 DFT 的精度快速计算有机分子、离子和自由基的几何结构、频率和构象。"
+   },
+   "pitfall": {
+    "ru": "Только H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I; вне обучающих данных (необычные связи, переходные состояния, металлы) может ошибаться без предупреждения. Электронов и орбиталей нет.",
+    "en": "Only H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I; outside its training data (unusual bonds, transition states, metals) it may be wrong without a warning. No electrons or orbitals.",
+    "zh": "仅限 H、B、C、N、O、F、Si、P、S、Cl、As、Se、Br、I；超出训练数据（特殊成键、过渡态、金属）时可能出错且无提示。没有电子和轨道信息。"
+   },
+   "dispersion": {
+    "ru": "D3(BJ) уже внутри.",
+    "en": "D3(BJ) is built in.",
+    "zh": "已内含 D3(BJ)。"
+   },
+   "source": "Anstine, Zubatyuk, Isayev, Chem. Sci. 16, 10228 (2025); github.com/isayevlab/aimnetcentral"
+  },
+  "AIMNet2 (B97-3c)": {
+   "type": {
+    "ru": "Нейросетевой потенциал AIMNet2, обученный на композитном DFT B97-3c.",
+    "en": "The neural-network potential AIMNet2 trained on the composite DFT B97-3c.",
+    "zh": "在复合 DFT B97-3c 上训练的 AIMNet2 神经网络势。"
+   },
+   "use": {
+    "ru": "Сравнение с AIMNet2 (ωB97M-D3) и с самим B97-3c; быстрые геометрии больших молекул.",
+    "en": "A comparison with AIMNet2 (ωB97M-D3) and with B97-3c itself; fast geometries of large molecules.",
+    "zh": "与 AIMNet2（ωB97M-D3）及 B97-3c 本身比较；大分子的快速几何结构。"
+   },
+   "pitfall": {
+    "ru": "Точность не выше B97-3c; только закрытые оболочки, те же элементы, что у AIMNet2.",
+    "en": "No more accurate than B97-3c; closed shells only, the same elements as AIMNet2.",
+    "zh": "精度不超过 B97-3c；仅闭壳层，元素与 AIMNet2 相同。"
+   },
+   "dispersion": {
+    "ru": "D3(BJ) уже внутри.",
+    "en": "D3(BJ) is built in.",
+    "zh": "已内含 D3(BJ)。"
+   },
+   "source": "Anstine, Zubatyuk, Isayev, Chem. Sci. 16, 10228 (2025); github.com/isayevlab/aimnetcentral"
   }
  },
  "bases": {

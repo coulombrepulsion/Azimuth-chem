@@ -118,6 +118,22 @@ SIESTA_PACKAGES = {'siesta': 'siesta=*=nompi*'}
 # g-xTB (0.370.0): no conda package — the binaries of grimme-lab/g-xtb (a modified xtb 6.7.1, «xtb --gxtb», the
 # parameters inside), the archive of the system unpacked into .tools/gxtb, each checked by its SHA-256 (release v2.0.1)
 GXTB_PACKAGES = {'gxtb': 'g-xTB'}
+# AIMNet2 (0.371.0) into its own prefix: PyTorch for the processor of conda-forge (that of PyPI on Linux brings the
+# CUDA libraries, gigabytes) with Python and the packages aimnet needs; then aimnet, nvalchemi-toolkit-ops and
+# warp-lang by pip without their dependencies (pinned), and the weights of three models of its registry (their
+# SHA-256 in model_registry.yaml of aimnet) into share/aimnet — the script points AIMNET_CACHE_DIR there
+AIMNET2_PACKAGES = {'aimnet2': 'pytorch>=2.10=cpu*'}
+AIMNET2_EXTRAS = ('python=3.12', 'numpy', 'ase', 'h5py', 'jinja2', 'pyyaml', 'requests', 'click', 'pip')
+AIMNET2_PIP = ('aimnet==0.2.6', 'nvalchemi-toolkit-ops==0.6.0', 'warp-lang==1.20.0')
+AIMNET2_MODELS = ('aimnet2-wb97m-d3_0', 'aimnet2-b973c-d3_0', 'aimnet2-nse_0')
+AIMNET2_CHECK = ('import os, sys\n'
+                 'from pathlib import Path\n'
+                 'os.environ["AIMNET_CACHE_DIR"] = str(Path(sys.executable).resolve().parent.parent / "share" / "aimnet")\n'
+                 'from ase import Atoms\n'
+                 'from aimnet.calculators import AIMNet2ASE\n'
+                 'h2 = Atoms("H2", positions=[(0, 0, 0), (0, 0, 0.74)])\n'
+                 'h2.calc = AIMNet2ASE("aimnet2")\n'
+                 'print("Azimuth check", h2.get_potential_energy())\n')
 GXTB_URL = 'https://github.com/grimme-lab/g-xtb/releases/download/v2.0.1/{}'
 GXTB_FILES = {
     ('darwin', 'arm64'): ('xtb-6.7.1-gxtb-140526-macos-arm64.tar.gz',
@@ -344,6 +360,87 @@ def siesta_pseudos():
     return json.loads((Path(__file__).parent / 'data' / 'siesta_pseudos.json').read_text(encoding='utf-8'))
 
 
+def aimnet2_prefix(root):
+    """The own prefix of AIMNet2 (0.371.0), with its Python, PyTorch and the weights (share/aimnet)."""
+    return Path(root) / '.tools' / 'aimnet2'
+
+
+def aimnet2_program(root=None, windows=None):
+    """The Python of the AIMNet2 prefix, or None."""
+    windows = os.name == 'nt' if windows is None else windows
+    for base in ([Path(root)] if root else tool_roots()):
+        prefix_ = aimnet2_prefix(base)
+        path = prefix_ / ('python.exe' if windows else 'bin/python')
+        packages = [prefix_ / 'Lib' / 'site-packages' / 'aimnet'] if windows else list(
+            (prefix_ / 'lib').glob('python3*/site-packages/aimnet'))
+        if path.is_file() and any(p.is_dir() for p in packages):
+            return path
+    return None
+
+
+def install_aimnet2(tool, root):
+    """AIMNet2 into .tools/aimnet2: the prefix of conda-forge, the three packages by pip, the weights of AIMNET2_MODELS
+    (each checked by the SHA-256 of the registry of aimnet); checked by the energy of H2 (AIMNET2_CHECK)."""
+    import json
+    import tempfile
+
+    argv_ = command(tool, root, ['aimnet2'])
+    print('[tools] AIMNet2: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    prefix_ = aimnet2_prefix(root)
+    python = prefix_ / ('python.exe' if os.name == 'nt' else 'bin/python')
+    clean = dict(env, PYTHONNOUSERSITE='1', PIP_DISABLE_PIP_VERSION_CHECK='1')
+    pip = [str(python), '-m', 'pip', 'install', '--no-deps', '--no-cache-dir', *AIMNET2_PIP]
+    print('[tools] AIMNet2: ' + ' '.join(pip), flush=True)
+    done = subprocess.run(pip, env=clean, encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL)
+    if done.returncode != 0 or aimnet2_program(root) is None:
+        print(f'[tools] ERROR: pip ended with code {done.returncode}', flush=True)
+        return done.returncode or 1
+    ask = ('import json, yaml, aimnet.calculators.model_registry as r\n'
+           'm = r.load_model_registry()["models"]\n'
+           f'print(json.dumps([[m[k]["file"], m[k]["url"], m[k]["sha256"]] for k in {list(AIMNET2_MODELS)!r}]))\n')
+    said = subprocess.run([str(python), '-c', ask], capture_output=True, text=True, env=clean, timeout=300,
+                          encoding='utf-8', errors='replace')
+    try:
+        weights = json.loads(said.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        print('[tools] ERROR: the registry of aimnet: ' + ' '.join((said.stdout + said.stderr).split())[-300:],
+              flush=True)
+        return 1
+    target = prefix_ / 'share' / 'aimnet'
+    target.mkdir(parents=True, exist_ok=True)
+    import hashlib
+
+    for name, url, sha256 in weights:
+        kept = target / name
+        if kept.is_file() and hashlib.sha256(kept.read_bytes()).hexdigest() == sha256:
+            continue
+        print(f'[tools] AIMNet2: the weights {name}', flush=True)
+        try:
+            kept.write_bytes(download(url, sha256))
+        except (OSError, ValueError) as exc:
+            print(f'[tools] ERROR: the weights {name}: {exc}', flush=True)
+            return 1
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            said = subprocess.run([str(python), '-c', AIMNET2_CHECK], cwd=folder, capture_output=True, text=True,
+                                  timeout=900, env=dict(clean, OMP_NUM_THREADS='1'), encoding='utf-8', errors='replace')
+            text = said.stdout + said.stderr
+        except (OSError, subprocess.SubprocessError) as exc:
+            text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if 'Azimuth check' in s), '')
+    if not line:
+        print('[tools] ERROR: AIMNet2 does not start: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print('[tools] AIMNet2: ' + line, flush=True)
+    print('[tools] done: AIMNet2 is in ' + str(prefix_), flush=True)
+    return 0
+
+
 def gxtb_prefix(root):
     """The folder of g-xTB (0.370.0): the unpacked archive of grimme-lab/g-xtb."""
     return Path(root) / '.tools' / 'gxtb'
@@ -525,7 +622,8 @@ def places(root, packages):
     prefixes of their own, the rest share .tools/calc."""
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
-           'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix}
+           'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix,
+           'aimnet2': aimnet2_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -669,6 +767,11 @@ def command(tool, root, packages, windows=None, darwin=None):
         extras = tuple(p for p in PYSCF_EXTRAS if not (windows and p == 'pyscf-dispersion'))
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 PYSCF_PACKAGES['pyscf'], *extras]
+    if list(packages) == ['aimnet2']:  # AIMNet2 into its own prefix (0.371.0): PyTorch for the processor
+        target = aimnet2_prefix(root)
+        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
+                AIMNET2_PACKAGES['aimnet2'], *AIMNET2_EXTRAS]
     if list(packages) == ['siesta']:  # SIESTA into its own prefix (0.367.0)
         target = siesta_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -832,7 +935,8 @@ SHARED_NAMES = {'openmpi': ('openmpi', 'msmpi'), 'xtb': ('xtb',), 'crest': ('cre
 def _own_prefixes():
     return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
             'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
-           'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix}
+           'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix,
+           'aimnet2': aimnet2_prefix}
 
 
 def _shared_installed(root, package):
@@ -971,7 +1075,7 @@ def main(argv=None):
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
                and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES
                and p not in DFTB_PACKAGES and p not in SPARROW_PACKAGES and p not in VELOXCHEM_PACKAGES
-               and p not in GPAW_PACKAGES and p not in SIESTA_PACKAGES and p not in GXTB_PACKAGES]
+               and p not in GPAW_PACKAGES and p not in SIESTA_PACKAGES and p not in GXTB_PACKAGES and p not in AIMNET2_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -995,10 +1099,11 @@ def main(argv=None):
     gpaw = 'gpaw' in packages
     siesta = 'siesta' in packages
     gxtb = 'gxtb' in packages
+    aimnet2 = 'aimnet2' in packages
     packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'sparrow',
-                                                 'veloxchem', 'gpaw', 'siesta', 'gxtb')]
+                                                 'veloxchem', 'gpaw', 'siesta', 'gxtb', 'aimnet2')]
     if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+, Sparrow, VeloxChem, GPAW, SIESTA — own prefixes
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb)
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb, aimnet2)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -1053,14 +1158,14 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb, aimnet2)
 
 
 def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False, sparrow=False, veloxchem=False,
-              gpaw=False, siesta=False, gxtb=False):
+              gpaw=False, siesta=False, gxtb=False, aimnet2=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
     for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (pyscf, install_pyscf),
-                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem), (gpaw, install_gpaw), (siesta, install_siesta), (gxtb, install_gxtb),
+                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem), (gpaw, install_gpaw), (siesta, install_siesta), (gxtb, install_gxtb), (aimnet2, install_aimnet2),
                             (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)

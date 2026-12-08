@@ -94,6 +94,10 @@ def options(kind):
         found.update(bases=[], solvents=[''], dispersions=['', 'D3BJ'])
         found['note'] = ('No basis set: the method names its Slater-Koster set (3ob: H C N O F P S Cl Br I Na K Mg Ca Zn; '
                          'mio: H C N O P S). Closed shells only; D3BJ only with DFTB3 (3ob).')
+    if kind == 'aimnet2':  # AIMNet2 (0.371.0): a neural-network potential, its D3 inside, no solvent
+        found.update(dispersions=[''])
+        found['note'] = ('A neural-network potential trained on DFT (wB97M-D3 or B97-3c); no basis set. Elements H, B, C, '
+                         'N, O, F, Si, P, S, Cl, As, Se, Br, I; open shells by AIMNet2-NSE. No solvent.')
     if kind == 'siesta':  # SIESTA (0.367.0): PBE with the pseudopotentials of PseudoDojo, no dispersion, no solvent
         found.update(dispersions=[''])
         found['note'] = 'Numerical atomic orbitals (SZP, DZP), PBE pseudopotentials of PseudoDojo. No dispersion, no solvent.'

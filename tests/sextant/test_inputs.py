@@ -97,6 +97,7 @@ def test_every_solvent_has_a_name_in_each_program_or_a_refusal():
             given = replace(given, dispersion='') if kind == 'veloxchem' else given  # D4 only there
             given = replace(given, method='PBE', basis='LCAO dzp', dispersion='') if kind == 'gpaw' else given  # PAW
             given = replace(given, method='PBE', basis='SIESTA DZP', dispersion='') if kind == 'siesta' else given
+            given = replace(given, method='AIMNet2', dispersion='') if kind == 'aimnet2' else given  # 0.371.0
             try:
                 text = inputs.preview(kind, WATER, given)
             except ValueError as exc:

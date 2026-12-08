@@ -75,6 +75,7 @@ ATOM_VALUES = {
     'apt': ('charges', 'apt', 'Заряды APT'),
     'xtb': ('charges', 'xtb', 'Заряды xtb (GFN)'),
     'mopac': ('charges', 'mopac', 'Заряды MOPAC'),
+    'aimnet2': ('charges', 'aimnet2', 'Заряды AIMNet2'),  # the charges of the potential (0.371.0)
     'mayer-valence': (None, None, 'Валентность Майера'),
 }
 

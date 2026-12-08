@@ -735,7 +735,11 @@ class SextantWorkspace:
                     if self.program_kind() == 'dftbplus' else
                     tr('Sparrow: полуэмпирические методы (PM6, AM1, RM1, PM3, MNDO) и DFTB — оптимизация, частоты с ИК и '
                        'спектр UV-Vis (NDDO-CIS, TD-DFTB) за секунды.')
-                    if self.program_kind() == 'sparrow' else ''
+                    if self.program_kind() == 'sparrow' else
+                    tr('AIMNet2: нейросетевой потенциал, обученный на DFT (ωB97M-D3 или B97-3c), — энергия, геометрия и '
+                       'частоты органической молекулы за секунды с точностью, близкой к DFT; элементы H, B, C, N, O, F, '
+                       'Si, P, S, Cl, As, Se, Br, I.')
+                    if self.program_kind() == 'aimnet2' else ''
                 )
             return None
         disp = DISPERSION_NAMES.get(found.dispersion, '')
@@ -818,18 +822,19 @@ class SextantWorkspace:
         self.update_solvent_model()
         if hasattr(self, 'main_form'):  # what the program does not take is not shown
             self.show_row(self.method_picker, kind != 'xtb')
-            self.show_row(self.basis_picker, kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow'))
+            self.show_row(self.basis_picker, kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow', 'aimnet2'))
             self.show_row(self.dispersion, kind not in ('xtb', 'mopac'))
             for item in (self.memory, self.memory_times):
-                item.setVisible(kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow'))
+                item.setVisible(kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow', 'aimnet2'))
         if hasattr(self, 'guess'):  # in «Дополнительные настройки…» — ORCA only (MORead)
             self.guess.setEnabled(kind == 'orca')
             self.guess.setToolTip('' if kind == 'orca' else tr('Начальные орбитали прошлого расчёта — только для ORCA'))
             self.scf_guess.setEnabled(kind == 'orca')
         if kind != 'xtb':  # the methods and basis sets of this program; xtb keeps the last ones (off)
-            default = {'mopac': DEFAULT_MOPAC_METHOD, 'sparrow': 'PM6', 'dftbplus': 'DFTB3 (3ob)'}.get(kind, DEFAULT_METHOD)
+            default = {'mopac': DEFAULT_MOPAC_METHOD, 'sparrow': 'PM6', 'dftbplus': 'DFTB3 (3ob)',
+                       'aimnet2': 'AIMNet2'}.get(kind, DEFAULT_METHOD)
             fill_grouped(self.method, methods_for(kind), METHOD_TABLE, self.method.currentData(), default)
-            if kind not in ('mopac', 'dftbplus', 'sparrow'):  # MOPAC, DFTB+ and Sparrow have no basis set — the last one is kept (off), as for xtb
+            if kind not in ('mopac', 'dftbplus', 'sparrow', 'aimnet2'):  # MOPAC, DFTB+ and Sparrow have no basis set — the last one is kept (off), as for xtb
                 fill_grouped(self.basis, bases_for(kind), BASIS_TABLE, self.basis.currentData(),
                              'cc-pVDZ' if kind == 'gamess' else DEFAULT_BASIS)  # GAMESS has no def2
         # xtb keeps the last method and MOPAC the last basis set (off) — but at a start with them chosen there
@@ -844,7 +849,7 @@ class SextantWorkspace:
                 picker.sync()  # the refill does not signal
         for item in (self.method, self.basis, self.memory):
             item.setEnabled(kind != 'xtb')  # GFN2-xTB: its own Hamiltonian, D4 included
-        if kind in ('mopac', 'dftbplus', 'sparrow'):  # a method without a basis set; none takes a memory setting
+        if kind in ('mopac', 'dftbplus', 'sparrow', 'aimnet2'):  # a method without a basis set; none takes a memory setting
             self.basis.setEnabled(False)
             self.memory.setEnabled(False)
         if hasattr(self, 'rijcosx'):
@@ -856,9 +861,9 @@ class SextantWorkspace:
             self.couplings.setEnabled(kind == 'orca')
             self.polar.setEnabled(kind == 'orca')
             self.relativistic.setEnabled(kind == 'orca')
-            self.slow_conv.setEnabled(kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow'))
+            self.slow_conv.setEnabled(kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow', 'aimnet2'))
             for item in (self.tddft_mode, self.triplets, self.root, self.num_freq):
-                item.setEnabled(kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow'))  # nor in MOPAC, DFTB+
+                item.setEnabled(kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow', 'aimnet2'))  # nor in MOPAC, DFTB+
             for item in (self.tddft_mode, self.root, self.num_freq):  # not written for GAMESS, NWChem
                 if kind in ('gamess', 'nwchem'):
                     item.setEnabled(False)
@@ -878,7 +883,7 @@ class SextantWorkspace:
     def update_dispersion(self):
         """D3(BJ)/D4 only for a functional that takes it (core.DISPERSION_METHODS); off for xtb."""
         method = self.method.currentData() or self.method.currentText()
-        fits = self.program_kind() not in ('xtb', 'sparrow', 'gpaw', 'siesta') and method in DISPERSION_METHODS  # none there
+        fits = self.program_kind() not in ('xtb', 'sparrow', 'gpaw', 'siesta', 'aimnet2') and method in DISPERSION_METHODS  # none there
         if self.program_kind() == 'orca':  # GFN2-xTB through ORCA has no basis set
             self.basis.setEnabled(method != XTB_ORCA)
             self.basis.setToolTip(tr('У GFN2-xTB нет базиса: это полуэмпирический метод со своим набором функций')

@@ -256,7 +256,7 @@ REPEATS = {
 }
 PROGRAM_NAMES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'xtb': 'xtb', 'nwchem': 'NWChem',
                  'mopac': 'MOPAC', 'crest': 'CREST', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+',
-                 'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA'}
+                 'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'aimnet2': 'AIMNet2'}
 
 
 def reference_rows():

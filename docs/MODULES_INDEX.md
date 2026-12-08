@@ -385,6 +385,7 @@
 
 - `modules/sextant/__main__.py` — Launch the sextant workspace from the Azimuth root.
 - `modules/sextant/advice.py` — Sextant: what the molecule suggests — charge and multiplicity, the computer's cores and memory, a method.
+- `modules/sextant/aimnet2_inputs.py` — The job of AIMNet2 Sextant writes (0.371.0): a Python script that runs the neural-network potential AIMNet2.
 - `modules/sextant/batch.py` — A queue of calculations for a set of structures: the conformers or the structures of the drawer of Compass with the same settings of Sextant, one after another on this computer.
 - `modules/sextant/batch_actions.py` — Sextant: a queue of calculations for the set of the drawer of Compass (conformers, the structures of a project), and the series built on queues — Fukui functions, CDA. The pure part: batch.py; a queue on a server: batch_server.py.
 - `modules/sextant/batch_browser.py` — Saved queues of calculations («Очереди расчётов»): reopen the whole queue after a restart, including completed ones.
@@ -480,6 +481,7 @@
 
 ## modules/spectrum/readers
 
+- `modules/spectrum/readers/aimnet2_out.py` — Read the output of an AIMNet2 job written by Sextant (modules/sextant/aimnet2_inputs.py, 0.371.0) into an Output.
 - `modules/spectrum/readers/cfour.py` — Read an output of CFOUR into an Output — results only: Sextant does not run it (0.364.0).
 - `modules/spectrum/readers/cp2k.py` — The output of CP2K (Quickstep) for a crystal: the energy, the optimisation, the final cell.
 - `modules/spectrum/readers/crystal_out.py` — The output of CRYSTAL (CRYSTAL14, CRYSTAL17, CRYSTAL23; Dovesi et al.) and of its program properties with TOPOND: the energy, the optimization with its steps, the external pressure, the band gap, the elastic constants, the critical point…

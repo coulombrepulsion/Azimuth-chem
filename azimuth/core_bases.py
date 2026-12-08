@@ -58,6 +58,9 @@ METHOD_TABLE = {
     'RM1': ('Полуэмпирические (MOPAC)', None, None, None, 'RM1'),
     'MNDO': ('Полуэмпирические (MOPAC)', None, None, None, 'MNDO'),
     'PM3': ('Полуэмпирические (Sparrow)', None, None, None, None),  # SCINE Sparrow only (0.362.0)
+    # the neural-network potential AIMNet2 (0.371.0): no basis set, the DFT of its training
+    'AIMNet2': ('Нейросетевой потенциал (AIMNet2)', None, None, None, None),
+    'AIMNet2 (B97-3c)': ('Нейросетевой потенциал (AIMNet2)', None, None, None, None),
     # density-functional tight binding of DFTB+ (0.360.0): the method and its set of Slater–Koster parameters
     # (modules/sextant/dftb_inputs.py); no basis set — the minimal valence basis is part of the set
     'DFTB3 (3ob)': ('Сильная связь (DFTB+)', None, None, None, None),
@@ -133,7 +136,7 @@ PROGRAM_COLUMN = {'orca': 1, 'gaussian': 2, 'psi4': 3, 'mopac': 4}  # MOPAC — 
 
 PROGRAM_TITLES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'mopac': 'MOPAC', 'gamess': 'GAMESS',
                   'nwchem': 'NWChem', 'pyscf': 'PySCF', 'dftbplus': 'DFTB+',
-                  'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA'}
+                  'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'aimnet2': 'AIMNet2'}
 
 
 # GAMESS (US) and NWChem — their own tables, not columns of the two above: a basis set of GAMESS covers other
@@ -222,13 +225,15 @@ GPAW_BASES = {'LCAO dzp': ('lcao', 'dzp'), 'FD h 0.20 Å': ('fd', 0.20), 'PW 400
 
 # SIESTA (0.367.0): PBE — the functional of its pseudopotentials (PseudoDojo PBE); the «basis» -> PAO.BasisSize
 SIESTA_METHODS = {'PBE': 'PBE'}
+# AIMNet2 (0.371.0): the neural-network potential — its key -> the model of aimnet (modules/sextant/aimnet2_inputs.MODELS)
+AIMNET2_METHODS = {'AIMNet2': 'aimnet2', 'AIMNet2 (B97-3c)': 'aimnet2-b973c'}
 SIESTA_BASES = {'SIESTA SZP': 'SZP', 'SIESTA DZP': 'DZP'}
 
 
 OWN_TABLES = {'gamess': (GAMESS_METHODS, GAMESS_BASES), 'nwchem': (NWCHEM_METHODS, NWCHEM_BASES),
               'pyscf': (PYSCF_METHODS, PYSCF_BASES), 'dftbplus': (DFTB_METHODS, {}), 'sparrow': (SPARROW_METHODS, {}),
               'veloxchem': (VELOXCHEM_METHODS, VELOXCHEM_BASES), 'gpaw': (GPAW_METHODS, GPAW_BASES),
-              'siesta': (SIESTA_METHODS, SIESTA_BASES)}
+              'siesta': (SIESTA_METHODS, SIESTA_BASES), 'aimnet2': (AIMNET2_METHODS, {})}
 
 
 def program_names(kind, calculation):

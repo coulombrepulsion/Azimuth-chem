@@ -8145,5 +8145,22 @@
   "g-xTB не установлен: «Расчёт → Установить программы для расчёта…» в Секстанте → g-xTB.": "g-xTB is not installed: «Calculation → Install the programs of calculation…» in Sextant → g-xTB.",
   "Энергия (g-xTB)": "Energy (g-xTB)",
   "Оптимизация (g-xTB)": "Optimization (g-xTB)",
-  "Оптимизация + частоты (g-xTB)": "Optimization + frequencies (g-xTB)"
+  "Оптимизация + частоты (g-xTB)": "Optimization + frequencies (g-xTB)",
+  "Эту задачу для AIMNet2 Секстант не пишет — выберите ORCA.": "Sextant does not write this task for AIMNet2 — choose ORCA.",
+  "AIMNet2 обучен на H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I — нет: ": "AIMNet2 was trained on H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I — not: ",
+  "Открытую оболочку считает только AIMNet2 (ωB97M, модель NSE) — выберите «AIMNet2».": "Only AIMNet2 (ωB97M, the NSE model) computes an open shell — choose «AIMNet2».",
+  "AIMNet2 не учитывает растворитель: молекула считается в газе — выберите «Газовая фаза».": "AIMNet2 takes no solvent into account: the molecule is computed in the gas — choose «Gas phase».",
+  "Дисперсия уже входит в AIMNet2 (D3) — выберите «нет».": "The dispersion is already part of AIMNet2 (D3) — choose «none».",
+  "Релятивистские поправки здесь пишутся для ORCA, не для AIMNet2.": "Relativistic corrections are written here for ORCA, not for AIMNet2.",
+  "Свои ключевые слова к AIMNet2 не добавляются: это скрипт Python — правьте его прямо в окне входного файла.": "Own keywords are not added for AIMNet2: it is a Python script — edit it right in the window of the input file.",
+  "Переходное состояние AIMNet2 здесь не ищет — выберите ORCA.": "AIMNet2 does not search for a transition state here — choose ORCA.",
+  "В AIMNet2 здесь закрепляются только атомы, не связи и углы.": "In AIMNet2 only atoms are fixed here, not bonds and angles.",
+  "AIMNet2 (нейросеть)": "AIMNet2 (neural network)",
+  "Скрипт AIMNet2": "AIMNet2 script",
+  "Нейросетевой потенциал (AIMNet2)": "Neural-network potential (AIMNet2)",
+  "AIMNet2: нейросетевой потенциал, обученный на DFT (ωB97M-D3 или B97-3c), — энергия, геометрия и частоты органической молекулы за секунды с точностью, близкой к DFT; элементы H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I.": "AIMNet2: a neural-network potential trained on DFT (ωB97M-D3 or B97-3c) — the energy, the geometry and the frequencies of an organic molecule in seconds with an accuracy close to DFT; the elements H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I.",
+  "В этом Python нет AIMNet2 — поставьте AIMNet2 через «Расчёт → Установить программы для расчёта…» или укажите python окружения, где он есть.": "This Python has no AIMNet2 — install AIMNet2 by «Calculation → Install calculation programs…» or give the python of an environment that has it.",
+  "≈ 1 ГБ на диске": "≈ 1 GB on disk",
+  "Молекулы: нейросетевой потенциал AIMNet2 (Исаев и др., 2025), обученный на DFT ωB97M-D3 и B97-3c, — энергия, оптимизация и частоты с ИК органической молекулы за секунды с точностью, близкой к DFT; элементы H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I, ионы и радикалы. PyTorch для процессора; расчёт идёт скриптом, который пишет Секстант.": "Molecules: the neural-network potential AIMNet2 (Isayev et al., 2025), trained on the DFT ωB97M-D3 and B97-3c — the energy, the optimization and the frequencies with IR of an organic molecule in seconds with an accuracy close to DFT; the elements H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I, ions and radicals. PyTorch for the processor; the calculation is a script Sextant writes.",
+  "Заряды AIMNet2": "AIMNet2 charges"
 }
