@@ -619,6 +619,12 @@ class CompassWorkspace(
     def toggle_label(self, key):
         self.label_mode.setCurrentIndex(self.label_mode.findData('none' if self.viewer.label_mode == key else key))
 
+    def sync_custom_label_button(self):
+        """«Своя подпись» lit when the model has own labels and they are shown (0.374.1)."""
+        button = getattr(self, 'custom_label_button', None)
+        if button is not None:
+            button.setChecked(bool(self.viewer.custom_labels) and self.viewer.show_custom)
+
     def edit_custom_labels(self):
         """«Своя подпись»: the selected atoms get the label written (empty — removed; «#» becomes 1, 2, 3…
         in the order of the selection); without a selection the own labels are shown or hidden."""
@@ -628,11 +634,10 @@ class CompassWorkspace(
         selected = [i for i in viewer.selected if viewer.molecule is not None and 0 <= i < len(viewer.molecule.atoms)]
         if not selected:
             if not viewer.custom_labels:
-                self.custom_label_button.setChecked(viewer.show_custom)
+                self.sync_custom_label_button()
                 self.notify(tr('Выделите атомы и нажмите «Своя подпись», чтобы подписать их.'), 8000)
                 return None
             viewer.show_custom = not viewer.show_custom
-            self.custom_label_button.setChecked(viewer.show_custom)
             viewer.update()
             return viewer.show_custom
         current = viewer.custom_labels.get(selected[0], '')
@@ -640,7 +645,7 @@ class CompassWorkspace(
             self, tr('Своя подпись'),
             tr('Подпись выделенных атомов (пусто — убрать; # — номер по порядку выделения):'), text=current,
         )
-        self.custom_label_button.setChecked(viewer.show_custom)
+        self.sync_custom_label_button()
         if not ok:
             return None
         self.set_custom_labels(selected, text)
@@ -655,7 +660,7 @@ class CompassWorkspace(
             else:
                 viewer.custom_labels.pop(i, None)
         viewer.show_custom = True
-        self.custom_label_button.setChecked(True)
+        self.sync_custom_label_button()  # the dict changed in place: no setter told it
         self.dirty = True
         viewer.update()
 

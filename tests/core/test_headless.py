@@ -203,6 +203,13 @@ def test_a_calculation_from_here_has_the_dispersion_of_a_new_window():
     assert headless.calculation({'dispersion': ''}).dispersion == ''
     assert headless.calculation({'method': 'HF'}).dispersion == ''
     assert 'D3BJ' in headless.preview('orca', {'smiles': 'O'}, {'task': 'Энергия'})
+    # 0.374.1: a program without D3(BJ) gets no dispersion when none was asked (VeloxChem refused the default before)
+    made, calc = headless._prepared('veloxchem', {'smiles': 'O'}, {'task': 'Энергия'})
+    assert calc.dispersion == ''
+    made, calc = headless._prepared('veloxchem', {'smiles': 'O'}, {'task': 'Энергия', 'dispersion': 'D4'})
+    assert calc.dispersion == 'D4'
+    made, calc = headless._prepared('mopac', {'smiles': 'O'}, {'task': 'Энергия'})  # its own method, not B3LYP
+    assert calc.method == headless.options('mopac')['methods'][0] and calc.dispersion == ''
 
 
 def test_g_is_that_of_orca_for_a_floppy_molecule():

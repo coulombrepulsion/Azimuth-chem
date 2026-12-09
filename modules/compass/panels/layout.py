@@ -672,7 +672,8 @@ class StructurePage:
             tr('Своя подпись выделенных атомов · без выделения — показать или скрыть свои подписи'),
         )
         self.custom_label_button.setCheckable(True)
-        self.custom_label_button.setChecked(True)
+        self.custom_label_button.setChecked(False)  # lit only by own labels shown (sync_custom_label_button)
+        self.viewer.on_custom_labels = self.sync_custom_label_button
         # the row is groups of buttons parted by lines — laid by modules/compass/actions/custom_bar.py, where
         # the user moves, adds and takes away buttons (the groups from the start below, DEFAULT_GROUPS)
         from modules.compass.actions import custom_bar

@@ -215,6 +215,31 @@ def _prepared(kind, spec, settings):
     if multiplicity is not None:
         settings.setdefault('multiplicity', multiplicity)
     calc = calculation(settings)
+    try:
+        known = options(kind)
+    except ValueError:  # a program not known here — said by whoever checks it next (the server: what it runs)
+        known = {'methods': [], 'bases': [], 'dispersions': None}
+    if 'method' not in settings and known['methods'] and calc.method not in known['methods']:
+        # 0.374.1: the default B3LYP where the program has its own methods (MOPAC — PM7, DFTB+, Sparrow, AIMNet2):
+        # the first of them, as the window of Sextant takes when the program is chosen
+        from dataclasses import replace
+
+        calc = replace(calc, method=known['methods'][0])
+        if 'dispersion' not in settings:
+            from azimuth.core import default_dispersion
+
+            calc = replace(calc, dispersion=default_dispersion(calc.method))
+    if 'basis' not in settings and known['bases'] and calc.basis not in known['bases']:
+        from dataclasses import replace
+
+        calc = replace(calc, basis=known['bases'][0])
+    if 'dispersion' not in settings and calc.dispersion and known['dispersions'] is not None \
+            and calc.dispersion not in known['dispersions']:
+        # 0.374.1: the default D3(BJ) where the program has none or only D4 (VeloxChem, GPAW, SIESTA): no dispersion,
+        # as the window of Sextant does — not a refusal of a calculation nobody asked a dispersion for
+        from dataclasses import replace
+
+        calc = replace(calc, dispersion='')
     calc.validate(made)
     return made, calc
 
@@ -405,6 +430,14 @@ class Jobs(QueueJobs):
 
         made, calc = _prepared(kind, spec, settings)
         found = Path(program) if program else runner.find_program(kind, (configured or {}).get(kind))
+        if kind == 'xtb' and getattr(calc, 'xtb_method', '') == 'gxtb' and not program:
+            # 0.374.1: the xtb of g-xTB (grimme-lab/g-xtb) — the xtb of conda-forge takes «--gxtb» silently and
+            # computes GFN2-xTB (water: −5.0705 Eh instead of −76.4376), labelled g-xTB
+            from modules.sextant import install_tools
+
+            found = install_tools.gxtb_program()
+            if found is None:
+                raise ValueError('g-xTB is not installed (install_tools: gxtb)')
         if found is None:
             raise ValueError(f'{kind} is not found on this computer (programs() lists what is)')
         mpirun = runner.find_mpirun(found) if kind == 'orca' and calc.cores > 1 else None

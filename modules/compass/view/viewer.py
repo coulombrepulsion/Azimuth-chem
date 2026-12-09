@@ -65,6 +65,31 @@ def remap_bond_marks(old, new, marks):
 
 
 class MoleculeView(ViewerDrawing, QWidget):
+    # 0.374.1: the button «Своя подпись» lit only when there are own labels and they are shown — it was always lit
+    # (show_custom is on from the start, labels or not): every change of the two tells on_custom_labels
+    @property
+    def custom_labels(self):
+        return self._custom_labels
+
+    @custom_labels.setter
+    def custom_labels(self, value):
+        self._custom_labels = value
+        self._tell_custom()
+
+    @property
+    def show_custom(self):
+        return self._show_custom
+
+    @show_custom.setter
+    def show_custom(self, value):
+        self._show_custom = bool(value)
+        self._tell_custom()
+
+    def _tell_custom(self):
+        listener = getattr(self, 'on_custom_labels', None)
+        if listener is not None and hasattr(self, '_custom_labels') and hasattr(self, '_show_custom'):
+            listener()
+
     placementRequested = Signal(object, object)  # world position, anchor index or None
     placementAimed = Signal(int, object)  # anchor index, the unit direction of the new bond (a drag)
     placementSnapped = Signal(int, int)  # anchor index, the atom the drag ended on (it becomes the new one)
@@ -105,6 +130,7 @@ class MoleculeView(ViewerDrawing, QWidget):
         self._axes_drag = None
         self._axes_hover = False
         self.label_mode = "element"
+        self.on_custom_labels = None  # () -> None: the labels or their showing changed (the button «Своя подпись»)
         self.custom_labels = {}  # own labels of atoms {index: text}, kept through edits (set_molecule)
         self.bond_marks = {}  # {(i, j): {'kind': 'aromatic' | 'partial', 'color': '#rrggbb'}} of single bonds
         self.guides = []  # vectors and planes on the model (modules/compass/chemistry/guides.py)

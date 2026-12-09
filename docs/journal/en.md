@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.374.1 — 9 December 2026
+
+### Compass
+
+- ### 0.374.1 — The «Own label» button
+
+The «Own label» button is no longer always lit: it is lit only when the molecule has its own atom labels and they are shown.
+
 ## 0.374.0 — 9 December 2026
 
 ### Spectrum

@@ -1886,9 +1886,11 @@ def test_own_atom_labels(window, app, monkeypatch):
         window.viewer.custom_labels = {}
         window.load_molecule(water)
         assert not window.custom_label_button.isHidden()
+        assert not window.custom_label_button.isChecked()  # 0.374.1: no own labels — not lit (it always was)
         window.viewer.set_selection([1, 2])
         monkeypatch.setattr(QInputDialog, 'getText', staticmethod(lambda *a, **k: ('H#', True)))
         assert window.edit_custom_labels() == {1: 'H1', 2: 'H2'}
+        assert window.custom_label_button.isChecked()  # labels shown — lit
         window.viewer.grab()  # painted beside the atoms
         window.viewer.set_selection([])
         assert window.edit_custom_labels() is False and not window.custom_label_button.isChecked()
@@ -1903,9 +1905,9 @@ def test_own_atom_labels(window, app, monkeypatch):
         assert project_labels(text) == {0: 'H1', 1: 'H2'}
         first = window.current_document
         window.new_document()
-        assert window.viewer.custom_labels == {}
+        assert window.viewer.custom_labels == {} and not window.custom_label_button.isChecked()
         window.switch_document(first)
-        assert window.viewer.custom_labels == {0: 'H1', 1: 'H2'}
+        assert window.viewer.custom_labels == {0: 'H1', 1: 'H2'} and window.custom_label_button.isChecked()
         window.close_document(first + 1)
         window.viewer.set_selection([0])
         monkeypatch.setattr(QInputDialog, 'getText', staticmethod(lambda *a, **k: ('', True)))
