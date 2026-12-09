@@ -402,4 +402,8 @@ def analyse(orbital_set, npa=None, scheme='nbo7'):
         fock_ao = natural._fock(orbital_set, s_ao)
         fock = b.T @ fock_ao @ b if fock_ao is not None else None
         parts.append(_with_three(npa, dens, fock, '', symbols, orbital_set.molecule, 1.0))
-    return nbo.Analysis(npa.charges, symbols, npa.configurations, tuple(parts), 'Азимут', npa.spins)
+    try:
+        wiberg = natural.wiberg(orbital_set, npa)[0]  # 0.374.0
+    except (ValueError, np.linalg.LinAlgError):
+        wiberg = None
+    return nbo.Analysis(npa.charges, symbols, npa.configurations, tuple(parts), 'Азимут', npa.spins, wiberg)

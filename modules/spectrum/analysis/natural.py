@@ -32,6 +32,10 @@ the NBO program: the natural charges and electron configurations of any result w
         the functions of the file, occupancies (nnao), owners (the atom of each column), labels ((atom, l, label) of
         each column)). minimal_shells(z) -> [(n, l)] of the natural minimal basis; valence_shells(z).
     analyse(orbital_set, scheme='nbo7' | 'nbo3') -> Npa. ValueError: an orbital set without overlap (MOPAC) or a basis this does not know.
+    wiberg(orbital_set, npa) -> (W (natoms × natoms, zero diagonal), totals per atom) — the Wiberg bond indices in the
+        NAO basis (0.374.0; NBO: BNDIDX): W_AB = Σ_{i∈A, j∈B} P_ij², P the density matrix in the NAOs (Wiberg,
+        Tetrahedron 24, 1083, 1968); an open shell — 2 Σ (P^α_ij² + P^β_ij²) = Σ (P_ij² + P^s_ij²), P^s the spin
+        density, which is P² for a closed shell. Methylamine RHF/3-21G as the manual of NBO to 1e-4.
 §6 NOTES
     Checked against NBO 7.0.10 with ORCA 5.0.4 (cclib test data, the same wavefunctions: divinylbenzene B3LYP/STO-3G
     and its cation, charges and spin densities to 2e-5 e) and NBO 3.1 of Gaussian 16 (water, scheme 'nbo3', to
@@ -364,3 +368,21 @@ def _summary(orbital_set, symbols, basis, occupancy, keys, energies, counts, s_a
         spins = tuple(float(v) for v in np.bincount(np.array(owners), weights=on_naos, minlength=natoms))
     return Npa(symbols, charges, tuple(tuple(map(float, r)) for r in populations), tuple(configurations), spins,
                tuple(naos), basis, np.array(occupancy)[order_columns], np.array(owners), tuple(labels))
+
+
+def wiberg(orbital_set, npa):
+    """The Wiberg bond indices in the NAO basis (§4): (W, totals) — W[A, B] and the sum of a row (the valence)."""
+    s_ao = orbital_set.overlap()
+    c, w = orbital_set.occupied()
+    on_naos = npa.basis.T @ s_ao @ ((c * w) @ c.T) @ s_ao @ npa.basis
+    squares = on_naos ** 2
+    if orbital_set.unrestricted:
+        c, w = orbital_set.occupied(spin=True)
+        squares = squares + (npa.basis.T @ s_ao @ ((c * w) @ c.T) @ s_ao @ npa.basis) ** 2
+    natoms = len(npa.symbols)
+    owners = np.asarray(npa.owners)
+    pick = np.zeros((natoms, len(owners)))
+    pick[owners, np.arange(len(owners))] = 1.0
+    bonds = pick @ squares @ pick.T
+    np.fill_diagonal(bonds, 0.0)
+    return bonds, bonds.sum(axis=1)

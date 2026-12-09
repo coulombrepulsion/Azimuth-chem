@@ -157,3 +157,27 @@ def test_methylamine_as_the_manual_of_nbo():
           for i in part.interactions}
     assert e2[('LP(1) N2', 'BD*(1) C1–H3')] == pytest.approx(7.98, abs=0.05)
     assert e2[('LP(1) N2', 'BD*(1) C1–H4')] == pytest.approx(1.51, abs=0.02)
+
+
+def test_the_wiberg_indices_as_the_manual_of_nbo():
+    """0.374.0, natural.wiberg: the BNDIDX example of the manual of NBO (methylamine RHF/3-21G, its NAOs as NBO 3.1
+    built them): «Wiberg bond index matrix in the NAO basis» and «Totals by atom», printed to 1e-4."""
+    o = orbitals('nbo/methylamine_rhf_321g.molden.input')
+    npa = natural.analyse(o, 'nbo3')
+    w, totals = natural.wiberg(o, npa)
+    assert npa.symbols == ('C', 'N', 'H', 'H', 'H', 'H', 'H')
+    assert w[0] == pytest.approx([0, 0.9959, 0.9475, 0.9394, 0.9394, 0.0020, 0.0020], abs=1.5e-4)
+    assert w[1] == pytest.approx([0.9959, 0, 0.0203, 0.0052, 0.0052, 0.8615, 0.8615], abs=1.5e-4)
+    assert w[3][5] == pytest.approx(0.0079, abs=1.5e-4)
+    assert totals == pytest.approx([3.8263, 2.7496, 0.9690, 0.9543, 0.9543, 0.8723, 0.8723], abs=1.5e-4)
+    assert np.allclose(w, w.T) and np.all(np.diag(w) == 0)
+
+
+def test_the_wiberg_indices_of_an_open_shell():
+    """The cation of divinylbenzene: 2 Σ (Pα² + Pβ²) — symmetric, positive, the vinyl C=C still a double bond, the
+    analysis carries them (natural_bonds.analyse → Analysis.wiberg)."""
+    o = orbitals('nbo/dvb_sp_un.out')
+    analysis = natural_bonds.analyse(o)
+    w = np.asarray(analysis.wiberg)
+    assert w.shape == (len(analysis.symbols),) * 2 and np.allclose(w, w.T) and w.min() >= 0
+    assert 1.6 < w.max() < 2.0

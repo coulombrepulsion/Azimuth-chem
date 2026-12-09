@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.374.0 — 9 December 2026
+
+### Spectrum
+
+- ### 0.374.0 — Wiberg indices
+
+On the NBO tab, when the analysis is computed by Azimuth, the switch has a new item «Wiberg indices»: how strongly pairs of atoms are bonded — a single bond about 1, a double bond about 2, a bond of a benzene ring about 1.4 — and the valence of each atom. The numbers agree with the example of the manual of the NBO program.
+
 ## 0.373.0 — 9 December 2026
 
 ### Sextant

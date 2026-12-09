@@ -1513,6 +1513,12 @@ def test_nbo_computed_here(window, app, tmp_path):
     assert 'NRT (приближённо): порядки связей' in panel.summary.text() and panel.orbitals.rowCount() >= 2
     panel.orbitals.selectRow(0)
     assert not panel.model_button.isVisibleTo(panel) and panel.show_on_model() is False
+    # 0.374.0: the Wiberg indices in the NAO basis — the C=C of the vinyls about 1.9, of the ring about 1.4
+    panel.view.setCurrentIndex(panel.view.findData('wiberg'))
+    assert panel.orbitals.horizontalHeaderItem(2).text() == 'Индекс Виберга' and 'Виберга' in panel.summary.text()
+    values = [float(panel.orbitals.item(r, 2).text()) for r in range(panel.orbitals.rowCount())]
+    assert values == sorted(values, reverse=True) and 1.8 < values[0] < 2.0
+    assert any(1.3 < v < 1.5 for v in values) and panel.orbitals.item(0, 1).text().count('C') == 2
     panel.view.setCurrentIndex(0)
     # «NBO (Азимут)» of Sextant: the mark in the output — the tab computes the NBO itself when it is opened
     marked = tmp_path / 'dvb_marked.out'

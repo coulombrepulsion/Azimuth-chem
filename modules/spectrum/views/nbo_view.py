@@ -48,6 +48,16 @@ def centres(orbital):
     return ' · '.join(parts)
 
 
+WIBERG_SHOWN = 0.05  # the smallest Wiberg index of the table
+
+
+def wiberg_pairs(matrix, smallest=WIBERG_SHOWN):
+    """[(a, b, W)] of the pairs a < b with W ≥ smallest, largest first."""
+    n = len(matrix)
+    pairs = [(a, b, float(matrix[a][b])) for a in range(n) for b in range(a + 1, n) if matrix[a][b] >= smallest]
+    return sorted(pairs, key=lambda p: -p[2])
+
+
 class NboPanel(QWidget):
     def __init__(self, select=None, loader=None, computed=None, on_model=None):
         super().__init__()
@@ -80,6 +90,7 @@ class NboPanel(QWidget):
         self.view.addItem('NBO', 'nbo')
         self.view.addItem('NLMO', 'nlmo')
         self.view.addItem(tr('Резонанс (NRT)'), 'nrt')  # 0.325.0: natural_resonance.py
+        self.view.addItem(tr('Индексы Виберга'), 'wiberg')  # 0.374.0: natural.wiberg
         self.view.setToolTip(tr('NLMO — натуральные локализованные МО: каждая NBO льюисовой структуры со своим «хвостом» '
                                 'делокализации, заселённая ровно (2 e); «% от NBO» — сколько в ней от родительской NBO'))
         self.view.currentIndexChanged.connect(lambda *_: self.refresh())
@@ -273,11 +284,19 @@ class NboPanel(QWidget):
         rows, kept = [], []
         nlmos = self.nlmos(part) if self.view.currentData() == 'nlmo' else None
         resonance = self.resonance(part) if self.view.currentData() == 'nrt' else None
+        wiberg = self.analysis.wiberg if self.analysis is not None and self.view.currentData() == 'wiberg' else None
         self.orbitals.setHorizontalHeaderLabels(
+            [tr('№'), tr('Связь'), tr('Индекс Виберга'), tr('Валентность атомов'), ''] if wiberg is not None else
             [tr('№'), 'NLMO', tr('Заселённость'), tr('% от NBO'), tr('Вклады атомов, %')] if nlmos is not None else
             [tr('№'), tr('Структура'), tr('Вес, %'), tr('Отличие от основной'), ''] if resonance is not None else
             [tr('№'), tr('NBO'), tr('Заселённость'), tr('Энергия, а. е.'), tr('Гибриды и поляризация')])
-        if resonance is not None:
+        if wiberg is not None:
+            for k, (a, b, value) in enumerate(wiberg_pairs(wiberg), 1):
+                valence = wiberg.sum(axis=1)
+                rows.append((str(k), f'{symbols[a]}{a + 1}–{symbols[b]}{b + 1}', f'{value:.4f}',
+                             f'{valence[a]:.3f} / {valence[b]:.3f}', ''))
+                kept.append((a, b))
+        elif resonance is not None:
             from modules.spectrum.analysis.natural_resonance import label_of
 
             for k, s in enumerate(resonance.structures, 1):
@@ -301,6 +320,9 @@ class NboPanel(QWidget):
         if nlmos is not None:
             extra = tr(' NLMO: наибольший внедиагональный элемент матрицы плотности {:.1e} (проходов {}).').format(
                 nlmos.off_diagonal, nlmos.sweeps)
+        elif wiberg is not None:
+            extra = tr(' Индексы Виберга в базисе NAO (сумма квадратов элементов матрицы плотности между атомами; в '
+                       'таблице — от {}); валентность атома — сумма его индексов.').format(WIBERG_SHOWN)
         elif resonance is not None:
             orders = ', '.join(f'{symbols[a]}{a + 1}–{symbols[b]}{b + 1} {v:.3f}'
                                for (a, b), v in sorted(resonance.bond_orders.items()))

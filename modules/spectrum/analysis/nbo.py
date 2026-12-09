@@ -126,6 +126,7 @@ class Analysis:
     parts: tuple
     version: str
     spins: tuple | None = None  # the natural spin density of an open shell
+    wiberg: object = None  # computed here (0.374.0): the Wiberg indices in the NAO basis, natoms × natoms (natural.wiberg)
 
 
 def lewis(kind):
