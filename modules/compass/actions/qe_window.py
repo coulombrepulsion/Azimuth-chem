@@ -122,6 +122,7 @@ class QePanel(QWidget):
         self.plot_button.hide()
         self.aim_button.hide()
         self.charges_button.hide()
+        self.critic2_button.hide()
         self.settings_changed()
         self.preview.set_language(kind)  # its colours and Ctrl+/ («#», «!»)
         if self.program_listener is not None:  # the page of Sextant: the title of its input file
@@ -381,6 +382,8 @@ class QePanel(QWidget):
         self.name_auto_occupations()
         if hasattr(self, 'aim_button'):
             self.aim_button.hide()
+        if hasattr(self, 'critic2_button'):
+            self.critic2_button.hide()
             self.charges_button.hide()
             self.show_last_run(choose_program=True)  # a crystal opened: the program of its last run
         return True
@@ -562,6 +565,7 @@ class QePanel(QWidget):
     multiwfn_found = _results.multiwfn_found
     show_aim = _results.show_aim
     show_charges = _results.show_charges
+    show_critic2 = _results.show_critic2
     _record = _results._record
     summary_text = _results.summary_text
     file_cell_of = _results.file_cell_of

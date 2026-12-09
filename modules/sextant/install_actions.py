@@ -16,7 +16,7 @@ from modules.sextant import runner
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'pyscf': 'PySCF',
          'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'gxtb': 'g-xTB',
-         'aimnet2': 'AIMNet2'}
+         'aimnet2': 'AIMNet2', 'critic2': 'critic2'}
 
 
 def size_note(package):
@@ -37,7 +37,8 @@ def size_note(package):
         'gpaw': tr('≈ 650 МБ на диске'),
         'siesta': tr('≈ 500 МБ на диске'),
         'gxtb': tr('≈ 40 МБ загрузки'),
-        'aimnet2': tr('≈ 1 ГБ на диске'),  # PyTorch for the processor with its Python, aimnet and three weights  # the archives of g-xTB v2.0.1 (36–45 MB)  # .tools/siesta with Python, NumPy and the psml (linux-aarch64, 2026-12-08)  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
+        'aimnet2': tr('≈ 1 ГБ на диске'),
+        'critic2': tr('≈ 30 МБ загрузки; на Mac — сборка, несколько минут'),  # PyTorch for the processor with its Python, aimnet and three weights  # the archives of g-xTB v2.0.1 (36–45 MB)  # .tools/siesta with Python, NumPy and the psml (linux-aarch64, 2026-12-08)  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
     }.get(package, '')
 
 
@@ -73,6 +74,10 @@ def about(package, prefix):
                    'версия авторов (изменённый xtb 6.7.1, xtb --gxtb), без растворителя. Готовые программы с GitHub '
                    '(grimme-lab/g-xtb) для macOS, Linux x86_64 и Windows, в папку .tools/gxtb. В «Быстром расчёте '
                    'xtb» Компаса — подменю «g-xTB».'),
+        'critic2': tr('Кристаллы: топология электронной плотности кристалла по Бейдеру (critic2, Отеро-де-ла-Роса) — '
+                      'критические точки связей, колец и клеток, плотность и её лапласиан в них — по кубам задачи '
+                      '«Заряды Бейдера» Quantum ESPRESSO. Готовые программы с GitHub для Linux x86_64 и Windows; на '
+                      'macOS critic2 собирается из исходников компиляторами conda-forge. Папка .tools/critic2.'),
         'aimnet2': tr('Молекулы: нейросетевой потенциал AIMNet2 (Исаев и др., 2025), обученный на DFT ωB97M-D3 и '
                       'B97-3c, — энергия, оптимизация и частоты с ИК органической молекулы за секунды с точностью, '
                       'близкой к DFT; элементы H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I, ионы и радикалы. '
@@ -105,7 +110,7 @@ def about(package, prefix):
         else:
             source = tr('С conda-forge в отдельную папку {}.').format(where)
         return text + ' ' + source
-    if package in ('orca', 'gxtb'):
+    if package in ('orca', 'gxtb', 'critic2'):
         return text
     # the small ones: their size together (the note under the list once said it)
     return text + ' ' + conda + ' ' + tr('xtb, MOPAC, CREST и MPI вместе — около 30 МБ загрузки и 75 МБ на диске; '
@@ -194,6 +199,9 @@ class InstallTool:
         if install_tools.gxtb_file() is not None:  # g-xTB (0.370.0): macOS, Linux x86_64, Windows
             packages += ('gxtb',)
             found['gxtb'] = install_tools.gxtb_program()
+        if install_tools.critic2_installable():  # critic2 (0.373.0): GitHub, or built here (macOS)
+            packages += ('critic2',)
+            found['critic2'] = install_tools.critic2_program()
         return [(p, names[p], found.get(p)) for p in packages]
 
     def choose_packages(self, chosen=None):

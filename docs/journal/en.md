@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.373.0 — 9 December 2026
+
+### Sextant
+
+- ### 0.373.0 — critic2: how the bonds of a crystal are made
+
+After the Quantum ESPRESSO task «Bader charges» there is now the button «Topology of the density (critic2)». The program critic2 finds all the critical points of the electron density of a crystal — nuclei, bonds, rings and cages — and for each bond shows its length, the density and its Laplacian at the bond point and the kind of interaction: in silicon the bond is shared (covalent), in NaCl it is ionic, with weak Cl–Cl paths besides. Below are the Bader charges of the atoms. critic2 installs from «Install calculation programs»; on a Mac it is built from the sources in a couple of minutes.
+
 ## 0.372.0 — 8 December 2026
 
 ### Sextant

@@ -1,0 +1,5 @@
+     atomic species   valence    mass     pseudopotential
+     Si                4.00    28.08500     Si( 1.00)
+
+     12 Sym. Ops., with inversion, found ( 6 have fractional translation)
+

@@ -64,6 +64,61 @@ def compute_aim(parent, run, program, cores=1, path=None):
     return rows, meta
 
 
+def compute_critic2(parent, folder, cores=1):
+    """critic2 (0.373.0) on the cube of the valence density of a run of «Заряды Бейдера» (readers/critic2): its input
+    and output beside the run, the kinds of bonds (crystal_aim.table_rows) into critic2-bonds.csv. (rows, meta)."""
+    import csv
+    import os
+    import subprocess
+
+    from azimuth.tasks import run_waiting
+    from modules.sextant import install_tools, qe_inputs
+    from modules.spectrum.readers import critic2
+
+    folder = Path(folder)
+    program = install_tools.critic2_program()
+    if program is None:
+        raise ValueError(tr('critic2 не установлен: «Расчёт → Установить программы для расчёта…».'))
+    valence = critic2.valences((folder / 'pw.out').read_text(encoding='utf-8', errors='replace'))
+    if not valence:
+        raise ValueError(tr('В выводе pw.x нет таблицы валентностей псевдопотенциалов — critic2 не запущен.'))
+    (folder / critic2.INPUT).write_text(critic2.input_text(qe_inputs.BADER_CUBES[0], valence), encoding='utf-8')
+    env = dict(os.environ, OMP_NUM_THREADS=str(max(1, int(cores))))
+    home = install_tools.critic2_home(program)
+    if home is not None:
+        env['CRITIC_HOME'] = str(home)
+
+    def work(step):
+        subprocess.run([str(program), critic2.INPUT, critic2.OUTPUT], cwd=folder, env=env, capture_output=True,
+                       timeout=7200, stdin=subprocess.DEVNULL)
+        return (folder / critic2.OUTPUT).read_text(encoding='utf-8', errors='replace')
+
+    text = run_waiting(parent, tr('Критические точки плотности в critic2…'), work)
+    result = critic2.read(text)
+    if not result.done:
+        error = next((line.strip() for line in text.splitlines() if line.startswith('ERROR')), '')
+        raise ValueError(tr('critic2 закончил с ошибкой: {}').format(error or critic2.OUTPUT))
+    kinds = critic2.bond_kinds(result)
+    if not kinds:
+        raise ValueError(tr('critic2 не нашёл связевых критических точек.'))
+    from modules.spectrum.wavefunction import crystal_aim
+
+    rows = crystal_aim.table_rows(kinds)
+    meta = {'census': critic2.census(result), 'atoms': sum(result.atoms.values()), 'version': result.version,
+            'charges': critic2.charges(result, valence)}
+    try:
+        with open(folder / CRITIC2_CSV, 'w', newline='', encoding='utf-8') as out:
+            writer = csv.writer(out)
+            writer.writerow(['bond', 'length_A', 'per_atom', 'rho_au', 'laplacian_au', 'H_au', 'V_over_G', 'nature'])
+            writer.writerows(rows)
+    except OSError:
+        pass
+    return rows, meta
+
+
+CRITIC2_CSV = 'critic2-bonds.csv'
+
+
 def compute_charges(parent, run, program, cores=1, path=None):
     from azimuth.tasks import run_waiting
     from modules.compass.chemistry import crystal_results

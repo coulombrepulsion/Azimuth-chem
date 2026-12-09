@@ -1,0 +1,5 @@
+     atomic species   valence    mass     pseudopotential
+     Na                9.00    22.99000     Na( 1.00)
+     Cl                7.00    35.45000     Cl( 1.00)
+
+     12 Sym. Ops., with inversion, found

@@ -43,6 +43,8 @@ def packages_here():
     found.append('aimnet2')  # AIMNet2 (0.371.0): PyTorch of conda-forge on every system
     if install_tools.gxtb_file() is not None:  # g-xTB (0.370.0): the binaries of GitHub — macOS, Linux x86_64, Windows
         found.append('gxtb')
+    if install_tools.critic2_installable():  # critic2 (0.373.0): a build of GitHub, or built here (macOS)
+        found.append('critic2')
     return found
 
 
@@ -67,6 +69,8 @@ def offered(configured=None):
             found = install_tools.gpaw_program() or runner.find_program('gpaw', configured.get('gpaw'))
         elif package == 'gxtb':
             found = install_tools.gxtb_program()
+        elif package == 'critic2':
+            found = install_tools.critic2_program()
         elif package == 'aimnet2':
             found = install_tools.aimnet2_program() or runner.find_program('aimnet2', configured.get('aimnet2'))
         elif package == 'veloxchem':

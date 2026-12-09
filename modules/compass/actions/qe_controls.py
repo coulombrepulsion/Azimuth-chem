@@ -182,6 +182,9 @@ def _make_controls(self):
     self.aim_button.hide()
     self.charges_button = action_button(tr('Заряды CM5 и Хиршфельда (Multiwfn)'), self.show_charges, 'table')
     self.charges_button.hide()
+    # critic2 (0.373.0): the topology of the density of a run of «Заряды Бейдера» of Quantum ESPRESSO
+    self.critic2_button = action_button(tr('Топология плотности (critic2)'), self.show_critic2, 'bond-orders')
+    self.critic2_button.hide()
     self.stop_button.setEnabled(False)
     self.open_button.setEnabled(False)
     self.plot_button.hide()
@@ -314,7 +317,7 @@ def _compact_layout(self):
     layout.addWidget(self.summary)
     buttons = QHBoxLayout()
     for b in (self.run_button, self.stop_button, self.open_button, self.plot_button, self.aim_button,
-              self.charges_button):
+              self.charges_button, self.critic2_button):
         buttons.addWidget(b)
     buttons.addStretch(1)
     self.buttons = buttons  # the dialog adds «Закрыть»

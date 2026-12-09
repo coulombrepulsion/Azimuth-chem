@@ -134,6 +134,24 @@ AIMNET2_CHECK = ('import os, sys\n'
                  'h2 = Atoms("H2", positions=[(0, 0, 0), (0, 0, 0.74)])\n'
                  'h2.calc = AIMNet2ASE("aimnet2")\n'
                  'print("Azimuth check", h2.get_potential_energy())\n')
+# critic2 (0.373.0; A. Otero-de-la-Roza, GPL-3): the topology of the density of a crystal. Its builds of GitHub (release
+# 1.7, SHA-256 of its SHA256SUMS) for Linux x86_64 and Windows; on macOS and Linux on ARM it is built from the sources
+# of the tag with the compilers, cmake and make of conda-forge in .tools/critic2 (the libraries left out)
+CRITIC2_PACKAGES = {'critic2': 'critic2'}
+CRITIC2_TAG = '1.7'
+CRITIC2_URL = 'https://github.com/aoterodelaroza/critic2/releases/download/1.7/{}'
+CRITIC2_SOURCE = 'https://github.com/aoterodelaroza/critic2/archive/refs/tags/1.7.tar.gz'
+CRITIC2_SOURCE_SHA256 = 'e756af537fc2c704ff95824a4b544e8399f7e615d4ea4e7e620343443bfc0c59'  # the archive of the tag (2026-12-09)
+CRITIC2_FILES = {
+    ('linux', 'x86_64'): ('critic2-linux-x86_64.tar.gz',
+                          '2ef1ea6674973c81aa913912fb78caff640964b6e156ceea37df6b3d36b3fcdf'),
+    ('win32', 'x86_64'): ('critic2-windows.zip', '7cd0d13230e1322eb88c27b29517b682cb97e0964ba41ef016cd552aaf162d83'),
+}
+CRITIC2_BUILD = ('fortran-compiler', 'c-compiler', 'cmake', 'make')
+CRITIC2_CMAKE = ('-DCMAKE_BUILD_TYPE=Release', '-DUSE_EXTERNAL_LAPACK=OFF', '-DUSE_LIBXC=OFF', '-DUSE_LIBCINT=OFF',
+                 '-DUSE_READLINE=OFF', '-DUSE_NLOPT=OFF', '-DUSE_TBLITE=OFF', '-DUSE_XTB=OFF', '-DENABLE_GUI=OFF',
+                 '-DBUILD_TESTING=OFF')
+CRITIC2_CHECK = 'crystal\n cell 5.43 5.43 5.43 90 90 90\n neq 0 0 0 Si\n spg F m -3 m\nendcrystal\nend\n'
 GXTB_URL = 'https://github.com/grimme-lab/g-xtb/releases/download/v2.0.1/{}'
 GXTB_FILES = {
     ('darwin', 'arm64'): ('xtb-6.7.1-gxtb-140526-macos-arm64.tar.gz',
@@ -544,6 +562,186 @@ def install_gxtb(tool, root):
     return 0
 
 
+def critic2_prefix(root):
+    """The folder of critic2 (0.373.0): an unpacked build of GitHub, or a prefix of conda-forge it was built in."""
+    return Path(root) / '.tools' / 'critic2'
+
+
+def critic2_file(system=None, machine=None):
+    """(archive, sha256) of the build of critic2 for this system, or None: built from the sources (macOS, ARM)."""
+    system = system or ('win32' if sys.platform.startswith('win') else sys.platform)
+    machine = (machine or platform.machine()).lower()
+    machine = {'amd64': 'x86_64', 'aarch64': 'arm64'}.get(machine, machine)
+    return CRITIC2_FILES.get(('linux' if system.startswith('linux') else system, machine))
+
+
+def critic2_installable():
+    """A build of GitHub (Linux x86_64, Windows) or the compilers of conda-forge (macOS, Linux on ARM)."""
+    return critic2_file() is not None or not sys.platform.startswith('win')
+
+
+def critic2_program(root=None):
+    """The program critic2, or None."""
+    name = 'critic2.exe' if os.name == 'nt' else 'critic2'
+    for base in ([Path(root)] if root else tool_roots()):
+        folder = critic2_prefix(base)
+        if not folder.is_dir():
+            continue
+        for path in [folder / 'bin' / name] + sorted(folder.rglob(name)):
+            if path.is_file() and _executable(path):
+                return path
+    return None
+
+
+def critic2_home(program):
+    """The folder critic2 takes as CRITIC_HOME (its data — the atomic densities, «dat/»), or None."""
+    for up in list(Path(program).resolve().parents)[:4]:
+        for place in (up, up / 'share' / 'critic2'):
+            if (place / 'dat').is_dir() or (place / 'atomdens').is_dir():  # a build of GitHub; one built here
+                return place
+    return None
+
+
+def critic2_check(program):
+    """The line «critic2 …» of a run of critic2 on a cell of silicon, or '' (with the end of its output in .said)."""
+    import tempfile
+
+    env = dict(os.environ, OMP_NUM_THREADS='1')
+    home = critic2_home(program)
+    if home is not None:
+        env['CRITIC_HOME'] = str(home)
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            said = subprocess.run([str(program)], input=CRITIC2_CHECK, cwd=folder, capture_output=True, text=True,
+                                  timeout=300, env=env, encoding='utf-8', errors='replace')
+            text = said.stdout + said.stderr
+        except (OSError, subprocess.SubprocessError) as exc:
+            text = str(exc)
+    critic2_check.said = ' '.join(text.split())[-300:]
+    if 'ended successfully' not in text.lower():
+        return ''
+    return next((' '.join(s.split()) for s in text.splitlines() if 'critic2' in s.lower() and 'version' in s.lower()),
+                'critic2 ' + CRITIC2_TAG)
+
+
+def build_critic2(tool, root):
+    """critic2 from the sources of its tag: the compilers of conda-forge into .tools/critic2, cmake and make there
+    (by «run», so that the compilers of the prefix are set), installed into the same prefix."""
+    import hashlib
+    import tempfile
+
+    target = critic2_prefix(root)
+    verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+    argv_ = [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL, *CRITIC2_BUILD]
+    print('[tools] critic2 1/3 compilers: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    print('[tools] critic2 2/3 sources: ' + CRITIC2_SOURCE, flush=True)
+    try:
+        data = download(CRITIC2_SOURCE, CRITIC2_SOURCE_SHA256) if CRITIC2_SOURCE_SHA256 else _fetch(CRITIC2_SOURCE)
+    except (OSError, ValueError) as exc:
+        print(f'[tools] ERROR: the sources of critic2: {exc}', flush=True)
+        return 1
+    print('[tools] critic2 sources sha256 ' + hashlib.sha256(data).hexdigest(), flush=True)
+    with tempfile.TemporaryDirectory() as folder:
+        count = unpack_gxtb(data, 'critic2.tar.gz', Path(folder) / 'src')
+        tops = [d for d in (Path(folder) / 'src').iterdir() if (d / 'CMakeLists.txt').is_file()]
+        if not tops:
+            print(f'[tools] ERROR: no CMakeLists.txt in the sources of critic2 ({count} files)', flush=True)
+            return 1
+        links = unpack_links(data, Path(folder) / 'src')  # COPYING → LICENSE (CPack wants it)
+        print(f'[tools] critic2: {count} files, {links} links as copies', flush=True)
+        build = Path(folder) / 'build'
+        jobs = str(max(1, min(8, (os.cpu_count() or 2) - 1)))
+        steps = [['cmake', '-S', str(tops[0]), '-B', str(build), f'-DCMAKE_INSTALL_PREFIX={target}', *CRITIC2_CMAKE],
+                 ['cmake', '--build', str(build), '-j', jobs], ['cmake', '--install', str(build)]]
+        for n, step in enumerate(steps, 1):
+            argv_ = [str(tool), 'run', '-p', str(target), *step]
+            print(f'[tools] critic2 3/3 build ({n}/3): ' + ' '.join(step), flush=True)
+            code = run_manager(argv_, env)
+            if code != 0:
+                print(f'[tools] ERROR: the build of critic2 ended with code {code}', flush=True)
+                return code
+    return 0
+
+
+def unpack_links(archive, target):
+    """The symbolic links of a .tar.gz to a file of the same archive, written as copies of that file (unpack_gxtb
+    leaves them out); none out of target. Returns their number."""
+    import io
+    import posixpath
+
+    target = Path(target).resolve()
+    count = 0
+    with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as tar:
+        for member in tar.getmembers():
+            if not member.issym():
+                continue
+            source = posixpath.normpath(posixpath.join(posixpath.dirname(member.name), member.linkname))
+            place, origin = (target / member.name).resolve(), (target / source).resolve()
+            if target not in place.parents or target not in origin.parents or not origin.is_file() or place.exists():
+                continue
+            place.parent.mkdir(parents=True, exist_ok=True)
+            place.write_bytes(origin.read_bytes())
+            count += 1
+    return count
+
+
+def _fetch(url):
+    """The bytes of url (no checksum to check them by)."""
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(url, timeout=600) as response:
+            return response.read()
+    except urllib.error.URLError as exc:
+        if 'CERTIFICATE_VERIFY_FAILED' not in str(exc):
+            raise
+        return curl(url)
+
+
+def install_critic2(tool, root):
+    """critic2 into .tools/critic2: the build of GitHub (its SHA-256 checked) or one built here; checked by a run."""
+    found = critic2_file()
+    if found is not None:
+        name, sha256 = found
+        print('[tools] critic2: ' + CRITIC2_URL.format(name), flush=True)
+        try:
+            archive = download(CRITIC2_URL.format(name), sha256)
+        except (OSError, ValueError) as exc:
+            print(f'[tools] ERROR: the archive of critic2: {exc}', flush=True)
+            return 1
+        count = unpack_gxtb(archive, name, critic2_prefix(root))
+        print(f'[tools] critic2: {count} files', flush=True)
+    else:
+        if tool is None:
+            tool = manager(root)
+        if tool is None:
+            try:
+                tool = download_micromamba(root)
+            except (OSError, ValueError) as exc:
+                print(f'[tools] ERROR: no conda/mamba and micromamba could not be downloaded: {exc}', flush=True)
+                return 1
+        code = build_critic2(tool, root)
+        if code != 0:
+            return code
+    program = critic2_program(root)
+    if program is None:
+        print('[tools] ERROR: no program critic2 in ' + str(critic2_prefix(root)), flush=True)
+        return 1
+    line = critic2_check(program)
+    if not line:
+        print('[tools] ERROR: critic2 does not start: ' + critic2_check.said, flush=True)
+        return 1
+    print('[tools] critic2: ' + line, flush=True)
+    print('[tools] done: critic2 is in ' + str(critic2_prefix(root)), flush=True)
+    return 0
+
+
 def gpaw_prefix(root):
     """The own prefix of GPAW (0.366.0), with its Python."""
     return Path(root) / '.tools' / 'gpaw'
@@ -629,7 +827,7 @@ def places(root, packages):
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
            'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix,
-           'aimnet2': aimnet2_prefix}
+           'aimnet2': aimnet2_prefix, 'critic2': critic2_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -942,7 +1140,7 @@ def _own_prefixes():
     return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
             'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
            'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix,
-           'aimnet2': aimnet2_prefix}
+           'aimnet2': aimnet2_prefix, 'critic2': critic2_prefix}
 
 
 def _shared_installed(root, package):
@@ -1064,6 +1262,10 @@ def main(argv=None):
         packages.remove('dftbplus')
         if not packages:
             return 2
+    if 'critic2' in packages:  # critic2: a build of GitHub, or built from its sources here (0.373.0)
+        rest = [p for p in packages if p != 'critic2']
+        code = main(rest + ['--root', str(root)]) if rest else 0
+        return install_critic2(None, root) if code == 0 else code
     if 'gxtb' in packages:  # g-xTB: an archive of GitHub, no package manager (0.370.0)
         rest = [p for p in packages if p != 'gxtb']
         code = main(rest + ['--root', str(root)]) if rest else 0

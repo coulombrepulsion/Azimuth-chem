@@ -484,6 +484,7 @@
 - `modules/spectrum/readers/aimnet2_out.py` — Read the output of an AIMNet2 job written by Sextant (modules/sextant/aimnet2_inputs.py, 0.371.0) into an Output.
 - `modules/spectrum/readers/cfour.py` — Read an output of CFOUR into an Output — results only: Sextant does not run it (0.364.0).
 - `modules/spectrum/readers/cp2k.py` — The output of CP2K (Quickstep) for a crystal: the energy, the optimisation, the final cell.
+- `modules/spectrum/readers/critic2.py` — critic2 (0.373.0): the topology of the density of a crystal from the cubes of «Заряды Бейдера» of Quantum ESPRESSO.
 - `modules/spectrum/readers/crystal_out.py` — The output of CRYSTAL (CRYSTAL14, CRYSTAL17, CRYSTAL23; Dovesi et al.) and of its program properties with TOPOND: the energy, the optimization with its steps, the external pressure, the band gap, the elastic constants, the critical point…
 - `modules/spectrum/readers/cube.py` — Bounded Gaussian CUBE reader. Grid basis and geometry returned in angstrom.
 - `modules/spectrum/readers/dalton.py` — Read an output of Dalton into an Output — results only: Sextant does not run it (0.364.0).

@@ -568,6 +568,35 @@ def show_aim(self):
     return self.aim_window
 
 
+def critic2_ready(folder):
+    """Whether critic2 can take the run: the cube of the valence density of «Заряды Бейдера», pw.out, critic2 found."""
+    from modules.sextant import install_tools, qe_inputs
+
+    if folder is None or not (Path(folder) / qe_inputs.BADER_CUBES[0]).is_file():
+        return False
+    return (Path(folder) / 'pw.out').is_file() and install_tools.critic2_program() is not None
+
+
+def show_critic2(self):
+    """The critical points of the density of a run of «Заряды Бейдера» by critic2 (crystal_analysis.compute_critic2) —
+    the kinds of bonds in the window of the bonds by AIM, critic2-bonds.csv in the folder. None when nothing was done."""
+    from modules.compass.actions import crystal_analysis
+
+    if self.folder is None:
+        return None
+    try:
+        rows, meta = crystal_analysis.compute_critic2(self, self.folder, self.processes.value())
+    except InterruptedError:
+        return None
+    except (OSError, ValueError) as exc:
+        self.status.setText(str(exc))
+        return None
+    self.aim_window = AimWindow(self, self.name, rows, meta['census'], meta['atoms'], meta['version'], 'critic2',
+                                meta['charges'])
+    self.aim_window.show()
+    return self.aim_window
+
+
 def show_charges(self):
     """The charges of Hirshfeld and CM5 of the atoms (crystal_analysis.compute_charges) — per element in
     a window, per atom in charges.csv. None when nothing was done."""
@@ -643,6 +672,8 @@ def summary_text(self, r):
         if found is not None:
             lines += phonon_lines(found)
         lines += bader_lines(self.folder)
+        if hasattr(self, 'critic2_button'):  # critic2 (0.373.0): the cubes of «Заряды Бейдера» and the program
+            self.critic2_button.setVisible(critic2_ready(self.folder))
         found = self.optics_data()
         if found is not None:
             from modules.compass.chemistry import optics
@@ -835,21 +866,34 @@ class TableWindow(QDialog):
 class AimWindow(TableWindow):
     """The kinds of bonds of a crystal by QTAIM (crystal_aim)."""
 
-    def __init__(self, parent, name, rows, census, atoms, version=None):
+    def __init__(self, parent, name, rows, census, atoms, version=None, program='multiwfn', charges=None):
         from modules.spectrum.wavefunction import crystal_aim
 
+        critic2 = program == 'critic2'  # 0.373.0
         heads = [tr('Связь'), tr('Длина, Å'), tr('Связей у атома'), 'ρ, a.u.', '∇²ρ, a.u.', 'H, a.u.', '|V|/G',
                  tr('Тип взаимодействия')]
         shown = [row[:-1] + (tr(crystal_aim.NATURE[row[-1]]),) for row in rows]
-        lines = [tr('Критические точки (3,−1) электронной плотности, найденные Multiwfn в ячейке расчёта ({} атомов); '
+        lines = [tr('Критические точки (3,−1) электронной плотности, найденные critic2 по кубу задачи «Заряды Бейдера» '
+                    '(валентная плотность с остовами свободных атомов, {} атомов в ячейке); одинаковые по симметрии '
+                    'точки — одна строка. G — по Абрамову (1997), V = ∇²ρ/4 − 2G.').format(atoms) if critic2 else
+                 tr('Критические точки (3,−1) электронной плотности, найденные Multiwfn в ячейке расчёта ({} атомов); '
                     'одинаковые связи (те же элементы и длина) собраны в строку.').format(atoms),
                  tr('∇²ρ > 0 и H > 0 (|V|/G < 1) — замкнутые оболочки: ионная связь или слабый контакт; ∇²ρ > 0 и H < 0 — '
                     'промежуточная; ∇²ρ < 0 — обобществлённая (ковалентная). Bader, 1990; Cremer, Kraka, 1984; '
                     'Espinosa и др., 2002.')]
-        if census['poincare_hopf'] != 0:
+        if census['poincare_hopf'] != 0 and critic2:
+            lines.append(tr('Ядра − связи + кольца − клетки = {} вместо 0: часть колец или клеток найдена лишний раз '
+                            '(шум сетки куба) или не найдена; связи от этого обычно не зависят.').format(
+                census['poincare_hopf']))
+        elif census['poincare_hopf'] != 0:
             lines.append(tr('Найдены не все критические точки (ядра − связи + кольца − клетки = {}, а должно быть 0): '
                             '«связей у атома» может быть меньше настоящего.').format(census['poincare_hopf']))
-        lines.append(tr('Multiwfn {} — T. Lu, F. Chen, J. Comput. Chem. 33, 580 (2012). Таблица — aim-bonds.csv в папке '
+        if critic2 and charges:
+            lines.append(tr('Заряды по бассейнам Бейдера (critic2, YT): ') + '; '.join(
+                f'{s} {q:+.3f}'.replace('-', '−') for s, q in charges) + '.')
+        lines.append(tr('critic2 {} — A. Otero-de-la-Roza и др., Comput. Phys. Commun. 185, 1007 (2014). Таблица — '
+                        'critic2-bonds.csv, вывод — critic2.cro в папке расчёта.').format(version or '') if critic2 else
+                     tr('Multiwfn {} — T. Lu, F. Chen, J. Comput. Chem. 33, 580 (2012). Таблица — aim-bonds.csv в папке '
                         'расчёта.').format(version or ''))
         super().__init__(parent, tr('Связи по AIM · ') + name, heads, shown, lines)
 

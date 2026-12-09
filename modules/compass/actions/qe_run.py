@@ -374,6 +374,8 @@ def _started(self, text):
     self.summary.setText('')
     self.aim_button.hide()
     self.charges_button.hide()
+    if hasattr(self, 'critic2_button'):
+        self.critic2_button.hide()
     self.open_button.setEnabled(False)
     self.plot_button.hide()
     self.run_button.setEnabled(False)

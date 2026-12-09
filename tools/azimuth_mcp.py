@@ -91,7 +91,8 @@ TOOLS = [
          'action': {'type': 'string', 'enum': ['list', 'install', 'remove']},
          'packages': {'type': 'array', 'items': {'type': 'string', 'enum': ['openmpi', 'xtb', 'crest', 'mopac', 'qe',
                                                                            'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem',
-                                                                           'gpaw', 'siesta']}},
+                                                                           'gpaw', 'siesta', 'gxtb', 'aimnet2',
+                                                                           'critic2']}},
          'confirm': {'type': 'boolean', 'description': 'remove: the user agreed to delete these programs'}},
          'required': ['action']}},
     {'name': 'azimuth_options', 'description': 'The tasks, methods, basis sets, solvents and dispersions a program '
