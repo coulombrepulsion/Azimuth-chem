@@ -400,6 +400,9 @@ def test_changelog_window_from_about(hub, app, monkeypatch):
     from hub import about
 
     opened = []
+    from hub import manual_window
+
+    monkeypatch.setattr(manual_window, 'available', lambda: False)  # 0.374.2: no Qt WebEngine — the system reader
     monkeypatch.setattr(QDesktopServices, 'openUrl', staticmethod(lambda url: opened.append(url.toLocalFile()) or True))
     hub.about_dialog.manual_link.click()
     assert [Path(p) for p in opened] == [about.MANUAL / 'Azimuth-manual-ru.pdf'] and hub.about_dialog.manual is None
@@ -721,8 +724,8 @@ def test_section_menus_live_in_the_header(hub, app):
     # the menus of Chemcraft
     # 0.344.0: «Построить» takes the builders out of «Правка» and «Инструменты» (0.349.0: «Белок» gone with the
     # analyses of proteins, its ribbons back in «Вид»)
-    assert list(compass) == ['Файл', 'Правка', 'Построить', 'Вид', 'Отображение', 'Инструменты', 'Расчёт', 'Проект',
-                             'Справка']
+    assert list(compass) == ['Файл', 'Проект', 'Правка', 'Вид', 'Отображение', 'Построить', 'Инструменты', 'Расчёт',
+                             'Справка']  # 0.374.2: «Проект» by «Файл», the common menus before those of the section
     assert {'Удалить из проекта…', 'Вернуть удалённые', 'Пакетный режим', 'Добавить молекулы…'} <= set(compass['Проект'])
     assert not {'Сохранить', 'Сохранить как…', 'Новый проект с расчётами…', 'Открыть проект…',
                 'Молекулы и расчёты проекта…'} & set(compass['Проект'])  # they are in «Файл» only
@@ -839,7 +842,7 @@ def test_section_menus_live_in_the_header(hub, app):
     assert hub.studio.where == 'local' and hub.studio.where_buttons['local'].isChecked()
     spectrum = menus('spectrum')
     # 0.249.35: «Результат» in the place of «Правка», the examples in a submenu, the tools together, «Вид» by groups
-    assert list(spectrum) == ['Файл', 'Результат', 'Вид', 'Инструменты', 'Справка']
+    assert list(spectrum) == ['Файл', 'Вид', 'Результат', 'Инструменты', 'Справка']
     assert spectrum['Файл'] == ['Новый проект с расчётами…', 'Открыть проект…', 'Молекулы и расчёты проекта…', 'Сохранить',
                                 'Сохранить как…', 'Открыть…', 'Недавние файлы', 'Открыть CUBE (3D)…', 'Открыть орбитали…',
                                 'Учебные примеры', 'Открыть пример…', 'Учебный результат ORCA', 'Учебные колебания ORCA',
@@ -860,7 +863,7 @@ def test_section_menus_live_in_the_header(hub, app):
     assert 'Отчёт об ошибке…' in spectrum['Справка'] and 'Отчёт об ошибке…' not in spectrum['Файл']
     hub.set_language('en')
     try:  # back to Russian even when it fails — the next tests of the hub read Russian tooltips
-        assert [b.text() for b in hub.header.menu_buttons] == ['File', 'Result', 'View', 'Tools', 'Help']
+        assert [b.text() for b in hub.header.menu_buttons] == ['File', 'View', 'Result', 'Tools', 'Help']
     finally:
         hub.set_language('ru')
     hub.show_section(hub_window.HOME, animate=False)  # the home page has no header (the Atlas is on the site)
@@ -1908,6 +1911,8 @@ def test_the_search_is_back_in_help(hub, app):
     app.processEvents()
     helps = next(b.menu() for b in hub.header.menu_buttons if to_source(b.text()) == 'Справка')
     field = helps.search_field
+    # 0.374.2: a magnifier before the text, a hint in the empty field
+    assert len(field.actions()) >= 1 and field.placeholderText() == 'Найти команду или раздел…'
     field.setText('Менделеева')
     found = [a for a in helps.actions() if a.property('menuSearchResult')]
     assert found and 'Таблица Менделеева' in found[0].text()

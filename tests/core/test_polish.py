@@ -194,3 +194,55 @@ def test_a_long_plain_tooltip_is_folded_into_lines():
     assert len(long) > TIP_LINE and wrapped_tip(long).startswith('<p>') and '«Все программы»' in wrapped_tip(long)
     assert wrapped_tip('Короткая подсказка') is None and wrapped_tip('<b>уже</b> ' + long) is None
     assert wrapped_tip('a < b ' + 'x' * 90).count('&lt;') == 1  # the text escaped, not read as markup
+
+
+def test_a_cell_cut_short_tells_its_whole_text(app):
+    # 0.374.2 (the owner: «если значение или текст не влезает целиком в ячейках таблиц … подсказка с полным значением»)
+    from PySide6.QtCore import QPoint
+
+    model = QStandardItemModel(2, 2)
+    model.setItem(0, 0, QStandardItem('короткий'))
+    model.setItem(0, 1, QStandardItem('очень длинный текст ячейки, который никак не влезает в узкий столбец таблицы'))
+    own = QStandardItem('ещё один очень длинный текст ячейки, у которого есть своя подсказка')
+    own.setToolTip('своя подсказка')
+    model.setItem(1, 1, own)
+    view = QTableView()
+    view.setModel(model)
+    view.resize(400, 200)
+    view.setColumnWidth(0, 150)
+    view.setColumnWidth(1, 80)
+    view.show()
+    app.processEvents()
+    centre = lambda row, column: view.visualRect(model.index(row, column)).center()  # noqa: E731
+    assert polish.cut_text(view, centre(0, 0)) == ''  # fits
+    assert polish.cut_text(view, centre(0, 1)).startswith('очень длинный текст')
+    assert polish.cut_text(view, centre(1, 1)) == ''  # its own tip is Qt's
+    assert polish.cut_text(view, QPoint(390, 190)) == ''  # no cell
+    view.close()
+
+
+def test_close_buttons_only_where_there_is_no_title_bar(app):
+    # 0.374.2 (the owner: «оставить кнопку закрыть только в окнах, где нет строки сверху с крестиком и сворачиванием»)
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QDialog, QMessageBox, QPushButton, QVBoxLayout
+
+    def window(flags=None):
+        box = QDialog()
+        if flags is not None:
+            box.setWindowFlags(flags)
+        column = QVBoxLayout(box)
+        close, other = QPushButton('Закрыть'), QPushButton('Сохранить')
+        column.addWidget(close)
+        column.addWidget(other)
+        return box, close
+
+    plain, close = window()
+    assert polish.spare_close_buttons(plain) == [close]  # the cross of its bar closes it
+    frameless, _ = window(Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
+    assert polish.spare_close_buttons(frameless) == []
+    kept, kept_close = window()
+    kept_close.setProperty('azimuthKeepClose', True)
+    assert polish.spare_close_buttons(kept) == []
+    message = QMessageBox()
+    message.addButton(QMessageBox.StandardButton.Close)
+    assert polish.spare_close_buttons(message) == []

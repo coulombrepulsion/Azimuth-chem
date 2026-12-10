@@ -3,6 +3,7 @@ test_gui.py on 2026-11-08)."""
 
 from tests.gui_support import *  # noqa: F401,F403 — the fixtures app, window and the helpers
 from tests.fake_programs import program_script
+from modules.sextant import install_actions as install_actions_module
 
 
 def test_default_workflow(window):
@@ -499,7 +500,13 @@ def test_install_menu_offers_mopac_and_ticks_what_is_missing(window, monkeypatch
         texts = [t.text() for t in tool.choice_box.findChildren(QCheckBox)]
         assert any(t.startswith('Quantum ESPRESSO — ≈ 280') for t in texts) and 'CREST' in texts
     # each program says what it is in its «?»; ORCA — not installed from here: a link to the site of its authors
-    assert set(tool.helps) == set(offered) | {'orca'}
+    assert set(tool.helps) == set(offered) | {'orca', 'gamess'}  # 0.374.2: GAMESS — a link too
+    # 0.374.2 (the owner: «окно очень высокое … разбить по вкладкам»): three tabs, each program on its own
+    tabs = tool.choice_tabs
+    assert [tabs.tabText(k) for k in range(tabs.count())] == ['Быстрые методы', 'DFT и ab initio', 'Кристаллы']
+    assert install_actions_module.tab_of('xtb') == 0 and install_actions_module.tab_of('orca') == 1
+    assert install_actions_module.tab_of('qe') == 2 and install_actions_module.tab_of('critic2') == 2
+    assert all(install_actions_module.tab_of(p) is not None for p in offered)
     assert 'GFN' in tool.helps['xtb'].help and 'регистрации' in tool.helps['orca'].help
     from PySide6.QtGui import QDesktopServices
 
@@ -508,7 +515,9 @@ def test_install_menu_offers_mopac_and_ticks_what_is_missing(window, monkeypatch
     opened = []
     monkeypatch.setattr(QDesktopServices, 'openUrl', staticmethod(lambda url: opened.append(url.toString()) or True))
     tool.orca_site.click()
-    assert opened == [install_actions.ORCA_SITE]
+    tool.gamess_site.click()
+    assert opened == [install_actions.ORCA_SITE, install_actions.GAMESS_SITE]
+    assert 'регистрации' in tool.helps['gamess'].help
 
 
 def test_the_bin_of_a_program_in_the_install_menu(window, monkeypatch, tmp_path):
@@ -2957,18 +2966,18 @@ def test_the_fields_of_the_setup_move_between_the_card_and_the_dialog(window, ap
 
 
 def test_what_is_outside_the_beta_is_marked(window, app):
-    # AGENTS.md §0: GAMESS (inputs never run) says «не проверено» in the list, with the reason in the tip; the programs
-    # of the beta do not; Gaussian is not in the list at all (0.358.0)
+    # AGENTS.md §0: a program whose inputs no real run checked says «не проверено» in the list, with the reason in the
+    # tip; GAMESS left that list in 0.374.2 (run on the owner's Mac); Gaussian is not in the list at all (0.358.0)
     from PySide6.QtCore import Qt
 
     from modules.sextant import inputs
 
     assert window.program.findData('gaussian') < 0 and 'gaussian' not in inputs.UNVERIFIED
-    for key in ('gamess',):
+    for key in inputs.UNVERIFIED:
         k = window.program.findData(key)
         assert window.program.itemText(k).endswith('· не проверено')
         assert window.program.itemData(k, Qt.ItemDataRole.ToolTipRole) == inputs.UNVERIFIED[key]
-    for key in ('orca', 'xtb', 'mopac', 'psi4', 'nwchem'):
+    for key in ('orca', 'xtb', 'mopac', 'psi4', 'nwchem', 'gamess'):
         k = window.program.findData(key)
         assert 'не проверено' not in window.program.itemText(k) and key not in inputs.UNVERIFIED
 

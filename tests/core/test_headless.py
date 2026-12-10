@@ -191,7 +191,7 @@ def test_the_options_say_what_is_outside_the_beta():
     from azimuth import headless
 
     assert headless.options('orca')['checked'] and headless.options('psi4')['checked']
-    assert not headless.options('gamess')['checked']
+    assert headless.options('gamess')['checked']  # run on the owner's Mac (0.374.2)
     with pytest.raises(ValueError, match='unknown program'):
         headless.options('gaussian')  # outputs only since 0.358.0
 

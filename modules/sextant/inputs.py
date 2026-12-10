@@ -70,9 +70,9 @@ NAMES = {'orca': 'ORCA', 'gaussian': 'Gaussian', 'psi4': 'Psi4', 'xtb': 'xtb', '
          'sparrow': 'Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'aimnet2': 'AIMNet2'}
 # outside the beta (AGENTS.md §0): the programs whose inputs Sextant writes but no real run has checked — marked
 # «не проверено» in the list of programs (docs/plans/MAIN_PATH.md)
-UNVERIFIED = {
-    'gamess': 'Входные файлы GAMESS ни разу не запускались настоящей программой — проверьте вход перед расчётом.',
-}
+# GAMESS left it in 0.374.2: its own build on the owner's Mac ran water — energy, optimization, frequencies (HF,
+# B3LYP-D3(BJ), PBE0), MP2, M06-2X, UHF of the cation, TD-DFT, 4 processes
+UNVERIFIED = {}
 UNVERIFIED_MARK = 'не проверено'
 NMR_TASK = 'ЯМР (экранирование)'
 XTB_TASK = {'Энергия': [], 'Оптимизация': ['--opt'], 'Оптимизация + частоты': ['--ohess'], FREQ_TASK: ['--hess'],

@@ -8180,5 +8180,16 @@
   "Индексы Виберга": "Wiberg indices",
   "Индекс Виберга": "Wiberg index",
   "Валентность атомов": "Valences of the atoms",
-  " Индексы Виберга в базисе NAO (сумма квадратов элементов матрицы плотности между атомами; в таблице — от {}); валентность атома — сумма его индексов.": " Wiberg indices in the NAO basis (the sum of the squares of the elements of the density matrix between the atoms; the table shows those from {}); the valence of an atom is the sum of its indices."
+  " Индексы Виберга в базисе NAO (сумма квадратов элементов матрицы плотности между атомами; в таблице — от {}); валентность атома — сумма его индексов.": " Wiberg indices in the NAO basis (the sum of the squares of the elements of the density matrix between the atoms; the table shows those from {}); the valence of an atom is the sum of its indices.",
+  "GAMESS (US) не ставится отсюда: её выдают после бесплатной регистрации на сайте группы Гордона (Университет штата Айова). Для Windows там есть готовая программа; для macOS и Linux — исходники, их собирают сами. Секстант ищет rungms (rungms.bat) в обычных папках; иначе укажите его кнопкой «Указать…».": "GAMESS (US) is not installed from here: it is given after a free registration on the site of Gordon's group (Iowa State University). For Windows there is a ready program; for macOS and Linux — the sources, built by yourself. Sextant looks for rungms (rungms.bat) in the usual folders; otherwise point to it with the «Choose…» button.",
+  "Открыть сайт GAMESS": "Open the GAMESS site",
+  "Быстрые методы": "Fast methods",
+  "DFT и ab initio": "DFT and ab initio",
+  "Найти команду или раздел…": "Find a command or a section…",
+  "Открыть в программе просмотра": "Open in the viewer of the system",
+  "GAMESS (US) не скачивается отсюда: её выдают после бесплатной регистрации на сайте группы Гордона (Университет штата Айова), и раздавать её нельзя. Для Windows там есть готовая программа; для macOS — исходники: скачайте и распакуйте их, затем нажмите «Собрать из папки…» — Азимут соберёт GAMESS в папку .tools/gamess (около получаса). Секстант ищет rungms (rungms.bat) в обычных папках; иначе укажите его кнопкой «Указать…».": "GAMESS (US) is not downloaded from here: it is given after a free registration on the site of the Gordon group (Iowa State University), and it may not be redistributed. For Windows the site has a ready program; for macOS — the sources: download and unpack them, then press «Build from folder…» — Azimuth builds GAMESS into the folder .tools/gamess (about half an hour). Sextant looks for rungms (rungms.bat) in the usual folders; otherwise point to it with «Choose…».",
+  "Собрать из папки…": "Build from folder…",
+  "Собрать GAMESS из исходников, скачанных с сайта (около получаса)": "Build GAMESS from the sources downloaded from its site (about half an hour)",
+  "Папка с исходниками GAMESS": "Folder with the GAMESS sources",
+  "В этой папке нет исходников GAMESS (comp, lked, rungms, папки source и ddi) — укажите папку, распакованную из архива с сайта.": "This folder has no GAMESS sources (comp, lked, rungms, the folders source and ddi) — choose the folder unpacked from the archive of its site."
 }

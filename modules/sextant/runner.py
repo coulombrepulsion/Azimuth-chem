@@ -193,6 +193,11 @@ def _search_dirs(kind, home, system=True):
             for d in _named(base, ('orca',)):
                 dirs += [d, d / 'bin']
     else:
+        if kind == 'gamess' and system:  # GAMESS built from the user's sources into .tools/gamess/gamess (0.374.2)
+            from modules.sextant.gamess_build import gamess_home
+            from modules.sextant.install_tools import tool_roots
+
+            dirs += [gamess_home(root) for root in tool_roots()]
         if kind == 'nwchem' and system:  # «Установить программы для расчёта» puts it into .tools/nwchem
             from modules.sextant.install_tools import nwchem_prefix, tool_roots
 

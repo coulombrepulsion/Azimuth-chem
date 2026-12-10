@@ -12,7 +12,9 @@
     QEvent.Polish of a spin box or a line of text: its value in the middle (center_field); of a combo box — its
     choice in the middle (center_choice, ui.center_combo).
     The program comes back in front (applicationStateChanged → active, came_back): its small windows (owned_windows —
-    the settings, the server window…) are raised over the main window; macOS left them behind it (2026-11-23).
+    the settings, the server window…) are raised over the main window; macOS left them behind it (2026-11-23). The same
+    on macOS when the main window itself is activated by a click (QEvent.WindowActivate, 0.374.2).
+    QEvent.ToolTip on the viewport of a table or a list: the whole text of a cell that does not fit (cut_text), 0.374.2.
     QEvent.Show of a QDialog that is a window (message boxes with Quill, input dialogs, the windows of Compass,
     Sextant and Spectrum): the window fades in (opacity 0 → 1) and slides 10 px down into place, 180 ms, ease-out.
     A window-modal dialog on macOS is a sheet drawn by the system: it is left alone.
@@ -38,8 +40,8 @@ import sys
 
 from PySide6.QtCore import (QAbstractAnimation, QEasingCurve, QEvent, QObject, QParallelAnimationGroup, QPoint,
                             QPropertyAnimation, Qt)
-from PySide6.QtWidgets import (QAbstractSpinBox, QComboBox, QDialog, QFileDialog, QLineEdit, QMenu, QPushButton,
-                               QStyledItemDelegate, QTableView, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QAbstractSpinBox, QComboBox, QDialog, QFileDialog, QLineEdit, QMenu,
+                               QPushButton, QStyledItemDelegate, QTableView, QWidget)
 
 DURATION = 180  # ms
 SLIDE = 10  # px
@@ -183,7 +185,36 @@ def center_choice(combo):
 # the filter of the whole application sees
 # every event of every widget — a sliding panel moves and repaints hundreds of them a frame; the ones it does not want
 # leave at the first test (one look-up in a set) instead of a row of comparisons and isinstance checks
-WANTED = frozenset((QEvent.Type.Polish, QEvent.Type.Show, QEvent.Type.ToolTip))
+WANTED = frozenset((QEvent.Type.Polish, QEvent.Type.Show, QEvent.Type.ToolTip, QEvent.Type.WindowActivate))
+
+
+def cut_text(view, pos):
+    """The whole text of the cell under pos (in the viewport of view) when it does not fit its cell and the cell has no
+    tooltip of its own; '' otherwise (0.374.2, the owner: «если значение или текст не влезает целиком в ячейках
+    таблиц … при наведении … подсказка с полным значением»)."""
+    index = view.indexAt(pos)
+    if not index.isValid():
+        return ''
+    if index.data(Qt.ItemDataRole.ToolTipRole):
+        return ''  # the module's own tip is shown by Qt
+    text = index.data(Qt.ItemDataRole.DisplayRole)
+    if text is None:
+        return ''
+    text = str(text)
+    if not text.strip():
+        return ''
+    rect = view.visualRect(index)
+    font = index.data(Qt.ItemDataRole.FontRole) or view.font()
+    from PySide6.QtGui import QFontMetrics
+
+    metrics = QFontMetrics(font)
+    icon = index.data(Qt.ItemDataRole.DecorationRole)
+    room = rect.width() - 12 - (view.iconSize().width() + 4 if icon is not None else 0)  # the margins of the cell
+    lines = text.split('\n')
+    if max(metrics.horizontalAdvance(line) for line in lines) <= room and \
+            metrics.lineSpacing() * len(lines) <= rect.height() + 2:
+        return ''
+    return text
 
 
 NO_COLON = (':', '?', '…', '.', '!', '：')
@@ -250,6 +281,43 @@ def blue_ok(dialog):
     return made
 
 
+CLOSE_TEXTS = ('Закрыть', 'Close', '关闭')
+
+
+def has_title_bar(window):
+    """A window with the bar of the system on top (its cross, its minimizing): not frameless, not a sheet of macOS,
+    not a widget laid into another window."""
+    if not window.isWindow():
+        return False
+    flags = window.windowFlags()
+    if flags & Qt.WindowType.FramelessWindowHint:
+        return False
+    if window.windowType() in (Qt.WindowType.Popup, Qt.WindowType.ToolTip, Qt.WindowType.SplashScreen,
+                               Qt.WindowType.Sheet):
+        return False
+    return not is_sheet(window.windowModality())
+
+
+def spare_close_buttons(window):
+    """The buttons «Закрыть» of a window that has a title bar with its cross (0.374.2, the owner: «кнопка закрыть в
+    окнах лишняя, и так крестик же есть … оставить … только в окнах, где нет строки сверху»): not a message box, not
+    one kept on purpose (azimuthKeepClose). Returns them."""
+    from PySide6.QtWidgets import QMessageBox
+
+    if isinstance(window, QMessageBox) or not has_title_bar(window):
+        return []
+    from azimuth.i18n import source_of
+
+    found = []
+    for button in window.findChildren(QPushButton):
+        if button.property('azimuthKeepClose') or button.window() is not window:
+            continue
+        text = button.text().replace('&', '').strip()
+        if source_of(button, text) in CLOSE_TEXTS or text in CLOSE_TEXTS:
+            found.append(button)
+    return found
+
+
 class Polisher(QObject):
     def came_back(self, state):
         """The program is in front again (the user came back from another one): its small windows over the main window.
@@ -257,6 +325,13 @@ class Polisher(QObject):
         the main window — looked for, or opened a second time (the owner, 2026-11-23)."""
         if state != Qt.ApplicationState.ApplicationActive:
             return
+        self.lift_owned()
+
+    def lift_owned(self):
+        """The small windows of the program over its main window — on coming back to the program (came_back) and when
+        the main window itself is clicked (0.374.2, the owner: «При нажатии мимо справочника он уходит за программу …
+        чтобы окна у Азимута не уходили за основное окно»): macOS keeps a window with an owner over it only while it
+        is modal."""
         from PySide6.QtCore import QTimer
         from PySide6.QtWidgets import QApplication
 
@@ -290,12 +365,30 @@ class Polisher(QObject):
             elif kind == QEvent.Type.Show and isinstance(obj, QMenu):
                 self.give_menu_icons(obj)
             elif kind == QEvent.Type.Show and isinstance(obj, QDialog) and obj.isWindow():
+                for button in spare_close_buttons(obj):  # 0.374.2: the cross of the title bar closes it
+                    button.hide()
                 blue_ok(obj)
                 colon_labels(obj)
                 if self.animate:
                     self.appear(obj)
+            elif kind == QEvent.Type.Show and isinstance(obj, QWidget) and obj.isWindow() \
+                    and obj.parentWidget() is not None and not isinstance(obj, QMenu):
+                for button in spare_close_buttons(obj):  # 0.374.2: a window of its own (not a dialog) too
+                    button.hide()
             elif kind == QEvent.Type.Show and _form_of(obj) is not None:  # a form of a panel shown
                 colon_labels(obj)
+            elif kind == QEvent.Type.WindowActivate and isinstance(obj, QWidget) and obj.isWindow() \
+                    and obj.parentWidget() is None and not isinstance(obj, QMenu):
+                if sys.platform == 'darwin':  # Windows and Linux keep a window with an owner over it themselves
+                    self.lift_owned()  # 0.374.2: the main window clicked — its windows stay over it
+            elif kind == QEvent.Type.ToolTip and isinstance(obj, QWidget) \
+                    and isinstance(obj.parentWidget(), QAbstractItemView) and obj is obj.parentWidget().viewport() \
+                    and cut_text(obj.parentWidget(), event.pos()):
+                from PySide6.QtWidgets import QToolTip
+
+                QToolTip.showText(event.globalPos(), wrapped_tip(cut_text(obj.parentWidget(), event.pos()))
+                                  or cut_text(obj.parentWidget(), event.pos()), obj)
+                return True  # 0.374.2: the whole text of a cell cut short
             elif kind == QEvent.Type.ToolTip and not tooltip_wanted(obj, event):
                 from PySide6.QtWidgets import QToolTip
 

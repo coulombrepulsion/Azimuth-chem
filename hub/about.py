@@ -484,12 +484,26 @@ def manual_pdf(language):
 
 
 def open_manual(parent, language):
-    """«Руководство»: the PDF in the reader of the system when the language has one (a book with its contents,
+    """«Руководство»: the PDF in a window of the program (0.374.2, hub/manual_window.py), else in the reader of the
+    system, when the language has one (a book with its contents,
     pictures and bookmarks); else — and when the system opens nothing — the dialog with the Markdown, returned so that
     the caller keeps it alive."""
     path = manual_pdf(language)
-    if path is not None and QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
-        return None
+    if path is not None:
+        # 0.374.2: in a window of the program, its links followed (hub/manual_window.py) — Preview of macOS beeped on
+        # them; the reader of the system when Qt WebEngine is not there
+        from hub import manual_window
+
+        if manual_window.available():
+            owner = parent
+            while owner is not None and not hasattr(owner, 'open_link'):
+                owner = owner.parent()
+            follow = owner.open_link if owner is not None else (lambda address: None)
+            window = manual_window.ManualWindow(parent, path, follow, PROGRAM[language]['manual'])
+            window.show()
+            return window
+        if QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            return None
     dialog = ManualDialog(parent, language)
     dialog.open()
     return dialog

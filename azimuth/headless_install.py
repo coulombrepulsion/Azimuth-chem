@@ -26,7 +26,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRATION = {'orca': 'https://orcaforum.kofo.mpg.de/', 'gamess': 'https://www.msg.chem.iastate.edu/gamess/download.html'}
+REGISTRATION = {'orca': 'https://orcaforum.kofo.mpg.de/', 'gamess': 'https://www.msg.chem.iastate.edu/gamess/download.html'}  # as install_actions.ORCA_SITE, GAMESS_SITE
 
 
 def packages_here():

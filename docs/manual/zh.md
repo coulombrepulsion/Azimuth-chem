@@ -67,7 +67,7 @@
 | DFTB+ | 任务（shell 脚本）、运行、进度、解读 | 已验证（DFTB+ 25.1；频率与 modes 程序对照） |
 | SCINE Sparrow | Python 脚本、运行、进度、解读 | 已验证（Sparrow 3.1.0；频率与 DFTB+ 及该程序本身对照） |
 | Gaussian | 仅解读输出 | 不再用 Gaussian 运行计算（自 0.358.0 起） |
-| GAMESS (US) | 输入文件、运行、解读 | 输入文件未经运行验证 |
+| GAMESS (US) | 输入文件、运行、解读 | 已验证（在 Mac 上自行构建的 2024.2.1；水：能量、优化、频率、MP2、TD-DFT、4 个进程）；不写溶剂 |
 | Quantum ESPRESSO | 晶体计算 | 运行已验证（macOS、Linux、服务器）；晶格参数、带隙和磁矩已在六种晶体（Si、MgO、SrTiO₃、TiO₂、石墨烯、NiO）上与文献对照 |
 | CP2K | 晶体计算 | 运行已验证（macOS、Linux、Windows、服务器）；数值尚未与文献对照——标记为“未验证” |
 | GPAW（晶体） | 晶体计算（0.368.0） | 运行已验证（macOS、Linux）；Si 的晶格常数（5.47 Å）以及 Si、NaCl 的带隙与文献中的 PBE 一致；标记为“未验证” |
@@ -162,9 +162,9 @@
 | critic2 | “安装计算程序…”：Linux x86_64 和 Windows 上为 GitHub 的现成程序（1.7），macOS 上用 conda-forge 的编译器从源码构建（几分钟） |
 | DFTB+ | “安装计算程序…”（macOS 和 Linux）——与 3ob、mio 参数集一起安装 |
 | SCINE Sparrow | “安装计算程序…”（macOS 和 Linux） |
-| GAMESS (US) | 在作者网站注册后免费；按其说明安装 |
+| GAMESS (US) | 在作者网站注册后免费。Windows – 其现成程序；macOS – “安装计算程序…” → “从文件夹构建…” 用 conda-forge 编译器（约半小时）把下载的源代码构建到 `.tools/gamess` |
 
-如果找不到 xtb、CREST 或 MOPAC，六分仪运行卡片中该程序旁会有“安装到程序文件夹…”按钮。“安装计算程序…”窗口会自动勾选尚未安装的 xtb 和 MOPAC，对已找到的程序则显示“已安装”。每个程序旁都有“?”按钮——说明这是什么程序以及从哪里安装（0.285.0）。ORCA 一行不安装任何东西：“打开 ORCA 网站”指向作者的论坛，注册后即可下载。对于大型程序（Quantum ESPRESSO、NWChem、Psi4），会标明下载大小和磁盘占用。程序从 conda-forge 安装：若计算机上已有 conda 则用它，否则用一个小型安装器 micromamba——无需管理员权限，也不修改终端设置。程序安装在程序文件夹内的隐藏文件夹 `.tools` 中（打包好的应用则安装在 Mac 的 `~/Library/Application Support/Azimuth` 和 Windows 的 `%LOCALAPPDATA%\Azimuth`）。
+如果找不到 xtb、CREST 或 MOPAC，六分仪运行卡片中该程序旁会有“安装到程序文件夹…”按钮。“安装计算程序…”窗口会自动勾选尚未安装的 xtb 和 MOPAC，对已找到的程序则显示“已安装”。每个程序旁都有“?”按钮——说明这是什么程序以及从哪里安装（0.285.0）。ORCA 一行不安装任何东西：“打开 ORCA 网站”指向作者的论坛，注册后即可下载。GAMESS (US) 一行也是如此——“打开 GAMESS 网站”；在 Mac 上还有“从文件夹构建…”：选择解压后的源代码文件夹，Azimuth 会用 conda-forge 编译器把 GAMESS 构建到 `.tools/gamess` 并设置其脚本 `rungms`（0.374.2）。对于大型程序（Quantum ESPRESSO、NWChem、Psi4），会标明下载大小和磁盘占用。程序从 conda-forge 安装：若计算机上已有 conda 则用它，否则用一个小型安装器 micromamba——无需管理员权限，也不修改终端设置。程序安装在程序文件夹内的隐藏文件夹 `.tools` 中（打包好的应用则安装在 Mac 的 `~/Library/Application Support/Azimuth` 和 Windows 的 `%LOCALAPPDATA%\Azimuth`）。
 
 已安装的程序在同一窗口中有一个垃圾桶图标——“从计算机中删除”（0.357.0）。它只删除“Azimuth”自己安装到其 `.tools` 文件夹中的内容：程序自己的整个文件夹（Quantum ESPRESSO、NWChem、Psi4、CP2K），或共享文件夹 `.tools/calc` 中的软件包（xtb、CREST、MOPAC、MPI）。删除前窗口会询问，并说明将删除什么以及释放多少空间。以其他方式安装的程序（Homebrew、自己的 conda、ORCA）不会被删除——它们的图标不可用，提示中说明了来源。
 

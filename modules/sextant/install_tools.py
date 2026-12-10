@@ -821,13 +821,19 @@ def cp2k_prefix(root):
     return Path(root) / '.tools' / 'cp2k'
 
 
+def _gamess_prefix(root):
+    from modules.sextant.gamess_build import gamess_prefix
+
+    return gamess_prefix(root)
+
+
 def places(root, packages):
     """The folders the packages go to, in their order and each once: Quantum ESPRESSO, NWChem, Psi4 and CP2K have
     prefixes of their own, the rest share .tools/calc."""
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
            'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix,
-           'aimnet2': aimnet2_prefix, 'critic2': critic2_prefix}
+           'aimnet2': aimnet2_prefix, 'critic2': critic2_prefix, 'gamess': _gamess_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -1216,6 +1222,7 @@ def main(argv=None):
     parser.add_argument('--root', default=str(default_root()))
     parser.add_argument('--log', default='', help='0.91.57: the log file (the .exe of the installer has no console)')
     parser.add_argument('--remove', action='store_true', help='0.357.0: remove the packages Azimuth installed')
+    parser.add_argument('--sources', default='', help='0.374.2: the folder of the sources of GAMESS (for «gamess»)')
     args = parser.parse_args(argv)
     if args.remove:
         if not args.packages:
@@ -1262,6 +1269,21 @@ def main(argv=None):
         packages.remove('dftbplus')
         if not packages:
             return 2
+    if 'gamess' in packages:  # GAMESS: built from the sources the user downloaded (gamess_build, 0.374.2)
+        from modules.sextant import gamess_build
+
+        rest = [p for p in packages if p != 'gamess']
+        code = main(rest + ['--root', str(root)]) if rest else 0
+        if code != 0:
+            return code
+        tool = manager(root)
+        if tool is None:
+            try:
+                tool = download_micromamba(root)
+            except (OSError, ValueError) as exc:
+                print(f'[tools] ERROR: no conda/mamba and micromamba could not be downloaded: {exc}', flush=True)
+                return 1
+        return gamess_build.build(tool, root, args.sources)
     if 'critic2' in packages:  # critic2: a build of GitHub, or built from its sources here (0.373.0)
         rest = [p for p in packages if p != 'critic2']
         code = main(rest + ['--root', str(root)]) if rest else 0

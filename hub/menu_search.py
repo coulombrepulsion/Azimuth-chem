@@ -29,6 +29,7 @@ from azimuth.i18n import tr
 
 LIMIT = 12
 FIELD = 'Поиск по меню'  # the text of the action of the field (tests/hub/test_hub.py lists it)
+HINT = 'Найти команду или раздел…'  # the text of the empty field (0.374.2, the owner: «какой-нибудь текст, когда поле пустое»)
 
 
 def picture_of(entry):

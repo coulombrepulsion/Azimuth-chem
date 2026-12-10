@@ -42,10 +42,24 @@ def size_note(package):
     }.get(package, '')
 
 
+# the tabs of the choice (0.374.2, the owner: «Слишком много программ, окно очень высокое … разбить по вкладкам»):
+# (title, packages) — a program not named goes to the first tab
+TABS = (('Быстрые методы', ('xtb', 'crest', 'gxtb', 'mopac', 'dftbplus', 'sparrow', 'aimnet2')),
+        ('DFT и ab initio', ('orca', 'gamess', 'psi4', 'pyscf', 'nwchem', 'veloxchem', 'openmpi')),
+        ('Кристаллы', ('qe', 'cp2k', 'gpaw', 'siesta', 'critic2')))
+
+
+def tab_of(package):
+    """The index of the tab of a program in TABS."""
+    return next((k for k, (_, names) in enumerate(TABS) if package in names), 0)
+
+
 SMALL = ('openmpi', 'xtb', 'crest', 'mopac')  # the shared .tools/calc: together ≈ 26 МБ of download, ≈ 72 МБ on disk
 DEFAULT = ('xtb', 'mopac')  # ticked by the menu when not found; the rest only when asked
 # ORCA is not on conda-forge: its licence lets it be downloaded only from the forum of its authors, after a registration
 ORCA_SITE = 'https://orcaforum.kofo.mpg.de/'
+# GAMESS (US) (0.374.2): free after a registration at Iowa State — the page of its download (headless_install too)
+GAMESS_SITE = 'https://www.msg.chem.iastate.edu/gamess/download.html'
 
 
 def about(package, prefix):
@@ -90,6 +104,11 @@ def about(package, prefix):
         'dftbplus': tr('Молекулы: DFTB3 и DFTB2 (сильная связь) — секунды на оптимизацию и частоты органической '
                        'молекулы. Ставится с наборами параметров 3ob и mio (CC-BY-SA 4.0 — их статьи надо цитировать). '
                        'Для Windows сборки нет.'),
+        'gamess': tr('GAMESS (US) не скачивается отсюда: её выдают после бесплатной регистрации на сайте группы '
+                     'Гордона (Университет штата Айова), и раздавать её нельзя. Для Windows там есть готовая программа; '
+                     'для macOS — исходники: скачайте и распакуйте их, затем нажмите «Собрать из папки…» — Азимут '
+                     'соберёт GAMESS в папку .tools/gamess (около получаса). Секстант ищет rungms (rungms.bat) в '
+                     'обычных папках; иначе укажите его кнопкой «Указать…».'),
         'orca': tr('ORCA не ставится отсюда: её лицензия разрешает скачивать программу только с форума авторов, '
                    'после регистрации (для учёбы и науки бесплатно). Скачайте архив для своей системы, распакуйте '
                    'его в домашнюю папку или в «Программы» — Секстант найдёт ORCA сам; иначе укажите файл orca '
@@ -110,7 +129,7 @@ def about(package, prefix):
         else:
             source = tr('С conda-forge в отдельную папку {}.').format(where)
         return text + ' ' + source
-    if package in ('orca', 'gxtb', 'critic2'):
+    if package in ('orca', 'gamess', 'gxtb', 'critic2'):
         return text
     # the small ones: their size together (the note under the list once said it)
     return text + ' ' + conda + ' ' + tr('xtb, MOPAC, CREST и MPI вместе — около 30 МБ загрузки и 75 МБ на диске; '
@@ -210,9 +229,10 @@ class InstallTool:
         packages to install, or None (cancelled, nothing ticked)."""
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
-        from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QPushButton, QVBoxLayout
+        from PySide6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QLabel, QPushButton, QTabWidget,
+                                       QVBoxLayout, QWidget)
 
-        from modules.sextant import install_tools
+        from modules.sextant import gamess_build, install_tools
 
         offered = self.offered()
         box = QDialog(self.w.widget)
@@ -221,6 +241,15 @@ class InstallTool:
         head = QLabel(tr('Что установить?'))
         head.setObjectName('cardtitle')
         layout.addWidget(head)
+        # the programs by tabs (TABS): fast methods, DFT and ab initio of molecules, crystals
+        self.choice_tabs = QTabWidget()
+        pages = []
+        for title, names in TABS:
+            page = QWidget()
+            column = QVBoxLayout(page)
+            column.setContentsMargins(8, 10, 8, 8)
+            pages.append((page, column, names))
+        layout.addWidget(self.choice_tabs, 1)
         ticks = {}
         prefix = install_tools.prefix(install_tools.default_root())
         self.helps = {}
@@ -231,14 +260,31 @@ class InstallTool:
             tick.setChecked(found is None and package in DEFAULT)  # xtb and MOPAC; the rest only when asked
             tick.setToolTip(str(found) if found else tr('Не найдена на этом компьютере'))
             ticks[package] = tick
-            layout.addLayout(self._row(tick, about(package, prefix), package, self._remove_button(package, found, box)))
+            pages[tab_of(package)][1].addLayout(self._row(tick, about(package, prefix), package,
+                                                          self._remove_button(package, found, box)))
         # ORCA: no tick — a link to the site of its authors (the user downloads it himself)
         orca = runner.find_program('orca', self.w.run_tool.configured_program('orca'))
         label = QLabel('ORCA — ' + (tr('уже есть') if orca else tr('скачивается с сайта авторов')))
         label.setToolTip(str(orca) if orca else ORCA_SITE)
         self.orca_site = QPushButton(tr('Открыть сайт ORCA'))
         self.orca_site.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(ORCA_SITE)))
-        layout.addLayout(self._row(label, about('orca', prefix), 'orca', self.orca_site))
+        pages[tab_of('orca')][1].addLayout(self._row(label, about('orca', prefix), 'orca', self.orca_site))
+        # GAMESS (0.374.2): the same — a link to the page of its download, after a registration
+        gamess = runner.find_program('gamess', self.w.run_tool.configured_program('gamess'))
+        label = QLabel('GAMESS (US) — ' + (tr('уже есть') if gamess else tr('скачивается с сайта авторов')))
+        label.setToolTip(str(gamess) if gamess else GAMESS_SITE)
+        self.gamess_site = QPushButton(tr('Открыть сайт GAMESS'))
+        self.gamess_site.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(GAMESS_SITE)))
+        self.gamess_build = None
+        if gamess_build.buildable():  # macOS: built here from the sources the user downloaded
+            self.gamess_build = QPushButton(tr('Собрать из папки…'))
+            self.gamess_build.setToolTip(tr('Собрать GAMESS из исходников, скачанных с сайта (около получаса)'))
+            self.gamess_build.clicked.connect(lambda: self.build_gamess(box=box))
+        pages[tab_of('gamess')][1].addLayout(self._row(label, about('gamess', prefix), 'gamess',
+                                                       (self.gamess_site, self.gamess_build)))
+        for (page, column, _), (title, _) in zip(pages, TABS):
+            column.addStretch(1)
+            self.choice_tabs.addTab(page, tr(title))
         note = QLabel(tr('Нужен интернет; права администратора не нужны. О каждой программе — «?».'))
         note.setWordWrap(True)
         note.setObjectName('subtitle')
@@ -317,8 +363,9 @@ class InstallTool:
 
         row = QHBoxLayout()
         row.addWidget(widget, 1)
-        if extra is not None:
-            row.addWidget(extra)
+        for button in (extra if isinstance(extra, tuple) else (extra,)):
+            if button is not None:
+                row.addWidget(button)
         ask = help_button(text, tr('О программе {}').format(package))
         self.helps[package] = ask
         row.addWidget(ask)
@@ -350,15 +397,37 @@ class InstallTool:
             return None
         return self.start_install(packages)
 
-    def start_install(self, packages):
+    def start_install(self, packages, extra=()):
         with self.w.at_place('local'):  # the installation is shown in the window of this computer
-            return self._start_install(packages)
+            return self._start_install(packages, extra=extra)
+
+    def build_gamess(self, folder=None, box=None):
+        """GAMESS of the folder of its sources the user downloaded (gamess_build, 0.374.2): the folder asked and
+        checked, then the build as an installation (its log in the window of this computer)."""
+        from pathlib import Path
+
+        from PySide6.QtWidgets import QFileDialog
+
+        from modules.sextant import gamess_build
+
+        if folder is None:
+            folder = QFileDialog.getExistingDirectory(box or self.w.widget, tr('Папка с исходниками GAMESS'),
+                                                      str(Path.home() / 'Downloads'))
+            if not folder:
+                return None
+        if not gamess_build.is_sources(folder):
+            self.w.error(tr('В этой папке нет исходников GAMESS (comp, lked, rungms, папки source и ddi) — укажите '
+                            'папку, распакованную из архива с сайта.'))
+            return None
+        if box is not None:
+            box.reject()
+        return self.start_install(('gamess',), ('--sources', str(folder)))
 
     def poll_install(self):
         with self.w.at_place('local'):
             return self._poll_install()
 
-    def _start_install(self, packages, remove=False):
+    def _start_install(self, packages, remove=False, extra=()):
         import sys
 
         from modules.sextant import install_tools
@@ -372,9 +441,11 @@ class InstallTool:
         log.parent.mkdir(parents=True, exist_ok=True)
         verb = ('--remove',) if remove else ()  # 0.357.0: the same script removes what it installed
         if getattr(sys, 'frozen', False):  # the .exe of the installer runs the script itself (gui_launcher)
-            command = (sys.executable, '--install-tools', '--root', str(root), '--log', str(log), *verb, *packages)
+            command = (sys.executable, '--install-tools', '--root', str(root), '--log', str(log), *verb, *packages,
+                       *extra)
         else:
-            command = (sys.executable, '-m', 'modules.sextant.install_tools', '--root', str(root), *verb, *packages)
+            command = (sys.executable, '-m', 'modules.sextant.install_tools', '--root', str(root), *verb, *packages,
+                       *extra)
         self.removing = remove
         # the console of a Russian Windows is cp1251: «→» of the log broke the installation (UnicodeEncodeError,
         # Windows check 2026-11-24) — the script writes UTF-8

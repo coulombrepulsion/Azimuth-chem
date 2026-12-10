@@ -125,6 +125,7 @@
 - `hub/home.py` — Hub home page: the name and the motto, what the program is, «continue where you left off», four section cards (moved from window.py).
 - `hub/job_indicator.py` — The long work of the program in the left panel of the hub: the turning compass while it runs, a mark when it ends.
 - `hub/launch.py` — Azimuth entry points. CLI and shared-state contract: docs/MODULES.md.
+- `hub/manual_window.py` — The manual (its PDF) in a window of Azimuth, its links into the program followed (0.374.2).
 - `hub/menu_search.py` — The magnifier of the header: a search of the menus by a word, as in the Help menu of macOS, pointing to the item found.
 - `hub/menus.py` — HubMenus: the menus of the header of the hub — the menus of each section (Compass, Sextant, Spectrum) built from the actions of Studio, and the label of the theme button; «Проект» of Compass, «Сервер» of Sextant and «Справка» of every se…
 - `hub/menus_sections.py` — The menus of each section of the hub: Compass, Compass · Crystal, Sextant, Spectrum. Each function is the branch of HubMenus._section_menus for its section and gets the helpers made there (menu, own, help_menu…).
@@ -412,6 +413,7 @@
 - `modules/sextant/doctor_actions.py` — DoctorTool: the doctor of a calculation in the window — after a calculation that failed (or an optimization that ran out of cycles) the remedy the doctor knows (modules/sextant/doctor.py) is offered as one button of the window of the cal…
 - `modules/sextant/estimate.py` — A rough estimate of the time of a calculation, shown in Sextant.
 - `modules/sextant/finite_field.py` — The dipole moment and the static polarizability by the finite-field method: a queue of single points of ORCA in a homogeneous electric field.
+- `modules/sextant/gamess_build.py` — GAMESS built here from the sources the user downloaded from its site (the owner, 0.374.2: «Мне предоставили гамесс»).
 - `modules/sextant/gpaw_crystal.py` — The calculation of a crystal in GPAW (0.368.0): a Python script (ASE + GPAW) run by the Python of .tools/gpaw.
 - `modules/sextant/gpaw_inputs.py` — The job of GPAW Sextant writes (0.366.0): a Python script (ASE + GPAW) run by the Python of its prefix.
 - `modules/sextant/history.py` — Sextant: the history of calculations — the calculation is not lost when the program is closed.

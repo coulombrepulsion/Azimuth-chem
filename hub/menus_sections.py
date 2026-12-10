@@ -207,7 +207,9 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     )
     project = self._project_menu(menu, own)
     helps = help_menu()
-    return [(m.title(), m) for m in (files, edit, build, view, display, tools, calc, project, helps)]
+    # 0.374.2 (the owner: «меню Проект сместить ближе к Файл … рассортировать последовательность меню более логично»):
+    # the menus of the document first, then the common Правка, Вид, Отображение, the menus of the section, Справка last
+    return [(m.title(), m) for m in (files, project, edit, view, display, build, tools, calc, helps)]
 
 
 def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu, quit_, print3d_window):
@@ -781,4 +783,4 @@ def spectrum_menus(self, studio, menu, own, help_menu, picture_menu, compare_men
         own('Пересчёт единиц…', lambda: self._unit_converter()),
     )
     helps = help_menu()
-    return [(m.title(), m) for m in (files, result, view, tools, helps)]
+    return [(m.title(), m) for m in (files, view, result, tools, helps)]  # 0.374.2: Вид before the menus of the section

@@ -265,9 +265,20 @@ class HubMenus:
         from hub import menu_search
 
         field = QLineEdit()
-        field.setPlaceholderText(tr(menu_search.FIELD))
+        field.setPlaceholderText(tr(menu_search.HINT))
         field.setClearButtonEnabled(True)
-        field.setMinimumWidth(260)
+        field.setMinimumWidth(280)
+        # 0.374.2 (the owner: «значок лупы сбоку и какой-нибудь текст, когда поле пустое»): the magnifier before the
+        # text and the hint in the grey of the secondary text — the default placeholder was lost on the menu's colour
+        from PySide6.QtGui import QColor, QPalette
+
+        from azimuth.icons import icon
+
+        field.addAction(icon('search'), QLineEdit.ActionPosition.LeadingPosition)
+        palette = field.palette()
+        palette.setColor(QPalette.ColorRole.PlaceholderText, QColor('#8a8f98'))
+        field.setPalette(palette)
+        field.setObjectName('helpSearch')
         holder = QWidgetAction(box)
         holder.setDefaultWidget(field)
         holder.setText(tr(menu_search.FIELD))

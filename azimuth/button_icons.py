@@ -794,6 +794,7 @@ TEXT_ICONS = {
     'Выбрать файл .gbw прошлого расчёта…': 'pick-gbw',
     'Отменить очередь — один расчёт этой структуры': 'cancel-queue',
     'Собрать файл заново по настройкам': 'rebuild-input',
+    'Собрать из папки…': 'folder',  # GAMESS from the sources of a folder (0.374.2)
     # the menus of the sections (Файл, Правка …)
     'Новая молекула': 'file-new',
     'Перечитать файл': 'reread',

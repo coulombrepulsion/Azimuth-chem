@@ -1,5 +1,27 @@
 # What’s new — Quail’s notes
 
+## 0.374.2 — 10 December 2026
+
+### Sextant
+
+- ### 0.374.2 — GAMESS is built on a Mac
+
+GAMESS (US) can now be run right from Sextant. Its license does not allow GAMESS to be passed around, so you download the sources yourself, after a free registration on the site of its authors («Open the GAMESS site» in «Install calculation programs»). Then press «Build from folder…» and choose the unpacked folder. Azimuth installs the compiler, builds the program in about half an hour and checks it on a water molecule. The energies, frequencies, MP2 and UV-Vis of water came out as expected, and runs on several cores work too, so the «not checked» mark of GAMESS is gone. Sextant does not set a solvent for GAMESS yet.
+
+- ### 0.374.2 — Tabs in the install window
+
+With so many programs the «Install calculation programs» window had grown too tall. The programs are now sorted into tabs: «Fast methods», «DFT and ab initio» and «Crystals».
+
+### Program
+
+- ### 0.374.2 — A handbook with working links
+
+The handbook opens in Azimuth’s own window, and its links again lead to the right place in the program. Before, macOS Preview answered them only with an error sound. A button opens the handbook in your usual PDF viewer if you prefer. The handbook and other windows no longer slip behind the main window when you click outside them.
+
+- ### 0.374.2 — Small interface fixes
+
+The «Help» search now has a magnifier and the hint «Find a command or a section…». The extra «Close» button is gone from windows that have a close cross in their title bar. When text does not fit in a table cell, hovering shows a tip with the whole text. The menus are in a clearer order: in Compass «Project» comes right after «File», followed by «Edit» and «View»; in Spectrum «View» comes before «Result».
+
 ## 0.374.1 — 9 December 2026
 
 ### Compass
@@ -86,7 +108,7 @@ Tables no longer run past the edge of their panel nor leave a gap at the right: 
 
 - ### 0.367.2 — Checks on GitHub
 
-The checks of the program under Windows on GitHub have more time: they now take a whole hour.
+The checks of the program under Windows on GitHub have more time: they may now run for up to an hour instead of being cut off earlier.
 
 ## 0.367.1 — 8 December 2026
 

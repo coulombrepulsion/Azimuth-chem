@@ -778,8 +778,10 @@ def safe_name(text, limit=80):
 
 
 def file_base(molecule, calculation, kind='orca'):
-    """The name of the files of a calculation without extension: safe_name(calculation_title) or «input»."""
-    return safe_name(calculation_title(molecule, calculation, kind)) or 'input'
+    """The name of the files of a calculation without extension: safe_name(calculation_title) or «input»; for GAMESS
+    without «+» (its rungms takes only 0-9A-Za-z-_./ in the name of the job, 0.374.2)."""
+    base = safe_name(calculation_title(molecule, calculation, kind)) or 'input'
+    return base.replace('+', '_') if kind == 'gamess' else base
 
 
 def validate_constraints(constraints, count):
