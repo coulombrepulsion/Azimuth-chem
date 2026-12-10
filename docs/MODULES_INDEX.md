@@ -162,7 +162,7 @@
 - `modules/compass/actions/crystal_actions.py` — Compass: opening a CIF, the «Кристалл» window, the unit cell drawn on the model.
 - `modules/compass/actions/crystal_analysis.py` — Multiwfn on the wave function of a CP2K run of a crystal — for the panel of the calculation, for «Компас · Кристалл» and for Spectrum alike (was in the panel only, qe_window.QePanel.show_aim / show_charges of 0.141–0.142).
 - `modules/compass/actions/crystal_batch.py` — The batch of crystals of a project: one calculation of Quantum ESPRESSO or CP2K for each crystal with a tick, one after another, with the settings of the window.
-- `modules/compass/actions/crystal_builder_window.py` — «Компас · Кристалл → Файл → Новый кристалл…» (0.330.0): the space group, the cell and the atoms of the asymmetric unit (crystal_builder.py) → the crystal in its own tab, as a CIF file opened. show(studio) as the windows of COD and OPTIMADE.
+- `modules/compass/actions/crystal_builder_window.py` — «Компас · Кристалл → Построить → Новый кристалл…» (0.330.0): the space group, the cell and the atoms of the asymmetric unit (crystal_builder.py) → the crystal in its own tab, as a CIF file opened. show(studio) as the windows of COD and O…
 - `modules/compass/actions/crystal_code_window.py` — «Расчёт → Входной файл CRYSTAL…» of «Компас · Кристалл» and the outputs of CRYSTAL opened in Compass. §1 PURPOSE     CRYSTAL (Dovesi et al.) is not run by the program (a licence of its own, usually on a cluster): its input is made     he…
 - `modules/compass/actions/crystal_contacts_window.py` — Compass: the «Контакты» window of a crystal — the short contacts and hydrogen bonds of the structure, their table (HydrogenBondTable) and «Показать сеть». Opened from the «Кристалл» window (crystal_window.CrystalWindow).
 - `modules/compass/actions/crystal_dynamics.py` — The frequencies at Γ and the critical points of a crystal on its model.
@@ -262,6 +262,7 @@
 - `modules/compass/chemistry/crystal_hirshfeld.py` — The Hirshfeld surface of a molecule in a crystal and its fingerprint plot (as CrystalExplorer — Mercury has none).
 - `modules/compass/chemistry/crystal_hydrogens.py` — The hydrogen atoms of an X-ray structure moved to their neutron distances — as Mercury does before it looks for contacts.
 - `modules/compass/chemistry/crystal_model_map.py` — Results of the cell computed put on the model of the crystal: the displacements of the vibrations at Γ and the critical points of the density — on every atom and in every cell of the block shown.
+- `modules/compass/chemistry/crystal_molecular.py` — A molecular crystal from a molecule (0.375.0, the owner: «можно сделать возможность создания своего кристалла молекулярного — делать молекулу и задавать пространственную группу симметрии с параметрами ячейки»).
 - `modules/compass/chemistry/crystal_morphology.py` — The shape of a crystal by BFDH: the faces of the planes with the largest spacings — as «BFDH Morphology» of Mercury (CCDC).
 - `modules/compass/chemistry/crystal_motifs.py` — A contact of a given pair of elements searched in a crystal — Cl···Cl, S···O, C···C up to a chosen distance — as a list and on the model (as the contact search of Mercury's «Motif search»).
 - `modules/compass/chemistry/crystal_packing.py` — The packing of a crystal: a block by ranges of the coordinates, the molecules coloured by symmetry.

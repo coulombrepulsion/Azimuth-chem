@@ -1,16 +1,24 @@
-"""«Компас · Кристалл → Файл → Новый кристалл…» (0.330.0): the space group, the cell and the atoms of the asymmetric
-unit (crystal_builder.py) → the crystal in its own tab, as a CIF file opened. show(studio) as the windows of COD and
-OPTIMADE."""
+"""«Компас · Кристалл → Построить → Новый кристалл…» (0.330.0): the space group, the cell and the atoms of the
+asymmetric unit (crystal_builder.py) → the crystal in its own tab, as a CIF file opened. show(studio) as the windows of
+COD and OPTIMADE.
+
+0.375.0 — a molecular crystal (the owner: «создания своего кристалла молекулярного — делать молекулу и задавать
+пространственную группу симметрии с параметрами ячейки»): «Молекула из вкладки…» puts a molecule of Compass into the
+cell as the asymmetric unit (crystal_molecular.py), its centre at «Центр молекулы»; the rows of the table follow the
+cell; the status says Z and the shortest contact between the molecules; «Подобрать ячейку» scales the free lengths
+until the molecules no longer overlap. show(studio, molecule=(title, atoms)) — from «Построить → Молекулярный
+кристалл…» of «Компас · Молекула» (the molecule of the tab shown)."""
 
 from fractions import Fraction
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QComboBox, QCompleter, QDialog, QDoubleSpinBox, QFormLayout, QGridLayout, QHBoxLayout,
                                QHeaderView, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem,
-                               QVBoxLayout)
+                               QVBoxLayout, QWidget)
 
 from azimuth.i18n import tr
 from modules.compass.chemistry import crystal_builder as cb
+from modules.compass.chemistry import crystal_molecular as cm
 
 COLUMNS = ('Элемент', 'x', 'y', 'z', 'Заселённость', 'Позиция')  # «4a»: multiplicity and Wyckoff letter (0.336.0)
 PARAMETERS = ('a', 'b', 'c', 'alpha', 'beta', 'gamma')
@@ -37,10 +45,14 @@ def _symbols():
 
 
 class CrystalBuilder(QDialog):
-    def __init__(self, parent, build):
-        """build(cif_text, name) — the crystal opened (crystal_tool.open_crystal_text)."""
+    def __init__(self, parent, build, molecules=None):
+        """build(cif_text, name) — the crystal opened (crystal_tool.open_crystal_text); molecules() — [(title,
+        [(symbol, x, y, z) Å])] of the tabs of molecules (0.375.0)."""
         super().__init__(parent)
         self.build_crystal = build
+        self.molecules = molecules or (lambda: [])
+        self.molecule = None  # (title, atoms) of a molecular crystal; None — the atoms typed in the table
+        self.packed = None  # crystal_molecular.Packing of the molecular crystal checked last
         self.setWindowTitle(tr('Новый кристалл'))
         self.entry = None
         lay = QVBoxLayout(self)
@@ -96,10 +108,32 @@ class CrystalBuilder(QDialog):
         row = QHBoxLayout()
         self.add_button = QPushButton(tr('Добавить атом'))
         self.remove_button = QPushButton(tr('Удалить атом'))
+        self.molecule_button = QPushButton(tr('Молекула из вкладки…'))
+        self.molecule_button.setToolTip(tr('Молекула Компаса — асимметричная часть молекулярного кристалла'))
+        self.fit_button = QPushButton(tr('Подобрать ячейку'))
+        self.fit_button.setToolTip(tr('Увеличить или уменьшить свободные длины ячейки, пока молекулы не перестанут '
+                                      'перекрываться (контакты ≥ 0,8 суммы ван-дер-ваальсовых радиусов)'))
+        self.fit_button.setEnabled(False)
         row.addWidget(self.add_button)
         row.addWidget(self.remove_button)
         row.addStretch(1)
+        row.addWidget(self.molecule_button)
+        row.addWidget(self.fit_button)
         lay.addLayout(row)
+        self.centre_row = QWidget()
+        centre = QHBoxLayout(self.centre_row)
+        centre.setContentsMargins(0, 0, 0, 0)
+        centre.addWidget(QLabel(tr('Центр молекулы (дробные):')))
+        self.centre = []
+        for value in ('1/4', '1/4', '1/4'):  # a general position of most groups (an inversion centre at 0, 0, 0)
+            field = QLineEdit(value)
+            field.setMaximumWidth(80)
+            field.editingFinished.connect(self.check)
+            self.centre.append(field)
+            centre.addWidget(field)
+        centre.addStretch(1)
+        self.centre_row.setVisible(False)
+        lay.addWidget(self.centre_row)
         self.status = QLabel(' ')
         self.status.setWordWrap(True)
         lay.addWidget(self.status)
@@ -118,6 +152,8 @@ class CrystalBuilder(QDialog):
             spin.valueChanged.connect(lambda *_: self.check())
         self.table.itemChanged.connect(lambda *_: self.check())
         self.add_button.clicked.connect(lambda: self.add_atom('C', '0', '0', '0'))
+        self.molecule_button.clicked.connect(self.choose_molecule)
+        self.fit_button.clicked.connect(self.fit_cell)
         self.remove_button.clicked.connect(self.remove_atom)
         self.close_button.clicked.connect(self.close)
         self.build_button.clicked.connect(self.build)
@@ -128,6 +164,7 @@ class CrystalBuilder(QDialog):
     def use_example(self, name):
         if not name:
             return
+        self.use_molecule(None)
         group, cell, atoms = cb.EXAMPLES[name]
         self.table.blockSignals(True)
         self.table.setRowCount(0)
@@ -177,6 +214,79 @@ class CrystalBuilder(QDialog):
             out.append(cb.Atom(symbol, x, y, z, occupancy=occupancy))
         return out
 
+    # -- a molecular crystal (0.375.0) -----------------------------------------------------------------------------
+    def choose_molecule(self):
+        """The molecule of a tab of «Компас · Молекула» (one asked when there are several)."""
+        from PySide6.QtWidgets import QInputDialog, QMessageBox
+
+        found = [(title, atoms) for title, atoms in self.molecules() if atoms]
+        if not found:
+            QMessageBox.information(self, tr('Новый кристалл'), tr('Нет вкладок с молекулами — постройте или откройте '
+                                                                   'молекулу в «Компас · Молекула».'))
+            return None
+        names = [f'{k + 1}. {title}' for k, (title, _) in enumerate(found)]
+        if len(found) > 1:
+            name, ok = QInputDialog.getItem(self, tr('Молекула из вкладки'), tr('Молекула:'), names, 0, False)
+            if not ok:
+                return None
+            found = [found[names.index(name)]]
+        return self.use_molecule(found[0])
+
+    def use_molecule(self, molecule):
+        """molecule — (title, [(symbol, x, y, z) Å]); None — back to the atoms typed."""
+        self.molecule = molecule
+        self.centre_row.setVisible(molecule is not None)
+        self.fit_button.setEnabled(molecule is not None)
+        for button in (self.add_button, self.remove_button):
+            button.setEnabled(molecule is None)
+        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers if molecule is not None else
+                                   QTableWidget.EditTrigger.AllEditTriggers)
+        if molecule is not None:
+            self.example.blockSignals(True)
+            self.example.setCurrentIndex(0)
+            self.example.blockSignals(False)
+            self.name.setText(molecule[0] or tr('Кристалл'))
+            if not self.group.text().strip() or self.group.text().strip() in [g for g, _, _ in cb.EXAMPLES.values()]:
+                self.group.setText('P 21/c')  # the group of most molecular crystals
+            self.check()
+            if self.packed is None or self.packed.ratio < 0.7:  # the cell of the example is too small: a start fitted
+                self.fit_cell()
+        return molecule
+
+    def centre_point(self):
+        try:
+            return tuple(fraction(field.text()) for field in self.centre)
+        except (ValueError, ZeroDivisionError):
+            raise ValueError(tr('Центр молекулы — числа или дроби (0.25, 1/4).')) from None
+
+    def _molecule_rows(self, cell):
+        """The rows of the table: the molecule in this cell."""
+        atoms = cm.asymmetric_atoms(self.molecule[1], cell, self.centre_point())
+        self.table.blockSignals(True)
+        self.table.setRowCount(0)
+        self.table.blockSignals(False)
+        for atom in atoms:
+            self.add_atom(atom.symbol, f'{atom.x:.5f}', f'{atom.y:.5f}', f'{atom.z:.5f}', check=False)
+        return atoms
+
+    def fit_cell(self):
+        if self.molecule is None or self.entry is None:
+            return None
+        try:
+            fitted = cm.fit_cell(self.entry, self.cell(), self.molecule[1], self.centre_point())
+        except ValueError as exc:
+            self.status.setText(str(exc))
+            return None
+        if fitted is None:
+            self.status.setText(tr('Ячейку подобрать не удалось: молекулы перекрываются при любом размере — сдвиньте '
+                                   'центр молекулы или выберите другую группу.'))
+            return None
+        for key in PARAMETERS:
+            self.spins[key].blockSignals(True)
+            self.spins[key].setValue(getattr(fitted, key))
+            self.spins[key].blockSignals(False)
+        return self.check()
+
     def cell(self):
         v = {key: self.spins[key].value() for key in PARAMETERS}
         return cb.cell(self.entry, v['a'], v['b'], v['c'], v['alpha'], v['beta'], v['gamma'])
@@ -213,7 +323,11 @@ class CrystalBuilder(QDialog):
         if cell is None:
             self.build_button.setEnabled(False)
             return None
+        packed = self.packed = None
         try:
+            if self.molecule is not None:
+                atoms = self._molecule_rows(cell)
+                packed = self.packed = cm.packing(self.entry, cell, atoms)
             made = cb.crystal(self.entry, cell, self.atoms(), self.name.text().strip() or tr('Кристалл'))
             counts = cb.multiplicities(made)
         except ValueError as exc:
@@ -230,8 +344,13 @@ class CrystalBuilder(QDialog):
         for site in made.sites:
             formula[site.symbol] = formula.get(site.symbol, 0) + counts.get(site.label, 0) * site.occupancy
         text = ' '.join(f'{s}{n:g}' if n != 1 else s for s, n in formula.items())
-        self.status.setText(tr('В ячейке: {} ({} атомов), объём {:.2f} Å³.').format(
-            text, sum(counts.values()), cell.volume()))
+        said = tr('В ячейке: {} ({} атомов), объём {:.2f} Å³.').format(text, sum(counts.values()), cell.volume())
+        if packed is not None:  # a molecular crystal: Z and the shortest contact between the molecules
+            said += ' ' + tr('Молекул в ячейке Z = {}; ближайший контакт между молекулами {:.2f} Å ({}…{}).').format(
+                packed.z, packed.shortest, *packed.pair)
+            if packed.ratio < 0.7:
+                said += ' ' + tr('Молекулы перекрываются — «Подобрать ячейку» или сдвиньте центр молекулы.')
+        self.status.setText(said)
         self.build_button.setEnabled(True)
         return made
 
@@ -244,16 +363,37 @@ class CrystalBuilder(QDialog):
         return self.build_crystal(text, name)
 
 
-def show(studio):
-    """The window (one at a time)."""
+def molecule_tabs(studio):
+    """[(title, [(symbol, x, y, z)])] of the tabs of «Компас · Молекула» (the one shown — its structure now)."""
+    out = []
+    shown = studio.document() if hasattr(studio, 'document') else None
+    for document in studio.all_documents() if hasattr(studio, 'all_documents') else []:
+        if getattr(document, 'kind', 'molecule') != 'molecule':
+            continue
+        molecule = studio.molecule if document is shown and getattr(studio, 'compass_mode', 'molecule') == 'molecule' \
+            else document.molecule
+        if molecule is None or not molecule.atoms:
+            continue
+        title = document.title or getattr(molecule, 'title', '') or tr('Молекула')
+        out.append((title, [(a.symbol, a.x, a.y, a.z) for a in molecule.atoms]))
+    return out
+
+
+def show(studio, molecule=None):
+    """The window (one at a time); molecule — (title, atoms) put in at once (a molecular crystal)."""
     old = getattr(studio, '_crystal_builder', None)
     if old is not None and old.isVisible():
         old.raise_()
         old.activateWindow()
+        if molecule is not None:
+            old.use_molecule(molecule)
         return old
-    box = CrystalBuilder(studio, lambda text, name: studio.crystal_tool.open_crystal_text(text, name))
+    box = CrystalBuilder(studio, lambda text, name: studio.crystal_tool.open_crystal_text(text, name),
+                         lambda: molecule_tabs(studio))
     box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
     box.destroyed.connect(lambda *_: setattr(studio, '_crystal_builder', None))
     studio._crystal_builder = box
+    if molecule is not None:
+        box.use_molecule(molecule)
     box.show()
     return box

@@ -795,6 +795,8 @@ TEXT_ICONS = {
     'Отменить очередь — один расчёт этой структуры': 'cancel-queue',
     'Собрать файл заново по настройкам': 'rebuild-input',
     'Собрать из папки…': 'folder',  # GAMESS from the sources of a folder (0.374.2)
+    'Молекула из вкладки…': 'molecule',  # a molecular crystal (0.375.0)
+    'Подобрать ячейку': 'cell-setting',
     # the menus of the sections (Файл, Правка …)
     'Новая молекула': 'file-new',
     'Перечитать файл': 'reread',

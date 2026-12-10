@@ -254,6 +254,41 @@ class HubMenus:
         box.aboutToShow.connect(shown)
         return box
 
+    def _crystal_project_menu(self, menu, own):
+        """«Проект» of «Компас · Кристалл» (0.374.6, the owner: «Мне кажется, что проект должен быть и в молекула и в
+        кристалл»): what a project of crystals does — its list, a crystal added (a CIF opened while a crystal project
+        is shown joins it, ProjectCrystals.crystal_project_to_add), the single and the batch mode of the calculations
+        (crystal_batch), its history; no reaction (a thing of molecules)."""
+        studio = self.studio
+
+        def list_panel(checked):
+            studio.project_menu_button.setChecked(bool(checked))
+            studio.toggle_project_molecules()
+
+        panel = own('Список кристаллов проекта', list_panel, checkable=True)
+        add = own('Добавить кристалл из CIF…', studio.crystal_tool.open_cif)
+        single = own('Одиночный режим', lambda: studio.set_project_batch_mode(False), checkable=True)
+        batch = own('Пакетный режим', lambda: studio.set_project_batch_mode(True), checkable=True)
+        modes = QActionGroup(self)
+        for item in (single, batch):
+            modes.addAction(item)
+        history = own('История и файлы проекта…', studio.show_research_project)
+        box = menu('Проект', panel, add, None, single, batch, None, history)
+
+        def shown():
+            opened = studio.research_path() is not None
+            for item in (single, batch, history):
+                item.setEnabled(opened)
+            for item, value in ((panel, studio.project_menu_button.isChecked()),
+                                (batch, opened and studio.project_batch_mode()),
+                                (single, opened and not studio.project_batch_mode())):
+                item.blockSignals(True)
+                item.setChecked(bool(value))
+                item.blockSignals(False)
+
+        box.aboutToShow.connect(shown)
+        return box
+
     def _help_search(self, box):
         """The field of the search at the top of «Справка» (0.365.0, the owner: «давай все же поиск вернем в Справку»;
         it was there till 0.244.0): a word typed — the items found (hub/menu_search.find) listed under the field in the

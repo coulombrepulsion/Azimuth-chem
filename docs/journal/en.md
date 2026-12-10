@@ -1,5 +1,18 @@
 # What’s new — Quail’s notes
 
+## 0.375.0 — 10 December 2026
+
+### Compass
+
+- ### 0.375.0 — Your own molecular crystal
+
+«Build» now has «Molecular crystal…». The molecule of a tab becomes the basis of a crystal: choose the space group and the cell, and Azimuth places the copies of the molecule by the symmetry operations. Under the table you see how many molecules the cell holds and how close they come to each other. «Fit the cell» widens the cell until the molecules no longer overlap — a good start for a cell optimization in Sextant. «Compass · Crystal» has its own «Build» menu now, and «New crystal…» moved there.
+
+
+- ### 0.375.0 — A project for the crystal
+
+«Compass · Crystal» now has a «Project» menu, as the molecule does. It holds the list of the crystals of the project, adding a crystal from CIF, the single and the batch mode of the calculations (in batch mode Quantum ESPRESSO or CP2K computes all the checked crystals one after another) and the history of the project.
+
 ## 0.374.5 — 10 December 2026
 
 ### Program

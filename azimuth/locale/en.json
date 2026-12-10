@@ -8191,5 +8191,21 @@
   "Собрать из папки…": "Build from folder…",
   "Собрать GAMESS из исходников, скачанных с сайта (около получаса)": "Build GAMESS from the sources downloaded from its site (about half an hour)",
   "Папка с исходниками GAMESS": "Folder with the GAMESS sources",
-  "В этой папке нет исходников GAMESS (comp, lked, rungms, папки source и ddi) — укажите папку, распакованную из архива с сайта.": "This folder has no GAMESS sources (comp, lked, rungms, the folders source and ddi) — choose the folder unpacked from the archive of its site."
+  "В этой папке нет исходников GAMESS (comp, lked, rungms, папки source и ddi) — укажите папку, распакованную из архива с сайта.": "This folder has no GAMESS sources (comp, lked, rungms, the folders source and ddi) — choose the folder unpacked from the archive of its site.",
+  "Список кристаллов проекта": "List of the crystals of the project",
+  "Добавить кристалл из CIF…": "Add a crystal from CIF…",
+  "Молекула из вкладки…": "Molecule from a tab…",
+  "Молекула Компаса — асимметричная часть молекулярного кристалла": "A molecule of Compass as the asymmetric unit of a molecular crystal",
+  "Подобрать ячейку": "Fit the cell",
+  "Увеличить или уменьшить свободные длины ячейки, пока молекулы не перестанут перекрываться (контакты ≥ 0,8 суммы ван-дер-ваальсовых радиусов)": "Scale the free lengths of the cell until the molecules no longer overlap (contacts ≥ 0.8 of the sum of the van der Waals radii)",
+  "Центр молекулы (дробные):": "Centre of the molecule (fractional):",
+  "Нет вкладок с молекулами — постройте или откройте молекулу в «Компас · Молекула».": "No tabs with molecules — build or open a molecule in «Compass · Molecule».",
+  "Молекула из вкладки": "Molecule from a tab",
+  "Молекула:": "Molecule:",
+  "Центр молекулы — числа или дроби (0.25, 1/4).": "The centre of the molecule — numbers or fractions (0.25, 1/4).",
+  "Ячейку подобрать не удалось: молекулы перекрываются при любом размере — сдвиньте центр молекулы или выберите другую группу.": "The cell could not be fitted: the molecules overlap at any size — move the centre of the molecule or choose another group.",
+  "Молекул в ячейке Z = {}; ближайший контакт между молекулами {:.2f} Å ({}…{}).": "Molecules in the cell Z = {}; the shortest contact between the molecules {:.2f} Å ({}…{}).",
+  "Молекулы перекрываются — «Подобрать ячейку» или сдвиньте центр молекулы.": "The molecules overlap — «Fit the cell» or move the centre of the molecule.",
+  "Молекулярный кристалл…": "Molecular crystal…",
+  "Сначала постройте или откройте молекулу.": "Build or open a molecule first."
 }

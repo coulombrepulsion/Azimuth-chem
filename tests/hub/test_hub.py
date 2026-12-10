@@ -780,7 +780,14 @@ def test_section_menus_live_in_the_header(hub, app):
     assert {'Наложить структуру из файла…', 'Сравнить с вкладкой'} <= {to_source(a.text()) for a in hub.studio.compare_menu.actions()}
     assert {'Шаги расчёта', 'Открыть шаги расчёта…', 'Сохранить шаги одним XYZ…'} <= set(compass['Расчёт'])
     crystal = menus('crystal')  # «Компас · Кристалл» — the same page, the crystal menus and tools
-    assert list(crystal) == ['Файл', 'Правка', 'Вид', 'Отображение', 'Кристалл', 'Расчёт', 'Справка']
+    assert list(crystal) == ['Файл', 'Проект', 'Правка', 'Вид', 'Отображение', 'Построить', 'Кристалл', 'Расчёт',
+                             'Справка']
+    # 0.375.0: a crystal is built from «Построить» — from its atoms or from a molecule
+    assert crystal['Построить'] == ['Новый кристалл…', 'Молекулярный кристалл…'] and 'Новый кристалл…' not in crystal['Файл']
+    assert 'Молекулярный кристалл…' in compass['Построить']
+    # 0.374.6: «Проект» of the crystal — its list, a crystal added, the modes, the history; no reaction
+    assert {'Список кристаллов проекта', 'Добавить кристалл из CIF…', 'Одиночный режим', 'Пакетный режим',
+            'История и файлы проекта…'} <= set(crystal['Проект']) and 'ΔG реакции…' not in crystal['Проект']
     assert 'Открыть CIF…' in crystal['Файл']
     # «Кристалл» — the tools of the buttons of the panel; «Расчёт» — the calculation and what it gave
     assert {'Блок ячеек', 'Блок 2 × 2 × 2', 'Вид кристалла', 'Контакты и водородные связи…',

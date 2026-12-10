@@ -122,6 +122,8 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         acts['solvate'],
         acts['unsolvate'],
         more['protons'],
+        None,
+        own('Молекулярный кристалл…', lambda: _molecular_crystal(studio)),  # 0.375.0: this molecule in a cell
     )
     tools_of_calc, menus_of_calc = studio.calc_tool_actions, studio.calc_tool_menus
     view = menu(
@@ -212,6 +214,21 @@ def compass_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     return [(m.title(), m) for m in (files, project, edit, view, display, build, tools, calc, helps)]
 
 
+def _molecular_crystal(studio):
+    """«Построить → Молекулярный кристалл…» of «Компас · Молекула»: the window of a new crystal with this molecule as
+    the asymmetric unit (0.375.0)."""
+    from azimuth.i18n import tr
+    from modules.compass.actions import crystal_builder_window
+
+    molecule = getattr(studio, 'molecule', None)
+    if molecule is None or not molecule.atoms:
+        studio.notify(tr('Сначала постройте или откройте молекулу.'), 6000)
+        return None
+    document = studio.document() if hasattr(studio, 'document') else None
+    title = (getattr(document, 'title', '') or molecule.title or tr('Кристалл'))
+    return crystal_builder_window.show(studio, (title, [(a.symbol, a.x, a.y, a.z) for a in molecule.atoms]))
+
+
 def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu, quit_, print3d_window):
     """The menus of crystal (self is the hub window). «Компас · Кристалл» — what a crystal needs"""
     def crystal_results_panel():  # the runs of the crystal and what they gave, beside the model
@@ -254,7 +271,7 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         'Открыть проект…',
         None,
         own('Открыть CIF…', studio.crystal_tool.open_cif),
-        own('Новый кристалл…', lambda: builder_window().show(studio)),  # group, cell, asymmetric unit (0.330.0)
+        # «Новый кристалл…» — in «Построить» (0.375.0)
         own('Найти кристалл в COD…', lambda: cod_window().show(studio)),  # the open database
         # calculated structures with their energies (OPTIMADE, 0.310.0)
         own('Найти кристалл в Materials Project или OQMD…', lambda: optimade_window().show(studio)),
@@ -565,8 +582,16 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
     calc.aboutToShow.connect(grey_results)
     for box in (charges, bonding, fields):  # opened from a button of the panel without «Расчёт» too
         box.aboutToShow.connect(grey_results)
+    project = self._crystal_project_menu(menu, own)  # 0.374.6: «Проект» in the crystal too, after «Файл»
+    # 0.375.0 (the owner: «Построить и инструменты - можно сделать возможность создания своего кристалла
+    # молекулярного»): a crystal from its group, cell and atoms, or from a molecule of Compass
+    build = menu(
+        'Построить',
+        own('Новый кристалл…', lambda: builder_window().show(studio)),  # group, cell, asymmetric unit (0.330.0)
+        own('Молекулярный кристалл…', lambda: builder_window().show(studio).choose_molecule()),
+    )
     helps = help_menu()
-    return [(m.title(), m) for m in (files, edit, view, display, crystal_menu, calc, helps)]
+    return [(m.title(), m) for m in (files, project, edit, view, display, build, crystal_menu, calc, helps)]
 
 
 def sextant_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu, quit_, print3d_window):

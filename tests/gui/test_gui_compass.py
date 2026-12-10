@@ -2381,6 +2381,42 @@ def test_a_new_crystal_from_its_space_group(window, app):
     box.close()
 
 
+def test_a_molecular_crystal_from_a_molecule(window, app):
+    # 0.375.0, the owner: «создания своего кристалла молекулярного — делать молекулу и задавать пространственную
+    # группу симметрии с параметрами ячейки»: the molecule of the tab as the asymmetric unit of P21/c, the cell fitted
+    # (the cell of the example is too small for it), Z and the shortest contact said, the crystal built
+    from azimuth.core import Atom, Molecule
+    from modules.compass.actions import crystal_builder_window as module
+
+    window.load_molecule(Molecule('вода', (Atom('O', 0.0, 0.0, 0.1173), Atom('H', 0.0, 0.7572, -0.4692),
+                                           Atom('H', 0.0, -0.7572, -0.4692))))
+    tabs = module.molecule_tabs(window)
+    assert tabs and [a[0] for a in tabs[-1][1]] == ['O', 'H', 'H']
+    box = module.show(window, tabs[-1])
+    assert box.group.text() == 'P 21/c' and box.table.rowCount() == 3 and not box.add_button.isEnabled()
+    assert box.centre_row.isVisibleTo(box) and box.packed.z == 4 and box.packed.ratio >= 0.79
+    assert 'Z = 4' in box.status.text() and 'перекрываются' not in box.status.text()
+    for key in ('a', 'b', 'c'):  # too small: said
+        box.spins[key].setValue(2.5)
+    assert 'перекрываются' in box.status.text()
+    box.fit_cell()
+    assert box.packed.ratio >= 0.79
+    box.centre[0].setText('0')
+    box.centre[1].setText('0')
+    box.centre[2].setText('0')
+    box.check()  # on the inversion centre of P21/c: water has none — its copy on it
+    assert 'перекрываются' in box.status.text()
+    box.centre[0].setText('1/4')
+    box.centre[1].setText('1/4')
+    box.centre[2].setText('1/4')
+    box.check()
+    built = box.build()
+    assert built is not None and window.compass_mode == 'crystal'
+    box.example.setCurrentIndex(box.example.findData('Рутил TiO₂'))  # an example: the atoms typed again
+    assert box.molecule is None and box.add_button.isEnabled() and not box.centre_row.isVisibleTo(box)
+    box.close()
+
+
 def test_protonation_at_a_ph(window, app):
     # «Построить → Протоны → Протонировать при pH…»: glycine drawn neutral becomes the zwitterion at 7.4 (no
     # change of charge), the cation at pH 1 (+1); undone as one edit
