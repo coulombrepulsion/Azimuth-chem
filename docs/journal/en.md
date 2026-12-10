@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.374.5 — 10 December 2026
+
+### Program
+
+- ### 0.374.5 — The program over the manual
+
+A click on a link in the manual brings Azimuth to the front, over the book, so the menu it opens is fully visible. The manual closes together with the program.
+
 ## 0.374.4 — 10 December 2026
 
 ### Program

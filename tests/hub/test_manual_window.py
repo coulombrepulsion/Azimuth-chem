@@ -131,3 +131,36 @@ def test_the_about_window_closes_before_the_manual_opens(monkeypatch):
     assert main.manual_window == 'window'
     dialog.close()
     main.close()
+
+
+def test_the_manual_has_no_owner_so_the_program_comes_over_it(monkeypatch):
+    # 0.374.5, the owner: «при нажатии именно из мануала чтобы азимут открывался поверх мануала. Иначе меню появляются,
+    # но поверх руководства» — the window of the manual is no child of the main window (a child stays over it); the
+    # main window keeps it and follows its links
+    from PySide6.QtWidgets import QApplication, QWidget
+
+    from hub import about
+
+    QApplication.instance() or QApplication([])
+    if about.manual_pdf('ru') is None:
+        pytest.skip('no PDF of the manual')
+    made = []
+
+    class Window:
+        def __init__(self, parent, path, follow, title=''):
+            made.append((parent, follow))
+
+        def show_when_ready(self):
+            return self
+
+    class Main(QWidget):
+        def open_link(self, address):
+            return address
+
+    monkeypatch.setattr(manual_window, 'available', lambda: True)
+    monkeypatch.setattr(manual_window, 'ManualWindow', Window)
+    main = Main()
+    child = QWidget(main)
+    window = about.open_manual(child, 'ru')
+    assert made[0][0] is None and made[0][1] == main.open_link and main.manual_window is window
+    main.close()

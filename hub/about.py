@@ -499,7 +499,13 @@ def open_manual(parent, language):
             while owner is not None and not hasattr(owner, 'open_link'):
                 owner = owner.parent()
             follow = owner.open_link if owner is not None else (lambda address: None)
-            window = manual_window.ManualWindow(parent, path, follow, PROGRAM[language]['manual'])
+            # 0.374.5, the owner: «при нажатии именно из мануала чтобы азимут открывался поверх мануала. Иначе меню
+            # появляются, но поверх руководства» — a window with an owner stays over it on macOS (and polish lifts it):
+            # the manual has no owner, the main window keeps it alive and closes it with itself
+            window = manual_window.ManualWindow(None if owner is not None else parent, path, follow,
+                                                PROGRAM[language]['manual'])
+            if owner is not None:
+                owner.manual_window = window
             return window.show_when_ready()  # not shown before the book is there: the windows under it blinked
         if QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
             return None

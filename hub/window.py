@@ -649,5 +649,11 @@ class HubWindow(HubMenus, QMainWindow):
         if not decision.isAccepted():
             event.ignore()
             return
+        manual = getattr(self, 'manual_window', None)  # the manual has no owner (0.374.5): it closes with the program
+        if manual is not None and hasattr(manual, 'close'):
+            try:
+                manual.close()
+            except RuntimeError:
+                pass
         event.accept()
 
