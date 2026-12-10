@@ -86,7 +86,11 @@ class SettingsDialog(QDialog):
 
         self.tabs = QTabWidget()
         self.tabs.setObjectName('settingsTabs')
-        self.tabs.setDocumentMode(True)
+        # 0.375.2 (the owner: «что за черные полосы над вкладками? и почему картинка вкладки пропадает, если вкладку
+        # выбрать»): no document mode — on macOS it drew dark marks between the tabs over the styled ones; the glyph
+        # of the tab chosen white on its blue (icons.icon on=); the tabs a little narrower, all five in the width
+        self.tabs.setDocumentMode(False)
+        self.tabs.setStyleSheet('QTabBar::tab {padding: 8px 13px;}')
         self.tab_of = {}
         bodies = []
         for ident, title, glyph, sections in TABS:
@@ -104,7 +108,7 @@ class SettingsDialog(QDialog):
             column.addStretch(1)
             scroll.setWidget(body)
             scroll.setProperty('settingsTab', ident)
-            self.tabs.addTab(scroll, icon(glyph), tr(title))
+            self.tabs.addTab(scroll, icon(glyph, on='#ffffff'), tr(title))
             bodies.append(body)
         outer.addWidget(self.tabs, 1)
         # the wheel over a list

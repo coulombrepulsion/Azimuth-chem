@@ -1213,6 +1213,20 @@ def test_settings_of_the_panel(hub):
     hub.settings_button.click()
     dialog = hub.studio.settings_dialog
     assert dialog.isVisible() and dialog.hub is hub and dialog.language.isEnabled()
+    # 0.375.2, the owner: «что за черные полосы над вкладками? и почему картинка вкладки пропадает, если вкладку
+    # выбрать» — no document mode (its dark marks on macOS); the glyph of the tab chosen white on its blue
+    from PySide6.QtCore import QSize
+    from PySide6.QtGui import QColor, QIcon
+
+    assert not dialog.tabs.documentMode()
+    chosen = dialog.tabs.tabIcon(0).pixmap(QSize(24, 24), QIcon.Mode.Normal, QIcon.State.On).toImage()
+    plain = dialog.tabs.tabIcon(0).pixmap(QSize(24, 24), QIcon.Mode.Normal, QIcon.State.Off).toImage()
+
+    def whitest(image):
+        return max(QColor(image.pixelColor(x, y)).lightness() for x in range(image.width()) for y in range(image.height())
+                   if image.pixelColor(x, y).alpha() > 200)
+
+    assert whitest(chosen) > 240 and whitest(plain) < 200
     dialog.language.setCurrentIndex(dialog.language.findData('en'))
     assert hub.language == 'en' and hub.preferences.value('hub_language') == 'en'
     assert hub.settings_button.toolTip() == 'Settings'

@@ -125,14 +125,15 @@ GLYPHS.update({k: v for k, v in BUTTON_GLYPHS.items() if k not in GLYPHS})
 
 
 class GlyphEngine(QIconEngine):
-    def __init__(self, name, color=None, spark=False):
+    def __init__(self, name, color=None, spark=False, on=None):
         super().__init__()
         self.name = name
         self.color = color  # a fixed colour (white on the blue «primary» buttons)
         self.spark = spark  # a small gold star at the top right (the icon beside a heading, 0.249.4)
+        self.on = on  # the colour of the state On (a tab chosen: white on its blue, 0.375.2)
 
     def clone(self):
-        return GlyphEngine(self.name, self.color, self.spark)
+        return GlyphEngine(self.name, self.color, self.spark, self.on)
 
     def pixmap(self, size, mode, state):
         pixmap = QPixmap(size)
@@ -181,6 +182,8 @@ class GlyphEngine(QIconEngine):
         )
         if self.color:  # the blue button keeps its white glyph; greyed with the button
             color = '#95a4ae' if mode == QIcon.Mode.Disabled else self.color
+        if self.on and state == QIcon.State.On and mode != QIcon.Mode.Disabled:
+            color = self.on
         glyph = GLYPHS.get(self.name, '')
         if self.name.startswith('rotate-'):
             _, axis, direction = self.name.split('-')
@@ -219,10 +222,12 @@ class GlyphEngine(QIconEngine):
 SPARK = {'light': '#c99a3a', 'dark': '#e2bf78'}  # the gold of the stars of the pictures of the program
 
 
-def icon(name, color=None, spark=False):
+def icon(name, color=None, spark=False, on=None):
     """spark — the icon of a heading: the glyph a little smaller, a gold four-pointed star at its top right (the gold
-    of the headings moved from the line under them into their icons, 0.249.4)."""
-    return QIcon(GlyphEngine(name, color, spark))
+    of the headings moved from the line under them into their icons, 0.249.4). on — the colour of the state On: a tab
+    chosen is drawn with it (QTabBar asks the icon On for the tab chosen; the accent blue of a checked button vanished
+    on the blue of the tab, 0.375.2)."""
+    return QIcon(GlyphEngine(name, color, spark, on))
 
 
 def iconify(button, name, title):

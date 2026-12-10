@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.375.2 — 10 December 2026
+
+### Program
+
+- ### 0.375.2 — The tabs of «Settings»
+
+The tabs of the «Settings» window no longer have dark marks above them, and the icon of the chosen tab no longer vanishes — it is white on blue. The tabs are a little narrower and all fit at once.
+
 ## 0.375.1 — 10 December 2026
 
 ### Compass
