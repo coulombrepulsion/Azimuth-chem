@@ -500,8 +500,7 @@ def open_manual(parent, language):
                 owner = owner.parent()
             follow = owner.open_link if owner is not None else (lambda address: None)
             window = manual_window.ManualWindow(parent, path, follow, PROGRAM[language]['manual'])
-            window.show()
-            return window
+            return window.show_when_ready()  # not shown before the book is there: the windows under it blinked
         if QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
             return None
     dialog = ManualDialog(parent, language)

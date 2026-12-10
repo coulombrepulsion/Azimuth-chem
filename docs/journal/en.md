@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.374.3 — 10 December 2026
+
+### Program
+
+- ### 0.374.3 — The manual opens calmly
+
+Opening the manual no longer makes the «About» window blink: the manual window appears once the book has loaded.
+
 ## 0.374.2 — 10 December 2026
 
 ### Sextant

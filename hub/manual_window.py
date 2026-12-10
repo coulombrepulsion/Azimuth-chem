@@ -14,7 +14,9 @@
     window (createWindow) gets a page of its own that routes the first address it is asked for the same way.
     route(url, follow, external) — that decision without Qt WebEngine (the tests).
 §4 SPECIFICATION available() -> bool; route(url_text, follow, external) -> 'program' | 'browser' | 'here';
-    ManualWindow(parent, path, follow, language) — .view; open_outside() — the PDF in the reader of the system.
+    ManualWindow(parent, path, follow, language) — .view; show_when_ready(wait_ms) — shown when the book is loaded (a
+    window shown before its WebEngine widget exists is recreated by Qt: the windows under it blinked);
+    open_outside() — the PDF in the reader of the system.
 §7 TESTS tests/hub/test_manual_window.py (route; the window with WebEngine where it is installed).
 """
 
@@ -97,6 +99,27 @@ class ManualWindow(QDialog):
         outside.clicked.connect(self.open_outside)
         row.addWidget(outside)
         layout.addLayout(row)
+
+    def show_when_ready(self, wait_ms=4000):
+        """Shown once the book is loaded (0.374.3, the owner: «при нажатии на руководство окно информации о программе
+        закрывается и открывается»): the page of WebEngine makes its widget of drawing on loading; added to a window
+        already shown it makes Qt recreate that window (another kind of surface), and on macOS the window over which
+        it stands (О программе) blinks. Shown at the latest after wait_ms (a book that never loads still shows)."""
+        from PySide6.QtCore import QTimer
+
+        def show(*_):
+            if not self.isVisible() and not getattr(self, '_closed', False):
+                self.show()
+                self.raise_()
+                self.activateWindow()
+
+        self.view.loadFinished.connect(show)
+        QTimer.singleShot(wait_ms, show)
+        return self
+
+    def closeEvent(self, event):
+        self._closed = True
+        super().closeEvent(event)
 
     def open_outside(self):
         return QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.path)))
