@@ -28,3 +28,37 @@ def test_both():
     assert rules[0][0] == '*[azimuthDark="true"] QWidget, QWidget[azimuthDark="true"]'
     assert rules[1][0] == '*[azimuthDark="true"] QPushButton:hover, QPushButton[azimuthDark="true"]:hover'
     assert rules[4][0] == '*[azimuthDark="true"] QFrame#a QTableWidget, *[azimuthDark="true"] QMenu, QMenu[azimuthDark="true"]'
+
+
+def test_the_hidden_widgets_wait_and_get_their_look(monkeypatch):
+    # 0.375.3, the owner: «Смена темы немного подлагивает» — with defer only the widgets shown are repolished at once;
+    # the hidden ones wait and get their look at flush (or after the wipe), and so do the tasks given to later()
+    import os
+
+    os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+    from PySide6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
+
+    app = QApplication.instance() or QApplication([])
+    window = QWidget()
+    lay = QVBoxLayout(window)
+    shown, hidden = QLabel('shown'), QLabel('hidden')
+    lay.addWidget(shown)
+    lay.addWidget(hidden)
+    hidden.hide()
+    window.show()
+    polished = []
+    monkeypatch.setattr(ts, '_repolish', lambda widgets: polished.extend(widgets))
+    monkeypatch.setattr(ts, '_later', lambda: None)  # no timer in the test: flush does the rest
+    ts._PENDING.clear()
+    done = []
+    try:
+        assert ts.mark(app, True, defer=True) >= 1
+        assert shown in polished and hidden not in polished and hidden in ts._PENDING
+        ts.later(lambda: done.append(1))
+        assert done == []
+        ts.flush()
+        assert hidden in polished and ts.pending() == 0 and done == [1]
+    finally:
+        ts._PENDING.clear()
+        ts.mark(app, False)
+        window.close()

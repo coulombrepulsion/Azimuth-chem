@@ -20,7 +20,8 @@
 §3 APPLICATIONS
     azimuth/app.py Studio._apply_theme.
 §4 SPECIFICATION
-    PROPERTY; both(light, dark) -> str; mark(app, dark) -> number of windows changed; watch(app) (once).
+    PROPERTY; both(light, dark) -> str; mark(app, dark, defer=False) -> number of windows changed; flush();
+    pending() -> int; watch(app) (once).
 §7 TESTS
     tests/core/test_theme_sheet.py; the GUI tests of the theme.
 §8' ROBUSTNESS / ERRORS
@@ -29,6 +30,10 @@
 
 PROPERTY = 'azimuthDark'
 _STATE = {'dark': None, 'watched': False}
+_PENDING = []  # the hidden widgets whose new look waits (mark(defer=True), 0.375.3)
+_TASKS = []  # other work of a change of theme for hidden widgets (later(fn)): done with them
+CHUNK = 200  # widgets repolished at one turn of the event loop
+LATER_MS = 1050  # the first turn: after the wipe of the theme (hub/theme_wipe.WIPE_MS 950), whose frames it would cut
 
 
 def rules(text):
@@ -95,10 +100,14 @@ def _repolish(widgets):
             pass
 
 
-def mark(app, dark):
+def mark(app, dark, defer=False):
     """The property on every window (top-level widget) whose value differs, and off on every widget that is no longer a
     window: the window of the sections is made on its own and then put into the hub (HubWindow) — marked dark at its
-    start, it kept the mark inside the hub, and its pages stayed dark in the light theme."""
+    start, it kept the mark inside the hub, and its pages stayed dark in the light theme. defer (0.375.3, the owner:
+    «Смена темы немного подлагивает»): only the widgets shown now are repolished at once (≈ a third of the ≈3200 —
+    the whole took ≈0.7 s before the wipe could start); the hidden ones (the other sections, the windows not shown)
+    wait in _PENDING and are repolished CHUNK at a time after LATER_MS, or at once by flush() — a section or a window
+    shown before that (hub show_section, watch)."""
     from PySide6.QtWidgets import QWidget
 
     _STATE['dark'] = bool(dark)
@@ -117,8 +126,69 @@ def mark(app, dark):
         for top in tops:
             widgets.append(top)
             widgets.extend(top.findChildren(QWidget))
+        if defer:
+            shown = []
+            for w in widgets:
+                try:
+                    (shown if w.isVisible() else _PENDING).append(w)
+                except RuntimeError:
+                    pass
+            widgets = shown
+            _later()
+        else:
+            flush()
         _repolish(widgets)
     return len(changed)
+
+
+def later(task):
+    """task() done with the hidden widgets (after the wipe, or at flush) — the combo boxes not shown (app_theme)."""
+    _TASKS.append(task)
+    _later()
+
+
+def _tasks():
+    while _TASKS:
+        task = _TASKS.pop(0)
+        try:
+            task()
+        except RuntimeError:  # a widget deleted meanwhile
+            pass
+
+
+def _later():
+    from PySide6.QtCore import QTimer
+
+    if (_PENDING or _TASKS) and not _STATE.get('draining'):
+        _STATE['draining'] = True
+        QTimer.singleShot(LATER_MS, _drain)
+
+
+def _drain():
+    from PySide6.QtCore import QTimer
+
+    part = _PENDING[:CHUNK]
+    del _PENDING[:CHUNK]
+    _repolish(part)
+    if _PENDING:
+        QTimer.singleShot(0, _drain)
+    else:
+        _tasks()
+        _STATE['draining'] = False
+
+
+def flush():
+    """Every widget still waiting repolished now (before a hidden section or window is shown)."""
+    if _PENDING:
+        part = list(dict.fromkeys(_PENDING))
+        _PENDING.clear()
+        _repolish(part)
+    _tasks()
+    return None
+
+
+def pending():
+    return len(_PENDING)
 
 
 def watch(app):
@@ -133,6 +203,7 @@ def watch(app):
 
             instance = QApplication.instance()
             if instance is not None:
+                flush()  # a window shown: nothing of it waits
                 mark(instance, _STATE['dark'])
 
     app.focusWindowChanged.connect(follow)

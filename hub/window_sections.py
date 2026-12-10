@@ -24,6 +24,9 @@ HISTORY_LIMIT = 60
 def show_section(self, ident, animate=True):
     if ident not in self.sections and ident != HOME:
         raise ValueError(f'Unknown section {ident!r}')
+    from azimuth import theme_sheet
+
+    theme_sheet.flush()  # a section hidden at a change of theme gets its look before it is shown (0.375.3)
     if ident == self.current:
         if ident in self.buttons:
             self._mark_buttons(ident)

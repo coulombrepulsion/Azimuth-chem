@@ -183,7 +183,10 @@ def _apply_theme(self):
     sheet = theme_style_sheet()
     if application.styleSheet() != sheet:
         application.setStyleSheet(sheet)
-    theme_sheet.mark(application, dark)
+    # 0.375.3: on a screen the hidden widgets get their look a little later (theme_sheet.mark defer); offscreen (the
+    # tests) all at once
+    shown = QApplication.platformName() not in ('offscreen', 'minimal')
+    theme_sheet.mark(application, dark, defer=shown)
     theme_sheet.watch(application)
     # the same style sheet was also set on this window — every widget was styled twice; the one of the
     # application covers it
@@ -195,7 +198,12 @@ def _apply_theme(self):
     # CUBE, the crystal, the reaction diagram…) — style_combo when a combo box is first polished (ComboTheme)
     self._combo_theme = (palette, dark, background, foreground, border)
     self.install_combo_theme()
-    for combo in self.findChildren(QComboBox):
+    combos = self.findChildren(QComboBox)
+    if shown:  # 0.375.3: the hidden ones with the other hidden widgets, after the wipe (theme_sheet.later)
+        hidden = [c for c in combos if not c.isVisible()]
+        combos = [c for c in combos if c.isVisible()]
+        theme_sheet.later(lambda: [self.style_combo(c) for c in hidden])
+    for combo in combos:
         self.style_combo(combo)
     for table in self.findChildren(QTableWidget):
         table.setPalette(palette)

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.375.3 — 10 December 2026
+
+### Program
+
+- ### 0.375.3 — The theme changes faster
+
+Changing the theme no longer stutters: what is on screen is restyled first, and the hidden sections and windows follow right after the animation. The pause before the animation is about five times shorter.
+
 ## 0.375.2 — 10 December 2026
 
 ### Program
