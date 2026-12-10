@@ -6,6 +6,8 @@ a crystal project and its document has no key «crystal» (it is written as befo
 
 from pathlib import Path
 
+import pytest
+
 from azimuth import crystal_projects, projects
 
 CIF = Path(__file__).resolve().parents[2] / 'examples' / '10-crystals' / 'benzoic_acid.cif'
@@ -83,3 +85,32 @@ def test_the_batch_of_crystals(tmp_path):
     crystal_projects.set_result(path, 'CRYSTAL17 · PBE0', -1.0, second, pressure=3.5)
     assert crystal_projects.pressure(crystal_projects.info(path, second)) == 3.5
     assert crystal_projects.pressure(crystal_projects.info(path, 'crystal')) is None  # the first: none
+
+
+def test_crystals_removed_from_the_list_and_brought_back(tmp_path):
+    # 0.375.1: the files stay; the first removed — the next takes its place; the last crystal stays; restore puts back
+    text = CIF.read_text(encoding='utf-8')
+    other = (CIF.parent / 'CsCl.cif').read_text(encoding='utf-8')
+    path = crystal_projects.create(tmp_path, 'benzoic_acid', text)
+    crystal_projects.record_run(path, {'folder': 'calculations/first'})
+    second = crystal_projects.add(path, other, 'CsCl')
+    crystal_projects.record_run(path, {'folder': 'calculations/cscl'})
+    third = crystal_projects.add(path, other, 'CsCl-2')
+    crystal_projects.set_in_batch(path, third, False)
+    crystal_projects.set_active(path, crystal_projects.FIRST)
+    assert crystal_projects.remove(path, [crystal_projects.FIRST]) == [crystal_projects.FIRST]
+    left = crystal_projects.crystals(path)
+    assert [c['title'] for c in left] == ['CsCl', 'CsCl-2'] and left[0]['id'] == crystal_projects.FIRST
+    assert left[0]['runs'] == [{'folder': 'calculations/cscl'}] and crystal_projects.cif_text(path) == other
+    assert crystal_projects.active(path) == crystal_projects.FIRST and (path.parent / 'crystal.cif').is_file()
+    assert crystal_projects.batch_ids(path) == [crystal_projects.FIRST]  # CsCl-2 stays out of the batch
+    assert crystal_projects.remove(path, ['nothing']) == []
+    with pytest.raises(ValueError):
+        crystal_projects.remove(path, [c['id'] for c in left])  # never the last one
+    assert [r['title'] for r in crystal_projects.removed(path)] == ['benzoic_acid']
+    back = crystal_projects.restore(path)
+    found = crystal_projects.crystals(path)
+    assert [c['title'] for c in found] == ['CsCl', 'CsCl-2', 'benzoic_acid'] and back == [found[2]['id']]
+    assert found[2]['runs'] == [{'folder': 'calculations/first'}] and found[2]['cif'] == 'crystal.cif'
+    assert crystal_projects.cif_text(path, back[0]) == text and crystal_projects.removed(path) == []
+    assert second == back[0]  # the id «2» was freed when CsCl took the place of the first

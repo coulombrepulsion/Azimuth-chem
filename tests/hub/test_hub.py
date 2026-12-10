@@ -787,7 +787,8 @@ def test_section_menus_live_in_the_header(hub, app):
     assert 'Молекулярный кристалл…' in compass['Построить']
     # 0.374.6: «Проект» of the crystal — its list, a crystal added, the modes, the history; no reaction
     assert {'Список кристаллов проекта', 'Добавить кристалл из CIF…', 'Одиночный режим', 'Пакетный режим',
-            'История и файлы проекта…'} <= set(crystal['Проект']) and 'ΔG реакции…' not in crystal['Проект']
+            'История и файлы проекта…', 'Удалить из проекта…', 'Вернуть удалённые'} <= set(crystal['Проект'])
+    assert 'ΔG реакции…' not in crystal['Проект'] and 'Скрипты Python' in crystal['Кристалл']  # 0.375.1
     assert 'Открыть CIF…' in crystal['Файл']
     # «Кристалл» — the tools of the buttons of the panel; «Расчёт» — the calculation and what it gave
     assert {'Блок ячеек', 'Блок 2 × 2 × 2', 'Вид кристалла', 'Контакты и водородные связи…',

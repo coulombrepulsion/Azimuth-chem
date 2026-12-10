@@ -12,7 +12,9 @@
     the user, like a macro of Chemcraft, with the modules of the program at hand (from azimuth.core import Atom,
     Molecule). azimuth is a Context: molecule (the structure of the tab, azimuth.core.Molecule), selected (the indices
     of the atoms selected on the model), show(molecule) — the structure into the tab (one step of «Правка →
-    Отменить»), message(text), open(path) — a file opened as by «Файл → Открыть», folder. What run returns: a text — said
+    Отменить»), message(text), open(path) — a file opened as by «Файл → Открыть», folder; in «Компас · Кристалл»
+    (0.375.1, «Кристалл → Скрипты Python») crystal — the crystal of the tab (crystal.Crystal: cell, sites, operations)
+    and show_crystal(crystal or CIF text, name) — a crystal opened in a tab (show(molecule) refuses there). What run returns: a text — said
     in the message; a Molecule — shown. An exception of the script is said with the last lines of its traceback; the
     structure stays as it was unless the script showed one before it failed.
 §4 SPECIFICATION
@@ -69,12 +71,33 @@ class Context:
         viewer = self._window.viewer
         return tuple(sorted(getattr(viewer, 'selected', ()) or ()))
 
+    def _in_crystal(self):
+        return self._window.has('compass_mode') and getattr(self._window, 'compass_mode', 'molecule') == 'crystal'
+
+    @property
+    def crystal(self):
+        """The crystal of the tab of «Компас · Кристалл» (modules.compass.chemistry.crystal.Crystal: cell, sites,
+        operations, space_group), or None in «Компас · Молекула» (0.375.1)."""
+        held = getattr(self._window, 'crystal', None) if self._in_crystal() and self._window.has('crystal') else None
+        return held[0] if held else None  # the window keeps (crystal, block, faces …)
+
     def show(self, molecule):
         from azimuth.core import Molecule
 
         if not isinstance(molecule, Molecule):
             raise TypeError(tr('show() ждёт azimuth.core.Molecule'))
+        if self._in_crystal():
+            raise ValueError(tr('В «Компас · Кристалл» скрипт показывает кристалл: azimuth.show_crystal(…).'))
         self._window.load_molecule(molecule)
+
+    def show_crystal(self, crystal, name=None):
+        """A crystal opened in a tab of its own, as a CIF file (0.375.1): the text of a CIF or a Crystal."""
+        if not isinstance(crystal, str):
+            from modules.compass.chemistry import crystal_export
+
+            name = name or getattr(crystal, 'title', '') or tr('Кристалл')
+            crystal = crystal_export.block_cif(crystal, (1, 1, 1))
+        self._window.crystal_tool.open_crystal_text(crystal, name or tr('Кристалл'))
 
     def message(self, text):
         self.messages.append(str(text))
@@ -88,7 +111,8 @@ class ScriptTool:
     """A part of the window of its own: it reaches the window only through the names of PORT
     (azimuth/window_port.WindowPort)."""
 
-    PORT = ('error', 'load_molecule', 'molecule', 'notify', 'opening_tool', 'viewer')
+    PORT = ('error', 'load_molecule', 'molecule', 'notify', 'opening_tool', 'viewer', 'crystal', 'crystal_tool',
+            'compass_mode')
 
     def __init__(self, window):
         from azimuth.window_port import WindowPort

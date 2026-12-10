@@ -483,6 +483,8 @@ def crystal_menus(self, studio, menu, own, help_menu, picture_menu, compare_menu
         None,
         own('Порошковая дифрактограмма…', tool.show_powder),
         # «Выделенные молекулы — в новую вкладку…» is in «Правка», «Сохранить кристалл в CIF…» in «Файл»
+        None,
+        studio.script_tool.menu(),  # 0.375.1: the user's scripts in Python with the crystal (azimuth.crystal)
     )
     properties = studio.property_tool
 

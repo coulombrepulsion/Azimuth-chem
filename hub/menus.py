@@ -273,12 +273,16 @@ class HubMenus:
         for item in (single, batch):
             modes.addAction(item)
         history = own('История и файлы проекта…', studio.show_research_project)
-        box = menu('Проект', panel, add, None, single, batch, None, history)
+        remove = own('Удалить из проекта…', lambda: studio.remove_project_crystals())  # 0.375.1, the files kept
+        back = own('Вернуть удалённые', lambda: studio.restore_project_crystals())
+        box = menu('Проект', panel, add, remove, back, None, single, batch, None, history)
 
         def shown():
             opened = studio.research_path() is not None
-            for item in (single, batch, history):
+            for item in (single, batch, history, remove):
                 item.setEnabled(opened)
+            kept = getattr(studio, '_project_removed', None)
+            back.setEnabled(opened and kept is not None and kept[0] == studio.research_path())
             for item, value in ((panel, studio.project_menu_button.isChecked()),
                                 (batch, opened and studio.project_batch_mode()),
                                 (single, opened and not studio.project_batch_mode())):

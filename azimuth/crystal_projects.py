@@ -18,11 +18,15 @@
     KEY = 'crystal'; CIF = 'crystal.cif'; create(root, name, cif_text) -> path of project.qcc; is_crystal(path) -> bool;
     info(path) -> dict; cif_text(path) -> str; title(path) -> str; record_run(path, run) — run: dict (folder,
     task, time, energy …) appended to the runs of the active crystal. Crystals(path) -> [info of each,
-    'id' in it]; add(path, cif_text, name) -> id (the crystal added becomes the active one); set_active(path, id).
+    'id' in it]; add(path, cif_text, name) -> id (the crystal added becomes the active one); set_active(path, id);
+    remove(path, ids) -> ids removed (0.375.1: the files kept, the last crystal never); removed(path) -> [records];
+    restore(path, count=None) -> ids.
 §7 TESTS
     tests/core/test_crystal_projects.py; tests/gui/test_gui_files.py::test_a_crystal_is_a_project."""
 
 from pathlib import Path
+
+from azimuth.i18n import tr
 
 KEY = 'crystal'
 CIF = 'crystal.cif'
@@ -229,6 +233,73 @@ def cells(path, info):
     last = runs[-1] if runs else {}
     return (method, energy, '' if atoms is None else str(atoms), '', str(len(runs)) if runs else '',
             str(last.get('task') or '') if last else '')
+
+
+def remove(path, idents):
+    """The crystals idents out of the list of the project (0.375.1): their files and calculations stay in its folder,
+    their records go to KEY['removed'] for restore(). The first crystal removed — the next one takes its place (its
+    id becomes FIRST). The last crystal of a project is never removed (ValueError). The active crystal removed — the
+    first one left is active. Returns the ids removed."""
+    from azimuth import projects
+
+    idents = [str(i) for i in idents]
+    with projects.edit(_manifest(path)) as project:
+        entry = project.data.setdefault(KEY, {})
+        everything = _all(entry)
+        gone = [(ident, dict(own)) for ident, own in everything if ident in idents]
+        left = [(ident, dict(own)) for ident, own in everything if ident not in idents]
+        if not gone:
+            return []
+        if not left:
+            raise ValueError(tr('Последний кристалл проекта не удаляется — закройте вкладку проекта.'))
+        renamed = {}
+        if left[0][0] != FIRST:  # the next one in the place of the first
+            renamed[left[0][0]] = FIRST
+        for key in _OWN:
+            entry.pop(key, None)
+        first = left[0][1]
+        entry.update({k: first[k] for k in _OWN if k in first})
+        entry['more'] = [dict({k: own[k] for k in _OWN if k in own}, id=ident) for ident, own in left[1:]]
+        active_ = str(entry.get('active') or FIRST)
+        active_ = renamed.get(active_, active_)
+        entry['active'] = FIRST if active_ in idents or active_ not in {renamed.get(i, i) for i, _ in left} \
+            else active_
+        excluded = [renamed.get(i, i) for i in entry.get('batch_excluded') or [] if i not in idents]
+        entry['batch_excluded'] = excluded
+        kept = entry.setdefault('removed', [])
+        for ident, own in gone:
+            kept.append(dict({k: own[k] for k in _OWN if k in own}, id=ident))
+    return [ident for ident, _ in gone]
+
+
+def removed(path):
+    """The records of the crystals removed from the list (remove), the last removed last."""
+    return list((_data(path).get(KEY) or {}).get('removed') or [])
+
+
+def restore(path, count=None):
+    """The last count crystals removed (all when None) back in the list, after the others; an id taken meanwhile
+    is replaced by a new number. Returns their ids."""
+    from azimuth import projects
+
+    with projects.edit(_manifest(path)) as project:
+        entry = project.data.setdefault(KEY, {})
+        kept = list(entry.get('removed') or [])
+        back = kept if count is None else kept[len(kept) - count:]
+        entry['removed'] = kept[:len(kept) - len(back)]
+        taken = {ident for ident, _ in _all(entry)}
+        out = []
+        for own in back:
+            ident = str(own.get('id') or '')
+            if not ident or ident == FIRST or ident in taken:
+                n = 2
+                while str(n) in taken:
+                    n += 1
+                ident = str(n)
+            taken.add(ident)
+            entry.setdefault('more', []).append(dict({k: own[k] for k in _OWN if k in own}, id=ident))
+            out.append(ident)
+    return out
 
 
 def set_active(path, ident):

@@ -8207,5 +8207,11 @@
   "Молекул в ячейке Z = {}; ближайший контакт между молекулами {:.2f} Å ({}…{}).": "Molecules in the cell Z = {}; the shortest contact between the molecules {:.2f} Å ({}…{}).",
   "Молекулы перекрываются — «Подобрать ячейку» или сдвиньте центр молекулы.": "The molecules overlap — «Fit the cell» or move the centre of the molecule.",
   "Молекулярный кристалл…": "Molecular crystal…",
-  "Сначала постройте или откройте молекулу.": "Build or open a molecule first."
+  "Сначала постройте или откройте молекулу.": "Build or open a molecule first.",
+  "Последний кристалл проекта не удаляется — закройте вкладку проекта.": "The last crystal of a project is not removed — close the tab of the project.",
+  "Убрать из проекта: {}?": "Remove from the project: {}?",
+  "Файлы кристаллов и их расчёты останутся в папке проекта; «Вернуть удалённые» вернёт их в список.": "The files of the crystals and their calculations stay in the folder of the project; «Restore removed» puts them back in the list.",
+  "Убрано из проекта: {}. Файлы остались в папке проекта.": "Removed from the project: {}. The files stay in the folder of the project.",
+  "Кристаллы возвращены в проект: {}.": "Crystals put back in the project: {}.",
+  "В «Компас · Кристалл» скрипт показывает кристалл: azimuth.show_crystal(…).": "In «Compass · Crystal» a script shows a crystal: azimuth.show_crystal(…)."
 }

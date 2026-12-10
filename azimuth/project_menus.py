@@ -59,6 +59,10 @@ def project_molecules_menu(self, point):
         table.selectRow(row)
     menu = rounded(QMenu(table))  # rounded corners
     ids = self.chosen_project_rows()
+    from azimuth import crystal_projects
+
+    if crystal_projects.is_crystal(self.research_path()):  # the list of a crystal project (0.375.1)
+        return _crystals_menu(self, menu, table, point, ids)
     # the folder of the calculation of the molecule under the mouse (or the one chosen)
     from PySide6.QtCore import Qt
 
@@ -97,6 +101,21 @@ def project_molecules_menu(self, point):
     if kept is not None and kept[0] == self.research_path():
         back = menu.addAction(tr('Вернуть удалённые ({})').format(len(kept[1])))
         back.triggered.connect(lambda *_: self.restore_project_molecules())
+    menu.exec(table.viewport().mapToGlobal(point))
+    return menu
+
+
+def _crystals_menu(self, menu, table, point, ids):
+    """The menu of the list of a crystal project: the crystals removed from the list and brought back."""
+    crystals = self.crystal_idents(ids)
+    remove = menu.addAction(tr('Удалить из проекта…') if len(crystals) < 2 else
+                            tr('Удалить из проекта ({})…').format(len(crystals)))
+    remove.setEnabled(bool(crystals))
+    remove.triggered.connect(lambda *_: self.remove_project_crystals(ids))
+    kept = self._project_removed
+    if kept is not None and kept[0] == self.research_path():
+        back = menu.addAction(tr('Вернуть удалённые ({})').format(len(kept[1])))
+        back.triggered.connect(lambda *_: self.restore_project_crystals())
     menu.exec(table.viewport().mapToGlobal(point))
     return menu
 

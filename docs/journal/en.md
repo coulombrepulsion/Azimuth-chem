@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.375.1 — 10 December 2026
+
+### Compass
+
+- ### 0.375.1 — A crystal leaves its project, scripts for the crystal
+
+A crystal can be taken out of its project: «Remove from project…» in the «Project» menu, in the menu of the list or with the Delete key. Its file and calculations stay in the folder of the project, and «Restore removed» puts it back in the list. Your own Python scripts now work with a crystal too («Crystal → Python scripts»): a script sees the cell, the atoms and the symmetry and can open a new crystal.
+
 ## 0.375.0 — 10 December 2026
 
 ### Compass

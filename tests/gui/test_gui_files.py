@@ -1245,6 +1245,34 @@ def test_a_crystal_is_a_project(window, tmp_path):
     window.crystal_tool.set_compass_mode('molecule')
 
 
+def test_a_crystal_leaves_its_project_and_comes_back(window, tmp_path, monkeypatch):
+    # 0.375.1, the owner: «Нужно» (удаление кристалла из проекта): the crystal shown removed — the next one is shown;
+    # its file stays; «Вернуть удалённые» puts it back in the list; the last crystal stays
+    from azimuth import crystal_projects
+
+    window.dirty = False
+    examples = Path(__file__).resolve().parents[2] / 'examples' / '10-crystals'
+    window.opening_tool.open_example_path(str(examples / 'CsCl.cif'))
+    window.crystal_window.reject()
+    crystal = window.research_path()
+    window.opening_tool.open_example_path(str(examples / 'benzoic_acid.cif'))
+    window.crystal_window.reject()
+    assert window.project_molecules.rowCount() == 2 and crystal_projects.active(crystal) != crystal_projects.FIRST
+    assert 'C' in window.molecule.formula and 'Cs' not in window.molecule.formula
+    gone = window.remove_project_molecules(['crystal:2'], delete_files=False)  # Delete in the list: the same
+    assert gone == ['2'] and window.project_molecules.rowCount() == 1 and 'Cs' in window.molecule.formula
+    assert (crystal.parent / 'crystal-2.cif').is_file()
+    said = []
+    monkeypatch.setattr(window, 'error', lambda exc: said.append(str(exc)))
+    assert window.remove_project_crystals(['crystal'], confirm=False) == [] and window.project_molecules.rowCount() == 1
+    assert said and 'Последний кристалл' in said[0]
+    back = window.restore_project_molecules()
+    assert len(back) == 1 and window.project_molecules.rowCount() == 2
+    for d in window.all_documents():
+        d.dirty = False
+    window.crystal_tool.set_compass_mode('molecule')
+
+
 def test_closing_the_only_crystal_project_stays_in_crystal(window, tmp_path):
     manifest, _ = crystal_project_with_charges(tmp_path)
     for path in list(window.project_sessions):  # only the crystal project open

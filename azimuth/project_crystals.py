@@ -147,6 +147,88 @@ class ProjectCrystals:
         self.refresh_project_navigation()
         return True
 
+    def crystal_idents(self, row_ids):
+        """The ids of the crystals (crystal_projects) of rows of the list ('crystal', 'crystal:<id>')."""
+        from azimuth import crystal_projects
+
+        out = []
+        for row in row_ids or ():
+            if row == 'crystal':
+                out.append(crystal_projects.FIRST)
+            elif isinstance(row, str) and row.startswith('crystal:'):
+                out.append(row.split(':', 1)[1])
+        return out
+
+    def remove_project_crystals(self, row_ids=None, confirm=True):
+        """«Удалить из проекта…» of a crystal project (0.375.1, the owner: «Нужно» — удаление кристалла из проекта):
+        the crystals of the rows leave the list, their files and calculations stay in the folder of the project
+        («Вернуть удалённые» brings them back); the last crystal stays. The crystal shown removed — the next one is
+        shown. Returns the ids removed."""
+        from PySide6.QtWidgets import QMessageBox
+
+        from azimuth import crystal_projects
+
+        path = self.research_path()
+        if not path or not crystal_projects.is_crystal(path):
+            return []
+        idents = self.crystal_idents(row_ids if row_ids is not None else self.chosen_project_rows())
+        if not idents:
+            return []
+        names = [c.get('title') or c.get('formula') or c['id'] for c in crystal_projects.crystals(path)
+                 if c['id'] in idents]
+        if confirm:
+            answer = QMessageBox.question(
+                self, tr('Удалить из проекта'),
+                tr('Убрать из проекта: {}?').format(', '.join(names)) + '\n' +
+                tr('Файлы кристаллов и их расчёты останутся в папке проекта; «Вернуть удалённые» вернёт их в список.'))
+            if answer != QMessageBox.StandardButton.Yes:
+                return []
+        shown = crystal_projects.active(path)
+        try:
+            gone = crystal_projects.remove(path, idents)
+        except (OSError, ValueError, KeyError) as exc:
+            self.error(exc)
+            return []
+        self._project_removed = (path, [('crystal', i) for i in gone])
+        if shown in gone:  # the crystal shown went: the one now active is shown
+            self._show_active_crystal(path)
+        self.refresh_project_navigation()
+        self.notify(tr('Убрано из проекта: {}. Файлы остались в папке проекта.').format(', '.join(names)), 8000)
+        return gone
+
+    def restore_project_crystals(self):
+        """The crystals of the last removal back in the list."""
+        from azimuth import crystal_projects
+
+        kept = self._project_removed
+        path = self.research_path()
+        if kept is None or kept[0] != path or not crystal_projects.is_crystal(path):
+            return []
+        try:
+            back = crystal_projects.restore(path, len(kept[1]))
+        except (OSError, ValueError, KeyError) as exc:
+            self.error(exc)
+            return []
+        self._project_removed = None
+        self.refresh_project_navigation()
+        self.notify(tr('Кристаллы возвращены в проект: {}.').format(len(back)), 6000)
+        return back
+
+    def _show_active_crystal(self, path):
+        from azimuth import crystal_projects
+
+        if hasattr(self, 'trajectory_tool'):
+            self.trajectory_tool.load_crystal_steps([], '')
+        self._activating_project = True
+        try:
+            self.crystal_tool.open_crystal_text(crystal_projects.cif_text(path), crystal_projects.title(path),
+                                                project=Path(path).resolve(), same_tab=True)
+            self.show_project_crystal_steps(path)
+        except (OSError, ValueError) as exc:
+            self.error(exc)
+        finally:
+            self._activating_project = False
+
     def empty_project(self, path):
         """The path, when it is an open project of molecules with none in it and nothing drawn in its tab."""
         from azimuth import crystal_projects

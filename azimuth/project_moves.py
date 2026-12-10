@@ -194,6 +194,10 @@ class ProjectMoves:
         path = self.research_path()
         if path is None:
             return []
+        from azimuth import crystal_projects
+
+        if crystal_projects.is_crystal(path):  # the crystals of a crystal project (0.375.1)
+            return self.remove_project_crystals(ids, confirm=delete_files is None)
         ids = list(ids if ids is not None else self.chosen_project_rows())
         if NEW_ROW in ids:  # the empty row of «Новая молекула» — it only goes from the list
             ids = [i for i in ids if i != NEW_ROW]
@@ -279,6 +283,10 @@ class ProjectMoves:
 
     def restore_project_molecules(self):
         """The molecules of the last removal (files kept) back in the project, at their places."""
+        from azimuth import crystal_projects
+
+        if crystal_projects.is_crystal(self.research_path()):  # the crystals of a crystal project (0.375.1)
+            return self.restore_project_crystals()
         kept = self._project_removed
         if kept is None or kept[0] != self.research_path():
             return []

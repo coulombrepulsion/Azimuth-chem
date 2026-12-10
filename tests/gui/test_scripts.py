@@ -52,3 +52,32 @@ def test_scripts_of_the_user(window, tmp_path, monkeypatch):
     monkeypatch.setattr(window, 'error', lambda exc: errors.append(str(exc)))
     assert tool.run_and_say(tmp_path / 'Scripts' / 'broken.py') is False and 'ZeroDivisionError' in errors[0]
     assert '_hidden.py' not in [p.name for p in tool.scripts()]
+
+
+def test_a_script_of_the_crystal(window, tmp_path, monkeypatch):
+    # 0.375.1: in «Компас · Кристалл» a script reads azimuth.crystal (the cell of CsCl, a = 4.12 Å) and opens a crystal
+    # with show_crystal; show(molecule) refuses there
+    tool = window.script_tool
+    monkeypatch.setattr(tool, 'folder', lambda: tmp_path / 'Scripts')
+    tool.scripts()
+    window.dirty = False
+    examples = Path(__file__).resolve().parents[2] / 'examples' / '10-crystals'
+    window.opening_tool.open_example_path(str(examples / 'CsCl.cif'))
+    window.crystal_window.reject()
+    (tmp_path / 'Scripts' / 'cell.py').write_text(
+        'def run(azimuth):\n    c = azimuth.crystal\n    return f"a = {c.cell.a:.2f}, атомов {len(c.sites)}"\n',
+        encoding='utf-8')
+    done, said = tool.run(tmp_path / 'Scripts' / 'cell.py')
+    assert done, said
+    assert said.startswith('a = 4.1') and 'атомов 2' in said, said
+    (tmp_path / 'Scripts' / 'again.py').write_text(
+        'def run(azimuth):\n    azimuth.show_crystal(azimuth.crystal, "копия")\n', encoding='utf-8')
+    assert tool.run(tmp_path / 'Scripts' / 'again.py')[0] and window.crystal is not None
+    (tmp_path / 'Scripts' / 'molecule.py').write_text(
+        'def run(azimuth):\n    azimuth.show(azimuth.molecule)\n', encoding='utf-8')
+    done, said = tool.run(tmp_path / 'Scripts' / 'molecule.py')
+    assert not done and 'show_crystal' in said
+    for d in window.all_documents():
+        d.dirty = False
+    window.crystal_tool.set_compass_mode('molecule')
+    assert tool.run(tmp_path / 'Scripts' / 'cell.py')[0] is False  # no crystal in «Компас · Молекула»
