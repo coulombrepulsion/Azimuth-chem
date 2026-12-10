@@ -38,7 +38,13 @@ to open a section and show an item of its menus.
        (hub/places.py). Every title percent-encoded on its own (UTF-8; read decoded too), 1…8 titles of 1…120
        characters, no control character, no «?», «#» or «\\»; the whole address at most 1200 characters. The address names no file and no command: the program
        shows only an item its own menus have, and nothing when they have none (hub/window.open_link).
+    8. The book of the manual (0.374.4): the PDF viewer of Chromium (the window of the manual, hub/manual_window.py)
+       follows only http, https, ftp, file and mailto — a link azimuth:// in a PDF does nothing there, and Preview of
+       macOS beeps on it. The book therefore holds a place as WEB + the address without «azimuth://»
+       (https://azimuth-chem.com/go/menu/compass/…): the window of the manual gives it back to the program
+       (from_web), elsewhere it opens the page of the site, which hands the azimuth:// address to the system.
 §3 INTERFACE
+    WEB; web_address(address) -> str (ValueError for what is no azimuth:// address); from_web(url) -> str | None;
     SCHEME = 'azimuth'; MOLECULES; PLACE_SECTIONS; Link(action, key, name) — ('compass', molecule key, its name),
     ('open', section, ''), ('menu', section, the Russian path joined by «/»); parse(text) -> Link | None; address(key) ->
     str (ValueError for a key not in MOLECULES); section_address(section) -> str; menu_address(section, path) -> str
@@ -121,6 +127,28 @@ def parse_place(text):
             return None
         titles.append(title)
     return Link('menu', section, '/'.join(titles))
+
+
+WEB = 'https://azimuth-chem.com/go/'
+
+
+def web_address(address):
+    """§2.8: azimuth://menu/… as https://azimuth-chem.com/go/menu/… (the links of the book of the manual)."""
+    head = f'{SCHEME}://'
+    if not isinstance(address, str) or not address.lower().startswith(head):
+        raise ValueError(f'No address {head}: {address!r}')
+    return WEB + address[len(head):]
+
+
+def from_web(url):
+    """§2.8: the azimuth:// address of a link https://azimuth-chem.com/go/…, or None for any other."""
+    if not isinstance(url, str):
+        return None
+    for head in (WEB, 'http://azimuth-chem.com/go/', 'https://www.azimuth-chem.com/go/'):
+        if url.lower().startswith(head):
+            rest = url[len(head):]
+            return f'{SCHEME}://{rest}' if rest else None
+    return None
 
 
 def section_address(section):

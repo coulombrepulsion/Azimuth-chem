@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.374.4 — 10 December 2026
+
+### Program
+
+- ### 0.374.4 — The links of the manual work
+
+The links of the manual again lead to the right place in the program: the section opens and the menu item is highlighted. In another PDF viewer such a link opens a page of the site, which offers to start Azimuth. «Manual» in the «About» window now simply closes that window and opens the book, without blinking.
+
 ## 0.374.3 — 10 December 2026
 
 ### Program

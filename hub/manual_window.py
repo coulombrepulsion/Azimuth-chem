@@ -38,7 +38,14 @@ def available():
 
 
 def route(address, follow, external):
-    """Where a link of the PDF goes: a place of the program, the browser, or the viewer itself."""
+    """Where a link of the PDF goes: a place of the program, the browser, or the viewer itself. A place is written in
+    the book as https://azimuth-chem.com/go/… (azimuth/links.py §2.8: the viewer of Chromium follows no azimuth://)."""
+    from azimuth import links
+
+    inner = links.from_web(address)
+    if inner is not None:
+        follow(inner)
+        return 'program'
     scheme = address.split(':', 1)[0].lower() if ':' in address else ''
     if scheme == 'azimuth':
         follow(address)

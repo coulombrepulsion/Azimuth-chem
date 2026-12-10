@@ -834,7 +834,20 @@ class AboutDialog(QDialog):
         )
 
     def show_manual(self):
+        """«Руководство». With the window of the manual (Qt WebEngine) this window closes first and the manual belongs
+        to the main window (0.374.4, the owner: «при открытии руководства из окна О программе, оно сначала мигает»):
+        WebEngine starting under it made it blink, and its links into the program need the main window, which this
+        window (modal to it) holds."""
+        from hub import manual_window
+
+        owner = self.parentWidget()
+        if owner is not None and manual_window.available() and manual_pdf(self.language) is not None:
+            self.accept()
+            self.manual = open_manual(owner, self.language)
+            owner.manual_window = self.manual  # kept alive after this window
+            return self.manual
         self.manual = open_manual(self, self.language)
+        return self.manual
 
     def show_changelog(self):
         self.changelog = ChangelogDialog(self, self.language)

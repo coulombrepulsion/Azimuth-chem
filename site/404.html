@@ -53,5 +53,8 @@ document.getElementById('where').textContent = location.pathname;
 apply(window.SiteRail ? window.SiteRail.lang() : 'ru');
 document.addEventListener('rail-lang', e => apply(e.detail));
 </script>
+<!-- 0.374.4: a place of the program from the book of the manual (https://azimuth-chem.com/go/menu/…) — handed to the
+     installed program as azimuth://… (azimuth/links.py §2.8) -->
+<script>(function(){var p=location.pathname;if(p.indexOf('/go/')===0&&p.length>4){location.href='azimuth://'+p.slice(4);}})()</script>
 </body>
 </html>

@@ -139,6 +139,10 @@ def inline(text):
 
     def link(match):
         label, url = match.group(1), html_lib.unescape(match.group(2))
+        if url.lower().startswith('azimuth://'):  # 0.374.4: the PDF viewers follow no azimuth:// (links.py §2.8)
+            from azimuth import links
+
+            url = links.web_address(url)
         return f'<a href="{html_lib.escape(url)}">{label}</a>'
 
     text = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', link, text)
@@ -419,7 +423,7 @@ html { font-family: 'Inter Manual', 'Inter', 'Helvetica Neue', Arial, sans-serif
 body { margin: 0; hyphens: auto; -webkit-hyphens: auto; text-align: justify; font-feature-settings: "tnum" 0; }
 p { margin: 0 0 2.4mm; orphans: 3; widows: 3; }
 a { color: var(--accent); text-decoration: none; }
-a[href^="azimuth:"] { color: inherit; border-bottom: 1px dotted var(--accent); }  /* a place of the program */
+a[href^="azimuth:"], a[href^="https://azimuth-chem.com/go/"] { color: inherit; border-bottom: 1px dotted var(--accent); }  /* a place of the program */
 strong { font-weight: 600; }
 code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 0.9em; background: #f1f3f7;
        padding: 0.05em 0.3em; border-radius: 2px; hyphens: none; white-space: nowrap; }

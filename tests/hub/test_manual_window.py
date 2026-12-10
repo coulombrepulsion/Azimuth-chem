@@ -81,3 +81,53 @@ def test_the_window_is_shown_when_the_book_is_there():
     wait(400)
     closed.view.loadFinished.emit(True)
     assert not closed.isVisible()  # closed before it was ready: it stays closed
+
+
+def test_a_place_of_the_book_is_a_web_address_the_window_gives_to_the_program():
+    # 0.374.4, the owner: «ссылки не реагируют при нажатии в руководстве» — the PDF viewer of Chromium follows only
+    # http(s), ftp, file and mailto: the book writes a place as https://azimuth-chem.com/go/…
+    from azimuth import links
+
+    place = links.menu_address('sextant', 'Расчёт/Установить программы для расчёта…')
+    web = links.web_address(place)
+    assert web.startswith('https://azimuth-chem.com/go/menu/sextant/') and links.from_web(web) == place
+    assert links.from_web('https://azimuth-chem.com/atlas/') is None and links.from_web(links.WEB) is None
+    with pytest.raises(ValueError):
+        links.web_address('https://azimuth-chem.com')
+    followed, opened = [], []
+    assert manual_window.route(web, followed.append, opened.append) == 'program'
+    assert followed == [place] and opened == [] and links.parse(followed[0]).action == 'menu'
+
+
+def test_the_book_holds_web_addresses_of_the_places(tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location('manual_pdf', Path(__file__).parents[2] / 'tools' / 'manual_pdf.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    text = module.inline('[«Файл → Открыть»](azimuth://menu/compass/%D0%A4%D0%B0%D0%B9%D0%BB) и [сайт](https://a.b)')
+    assert 'href="https://azimuth-chem.com/go/menu/compass/%D0%A4%D0%B0%D0%B9%D0%BB"' in text
+    assert 'href="https://a.b"' in text and 'azimuth://' not in text
+
+
+def test_the_about_window_closes_before_the_manual_opens(monkeypatch):
+    # 0.374.4, the owner: «при открытии руководства из окна О программе, оно сначала мигает» — the window closes, the
+    # manual belongs to the main window (whose places its links open)
+    from PySide6.QtWidgets import QApplication, QWidget
+
+    from hub import about
+
+    QApplication.instance() or QApplication([])
+    if about.manual_pdf('ru') is None:
+        pytest.skip('no PDF of the manual')
+    main = QWidget()
+    dialog = about.AboutDialog(main, 'ru')
+    dialog.show()
+    owners = []
+    monkeypatch.setattr(manual_window, 'available', lambda: True)
+    monkeypatch.setattr(about, 'open_manual', lambda parent, language: owners.append(parent) or 'window')
+    assert dialog.show_manual() == 'window' and owners == [main] and not dialog.isVisible()
+    assert main.manual_window == 'window'
+    dialog.close()
+    main.close()
