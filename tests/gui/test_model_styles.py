@@ -316,6 +316,29 @@ def test_the_neighbours_move_apart_where_a_dragged_button_will_stand(window):
                    for p in (cb.TOP, cb.RAIL) for k in range(bar.areas[p].count()) if bar.areas[p].itemAt(k).widget())
 
 
+def test_the_carried_button_is_pale_at_its_place(window, monkeypatch):
+    # 0.375.6, the owner: «когда иконку перетаскиваешь в компасе - она становилась бледнее на том месте, откуда ты ее
+    # тащишь» — pale while the drag goes on (QDrag.exec), as it was after
+    from PySide6.QtGui import QDrag
+    from PySide6.QtWidgets import QGraphicsOpacityEffect
+
+    from modules.compass.actions import custom_bar_carry as carry
+
+    bar = window.custom_bar
+    window.show()
+    bonds = window.property_buttons['bonds']
+    seen = []
+
+    def exec_(drag, *args):
+        effect = bonds.graphicsEffect()
+        seen.append(effect.opacity() if isinstance(effect, QGraphicsOpacityEffect) else None)
+        return None
+
+    monkeypatch.setattr(QDrag, 'exec', exec_)
+    bar.drag(bonds)
+    assert seen == [carry.PALE] and bonds.graphicsEffect() is None
+
+
 def test_no_gap_where_the_dragged_button_already_stands(window):
     from modules.compass.actions import custom_bar as cb
 

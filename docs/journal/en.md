@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.375.6 — 11 December 2026
+
+### Compass
+
+- ### 0.375.6 — A pale button at its old place
+
+When you drag a button of a panel of Compass, it turns pale at its old place — you see where it was taken from. After the drag it looks as usual again.
+
 ## 0.375.5 — 11 December 2026
 
 ### Program

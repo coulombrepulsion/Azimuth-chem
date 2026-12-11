@@ -178,13 +178,42 @@ def drag(self, button):
         if not widget.isHidden():
             centre = widget.mapTo(self.card, widget.rect().center())
             self._centres[key] = (centre.x(), centre.y())
+    pale = _pale(button)  # 0.375.6 (the owner: «когда иконку перетаскиваешь в компасе - она становилась бледнее на
+    # том месте, откуда ты ее тащишь»): the button stays where it was, pale, while it is carried
     try:
         drag.exec(Qt.DropAction.MoveAction)
     finally:
+        _unpale(button, pale)
         self.show_slot(None, at_once=True)
         self._ghost_picture = None
         self._centres = None
         self._dragged = None
+
+
+PALE = 0.3  # the opacity of the button carried, at its place
+
+
+def _pale(button):
+    """The button half seen through (QGraphicsOpacityEffect); its own effect, if it had one, is given back after."""
+    from PySide6.QtWidgets import QGraphicsOpacityEffect
+
+    before = button.graphicsEffect()
+    if before is not None:
+        return None  # an effect of its own (a shadow …): left as it is
+    effect = QGraphicsOpacityEffect(button)
+    effect.setOpacity(PALE)
+    button.setGraphicsEffect(effect)
+    return effect
+
+
+def _unpale(button, effect):
+    if effect is None:
+        return
+    try:
+        if button.graphicsEffect() is effect:
+            button.setGraphicsEffect(None)
+    except RuntimeError:  # the button made anew by the drop
+        pass
 
 
 def _gap_index(self, slot):
