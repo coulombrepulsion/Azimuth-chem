@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.375.5 — 11 December 2026
+
+### Program
+
+- ### 0.375.5 — The change of theme without copies
+
+During a change of theme the window no longer shows up as four small copies — inside the «ink» there is one window at its real size again.
+
 ## 0.375.4 — 11 December 2026
 
 ### Program

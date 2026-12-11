@@ -1135,6 +1135,21 @@ def test_theme_wipe_circle(app):
     shrink.set_after(light)
     image = shrink.grab().toImage()
     assert image.pixelColor(20, 280) == QColor('#191f28') and image.pixelColor(390, 10) == QColor('#f5f6f8')
+    # 0.375.5, the owner: «Теперь в процессе перекрашивания видно сразу 4 окна» — the picture in the blot laid once, at
+    # its size: its left half on the left, its right half on the right (a picture of the screen, 2 pixels a point)
+    from PySide6.QtGui import QPainter
+
+    halves = QPixmap(800, 600)
+    halves.fill(QColor('#ff0000'))
+    painter = QPainter(halves)
+    painter.fillRect(400, 0, 400, 600, QColor('#0000ff'))
+    painter.end()
+    halves.setDevicePixelRatio(2.0)
+    grow.progress = 1.0
+    grow.set_after(halves)
+    image = grow.grab().toImage()
+    for x, colour in ((50, '#ff0000'), (150, '#ff0000'), (250, '#0000ff'), (350, '#0000ff')):
+        assert image.pixelColor(x, 150) == QColor(colour), x
     assert theme_wipe.wipe_enabled() is False  # the tests run offscreen: the theme changes at once
     # a little slower, with an ease out (the ink moves from the first frame)
     assert theme_wipe.WIPE_MS == 950

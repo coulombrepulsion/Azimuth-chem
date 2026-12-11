@@ -140,7 +140,7 @@ class ThemeWipe(QWidget):
         """Both pictures known (0.375.4, the owner: «еще больше лагать стала» — a frame took ≈50 ms on the Mac, 20
         frames a second): the picture under the ink drawn whole, the other one as the texture of the blot — no clip by
         an antialiased path and no subtraction of paths in every frame, which cost most of it."""
-        from PySide6.QtGui import QBrush, QTransform
+        from PySide6.QtGui import QBrush
 
         p = QPainter(self)
         r = self.radius()
@@ -148,10 +148,9 @@ class ThemeWipe(QWidget):
         p.drawPixmap(self.rect(), under)
         if r > 0.5:
             blot = self.edge()
+            # Qt lays a texture of a picture of the screen (2 pixels a point) point for point by itself; a scale
+            # 1/2 more made it a quarter of the window, four of them at once (0.375.5, the owner: «видно сразу 4 окна»)
             brush = QBrush(over)
-            ratio = over.devicePixelRatio()
-            if ratio != 1.0:  # the texture in the pixels of the screen, laid in the coordinates of the widget
-                brush.setTransform(QTransform.fromScale(1.0 / ratio, 1.0 / ratio))
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(brush)
