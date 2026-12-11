@@ -32,7 +32,7 @@ PROPERTY = 'azimuthDark'
 _STATE = {'dark': None, 'watched': False}
 _PENDING = []  # the hidden widgets whose new look waits (mark(defer=True), 0.375.3)
 _TASKS = []  # other work of a change of theme for hidden widgets (later(fn)): done with them
-CHUNK = 200  # widgets repolished at one turn of the event loop
+CHUNK = 25  # widgets repolished at one turn of the event loop (≈1 ms each on the Mac: 200 stopped the window 0.2 s)
 LATER_MS = 1050  # the first turn: after the wipe of the theme (hub/theme_wipe.WIPE_MS 950), whose frames it would cut
 
 
@@ -171,7 +171,7 @@ def _drain():
     del _PENDING[:CHUNK]
     _repolish(part)
     if _PENDING:
-        QTimer.singleShot(0, _drain)
+        QTimer.singleShot(4, _drain)  # the events of the user between the parts
     else:
         _tasks()
         _STATE['draining'] = False

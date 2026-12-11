@@ -116,6 +116,8 @@ class ThemeWipe(QWidget):
         self.update()
 
     def paintEvent(self, event):
+        if self.after is not None:
+            return self._paint_pictures()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         r = self.radius()
@@ -132,4 +134,31 @@ class ThemeWipe(QWidget):
             p.setPen(QPen(QColor(110, 162, 240, round(150 * fade)), 2.0))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawPath(blot)
+        p.end()
+
+    def _paint_pictures(self):
+        """Both pictures known (0.375.4, the owner: «еще больше лагать стала» — a frame took ≈50 ms on the Mac, 20
+        frames a second): the picture under the ink drawn whole, the other one as the texture of the blot — no clip by
+        an antialiased path and no subtraction of paths in every frame, which cost most of it."""
+        from PySide6.QtGui import QBrush, QTransform
+
+        p = QPainter(self)
+        r = self.radius()
+        under, over = (self.still, self.after) if self.spreading else (self.after, self.still)
+        p.drawPixmap(self.rect(), under)
+        if r > 0.5:
+            blot = self.edge()
+            brush = QBrush(over)
+            ratio = over.devicePixelRatio()
+            if ratio != 1.0:  # the texture in the pixels of the screen, laid in the coordinates of the widget
+                brush.setTransform(QTransform.fromScale(1.0 / ratio, 1.0 / ratio))
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(brush)
+            p.drawPath(blot)
+            if r > 1.0 and 0.0 < self.progress < 1.0:  # the edge, fading out in the last quarter of the way
+                fade = min(1.0, (1.0 - self.progress) * 4.0) if self.progress > 0.75 else 1.0
+                p.setPen(QPen(QColor(110, 162, 240, round(150 * fade)), 2.0))
+                p.setBrush(Qt.BrushStyle.NoBrush)
+                p.drawPath(blot)
         p.end()

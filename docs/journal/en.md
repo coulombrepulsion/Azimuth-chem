@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.375.4 — 11 December 2026
+
+### Program
+
+- ### 0.375.4 — A smooth change of theme
+
+Changing the theme is smooth again: the «ink» is drawn several times faster, and the window no longer jerks after the animation — the hidden sections are restyled in small, unnoticeable portions.
+
 ## 0.375.3 — 10 December 2026
 
 ### Program

@@ -1123,6 +1123,18 @@ def test_theme_wipe_circle(app):
     assert grow.testAttribute(theme_wipe.Qt.WidgetAttribute.WA_OpaquePaintEvent)
     image = grow.grab().toImage()
     assert image.pixelColor(20, 280) == QColor('#191f28') and image.pixelColor(390, 10) == QColor('#f5f6f8')
+    # 0.375.4: the blot is the texture of its picture (no clip by a path) — back to the light theme the old dark picture
+    # inside it, the new light one outside; a picture of the screen (2 pixels a point) laid point for point
+    light, dark = QPixmap(800, 600), QPixmap(800, 600)
+    light.fill(QColor('#f5f6f8'))
+    dark.fill(QColor('#191f28'))
+    for picture in (light, dark):
+        picture.setDevicePixelRatio(2.0)
+    shrink.still = dark
+    shrink.progress = 0.5
+    shrink.set_after(light)
+    image = shrink.grab().toImage()
+    assert image.pixelColor(20, 280) == QColor('#191f28') and image.pixelColor(390, 10) == QColor('#f5f6f8')
     assert theme_wipe.wipe_enabled() is False  # the tests run offscreen: the theme changes at once
     # a little slower, with an ease out (the ink moves from the first frame)
     assert theme_wipe.WIPE_MS == 950
