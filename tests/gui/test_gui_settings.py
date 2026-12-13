@@ -1447,6 +1447,28 @@ def test_view_panel_folds_away_and_comes_back(window, app):
         window.view_tool.set_view_panel_open(True, animate=False)
 
 
+def test_view_panel_has_its_own_ground_in_the_dark_theme(window, app):
+    # the owner (2026-12-13): in the dark theme the buttons of the view panel stood on the field of the model —
+    # the page of a scroll area and the field were the same #11151c; the panel has the ground of the tool row
+    from PySide6.QtGui import QColor
+
+    show_model(window, app)
+    try:
+        for index, dark in ((1, True), (0, False)):
+            window.theme.setCurrentIndex(index)
+            app.processEvents()
+            viewport = window.view_panel.viewport()
+            picture = viewport.grab().toImage()
+            ground = picture.pixelColor(picture.width() - 2, picture.height() - 2)
+            field = QColor('#11151c' if dark else '#f5f6f8')  # viewer_paint: the ground of the field
+            if dark:
+                assert ground.name() == '#191f28' and ground != field
+            else:
+                assert ground.name() != field.name()
+    finally:
+        window.theme.setCurrentIndex(0)
+
+
 def test_sliding_panels_move_the_field_at_each_step(window, app):
     # a step of a sliding panel lays the page out at once and asks the fast frames of the field
     show_model(window, app)

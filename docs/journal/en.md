@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.375.7 — 13 December 2026
+
+### Compass
+
+- ### 0.375.7 — The view panel in the dark theme
+
+In the dark theme the right panel with the buttons to turn, zoom and move the view has its own ground now and no longer merges with the field of the molecule.
+
 ## 0.375.6 — 11 December 2026
 
 ### Compass

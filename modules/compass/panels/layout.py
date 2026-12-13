@@ -484,6 +484,7 @@ class StructurePage:
         # the left edge of the box, so it comes out from under the view panel as the drawer of the molecules does
         canvas.addWidget(side_slide_box(self.crystal_side))
         self.view_panel = QScrollArea()
+        self.view_panel.setObjectName('viewPanel')  # its own ground in the dark theme (app_style.theme_extra)
         self.view_panel.setWidgetResizable(True)
         from modules.compass.actions.view_actions import VIEW_PANEL_WIDTH
 

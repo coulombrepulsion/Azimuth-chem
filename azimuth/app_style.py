@@ -238,6 +238,7 @@ def theme_extra(dark):
     return f"""
 QAbstractScrollArea, QAbstractScrollArea > QWidget, QAbstractScrollArea > QWidget > QWidget {{background: {background}; color: {foreground};}}
 QTableWidget {{gridline-color: {border};}}
+QScrollArea#viewPanel, QScrollArea#viewPanel > QWidget, QScrollArea#viewPanel > QWidget > QWidget {{background: {'#191f28' if dark else background};}}
 QTableWidget::item {{background: {background}; color: {foreground};}}
 QTableWidget::item:selected {{background: {'#26364f' if dark else '#e4ecf8'}; color: {foreground};}}
 QMenuBar, QMenu {{background: {background}; color: {foreground};}}
