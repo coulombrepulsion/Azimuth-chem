@@ -40,6 +40,27 @@ def test_own_analysis_of_formamide(tmp_path):
     assert again['file'] != found['file']
 
 
+def test_pure_p_is_named_p_and_bonds_say_sigma_or_pi(tmp_path):
+    # the owner (2026-12-14): a lone pair of O with 0.01 % s was named «sp11341»; BD(1) of C=O of formamide is the π
+    # bond (by the occupancy, as NBO 7 numbers them: tests/spectrum/test_nlmo.MANUAL) — the answer says which is which
+    import re
+
+    found = headless_nbo.analyse(FORMAMIDE, out=tmp_path)
+    orbitals = found['parts'][0]['orbitals']
+    double = [o for o in orbitals if o['kind'] == 'BD' and {c['symbol'] for c in o['centers']} == {'C', 'O'}]
+    assert [(o['label'].split()[0], o['bond']) for o in double] == [('BD(1)', 'π'), ('BD(2)', 'σ')]
+    assert [c['hybrid'] for c in double[0]['centers']] == ['p', 'p']
+    assert all(o['bond'] == 'σ' for o in orbitals if o['kind'] == 'BD' and 'H' in o['label'])
+    for o in orbitals:
+        for c in o['centers']:
+            ratio = re.match(r'sp(\d+(?:\.\d+)?)', c['hybrid'] or '')
+            assert c['s_percent'] >= 0.5 or c['hybrid'] in ('p', 'd'), (o['label'], c)
+            assert ratio is None or float(ratio[1]) <= 200, (o['label'], c)
+    strongest = found['parts'][0]['interactions'][0]
+    star = next(o for o in orbitals if o['label'] == strongest['acceptor'])
+    assert star['kind'] == 'BD*' and star['bond'] == 'π'  # n(N) → π*(C=O)
+
+
 def test_printed_analysis_is_read_and_own_can_be_forced(tmp_path):
     copy = tmp_path / PRINTED.name
     shutil.copy(PRINTED, copy)

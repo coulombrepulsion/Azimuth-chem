@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.376.2 — 14 December 2026
+
+### Spectrum
+
+- ### 0.376.2 — Clear names of the hybrids in NBO
+
+An almost pure p orbital in NBO is now named simply “p”, not a long “sp” with a huge number.
+
 ## 0.376.1 — 14 December 2026
 
 ### Program

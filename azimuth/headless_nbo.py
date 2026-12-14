@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 
 WIBERG_SHOWN = 0.05
+PI_S = 3.0  # % of s on every hybrid below which a bond orbital is π
 
 
 def _from_output(path):
@@ -50,6 +51,9 @@ def _orbital(item, symbols):
            'occupancy': round(item.occupancy, 5), 'lewis': nbo.lewis(item.kind)}
     if item.energy is not None:
         row['energy_hartree'] = round(item.energy, 5)
+    if item.kind in ('BD', 'BD*') and item.centers:
+        # σ or π by the hybrids: the number alone does not say it — BD(1) of C=O of formamide is the π bond, as in NBO 7
+        row['bond'] = 'π' if all(c.s < PI_S for c in item.centers) else 'σ'
     if item.centers:
         row['centers'] = [{'atom': c.atom + 1, 'symbol': c.symbol, 'share_percent': None if c.share is None else round(c.share, 2),
                            'hybrid': c.hybrid, 's_percent': round(c.s, 2), 'p_percent': round(c.p, 2),

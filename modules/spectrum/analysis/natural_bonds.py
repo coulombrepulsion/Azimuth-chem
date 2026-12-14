@@ -59,7 +59,7 @@ def _shares(vector, ls):
 
 
 def _hybrid_name(s, p, d):
-    if s <= 0.005:
+    if s < nbo.PURE:  # almost no s: «p», not «sp11341» (the owner, 2026-12-14: a lone pair of O with 0.01 % s)
         return 'p' if p >= d else 'd'
     name = 's' if p < 0.5 and d < 0.5 else f'sp{p / s:.2f}'
     if d >= 0.5:
@@ -303,6 +303,8 @@ def _part(npa, dens, fock, spin, symbols, molecule, scale, three=False):  # noqa
         else:
             lewis.append((kind, ats, nho[(k, ats[0])], None, k))
     order = {'CR': 0, 'LP': 1, 'BD': 2, '3C': 3}
+    # by the occupancy within a pair: of C=O of formamide the π bond is BD(1) and the σ BD(2) — as NBO 7 numbers them
+    # (its manual; tests/spectrum/test_nlmo.MANUAL). Which is σ and which π is said by the hybrids (headless_nbo: «bond»)
     lewis.sort(key=lambda t: (order[t[0]], t[1], -float(t[2] @ dens @ t[2])))
     index_of, counter = {}, {}
     for kind, ats, _, _, k in lewis:  # BD(1), BD(2) … of a pair; LP(1), LP(2) … of an atom

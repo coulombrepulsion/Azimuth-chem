@@ -70,6 +70,9 @@ CONFIGURATION = re.compile(r'^\s*([A-Z][a-z]?)\s+(\d+)\s+(\S.*\(.*)$')
 UNIT = re.compile(r'^\s*(within unit\s+\d+|from unit\s+\d+\s+to unit\s+\d+)\s*$', re.I)
 
 
+PURE = 0.5  # % of s below which a hybrid is named «p» or «d», not «sp200» and more
+
+
 @dataclass(frozen=True)
 class Center:
     atom: int
@@ -153,7 +156,7 @@ def hybrid(text):
     """'s( 16.64%)p 5.01( 83.36%)d 0.01(  0.01%)' -> ('sp5.01', s, p, d %)."""
     shares = {kind: float(value) for kind, value in re.findall(rf'([spdf])\s*(?:{NUMBER})?\(\s*({NUMBER})%\)', text)}
     s, p, d = shares.get('s', 0.0), shares.get('p', 0.0), shares.get('d', 0.0)
-    if s <= 0.005:
+    if s < PURE:
         name = 'p' if p >= d else 'd'
     else:
         name = 's' if p < 0.5 and d < 0.5 else f'sp{p / s:.2f}'
