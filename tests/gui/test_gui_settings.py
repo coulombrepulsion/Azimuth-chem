@@ -1447,6 +1447,44 @@ def test_view_panel_folds_away_and_comes_back(window, app):
         window.view_tool.set_view_panel_open(True, animate=False)
 
 
+def test_the_sheet_waits_while_the_window_is_built(window, app):
+    # 0.376.3: the start builds the window first and sets the style sheet once after it (2 s of the start):
+    # held — the theme of a window does not set the sheet; released — the sheet, the theme, the scroll bars of the lists
+    from pathlib import Path
+
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QFont
+    from PySide6.QtWidgets import QComboBox
+
+    from azimuth import app_theme
+    from azimuth.app_style import theme_style_sheet
+
+    font = QFont(app.font())
+    try:
+        app.setStyleSheet('')
+        app_theme.hold_sheet(app)
+        assert app_theme.sheet_held()
+        assert app.font().pixelSize() == 13 and app.font().families()[:2] == ['Segoe UI', 'Helvetica Neue']
+        window.apply_theme()
+        assert app.styleSheet() == ''  # not set while the window is built
+        combo = next(c for c in window.findChildren(QComboBox) if c.property('quail_list'))
+        combo.view().setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)  # as Qt leaves it under Fusion
+        app_theme.release_sheet(app, window)
+        assert not app_theme.sheet_held() and app.styleSheet() == theme_style_sheet()
+        assert combo.view().verticalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAsNeeded
+        app_theme.hold_sheet(app)
+        app_theme.release_sheet(app, None)  # a start that failed: the sheet all the same
+        assert not app_theme.sheet_held() and app.styleSheet() == theme_style_sheet()
+    finally:
+        app_theme._held = False
+        app.setFont(font)
+        if app.styleSheet() != theme_style_sheet():
+            app.setStyleSheet(theme_style_sheet())
+    text = (Path(__file__).parents[2] / 'hub' / 'launch.py').read_text(encoding='utf-8')
+    assert text.count('app_theme.hold_sheet(app)') == 2 and text.count('app_theme.release_sheet(app, window)') == 2
+    assert 'app.setStyleSheet(theme_style_sheet())' not in text
+
+
 def test_settings_tabs_scroll_by_a_button_at_each_side(window, app):
     # the owner (2026-12-13): the button that scrolls the tabs left stands at their left, the other at their right,
     # and neither lies on the tabs; in a window where all tabs fit there are no buttons

@@ -138,6 +138,48 @@ def system_theme_changed(self):
     return True
 
 
+_held = False  # the sheet of the application waits for the window to be built (hold_sheet … release_sheet)
+SHEET_FONT = (('Segoe UI', 'Helvetica Neue', 'sans-serif'), 13)  # the families and px of the rule «QWidget» of the sheet
+
+
+def hold_sheet(application):
+    """The start builds the window before the style sheet is set, not after: with the sheet set every widget made was
+    matched against its rules one by one — 2.1 s of the 6.1 s of a start (measured on the screen, 2026-12-14,
+    artifacts/speed: first idle 6.13 → 4.04 s). The font of the application is that of the sheet meanwhile: the sizes
+    taken from the text while the window is built (the widths of the labels of Sextant, «X:» of Compass) come out
+    the same — every widget of the three sections had the same place either way. release_sheet(window) ends it."""
+    global _held
+    from PySide6.QtGui import QFont
+
+    font = QFont(application.font())
+    font.setFamilies(list(SHEET_FONT[0]))
+    font.setPixelSize(SHEET_FONT[1])
+    application.setFont(font)
+    _held = True
+
+
+def release_sheet(application, window):
+    """The window is built: the sheet once, for all its widgets together, and the theme of the window."""
+    global _held
+    _held = False
+    sheet = theme_style_sheet()
+    if application.styleSheet() != sheet:
+        application.setStyleSheet(sheet)
+    studio = getattr(window, 'studio', window)
+    if hasattr(studio, 'apply_theme'):
+        studio.apply_theme()
+    # the lists of the combo boxes made meanwhile: Fusion alone opens them as menus, without a scroll bar, and Qt
+    # took the scroll bar away when each list was made — the long list of the programs could only be scrolled by the
+    # wheel (measured: the list 12 px narrower, no bar)
+    for combo in application.allWidgets():
+        if isinstance(combo, QComboBox) and combo.property('quail_list'):
+            combo.view().setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+
+
+def sheet_held():
+    return _held
+
+
 def apply_theme(self, *args):
     # no painting until everything is restyled (each intermediate repaint of the window cost time)
     top = self.window()
@@ -181,7 +223,7 @@ def _apply_theme(self):
     # one sheet holds both
     # themes, set once (≈1.2 s, at the start); the theme is the property of the windows (theme_sheet.mark, ≈0.2 s)
     sheet = theme_style_sheet()
-    if application.styleSheet() != sheet:
+    if application.styleSheet() != sheet and not _held:  # held: the window is being built (hold_sheet)
         application.setStyleSheet(sheet)
     # 0.375.3: on a screen the hidden widgets get their look a little later (theme_sheet.mark defer); offscreen (the
     # tests) all at once

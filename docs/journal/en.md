@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.376.3 — 14 December 2026
+
+### Program
+
+- ### 0.376.3 — The start is two seconds faster
+
+Azimuth opens noticeably sooner: the window is built first and gets its look once at the end. Everything looks as before.
+
 ## 0.376.2 — 14 December 2026
 
 ### Spectrum

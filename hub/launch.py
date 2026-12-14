@@ -4,7 +4,8 @@ import argparse
 import os
 import sys
 from PySide6.QtWidgets import QApplication
-from azimuth.app import Studio, theme_style_sheet, use_fusion
+from azimuth import app_theme
+from azimuth.app import Studio, use_fusion
 
 
 def register_links():
@@ -69,8 +70,13 @@ def main(default=None):
         app = QApplication(sys.argv)
         app.setApplicationName('Азимут')
         use_fusion(app)  # once: the window does not set it again (azimuth/app.py use_fusion)
-        app.setStyleSheet(theme_style_sheet())  # both themes, before the windows
-        window = Studio()
+        app_theme.hold_sheet(app)  # the sheet after the window is built: 2 s of the start (app_theme.hold_sheet)
+        try:
+            window = Studio()
+        except BaseException:
+            app_theme.release_sheet(app, None)  # the message of the failed start is styled too
+            raise
+        app_theme.release_sheet(app, window)
         window.sidebar.hide()
         window.panel_toggle.hide()
         index = ('compass', 'sextant', 'spectrum').index(args.module)
@@ -97,8 +103,13 @@ def main(default=None):
             return 0
         early = link_channel.Early(app)  # the link that started the program comes while the window is built (macOS)
         use_fusion(app)  # once: the window does not set it again (azimuth/app.py use_fusion)
-        app.setStyleSheet(theme_style_sheet())  # both themes, before the windows
-        window = HubWindow(initial=args.module)
+        app_theme.hold_sheet(app)  # the sheet after the window is built: 2 s of the start (app_theme.hold_sheet)
+        try:
+            window = HubWindow(initial=args.module)
+        except BaseException:
+            app_theme.release_sheet(app, None)  # the message of the failed start is styled too
+            raise
+        app_theme.release_sheet(app, window)
         app.link_listener = link_channel.Listener(app, window.open_link, file_handler=window.open_file,
                                                  early=early)
         # a language model of this computer shows in the open window what it built (azimuth/window_control.py)
