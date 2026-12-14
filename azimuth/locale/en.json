@@ -8213,5 +8213,8 @@
   "Файлы кристаллов и их расчёты останутся в папке проекта; «Вернуть удалённые» вернёт их в список.": "The files of the crystals and their calculations stay in the folder of the project; «Restore removed» puts them back in the list.",
   "Убрано из проекта: {}. Файлы остались в папке проекта.": "Removed from the project: {}. The files stay in the folder of the project.",
   "Кристаллы возвращены в проект: {}.": "Crystals put back in the project: {}.",
-  "В «Компас · Кристалл» скрипт показывает кристалл: azimuth.show_crystal(…).": "In «Compass · Crystal» a script shows a crystal: azimuth.show_crystal(…)."
+  "В «Компас · Кристалл» скрипт показывает кристалл: azimuth.show_crystal(…).": "In «Compass · Crystal» a script shows a crystal: azimuth.show_crystal(…).",
+  "Изменения сохраняются сразу и остаются после перезапуска.": "Changes are saved at once and stay after a restart.",
+  "Вкладки левее": "Tabs to the left",
+  "Вкладки правее": "Tabs to the right"
 }

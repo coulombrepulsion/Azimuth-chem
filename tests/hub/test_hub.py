@@ -12,7 +12,7 @@ import time
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, QSettings
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -600,6 +600,18 @@ def test_ornament_is_fainter_over_surfaces(hub, app):
 
     free, covered = ink(QRegion()), ink(QRegion(ornament.rect()))
     assert free > 0 and abs(covered / free - ornament.THROUGH) < 0.1
+    # a checked icon button is a surface with rounded corners, not a square (the owner, 2026-12-13: the corners
+    # showed under the checked «Молекулы проекта» on the shadow of the side panel)
+    listed = hub.studio.project_menu_button
+    listed.setChecked(True)
+    app.processEvents()
+    ornament.surface_region()
+    place = QRect(ornament.mapFrom(content, listed.mapTo(content, QPoint(0, 0))), listed.size())
+    radii = [radius for whole, radius, seen in ornament.shapes if whole.toRect() == place]
+    assert radii == [ornament.ICON_ROUND] and ornament.is_surface(listed)
+    corner = place.topLeft() + QPoint(0, place.height() - 1)
+    assert not ornament.surface_region().contains(corner) and ornament.surface_region().contains(place.center())
+    listed.setChecked(False)
 
 
 def test_application_icon_follows_theme(hub, app):

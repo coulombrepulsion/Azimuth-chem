@@ -578,9 +578,12 @@ class VibrationPanel(ExtrasMixin, QWidget):
         row = next((i for i, m in enumerate(self.modes) if m.animatable), 0) if self.modes else -1
         if row >= 0:
             self.table.setCurrentCell(row, 0)
+        self.set_playing(False)  # a new result starts still; another mode of the same result keeps moving
         self.select_mode(row)
 
     def select_mode(self, row):
+        # the owner (2026-12-13): choosing another mode does not stop the animation — the mode chosen moves at once
+        moving = self.play.isChecked()
         self.set_playing(False)
         self.current = row
         self.phase = 0.0
@@ -616,6 +619,8 @@ class VibrationPanel(ExtrasMixin, QWidget):
         else:
             self.detail.setText(tr('Частоты не найдены. Откройте результат расчёта частот ORCA.'))
         self.draw_frame()
+        if moving and enabled:
+            self.set_playing(True)
 
     def set_playing(self, playing):
         playing = bool(playing and self.play.isEnabled())

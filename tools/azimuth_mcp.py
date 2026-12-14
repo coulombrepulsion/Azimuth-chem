@@ -237,6 +237,21 @@ TOOLS = [
                                                 'energies (Eh, eV), occupations, symmetry, the HOMO–LUMO gap.',
      'inputSchema': {'type': 'object', 'properties': {'path': {'type': 'string'}, 'around': {'type': 'integer'}},
                      'required': ['path']}},
+    {'name': 'azimuth_nbo', 'description': 'NBO analysis as data. source "auto" (default): the analysis the NBO program '
+                                           'printed into an output (ORCA «! NBO», Gaussian «Pop=NBO») when the file '
+                                           'has one, else computed by Azimuth itself from the wavefunction (as '
+                                           'azimuth_orbitals takes it: Molden, .fchk, .gbw, an ORCA output); "own" / '
+                                           '"output" force one. Answers the natural charges and configurations, the '
+                                           'orbitals (label, occupancy, energy, hybrids), the Lewis share, the '
+                                           'interactions E(2) ≥ threshold (kcal/mol, 0.5), the strongest `top` (40) '
+                                           'first, the Wiberg indices (own); resonance=true — the resonance '
+                                           'structures with weights and natural bond orders (own). The whole '
+                                           'analysis is written as <name>_nbo.json into `out` (default: «Анализ» '
+                                           'beside the file; never over a file).',
+     'inputSchema': {'type': 'object', 'properties': {
+         'path': {'type': 'string'}, 'source': {'type': 'string', 'enum': ['auto', 'own', 'output']},
+         'threshold': {'type': 'number'}, 'top': {'type': 'integer'}, 'resonance': {'type': 'boolean'},
+         'out': {'type': 'string'}}, 'required': ['path']}},
     {'name': 'azimuth_wavefunction', 'description': 'Pictures and files of a wavefunction (as azimuth_orbitals takes '
                                                     'it), into `out` (default: «Анализ» beside it; never over a file). '
                                                     'action "surface": a grid as a .cube and a PNG of its isosurface — '
@@ -497,6 +512,14 @@ class Server:
             return hp.project(args['path'])
         if name in ('azimuth_orbitals', 'azimuth_wavefunction'):
             return self.wavefunction(name, args)
+        if name == 'azimuth_nbo':
+            from azimuth import headless_nbo
+
+            return headless_nbo.analyse(args['path'], args.get('source') or 'auto',
+                                        float(args['threshold']) if args.get('threshold') is not None else 0.5,
+                                        int(args['top']) if args.get('top') is not None else 40,
+                                        bool(args.get('resonance')), args.get('out'),
+                                        (self.configured or {}).get('orca'))
         if name == 'azimuth_status':
             return self.jobs.status(args['job'], int(args.get('lines', 40)))
         if name == 'azimuth_stop':

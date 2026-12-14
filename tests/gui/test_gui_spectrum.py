@@ -66,6 +66,29 @@ def test_vibration_play_pause_reset_and_tab_hide(window, app):
     assert not panel.timer.isActive() and not panel.play.isChecked()
 
 
+def test_another_mode_keeps_the_vibration_moving(window, app):
+    # the owner (2026-12-13): «когда ты переключаешь моды в спектре, анимация не останавливалась, а переключалась»
+    window.demo_vibrations()
+    window.show()
+    app.processEvents()
+    panel = window.vibrations
+    rows = [i for i, m in enumerate(panel.modes) if m.animatable]
+    assert len(rows) >= 2
+    panel.table.setCurrentCell(rows[0], 0)
+    panel.play.click()
+    panel.last_tick -= 0.05
+    panel.tick()
+    assert panel.timer.isActive() and panel.phase > 0
+    panel.table.setCurrentCell(rows[1], 0)
+    assert panel.current == rows[1] and panel.timer.isActive() and panel.play.isChecked()
+    assert panel.phase == 0  # the new mode from its beginning
+    assert panel.play.property('quail_icon') == 'pause'
+    panel.play.click()
+    panel.table.setCurrentCell(rows[0], 0)
+    assert not panel.timer.isActive()  # a still mode stays still
+    window.result_tabs.setCurrentIndex(0)
+
+
 def test_vibration_spectrum_selection_and_reload(window, app):
     window.demo_vibrations()
     window.show()

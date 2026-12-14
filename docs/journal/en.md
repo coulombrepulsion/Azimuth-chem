@@ -1,5 +1,33 @@
 # What’s new — Quail’s notes
 
+## 0.376.0 — 14 December 2026
+
+### Program
+
+- ### 0.376.0 — NBO analysis for the assistant
+
+An assistant that works with Azimuth through its server can now ask for the NBO analysis: it gets the charges, the orbitals, the interactions and the resonance structures without opening the window.
+
+## 0.375.8 — 13 December 2026
+
+### Program
+
+- ### 0.375.8 — Settings are clearer
+
+The headings of the sections stand level with their icons. The note at the bottom says it plainly: changes are saved at once and stay after a restart. The conformer search method is grey while the search is off. The buttons that scroll the tabs stand at the ends of the row: the left one at the left, the right one at the right.
+
+### Spectrum
+
+- ### 0.375.8 — The animation goes on when you choose a mode
+
+If a vibration is playing and you choose another mode, it starts to move at once — no need to press play again.
+
+### Compass
+
+- ### 0.375.8 — The molecule list button without corners
+
+No light corners show under the pressed button “Molecules of the project” any more.
+
 ## 0.375.7 — 13 December 2026
 
 ### Compass

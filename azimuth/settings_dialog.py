@@ -60,6 +60,7 @@ TABS = (('general', 'Общие', 'palette', ('look', 'files', 'units')),
         ('service', 'Ошибки и перенос', 'settings-file', ('errors', 'all')))
 WIDE, TALL = 780, 660  # px: the least width, the height of the window (560 × 620 on one page till 0.365.0)
 SCROLL_ROOM = 16  # px between the cards and the right edge — the scroll bar is there
+HEADING_DROP = 6  # px, the heading of a section lowered to the middle of its icon
 HEADING_ICON = 22  # px, the icon of a section before its heading (18 until 0.249.4: the glyph is 20 of 24 now, the gold star in its corner)
 
 
@@ -70,7 +71,7 @@ class SettingsDialog(QDialog):
         self.setWindowTitle(tr('Настройки'))
         self.setObjectName('settingsDialog')
         outer = QVBoxLayout(self)
-        note = label(tr('Изменения настроек сохраняются до следующего раза.'), 'subtitle')
+        note = label(tr('Изменения сохраняются сразу и остаются после перезапуска.'), 'subtitle')
         note.setWordWrap(True)  # at the bottom, next to «Закрыть» (the owner, 2026-11-23)
         self.note = note
         # the icon of each section stands at its heading (_box), not in a row over the window (the owner, 2026-11-23:
@@ -110,6 +111,10 @@ class SettingsDialog(QDialog):
             scroll.setProperty('settingsTab', ident)
             self.tabs.addTab(scroll, icon(glyph, on='#ffffff'), tr(title))
             bodies.append(body)
+        # the scroll buttons of the tabs one at each side of the row, not both over the last tabs (the owner, 2026-12-13)
+        from azimuth.tab_scroll import side_scroll_buttons
+
+        self.tabs_left, self.tabs_right = side_scroll_buttons(self.tabs)
         outer.addWidget(self.tabs, 1)
         # the wheel over a list
         # or a number of the window only scrolls the window — it changed the field under the pointer (Qt does so even
@@ -192,7 +197,8 @@ class SettingsDialog(QDialog):
             mark.setStyleSheet('QToolButton#sectionMark {border: none; background: transparent; padding: 0;}')
             mark.setGeometry(2, 0, HEADING_ICON + 2, HEADING_ICON + 2)
             mark.setProperty('quail_icon', glyph)
-            box.setStyleSheet(f'QGroupBox::title {{padding-left: {HEADING_ICON + 8}px;}}')
+            # the heading lowered to the middle of the icon (the owner, 2026-12-13: the words stood at the level of the star)
+            box.setStyleSheet(f'QGroupBox::title {{padding-left: {HEADING_ICON + 8}px; padding-top: {HEADING_DROP}px;}}')
             self.nav[key] = mark
         form = QFormLayout(box)
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
@@ -698,6 +704,11 @@ class SettingsDialog(QDialog):
         self.conformer_method.setEnabled(self.conformer_switch.isChecked())
         self.conformer_switch.toggled.connect(self.conformer_method.setEnabled)
         form.addRow(tr('Метод поиска конформера'), self.conformer_method)
+        # the row grey as long as the search is off (the owner, 2026-12-13: «надо тогда сделать ее серым»)
+        self.conformer_method_label = method_label = form.labelForField(self.conformer_method)
+        if method_label is not None:
+            method_label.setEnabled(self.conformer_switch.isChecked())
+            self.conformer_switch.toggled.connect(method_label.setEnabled)
         column.addWidget(box)
 
     def _multiwfn(self, column):

@@ -1447,6 +1447,74 @@ def test_view_panel_folds_away_and_comes_back(window, app):
         window.view_tool.set_view_panel_open(True, animate=False)
 
 
+def test_settings_tabs_scroll_by_a_button_at_each_side(window, app):
+    # the owner (2026-12-13): the button that scrolls the tabs left stands at their left, the other at their right,
+    # and neither lies on the tabs; in a window where all tabs fit there are no buttons
+    from azimuth.tab_scroll import native_buttons
+
+    dialog = window.show_settings('look')
+    try:
+        bar = dialog.tabs.tabBar()
+        dialog.resize(360, dialog.height())
+        for _ in range(5):
+            app.processEvents()
+        dialog.tabs.refresh_tab_scroll()
+        left, right = dialog.tabs_left, dialog.tabs_right
+        assert left.isVisible() and right.isVisible()
+        assert all(b.width() == 0 or b.isHidden() for b in native_buttons(bar))  # nothing of Qt over the tabs
+        assert left.geometry().right() <= bar.geometry().left() and right.geometry().left() >= bar.geometry().right()
+        assert not left.isEnabled() and right.isEnabled()  # at the left end
+        first = bar.tabRect(0).left()
+        right.click()
+        app.processEvents()
+        moved = bar.tabRect(0).left()
+        assert moved < first and left.isEnabled()
+        left.click()
+        app.processEvents()
+        assert bar.tabRect(0).left() > moved
+        for _ in range(10):  # back to the left end
+            if not left.isEnabled():
+                break
+            left.click()
+            app.processEvents()
+        assert bar.tabRect(0).left() == first and not left.isEnabled()
+        dialog.resize(1400, dialog.height())
+        for _ in range(5):
+            app.processEvents()
+        dialog.tabs.refresh_tab_scroll()
+        assert left.isHidden() and right.isHidden()
+    finally:
+        dialog.close()
+
+
+def test_section_headings_stand_at_the_middle_of_their_icons(window, app):
+    # the owner (2026-12-13): the headings of «Настроек» stood at the level of the gold star, not of the icon
+    dialog = window.show_settings('look')
+    try:
+        app.processEvents()
+        for key in ('look', 'files', 'jobs'):
+            image = dialog.boxes[key].grab().toImage()
+            ground = image.pixelColor(image.width() - 3, 2)
+
+            def ink(x0, x1):
+                rows = []
+                for y in range(30):
+                    for x in range(x0, x1):
+                        c = image.pixelColor(x, y)
+                        if c.red() > 150 and c.blue() < 120:
+                            continue  # the gold star of the icon
+                        if abs(c.lightness() - ground.lightness()) > 80:
+                            rows.append(y)
+                            break
+                return rows
+
+            glyph, words = ink(2, 20), ink(34, 120)
+            assert glyph and words, key
+            assert abs((glyph[0] + glyph[-1]) / 2 - (words[0] + words[-1]) / 2) <= 2.5, (key, glyph, words)
+    finally:
+        dialog.close()
+
+
 def test_view_panel_has_its_own_ground_in_the_dark_theme(window, app):
     # the owner (2026-12-13): in the dark theme the buttons of the view panel stood on the field of the model —
     # the page of a scroll area and the field were the same #11151c; the panel has the ground of the tool row

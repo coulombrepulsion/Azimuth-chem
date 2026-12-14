@@ -2212,7 +2212,15 @@ def test_queue_searches_the_best_conformer_first_when_settings_ask(window, app, 
     try:
         assert not dialog.conformer_switch.isChecked() and not dialog.conformer_method.isEnabled()
         assert dialog.conformer_method.count() == len(METHODS)
+        # the row looks off while the search is off: a grey box and a grey label (the owner, 2026-12-13)
+        method_label = dialog.conformer_method_label
+        assert method_label is not None and not method_label.isEnabled()
+        off = dialog.conformer_method.grab().toImage()
+        off_ground = off.pixelColor(off.width() // 2, 3)
         dialog.conformer_switch.setChecked(True)
+        assert method_label.isEnabled()
+        on = dialog.conformer_method.grab().toImage()
+        assert on.pixelColor(on.width() // 2, 3) != off_ground
         dialog.conformer_method.setCurrentIndex(dialog.conformer_method.findData('scan'))
         assert defaults.get('batch_conformers') and defaults.get('batch_conformer_method') == 'scan'
         dialog.close()

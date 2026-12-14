@@ -106,6 +106,8 @@ QLineEdit:disabled {background: #edf1f4; color: #95a4ae;}
 /* 2026-11-19 (the owner: «поле „Молекул“ не серое, оно просто не нажимается»): a number field switched off is grey as
    a text field switched off */
 QAbstractSpinBox:disabled {background: #edf1f4; color: #95a4ae;}
+QComboBox:disabled {background: #edf1f4; color: #95a4ae; border-color: #dde2e8;}
+QDialog#settingsDialog QLabel:disabled {color: #95a4ae;}
 QAbstractSpinBox QLineEdit, QComboBox QLineEdit {background: transparent; border: none; padding: 0; min-height: 0; border-radius: 0;}
 QAbstractItemView QLineEdit {padding: 0 4px; min-height: 0; border-radius: 4px; border: 1px solid #2a62b8;}
 QCheckBox, QRadioButton {spacing: 8px;}

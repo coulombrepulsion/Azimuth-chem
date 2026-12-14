@@ -67,6 +67,7 @@ class Ornament(QWidget):
     PANEL_NAMES = {'card', 'trajectoryDrawer', 'projectPane', 'bubble', 'notice', 'error', 'code'}
     ROUND = {'card': 12, 'projectPane': 12, 'densityDrawer': 12, 'resultCard': 12, 'resultGroup': 14, 'bubble': 12,
              'sideSearchPanel': 10}  # px: the radius of the corners of a surface (0.248.0: its corners are page)
+    ICON_ROUND = 8  # px: the corners of a checked icon button
     PANEL_THROUGH = 0.9  # how strongly the side panel shows the background (0.248.0: «Левая панель как-то слабо
     # прозрачная»; THROUGH until then)
     SURFACE_NAMES = {'card', 'trajectoryDrawer', 'projectPane', 'bubble', 'notice', 'error', 'toolRule', 'panelRule', 'code'}
@@ -315,6 +316,11 @@ class Ornament(QWidget):
             seen = seen.intersected(bounds)
             if ancestor is not None and not header and not seen.isEmpty():
                 radius = self.ROUND.get(QWidget.objectName(widget), 0)
+                if not radius and isinstance(widget, QAbstractButton) and QWidget.property(widget, 'iconic'):
+                    # a checked icon button is a rounded ground (QPushButton[iconic="true"]: 8 px): as a square its
+                    # corners showed light on the shadow of the side panel under «Молекулы проекта» (the owner,
+                    # 2026-12-13)
+                    radius = self.ICON_ROUND
                 if radius:  # the rounded corners are not of the surface (they showed as square corners, 0.245.0)
                     whole = QRect(self.mapFrom(host, QWidget.mapTo(widget, host, QPoint(0, 0))), QWidget.size(widget))
                     region = region.united(self._rounded(whole, radius).intersected(QRegion(seen)))

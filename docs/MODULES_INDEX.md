@@ -38,6 +38,7 @@
 - `azimuth/headless_crystal.py` — Azimuth without its window: a calculation of a crystal in Quantum ESPRESSO or CP2K on this computer.
 - `azimuth/headless_files.py` — The folders of the calculations for a language model (0.354.0): which there are, and their files copied where the work needs them — tools/azimuth_mcp.py (azimuth_calculations, azimuth_copy_outputs).
 - `azimuth/headless_install.py` — The programs of calculation installed and removed without the window (0.357.0, the owner: «сразу же добавить возможность с помощью MCP сервера и устанавливать и удалять программы»).
+- `azimuth/headless_nbo.py` — NBO without the window: the natural charges, the natural bond orbitals and their interactions as data.
 - `azimuth/headless_projects.py` — Projects and reactions for a language model (0.355.0): the projects of Compass and their molecules, molecules added, the roles of a reaction, a project calculated by one protocol, and ΔG° and lg K of a reaction — tools/azimuth_mcp.py (az…
 - `azimuth/headless_qtaim.py` — QTAIM of ORCA results without the window — the MCP tool azimuth_qtaim (the owner, 2026-11-28: «Нужен MCP-инструмент azimuth_qtaim(paths, cores = 7)»).
 - `azimuth/headless_qtaim_server.py` — QTAIM of calculations made on the server, run by Multiwfn of the server — the MCP tool azimuth_qtaim_server and the step «qtaim» after azimuth_run_server (the owner, 2026-11-29: «а можно это все тоже сделать возможным для расчета mcp инс…
@@ -82,6 +83,7 @@
 - `azimuth/site.py` — The site of Azimuth: the Atlas lives there, the program opens it in the browser.
 - `azimuth/slow_switch.py` — A slow change of a section written down: how long it took and, asked for, where the time went.
 - `azimuth/state_icons.py` — Small pictures of states in thin lines: the windows of the program show them where Quill stood until 0.247.0.
+- `azimuth/tab_scroll.py` — The buttons that scroll the tabs of a QTabWidget, one at each side of the row.
 - `azimuth/table_columns.py` — Columns of every table of the program the user can widen and narrow (0.365.0).
 - `azimuth/table_tools.py` — Sorting and filtering of every table of the program by its column headers (the owner, 2026-11-28: «добавь возможность фильтра и сортировки во всех таблицах по заголовкам»).
 - `azimuth/tasks.py` — Background tasks of the program: long work off the window's thread.
