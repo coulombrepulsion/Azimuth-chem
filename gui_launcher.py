@@ -37,7 +37,19 @@ def forget_check():
         pass
 
 
+def keep_bytecode():
+    """The compiled code of Azimuth from the cache of the user (azimuth/bytecode_cache.py): the launchers start Python
+    with -B, and every start compiled some 200 modules anew (0.5 s). Never stops a start."""
+    try:
+        from azimuth import bytecode_cache
+
+        return bytecode_cache.install()
+    except Exception:
+        return False
+
+
 def run():
+    keep_bytecode()
     if '--install-tools' in sys.argv:  # the .exe of the installer installs xtb, MOPAC, MS-MPI itself
         from modules.sextant.install_tools import main
 

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.376.1 — 14 December 2026
+
+### Program
+
+- ### 0.376.1 — Azimuth starts faster
+
+The program no longer prepares its code anew at every start: from the second start on it opens about a second sooner.
+
 ## 0.376.0 — 14 December 2026
 
 ### Program

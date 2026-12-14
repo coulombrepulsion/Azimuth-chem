@@ -49,6 +49,11 @@ def test_printed_analysis_is_read_and_own_can_be_forced(tmp_path):
     part = found['parts'][0]
     assert part['interactions'] and all(i['e2_kcal_mol'] >= 5.0 for i in part['interactions'])
     assert 'note' in found['resonance'] and 'wiberg' not in found
+    folder = tmp_path / 'calculation'  # the folder of a calculation: its wavefunction, «Анализ» inside it
+    folder.mkdir()
+    shutil.copy(FORMAMIDE, folder / FORMAMIDE.name)
+    inside = headless_nbo.analyse(folder)
+    assert inside['source'] == 'own' and Path(inside['file']).parent == folder / 'Анализ'
     with pytest.raises(ValueError, match='no NBO analysis'):
         headless_nbo.analyse(FORMAMIDE, source='output', out=tmp_path)
     with pytest.raises(ValueError, match='source'):

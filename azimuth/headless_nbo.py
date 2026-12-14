@@ -134,7 +134,9 @@ def analyse(path, source='auto', threshold=0.5, top=40, resonance=False, out=Non
                 whole['resonance'] = [_resonance(p, symbols, positions) for p in analysis.parts]
             except Exception as error:  # noqa: BLE001 — the rest of the analysis is answered all the same
                 whole['resonance'] = {'note': f'{type(error).__name__}: {error}'}
-    folder = hw._folder(path, out)
+    place = Path(str(path)).expanduser()
+    # a folder of a calculation: «Анализ» inside it, not beside it
+    folder = hw._folder(place / 'x' if place.is_dir() else place, out)
     file = hw._file(folder, hw._stem(path), 'nbo', '.json')
     file.write_text(json.dumps(whole, ensure_ascii=False, indent=1), encoding='utf-8')
     answer = dict(whole, file=str(file))
