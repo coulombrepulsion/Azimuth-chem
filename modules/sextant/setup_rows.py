@@ -50,7 +50,7 @@ from azimuth.i18n import tr
 KEY = 'sextant_setup_outside'
 FIXED = ('program', 'task', 'custom_task', 'chain_steps', 'method', 'basis', 'task_box', 'scan_index', 'scan_end', 'cda_atoms',
          'task_note')
-MOVABLE = ('calc_title', 'solvent', 'dispersion', 'resources', 'stability', 'polar', 'ts', 'opt_conv', 'calc_hessian',
+MOVABLE = ('calc_title', 'solvent', 'dispersion', 'resources', 'stability', 'polar', 'hyperfine', 'ts', 'opt_conv', 'calc_hessian',
            'temperature', 'num_freq', 'raman', 'couplings', 'states', 'tddft_mode', 'triplets', 'nto', 'scan2_index',
            'scan2_end', 'cda_charge', 'cda_mult2', 'qm_atoms', 'qm_charge', 'qm2_method')
 DEFAULT_OUTSIDE = frozenset(('solvent', 'resources', 'ts', 'states'))
@@ -59,7 +59,7 @@ GROUPS = (
     ('Общие', ('calc_title', 'solvent', 'dispersion', 'resources')),
     ('Оптимизация', ('ts', 'opt_conv', 'calc_hessian', 'stability')),
     ('Частоты и термохимия', ('temperature', 'num_freq', 'raman')),
-    ('Свойства', ('polar', 'couplings')),
+    ('Свойства', ('polar', 'hyperfine', 'couplings')),
     ('Возбуждённые состояния', ('states', 'tddft_mode', 'triplets', 'nto')),
     ('Скан ППЭ', ('scan2_index', 'scan2_end')),
     ('Разложение CDA', ('cda_charge', 'cda_mult2')),
@@ -67,7 +67,7 @@ GROUPS = (
 )
 TITLES = {'qm_atoms': 'Атомы высокого уровня (QM/QM2)', 'qm_charge': 'Заряд и мультиплетность высокого уровня',
           'qm2_method': 'Низкий уровень (QM/QM2)', 'calc_title': 'Название', 'solvent': 'Растворитель', 'dispersion': 'Дисперсия',
-          'resources': 'Ресурсы (процессы и память)', 'polar': 'Поляризуемость',
+          'resources': 'Ресурсы (процессы и память)', 'polar': 'Поляризуемость', 'hyperfine': 'Сверхтонкое взаимодействие',
           'opt_conv': 'Сходимость и предел циклов оптимизации',
           'temperature': 'Температура и давление', 'states': 'Число возбуждённых состояний',
           'tddft_mode': 'Приближение TD-DFT', 'scan2_index': 'Вторая координата скана',

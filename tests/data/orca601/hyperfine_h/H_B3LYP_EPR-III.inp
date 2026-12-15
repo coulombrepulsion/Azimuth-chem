@@ -1,0 +1,11 @@
+# H_B3LYP_EPR-III
+! B3LYP EPR-III TightSCF
+%pal nprocs 1 end
+%maxcore 1000
+
+* xyz 0 2
+H   0.00000000  0.00000000  0.00000000
+*
+%eprnmr
+  Nuclei = all H { aiso }
+end

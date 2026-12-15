@@ -499,7 +499,7 @@ class SextantWorkspace:
 
     TASK_ROWS = (  # (caption, keys of inputs.TASK_OPTIONS in the row) — the settings shown under the task;
         # two short fields share a row, so that ORCA's «Оптимизация + частоты» fits the card of a laptop
-        ('', ('stability',)), ('', ('polar',)),  # under «Энергия»
+        ('', ('stability',)), ('', ('polar',)), ('', ('hyperfine',)),  # under «Энергия»
         ('', ('ts',)), ('Сходимость', ('opt_conv', 'max_cycles')), ('', ('calc_hessian',)),
         ('T и P', ('temperature', 'pressure')), ('Время и шаг', ('md_time', 'md_step')), ('', ('num_freq',)), ('', ('raman',)), ('', ('couplings',)),
         ('Состояния', ('states', 'root')), ('Приближение', ('tddft_mode',)), ('', ('triplets',)), ('', ('nto',)),
@@ -677,7 +677,8 @@ class SextantWorkspace:
         names = ('scf', 'grid', 'no_ri', 'rijcosx', 'ts', 'opt_conv', 'max_cycles', 'calc_hessian', 'population', 'orbitals',
                  'states', 'temperature', 'pressure', 'extra', 'relativistic', 'slow_conv', 'auto_aux', 'use_symmetry',
                  'num_freq',
-                 'tddft_mode', 'triplets', 'root', 'raman', 'stability', 'element_basis', 'couplings', 'scf_guess', 'polar', 'broken_sym')
+                 'tddft_mode', 'triplets', 'root', 'raman', 'stability', 'element_basis', 'couplings', 'scf_guess', 'polar', 'hyperfine',
+                 'broken_sym')
         return sum(getattr(calc, n) != getattr(default, n) for n in names)
 
     apply_calculation = _calc.apply_calculation
@@ -860,6 +861,7 @@ class SextantWorkspace:
             self.raman.setEnabled(kind == 'orca')
             self.couplings.setEnabled(kind == 'orca')
             self.polar.setEnabled(kind == 'orca')
+            self.hyperfine.setEnabled(kind == 'orca')
             self.relativistic.setEnabled(kind == 'orca')
             self.slow_conv.setEnabled(kind not in ('xtb', 'mopac', 'dftbplus', 'sparrow', 'aimnet2'))
             for item in (self.tddft_mode, self.triplets, self.root, self.num_freq):

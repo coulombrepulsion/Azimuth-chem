@@ -8232,5 +8232,12 @@
   "MACE: для уравнения состояния нужно не меньше пяти объёмов больше нуля.": "MACE: the equation of state needs five volumes above zero at least.",
   "MACE: температуры динамики — числа больше нуля, К.": "MACE: the temperatures of the dynamics are numbers above zero, K.",
   "MACE: шаги, шаг по времени и трение динамики должны быть больше нуля.": "MACE: the steps, the time step and the friction of the dynamics must be above zero.",
-  "Молекулярная динамика (NVT)": "Molecular dynamics (NVT)"
+  "Молекулярная динамика (NVT)": "Molecular dynamics (NVT)",
+  "GFN2-xTB в ORCA здесь — для энергии, оптимизации, частот, переходного состояния, пути реакции (NEB-CI) и молекулярной динамики: остальное считайте функционалом DFT.": "GFN2-xTB in ORCA is here for energies, optimizations, frequencies, transition states, reaction paths (NEB-CI) and molecular dynamics: use a DFT functional for the rest.",
+  "С GFN2-xTB свои базисы элементов, релятивистский гамильтониан и сверхтонкое взаимодействие не сочетаются — уберите их.": "GFN2-xTB does not go with element basis sets, a relativistic Hamiltonian or hyperfine couplings — remove them.",
+  "Сверхтонкое взаимодействие — для открытой оболочки: у синглета нет спиновой плотности. Задайте мультиплетность радикала или снимите галочку.": "Hyperfine couplings are for an open shell: a singlet has no spin density. Set the multiplicity of the radical or clear the box.",
+  "Сверхтонкое взаимодействие (A изо, ORCA)": "Hyperfine coupling (A iso, ORCA)",
+  "Изотропные константы сверхтонкого взаимодействия A всех ядер радикала (МГц): ORCA %eprnmr { aiso }. Нужна открытая оболочка; базисы для этого — EPR-II и EPR-III.": "Isotropic hyperfine coupling constants A of all nuclei of a radical (MHz): ORCA %eprnmr { aiso }. Needs an open shell; the basis sets made for it are EPR-II and EPR-III.",
+  "Сверхтонкое взаимодействие": "Hyperfine coupling",
+  "Бароне (EPR)": "Barone (EPR)"
 }

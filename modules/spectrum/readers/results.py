@@ -73,6 +73,7 @@ class Output:
     notes: tuple = ()  # what the reader of the program has to say about the result (first in the assessment)
     mopac_thermo: tuple = ()  # MOPAC THERMO, rows (T K, ΔHf kcal/mol, H cal/mol, Cp, S cal/(K·mol)) of «TOT.»
     couplings: tuple = ()  # NMR spin-spin couplings (i, j, J Hz) — orca_spectra.read_couplings
+    hyperfine: tuple = ()  # (atom, nucleus «1H», A_iso MHz) of a radical — orca_spectra.read_hyperfine
     # (⟨S²⟩, S(S+1)) of an unrestricted open shell (ORCA «UHF SPIN CONTAMINATION») — orca.read_spin_squared
     spin_squared: tuple | None = None
     # (tensor rows, principal values, isotropic mean) in bohr³ — orca.read_polarizability (%elprop Polar 1)

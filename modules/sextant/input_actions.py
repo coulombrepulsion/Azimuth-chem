@@ -43,6 +43,7 @@ class InputTool:
         'couplings',
         'scf_guess',
         'polar',
+        'hyperfine',
         'cas_electrons',
         'cas_orbitals',
         'broken_sym',
@@ -261,6 +262,8 @@ class InputTool:
             self.w.broken_sym.setText(found.get('broken_sym', ''))
         if self.w.has('polar'):
             self.w.polar.setChecked(bool(found.get('polar')))
+        if self.w.has('hyperfine'):
+            self.w.hyperfine.setChecked(bool(found.get('hyperfine')))
         if self.w.has('scf_guess'):  # ORCA «! HCore» and the like
             self.w.scf_guess.setCurrentIndex(max(0, self.w.scf_guess.findData(found.get('scf_guess', ''))))
         self.w.dispersion.setCurrentIndex(max(0, self.w.dispersion.findData(found.get('dispersion', ''))))

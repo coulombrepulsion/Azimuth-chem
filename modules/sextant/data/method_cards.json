@@ -1297,6 +1297,60 @@
     "zh": "SIESTA 的能量是赝势能量：只能与使用相同赝势的 SIESTA 计算比较。"
    },
    "source": "Soler et al., J. Phys.: Condens. Matter 14, 2745 (2002); García et al., J. Chem. Phys. 152, 204108 (2020) — SIESTA"
+  },
+  "def2-QZVPP": {
+   "type": {
+    "ru": "Четырёхэкспонентный def2 с двойным набором поляризационных функций.",
+    "en": "The quadruple-zeta def2 with two sets of polarization functions.",
+    "zh": "带两组极化函数的四 zeta def2 基组。"
+   },
+   "use": {
+    "ru": "Опорные энергии и свойства у предела базиса, коррелированные методы.",
+    "en": "Reference energies and properties near the basis-set limit, correlated methods.",
+    "zh": "接近基组极限的参考能量与性质、相关方法。"
+   },
+   "pitfall": {
+    "ru": "Очень дорог; у ядра не лучше обычных базисов — для сверхтонких констант берите EPR-III.",
+    "en": "Very costly; no better at the nucleus than ordinary sets — take EPR-III for hyperfine constants.",
+    "zh": "非常昂贵；在原子核处并不优于普通基组——超精细常数请用 EPR-III。"
+   },
+   "source": "Weigend, Ahlrichs, Phys. Chem. Chem. Phys. 7, 3297 (2005)"
+  },
+  "EPR-II": {
+   "type": {
+    "ru": "Двухэкспонентный базис Бароне для констант сверхтонкого взаимодействия: s-функции остова не сжаты, добавлены тесные s.",
+    "en": "Barone's double-zeta basis for hyperfine coupling constants: the core s functions uncontracted, tight s added.",
+    "zh": "Barone 的双 zeta 超精细耦合常数基组：芯层 s 函数不收缩，并加入紧致 s 函数。"
+   },
+   "use": {
+    "ru": "Спиновая плотность на ядре и A изо органических радикалов с B3LYP.",
+    "en": "The spin density at the nucleus and A iso of organic radicals with B3LYP.",
+    "zh": "用 B3LYP 计算有机自由基的核处自旋密度和 A iso。"
+   },
+   "pitfall": {
+    "ru": "Только H и B–F; для энергий и геометрий не предназначен.",
+    "en": "H and B–F only; not meant for energies and geometries.",
+    "zh": "仅限 H 和 B–F；不适用于能量和几何结构。"
+   },
+   "source": "Barone, in Recent Advances in Density Functional Methods, Part I, ed. Chong, World Scientific (1995)"
+  },
+  "EPR-III": {
+   "type": {
+    "ru": "Трёхэкспонентный базис Бароне для констант сверхтонкого взаимодействия, с диффузными и двойной поляризацией.",
+    "en": "Barone's triple-zeta basis for hyperfine coupling constants, with diffuse functions and double polarization.",
+    "zh": "Barone 的三 zeta 超精细耦合常数基组，含弥散函数和双重极化。"
+   },
+   "use": {
+    "ru": "Точные A изо радикалов: атом H с B3LYP — 1449 МГц при опытных 1420.",
+    "en": "Accurate A iso of radicals: the H atom with B3LYP — 1449 MHz against the measured 1420.",
+    "zh": "精确的自由基 A iso：B3LYP 下 H 原子为 1449 MHz，实验值 1420。"
+   },
+   "pitfall": {
+    "ru": "Только H и B–F; заметно дороже EPR-II.",
+    "en": "H and B–F only; markedly costlier than EPR-II.",
+    "zh": "仅限 H 和 B–F；明显比 EPR-II 昂贵。"
+   },
+   "source": "Barone, in Recent Advances in Density Functional Methods, Part I, ed. Chong, World Scientific (1995)"
   }
  },
  "cbs": {

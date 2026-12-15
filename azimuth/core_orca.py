@@ -1,7 +1,8 @@
 """The input files of ORCA (moved from azimuth/core.py, 0.316.1 — the split of large files): orca_input and its blocks
 — the intrinsic reaction coordinate (irc_block), the nudged elastic band (neb_block), GFN2-xTB through ORCA
 (orca_xtb_input), molecular dynamics (md_steps, md_block), two layers QM/QM2 (qm_layers, qm_block), COSMO-RS
-(orca_cosmors_input), the coordinate lines with isotopes (coordinate_lines) and the NMR couplings (nmr_couplings_block).
+(orca_cosmors_input), the coordinate lines with isotopes (coordinate_lines), the NMR couplings (nmr_couplings_block)
+and the hyperfine couplings (hyperfine_block).
 The names stay importable from azimuth.core (its module __getattr__), where Calculation and the tables are.
 """
 
@@ -49,34 +50,45 @@ def irc_block(c):
     return '%irc\n' + rows + 'end\n'
 
 
-def neb_block(molecule, end, images):
-    """%neb of ORCA: the product in end.xyz (the same atoms in the same order), the number of images."""
+def neb_block(molecule, end, images, guess=None):
+    """%neb of ORCA: the product in end.xyz (the same atoms in the same order), the number of images; guess — a
+    structure near the saddle (guess.xyz), through which ORCA lays the first path (NEB_TS_XYZFile; 0.378.0: without it
+    the path between linear HCN and HNC goes through the atoms — ORCA 6.0.1 stopped, artifacts of 2026-12-15)."""
     if end is None:
         raise ValueError(tr('Для пути реакции задайте конечную структуру: Компас → «Правка → Путь между структурами…».'))
     if [a.symbol for a in end.atoms] != [a.symbol for a in molecule.atoms]:
         raise ValueError(tr('Конечная структура пути — другие атомы или другой порядок; постройте путь заново.'))
     if type(images) is not int or not 1 <= images <= 50:
         raise ValueError(tr('Промежуточных структур — от 1 до 50.'))
-    return f'%neb\n  neb_end_xyzfile "end.xyz"\n  nimages {images}\nend\n'
+    if guess is not None and [a.symbol for a in guess.atoms] != [a.symbol for a in molecule.atoms]:
+        raise ValueError(tr('Конечная структура пути — другие атомы или другой порядок; постройте путь заново.'))
+    middle = '  neb_ts_xyzfile "guess.xyz"\n' if guess is not None else ''
+    return f'%neb\n  neb_end_xyzfile "end.xyz"\n{middle}  nimages {images}\nend\n'
 
 
 META_GGA = frozenset(('TPSS', 'r2SCAN', 'TPSSh', 'M06-2X'))  # meta-GGA and meta-hybrid functionals
 
 
-def orca_xtb_input(molecule, c, constraints, neb_end, neb_images):
+def orca_xtb_input(molecule, c, constraints, neb_end, neb_images, neb_guess=None):
     """«! XTB2 …»: GFN2-xTB of the program xtb driven by ORCA — no basis set, no RI, no grid; the solvent is ALPB
     of xtb. ORCA 6.0.1 ran «! XTB2 NEB-CI» with XTBEXE set (tests/data/orca601/xtb_neb_hcn)."""
     if c.task not in XTB_ORCA_TASKS:
-        raise ValueError(tr('GFN2-xTB в ORCA здесь — для «Энергии», «Оптимизации», «Пути реакции (NEB-CI)» и '
-                            '«Молекулярной динамики»: частоты и остальное считайте программой xtb или функционалом DFT.'))
-    if c.element_basis.strip() or c.relativistic or c.ts:
-        raise ValueError(tr('С GFN2-xTB свои базисы элементов, релятивистский гамильтониан и поиск переходного '
-                            'состояния здесь не сочетаются — уберите их.'))
+        raise ValueError(tr('GFN2-xTB в ORCA здесь — для энергии, оптимизации, частот, переходного состояния, пути '
+                            'реакции (NEB-CI) и молекулярной динамики: остальное считайте функционалом DFT.'))
+    if c.element_basis.strip() or c.relativistic or getattr(c, 'hyperfine', False):
+        raise ValueError(tr('С GFN2-xTB свои базисы элементов, релятивистский гамильтониан и сверхтонкое '
+                            'взаимодействие не сочетаются — уберите их.'))
     if c.solvent and SOLVENTS[c.solvent][3] is None:
         raise ValueError(tr(f'Для растворителя «{SOLVENTS[c.solvent][0]}» в модели ALPB метода GFN2-xTB нет '
                             'параметров — выберите другой растворитель или газовую фазу.'))
     task = TASKS[c.task]
     optimizing = 'Opt' in task
+    saddle = c.is_ts and optimizing
+    if saddle:  # 0.378.0: the saddle point by ORCA's optimizer on the gradients of xtb
+        task = task.replace('Opt', 'OptTS', 1)
+    # xtb gives ORCA energies and gradients only: the Hessian is numerical (ORCA 6.0.1 stops at «! XTB2 Freq» —
+    # «analytic frequencies are not available»; tests/data/orca601/xtb_ts_hcn ran with NumFreq)
+    task = re.sub(r'\bFreq\b', 'NumFreq', task)
     solvent = f'ALPB({SOLVENTS[c.solvent][3]})' if c.solvent else ''
     keywords = ' '.join(filter(None, ('XTB2', task, 'TightOpt' if optimizing and c.opt_conv == 'tight' else '', solvent)))
     rows = ''
@@ -86,9 +98,13 @@ def orca_xtb_input(molecule, c, constraints, neb_end, neb_images):
             rows += '  Constraints\n' + ''.join(f'    {{ {kind} {" ".join(map(str, atoms))} C }}\n' for kind, atoms in fixed) + '  end\n'
         if c.max_cycles:
             rows += f'  MaxIter {c.max_cycles}\n'
+        if c.calc_hessian or saddle:  # the mode to follow uphill is taken from a computed Hessian
+            rows += '  Calc_Hess true\n  NumHess true\n'
     blocks = '%geom\n' + rows + 'end\n' if rows else ''
+    if 'Freq' in task and c.thermo_changed():
+        blocks += f'%freq\n  Temp {c.temperature:g}\n  Pressure {c.pressure:g}\nend\n'
     if c.task == NEB_TASK:
-        blocks += neb_block(molecule, neb_end, neb_images)
+        blocks += neb_block(molecule, neb_end, neb_images, neb_guess)
     if c.task == MD_TASK:
         blocks += md_block(c)
     if c.extra.strip():
@@ -151,13 +167,13 @@ def qm_block(chosen, c):
             'end\n')
 
 
-def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8):
+def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8, neb_guess=None):
     calculation.validate(molecule)
     c = calculation
     if c.solvent and c.solvent_model == 'cosmors':
         return orca_cosmors_input(molecule, c)
     if c.method == XTB_ORCA:
-        return orca_xtb_input(molecule, c, constraints, neb_end, neb_images)
+        return orca_xtb_input(molecule, c, constraints, neb_end, neb_images, neb_guess)
     if c.task == EXCITED_OPT_TASK and c.method in META_GGA:
         # ORCA 6.0.1 stops at once — «Meta-GGA functionals can only be used in combination with the
         # excited-state gradient if the functional is defined via the %method block» (the user's run, TPSSh)
@@ -203,6 +219,10 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
     # the orbitals of an earlier calculation as the start, or another start of the SCF (practicum 9 of the course)
     more.append('MORead' if c.guess else c.scf_guess)
     couplings = c.couplings and task == 'NMR'
+    hyperfine = getattr(c, 'hyperfine', False) and c.task == 'Энергия'  # a property of a single point, as «polar»
+    if hyperfine and c.multiplicity == 1 and not c.broken_sym:
+        raise ValueError(tr('Сверхтонкое взаимодействие — для открытой оболочки: у синглета нет спиновой плотности. '
+                            'Задайте мультиплетность радикала или снимите галочку.'))
     if couplings:  # the form verified on ORCA 6.0.1 (tests/data/nmr_j) — %eprnmr after the geometry, no «NMR»
         task = ''
     layers = qm_layers(molecule, c)
@@ -248,7 +268,7 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
     if c.raman and 'Freq' in task or c.polar and c.task == 'Энергия' or 'polar' in extras:  # the polarizability (and its derivatives)
         blocks += '%elprop\n  Polar 1\nend\n'
     if c.task == NEB_TASK:
-        blocks += neb_block(molecule, neb_end, neb_images)
+        blocks += neb_block(molecule, neb_end, neb_images, neb_guess)
     if c.task == IRC_TASK:
         blocks += irc_block(c)
     if c.task == MD_TASK:
@@ -274,7 +294,7 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
            if c.population == 'nbo_azimuth' else '') +
         f'%pal nprocs {c.cores} end\n%maxcore {c.memory_mb}\n' + (blocks and '\n' + blocks) + '\n'
         f'* xyz {charge} {mult}\n' + coordinate_lines(molecule, c) + '\n*\n'
-    ) + (nmr_couplings_block(molecule) if couplings else '')
+    ) + (nmr_couplings_block(molecule) if couplings else '') + (hyperfine_block(molecule) if hyperfine else '')
 
 
 def orca_cosmors_input(molecule, c):
@@ -297,3 +317,10 @@ def nmr_couplings_block(molecule):
     """σ and every J of the H, C, F and P of the molecule (ORCA wants the block after the coordinates)."""
     present = [e for e in ('H', 'C', 'F', 'P') if any(a.symbol == e for a in molecule.atoms)]
     return '%eprnmr\n' + ''.join(f'  Nuclei = all {e} {{ shift, ssall }}\n' for e in present) + 'end\n'
+
+
+def hyperfine_block(molecule):
+    """The isotropic hyperfine coupling constant A_iso of every nucleus of the molecule (ORCA wants the block after
+    the coordinates; ORCA 6.0.1 ran it on the H atom — tests/data/orca601/hyperfine_h)."""
+    present = list(dict.fromkeys(a.symbol for a in molecule.atoms))
+    return '%eprnmr\n' + ''.join(f'  Nuclei = all {e} {{ aiso }}\n' for e in present) + 'end\n'

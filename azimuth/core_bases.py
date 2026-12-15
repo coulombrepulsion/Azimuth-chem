@@ -75,6 +75,7 @@ METHOD_TABLE = {
 
 # key -> (family, ORCA, Gaussian, Psi4, elements as ranges of Z)
 _HKR, _HAR, _HCA = ((1, 36),), ((1, 18),), ((1, 20),)
+_EPR = ((1, 1), (5, 9))  # H and B–F
 
 
 # def2 — all-electron H–Kr, the Stuttgart–Cologne ECP Rb–La (28, 46 core electrons) and Hf–Rn (60); the
@@ -94,6 +95,7 @@ BASIS_TABLE = {
     'def2-TZVP': ('Альрихса (def2)', 'def2-TZVP', 'def2TZVP', 'def2-tzvp', _DEF2),
     'def2-TZVPP': ('Альрихса (def2)', 'def2-TZVPP', 'def2TZVPP', 'def2-tzvpp', _DEF2),
     'def2-QZVP': ('Альрихса (def2)', 'def2-QZVP', 'def2QZVP', 'def2-qzvp', _DEF2),
+    'def2-QZVPP': ('Альрихса (def2)', 'def2-QZVPP', 'def2QZVPP', 'def2-qzvpp', _DEF2),
     'def2-SVPD': ('Альрихса (def2)', 'def2-SVPD', None, 'def2-svpd', _DEF2),
     'def2-TZVPD': ('Альрихса (def2)', 'def2-TZVPD', None, 'def2-tzvpd', _DEF2),
     'cc-pVDZ': ('Даннинга (cc)', 'cc-pVDZ', 'cc-pVDZ', 'cc-pvdz', ((1, 18), (31, 36))),
@@ -107,6 +109,12 @@ BASIS_TABLE = {
     # ORCA 6.0.1 ran «B3LYP D3BJ pcSseg-1 NMR» for methanol.
     'pcSseg-1': ('Йенсена (pcseg)', 'pcSseg-1', None, None, _HKR),
     'pcSseg-2': ('Йенсена (pcseg)', 'pcSseg-2', None, None, _HKR),
+    # EPR-II (double-ζ) and EPR-III (triple-ζ) of Barone — for hyperfine coupling constants: the s functions of the
+    # core left uncontracted, tight s added, so that the spin density at the nucleus is right (V. Barone, in «Recent
+    # Advances in Density Functional Methods», 1995). H and B–F only. ORCA 6.0.1 ran «UKS B3LYP EPR-III» on the H
+    # atom (tests/data/orca601/hyperfine_h). Gaussian has them under the same names.
+    'EPR-II': ('Бароне (EPR)', 'EPR-II', 'EPR-II', None, _EPR),
+    'EPR-III': ('Бароне (EPR)', 'EPR-III', 'EPR-III', None, _EPR),
     # the extrapolation to the complete basis set of ORCA — two calculations (X = 2/3 or 3/4) and E(CBS) of both:
     # the SCF part by exp(−α√X), the correlation part by X^(−β) (the exponents of Neese and Valeev, JCTC 7, 33,
     # 2011). An energy of a correlated method only (CBS_BASES, Calculation.validate_settings). ORCA 6.0.1 ran

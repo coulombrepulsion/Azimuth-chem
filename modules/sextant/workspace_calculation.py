@@ -52,6 +52,7 @@ def calculation(self):
         else 'cpcm',
         stability=self.stability.isChecked() and self.program_kind() == 'orca',
         polar=self.polar.isChecked() and self.program_kind() == 'orca',
+        hyperfine=self.hyperfine.isChecked() and self.program_kind() == 'orca',
         cas_electrons=self.cas_electrons.value(),
         cas_orbitals=self.cas_orbitals.value(),
         broken_sym=self.broken_sym.text().strip().replace(' ', '') if self.program_kind() == 'orca' else '',
@@ -89,7 +90,7 @@ def apply_calculation(self, calc, program=None, state_formula=None):
                self.num_freq,
                self.tddft_mode, self.triplets, self.root, self.raman, self.couplings,
                self.solvent_model, self.stability, self.scan_index, self.scan_end, self.scan_steps, self.nto,
-               self.scan2_index, self.scan2_end, self.scan2_steps, self.scf_guess, self.polar,
+               self.scan2_index, self.scan2_end, self.scan2_steps, self.scf_guess, self.polar, self.hyperfine,
                self.cas_electrons, self.cas_orbitals, self.broken_sym, self.md_time, self.md_step,
                self.qm_charge, self.qm_mult, self.qm2_method)
     blocked = [w.blockSignals(True) for w in widgets]
@@ -146,6 +147,7 @@ def apply_calculation_options(self, calc):
                        (self.couplings, getattr(calc, 'couplings', False)),
                        (self.stability, getattr(calc, 'stability', False)),
                        (self.polar, getattr(calc, 'polar', False)),
+                       (self.hyperfine, getattr(calc, 'hyperfine', False)),
                        (self.nto, getattr(calc, 'nto', False))):
         box.setChecked(value)
     self.solvent_model.setCurrentIndex(max(0, self.solvent_model.findData(getattr(calc, 'solvent_model', 'cpcm'))))

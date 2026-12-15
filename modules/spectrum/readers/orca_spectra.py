@@ -311,6 +311,29 @@ def read_shieldings(text):
     return tuple(found)
 
 
+def read_hyperfine(text):
+    """(atom 0-based, nucleus such as «1H», A_iso MHz) of every nucleus of the last section «ELECTRIC AND MAGNETIC
+    HYPERFINE STRUCTURE» of ORCA (%eprnmr … { aiso }; tests/data/orca601/hyperfine_h, ORCA 6.0.1: «Nucleus 0H : A :
+    Isotope= 1 …», then «A(Tot) … A(iso)= 1449.1836»)."""
+    start = text.rfind('ELECTRIC AND MAGNETIC HYPERFINE STRUCTURE')
+    if start < 0:
+        return ()
+    found, nucleus = [], None
+    for line in text[start:].splitlines()[1:]:
+        m = re.match(r'^\s*Nucleus\s+(\d+)\s*([A-Z][a-z]?)\s*:\s*A\s*:\s*Isotope=\s*(\d+)', line)
+        if m:
+            nucleus = (int(m[1]), m[3] + m[2])
+            continue
+        m = re.search(r'A\(iso\)\s*=\s*(' + NUMBER + r')\s*$', line)
+        if m and nucleus is not None:
+            try:
+                found.append((*nucleus, _number(m[1])))
+            except ValueError:
+                return ()
+            nucleus = None
+    return tuple(found)
+
+
 def read_couplings(text):
     """The isotropic spin-spin couplings of the last summary table (tests/data/nmr_j, ORCA 6.0.1)."""
     start = text.rfind('SUMMARY OF ISOTROPIC COUPLING CONSTANTS J (Hz)')

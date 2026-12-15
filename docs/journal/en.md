@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.378.0 — 15 December 2026
+
+### Sextant
+
+- ### 0.378.0 — Transition states with GFN2-xTB and hyperfine splitting
+
+With the fast GFN2-xTB method in ORCA, frequencies and transition states are now computed, and a reaction path can be started through the assistant: for HCN → HNC the barrier came out at 306 kJ/mol. The basis sets EPR-II and EPR-III are here, with a “Hyperfine coupling” switch: the hydrogen atom with EPR-III gives 1449 MHz against the measured 1420.
+
 ## 0.377.0 — 15 December 2026
 
 ### Program

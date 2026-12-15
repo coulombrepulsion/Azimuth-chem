@@ -433,6 +433,7 @@ TASK_OPTIONS = {  # key: (when — 'opt' | 'freq' | 'td' | 'spectrum' (TD-DFT sp
     'root': ('root', ('orca',)),
     'stability': ('energy', ('orca',)),
     'polar': ('energy', ('orca',)),  # the polarizability tensor (%elprop Polar 1)
+    'hyperfine': ('energy', ('orca',)),  # A_iso of the nuclei of a radical (%eprnmr … { aiso })
     'md_time': ('md', ('orca', 'xtb')),  # molecular dynamics: its length and step (the temperature — task_options)
     'md_step': ('md', ('orca', 'xtb')),
     # the relaxed scan — which coordinate, to what value, in how many points
@@ -518,7 +519,7 @@ def custom_options(kind, main, extras):
     if 'tddft' in extras:
         when.update(('td', 'spectrum'))
     shown = tuple(key for key, (need, programs) in TASK_OPTIONS.items() if need in when and kind in programs)
-    return tuple(k for k in shown if k not in ('ts', 'stability', 'polar') and not (main == 'ts' and k == 'calc_hessian'))
+    return tuple(k for k in shown if k not in ('ts', 'stability', 'polar', 'hyperfine') and not (main == 'ts' and k == 'calc_hessian'))
 
 
 def mopac_input(molecule, calculation, constraints=()):
@@ -589,16 +590,19 @@ def mopac_input(molecule, calculation, constraints=()):
 
 
 def input_files(kind, molecule, calculation, constraints=(), neb=None):
-    """neb = (end Molecule, images) for the NEB task of ORCA. The files are named after the
+    """neb = (end Molecule, images) or (end, images, guess of the saddle | None) for the NEB task of ORCA. The files are named after the
     calculation (core.file_base: its title or formula_method_basis[_solvent]); the main input is the first key."""
     base = file_base(molecule, calculation, kind)
     if calculation.task == CUSTOM_TASK and kind != 'orca':  # «Своя» is assembled from keywords of ORCA (0.353.0)
         raise ValueError(tr('Задачу «Своя» здесь считает только ORCA — выберите ORCA.'))
     if kind == 'orca':
-        end, images = neb if neb else (None, 8)
-        files = {f'{base}.inp': orca_input(molecule, calculation, constraints, end, images)}
+        end, images, *more = neb if neb else (None, 8)
+        guess = more[0] if more else None
+        files = {f'{base}.inp': orca_input(molecule, calculation, constraints, end, images, guess)}
         if calculation.task == NEB_TASK:
             files['end.xyz'] = end.xyz()
+            if guess is not None:
+                files['guess.xyz'] = guess.xyz()
         return files
     if kind == 'psi4':
         return {f'{base}.dat': psi4_input(molecule, calculation, constraints)}
@@ -663,6 +667,8 @@ def preview(kind, molecule, calculation, constraints=(), neb=None):
     text = next(iter(files.values()))
     if 'end.xyz' in files:
         text += '\n# end.xyz\n' + files['end.xyz']
+    if 'guess.xyz' in files:
+        text += '\n# guess.xyz\n' + files['guess.xyz']
     return text
 
 
@@ -751,6 +757,8 @@ def read_settings(kind, text):
             found['broken_sym'] = f'{broken[1]},{broken[2]}'
         if found['task'] == 'Энергия' and re.search(r'%elprop[^%]*?polar\s+1', blocks, re.S):
             found['polar'] = True
+        if re.search(r'%eprnmr[^%]*?\{[^}]*aiso', text.lower(), re.S):
+            found['hyperfine'] = True
         for key in SCF_GUESSES:
             if key and key.lower() in lower:
                 found['scf_guess'] = key

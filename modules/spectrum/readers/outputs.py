@@ -38,6 +38,9 @@ from modules.spectrum.readers.xtb import is_xtb, read_xtb
 GROMACS = re.compile(r':-\) GROMACS - gmx mdrun, (\S+) \(-:')  # the banner of md.log
 
 
+ORCA_BANNER = re.compile(r'\*\s*O\s+R\s+C\s+A\s*\*')  # the head of every output of ORCA
+
+
 def program(text):
     if GROMACS.search(text[:5000]):
         return 'GROMACS'
@@ -63,7 +66,8 @@ def program(text):
         return 'CFOUR'
     if is_gaussian(text):
         return 'Gaussian'
-    if is_xtb(text):
+    if is_xtb(text) and not ORCA_BANNER.search(text[:4000]):
+        # 0.378.0: «! XTB2 … NumFreq» of ORCA carries the whole output of xtb inside (tests/data/orca601/xtb_ts_hcn)
         return 'xtb'
     if is_psi4(text):
         return 'Psi4'

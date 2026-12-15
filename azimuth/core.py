@@ -352,7 +352,10 @@ TDDFT_MODES = {'': 'Как в программе', 'tda': 'TDA (Тамм — Д�
 NEB_TASK = 'Путь реакции (NEB-CI)'
 # what GFN2-xTB through ORCA is offered for: a quick path and its ends (the frequencies and the rest — the program
 # xtb itself, or DFT)
-XTB_ORCA_TASKS = ('Энергия', 'Оптимизация', NEB_TASK, 'Молекулярная динамика')
+# 0.378.0: the frequencies (numerical — NumFreq) and the search of a transition state (OptTS with a numerical Hessian)
+# too — ORCA 6.0.1 ran them on HCN → HNC (tests/data/orca601/xtb_ts_hcn)
+XTB_ORCA_TASKS = ('Энергия', 'Оптимизация', 'Оптимизация + частоты', FREQ_TASK, TS_TASK, NEB_TASK,
+                  'Молекулярная динамика')
 IRC_TASK = 'Путь от переходного состояния (IRC)'
 SCAN_TASK = 'Скан ППЭ с релаксацией'
 SCAN_LIMITS = {'B': (0.3, 10.0), 'A': (1.0, 179.0), 'D': (-360.0, 360.0)}  # Å, °, °: the end value of a scan
@@ -434,6 +437,8 @@ class Calculation:
     root: int = 1  # the excited state of EXCITED_OPT_TASK
     raman: bool = False  # Raman activities with the frequencies (ORCA: NumFreq and %elprop Polar 1)
     couplings: bool = False  # NMR spin-spin couplings too (ORCA %eprnmr … { shift, ssall })
+    # the isotropic hyperfine coupling constants A_iso of every nucleus of an open shell (ORCA %eprnmr … { aiso })
+    hyperfine: bool = False
     # the solvation model (SMD — ORCA %cpcm smd, Gaussian SCRF=SMD; the other programs: their own model) and
     # the stability analysis of the wavefunction of an energy (ORCA %scf STABPerform, Gaussian Stable=Opt)
     solvent_model: str = 'cpcm'
@@ -485,7 +490,8 @@ class Calculation:
     def validate_settings(self):
         if self.method not in METHODS or self.basis not in BASES or self.task not in TASKS:
             raise ValueError(tr('Метод, базис или задача не поддерживаются этой версией.'))
-        if self.solvent_model not in SOLVENT_MODELS or type(self.stability) is not bool or type(getattr(self, 'polar', False)) is not bool:
+        if self.solvent_model not in SOLVENT_MODELS or type(self.stability) is not bool or type(getattr(self, 'polar', False)) is not bool \
+                or type(getattr(self, 'hyperfine', False)) is not bool:
             raise ValueError(tr('Модель растворителя или анализ устойчивости заданы неверно.'))
         if not (type(self.solvent) is str and self.solvent in SOLVENTS and type(self.dispersion) is str and self.dispersion in DISPERSIONS):
             raise ValueError(tr('Растворитель или дисперсионная поправка не поддерживаются этой версией.'))
@@ -911,7 +917,8 @@ ETHANE_START = (
 # 0.316.1: the input files of ORCA live in azimuth/core_orca.py; they are named from here as before (from azimuth.core
 # import orca_input), found by this __getattr__ when first asked — core_orca imports the tables of this module.
 _MOVED = frozenset(('irc_block', 'neb_block', 'META_GGA', 'orca_xtb_input', 'md_steps', 'md_block', 'qm_layers',
-                    'qm_block', 'orca_input', 'orca_cosmors_input', 'coordinate_lines', 'nmr_couplings_block'))
+                    'qm_block', 'orca_input', 'orca_cosmors_input', 'coordinate_lines', 'nmr_couplings_block',
+                    'hyperfine_block'))
 
 
 def __getattr__(name):

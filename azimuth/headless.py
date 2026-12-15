@@ -207,9 +207,58 @@ def calculation(settings, base=None):
     return made
 
 
+def _neb(kind, made, calc, end, images, guess=None):
+    """(the end Molecule, the number of images, the guess of the saddle | None) of the task «Путь реакции (NEB-CI)»
+    from the settings neb_end, neb_guess (molecules, as the start is given) and neb_images; None for another task.
+    ValueError says what is wrong — also a path whose ends lie on one line and that has no guess: the first path
+    would go through the atoms (HCN → HNC: ORCA 6.0.1 stopped at the first image)."""
+    from azimuth.core import NEB_TASK
+
+    if calc.task != NEB_TASK:
+        if end is not None or images is not None or guess is not None:
+            raise ValueError(f'neb_end, neb_guess and neb_images are for the task {NEB_TASK!r}, not {calc.task!r}')
+        return None
+    if kind != 'orca':
+        raise ValueError(f'{NEB_TASK}: ORCA only')
+    if end is None:
+        raise ValueError(f'{NEB_TASK}: settings.neb_end is needed — the end structure of the path, given as a '
+                         'molecule ({"xyz": …}, {"file": …}), the same atoms in the same order as the start')
+    last = molecule(end)[0]
+    first, second = [a.symbol for a in made.atoms], [a.symbol for a in last.atoms]
+    if first != second:
+        raise ValueError(f'{NEB_TASK}: the end has to hold the same atoms in the same order as the start '
+                         f'({" ".join(first)}), it holds {" ".join(second)}')
+    try:
+        count = 8 if images is None else int(images)
+    except (TypeError, ValueError):
+        raise ValueError(f'neb_images: {images!r} is not a number') from None
+    if not 3 <= count <= 40:
+        raise ValueError('neb_images: from 3 to 40 structures between the ends')
+    middle = None
+    if guess is not None:
+        middle = molecule(guess)[0]
+        if [a.symbol for a in middle.atoms] != first:
+            raise ValueError(f'{NEB_TASK}: neb_guess has to hold the same atoms in the same order as the start')
+    elif len(first) > 2:
+        import numpy as np
+
+        points = np.array([(a.x, a.y, a.z) for a in (*made.atoms, *last.atoms)], dtype=float)
+        if np.linalg.svd(points - points.mean(axis=0), compute_uv=False)[1] < 1e-3:
+            raise ValueError(f'{NEB_TASK}: all atoms of the start and of the end lie on one line — the first path '
+                             'between them goes through the atoms. Give settings.neb_guess: a structure near the '
+                             'transition state (bent), the same atoms in the same order')
+    return last, count, middle
+
+
 def _prepared(kind, spec, settings):
+    return _prepared_path(kind, spec, settings)[:2]
+
+
+def _prepared_path(kind, spec, settings):
+    """(the molecule, the Calculation, the end of a reaction path — _neb) of a request."""
     made, charge, multiplicity = molecule(spec)
     settings = dict(settings or {})
+    end, images, guess = settings.pop('neb_end', None), settings.pop('neb_images', None), settings.pop('neb_guess', None)
     if charge is not None:
         settings.setdefault('charge', charge)
     if multiplicity is not None:
@@ -241,15 +290,20 @@ def _prepared(kind, spec, settings):
 
         calc = replace(calc, dispersion='')
     calc.validate(made)
-    return made, calc
+    return made, calc, _neb(kind, made, calc, end, images, guess)
+
+
+def without_path(settings):
+    """settings without the keys of a reaction path (neb_end, neb_images, neb_guess) — those are not fields of a Calculation."""
+    return {k: v for k, v in (settings or {}).items() if k not in ('neb_end', 'neb_images', 'neb_guess')}
 
 
 def preview(kind, spec, settings=None):
     """The input file Sextant would write (the main one; for xtb — its command and files)."""
     from modules.sextant import inputs
 
-    made, calc = _prepared(kind, spec, settings)
-    return inputs.preview(kind, made, calc)
+    made, calc, neb = _prepared_path(kind, spec, settings)
+    return inputs.preview(kind, made, calc, (), neb)
 
 
 def _brief(output):
@@ -353,11 +407,23 @@ def result(path, kind=None, settings=None, code=None):
     if getattr(output, 'shieldings', None):  # NMR: the isotropic shielding of each nucleus, ppm (not a shift)
         summary['nmr_shielding_ppm'] = [{'atom': x.atom, 'element': x.element, 'isotropic': x.isotropic,
                                          'anisotropy': x.anisotropy} for x in output.shieldings]
+    if getattr(output, 'hyperfine', None):  # a radical: A_iso of each nucleus, MHz (%eprnmr … { aiso })
+        summary['hyperfine_mhz'] = [{'atom': i, 'nucleus': nucleus, 'a_iso': value} for i, nucleus, value in output.hyperfine]
+    if 'PATH SUMMARY' in text:  # NEB-CI: the images, the barrier, the saddle point
+        from modules.spectrum.readers import orca_neb
+
+        found_path = orca_neb.read_path(text)
+        if found_path is not None:
+            band = path.with_name(path.stem + '_MEP_trj.xyz')
+            if band.is_file():
+                found_path = orca_neb.with_trajectory(found_path, band.read_text(encoding='utf-8', errors='replace'))
+                found_path['trajectory_file'] = str(band)
+            summary['reaction_path'] = found_path
     if output.absorption:
         summary['excitations'] = [{'state': e.state, 'nm': e.wavelength, 'ev': e.energy_ev, 'f': e.fosc,
                                    'multiplicity': e.multiplicity} for e in list(output.absorption)[:10]]
     if summary['imaginary_frequencies'] and output.normal_exit:  # a saddle where a minimum was wanted (doctor §2.5)
-        calc = calculation(settings or {})
+        calc = calculation(without_path(settings))
         remedy = doctor.imaginary(kind, text, calc, path)
         if remedy is not None:
             moved = doctor.displaced(text, path)
@@ -368,7 +434,7 @@ def result(path, kind=None, settings=None, code=None):
             summary['remedies'] = [{'what': remedy.what, 'why': remedy.why, 'repeat': remedy.label,
                                     'changes': remedy.changes, 'start_xyz': moved.xyz() if moved is not None else None}]
     if not output.normal_exit or output.scf_failed or (output.steps and output.optimization_converged is False):
-        calc = calculation(settings) if settings else calculation({})
+        calc = calculation(without_path(settings))
         summary['problems'] = [{'what': what, 'why': why} for what, why in runner.diagnose(kind, text, code)]
         summary['remedies'] = [{'what': r.what, 'why': r.why, 'repeat': r.label, 'changes': r.changes,
                                 'last_geometry': r.last_geometry} for r in doctor.examine(kind, text, code, calc)]
@@ -428,7 +494,7 @@ class Jobs(QueueJobs):
                           queue=None):
         from modules.sextant import runner
 
-        made, calc = _prepared(kind, spec, settings)
+        made, calc, neb = _prepared_path(kind, spec, settings)
         found = Path(program) if program else runner.find_program(kind, (configured or {}).get(kind))
         if kind == 'xtb' and getattr(calc, 'xtb_method', '') == 'gxtb' and not program:
             # 0.374.1: the xtb of g-xTB (grimme-lab/g-xtb) — the xtb of conda-forge takes «--gxtb» silently and
@@ -442,7 +508,7 @@ class Jobs(QueueJobs):
             raise ValueError(f'{kind} is not found on this computer (programs() lists what is)')
         mpirun = runner.find_mpirun(found) if kind == 'orca' and calc.cores > 1 else None
         spec_ = runner.prepare(kind, found, made, calc, (), Path(root) if root else runner.default_jobs_root(),
-                               mpirun=mpirun)
+                               mpirun=mpirun, neb=neb)
         job = runner.Job(spec_)
         job.start()
         ident = self._id('calculation')
@@ -477,11 +543,11 @@ class Jobs(QueueJobs):
         those of the call (within what is free there), not those of settings."""
         from azimuth import headless_server
 
-        made, calc = _prepared(kind, spec, settings)
+        made, calc, neb = _prepared_path(kind, spec, settings)
         if qtaim and kind != 'orca':
             raise ValueError('qtaim: only for ORCA (its orbitals by orca_2mkl)')
         job, plan, profile = headless_server.send(kind, made, calc, store, server, cores, memory_mb, hours, root, opener,
-                                                  interval)
+                                                  interval, neb=neb)
         out = self._watch_server(job, kind, settings, root, profile.title(), plan)
         if qtaim:
             out['qtaim'] = self._qtaim_after(out['job'], qtaim)

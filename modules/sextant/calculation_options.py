@@ -127,6 +127,9 @@ def build_advanced(self):
     self.polar.setToolTip(tr('Статическая дипольная поляризуемость α — тензор и среднее, аналитически (уравнения '
                              'связанных возмущений): ORCA %elprop Polar 1. Для неё нужны диффузные функции: '
                              'def2-SVPD, aug-cc-pVDZ.'))
+    self.hyperfine = QCheckBox(tr('Сверхтонкое взаимодействие (A изо, ORCA)'))
+    self.hyperfine.setToolTip(tr('Изотропные константы сверхтонкого взаимодействия A всех ядер радикала (МГц): ORCA '
+                                 '%eprnmr { aiso }. Нужна открытая оболочка; базисы для этого — EPR-II и EPR-III.'))
     self.raman = QCheckBox(tr('Спектр комбинационного рассеяния (Раман, ORCA)'))
     self.raman.setToolTip(tr('Активности Рамана вместе с частотами: ORCA считает их только численно (NumFreq) — '
                              'расчёт частот станет в несколько раз дольше.'))

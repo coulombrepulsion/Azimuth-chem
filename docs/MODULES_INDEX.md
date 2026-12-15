@@ -510,6 +510,7 @@
 - `modules/spectrum/readers/nwchem.py` — Read an NWChem output (NWChem 6.x-7.x) into an Output.
 - `modules/spectrum/readers/orbital_files.py` — Readers of molecular orbitals: Molden files, Gaussian formatted checkpoints, ORCA outputs.
 - `modules/spectrum/readers/orca.py` — Read a single ORCA output. Missing evidence is kept distinct from success.
+- `modules/spectrum/readers/orca_neb.py` — The reaction path of an ORCA NEB-CI calculation: the images, the barrier, the saddle point.
 - `modules/spectrum/readers/orca_properties.py` — Atomic and molecular properties from an ORCA output: charges, spin populations, Mayer bond orders and valences, dipole moment, Cartesian gradient.
 - `modules/spectrum/readers/orca_scan.py` — Potential energy surface scans and IRC paths in an ORCA output.
 - `modules/spectrum/readers/orca_spectra.py` — Electronic absorption (TD-DFT, CIS, EOM, ADC), electronic circular dichroism and NMR shieldings from an ORCA output.

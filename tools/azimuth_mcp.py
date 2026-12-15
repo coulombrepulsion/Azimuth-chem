@@ -50,7 +50,13 @@ SETTINGS = {
     'type': 'object',
     'description': 'Fields of the calculation of Sextant, e.g. {"method": "B3LYP", "basis": "def2-SVP", "task": '
                    '"Оптимизация + частоты", "charge": 0, "multiplicity": 1, "cores": 4, "memory_mb": 1000, '
-                   '"solvent": "water", "dispersion": "D3BJ"}; tasks, methods and bases — azimuth_options.',
+                   '"solvent": "water", "dispersion": "D3BJ"}; tasks, methods and bases — azimuth_options. '
+                   'A reaction path (ORCA, task "Путь реакции (NEB-CI)", also with the method "GFN2-xTB"): "neb_end" '
+                   '— the end structure given as a molecule ({"xyz": …}, the atoms in the order of the start), '
+                   '"neb_images" (default 8), optional "neb_guess" — a structure near the saddle (needed when both ends are '
+                   'linear along one line); the result then has "reaction_path" (images, barrier_kj, saddle_xyz). '
+                   'A radical: "hyperfine": true with the task "Энергия" — A_iso of the nuclei in MHz '
+                   '("hyperfine_mhz"; bases EPR-II, EPR-III).',
 }
 # the programs of calculation (inputs.KINDS): Gaussian no more (0.358.0) — its outputs are still read (azimuth_result)
 PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta']}

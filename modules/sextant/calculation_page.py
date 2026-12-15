@@ -319,7 +319,7 @@ def calculation_page(self):
     self.scan2_index.activated.connect(self.scan2_coordinate_chosen)
     for widget in (self.no_ri, self.ts, self.calc_hessian, self.orbitals, self.rijcosx, self.auto_aux, self.use_symmetry,
                    self.num_freq,
-                   self.stability, self.nto, self.polar,
+                   self.stability, self.nto, self.polar, self.hyperfine,
                    self.triplets, self.raman, self.couplings):
         widget.toggled.connect(self.settings_changed)
     self.calc_title.textChanged.connect(self.settings_changed)

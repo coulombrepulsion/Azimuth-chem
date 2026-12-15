@@ -1,5 +1,38 @@
 # Изменения
 
+## 0.378.0 — 2026-12-15: путь реакции и переходное состояние с GFN2-xTB через сервер, базисы EPR-II и EPR-III, сверхтонкое взаимодействие
+
+Основание: владелец, 2026-12-15: «барьер CI-NEB на xtb (практикум 3): Азимут не ищет переходное состояние с GFN2-xTB;
+сверхтонкое расщепление атома H (практикум 5): в Азимуте нет базисов EPR-II и EPR-III; вот это надо добавить».
+
+- Added (`headless._neb`, `azimuth_run`, `azimuth_preview_input`, `azimuth_run_server`): путь реакции NEB-CI без окна —
+  конец пути в `settings.neb_end`, число структур в `neb_images`, приближение к седлу в `neb_guess` (ORCA
+  `neb_ts_xyzfile "guess.xyz"`: `core_orca.neb_block`, `inputs.input_files`). Раньше конец пути задавался только в окне
+  Компаса. Линейные начало и конец на одной прямой без `neb_guess` — отказ с объяснением: первый путь шёл бы сквозь
+  атомы (HCN → HNC: ORCA 6.0.1 остановилась на первой структуре).
+- Added (`modules/spectrum/readers/orca_neb.py`, `headless.result` → `reaction_path`): таблица «PATH SUMMARY» —
+  структуры пути, энергии в кДж/моль от начала, барьер, энергия реакции, седловая точка; энергии и геометрии — из
+  `_MEP_trj.xyz`, когда он рядом.
+- Added (`core_orca.orca_xtb_input`, `core.XTB_ORCA_TASKS`): с GFN2-xTB в ORCA — частоты (`! XTB2 NumFreq`),
+  «Оптимизация + частоты» и поиск переходного состояния (`! XTB2 OptTS NumFreq`, `%geom Calc_Hess true NumHess true`).
+  Раньше эти задачи с GFN2-xTB отклонялись.
+- Added (`core_bases.BASIS_TABLE`): базисы EPR-II и EPR-III (H, B–F; ORCA и Gaussian) и def2-QZVPP; карточки в
+  `method_cards.json`.
+- Added (`Calculation.hyperfine`, `core_orca.hyperfine_block`, `orca_spectra.read_hyperfine`, галочка «Сверхтонкое
+  взаимодействие (A изо, ORCA)» под задачей «Энергия»): `%eprnmr Nuclei = all <элемент> { aiso }` после координат;
+  A изо каждого ядра в МГц — в `Output.hyperfine` и в `hyperfine_mhz` ответа сервера. Синглет отклоняется.
+- Fixed (`readers/outputs.program`): вывод ORCA с `! XTB2 … NumFreq` содержит внутри вывод xtb и читался как вывод
+  xtb — без шагов оптимизации и частот. Теперь по заголовку ORCA.
+- Проверено настоящими расчётами (ORCA 6.0.1, xtb 6.7.1, Mac владельца). HCN → HNC, GFN2-xTB, через `headless.Jobs`:
+  концы оптимизированы (−5,504066 и −5,472160 Eh), NEB-CI с 5 структурами и `neb_guess` сошёлся — барьер 306,37 кДж/моль,
+  энергия реакции 83,77 кДж/моль; `OptTS NumFreq` от седла NEB — −5,387374 Eh (те же 306,37 кДж/моль), одна мнимая
+  частота −1426 см⁻¹. Атом H, UKS B3LYP, A изо: def2-SVP 1188,7, def2-TZVP 1327,4, def2-QZVPP 1414,3, EPR-II 1492,3,
+  EPR-III 1449,2 МГц (опыт 1420,4).
+- Не проверено: NEB на сервере кафедры (`azimuth_run_server` передаёт `neb` в `prepare_remote`, расчёт не запускался);
+  галочка сверхтонкого взаимодействия в окне — глазами; EPR-II/EPR-III в Gaussian (имена — по руководству Gaussian).
+- Тесты: `tests/spectrum/test_orca_neb.py`, `tests/spectrum/test_hyperfine.py`, `tests/sextant/test_orca_xtb.py`; данные
+  `tests/data/orca601/xtb_ts_hcn`, `tests/data/orca601/hyperfine_h`.
+
 ## 0.377.0 — 2026-12-15: MACE — машинно-обученный потенциал для кристаллов, на сервере Азимута
 
 Основание: владелец, 2026-12-15: «А можно к Азимуту Mace поставить? И чтоб он работал на mcp сервере»; «По Mace нужно

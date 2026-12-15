@@ -6,7 +6,7 @@ from azimuth.core import read_xyz
 from azimuth.i18n import tr
 from modules.spectrum.readers.orca_properties import read_properties
 from modules.spectrum.readers.orca_scan import read_scan
-from modules.spectrum.readers.orca_spectra import read_absorption, read_couplings, read_shieldings
+from modules.spectrum.readers.orca_spectra import read_absorption, read_couplings, read_hyperfine, read_shieldings
 # the general model of a result lives in results.py; re-exported here for the old imports
 from modules.spectrum.readers.results import MAX_BYTES, NUMBER, OptimizationStep, Output, number, too_large  # noqa: F401
 
@@ -285,6 +285,7 @@ def read_output(text):
         excited_energy=excited,
         raman_skipped='Analytical Hessian not available for calculation of RAMAN' in text,  # 0.90.1 (ORCA 6.0.1)
         couplings=read_couplings(text),
+        hyperfine=read_hyperfine(text),
         cbs=read_cbs(text),
         spin_squared=read_spin_squared(text),
         polarizability=read_polarizability(text),

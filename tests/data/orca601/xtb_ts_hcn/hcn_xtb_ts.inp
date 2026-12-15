@@ -1,0 +1,16 @@
+# CHN_GFN2-xTB
+! XTB2 OptTS NumFreq
+%pal nprocs 1 end
+%maxcore 1000
+
+%geom
+  MaxIter 100
+  Calc_Hess true
+  NumHess true
+end
+
+* xyz 0 1
+C   0.00000000  0.00000000  0.00000000
+N   1.19000000  0.00000000  0.00000000
+H   0.55000000  1.10000000  0.00000000
+*
