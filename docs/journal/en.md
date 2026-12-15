@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.378.1 — 15 December 2026
+
+### Sextant
+
+- ### 0.378.1 — The zone path of a cell saved without its symmetry
+
+When a crystal is saved in the group P1, Azimuth now recognises its lattice from the shape of the cell and builds the right path for bands and phonons. Before, the primitive cell of silicon got the path of a triclinic cell: the points labelled X, Y, Z were in fact points L.
+
 ## 0.378.0 — 15 December 2026
 
 ### Sextant

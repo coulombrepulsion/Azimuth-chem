@@ -41,8 +41,36 @@ def test_the_fcc_path_of_silicon():
 def test_a_general_lattice_gets_the_general_path():
     from tests.compass.test_crystal_contacts import water_chain
 
-    p = qe_paths.path(water_chain())  # P 1 — triclinic
+    from dataclasses import replace
+
+    p = qe_paths.path(replace(water_chain(), cell=cr.Cell(3.0, 4.0, 5.0, 80.0, 85.0, 95.0)))  # P 1 — triclinic
     assert p.general and [label for _, label in p.ticks] == ['Γ', 'X|Γ', 'Y|Γ', 'Z']
+    # the box 2.9 × 6 × 6 Å of the chain is a tetragonal lattice (its fourfold axis along a): the path of that zone
+    q = qe_paths.path(water_chain())
+    assert q.kind == 'tP' and not q.general and [label for _, label in q.ticks][:5] == ['Γ', 'X', 'M', 'Γ', 'Z']
+    assert q.fractions[q.x.index(q.ticks[4][0])] == pytest.approx((0.5, 0.0, 0.0))  # Z — along the short edge a
+
+
+def test_a_primitive_cell_written_as_p1_gets_the_path_of_its_lattice():
+    """The owner, 2026-12-15: the primitive cell of silicon in P 1 got Γ–X, Γ–Y, Γ–Z of a triclinic cell — three
+    points L; X was not computed. Oracle: the path of the same crystal from its file with the group F d -3 m — the
+    same |k| at every point; X = (½, 0, ½) and L = (½, 0, 0) of the primitive reciprocal cell (Setyawan & Curtarolo)."""
+    import numpy as np
+
+    si = silicon()
+    whole = qe_paths.path(si, cr.primitive_basis(si))
+    alone = cr.primitive(si)
+    assert alone.space_group == 'P 1' and len(alone.operations) == 1 and qe_paths.lattice(alone) == 'other'
+    p = qe_paths.path(alone)
+    assert p.kind == 'cF' and not p.general and p.x == pytest.approx(whole.x)
+    assert [label for _, label in p.ticks] == [label for _, label in whole.ticks]
+    assert [x for x, _ in p.ticks] == pytest.approx([x for x, _ in whole.ticks])
+    at = lambda n: p.fractions[p.x.index(p.ticks[n][0])]
+    assert at(1) == pytest.approx((0.5, 0.0, 0.5), abs=1e-9) and at(5) == pytest.approx((0.5, 0.0, 0.0), abs=1e-9)
+    b_whole = 2 * pi * np.linalg.inv(np.array(cr.primitive_basis(si)) @ np.array(si.cell.vectors())).T
+    b_alone = 2 * pi * np.linalg.inv(np.array(alone.cell.vectors())).T
+    assert np.linalg.norm(np.array(p.fractions) @ b_alone, axis=1) == pytest.approx(
+        np.linalg.norm(np.array(whole.fractions) @ b_whole, axis=1), abs=1e-9)
 
 
 def test_the_steps_of_the_bands_and_of_the_density_of_states(tmp_path):

@@ -12,6 +12,8 @@
     0, 0) …), said so. path(crystal, basis=None, step=STEP) -> Path: the points of the segments every ≈ step Å⁻¹ (at
     least 2 per segment), their fractions in the basis of the calculation, the distance x along the path (Å⁻¹, a jump
     «|» adds no distance), the ticks (x, label) and the kind.
+    A cell written without symmetry (P 1, one operation) whose lattice lattice() does not know: the lattice it is a
+    primitive cell of (compass/chemistry/lattice_kind.conventional) and the points in that conventional cell.
 §4 SPECIFICATION
     STEP = 0.025 Å⁻¹; LATTICES {kind: (points {label: f}, segments [[labels], …])}; lattice(crystal) -> str;
     Path(kind, fractions [(f1, f2, f3)], x [Å⁻¹], ticks [(x, label)], general: bool, breaks [index]); path(crystal,
@@ -105,14 +107,27 @@ def path(crystal, basis=None, step=STEP):
     import numpy as np
 
     kind = lattice(crystal)
-    points, segments = body_centred_tetragonal(crystal.cell.a, crystal.cell.c) if kind == 'tI' else LATTICES[kind]
-    if kind == 'hP':  # a layer with vacuum along c (graphene): the path in its plane only
+    rows = np.array(crystal.cell.vectors(), dtype=float)
+    whole = rows  # the conventional cell the points are written in: that of the file
+    if kind == 'other' and len(crystal.operations) <= 1:
+        # 0.378.1: a cell written without its symmetry (P 1) — the lattice it is a primitive cell of
+        # (lattice_kind): the primitive cell of silicon got Γ–X, Γ–Y, Γ–Z of a triclinic cell, three points L
+        from modules.compass.chemistry import lattice_kind
+
+        seen = lattice_kind.conventional(rows)
+        if seen is not None:
+            kind, whole = seen
+    lengths = np.linalg.norm(whole, axis=1)
+    points, segments = body_centred_tetragonal(float(lengths[0]), float(lengths[2])) if kind == 'tI' else LATTICES[kind]
+    if kind == 'hP' and whole is rows:  # a layer with vacuum along c (graphene): the path in its plane only
         from modules.compass.chemistry import layer
 
         if layer.vacuum_axis(crystal) == 2:
             segments = [[G, 'M', 'K', G]]
-    reciprocal = 2 * np.pi * np.linalg.inv(np.array(crystal.cell.vectors(), dtype=float)).T  # rows b_i, Å⁻¹
-    to_calc = np.eye(3) if basis is None else np.array(basis, dtype=float).T  # f' = f Pᵀ
+    reciprocal = 2 * np.pi * np.linalg.inv(whole).T  # rows b_i, Å⁻¹
+    # f' = f Pᵀ, P — the rows of the cell computed in fractions of the conventional one
+    computed = rows if basis is None else np.array(basis, dtype=float) @ rows
+    to_calc = (computed @ np.linalg.inv(whole)).T
     result = Path(kind, general=kind == 'other')
     x = 0.0
     for run in segments:

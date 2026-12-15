@@ -298,6 +298,7 @@
 - `modules/compass/chemistry/identity.py` — Compass: the same molecule? — a key of a structure by its atoms and bonds, not its coordinates.
 - `modules/compass/chemistry/iupac.py` — Systematic (IUPAC) names of the structure built in Compass, in Russian, English or Chinese.
 - `modules/compass/chemistry/lattice_frame.py` — The Cartesian frame in which the symmetry axes of a lattice lie along x, y, z — for Quantum ESPRESSO.
+- `modules/compass/chemistry/lattice_kind.py` — The Bravais lattice of a cell written without its symmetry (group P 1) — for the path through the Brillouin zone.
 - `modules/compass/chemistry/lattice_planes.py` — The lattice planes (hkl) drawn in a block of cells — the planes of a reflection of the powder pattern seen in the crystal, as Mercury shows «hkl planes».
 - `modules/compass/chemistry/layer.py` — A layer with vacuum (graphene, a slab): its vacuum axis, the series of vacuum, the Dirac cone of graphene.
 - `modules/compass/chemistry/layout2d.py` — The flat drawing of a structure — a skeletal formula: the places of the atoms on the plane, as a two-dimensional editor draws them (ChemDraw, MarvinSketch).
