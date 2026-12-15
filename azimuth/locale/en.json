@@ -8221,5 +8221,16 @@
   "У группы два выбора начала координат, в файле он не назван: взят второй — с ним в ячейке {} атомов, с первым {}.": "The group has two origin choices and the file names none: the second is taken — {} atoms in the cell with it, {} with the first.",
   "Quantum ESPRESSO: смешивание SCF (mixing_beta) — число больше 0 и не больше 1.": "Quantum ESPRESSO: the SCF mixing (mixing_beta) is a number above 0 and not above 1.",
   "Смешивание SCF": "SCF mixing",
-  "mixing_beta — доля новой плотности на шаге самосогласования; 0 — по умолчанию pw.x (0,7). Меньше (0,1–0,3), когда SCF не сходится: металлы, магнитные оксиды, слои": "mixing_beta — the share of the new density at a step of the self-consistency; 0 — the default of pw.x (0.7). Smaller (0.1–0.3) when the SCF does not converge: metals, magnetic oxides, slabs"
+  "mixing_beta — доля новой плотности на шаге самосогласования; 0 — по умолчанию pw.x (0,7). Меньше (0,1–0,3), когда SCF не сходится: металлы, магнитные оксиды, слои": "mixing_beta — the share of the new density at a step of the self-consistency; 0 — the default of pw.x (0.7). Smaller (0.1–0.3) when the SCF does not converge: metals, magnetic oxides, slabs",
+  "≈ 1,5 ГБ на диске": "≈ 1.5 GB on disk",
+  "Кристаллы: универсальный нейросетевой потенциал MACE-MP-0 (Батаия и др., 2023), обученный на расчётах PBE базы Materials Project, — энергия, силы и напряжения кристалла за доли секунды: уравнение состояния, фононы, молекулярная динамика. Модель «small» (33 МБ) и Phonopy ставятся вместе с ним.": "Crystals: the universal neural-network potential MACE-MP-0 (Batatia et al., 2023), trained on the PBE calculations of the Materials Project — the energy, the forces and the stress of a crystal in a fraction of a second: the equation of state, phonons, molecular dynamics. The model “small” (33 MB) and Phonopy are installed with it.",
+  "MACE: {} — три целых числа, например [2, 2, 2].": "MACE: {} — three whole numbers, e.g. [2, 2, 2].",
+  "MACE: задачу «{}» Азимут не пишет.": "MACE: Azimuth does not write the task “{}”.",
+  "MACE: модели «{}» нет — есть: {}.": "MACE: there is no model “{}” — there are: {}.",
+  "MACE: в ячейке нет атомов.": "MACE: no atoms in the cell.",
+  "MACE-MP-0 не обучен на элементах: {}.": "MACE-MP-0 was not trained on the elements: {}.",
+  "MACE: для уравнения состояния нужно не меньше пяти объёмов больше нуля.": "MACE: the equation of state needs five volumes above zero at least.",
+  "MACE: температуры динамики — числа больше нуля, К.": "MACE: the temperatures of the dynamics are numbers above zero, K.",
+  "MACE: шаги, шаг по времени и трение динамики должны быть больше нуля.": "MACE: the steps, the time step and the friction of the dynamics must be above zero.",
+  "Молекулярная динамика (NVT)": "Molecular dynamics (NVT)"
 }

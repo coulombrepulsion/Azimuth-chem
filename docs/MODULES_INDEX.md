@@ -437,6 +437,7 @@
 - `modules/sextant/job_window.py` — Sextant: the window of a running calculation and the dialog of additional settings.
 - `modules/sextant/keychain.py` — Sextant: the password of a server in the Keychain of macOS or the Credential Manager of Windows.
 - `modules/sextant/keyword_help.py` — «Что это?» of the input file and the cards of the methods and the basis sets (docs/plans/ROADMAP.md, the handbook: item 4 — the keywords of ORCA and Gaussian, item 5 — the cards of the functionals and the basis sets).
+- `modules/sextant/mace_crystal.py` — The calculation of a crystal with the machine-learned potential MACE (0.377.0): a Python script (ASE + mace-torch + Phonopy) run by the Python of .tools/mace.
 - `modules/sextant/magnetism.py` — The magnetic order of a crystal: ferro- or antiferromagnetic starting moments of its d and f atoms.
 - `modules/sextant/molecule_card.py` — The molecule to be calculated, small, in Sextant.
 - `modules/sextant/program_actions.py` — ProgramTool: the program of Sextant shown and chosen — its mark, name and tick (the path in the tooltip), «Указать…», «Искать самой», «Установить…» shown when it is missing, and, with «Сервер», what the check of the server found there. W…
@@ -501,6 +502,7 @@
 - `modules/spectrum/readers/gaussian.py` — Read a Gaussian log file (Gaussian 09/16) into the same Output as an ORCA output.
 - `modules/spectrum/readers/gpaw_crystal.py` — Read the output of a GPAW job of a crystal (modules/sextant/gpaw_crystal.py, 0.368.0) — and of SIESTA (modules/sextant/siesta_crystal.py, 0.369.0: the same records) — as a result of Quantum ESPRESSO (readers/qe.Result): the window of the…
 - `modules/spectrum/readers/gpaw_out.py` — Read the output of a GPAW job written by Sextant (modules/sextant/gpaw_inputs.py, 0.366.0) into an Output.
+- `modules/spectrum/readers/mace_crystal.py` — The output of a MACE job of a crystal (modules/sextant/mace_crystal.py): the records «@@AZIMUTH {json}».
 - `modules/spectrum/readers/molcas.py` — Read an output of OpenMolcas (and Molcas 8) into an Output — results only: Sextant does not run it (0.364.0).
 - `modules/spectrum/readers/mopac.py` — MOPAC results: the output (.out) and its auxiliary file (.aux) — semiempirical PM7, PM6, AM1, RM1, MNDO.
 - `modules/spectrum/readers/mopac_orbitals.py` — MOPAC orbitals from the auxiliary file (.aux): Slater functions as fitted Gaussians.

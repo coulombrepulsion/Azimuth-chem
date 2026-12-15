@@ -391,7 +391,7 @@ def finished_normally(kind, text, code):
         return bool(re.search(r'EXECUTION OF (?:GAMESS|FIREFLY) TERMINATED NORMALLY', text))
     if kind == 'nwchem':  # modules/spectrum/readers/nwchem.py
         return bool(re.search(r'^\s*Total times\s+cpu:', text, re.M))
-    if kind in ('pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta', 'aimnet2'):  # the last record of the script of Sextant
+    if kind in ('pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta', 'aimnet2', 'mace'):  # the last record of the script of Sextant
         return '@@AZIMUTH {"kind": "done"}' in text
     if kind == 'qe':  # every run of pw.x and dos.x ends «JOB DONE.»; an error is a block of «%»
         return 'JOB DONE.' in text and '%%%%%%%%%%' not in text

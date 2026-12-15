@@ -54,7 +54,9 @@ SETTINGS = {
 }
 # the programs of calculation (inputs.KINDS): Gaussian no more (0.358.0) — its outputs are still read (azimuth_result)
 PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta']}
-CRYSTAL_PROGRAM = {'type': 'string', 'enum': ['qe', 'cp2k'], 'description': 'qe — Quantum ESPRESSO, cp2k — CP2K.'}
+CRYSTAL_PROGRAM = {'type': 'string', 'enum': ['qe', 'cp2k', 'mace'],
+                   'description': 'qe — Quantum ESPRESSO, cp2k — CP2K, mace — the machine-learned potential MACE-MP-0 '
+                                  '(this computer only).'}
 CRYSTAL = {
     'type': 'object',
     'description': 'One of: {"cif": "<text of a CIF file>"}, {"path": "<a .cif file>"}, {"project": "<a project of '
@@ -111,7 +113,7 @@ TOOLS = [
                                                       'qtaim': QTAIM_STEP},
                      'required': ['program', 'molecule']}},
     {'name': 'azimuth_crystal_options', 'description': 'The tasks and the settings of a calculation of a crystal in '
-                                                       'Quantum ESPRESSO or CP2K, with their defaults.',
+                                                       'Quantum ESPRESSO, CP2K or MACE, with their defaults.',
      'inputSchema': {'type': 'object', 'properties': {'program': CRYSTAL_PROGRAM}, 'required': ['program']}},
     {'name': 'azimuth_crystal_preview', 'description': 'The input files Azimuth would write for a crystal and '
                                                        'settings (nothing is run). Use it before azimuth_crystal_run.',
@@ -120,7 +122,11 @@ TOOLS = [
     {'name': 'azimuth_crystal_run', 'description': 'Start a calculation of a crystal on this computer: Quantum '
                                                    'ESPRESSO (energy, optimizations, bands, density of states, '
                                                    'phonons, series of convergence, equation of state …) or CP2K (at '
-                                                   'the Γ point of a supercell). Returns a job id for azimuth_status '
+                                                   'the Γ point of a supercell) or MACE (the potential MACE-MP-0 '
+                                                   '«small»: energy, optimizations, equation of state, phonon '
+                                                   'branches by Phonopy, molecular dynamics NVT with g(r) at '
+                                                   'several temperatures; energies in eV with the zero of the '
+                                                   'model). Returns a job id for azimuth_status '
                                                    'and azimuth_stop; azimuth_result reads its folder.',
      'inputSchema': {'type': 'object', 'properties': {'program': CRYSTAL_PROGRAM, 'crystal': CRYSTAL,
                                                       'settings': CRYSTAL_SETTINGS}, 'required': ['program', 'crystal']}},

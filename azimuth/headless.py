@@ -295,8 +295,8 @@ def result(path, kind=None, settings=None, code=None):
     from modules.spectrum.readers.outputs import program, read_any
 
     path = Path(str(path)).expanduser()
-    crystal = kind in ('qe', 'cp2k') or path.name in ('pw.out', 'cp2k.out') or (
-        path.is_dir() and any((path / name).is_file() for name in ('pw.out', 'cp2k.out')))
+    crystal = kind in ('qe', 'cp2k', 'mace') or path.name in ('pw.out', 'cp2k.out', 'mace.out') or (
+        path.is_dir() and any((path / name).is_file() for name in ('pw.out', 'cp2k.out', 'mace.out')))
     if crystal:  # a calculation of a crystal: its own readers (azimuth/headless_crystal.py)
         from azimuth import headless_crystal
 

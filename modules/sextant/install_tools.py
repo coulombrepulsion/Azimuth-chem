@@ -134,6 +134,29 @@ AIMNET2_CHECK = ('import os, sys\n'
                  'h2 = Atoms("H2", positions=[(0, 0, 0), (0, 0, 0.74)])\n'
                  'h2.calc = AIMNet2ASE("aimnet2")\n'
                  'print("Azimuth check", h2.get_potential_energy())\n')
+# MACE (0.377.0) into its own prefix: PyTorch for the processor, ASE and Phonopy of conda-forge; mace-torch by pip (its
+# pinned e3nn and the small packages it needs come with it; PyTorch is there already); the foundation model MACE-MP-0
+# «small» (Batatia et al., 2023; MIT) of the release mace_mp_0 of ACEsuit/mace-mp into share/mace, checked by SHA-256
+MACE_PACKAGES = {'mace': 'pytorch>=2.5=cpu*'}
+MACE_EXTRAS = ('python=3.12', 'numpy', 'scipy', 'ase', 'phonopy', 'h5py', 'pyyaml', 'tqdm', 'matplotlib-base', 'pandas',
+               'pip')
+MACE_PIP = ('mace-torch==0.3.17',)
+MACE_MODELS = {
+    'small': ('2023-12-10-mace-128-L0_energy_epoch-249.model',
+              'https://github.com/ACEsuit/mace-mp/releases/download/mace_mp_0/'
+              '2023-12-10-mace-128-L0_energy_epoch-249.model', '2ddb079cee0e131eaaf6912ba581b394551ead283e95c99cfe78c605d10b5736'),
+}
+MACE_CHECK = ('import sys, warnings\n'
+              'from pathlib import Path\n'
+              'warnings.filterwarnings("ignore")\n'
+              'from ase.build import bulk\n'
+              'from mace.calculators import mace_mp\n'
+              'model = Path(sys.executable).resolve().parent.parent / "share" / "mace" / "{file}"\n'
+              'if not model.is_file():\n'
+              '    model = Path(sys.executable).resolve().parent / "share" / "mace" / "{file}"\n'
+              'si = bulk("Si", "diamond", a=5.431)\n'
+              'si.calc = mace_mp(model=str(model), device="cpu", default_dtype="float64")\n'
+              'print("Azimuth check", si.get_potential_energy() / len(si))\n')
 # critic2 (0.373.0; A. Otero-de-la-Roza, GPL-3): the topology of the density of a crystal. Its builds of GitHub (release
 # 1.7, SHA-256 of its SHA256SUMS) for Linux x86_64 and Windows; on macOS and Linux on ARM it is built from the sources
 # of the tag with the compilers, cmake and make of conda-forge in .tools/critic2 (the libraries left out)
@@ -456,6 +479,87 @@ def install_aimnet2(tool, root):
         return 1
     print('[tools] AIMNet2: ' + line, flush=True)
     print('[tools] done: AIMNet2 is in ' + str(prefix_), flush=True)
+    return 0
+
+
+def mace_prefix(root):
+    """The own prefix of MACE (0.377.0), with its Python, PyTorch, Phonopy and the model (share/mace)."""
+    return Path(root) / '.tools' / 'mace'
+
+
+def mace_program(root=None, windows=None):
+    """The Python of the MACE prefix, or None."""
+    windows = os.name == 'nt' if windows is None else windows
+    for base in ([Path(root)] if root else tool_roots()):
+        prefix_ = mace_prefix(base)
+        path = prefix_ / ('python.exe' if windows else 'bin/python')
+        packages = [prefix_ / 'Lib' / 'site-packages' / 'mace'] if windows else list(
+            (prefix_ / 'lib').glob('python3*/site-packages/mace'))
+        if path.is_file() and any(p.is_dir() for p in packages):
+            return path
+    return None
+
+
+def mace_model(root=None, name='small'):
+    """The file of a model of MACE_MODELS in the prefix (share/mace), or None."""
+    program = mace_program(root)
+    if program is None or name not in MACE_MODELS:
+        return None
+    file = MACE_MODELS[name][0]
+    for base in (Path(program).parent.parent, Path(program).parent):  # bin/python; python.exe of Windows
+        if (base / 'share' / 'mace' / file).is_file():
+            return base / 'share' / 'mace' / file
+    return None
+
+
+def install_mace(tool, root):
+    """MACE into .tools/mace: the prefix of conda-forge, mace-torch by pip, the model MACE-MP-0 «small» (checked by its
+    SHA-256); checked by the energy of silicon (MACE_CHECK)."""
+    import hashlib
+    import tempfile
+
+    argv_ = command(tool, root, ['mace'])
+    print('[tools] MACE: ' + ' '.join(argv_), flush=True)
+    env = manager_env(root)
+    code = run_manager(argv_, env)
+    if code != 0:
+        print(f'[tools] ERROR: the package manager ended with code {code}', flush=True)
+        return code
+    prefix_ = mace_prefix(root)
+    python = prefix_ / ('python.exe' if os.name == 'nt' else 'bin/python')
+    clean = dict(env, PYTHONNOUSERSITE='1', PIP_DISABLE_PIP_VERSION_CHECK='1')
+    pip = [str(python), '-m', 'pip', 'install', '--no-cache-dir', *MACE_PIP]
+    print('[tools] MACE: ' + ' '.join(pip), flush=True)
+    done = subprocess.run(pip, env=clean, encoding='utf-8', errors='replace', stdin=subprocess.DEVNULL)
+    if done.returncode != 0 or mace_program(root) is None:
+        print(f'[tools] ERROR: pip ended with code {done.returncode}', flush=True)
+        return done.returncode or 1
+    target = prefix_ / 'share' / 'mace'
+    target.mkdir(parents=True, exist_ok=True)
+    for name, (file, url, sha256) in MACE_MODELS.items():
+        kept = target / file
+        if kept.is_file() and hashlib.sha256(kept.read_bytes()).hexdigest() == sha256:
+            continue
+        print(f'[tools] MACE: the model {name} ({file})', flush=True)
+        try:
+            kept.write_bytes(download(url, sha256))
+        except (OSError, ValueError) as exc:
+            print(f'[tools] ERROR: the model {name}: {exc}', flush=True)
+            return 1
+    with tempfile.TemporaryDirectory() as folder:
+        try:
+            said = subprocess.run([str(python), '-c', MACE_CHECK.format(file=MACE_MODELS['small'][0])], cwd=folder,
+                                  capture_output=True, text=True, timeout=900, env=dict(clean, OMP_NUM_THREADS='1'),
+                                  encoding='utf-8', errors='replace')
+            text = said.stdout + said.stderr
+        except (OSError, subprocess.SubprocessError) as exc:
+            text = str(exc)
+    line = next((s.strip() for s in text.splitlines() if 'Azimuth check' in s), '')
+    if not line:
+        print('[tools] ERROR: MACE does not start: ' + ' '.join(text.split())[-300:], flush=True)
+        return 1
+    print('[tools] MACE: ' + line, flush=True)
+    print('[tools] done: MACE is in ' + str(prefix_), flush=True)
     return 0
 
 
@@ -833,7 +937,7 @@ def places(root, packages):
     own = {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
            'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
            'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix,
-           'aimnet2': aimnet2_prefix, 'critic2': critic2_prefix, 'gamess': _gamess_prefix}
+           'aimnet2': aimnet2_prefix, 'mace': mace_prefix, 'critic2': critic2_prefix, 'gamess': _gamess_prefix}
     found = []
     for package in packages:
         where = own.get(package, prefix)(root)
@@ -977,6 +1081,11 @@ def command(tool, root, packages, windows=None, darwin=None):
         extras = tuple(p for p in PYSCF_EXTRAS if not (windows and p == 'pyscf-dispersion'))
         return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
                 PYSCF_PACKAGES['pyscf'], *extras]
+    if list(packages) == ['mace']:  # MACE into its own prefix (0.377.0): PyTorch for the processor, ASE, Phonopy
+        target = mace_prefix(root)
+        verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
+        return [str(tool), verb, '-y', '-p', str(target), '--override-channels', '-c', CHANNEL,
+                MACE_PACKAGES['mace'], *MACE_EXTRAS]
     if list(packages) == ['aimnet2']:  # AIMNet2 into its own prefix (0.371.0): PyTorch for the processor
         target = aimnet2_prefix(root)
         verb = 'install' if (target / 'conda-meta').is_dir() else 'create'
@@ -1146,7 +1255,7 @@ def _own_prefixes():
     return {'qe': qe_prefix, 'nwchem': nwchem_prefix, 'psi4': psi4_prefix, 'cp2k': cp2k_prefix, 'pyscf': pyscf_prefix,
             'dftbplus': dftb_prefix, 'sparrow': sparrow_prefix, 'veloxchem': veloxchem_prefix,
            'gpaw': gpaw_prefix, 'siesta': siesta_prefix, 'gxtb': gxtb_prefix,
-           'aimnet2': aimnet2_prefix, 'critic2': critic2_prefix}
+           'aimnet2': aimnet2_prefix, 'mace': mace_prefix, 'critic2': critic2_prefix}
 
 
 def _shared_installed(root, package):
@@ -1305,7 +1414,8 @@ def main(argv=None):
     unknown = [p for p in packages if p not in PACKAGES and p not in QE_PACKAGES and p not in CP2K_PACKAGES
                and p not in NWCHEM_PACKAGES and p not in PSI4_PACKAGES and p not in PYSCF_PACKAGES
                and p not in DFTB_PACKAGES and p not in SPARROW_PACKAGES and p not in VELOXCHEM_PACKAGES
-               and p not in GPAW_PACKAGES and p not in SIESTA_PACKAGES and p not in GXTB_PACKAGES and p not in AIMNET2_PACKAGES]
+               and p not in GPAW_PACKAGES and p not in SIESTA_PACKAGES and p not in GXTB_PACKAGES and p not in AIMNET2_PACKAGES
+               and p not in MACE_PACKAGES]
     if unknown:
         print('[tools] ERROR: unknown package: ' + ', '.join(unknown), flush=True)
         return 2
@@ -1330,10 +1440,12 @@ def main(argv=None):
     siesta = 'siesta' in packages
     gxtb = 'gxtb' in packages
     aimnet2 = 'aimnet2' in packages
+    mace = 'mace' in packages
     packages = [p for p in packages if p not in ('qe', 'cp2k', 'nwchem', 'psi4', 'pyscf', 'dftbplus', 'sparrow',
-                                                 'veloxchem', 'gpaw', 'siesta', 'gxtb', 'aimnet2')]
+                                                 'veloxchem', 'gpaw', 'siesta', 'gxtb', 'aimnet2', 'mace')]
     if not packages:  # Quantum ESPRESSO, NWChem, Psi4, CP2K, PySCF, DFTB+, Sparrow, VeloxChem, GPAW, SIESTA — own prefixes
-        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb, aimnet2)
+        return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb, aimnet2,
+                         mace)
     argv_ = command(tool, root, packages)
     print('[tools] 2/3 ' + ' '.join(argv_), flush=True)
     env = manager_env(root)
@@ -1388,14 +1500,15 @@ def main(argv=None):
             return 1
         print('[tools] crest ' + line, flush=True)
     print('[tools] done: the tools are in ' + str(prefix(root)), flush=True)
-    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb, aimnet2)
+    return _separate(tool, root, qe, nwchem, cp2k, psi4, pyscf, dftb, sparrow, veloxchem, gpaw, siesta, gxtb, aimnet2,
+                         mace)
 
 
 def _separate(tool, root, qe, nwchem, cp2k, psi4=False, pyscf=False, dftb=False, sparrow=False, veloxchem=False,
-              gpaw=False, siesta=False, gxtb=False, aimnet2=False):
+              gpaw=False, siesta=False, gxtb=False, aimnet2=False, mace=False):
     """The programs of their own prefixes, one after another; the first failure stops."""
     for wanted, install in ((qe, install_qe), (nwchem, install_nwchem), (psi4, install_psi4), (pyscf, install_pyscf),
-                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem), (gpaw, install_gpaw), (siesta, install_siesta), (gxtb, install_gxtb), (aimnet2, install_aimnet2),
+                            (dftb, install_dftb), (sparrow, install_sparrow), (veloxchem, install_veloxchem), (gpaw, install_gpaw), (siesta, install_siesta), (gxtb, install_gxtb), (aimnet2, install_aimnet2), (mace, install_mace),
                             (cp2k, install_cp2k)):
         if wanted:
             code = install(tool, root)

@@ -1,0 +1,12 @@
+@@AZIMUTH {"kind": "start", "program": "MACE", "version": "0.3.17", "model": "small", "task": "eos", "atoms": 2, "threads": 2}
+cuequivariance or cuequivariance_torch is not available. Cuequivariance acceleration will be disabled.
+Using float64 for MACECalculator, which is slower but more accurate. Recommended for geometry optimization.
+@@AZIMUTH {"kind": "eos_point", "step": 1, "total": 7, "scale": 0.95, "volume": 38.04547602341464, "energy_ev": -10.694738091689405}
+@@AZIMUTH {"kind": "eos_point", "step": 2, "total": 7, "scale": 0.975, "volume": 39.04667276087294, "energy_ev": -10.723807221613326}
+@@AZIMUTH {"kind": "eos_point", "step": 3, "total": 7, "scale": 1.0, "volume": 40.0478694983312, "energy_ev": -10.738659130243718}
+@@AZIMUTH {"kind": "eos_point", "step": 4, "total": 7, "scale": 1.025, "volume": 41.049066235789475, "energy_ev": -10.741452905620285}
+@@AZIMUTH {"kind": "eos_point", "step": 5, "total": 7, "scale": 1.05, "volume": 42.05026297324777, "energy_ev": -10.733732211167558}
+@@AZIMUTH {"kind": "eos_point", "step": 6, "total": 7, "scale": 1.075, "volume": 43.05145971070604, "energy_ev": -10.716575631162032}
+@@AZIMUTH {"kind": "eos_point", "step": 7, "total": 7, "scale": 1.1, "volume": 44.05265644816434, "energy_ev": -10.690757787672307}
+@@AZIMUTH {"kind": "result", "converged": true, "seconds": 4.1, "energy_ev": -10.738659130243718, "energy_ev_per_atom": -5.369329565121859, "cell": [[3.8402969286, 0.0, 0.0], [1.9201484643, 3.3257946983, 0.0], [1.9201484643, 1.1085982328, 3.135589312]], "volume": 40.0478694983312, "atoms": [["Si", 0.0, 0.0, 0.0], ["Si", 0.7499999999999999, 0.75, 0.75]], "pressure_gpa": 1.3632948531940656, "fmax": 8.210228067312676e-11, "eos": {"points": [[38.04547602341464, -10.694738091689405], [39.04667276087294, -10.723807221613326], [40.0478694983312, -10.738659130243718], [41.049066235789475, -10.741452905620285], [42.05026297324777, -10.733732211167558], [43.05145971070604, -10.716575631162032], [44.05265644816434, -10.690757787672307]], "e0_ev": -10.741914263310552, "v0": 40.79914701770545, "v0_per_atom": 20.399573508852725, "b0_gpa": 72.03329254548206, "b0_prime": 4.17132242477363, "rms_ev": 9.538931238805754e-05, "inside": true, "scale_at_v0": 1.0062144630499448}}
+@@AZIMUTH {"kind": "done"}

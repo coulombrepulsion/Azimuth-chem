@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.377.0 — 15 December 2026
+
+### Program
+
+- ### 0.377.0 — MACE: a neural-network potential for crystals
+
+Azimuth can install MACE — a potential trained on DFT calculations that gives the energy and the forces of a crystal in a fraction of a second. Through the assistant it gives the equation of state, phonons and molecular dynamics at several temperatures. It is not in the window of the program yet.
+
 ## 0.376.6 — 15 December 2026
 
 ### Sextant

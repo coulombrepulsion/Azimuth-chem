@@ -1,6 +1,8 @@
 """Azimuth without its window: a calculation of a crystal in Quantum ESPRESSO or CP2K on this computer.
 
 §1 PURPOSE
+    (0.377.0: MACE too — the machine-learned potential MACE-MP-0, modules/sextant/mace_crystal.py: a script of ASE run
+    by the Python of .tools/mace; its result is read from the records of the script.)
     azimuth/headless.py runs the molecular programs; this module does the same for a crystal — for a language model
     through tools/azimuth_mcp.py (the owner, 2026-11-27: the calculation of crystals, «и на cp2k тоже»). The code is
     that of the panel of the crystal calculation (modules/compass/actions/qe_window.py, qe_run.py): the cell computed
@@ -36,8 +38,8 @@ from dataclasses import dataclass, fields
 from datetime import datetime
 from pathlib import Path
 
-PROGRAMS = ('qe', 'cp2k')
-NAMES = {'qe': 'Quantum ESPRESSO', 'cp2k': 'CP2K'}
+PROGRAMS = ('qe', 'cp2k', 'mace')
+NAMES = {'qe': 'Quantum ESPRESSO', 'cp2k': 'CP2K', 'mace': 'MACE'}
 GAMMA_LENGTH = 10.0  # Å — as the panel (QePanel.GAMMA_LENGTH)
 OWN = ('task', 'primitive', 'supercell', 'spacing', 'processes', 'hubbard', 'order')
 RY_EV, HARTREE_EV = 13.605693122994, 27.211386245988
@@ -114,12 +116,20 @@ def tasks(program):
     from modules.sextant import cp2k_inputs, qe_inputs
 
     _known(program)
+    if program == 'mace':
+        from modules.sextant import mace_crystal
+
+        return list(mace_crystal.TASKS)
     return list(cp2k_inputs.TASKS) if program == 'cp2k' else list(qe_inputs.TASKS) + list(qe_inputs.STEPS)
 
 
 def _options_class(program):
     from modules.sextant import cp2k_inputs, qe_inputs
 
+    if program == 'mace':
+        from modules.sextant import mace_crystal
+
+        return mace_crystal.Options
     return cp2k_inputs.Options if program == 'cp2k' else qe_inputs.Options
 
 
@@ -130,6 +140,18 @@ def options(program):
     _known(program)
     made = _options_class(program)()
     settings = {f.name: getattr(made, f.name) for f in fields(made) if f.name not in ('hubbard', 'magnetic')}
+    if program == 'mace':  # a potential, not electrons: its own settings, no functional, no k-points
+        from modules.sextant import mace_crystal
+
+        return {'program': 'MACE (MACE-MP-0)', 'tasks': tasks(program),
+                'settings': {k: list(v) if isinstance(v, tuple) else v for k, v in settings.items()},
+                'models': list(mace_crystal.MODELS),
+                'also': {'primitive': True, 'supercell': '[1, 1, 1]: the cell computed; the supercells of the phonons '
+                                                         '(phonon_supercell) and of the dynamics (md_supercell) are their '
+                                                         'own, by default with edges of 10 Å at least',
+                         'processes': 2},
+                'note': 'energies in eV with the zero of the model: compare differences with DFT, not totals. '
+                        'forces: eV/Å; external: GPa; volumes: shares of the volume of the cell; temperatures: K.'}
     found = {'program': NAMES[program], 'tasks': tasks(program), 'settings': settings,
              'functionals': list(cp2k_inputs.FUNCTIONALS if program == 'cp2k' else qe_inputs.FUNCTIONALS),
              'also': {'primitive': True, 'supercell': 'CP2K: until the edges reach 10 Å; else [1, 1, 1]', 'processes': 2,
@@ -209,7 +231,8 @@ def prepare(program, spec, settings=None, root=None):
     else:
         supercell = (1, 1, 1)
     computed, basis, _ = _computed(base, primitive, supercell)
-    changes = {k: _typed(k, v, getattr(defaults, k)) for k, v in settings.items() if k in names and k != 'grid'}
+    changes = {} if program == 'mace' else {k: _typed(k, v, getattr(defaults, k)) for k, v in settings.items()
+                                            if k in names and k != 'grid'}
     if settings.get('grid') is not None:  # the grid of k-points itself instead of the spacing
         try:
             changes['grid'] = tuple(int(n) for n in settings['grid'])
@@ -227,6 +250,8 @@ def prepare(program, spec, settings=None, root=None):
         # atom is in from its fraction in the supercell — those of the cell itself put every atom in the copy 0
         changes['magnetic'] = magnetism.afm_signs(computed, supercell)
         changes['spin'] = program != 'cp2k'  # CP2K: the two kinds carry the moments (QePanel.options)
+    if program == 'mace':
+        return _prepare_mace(base, basis, computed, title, task, settings, names, defaults, processes, root)
     if program == 'cp2k':
         if 'cutoff' not in changes:
             changes['cutoff'] = cp2k_inputs.cutoff_for({a[0] for a in cr.unit_cell(computed)})
@@ -247,6 +272,51 @@ def prepare(program, spec, settings=None, root=None):
                             spacing, basis, base, made)
     return Prepared(program, task, tuple(steps), computed, processes, title, library, len(cr.unit_cell(computed)),
                     _extras(task, base, basis, computed) + _measured(base))
+
+
+def _prepare_mace(base, basis, computed, title, task, settings, names, defaults, processes, root):
+    """The script of MACE: its settings typed (the lists of volumes, of temperatures and of supercells too), the path
+    of the phonons as that of Quantum ESPRESSO (of the cell of the file, in the fractions of the cell computed), the
+    model of «Установить программы»."""
+    from dataclasses import replace
+
+    from modules.compass.chemistry import crystal as cr
+    from modules.sextant import install_tools, mace_crystal, qe_paths
+
+    changes = {}
+    for key, value in settings.items():
+        if key not in names:
+            continue
+        default = getattr(defaults, key)
+        if isinstance(default, tuple):
+            try:
+                changes[key] = tuple(float(x) for x in value) if key in ('volumes', 'temperatures') else tuple(
+                    int(x) for x in value)
+            except (TypeError, ValueError):
+                raise ValueError(f'{key}: a list of numbers, e.g. {list(default) or [2, 2, 2]}') from None
+        else:
+            changes[key] = _typed(key, value, default)
+    made = replace(defaults, **changes)
+    root = Path(root) if root else install_tools.default_root()
+    model = install_tools.mace_model(root, made.model) if made.model in install_tools.MACE_MODELS else None
+    qpoints = ticks = None
+    if mace_crystal.TASKS[task] == 'phonons':
+        found = qe_paths.path(base, basis)
+        qpoints, ticks = found.fractions, mace_crystal.path_ticks(found)
+    try:
+        text = mace_crystal.mace_script(computed, task, made, qpoints, ticks, str(model or ''), processes)
+    except ValueError:
+        raise
+    if model is None:
+        raise ValueError('MACE (the model «small») is not installed: in Azimuth — «Расчёт → Установить программы для '
+                         'расчёта…» → MACE, or the tool azimuth_install with the program mace')
+    import json
+
+    cell = base.cell  # the cell of the file: a₀ of an equation of state is said for it (result)
+    file_cell = json.dumps({'a': cell.a, 'b': cell.b, 'c': cell.c, 'alpha': cell.alpha, 'beta': cell.beta,
+                            'gamma': cell.gamma})
+    return Prepared('mace', task, ((mace_crystal.INPUT, 'python', text),), computed, processes, title, None,
+                    len(cr.unit_cell(computed)), (('file_cell.json', file_cell),) + _measured(base))
 
 
 def _measured(base):
@@ -299,6 +369,8 @@ def job(prepared, jobs_root=None, tools_root=None, now=None):
 
     tools_root = Path(tools_root) if tools_root else install_tools.default_root()
     cp2k = prepared.program == 'cp2k'
+    if prepared.program == 'mace':
+        return _mace_job(prepared, jobs_root, tools_root, now)
     program = install_tools.cp2k_program(tools_root) if cp2k else install_tools.qe_program(tools_root)
     if program is None:
         raise ValueError(f'{NAMES[prepared.program]} is not found on this computer: in Azimuth — «Расчёт → Установить '
@@ -338,6 +410,28 @@ def job(prepared, jobs_root=None, tools_root=None, now=None):
     return runner.JobSpec('qe', folder, tuple(command), folder / 'pw.out', {**os.environ, **changes})
 
 
+def _mace_job(prepared, jobs_root, tools_root, now):
+    import os
+
+    from modules.sextant import install_tools, mace_crystal, runner
+
+    program = install_tools.mace_program(tools_root)
+    if program is None:
+        raise ValueError('MACE is not found on this computer: in Azimuth — «Расчёт → Установить программы для '
+                         'расчёта…»')
+    stamp = (now or datetime.now()).strftime('%Y%m%d-%H%M%S')
+    safe = ''.join(ch if ch.isalnum() or ch in '-_' else '_' for ch in prepared.title)[:40] or 'crystal'
+    folder = (Path(jobs_root) if jobs_root else runner.default_jobs_root()) / f'mace-{safe}-{stamp}'
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, _, text in prepared.steps:
+        (folder / name).write_text(text, encoding='utf-8', newline='\n')
+    for name, text in prepared.extras:
+        (folder / name).write_text(text, encoding='utf-8', newline='\n')
+    env = {**os.environ, 'PYTHONNOUSERSITE': '1', 'PYTHONIOENCODING': 'utf-8', 'PYTHONUNBUFFERED': '1',
+           'OMP_NUM_THREADS': str(prepared.processes)}
+    return runner.JobSpec('mace', folder, (str(program), mace_crystal.INPUT), folder / mace_crystal.OUTPUT, env)
+
+
 def server_folder(prepared, jobs_root=None, tools_root=None, now=None):
     """The folder of a job for the server (headless_server.send_crystal): the inputs, Quantum ESPRESSO's naming its
     pseudopotentials by «./pseudo» and those files copied into pseudo/ — they go with the folder, as the panel does
@@ -348,6 +442,8 @@ def server_folder(prepared, jobs_root=None, tools_root=None, now=None):
 
     from modules.sextant import install_tools, qe_local, qe_pseudo, runner
 
+    if prepared.program == 'mace':
+        raise ValueError('MACE runs on this computer (azimuth_crystal_run): it is not sent to a server')
     tools_root = Path(tools_root) if tools_root else install_tools.default_root()
     stamp = (now or datetime.now()).strftime('%Y%m%d-%H%M%S')
     safe = ''.join(ch if ch.isalnum() or ch in '-_' else '_' for ch in prepared.title)[:40] or 'crystal'
@@ -392,13 +488,30 @@ def result(path):
     path = Path(str(path)).expanduser()
     folder = path if path.is_dir() else path.parent
     if path.is_dir():
-        found = [folder / name for name in ('pw.out', cp2k_inputs.OUTPUT) if (folder / name).is_file()]
+        found = [folder / name for name in ('pw.out', cp2k_inputs.OUTPUT, 'mace.out') if (folder / name).is_file()]
         if not found:
-            raise ValueError(f'no pw.out or {cp2k_inputs.OUTPUT} in {folder}')
+            raise ValueError(f'no pw.out, {cp2k_inputs.OUTPUT} or mace.out in {folder}')
         path = found[0]
     if not path.is_file():
         raise ValueError(f'no file {path}')
     text = path.read_text(encoding='utf-8', errors='replace')
+    if path.name == 'mace.out':
+        from modules.spectrum.readers import mace_crystal as reader
+
+        out = dict(reader.summary(text), file=str(path), normal_exit=runner.finished_normally('mace', text, 0))
+        if out.get('cell_rows') is not None:
+            out['cell'] = _cell(out.pop('cell_rows'))
+        eos = out.get('equation_of_state') or {}
+        if eos.get('scale_at_v0'):
+            import json
+
+            try:
+                given = json.loads((folder / 'file_cell.json').read_text(encoding='utf-8'))
+                eos['cell_of_the_file_at_v0'] = {k: round(given[k] * eos['scale_at_v0'], 5) for k in ('a', 'b', 'c')}
+            except (OSError, ValueError, KeyError):
+                pass
+        out.update(_against_experiment(folder, out))
+        return out
     if path.name == cp2k_inputs.OUTPUT or 'CP2K|' in text[:20000]:
         from modules.spectrum.readers import cp2k
 

@@ -16,7 +16,7 @@ from modules.sextant import runner
 NAMES = {'openmpi': 'MS-MPI' if os.name == 'nt' else 'Open MPI 4.1', 'xtb': 'xtb', 'crest': 'CREST', 'mopac': 'MOPAC',
          'qe': 'Quantum ESPRESSO', 'nwchem': 'NWChem', 'psi4': 'Psi4', 'cp2k': 'CP2K', 'pyscf': 'PySCF',
          'dftbplus': 'DFTB+', 'sparrow': 'SCINE Sparrow', 'veloxchem': 'VeloxChem', 'gpaw': 'GPAW', 'siesta': 'SIESTA', 'gxtb': 'g-xTB',
-         'aimnet2': 'AIMNet2', 'critic2': 'critic2'}
+         'aimnet2': 'AIMNet2', 'mace': 'MACE', 'critic2': 'critic2'}
 
 
 def size_note(package):
@@ -38,6 +38,7 @@ def size_note(package):
         'siesta': tr('≈ 500 МБ на диске'),
         'gxtb': tr('≈ 40 МБ загрузки'),
         'aimnet2': tr('≈ 1 ГБ на диске'),
+        'mace': tr('≈ 1,5 ГБ на диске'),
         'critic2': tr('≈ 30 МБ загрузки; на Mac — сборка, несколько минут'),  # PyTorch for the processor with its Python, aimnet and three weights  # the archives of g-xTB v2.0.1 (36–45 MB)  # .tools/siesta with Python, NumPy and the psml (linux-aarch64, 2026-12-08)  # .tools/gpaw with its Python and gpaw-data (linux-aarch64, 2026-12-07)  # .tools/veloxchem with its Python, the owner's Mac, 2026-12-07  # .tools/sparrow with its Python, the owner's Mac, 2026-12-07  # .tools/dftbplus with its sets, the owner's Mac, 2026-12-07
     }.get(package, '')
 
@@ -46,7 +47,7 @@ def size_note(package):
 # (title, packages) — a program not named goes to the first tab
 TABS = (('Быстрые методы', ('xtb', 'crest', 'gxtb', 'mopac', 'dftbplus', 'sparrow', 'aimnet2')),
         ('DFT и ab initio', ('orca', 'gamess', 'psi4', 'pyscf', 'nwchem', 'veloxchem', 'openmpi')),
-        ('Кристаллы', ('qe', 'cp2k', 'gpaw', 'siesta', 'critic2')))
+        ('Кристаллы', ('qe', 'cp2k', 'gpaw', 'siesta', 'mace', 'critic2')))
 
 
 def tab_of(package):
@@ -92,6 +93,10 @@ def about(package, prefix):
                       'критические точки связей, колец и клеток, плотность и её лапласиан в них — по кубам задачи '
                       '«Заряды Бейдера» Quantum ESPRESSO. Готовые программы с GitHub для Linux x86_64 и Windows; на '
                       'macOS critic2 собирается из исходников компиляторами conda-forge. Папка .tools/critic2.'),
+        'mace': tr('Кристаллы: универсальный нейросетевой потенциал MACE-MP-0 (Батаия и др., 2023), обученный на '
+                   'расчётах PBE базы Materials Project, — энергия, силы и напряжения кристалла за доли секунды: '
+                   'уравнение состояния, фононы, молекулярная динамика. Модель «small» (33 МБ) и Phonopy ставятся '
+                   'вместе с ним.'),
         'aimnet2': tr('Молекулы: нейросетевой потенциал AIMNet2 (Исаев и др., 2025), обученный на DFT ωB97M-D3 и '
                       'B97-3c, — энергия, оптимизация и частоты с ИК органической молекулы за секунды с точностью, '
                       'близкой к DFT; элементы H, B, C, N, O, F, Si, P, S, Cl, As, Se, Br, I, ионы и радикалы. '
@@ -115,11 +120,11 @@ def about(package, prefix):
                    'кнопкой «Указать…».'),
     }[package]
     if package in ('qe', 'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta',
-                   'aimnet2'):
+                   'aimnet2', 'mace'):
         where = {'qe': '.tools/qe', 'nwchem': '.tools/nwchem', 'psi4': '.tools/psi4', 'cp2k': '.tools/cp2k',
                  'pyscf': '.tools/pyscf', 'dftbplus': '.tools/dftbplus', 'sparrow': '.tools/sparrow',
                  'veloxchem': '.tools/veloxchem', 'gpaw': '.tools/gpaw',
-                 'siesta': '.tools/siesta', 'aimnet2': '.tools/aimnet2'}[package]
+                 'siesta': '.tools/siesta', 'aimnet2': '.tools/aimnet2', 'mace': '.tools/mace'}[package]
         if package == 'cp2k' and sys.platform == 'darwin':
             source = tr('На Mac — через Homebrew (brew install cp2k); если Homebrew нет, сначала установите его с '
                         'brew.sh.')
@@ -212,6 +217,8 @@ class InstallTool:
         if install_tools.cp2k_installable():  # Linux (conda-forge), a Mac (Homebrew), Windows (MSYS2)
             packages += ('cp2k',)
             found['cp2k'] = install_tools.cp2k_program()
+        packages += ('mace',)  # MACE (0.377.0): PyTorch of conda-forge on every system
+        found['mace'] = install_tools.mace_program()
         packages += ('aimnet2',)  # AIMNet2 (0.371.0): PyTorch of conda-forge on every system
         found['aimnet2'] = install_tools.aimnet2_program() or runner.find_program(
             'aimnet2', self.w.run_tool.configured_program('aimnet2'))
