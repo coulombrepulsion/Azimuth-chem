@@ -12,7 +12,8 @@
     cutoffs — the largest of the
     elements in the library; &CONTROL (calculation, prefix, pseudo_dir, outdir, forces and stress), &SYSTEM (ibrav = 0,
     nat, ntyp, ecutwfc, ecutrho, occupations), &ELECTRONS (conv_thr 1e-8 Ry per atom … the default of pw.x × nat), &IONS
-    for relax and vc-relax, &CELL for vc-relax; CELL_PARAMETERS angstrom — the vectors of the cell (a along x, as
+    for relax and vc-relax, &CELL for vc-relax; CELL_PARAMETERS angstrom — the vectors of the cell (turned by
+    lattice_frame.aligned where pw.x would not find the symmetry of the lattice, else a along x, as
     crystal.Cell); ATOMIC_POSITIONS crystal; K_POINTS automatic.
 §4 SPECIFICATION
     TASKS = {'Энергия': 'scf', 'Оптимизация атомов': 'relax', 'Оптимизация с ячейкой': 'vc-relax'}; kpoints(cell,
@@ -301,7 +302,11 @@ def pw_input(crystal, task='scf', pseudo=None, pseudo_dir='.', prefix='azimuth',
     lines += ['ATOMIC_SPECIES']
     lines += [f'  {k} {MASSES.get(element_of[k], 1.0):.4f} {pseudo[element_of[k]][0]}' for k in kinds]
     lines += ['CELL_PARAMETERS angstrom']
-    lines += ['  ' + ' '.join(f'{x:14.8f}' for x in v) for v in crystal.cell.vectors()]
+    # in the frame where pw.x finds the symmetry of the lattice (lattice_frame: a primitive face-centred cubic cell
+    # laid with a along x gave 12 operations of 48 and several times the k-points); a conventional cell as it was
+    from modules.compass.chemistry import lattice_frame
+
+    lines += ['  ' + ' '.join(f'{x:14.8f}' for x in v) for v in lattice_frame.aligned(crystal.cell.vectors())[0]]
     lines += ['ATOMIC_POSITIONS crystal']
     lines += [f'  {name} {a[1]:.8f} {a[2]:.8f} {a[3]:.8f}' for name, a in zip(names, atoms)]
     lines += [card] if card else ['K_POINTS automatic', f'  {n[0]} {n[1]} {n[2]} 0 0 0']

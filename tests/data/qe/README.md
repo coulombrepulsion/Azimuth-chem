@@ -83,3 +83,7 @@
   `ph-eps.in`, `nscf.in`, `eps.in`), `ph-eps.out.gz` (ph.x 7.6: ε∞ = 13.56), `epsr_azimuth.dat.gz` and
   `epsi_azimuth.dat.gz` (epsilon.x 7.6: ε₁(0) = 51.36 — four times too far from 1), `pw_programs.out` — the «Program …
   v.7.6» lines of its pw.out.
+- `si_primitive_a_along_x_pw76.{in,out}`, `si_primitive_turned_pw76.{in,out}` (0.376.5) — scf of primitive silicon
+  (a = 5.431 Å, SSSP 1.3 efficiency, PBE, 30 / 240 Ry, 9 × 9 × 9) run by pw.x 7.6 on the owner's Mac, 2026-12-15: the
+  cell laid with a along x (12 Sym. Ops., 85 k-points) and the same cell turned by `lattice_frame.aligned` (48, 35);
+  the energy −22.83949545 and −22.83949546 Ry. `pseudo_dir` of the inputs replaced by `.`.

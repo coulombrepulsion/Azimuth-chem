@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.376.5 — 15 December 2026
+
+### Sextant
+
+- ### 0.376.5 — Quantum ESPRESSO runs on primitive cells are faster
+
+Azimuth now writes a primitive cell so that Quantum ESPRESSO finds all its symmetry. For silicon that is 48 operations instead of 12 and less than half the k-points; the energy is the same.
+
 ## 0.376.4 — 15 December 2026
 
 ### Compass
