@@ -151,6 +151,10 @@ def _make_controls(self):
     self.magnetic_asked = set()  # the crystals whose start without spin was confirmed
     self.conv = combo([(1e-8, 'обычная (10⁻⁸ Ry на атом)'), (1e-10, 'точная (10⁻¹⁰)'), (1e-6, 'грубая (10⁻⁶)')],
                       tr('conv_thr — сходимость самосогласования'))
+    self.mixing = spin(0.0, 1.0, 0.0, 0.05, 2, '', tr('mixing_beta — доля новой плотности на шаге самосогласования; 0 — по '
+                                                      'умолчанию pw.x (0,7). Меньше (0,1–0,3), когда SCF не сходится: '
+                                                      'металлы, магнитные оксиды, слои'))
+    self.mixing.setSpecialValueText(tr('по умолчанию'))
     self.forces = spin(0.0, 0.1, 0.0, 0.0001, 4, ' Ry/bohr', tr('forc_conv_thr; 0 — по умолчанию pw.x (10⁻³)'))
     self.pressure = spin(0.0, 10.0, 0.0, 0.1, 1, tr(' кбар'), tr('press_conv_thr; 0 — по умолчанию pw.x (0.5 кбар)'))
     self.dofree = combo(list(qe_inputs.DOFREE.items()),
@@ -256,6 +260,7 @@ def rows(self):
             (tr('Спин'), self.spin),
             ('', self.spin_line),
             (tr('Сходимость SCF'), self.conv),
+            (tr('Смешивание SCF'), self.mixing),
             (tr('Сходимость SCF '), self.eps_scf),
             (tr('Пороги оптимизации'), self.relax_line),
             (tr('Ресурсы'), line(self.processes, '×', self.memory)),
@@ -350,7 +355,7 @@ def show_rows(self):
              # the rows of one program only
              self.k_line: not cp2k, self.cut_auto: not cp2k and not siesta, self.vdw: not cp2k and not gpaw,
              self.spin: not xtb, self.functional_line: not cp2k and not siesta, self.cp2k_functional: cp2k,
-             self.conv: not cp2k, self.basis: cp2k and not xtb, self.cp2k_cut_line: cp2k and not xtb,
+             self.conv: not cp2k, self.mixing: not cp2k, self.basis: cp2k and not xtb, self.cp2k_cut_line: cp2k and not xtb,
              self.temperature_line: cp2k and smear, self.cp2k_vdw: cp2k and not xtb, self.eps_scf: cp2k,
              self.hubbard: not xtb and not gpaw}
     # Sextant keeps some rows in «Дополнительные настройки…» (extra_forms) — hidden there as rows too

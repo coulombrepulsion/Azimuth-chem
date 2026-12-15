@@ -61,6 +61,30 @@ def test_salt_and_the_tasks():
         qi.pw_input(rock_salt(), 'scf', {'Na': ('Na.upf', 40.0, 320.0)})
 
 
+def test_mixing_beta():
+    # the owner (2026-12-15): «Нельзя задать mixing_beta»
+    pseudo = {'Si': ('Si.upf', 30.0, 240.0)}
+    assert 'mixing_beta' not in qi.pw_input(silicon(), 'Энергия', pseudo)  # the default of pw.x
+    text = qi.pw_input(silicon(), 'Энергия', pseudo, options=qi.Options(mixing=0.3))
+    electrons = text.split('&ELECTRONS')[1].split('/')[0]
+    assert 'mixing_beta = 0.3' in electrons and 'conv_thr' in electrons
+    for wrong in (0.0, 1.5, -0.2):
+        with pytest.raises(ValueError):
+            qi.pw_input(silicon(), 'Энергия', pseudo, options=qi.Options(mixing=wrong))
+
+
+def test_mpi_processes_stay_on_the_performance_cores():
+    # the owner (2026-12-15): pw.x with 7 processes of MPI on a Mac of 6 performance and 2 efficiency cores was many
+    # times slower than with 2 — a process on an efficiency core holds the rest
+    from modules.sextant import qe_local
+
+    assert qe_local.mpi_processes(7, fast=6) == 6 and qe_local.mpi_processes(8, fast=6) == 6
+    assert qe_local.mpi_processes(4, fast=6) == 4 and qe_local.mpi_processes(0, fast=6) == 1
+    assert qe_local.mpi_processes(7, fast=0) == 7  # the system does not tell the cores apart: as asked
+    fast = qe_local.fast_cores()
+    assert fast is None or fast >= 1
+
+
 def test_the_real_run_of_the_silicon_input():
     out = (DATA / 'si_scf_pw76.out').read_text(encoding='utf-8')
     assert 'Program PWSCF v.7.6' in out and 'convergence has been achieved' in out and 'JOB DONE' in out

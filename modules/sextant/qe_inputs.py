@@ -181,6 +181,7 @@ class Options:
     magnetic: tuple = ()  # the antiferromagnetic order — magnetism.afm_signs, +1/−1/0 per atom of the cell
     external: float | None = None  # the pressure on the cell of vc-relax, GPa (press, kbar = 10 × GPa)
     dofree: str = ''  # what of the cell a vc-relax changes — DOFREE (cell_dofree of pw.x); '' — all of it
+    mixing: float | None = None  # mixing_beta of the SCF, 0 < β ≤ 1; None — the default of pw.x (0.7)
 
 
 # cell_dofree of pw.x: a layer (graphene, a slab with vacuum along c) must keep its c — else the vacuum collapses
@@ -290,7 +291,11 @@ def pw_input(crystal, task='scf', pseudo=None, pseudo_dir='.', prefix='azimuth',
         lines.append(f'  tot_charge = {o.charge:g}')
     if VDW.get(o.vdw):
         lines += VDW[o.vdw].split('\n')
-    lines += ['/', '&ELECTRONS', f'  conv_thr = {o.conv * len(atoms):.1e}', '/']
+    if o.mixing is not None and not 0 < o.mixing <= 1:
+        raise ValueError(tr('Quantum ESPRESSO: смешивание SCF (mixing_beta) — число больше 0 и не больше 1.'))
+    # a smaller mixing_beta for an SCF that swings (metals, magnetic oxides, slabs); the default of pw.x is 0.7
+    lines += ['/', '&ELECTRONS', f'  conv_thr = {o.conv * len(atoms):.1e}'] + (
+        [f'  mixing_beta = {o.mixing:g}'] if o.mixing is not None else []) + ['/']
     if calculation in ('relax', 'vc-relax'):
         lines += ['&IONS', '/']
     if calculation == 'vc-relax':

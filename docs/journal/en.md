@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.376.6 — 15 December 2026
+
+### Sextant
+
+- ### 0.376.6 — Quantum ESPRESSO is not slowed by extra cores
+
+On a Mac the runs of Quantum ESPRESSO use only the fast cores of the processor: with a process on a slow core a run took many times longer. There is a new setting “SCF mixing” (mixing_beta) for runs whose self-consistency does not converge.
+
 ## 0.376.5 — 15 December 2026
 
 ### Sextant

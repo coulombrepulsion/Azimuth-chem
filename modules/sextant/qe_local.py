@@ -31,6 +31,33 @@ from pathlib import Path, PurePosixPath
 POSIX_SCRIPT, WINDOWS_SCRIPT = 'run.sh', 'run.bat'
 
 
+def fast_cores():
+    """The performance cores of this computer, or None when the system does not tell them apart (macOS on Apple
+    silicon: sysctl hw.perflevel0.physicalcpu — 6 of the 8 of the owner's Mac)."""
+    import subprocess
+    import sys
+
+    if sys.platform != 'darwin':
+        return None
+    try:
+        said = subprocess.run(['sysctl', '-n', 'hw.perflevel0.physicalcpu'], capture_output=True, text=True,
+                              encoding='utf-8', errors='replace', timeout=5)
+        count = int(said.stdout.strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return count if count > 0 else None
+
+
+def mpi_processes(asked, fast=None):
+    """How many processes of MPI pw.x is started with: not more than the performance cores. The processes of MPI wait
+    for each other at every step, so one on an efficiency core (or one more than the cores) holds all the rest:
+    primitive silicon on the owner's Mac (6 + 2 cores), 2026-12-15 — 1.4 s with 4 processes, 2.9–15 s with 7, 23 s with 8
+    (the owner: «QE на 7 процессах MPI работает примерно в 50 раз медленнее, чем на 2»)."""
+    fast = fast_cores() if fast is None else fast
+    asked = max(1, int(asked))
+    return min(asked, fast) if fast else asked
+
+
 def posix_command(steps, program, processes, prefix=None, environ=None):
     import shlex
 
@@ -43,8 +70,9 @@ def posix_command(steps, program, processes, prefix=None, environ=None):
         changes['PATH'] = os.pathsep.join([str(Path(prefix) / 'bin'), environ.get('PATH', '')])
         changes['OPAL_PREFIX'] = str(prefix)
         mpirun = Path(prefix) / 'bin' / 'mpirun'
-        if int(processes) > 1 and mpirun.is_file():
-            parallel = [str(mpirun), '-np', str(int(processes))]
+        count = mpi_processes(processes)
+        if count > 1 and mpirun.is_file():
+            parallel = [str(mpirun), '-np', str(count)]
     if len(steps) == 1:
         return [*parallel, str(program), '-in', steps[0][0]], '', changes
     lines = ['#!/bin/sh', 'set -e']

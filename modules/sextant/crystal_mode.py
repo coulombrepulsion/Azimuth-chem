@@ -553,6 +553,7 @@ class CrystalModeTool:
             ('', panel.smear_line),
             ('', panel.temperature_line),
             (tr('Сходимость SCF'), panel.conv),
+            (tr('Смешивание SCF'), panel.mixing),
             (tr('Сходимость SCF'), panel.eps_scf),
         ]
         return main, extra

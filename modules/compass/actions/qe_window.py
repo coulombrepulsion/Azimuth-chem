@@ -154,7 +154,7 @@ class QePanel(QWidget):
             conv=float(self.conv.currentData()), forces=self.forces.value() or None, pressure=self.pressure.value() or None,
             functional=self.functional.currentData() or '', charge=float(self.charge.value()),
             hubbard=hubbard.parse(self.hubbard.text()), magnetic=self.magnetic_signs(), external=self.external,
-            dofree=self.dofree.currentData() or '')
+            dofree=self.dofree.currentData() or '', mixing=self.mixing.value() or None)
 
     def magnetic_signs(self):
         """The signs of the antiferromagnetic order of the cell computed (magnetism.afm_signs), otherwise;
