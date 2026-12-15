@@ -84,3 +84,31 @@ def test_origin_choices_of_diamond():
     two = cr.parse_cif(head + "_symmetry_space_group_name_H-M 'F d -3 m'\n" + atoms.format(0.125))
     one = cr.parse_cif(head + "_symmetry_space_group_name_H-M 'F d -3 m :1'\n" + atoms.format(0))
     assert len(cr.unit_cell(two)) == 8 and len(cr.unit_cell(one)) == 8
+    # the owner (2026-12-15): Si of the practicum, «F d -3 m» with the atom at 0 0 0 and no origin named, was read with
+    # twice the atoms (origin choice 2, where 0 0 0 is a position of 16). The choice is taken by the atoms of the file
+    bare = cr.parse_cif(head + "_symmetry_space_group_name_H-M 'F d -3 m'\n" + atoms.format(0))
+    assert len(cr.unit_cell(bare)) == 8 and 'взят первый' in bare.notes[-1] and '16' in bare.notes[-1]
+    assert 'взят второй' in two.notes[-1]
+    named = cr.parse_cif(head + "_symmetry_space_group_name_H-M 'F d -3 m :2'\n" + atoms.format(0))
+    assert len(cr.unit_cell(named)) == 16 and not any('выбора начала' in n for n in named.notes)  # as the file says
+    general = cr.parse_cif(head + "_symmetry_space_group_name_H-M 'F d -3 m'\n" + atoms.format(0.3))
+    assert not any('выбора начала' in n for n in general.notes)  # the same number either way: choice 2 as before
+    assert set(general.operations) == set(cr.operation(x) for x in sg.operations(sg.find('F d -3 m :2')))
+    by_number = cr.parse_cif(head + '_space_group_IT_number 227\n' + atoms.format(0))
+    assert len(cr.unit_cell(by_number)) == 8
+    # the old symbols of the cubic groups without the bar
+    old = cr.parse_cif(head + "_symmetry_space_group_name_H-M 'F d 3 m'\n" + atoms.format(0))
+    assert len(cr.unit_cell(old)) == 8 and sg.find('P m 3 m')['number'] == 221 and sg.find('I a 3 d')['number'] == 230
+    assert sg.find('P 3 m 1')['number'] == 156 and sg.find('F 2 3')['number'] == 196  # not touched
+    assert [g['choice'] for g in sg.alternatives(sg.find('F d -3 m'))] == ['1', '2']
+    assert sg.alternatives(sg.find('P m -3 m')) == ()
+
+
+def test_rhombohedral_axes_by_the_cell():
+    atoms = 'loop_\n_atom_site_label\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\nBi1 0 0 0\n'
+    rhombohedral = ('data_x\n_cell_length_a 4\n_cell_length_b 4\n_cell_length_c 4\n_cell_angle_alpha 60.5\n'
+                    "_cell_angle_beta 60.5\n_cell_angle_gamma 60.5\n_symmetry_space_group_name_H-M 'R -3 m'\n" + atoms)
+    hexagonal = ('data_x\n_cell_length_a 4\n_cell_length_b 4\n_cell_length_c 10\n_cell_angle_gamma 120\n'
+                 "_symmetry_space_group_name_H-M 'R -3 m'\n" + atoms)
+    assert len(cr.unit_cell(cr.parse_cif(rhombohedral))) == 1 and len(cr.parse_cif(rhombohedral).operations) == 12
+    assert len(cr.unit_cell(cr.parse_cif(hexagonal))) == 3 and len(cr.parse_cif(hexagonal).operations) == 36

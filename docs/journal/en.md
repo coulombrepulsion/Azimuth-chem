@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.376.4 — 15 December 2026
+
+### Compass
+
+- ### 0.376.4 — Silicon from a CIF is read right
+
+When a CIF gives only the symbol of the group and the group has two origin choices, Azimuth finds the right one from the places of the atoms. Silicon with its atom at 0 0 0 now gives 8 atoms in the cell, not 16. Old symbols such as “F d 3 m” are understood too.
+
 ## 0.376.3 — 14 December 2026
 
 ### Program

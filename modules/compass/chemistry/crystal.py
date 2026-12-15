@@ -271,6 +271,42 @@ def operation(text):
     return tuple(rows), tuple(shifts)
 
 
+def _setting_by_the_file(entry, cell, sites):
+    """The setting a symbol without a suffix means, chosen by the file: (entry, note or '').
+
+    Two origin choices (F d -3 m, P n -3 n …: 24 groups): the programs do not agree on a default — the CIF dictionary
+    and cctbx take choice 2, ASE choice 1 — and a file written by hand has its atoms where its author's choice puts
+    them: Si at 0 0 0 is origin choice 1 (8 atoms in the cell), at ⅛ ⅛ ⅛ choice 2; under the other choice the same
+    point is a position of lower symmetry and gives 16 (the owner, 2026-12-15: Si of the practicum read with twice the
+    atoms). The choice that gives fewer atoms in the cell is taken — the atoms stand on the special positions of their
+    own setting; the same number either way: choice 2 as before. Rhombohedral groups: rhombohedral axes when the cell
+    is a rhombohedron (a = b = c, α = β = γ ≠ 90°), else hexagonal."""
+    from modules.compass.chemistry import space_groups
+
+    options = space_groups.alternatives(entry)
+    if not options:
+        return entry, ''
+    if options[0]['choice'] == 'H':
+        rhombohedral = (abs(cell.a - cell.b) < 1e-3 and abs(cell.b - cell.c) < 1e-3 and abs(cell.alpha - cell.beta) < 1e-2
+                        and abs(cell.beta - cell.gamma) < 1e-2 and abs(cell.gamma - 90) > 1e-2 and abs(cell.gamma - 120) > 1e-2)
+        return (options[1] if rhombohedral else options[0]), ''
+    counts = []
+    for option in options:
+        trial = Crystal('', cell, tuple(sites), tuple(operation(t) for t in space_groups.operations(option)))
+        try:
+            counts.append(len(unit_cell(trial)))
+        except ValueError:  # different atoms at one point: not this choice
+            counts.append(None)
+    one, two = counts
+    if one is not None and (two is None or one < two):
+        return options[0], tr('У группы два выбора начала координат, в файле он не назван: взят первый — с ним в ячейке '
+                              '{} атомов, со вторым {}.').format(one, '—' if two is None else two)
+    if two is not None and one is not None and two < one:
+        return options[1], tr('У группы два выбора начала координат, в файле он не назван: взят второй — с ним в ячейке '
+                              '{} атомов, с первым {}.').format(two, one)
+    return (options[1] if two is not None else entry), ''
+
+
 def parse_cif(text):
     title, items, loops = _blocks(text)
 
@@ -340,6 +376,9 @@ def parse_cif(text):
         hall = items.get('_space_group_name_hall') or items.get('_symmetry_space_group_name_hall') or ''
         number_only = int(it_number) if it_number and float(it_number).is_integer() else 0
         entry = space_groups.find(str(group), str(hall), number_only)
+        chosen = ''
+        if entry is not None and not str(hall).strip() and not space_groups.key(group)[1]:
+            entry, chosen = _setting_by_the_file(entry, cell, sites)
         if entry is not None:
             texts = list(space_groups.operations(entry))
             named = str(hall).strip() or str(group).strip()
@@ -351,6 +390,8 @@ def parse_cif(text):
                     space_groups.describe(entry)))
             if not str(group).strip():
                 group = entry['full'].replace('_', '')
+            if chosen:
+                notes.append(chosen)
     if not texts:
         texts = ['x, y, z']
         notes.append(tr('В файле нет операций симметрии: считается, что все атомы ячейки перечислены (P1).'))

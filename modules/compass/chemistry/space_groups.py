@@ -16,7 +16,10 @@
     the short, full and alias symbols of every setting — when several settings share it (origin choices, the
     cells of a monoclinic group), the one named by the suffix, else the default of the CIF dictionary and of most
     programs: origin choice 2, hexagonal axes, the first (b-unique, cell 1) monoclinic setting; then the number alone
-    (its default setting as above).
+    (its default setting as above). An old cubic symbol without the bar («F d 3 m») is found as «F d -3 m».
+    alternatives(entry): the two origin choices or the two kinds of axes of an R group — crystal.parse_cif chooses
+    between them by the atoms and the cell of the file when the symbol has no suffix (the programs do not agree on
+    a default: ASE takes origin choice 1, the CIF dictionary 2).
 §3 APPLICATIONS
     modules/compass/chemistry/crystal.py parse_cif: the operations of a file that gives only a symbol or a number.
 §4 SPECIFICATION
@@ -92,12 +95,31 @@ def find(symbol='', hall_symbol='', number=0):
         found = by_symbol.get(text, [])
         if number:
             found = [g for g in found if g['number'] == number] or found
+        if not found and '3' in text:
+            # the old symbols of the centrosymmetric cubic groups without the bar: «F d 3 m», «P m 3 m», «I a 3 d»
+            tries = {text[:k] + '-' + text[k:] for k, ch in enumerate(text) if ch == '3' and (k == 0 or text[k - 1] != '-')}
+            hits = [by_symbol[s] for s in tries if s in by_symbol and all(195 <= g['number'] <= 230 for g in by_symbol[s])]
+            if len(hits) == 1:
+                found = hits[0]
+        if number:
+            found = [g for g in found if g['number'] == number] or found
         g = _pick(found, setting)
         if g is not None:
             return g
     if number and int(number) in by_number:
         return _pick(by_number[int(number)], '')
     return None
+
+
+def alternatives(entry):
+    """The other settings a symbol without a suffix may mean, with the entry itself: the two origin choices of a
+    group that has them ('1', '2'), the hexagonal and the rhombohedral axes of an R group ('H', 'R'); else ()."""
+    for pair in (('1', '2'), ('H', 'R')):
+        if entry['choice'] in pair:
+            same = [g for g in _table()[3].get(entry['number'], []) if g['choice'] in pair]
+            if len(same) == 2:
+                return tuple(sorted(same, key=lambda g: pair.index(g['choice'])))
+    return ()
 
 
 def _fraction_text(f):

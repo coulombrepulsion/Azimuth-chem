@@ -8216,5 +8216,7 @@
   "В «Компас · Кристалл» скрипт показывает кристалл: azimuth.show_crystal(…).": "In «Compass · Crystal» a script shows a crystal: azimuth.show_crystal(…).",
   "Изменения сохраняются сразу и остаются после перезапуска.": "Changes are saved at once and stay after a restart.",
   "Вкладки левее": "Tabs to the left",
-  "Вкладки правее": "Tabs to the right"
+  "Вкладки правее": "Tabs to the right",
+  "У группы два выбора начала координат, в файле он не назван: взят первый — с ним в ячейке {} атомов, со вторым {}.": "The group has two origin choices and the file names none: the first is taken — {} atoms in the cell with it, {} with the second.",
+  "У группы два выбора начала координат, в файле он не назван: взят второй — с ним в ячейке {} атомов, с первым {}.": "The group has two origin choices and the file names none: the second is taken — {} atoms in the cell with it, {} with the first."
 }
