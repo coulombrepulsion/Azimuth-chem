@@ -82,6 +82,20 @@ def test_the_steps_of_the_bands_and_of_the_density_of_states(tmp_path):
                             conventional=silicon())
     assert [s[:2] for s in bands] == [('scf.in', 'pw.x'), ('bands.in', 'pw.x')]
     assert "calculation = 'bands'" in bands[1][2] and 'nbnd = 8' in bands[1][2] and 'tstress' not in bands[1][2]
+    # 0.379.1: the same path as its corners — «K_POINTS crystal_b» (slide 28 of lecture 13). 11 ticks, a jump «K|U»: 12
+    # corners; a segment of n points — n − 1 steps; the jump — 0; pw.x makes Σ steps + (runs) points: the 297 of the list
+    listed = bands[1][2]
+    assert 'K_POINTS crystal\n  297\n' in listed
+    cornered = qe_inputs.steps(prim, qe_inputs.BANDS_TASK, pseudo, str(tmp_path), basis=cr.primitive_basis(silicon()),
+                               conventional=silicon(), options=qe_inputs.Options(path_format='crystal_b'))[1][2]
+    card = cornered[cornered.index('K_POINTS crystal_b'):].splitlines()
+    rows = [line.split() for line in card[2:2 + int(card[1])]]
+    assert int(card[1]) == 12 and [float(v) for v in rows[1][:3]] == pytest.approx([0.5, 0.0, 0.5])  # X after Γ
+    steps = [int(r[3]) for r in rows]
+    assert steps.count(0) == 1 and steps[-1] == 1 and sum(steps[:-1]) + 2 == 297
+    assert cornered[:cornered.index('K_POINTS')] == listed[:listed.index('K_POINTS')]  # nothing else differs
+    with pytest.raises(ValueError):
+        qe_inputs.steps(prim, qe_inputs.BANDS_TASK, pseudo, str(tmp_path), options=qe_inputs.Options(path_format='tpiba'))
     dos = qe_inputs.steps(prim, qe_inputs.DOS_TASK, pseudo, str(tmp_path))
     assert [s[1] for s in dos] == ['pw.x', 'pw.x', 'dos.x', 'projwfc.x'] and "fildos = 'azimuth.dos'" in dos[2][2]
     assert "filpdos = 'azimuth'" in dos[3][2] and qe_inputs.optional_output('projwfc.in', 'projwfc.x') == 'projwfc.out'

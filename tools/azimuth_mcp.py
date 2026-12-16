@@ -80,7 +80,8 @@ CRYSTAL_SETTINGS = {
     'type': 'object',
     'description': 'Settings of the panel of the crystal calculation, e.g. {"task": "Зонная структура", "primitive": '
                    'true, "supercell": [1, 1, 1], "spacing": 0.25, "functional": "pbesol", "vdw": "d3bj", "processes": '
-                   '4}; the tasks and the names — azimuth_crystal_options.',
+                   '4}; the tasks and the names — azimuth_crystal_options. Quantum ESPRESSO, the bands: "path_format": '
+                   '"crystal_b" writes the path as its corners (K_POINTS crystal_b) instead of every point.',
 }
 QTAIM_STEP = {'description': 'ORCA only: true, or {"where": "here" | "server" (a calculation of a server: Multiwfn '
                              'there), "cores", "metals" (default true), "out_folder" (default <folder>/qtaim)} — QTAIM '
@@ -99,13 +100,17 @@ TOOLS = [
                                                '"install": a job (minutes; follow it with azimuth_wait); "remove": '
                                                'deletes from this computer only what Azimuth installed — ask the user '
                                                'first and pass confirm: true. ORCA and GAMESS are free after a '
-                                               'registration on the sites of their authors: not installed here.',
+                                               'registration on the sites of their authors: not installed here. '
+                                               'pseudopotentials: ["PBE", "PBEsol"] with the action install — the SSSP '
+                                               'libraries of Quantum ESPRESSO (60 MB each) as a job; list says which '
+                                               'are here.',
      'inputSchema': {'type': 'object', 'properties': {
          'action': {'type': 'string', 'enum': ['list', 'install', 'remove']},
          'packages': {'type': 'array', 'items': {'type': 'string', 'enum': ['openmpi', 'xtb', 'crest', 'mopac', 'qe',
                                                                            'nwchem', 'psi4', 'cp2k', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem',
                                                                            'gpaw', 'siesta', 'gxtb', 'aimnet2',
-                                                                           'critic2']}},
+                                                                           'critic2', 'mace']}},
+         'pseudopotentials': {'type': 'array', 'items': {'type': 'string', 'enum': ['PBE', 'PBEsol']}},
          'confirm': {'type': 'boolean', 'description': 'remove: the user agreed to delete these programs'}},
          'required': ['action']}},
     {'name': 'azimuth_options', 'description': 'The tasks, methods, basis sets, solvents and dispersions a program '
@@ -465,6 +470,13 @@ class Server:
                 return headless_install.offered(self.configured)
             if action not in ('install', 'remove'):
                 raise ValueError('action: list, install or remove')
+            if args.get('pseudopotentials'):  # the libraries of Quantum ESPRESSO (0.379.1), a job of their own
+                if action != 'install':
+                    raise ValueError('pseudopotentials: with the action install')
+                started = headless_install.start_pseudo(self.jobs, args['pseudopotentials'])
+                if args.get('packages'):
+                    started['programs'] = headless_install.start(self.jobs, args['packages'])
+                return started
             return headless_install.start(self.jobs, args.get('packages') or [], remove=action == 'remove',
                                           confirm=args.get('confirm') is True)
         if name == 'azimuth_options':

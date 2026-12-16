@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.379.1 — 16 December 2026
+
+### Sextant
+
+- ### 0.379.1 — Pseudopotentials and the band path through the assistant
+
+The assistant now downloads the PBE and PBEsol pseudopotential sets of Quantum ESPRESSO by itself — before, that needed a button in the window. On request the band path is written briefly, by its corners (crystal_b); the result is the same.
+
 ## 0.379.0 — 16 December 2026
 
 ### Sextant

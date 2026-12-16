@@ -224,13 +224,15 @@ def main(argv=None):
 
     parser = argparse.ArgumentParser(description='Download the SSSP pseudopotentials into .tools/qe/pseudo')
     parser.add_argument('--root', default=str(default_root()))
-    parser.add_argument('--library', default='PBE', choices=sorted(LIBRARIES))
+    parser.add_argument('--library', default=['PBE'], nargs='+', choices=sorted(LIBRARIES))  # several: 0.379.1
     args = parser.parse_args(argv)
     try:
-        download(args.root, library=LIBRARIES[args.library])
+        for name in args.library:
+            download(args.root, library=LIBRARIES[name])
     except (OSError, ValueError) as exc:
         print(f'[pseudo] ERROR: {exc}', flush=True)
         return 1
+    print('[pseudo] done', flush=True)
     return 0
 
 

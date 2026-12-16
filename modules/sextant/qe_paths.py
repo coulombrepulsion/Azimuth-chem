@@ -76,6 +76,8 @@ class Path:
     ticks: list = field(default_factory=list)
     general: bool = False
     breaks: list = field(default_factory=list)  # the indices of the points that start a new run (after «|»)
+    # the corners of the path for «K_POINTS crystal_b»: (fractions, steps to the next corner; 0 — a jump after it)
+    vertices: list = field(default_factory=list)
 
 
 def lattice(crystal):
@@ -130,6 +132,7 @@ def path(crystal, basis=None, step=STEP):
     to_calc = (computed @ np.linalg.inv(whole)).T
     result = Path(kind, general=kind == 'other')
     x = 0.0
+    run_end = G  # the last corner written (for the jump to the next run and the end of the path)
     for run in segments:
         for n, (start, end) in enumerate(zip(run, run[1:])):
             a, b = np.array(points[start], dtype=float), np.array(points[end], dtype=float)
@@ -139,6 +142,7 @@ def path(crystal, basis=None, step=STEP):
             if n == 0:
                 if result.fractions:
                     result.breaks.append(len(result.fractions))
+                    result.vertices.append((tuple(float(v) for v in np.array(points[run_end], dtype=float) @ to_calc), 0))
                 if result.ticks and abs(result.ticks[-1][0] - x) < 1e-9:  # a jump: «X|M» at one place
                     result.ticks[-1] = (x, result.ticks[-1][1] + '|' + start)
                 else:
@@ -150,10 +154,21 @@ def path(crystal, basis=None, step=STEP):
                 result.x.append(x + length * t)
             x += length
             result.ticks.append((x, end))
+            result.vertices.append((tuple(float(v) for v in a @ to_calc), count - 1))
+            run_end = end
+    if result.vertices:  # the last point of the path: pw.x wants a count there too
+        result.vertices.append((tuple(float(v) for v in np.array(points[run_end], dtype=float) @ to_calc), 1))
     return result
 
 
-def kpoints_card(p):
+def kpoints_card(p, band=False):
+    """«K_POINTS crystal» with every point of the path; band — «K_POINTS crystal_b» (0.379.1): the corners of the
+    path and the number of steps to the next one, pw.x fills the segments itself; 0 — a jump to the next corner
+    (INPUT_PW: «a non-connected path can be obtained by putting 0»)."""
+    if band:
+        lines = ['K_POINTS crystal_b', f'  {len(p.vertices)}']
+        lines += [f'  {f[0]:.8f} {f[1]:.8f} {f[2]:.8f} {n}' for f, n in p.vertices]
+        return '\n'.join(lines)
     lines = ['K_POINTS crystal', f'  {len(p.fractions)}']
     lines += [f'  {f[0]:.8f} {f[1]:.8f} {f[2]:.8f} 1' for f in p.fractions]
     return '\n'.join(lines)

@@ -87,9 +87,51 @@ def offered(configured=None):
         mine = install_tools.installed_here(package)
         rows.append({'package': package, 'name': NAMES[package], 'found': str(found) if found else None,
                      'installed_by_azimuth': str(mine) if mine else None})
-    return {'programs': rows, 'by_registration': REGISTRATION,
+    return {'programs': rows, 'by_registration': REGISTRATION, 'pseudopotentials': pseudopotentials(),
             'note': 'remove only what installed_by_azimuth names; ORCA and GAMESS come from the sites of their '
                     'authors after a registration'}
+
+
+PSEUDO = ('PBE', 'PBEsol')  # the whole libraries (SSSP); LDA is fetched for the elements of a crystal by its panel
+
+
+def pseudopotentials(root=None):
+    """The libraries of pseudopotentials of Quantum ESPRESSO Azimuth downloads whole, and whether they are here."""
+    from modules.sextant import install_tools, qe_pseudo
+
+    root = root or install_tools.default_root()
+    return [{'library': key, 'name': qe_pseudo.LIBRARIES[key]['name'], 'installed': qe_pseudo.installed(root, qe_pseudo.LIBRARIES[key]),
+             'folder': str(qe_pseudo.folder(root, qe_pseudo.LIBRARIES[key]))} for key in PSEUDO]
+
+
+def start_pseudo(jobs, libraries):
+    """The download of the libraries (PSEUDO) as a job 'tools' — what «Скачать псевдопотенциалы» of the panel of the
+    crystal does (0.379.1: without the window there was no way to get PBEsol; the owner, 2026-12-16)."""
+    from modules.sextant import install_tools
+
+    libraries = [str(x) for x in (libraries or [])]
+    unknown = [x for x in libraries if x not in PSEUDO]
+    if not libraries or unknown:
+        raise ValueError(f'pseudopotentials: some of {", ".join(PSEUDO)}' + (f' (not {", ".join(unknown)})' if unknown else ''))
+    args = [jobs.python, '-m', 'modules.sextant.qe_pseudo', '--root', str(install_tools.default_root()), '--library',
+            *libraries]
+    return _launch(jobs, args, '[pseudo] done')
+
+
+def _launch(jobs, args, mark):
+    folder = ROOT / 'artifacts' / 'mcp'
+    folder.mkdir(parents=True, exist_ok=True)
+    ident = jobs._id('install')  # i…: not t… of the tests
+    log = folder / f'{ident}.log'
+    handle = open(log, 'w', encoding='utf-8')
+    group = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else {'start_new_session': True}
+    process = subprocess.Popen(args, cwd=ROOT, stdout=handle, stderr=subprocess.STDOUT,
+                               env={**os.environ, 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8',
+                                    'PYTHONUTF8': '1'}, **group)
+    jobs.jobs[ident] = {'kind': 'tools', 'process': process, 'log': log, 'handle': handle, 'args': args[1:],
+                        'started': time.time(), 'remove': False, 'mark': mark}
+    return {'job': ident, 'log': str(log), 'command': ' '.join(args[1:]),
+            'note': 'follow it with azimuth_wait (a download takes minutes)'}
 
 
 def start(jobs, packages, remove=False, confirm=False):
@@ -129,7 +171,7 @@ def start(jobs, packages, remove=False, confirm=False):
 def status(ident, entry, lines=40):
     code = entry['process'].poll()
     text = Path(entry['log']).read_text(encoding='utf-8', errors='replace')
-    mark = '[tools] removed' if entry.get('remove') else '[tools] done'
+    mark = entry.get('mark') or ('[tools] removed' if entry.get('remove') else '[tools] done')
     state = ('running' if code is None else 'stopped' if entry.get('stopped')
              else 'done' if code == 0 and mark in text else 'failed')
     return {'job': ident, 'state': state, 'exit_code': code, 'seconds': round(time.time() - entry['started']),

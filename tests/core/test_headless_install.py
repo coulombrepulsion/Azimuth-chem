@@ -46,3 +46,41 @@ def test_install_and_remove_are_jobs_and_a_removal_asks(tmp_path, monkeypatch):
     lines = calls.read_text().splitlines()
     assert lines[0].endswith('--remove xtb') and lines[1].endswith('mopac') and '--remove' not in lines[1]
     assert all(line.startswith('-m modules.sextant.install_tools --root') for line in lines)
+
+
+def test_the_libraries_of_pseudopotentials(tmp_path, monkeypatch):
+    """0.379.1: PBE and PBEsol of SSSP are listed and downloaded as a job — the command of the panel's «Скачать
+    псевдопотенциалы» (python -m modules.sextant.qe_pseudo); a wrong name is refused before anything starts."""
+    import subprocess
+
+    from modules.sextant import install_tools, qe_pseudo
+
+    monkeypatch.setattr(install_tools, 'default_root', lambda: tmp_path)
+    listed = headless_install.offered()['pseudopotentials']
+    assert [row['library'] for row in listed] == ['PBE', 'PBEsol'] and not any(row['installed'] for row in listed)
+    assert listed[1]['name'] == 'SSSP_1.3.0_PBEsol_efficiency' and listed[1]['folder'].endswith(listed[1]['name'])
+    started = []
+
+    class Quiet:
+        def poll(self):
+            return 0
+
+    monkeypatch.setattr(subprocess, 'Popen', lambda args, **k: started.append(args) or Quiet())
+    jobs = headless.Jobs()
+    for wrong in ([], ['LDA'], ['PBE', 'x']):
+        with pytest.raises(ValueError, match='PBE'):
+            headless_install.start_pseudo(jobs, wrong)
+    assert not started
+    found = headless_install.start_pseudo(jobs, ['PBEsol', 'PBE'])
+    assert started[0][1:] == ['-m', 'modules.sextant.qe_pseudo', '--root', str(tmp_path), '--library', 'PBEsol', 'PBE']
+    entry = jobs.jobs[found['job']]
+    entry['handle'].close()
+    entry['log'].write_text('[pseudo] 85 elements in x\n[pseudo] done\n', encoding='utf-8')
+    assert headless_install.status(found['job'], entry)['state'] == 'done'
+    entry['log'].write_text('[pseudo] ERROR: the download differs\n', encoding='utf-8')
+    assert headless_install.status(found['job'], entry)['state'] == 'failed'
+    # the libraries one after another by one command
+    seen = []
+    monkeypatch.setattr(qe_pseudo, 'download', lambda root, fetch=None, library=None: seen.append(library['name']))
+    assert qe_pseudo.main(['--root', str(tmp_path), '--library', 'PBE', 'PBEsol']) == 0
+    assert seen == ['SSSP_1.3.0_PBE_efficiency', 'SSSP_1.3.0_PBEsol_efficiency']

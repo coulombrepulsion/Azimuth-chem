@@ -8239,5 +8239,6 @@
   "Сверхтонкое взаимодействие (A изо, ORCA)": "Hyperfine coupling (A iso, ORCA)",
   "Изотропные константы сверхтонкого взаимодействия A всех ядер радикала (МГц): ORCA %eprnmr { aiso }. Нужна открытая оболочка; базисы для этого — EPR-II и EPR-III.": "Isotropic hyperfine coupling constants A of all nuclei of a radical (MHz): ORCA %eprnmr { aiso }. Needs an open shell; the basis sets made for it are EPR-II and EPR-III.",
   "Сверхтонкое взаимодействие": "Hyperfine coupling",
-  "Бароне (EPR)": "Barone (EPR)"
+  "Бароне (EPR)": "Barone (EPR)",
+  "Формат пути по зоне: crystal (все точки) или crystal_b (вершины пути).": "The format of the zone path: crystal (every point) or crystal_b (the corners of the path)."
 }

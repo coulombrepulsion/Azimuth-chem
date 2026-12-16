@@ -182,6 +182,8 @@ class Options:
     external: float | None = None  # the pressure on the cell of vc-relax, GPa (press, kbar = 10 × GPa)
     dofree: str = ''  # what of the cell a vc-relax changes — DOFREE (cell_dofree of pw.x); '' — all of it
     mixing: float | None = None  # mixing_beta of the SCF, 0 < β ≤ 1; None — the default of pw.x (0.7)
+    # the path of the bands: '' — every point («K_POINTS crystal»), 'crystal_b' — its corners, pw.x fills the segments
+    path_format: str = ''
 
 
 # cell_dofree of pw.x: a layer (graphene, a slab with vacuum along c) must keep its c — else the vacuum collapses
@@ -593,8 +595,11 @@ def steps(crystal, task, pseudo, pseudo_dir='.', prefix='azimuth', spacing=SPACI
         from modules.sextant import qe_paths
 
         p = qe_paths.path(conventional or crystal, basis)
-        second = pw_input(crystal, 'bands', pseudo, pseudo_dir, prefix, spacing, nbnd=nbnd, card=qe_paths.kpoints_card(p),
-                          options=options)
+        form = getattr(options, 'path_format', '') or ''
+        if form not in ('', 'crystal', 'crystal_b'):
+            raise ValueError(tr('Формат пути по зоне: crystal (все точки) или crystal_b (вершины пути).'))
+        second = pw_input(crystal, 'bands', pseudo, pseudo_dir, prefix, spacing, nbnd=nbnd,
+                          card=qe_paths.kpoints_card(p, band=form == 'crystal_b'), options=options)
         return [('scf.in', 'pw.x', scf), ('bands.in', 'pw.x', second)]
     dense = None
     if options is not None and options.grid:
