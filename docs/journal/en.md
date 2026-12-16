@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.380.1 — 16 December 2026
+
+### Program
+
+- ### 0.380.1 — The headings of “Settings” on Windows, once more
+
+The place of the section headings in “Settings” on Windows is adjusted: the last change aligned one section and moved another.
+
 ## 0.380.0 — 16 December 2026
 
 ### Spectrum

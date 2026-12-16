@@ -62,9 +62,11 @@ TABS = (('general', 'Общие', 'palette', ('look', 'files', 'units')),
         ('service', 'Ошибки и перенос', 'settings-file', ('errors', 'all')))
 WIDE, TALL = 780, 660  # px: the least width, the height of the window (560 × 620 on one page till 0.365.0)
 SCROLL_ROOM = 16  # px between the cards and the right edge — the scroll bar is there
-# px, the heading of a section lowered to the middle of its icon. On Windows the words stand 3 px lower in their line
-# (Segoe UI): with 6 their middle was at row 16.5, the icon's at 13.5 (the runner of GitHub, 2026-12-15) — 3 there
-HEADING_DROP = 3 if sys.platform == 'win32' else 6
+# px, the heading of a section lowered to the middle of its icon. On Windows the words stand lower in their line
+# (Segoe UI), and the icons differ in height: with 6 «Оформление» was 3 px below its icon (rows 16.5 and 13.5; the
+# runner of GitHub, 2026-12-15), with 3 «Расчёты и программы» 3 px above its own (11.5 and 14.5; 2026-12-16) — 4
+# leaves both within 2 px
+HEADING_DROP = 4 if sys.platform == 'win32' else 6
 HEADING_ICON = 22  # px, the icon of a section before its heading (18 until 0.249.4: the glyph is 20 of 24 now, the gold star in its corner)
 
 
