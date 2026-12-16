@@ -256,8 +256,20 @@ def _prepared(kind, spec, settings):
 
 def _prepared_path(kind, spec, settings):
     """(the molecule, the Calculation, the end of a reaction path — _neb) of a request."""
+    return _request(kind, spec, settings)[:3]
+
+
+def _request(kind, spec, settings):
+    """(the molecule, the Calculation, the end of a reaction path, the 0-based ghost atoms, the atoms of molecule A
+    of a counterpoise pair as given | None). 0.379.0: ghosts (headless_ghosts) and the refusal of the tasks that are
+    queues of the window — they were computed as one single point, silently (the owner, 2026-12-16)."""
+    from azimuth import headless_ghosts
+
+    spec, written = headless_ghosts.from_xyz(spec)
     made, charge, multiplicity = molecule(spec)
     settings = dict(settings or {})
+    ghosts = headless_ghosts.numbers(settings.pop('ghosts', None), written, len(made.atoms))
+    fragment_a = settings.pop('fragment_a', None)
     end, images, guess = settings.pop('neb_end', None), settings.pop('neb_images', None), settings.pop('neb_guess', None)
     if charge is not None:
         settings.setdefault('charge', charge)
@@ -289,20 +301,43 @@ def _prepared_path(kind, spec, settings):
         from dataclasses import replace
 
         calc = replace(calc, dispersion='')
-    calc.validate(made)
-    return made, calc, _neb(kind, made, calc, end, images, guess)
+    from azimuth.core import INTERACTION_TASK
+
+    if calc.task in headless_ghosts.queue_tasks():
+        raise ValueError(f'the task {calc.task!r} is a queue of several calculations made by the window of Sextant; '
+                         'it is not run from here (one single point would be computed instead)')
+    if fragment_a is not None and calc.task != INTERACTION_TASK:
+        raise ValueError(f'fragment_a is for the task {INTERACTION_TASK!r}')
+    if ghosts:
+        if kind != 'orca' or calc.task == INTERACTION_TASK or end is not None:
+            raise ValueError('ghosts: ORCA only, not with a reaction path; the task '
+                             f'{INTERACTION_TASK!r} sets the ghosts itself')
+        headless_ghosts.check(made, calc, ghosts)
+    else:
+        calc.validate(made)
+    if calc.task == INTERACTION_TASK and kind != 'orca':
+        raise ValueError(f'{INTERACTION_TASK}: ORCA only (the ghost atoms)')
+    return made, calc, _neb(kind, made, calc, end, images, guess), ghosts, fragment_a
 
 
 def without_path(settings):
     """settings without the keys of a reaction path (neb_end, neb_images, neb_guess) — those are not fields of a Calculation."""
-    return {k: v for k, v in (settings or {}).items() if k not in ('neb_end', 'neb_images', 'neb_guess')}
+    return {k: v for k, v in (settings or {}).items() if k not in ('neb_end', 'neb_images', 'neb_guess', 'ghosts', 'fragment_a')}
 
 
 def preview(kind, spec, settings=None):
     """The input file Sextant would write (the main one; for xtb — its command and files)."""
     from modules.sextant import inputs
 
-    made, calc, neb = _prepared_path(kind, spec, settings)
+    from azimuth import headless_ghosts
+    from azimuth.core import INTERACTION_TASK
+
+    made, calc, neb, ghosts, fragment_a = _request(kind, spec, settings)
+    if calc.task == INTERACTION_TASK:  # the five inputs of the counterpoise queue, one after another
+        return '\n'.join(f'# ===== {n}. {item["title"]}\n' + preview(kind, item['molecule'], item['settings'])
+                         for n, item in enumerate(headless_ghosts.items(made, calc, settings, fragment_a), 1))
+    if ghosts:
+        return headless_ghosts.text(kind, made, calc, ghosts)
     return inputs.preview(kind, made, calc, (), neb)
 
 
@@ -494,7 +529,16 @@ class Jobs(QueueJobs):
                           queue=None):
         from modules.sextant import runner
 
-        made, calc, neb = _prepared_path(kind, spec, settings)
+        from azimuth import headless_ghosts
+        from azimuth.core import INTERACTION_TASK
+
+        made, calc, neb, ghosts, fragment_a = _request(kind, spec, settings)
+        if calc.task == INTERACTION_TASK:  # five single points one after another, then ΔE, BSSE, ΔE(CP)
+            started = self.start_queue(headless_ghosts.items(made, calc, settings, fragment_a), calc.cores, root=root,
+                                       configured=configured)
+            return {**started, 'queue': True,
+                    'note': 'the counterpoise queue: AB, A and B in the basis of AB, A, B — its status and its result '
+                            '(interaction: dE, bsse, dE_cp) by this job id'}
         found = Path(program) if program else runner.find_program(kind, (configured or {}).get(kind))
         if kind == 'xtb' and getattr(calc, 'xtb_method', '') == 'gxtb' and not program:
             # 0.374.1: the xtb of g-xTB (grimme-lab/g-xtb) — the xtb of conda-forge takes «--gxtb» silently and
@@ -508,7 +552,8 @@ class Jobs(QueueJobs):
             raise ValueError(f'{kind} is not found on this computer (programs() lists what is)')
         mpirun = runner.find_mpirun(found) if kind == 'orca' and calc.cores > 1 else None
         spec_ = runner.prepare(kind, found, made, calc, (), Path(root) if root else runner.default_jobs_root(),
-                               mpirun=mpirun, neb=neb)
+                               mpirun=mpirun, neb=neb,
+                               text=headless_ghosts.text(kind, made, calc, ghosts) if ghosts else None)
         job = runner.Job(spec_)
         job.start()
         ident = self._id('calculation')
@@ -543,11 +588,19 @@ class Jobs(QueueJobs):
         those of the call (within what is free there), not those of settings."""
         from azimuth import headless_server
 
-        made, calc, neb = _prepared_path(kind, spec, settings)
+        from azimuth import headless_ghosts
+        from azimuth.core import INTERACTION_TASK
+
+        made, calc, neb, ghosts, _ = _request(kind, spec, settings)
+        if calc.task == INTERACTION_TASK:
+            raise ValueError(f'{INTERACTION_TASK}: a queue of this computer (azimuth_run). On a server — its five '
+                             'single points one by one: the pair, each molecule with "ghosts" (the atoms of the '
+                             'other), each molecule alone')
         if qtaim and kind != 'orca':
             raise ValueError('qtaim: only for ORCA (its orbitals by orca_2mkl)')
         job, plan, profile = headless_server.send(kind, made, calc, store, server, cores, memory_mb, hours, root, opener,
-                                                  interval, neb=neb)
+                                                  interval, neb=neb,
+                                                  text=headless_ghosts.text(kind, made, calc, ghosts) if ghosts else None)
         out = self._watch_server(job, kind, settings, root, profile.title(), plan)
         if qtaim:
             out['qtaim'] = self._qtaim_after(out['job'], qtaim)

@@ -444,7 +444,7 @@ def state(store, name=None, root=None, opener=None):
 
 
 def send(kind, made, calc, store, name=None, cores=None, memory_mb=None, hours=None, root=None, opener=None, interval=10.0,
-         neb=None):
+         neb=None, text=None):
     """One calculation prepared here, sent and put in the queue; watched by the RemoteJob returned (started)."""
     from modules.sextant import cluster, remote_job
 
@@ -462,7 +462,7 @@ def send(kind, made, calc, store, name=None, cores=None, memory_mb=None, hours=N
     setup = cluster.server_setup(chosen, resources, kind, limit)  # the same check as the window: the program found there
     reserved = 0 if resources.slurm else just_sent(root, chosen.title())  # SLURM counts its jobs itself
     plan = choose(resources, cores, memory_mb, reserved)
-    spec = remote_job.prepare_remote(made, calc, (), jobs_root(root), plan, setup, kind=kind, neb=neb)
+    spec = remote_job.prepare_remote(made, calc, (), jobs_root(root), plan, setup, kind=kind, neb=neb, text=text)
     job = remote_job.RemoteJob(spec, chosen, connection, interval)
     import os
 

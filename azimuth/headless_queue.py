@@ -170,7 +170,8 @@ class QueueJobs:
             settings.setdefault('cores', int(cores))
             headless.preview(item['program'], item['molecule'], settings)  # every input written before the first runs
             checked.append({'program': item['program'], 'molecule': item['molecule'], 'settings': settings,
-                            'title': item.get('title') or item['molecule'].get('title', '')})
+                            'title': item.get('title') or item['molecule'].get('title', ''),
+                            **({'role': item['role']} if item.get('role') else {})})  # a counterpoise queue
         ident = self._id('queue')
         entry = {'kind': 'queue', 'items': checked, 'cores': cores, 'root': str(root) if root else None,
                  'started': time.time(), 'children': {}, 'stopped': False, 'configured': configured,
@@ -237,6 +238,8 @@ class QueueJobs:
             child = (entry.get('children') or {}).get(index)
             row = {'position': index + 1, 'program': item['program'], 'title': item.get('title', ''),
                    'task': (item.get('settings') or {}).get('task', '')}
+            if item.get('role'):
+                row['role'] = item['role']
             if child is not None:
                 try:
                     found = self.status(child, 3)
@@ -260,6 +263,11 @@ class QueueJobs:
             state = 'stopped' if entry.get('stopped') else 'done' if all(
                 p['state'] == 'done' for p in positions) else 'finished_with_failures'
         out = {'job': ident, 'state': state, 'seconds': round(time.time() - entry['started']), 'positions': positions}
+        from azimuth import headless_ghosts
+
+        found = headless_ghosts.summary(positions)  # the counterpoise queue (0.379.0): ΔE, BSSE, ΔE(CP)
+        if found is not None:
+            out['interaction'] = found
         if entry.get('after_errors'):
             out['after_errors'] = {str(k + 1): v for k, v in entry['after_errors'].items()}
         if entry['kind'] == 'restored_queue' and state == 'interrupted':

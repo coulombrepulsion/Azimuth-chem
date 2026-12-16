@@ -38,6 +38,7 @@
 - `azimuth/headless.py` — Azimuth without its window: a molecule, the settings of a calculation, its input file, the run on this computer, its state and its result — the same code Sextant and Spectrum use; and the checks of the program (tools/test.py) as jobs.
 - `azimuth/headless_crystal.py` — Azimuth without its window: a calculation of a crystal in Quantum ESPRESSO or CP2K on this computer.
 - `azimuth/headless_files.py` — The folders of the calculations for a language model (0.354.0): which there are, and their files copied where the work needs them — tools/azimuth_mcp.py (azimuth_calculations, azimuth_copy_outputs).
+- `azimuth/headless_ghosts.py` — Ghost atoms and the counterpoise queue without the window (azimuth/headless.py, the MCP server).
 - `azimuth/headless_install.py` — The programs of calculation installed and removed without the window (0.357.0, the owner: «сразу же добавить возможность с помощью MCP сервера и устанавливать и удалять программы»).
 - `azimuth/headless_nbo.py` — NBO without the window: the natural charges, the natural bond orbitals and their interactions as data.
 - `azimuth/headless_projects.py` — Projects and reactions for a language model (0.355.0): the projects of Compass and their molecules, molecules added, the roles of a reaction, a project calculated by one protocol, and ΔG° and lg K of a reaction — tools/azimuth_mcp.py (az…

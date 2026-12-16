@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.379.0 — 16 December 2026
+
+### Sextant
+
+- ### 0.379.0 — Interaction energy with the BSSE correction through the assistant
+
+The task “Interaction energy with BSSE” now runs all five calculations through the assistant too and gives ΔE, BSSE and the corrected energy. Before, only the window did that, and the assistant silently computed the energy of the pair alone. Ghost atoms can be set in a single calculation as well.
+
 ## 0.378.2 — 16 December 2026
 
 ### Program

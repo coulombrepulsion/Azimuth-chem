@@ -56,7 +56,12 @@ SETTINGS = {
                    '"neb_images" (default 8), optional "neb_guess" — a structure near the saddle (needed when both ends are '
                    'linear along one line); the result then has "reaction_path" (images, barrier_kj, saddle_xyz). '
                    'A radical: "hyperfine": true with the task "Энергия" — A_iso of the nuclei in MHz '
-                   '("hyperfine_mhz"; bases EPR-II, EPR-III).',
+                   '("hyperfine_mhz"; bases EPR-II, EPR-III). Ghost atoms (ORCA): "ghosts": [4, 5, 6] — atom numbers '
+                   'from 1 that carry only their basis functions — or the lines "O: x y z" in the XYZ text. The task '
+                   '"Энергия взаимодействия с BSSE (две молекулы)" (ORCA, azimuth_run) runs five single points as a '
+                   'queue — the pair, each molecule in the basis of the pair, each alone — and its status has '
+                   '"interaction" (dE, bsse, dE_cp in kcal/mol and kJ/mol); the two molecules are found by the bonds, '
+                   'or "fragment_a": [1, 2, 3] names the atoms of the first.',
 }
 # the programs of calculation (inputs.KINDS): Gaussian no more (0.358.0) — its outputs are still read (azimuth_result)
 PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta']}
