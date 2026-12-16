@@ -26,6 +26,8 @@
     tests/test_gui.py::test_settings_window.
 """
 
+import sys
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
                                QLabel, QScrollArea, QSpinBox, QVBoxLayout, QWidget)
@@ -60,7 +62,9 @@ TABS = (('general', 'Общие', 'palette', ('look', 'files', 'units')),
         ('service', 'Ошибки и перенос', 'settings-file', ('errors', 'all')))
 WIDE, TALL = 780, 660  # px: the least width, the height of the window (560 × 620 on one page till 0.365.0)
 SCROLL_ROOM = 16  # px between the cards and the right edge — the scroll bar is there
-HEADING_DROP = 6  # px, the heading of a section lowered to the middle of its icon
+# px, the heading of a section lowered to the middle of its icon. On Windows the words stand 3 px lower in their line
+# (Segoe UI): with 6 their middle was at row 16.5, the icon's at 13.5 (the runner of GitHub, 2026-12-15) — 3 there
+HEADING_DROP = 3 if sys.platform == 'win32' else 6
 HEADING_ICON = 22  # px, the icon of a section before its heading (18 until 0.249.4: the glyph is 20 of 24 now, the gold star in its corner)
 
 

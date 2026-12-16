@@ -3822,6 +3822,12 @@ sys.stdout.write(open({str(data)!r}).read())
 """, encoding='utf-8')
     fake.chmod(0o755)
     monkeypatch.setattr(install_tools, 'gpaw_program', lambda *a, **k: fake)
+    # 0.378.2: the input of Quantum ESPRESSO at the end needs its pseudopotentials — on a computer without them (the
+    # runners of GitHub) the preview was empty and the test failed from 0.368.0 on; as the other tests of pw.x here
+    from modules.sextant import qe_pseudo
+
+    monkeypatch.setattr(qe_pseudo, 'installed', lambda *a, **k: True)
+    monkeypatch.setattr(qe_pseudo, 'table', lambda *a, **k: {'Si': ('Si.upf', 30.0, 240.0)})
     monkeypatch.setattr(window.run_tool, 'jobs_root', lambda: tmp_path / 'jobs')
     path = tmp_path / 'si.cif'
     path.write_text(surface.write_cif(silicon()), encoding='utf-8')

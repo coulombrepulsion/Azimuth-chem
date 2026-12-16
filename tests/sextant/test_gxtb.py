@@ -6,6 +6,7 @@ Z = 1–103, the solvation of the preliminary version not reliable.
 """
 
 import io
+import os
 import tarfile
 import zipfile
 
@@ -42,7 +43,9 @@ def test_the_archive_is_unpacked_inside_its_folder_only(tmp_path):
     folder = install_tools.gxtb_prefix(tmp_path)  # .tools/gxtb
     assert install_tools.unpack_gxtb(archive, 'x.tar.gz', folder) == 3  # «/etc/evil» lands inside
     assert not (folder.parent / 'outside').exists() and (folder / 'etc' / 'evil').is_file()
-    assert install_tools.gxtb_program(tmp_path) == folder / 'g-xtb' / 'bin' / 'xtb'
+    # on Windows the program is xtb.exe: the «xtb» of this archive is not it (0.378.2 — the test failed on the runner
+    # of GitHub from 0.370.0 on)
+    assert install_tools.gxtb_program(tmp_path) == (None if os.name == 'nt' else folder / 'g-xtb' / 'bin' / 'xtb')
     box = io.BytesIO()
     with zipfile.ZipFile(box, 'w') as z:
         z.writestr('g-xtb/bin/xtb.exe', b'MZ')

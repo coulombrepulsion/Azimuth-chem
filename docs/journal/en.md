@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.378.2 — 16 December 2026
+
+### Program
+
+- ### 0.378.2 — The headings of “Settings” on Windows
+
+On Windows the section headings in “Settings” stood a little below their icons — now at their middle, as on a Mac.
+
 ## 0.378.1 — 15 December 2026
 
 ### Sextant

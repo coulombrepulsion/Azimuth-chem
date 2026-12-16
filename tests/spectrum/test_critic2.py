@@ -8,6 +8,7 @@ on the Mac, critic2 1.7 built by install_tools, 2026-12-09.
 """
 
 import io
+import os
 import tarfile
 from pathlib import Path
 
@@ -100,8 +101,8 @@ def test_compute_critic2_with_a_program_that_answers(tmp_path, monkeypatch):
     fake.chmod(0o755)
     monkeypatch.setattr(install_tools, 'critic2_program', lambda root=None: fake)
     monkeypatch.setattr(tasks, 'run_waiting', lambda parent, title, work, *a, **k: work(None))
-    if shutil.which('sh') is None:
-        pytest.skip('no shell')
+    if shutil.which('sh') is None or os.name == 'nt':  # 0.378.2: Git for Windows has sh, but CreateProcess runs no script
+        pytest.skip('the fake program is a POSIX script')
     rows, meta = crystal_analysis.compute_critic2(None, folder)
     assert rows[0][0] == 'Cl–Na' and rows[0][-1] == 'closed' and meta['atoms'] == 2 and meta['version'] == '1.7.0'
     assert 'zpsp Cl 7 Na 9' in (folder / critic2.INPUT).read_text()

@@ -566,7 +566,9 @@ def test_the_reaction_diagram_fits_a_laptop_screen(app):
 
     w = ReactionWindow()
     try:
-        assert w.minimumSizeHint().width() <= 1100, w.minimumSizeHint()
+        # 1180 px is what the owner's screen leaves; 1100 held on macOS only — the fonts of the Linux runner of GitHub
+        # give 1130 (0.378.2)
+        assert w.minimumSizeHint().width() <= 1180, w.minimumSizeHint()
         w.resize(5000, 4000)
         w.show()
         app.processEvents()
