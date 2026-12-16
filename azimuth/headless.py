@@ -706,14 +706,26 @@ class Jobs(QueueJobs):
                             'started': time.time()}
         return {'job': ident, 'log': str(log), 'command': ' '.join(args[1:])}
 
-    def start_qtaim(self, paths, out_folder, cores=7, metals=True, server=None, hours=None, after=None):
+    def start_qtaim(self, paths, out_folder, cores=7, metals=True, server=None, hours=None, after=None, resume=None,
+                    slurm_job=None):
         """QTAIM of ORCA outputs (azimuth/headless_qtaim.py) — a process of its own, its log as that of the tests, the
         tables in out_folder. On this computer the QTAIM jobs go one after another (a queue: the owner's rule — one
         calculation at a time on 7 cores); server — its Multiwfn in one SLURM job (azimuth/headless_qtaim_server.py),
         started at once (it mostly waits). after — the calculation it follows (the step «qtaim» of azimuth_run)."""
         paths = [str(Path(p).expanduser()) for p in (paths or [])]
+        if resume:  # a job of the server sent before: watched again, nothing sent (0.380.0)
+            from azimuth import headless_qtaim_server
+
+            resume = str(Path(resume).expanduser())
+            known = headless_qtaim_server.record_of(resume)
+            if not Path(resume).is_dir():
+                raise ValueError(f'resume: no folder {resume}')
+            paths = paths or [str(p) for p in known.get('paths') or []]
+            out_folder = out_folder or known.get('out_folder') or str(Path(resume).parent)
+            server = server if server is not None else (known.get('server') or '')
         if not paths:
-            raise ValueError('paths: no output of ORCA given')
+            raise ValueError('paths: no output of ORCA given' + (' (this job has no record of them: give them again)'
+                                                                 if resume else ''))
         if not out_folder:
             raise ValueError('out_folder: the folder for the tables is needed')
         out = Path(out_folder).expanduser()
@@ -734,6 +746,7 @@ class Jobs(QueueJobs):
         args += ([] if metals else ['--no-metals'])
         if server is not None:
             args += (['--server', str(server)] if server else []) + (['--hours', str(int(hours))] if hours else [])
+            args += (['--resume', resume] if resume else []) + (['--slurm-job', str(int(slurm_job))] if slurm_job else [])
         args += paths
         entry = {'kind': 'qtaim', 'process': None, 'log': log, 'handle': None, 'out': out, 'paths': paths,
                  'started': time.time(), 'args': args, 'where': 'server' if server is not None else 'here',

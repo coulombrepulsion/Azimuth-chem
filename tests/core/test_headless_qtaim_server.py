@@ -89,7 +89,8 @@ def test_csf_by_the_multiwfn_of_the_server(tmp_path, profile):
                                       connect=lambda chosen: server, wait=lambda s: None)
     name, parent, script = server.sent[0]
     assert parent == '~/azimuth' and name.startswith('qtaim-') and '> basins.txt' in script
-    assert any(c.startswith(f'cd "$HOME"/azimuth/{name} && sbatch') for c in server.commands)
+    assert any(c.startswith(f'cd "$HOME"/azimuth/{name} && if command -v sbatch') and 'then sbatch job.sh;' in c
+               for c in server.commands)
     assert server.looks == 2 and 'Задача SLURM 77 в очереди' in lines
     assert sorted(p.name for p in (output.parent / 'qtaim_server').iterdir()) == ['CPprop.txt', 'basins.txt',
                                                                                   'topology.txt']
@@ -111,6 +112,112 @@ def test_no_multiwfn_there(tmp_path, profile):
     with pytest.raises(ValueError, match='на сервере нет Multiwfn'):
         headless_qtaim_server.run([output], tmp_path / 't', store=object(), log=lambda line: None,
                                   connect=lambda chosen: Bare(), wait=lambda s: None)
+
+
+class Slow(Server):
+    """The server that does not answer the first looks at the queue in time, then answers."""
+
+    def __init__(self, silent=2):
+        super().__init__()
+        self.silent = silent
+
+    def text(self, command):
+        from modules.sextant.ssh import SshError
+
+        if 'squeue' in command and self.silent:
+            self.silent -= 1
+            raise SshError('Сервер не ответил вовремя.', 'timeout')
+        return super().text(command)
+
+
+def test_a_slow_answer_is_asked_again(tmp_path, profile):
+    """The owner, 2026-12-16: 65 s after sbatch the job was RUNNING and the watching ended with «Сервер не ответил
+    вовремя». Now the look is repeated; a refusal that is not a silence (a wrong key) still ends it at once."""
+    from modules.sextant.ssh import SshError
+
+    output = calculation(tmp_path)
+    server, lines, waits = Slow(2), [], []
+    value = headless_qtaim_server.run([output], tmp_path / 'tables', 8, store=object(), log=lines.append,
+                                      connect=lambda chosen: server, wait=waits.append)
+    assert value['molecules'][0]['aim_charges'] == [0.8461, -0.8455]
+    assert sum('сервер не отвечает' in line for line in lines) == 1 and '  сервер снова отвечает' in lines
+    assert waits[:2] == [headless_qtaim_server.WAIT] * 2
+
+    class Refused(Server):
+        def text(self, command):
+            if 'squeue' in command:
+                raise SshError('Сервер не принял ключ.', 'auth')
+            return super().text(command)
+
+    with pytest.raises(SshError, match='ключ'):
+        headless_qtaim_server.run([calculation(tmp_path, 'second')], tmp_path / 't2', store=object(),
+                                  log=lambda line: None, connect=lambda chosen: Refused(), wait=lambda s: None)
+    with pytest.raises(SshError):  # silent for longer than the patience
+        headless_qtaim_server._patient(lambda: (_ for _ in ()).throw(SshError('x', 'timeout')), lambda line: None,
+                                       lambda s: None, patience=90.0)
+
+
+def test_a_job_sent_before_is_watched_again(tmp_path, profile):
+    """resume: nothing uploaded, no sbatch; the number and the outputs from the record of the job — or, for a job of
+    a version without the record, the outputs given again and the number from slurm-<number>.out there."""
+    output = calculation(tmp_path)
+    first = Server()
+    headless_qtaim_server.run([output], tmp_path / 'tables', 8, store=object(), log=lambda line: None,
+                              connect=lambda chosen: first, wait=lambda s: None)
+    sent = next((tmp_path / 'tables').glob('qtaim-*'))
+    known = headless_qtaim_server.record_of(sent)
+    assert known['job_id'] == '77' and known['paths'] == [str(output)] and known['remote'] == f'~/azimuth/{sent.name}'
+    assert known['server'] == 'srv' and known['cores'] == 8 and known['metals'] is True
+    again, lines = Server(), []
+    value = headless_qtaim_server.run([], None, store=object(), log=lines.append, connect=lambda chosen: again,
+                                      wait=lambda s: None, resume=sent)
+    assert not again.sent and not any('sbatch' in c for c in again.commands) and again.looks == 2
+    assert any('squeue -h -j 77' in c for c in again.commands) and 'Задача 77' in lines
+    assert value['molecules'][0]['aim_charges'] == [0.8461, -0.8455]
+    # a job of an older version: no record
+    (sent / headless_qtaim_server.RECORD).unlink()
+
+    class Old(Server):
+        def text(self, command):
+            if command.endswith('ls -1') and sent.name in command:
+                self.commands.append(command)
+                return 'job.sh\nslurm-6364.out\n'
+            return super().text(command)
+
+    old = Old()
+    with pytest.raises(ValueError, match='paths'):
+        headless_qtaim_server.run([], None, store=object(), log=lambda line: None, connect=lambda chosen: old,
+                                  wait=lambda s: None, resume=sent)
+    headless_qtaim_server.run([output], None, store=object(), log=lambda line: None, connect=lambda chosen: old,
+                              wait=lambda s: None, resume=sent)
+    assert any('squeue -h -j 6364' in c for c in old.commands) and not old.sent
+    assert headless_qtaim_server.record_of(sent)['job_id'] == '6364'  # written now: the next resume needs nothing
+    with pytest.raises(ValueError, match='нет папки'):
+        headless_qtaim_server.run([output], None, store=object(), resume=tmp_path / 'nothing')
+
+
+def test_a_server_without_slurm_runs_the_job_at_once(tmp_path, profile):
+    """.101 has no SLURM: «sbatch» was called all the same and nothing started. The command chooses; the number is
+    the process, watched by ps (cluster.queue_command), the script stands on $PWD where SLURM gives no folder."""
+    output = calculation(tmp_path)
+
+    class Plain(Server):
+        def text(self, command):
+            if 'job.sh' in command:
+                self.commands.append(command)
+                return 'no SLURM. Submitted batch job 4242\n'
+            return super().text(command)
+
+    server, lines = Plain(), []
+    headless_qtaim_server.run([output], tmp_path / 'tables', 8, store=object(), log=lines.append,
+                              connect=lambda chosen: server, wait=lambda s: None)
+    start = next(c for c in server.commands if 'job.sh' in c)
+    assert 'else nohup bash job.sh > az-nohup.out 2>&1 < /dev/null & echo "no SLURM. Submitted batch job $!"; fi' in start
+    assert 'На сервере нет SLURM: задание запущено сразу, процесс 4242' in lines
+    assert any('ps -p 4242' in c for c in server.commands)
+    script = server.sent[0][2]
+    assert 'HERE="${SLURM_SUBMIT_DIR:-$PWD}"' in script and 'cd "$SLURM_SUBMIT_DIR"' not in script
+    assert script.count('cd "$HERE"') == 2
 
 
 class Process:

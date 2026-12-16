@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.380.0 — 16 December 2026
+
+### Spectrum
+
+- ### 0.380.0 — Bond analysis on a server is no longer lost
+
+When a server answers late, the assistant no longer drops the analysis job but asks again. A job sent earlier can be attached to again and its results fetched. On a server without the SLURM queue the analysis now starts too.
+
 ## 0.379.1 — 16 December 2026
 
 ### Sextant

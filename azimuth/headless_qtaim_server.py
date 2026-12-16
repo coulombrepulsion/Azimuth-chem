@@ -25,7 +25,11 @@ step «qtaim» after azimuth_run_server (the owner, 2026-11-29: «а можно 
     remote_of(output) -> (server title, folder there, base) (ValueError: not a calculation of a server);
     has_metal(molden_text) -> bool; script(items, cores, metals, hours_line=(), setup='') -> text;
     run(paths, out_folder, cores=8, server=None, metals=True, hours=None, store=None, log=print, connect=None,
-        wait=None) -> dict (the value of headless_qtaim.run).
+        wait=None, resume=None, job_id=None) -> dict (the value of headless_qtaim.run); record_of(folder) -> dict.
+§5 A SLOW SERVER, A LOST WATCHER (0.380.0)
+    A look at the queue or a download that the server does not answer in time is repeated every WAIT s (up to
+    PATIENCE); the job is written into RECORD of its folder here as soon as it has a number, and run(resume=folder)
+    watches it again without sending anything. A server without SLURM runs the script at once (START).
 §7 TESTS tests/core/test_headless_qtaim_server.py (a fake connection: the script, the download, the tables from the
     recorded outputs of the server).
 """
@@ -33,6 +37,7 @@ step «qtaim» after azimuth_run_server (the owner, 2026-11-29: «а можно 
 from __future__ import annotations
 
 import argparse
+import re
 import shlex
 import sys
 import time
@@ -42,6 +47,12 @@ FOLDER = 'azimuth_qtaim'  # next to the calculation on the server
 LOCAL = 'qtaim_server'  # next to the output here
 FILES = ('topology.txt', 'CPprop.txt', 'basins.txt', 'missing.txt')
 WAIT = 30.0  # s between the looks at the queue
+PATIENCE = 6 * 3600.0  # s a server may stay silent before the watching gives up (the job there goes on)
+RECORD = 'qtaim.json'  # in the folder of the job here: the server, the folder there, the number, the outputs
+NOHUP = 'az-nohup.out'  # what the script printed on a server without SLURM
+# sbatch where SLURM is; else the script in the background, its process as the number
+START = ('if command -v sbatch >/dev/null 2>&1; then sbatch job.sh; else nohup bash job.sh > az-nohup.out 2>&1 '
+         '< /dev/null & echo "no SLURM. Submitted batch job $!"; fi')
 
 
 def remote_of(output):
@@ -91,7 +102,7 @@ def script(items, cores, metals, hours_line=(), setup=''):
     lines = ['#!/bin/bash -l', '#SBATCH -J azimuth_qtaim', '#SBATCH -N 1', '#SBATCH -n 1', f'#SBATCH -c {int(cores)}',
              f'#SBATCH --mem={max(4000, 1000 * int(cores))}M', *hours_line, *head, '#SBATCH -o slurm-%j.out',
              '# written by Azimuth: QTAIM of calculations of this server (headless_qtaim_server.py)', '', *body,
-             'cd "$SLURM_SUBMIT_DIR"',
+             'HERE="${SLURM_SUBMIT_DIR:-$PWD}"', 'cd "$HERE"',
              'MW="$(command -v Multiwfn_noGUI || command -v Multiwfn)"',
              'if [ -z "$MW" ]; then MW="$(ls -d /opt/Multiwfn*/Multiwfn_noGUI "$HOME"/Multiwfn*/Multiwfn_noGUI '
              '2>/dev/null | sort | tail -n 1)"; fi',
@@ -118,7 +129,7 @@ def script(items, cores, metals, hours_line=(), setup=''):
             f'    echo "no {base}.molden.input" > missing.txt',
             '  fi',
             '}',
-            'cd "$SLURM_SUBMIT_DIR"',
+            'cd "$HERE"',
             f'echo "done {base}"',
             '',
         ]
@@ -164,13 +175,66 @@ def recorded(local):
     return measure, basins
 
 
-def run(paths, out_folder, cores=8, server=None, metals=True, hours=None, store=None, log=print, connect=None,
-        wait=None):
+def _patient(call, log, wait, patience=PATIENCE, pause=WAIT):
+    """call() asked again while the server does not answer in time or the connection is lost (0.380.0: one slow
+    answer of a busy server ended the watching — «Сервер не ответил вовремя» 65 s after sbatch, the job RUNNING; the
+    owner, 2026-12-16). Any other refusal, or a silence longer than patience s, is raised."""
+    from modules.sextant.ssh import SshError
+
+    silent, told = 0.0, False
+    while True:
+        try:
+            value = call()
+        except SshError as exc:
+            if exc.kind not in ('timeout', 'connection') or silent >= patience:
+                raise
+            if not told:
+                log(f'  сервер не отвечает ({str(exc).rstrip(".")}) — жду и спрашиваю снова; задание на сервере идёт само')
+                told = True
+            wait(pause)
+            silent += pause
+            continue
+        if told:
+            log('  сервер снова отвечает')
+        return value
+
+
+def record_of(folder):
+    """What was written about a job sent from here into its folder (RECORD), or {}."""
+    import json
+
+    try:
+        found = json.loads((Path(folder) / RECORD).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
+def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, store=None, log=print, connect=None,
+        wait=None, resume=None, job_id=None):
+    """resume — the folder of a job sent before (<out_folder>/qtaim-…): nothing is sent again, the job is watched
+    from where it is and its files are brought; its paths, server and number come from RECORD there, or — for a job
+    of an older version — the paths are given again and the number is read from slurm-<number>.out on the server."""
+    import json
+
     from azimuth import headless_qtaim, headless_server
     from modules.sextant import cluster
     from modules.sextant.ssh import shell_path
 
-    paths = [Path(p) for p in paths]
+    wait = wait or time.sleep
+    known = record_of(resume) if resume else {}
+    if resume and not Path(resume).is_dir():
+        raise ValueError(f'нет папки задания: {resume}')
+    paths = [Path(p) for p in (paths or known.get('paths') or [])]
+    if not paths:
+        raise ValueError('не заданы выводы ORCA (paths): у этого задания нет записи о них')
+    if resume:
+        server = server if server else known.get('server')
+        job_id = job_id or known.get('job_id')
+        cores, metals = known.get('cores', cores), known.get('metals', metals)
+        out_folder = out_folder or known.get('out_folder') or Path(resume).parent
+    if not out_folder:
+        raise ValueError('out_folder: нужна папка для таблиц')
     items, titles = [], set()
     for path in paths:
         if not path.is_file():
@@ -179,7 +243,7 @@ def run(paths, out_folder, cores=8, server=None, metals=True, hours=None, store=
         titles.add(title)
         molden = path.with_name(base + '.molden.input')
         items.append((folder, base, has_metal(_read(molden)) if molden.is_file() else True))
-    if server is None:
+    if not server:
         if len(titles - {''}) > 1:
             raise ValueError('расчёты с разных серверов: укажите server и пути одного сервера')
         server = next(iter(titles - {''}), None)
@@ -194,38 +258,65 @@ def run(paths, out_folder, cores=8, server=None, metals=True, hours=None, store=
         store = QSettings(path, QSettings.Format.IniFormat) if path else QSettings(az.ORGANISATION, az.APPLICATION)
     chosen = headless_server.profile(store, server)
     connection = (connect or headless_server.connect)(chosen)
-    hours_line = headless_server.time_directive(chosen, hours)
-    if (getattr(chosen, 'partition', '') or '').strip():
-        hours_line = hours_line + [f'#SBATCH -p {chosen.partition.strip()}']
     out = Path(out_folder).expanduser()
     out.mkdir(parents=True, exist_ok=True)
-    send = out / f'qtaim-{time.strftime("%Y%m%d-%H%M%S")}'
-    send.mkdir(parents=True, exist_ok=True)
-    (send / 'job.sh').write_text(script(items, cores, metals, hours_line, getattr(chosen, 'setup', '') or ''),
-                                 encoding='utf-8', newline='\n')
     parent = (chosen.folder or '~').strip().rstrip('/') or '~'
-    remote = f'{parent}/{send.name}'
-    log(f'Сервер {chosen.title()}: {len(items)} расчётов, {cores} ядер; папка задания {remote}')
-    connection.upload(send, parent)
-    answer = connection.text(f'cd {shell_path(remote)} && sbatch job.sh')
-    job_id = cluster.submitted(answer)
-    if job_id is None:
-        raise ValueError('сервер не поставил задание в очередь: ' + answer.strip())
-    log(f'Задача SLURM {job_id} в очереди')
+
+    def note(send, remote, number):
+        (send / RECORD).write_text(json.dumps(
+            {'server': chosen.title(), 'remote': remote, 'job_id': str(number), 'paths': [str(p) for p in paths],
+             'cores': int(cores), 'metals': bool(metals), 'out_folder': str(out)}, ensure_ascii=False, indent=1),
+            encoding='utf-8')
+
+    if resume:
+        send = Path(resume)
+        remote = known.get('remote') or f'{parent}/{send.name}'
+        log(f'Сервер {chosen.title()}: задание {remote} — подключаюсь снова, ничего не отправляю')
+        if not job_id:  # a job of a version without RECORD: SLURM names its log by the number
+            listed = _patient(lambda: connection.text(f'cd {shell_path(remote)} && ls -1'), log, wait)
+            numbers = [int(n) for n in re.findall(r'^slurm-(\d+)\.out$', listed, re.M)]
+            if not numbers:
+                raise ValueError(f'в {remote} нет slurm-<номер>.out: задание ещё не начиналось или папка не та — '
+                                 'укажите номер задачи (slurm_job)')
+            job_id = str(max(numbers))
+        note(send, remote, job_id)
+        log(f'Задача {job_id}')
+    else:
+        hours_line = headless_server.time_directive(chosen, hours)
+        if (getattr(chosen, 'partition', '') or '').strip():
+            hours_line = hours_line + [f'#SBATCH -p {chosen.partition.strip()}']
+        send = out / f'qtaim-{time.strftime("%Y%m%d-%H%M%S")}'
+        send.mkdir(parents=True, exist_ok=True)
+        (send / 'job.sh').write_text(script(items, cores, metals, hours_line, getattr(chosen, 'setup', '') or ''),
+                                     encoding='utf-8', newline='\n')
+        remote = f'{parent}/{send.name}'
+        log(f'Сервер {chosen.title()}: {len(items)} расчётов, {cores} ядер; папка задания {remote}')
+        connection.upload(send, parent)
+        # SLURM where it is; a server without it (0.380.0: «sbatch: command not found» on .101) starts the script at
+        # once in the background — the number is then its process, as for the calculations sent there
+        answer = connection.text(f'cd {shell_path(remote)} && {START}')
+        job_id = cluster.submitted(answer)
+        if job_id is None:
+            raise ValueError('сервер не поставил задание в очередь: ' + answer.strip())
+        note(send, remote, job_id)
+        log(f'Задача SLURM {job_id} в очереди' if 'no SLURM' not in answer else
+            f'На сервере нет SLURM: задание запущено сразу, процесс {job_id}')
     seen = None
     while True:
-        state = cluster.queue_state(connection.text(cluster.queue_command(job_id)))
+        state = cluster.queue_state(_patient(lambda: connection.text(cluster.queue_command(job_id)), log, wait))
         if state is None:
             break
         if state != seen:
             log(f'  {state}')
             seen = state
-        (wait or time.sleep)(WAIT)
-    try:
-        connection.download([f'slurm-{job_id}.out'], remote, send)
-    except Exception:  # noqa: BLE001 — the log of SLURM is a help, not the result
-        pass
-    said = _read(send / f'slurm-{job_id}.out')
+        wait(WAIT)
+    said = ''
+    for name in (f'slurm-{job_id}.out', NOHUP):
+        try:
+            connection.download([name], remote, send)
+        except Exception:  # noqa: BLE001 — the log of the job is a help, not the result
+            continue
+        said += _read(send / name)
     if 'Multiwfn not found' in said:
         raise ValueError('на сервере нет Multiwfn (ни в PATH, ни в /opt/Multiwfn*, ни в ~/Multiwfn*)')
     sources = {}
@@ -233,8 +324,8 @@ def run(paths, out_folder, cores=8, server=None, metals=True, hours=None, store=
         local = path.parent / LOCAL
         local.mkdir(exist_ok=True)
         there = f'{folder}/{FOLDER}'
-        present = connection.text(f'cd {shell_path(there)} 2>/dev/null && ls -1').split()
-        connection.download([n for n in FILES if n in present], there, local)
+        present = _patient(lambda: connection.text(f'cd {shell_path(there)} 2>/dev/null && ls -1'), log, wait).split()
+        _patient(lambda: connection.download([n for n in FILES if n in present], there, local), log, wait)
         if (local / 'missing.txt').is_file():
             log(f'  {path.name}: на сервере нет {base}.molden.input')
         sources[str(path)] = recorded(local)
@@ -251,19 +342,22 @@ def run(paths, out_folder, cores=8, server=None, metals=True, hours=None, store=
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='azimuth.headless_qtaim_server')
-    parser.add_argument('--out', required=True)
+    parser.add_argument('--out')
+    parser.add_argument('--resume')
+    parser.add_argument('--slurm-job')
     parser.add_argument('--cores', type=int, default=8)
     parser.add_argument('--server')
     parser.add_argument('--hours', type=int)
     parser.add_argument('--no-metals', action='store_true')
-    parser.add_argument('paths', nargs='+')
+    parser.add_argument('paths', nargs='*')
     args = parser.parse_args(argv)
 
     def say(line):
         print(line, flush=True)
 
     try:
-        run(args.paths, args.out, max(1, args.cores), args.server, not args.no_metals, args.hours, log=say)
+        run(args.paths, args.out, max(1, args.cores), args.server, not args.no_metals, args.hours, log=say,
+            resume=args.resume, job_id=args.slurm_job)
     except Exception as exc:  # noqa: BLE001 — every failure said in the log of the job
         say(f'Ошибка: {exc}')
         return 2

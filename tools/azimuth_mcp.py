@@ -356,11 +356,18 @@ TOOLS = [
                                                     'the critical points and, with a metal, the AIM charges and the '
                                                     'delocalization indices; its files downloaded next to each output '
                                                     '(qtaim_server/), the tables of azimuth_qtaim made here into '
-                                                    'out_folder. Returns a job id for azimuth_status.',
+                                                    'out_folder. Returns a job id for azimuth_status. A slow '
+                                                    'answer of the server is asked again, not a failure. resume: the '
+                                                    'folder of a job sent before (<out_folder>/qtaim-<date>-<time>) — '
+                                                    'nothing is sent again, the job is watched from where it is and '
+                                                    'its results are brought; for a job sent before 0.380.0 give the '
+                                                    'same paths again (and slurm_job if its number is known). A server '
+                                                    'without SLURM runs the job at once.',
      'inputSchema': {'type': 'object', 'properties': {
          'paths': {'type': 'array', 'items': {'type': 'string'}}, 'out_folder': {'type': 'string'},
          'cores': {'type': 'integer', 'default': 8}, 'server': {'type': 'string'}, 'hours': {'type': 'integer'},
-         'metals': {'type': 'boolean', 'default': True}}, 'required': ['paths', 'out_folder']}},
+         'metals': {'type': 'boolean', 'default': True}, 'resume': {'type': 'string'},
+         'slurm_job': {'type': 'integer'}}}},
     {'name': 'azimuth_server_resume', 'description': 'Watch again a calculation sent to a server from here before this '
                                                      'server process was restarted (its folder is in azimuth_server → '
                                                      'calculations_open): nothing is sent again; returns a job id.',
@@ -568,9 +575,12 @@ class Server:
                                           args.get('server'), args.get('cores'), args.get('memory_mb'), args.get('hours'),
                                           qtaim=args.get('qtaim'))
         if name == 'azimuth_qtaim_server':
-            return self.jobs.start_qtaim(args['paths'], args['out_folder'], args.get('cores') or 8,
+            if not args.get('resume') and not (args.get('paths') and args.get('out_folder')):
+                raise ValueError('paths and out_folder are needed (or resume: the folder of a job sent before)')
+            return self.jobs.start_qtaim(args.get('paths') or [], args.get('out_folder'), args.get('cores') or 8,
                                          args.get('metals', True) is not False, server=args.get('server') or '',
-                                         hours=args.get('hours'))
+                                         hours=args.get('hours'), resume=args.get('resume'),
+                                         slurm_job=args.get('slurm_job'))
         if name == 'azimuth_server_resume':
             return self.jobs.resume_server(args['folder'], settings_store())
         if name in ('azimuth_structure_molecule', 'azimuth_structure_crystal', 'azimuth_structure_catalogue'):
