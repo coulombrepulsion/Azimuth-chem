@@ -847,7 +847,9 @@ class Jobs(QueueJobs):
         if process is None:
             state = 'stopped' if entry.get('stopped') else 'failed' if entry.get('error') else 'queued'
         else:
-            state = 'running' if code is None else 'done' if code == 0 else 'stopped' if entry.get('stopped') else 'failed'
+            # 0.380.2: a job that analysed none of its molecules is failed, one that missed some says so
+            state = ('running' if code is None else 'done' if code == 0 else 'stopped' if entry.get('stopped')
+                     else 'finished_with_failures' if code == headless_qtaim.SOME_FAILED else 'failed')
         done = len(re.findall(r'^  [✓✗]', text, re.M))  # the line of its outcome for every file finished
         out = {'job': ident, 'state': state, 'where': entry.get('where', 'here'), 'exit_code': code,
                'seconds': round(time.time() - entry['started']), 'progress': f'{done}/{len(entry["paths"])}',
@@ -860,11 +862,15 @@ class Jobs(QueueJobs):
                                         and (v['process'] is None and v['started'] < entry['started']
                                              or v['process'] is not None and v['process'].poll() is None))
         found = entry['out'] / headless_qtaim.RESULT
-        if code == 0 and found.is_file():
+        if code in (0, headless_qtaim.SOME_FAILED, headless_qtaim.ALL_FAILED) and found.is_file():
             try:
                 out['result'] = json.loads(found.read_text(encoding='utf-8'))
             except (OSError, ValueError) as exc:
                 out['result'] = {'error': str(exc)}
+            errors = {Path(m.get('path', '')).name: m['error'] for m in (out['result'].get('molecules') or [])
+                      if isinstance(m, dict) and m.get('error')}
+            if errors:
+                out['errors'] = errors
         return out
 
     def status(self, ident, lines=40):

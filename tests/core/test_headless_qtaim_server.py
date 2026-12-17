@@ -220,6 +220,73 @@ def test_a_server_without_slurm_runs_the_job_at_once(tmp_path, profile):
     assert script.count('cd "$HERE"') == 2
 
 
+def test_no_wavefunction_file_there_is_said_and_the_job_is_not_done(tmp_path, profile):
+    """The owner, 2026-12-17: the job ended «done», code 0, with empty tables, and the line said «не нашёл критических
+    точек» — the server had no wavefunction file. Now the reason is named and the exit code is that of a failure."""
+    from azimuth import headless_qtaim
+
+    output = calculation(tmp_path)
+
+    class Empty(Server):
+        def text(self, command):
+            return 'missing.txt\n' if 'ls -1' in command else super().text(command)
+
+        def download(self, names, remote, local):
+            if 'missing.txt' in names:
+                (Path(local) / 'missing.txt').write_text(f'no {NAME}.molden.input\n')
+
+    stale = output.parent / 'qtaim_server'  # the files of an earlier job here are not this job's answer
+    stale.mkdir()
+    for name, source in SERVER_FILES.items():
+        shutil.copy(DATA / source, stale / name)
+    lines = []
+    value = headless_qtaim_server.run([output], tmp_path / 'tables', 8, store=object(), log=lines.append,
+                                      connect=lambda chosen: Empty(), wait=lambda s: None)
+    error = value['molecules'][0]['error']
+    assert 'нет файла волновой функции' in error and f'{NAME}.molden.input' in error and 'критических' not in error
+    assert sorted(p.name for p in stale.iterdir()) == ['missing.txt']
+    said = []
+    assert headless_qtaim.outcome(value, said.append) == headless_qtaim.ALL_FAILED == 3
+    assert said[0].startswith('Не получилось: 1 из 1 — ') and 'волновой функции' in said[0]
+    assert headless_qtaim.outcome({'molecules': [{'path': 'a.out', 'error': ''}, {'path': 'b.out', 'error': 'x'}]},
+                                  said.append) == headless_qtaim.SOME_FAILED == 4
+    assert headless_qtaim.outcome({'molecules': [{'path': 'a.out', 'error': ''}]}, said.append) == 0 and len(said) == 2
+
+
+def test_a_calculation_of_another_server_brings_its_wavefunction(tmp_path, profile):
+    """The analysis sent to a server other than the one of the calculation: its folder is not there. The wavefunction
+    file here goes with the job (files/01) and Multiwfn works on it there; without the file — refused before sending."""
+    output = calculation(tmp_path)
+    records.write(output.parent, 'job.json', {'server': 'other', 'folder': '~/azimuth/x', 'job': '12', 'program': 'orca'})
+
+    class There(Server):
+        def upload(self, local, parent):
+            super().upload(local, parent)
+            self.files = sorted(str(p.relative_to(local)).replace('\\', '/') for p in Path(local).rglob('*') if p.is_file())
+
+    server, lines = There(), []
+    value = headless_qtaim_server.run([output], tmp_path / 'tables', 8, server='srv', store=object(), log=lines.append,
+                                      connect=lambda chosen: server, wait=lambda s: None)
+    name, _, script = server.sent[0]
+    assert server.files == [f'files/01/{NAME}.molden.input', 'job.sh']
+    assert f'D="$HOME"/azimuth/{name}/files/01' in script and 'azimuth/x' not in script
+    assert any(c.startswith(f'cd "$HOME"/azimuth/{name}/files/01/azimuth_qtaim') for c in server.commands)
+    assert any('с другого сервера: 1' in line for line in lines)
+    assert value['molecules'][0]['aim_charges'] == [0.8461, -0.8455]
+    known = headless_qtaim_server.record_of(next((tmp_path / 'tables').glob('qtaim-*')))
+    assert known['folders'] == [f'~/azimuth/{name}/files/01']
+    again = Server()  # watched again: the files are looked for where the job worked
+    headless_qtaim_server.run([], None, store=object(), log=lambda line: None, connect=lambda chosen: again,
+                              wait=lambda s: None, resume=next((tmp_path / 'tables').glob('qtaim-*')))
+    assert any(f'{name}/files/01/azimuth_qtaim' in c for c in again.commands)
+    (output.parent / f'{NAME}.molden.input').unlink()
+    nothing = Server()
+    with pytest.raises(ValueError, match='сделан на сервере other'):
+        headless_qtaim_server.run([output], tmp_path / 't3', 8, server='srv', store=object(), log=lambda line: None,
+                                  connect=lambda chosen: nothing, wait=lambda s: None)
+    assert not nothing.sent and not list((tmp_path / 't3').glob('qtaim-*'))
+
+
 class Process:
     def __init__(self, order, ident):
         self.order, self.ident, self.code = order, ident, None

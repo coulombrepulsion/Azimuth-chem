@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.380.2 — 17 December 2026
+
+### Spectrum
+
+- ### 0.380.2 — Bond analysis on another server and an honest outcome of the job
+
+When a bond analysis is sent to a server other than the one that computed the complex, the file it needs now goes with the job. A job in which nothing worked is no longer reported as done, and the reason is named as it is.
+
 ## 0.380.1 — 16 December 2026
 
 ### Program

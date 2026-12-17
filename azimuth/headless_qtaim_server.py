@@ -146,7 +146,13 @@ def recorded(local):
     from modules.spectrum.wavefunction import multiwfn, multiwfn_populations
 
     def measure(program, wavefunction, cores, step):
+        missing = _read(local / 'missing.txt').strip()
+        if missing:  # the script found no wavefunction file there: said as it is, not «no critical points»
+            raise ValueError(f'на сервере нет файла волновой функции ({missing.removeprefix("no ")}) в папке расчёта — '
+                             'анализ не считался. Расчёт сделан на другом сервере или файл оттуда удалён')
         text = _read(local / 'topology.txt')
+        if not text:
+            raise ValueError('с сервера не пришёл вывод Multiwfn (topology.txt): анализ там не считался')
         cps = multiwfn.parse_cps(_read(local / 'CPprop.txt'))
         if not cps:
             raise ValueError('Multiwfn сервера не нашёл критических точек. Конец его вывода:\n' + multiwfn._tail(text))
@@ -235,12 +241,13 @@ def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, s
         out_folder = out_folder or known.get('out_folder') or Path(resume).parent
     if not out_folder:
         raise ValueError('out_folder: нужна папка для таблиц')
-    items, titles = [], set()
+    items, titles, made_on = [], set(), []
     for path in paths:
         if not path.is_file():
             raise ValueError(f'нет такого файла: {path}')
         title, folder, base = remote_of(path)
         titles.add(title)
+        made_on.append(title)
         molden = path.with_name(base + '.molden.input')
         items.append((folder, base, has_metal(_read(molden)) if molden.is_file() else True))
     if not server:
@@ -265,12 +272,15 @@ def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, s
     def note(send, remote, number):
         (send / RECORD).write_text(json.dumps(
             {'server': chosen.title(), 'remote': remote, 'job_id': str(number), 'paths': [str(p) for p in paths],
-             'cores': int(cores), 'metals': bool(metals), 'out_folder': str(out)}, ensure_ascii=False, indent=1),
+             'cores': int(cores), 'metals': bool(metals), 'out_folder': str(out),
+             'folders': [folder for folder, _, _ in items]}, ensure_ascii=False, indent=1),
             encoding='utf-8')
 
     if resume:
         send = Path(resume)
         remote = known.get('remote') or f'{parent}/{send.name}'
+        if len(known.get('folders') or []) == len(items):  # where the job worked (the files brought to another server)
+            items = [(there, base, basins) for there, (_, base, basins) in zip(known['folders'], items)]
         log(f'Сервер {chosen.title()}: задание {remote} — подключаюсь снова, ничего не отправляю')
         if not job_id:  # a job of a version without RECORD: SLURM names its log by the number
             listed = _patient(lambda: connection.text(f'cd {shell_path(remote)} && ls -1'), log, wait)
@@ -286,7 +296,29 @@ def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, s
         if (getattr(chosen, 'partition', '') or '').strip():
             hours_line = hours_line + [f'#SBATCH -p {chosen.partition.strip()}']
         send = out / f'qtaim-{time.strftime("%Y%m%d-%H%M%S")}'
+        # 0.380.2: a calculation made on another server has no folder on this one — its wavefunction file goes with
+        # the job (files/NN/), or the job is refused before anything is sent. It was sent all the same, found nothing
+        # there and ended «done» with empty tables (the owner, 2026-12-17)
+        brought = []
+        for k, (path, title, (folder, base, basins)) in enumerate(zip(paths, made_on, items)):
+            if not title or title == chosen.title():
+                continue
+            molden = path.with_name(base + '.molden.input')
+            if not molden.is_file():
+                raise ValueError(f'{path.name}: расчёт сделан на сервере {title}, а анализ отправляется на '
+                                 f'{chosen.title()} — там его папки нет, и файла волновой функции {molden.name} нет '
+                                 f'рядом с выводом здесь. Отправьте анализ на {title} или получите этот файл')
+            brought.append((k, molden))
         send.mkdir(parents=True, exist_ok=True)
+        for k, molden in brought:
+            import shutil
+
+            place = send / 'files' / f'{k + 1:02d}'
+            place.mkdir(parents=True, exist_ok=True)
+            shutil.copy(molden, place / molden.name)
+            items[k] = (f'{parent}/{send.name}/files/{k + 1:02d}', items[k][1], items[k][2])
+        if brought:
+            log(f'Расчётов с другого сервера: {len(brought)} — их файлы волновой функции отправляются с заданием')
         (send / 'job.sh').write_text(script(items, cores, metals, hours_line, getattr(chosen, 'setup', '') or ''),
                                      encoding='utf-8', newline='\n')
         remote = f'{parent}/{send.name}'
@@ -323,6 +355,8 @@ def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, s
     for path, (folder, base, _) in zip(paths, items):
         local = path.parent / LOCAL
         local.mkdir(exist_ok=True)
+        for name in FILES:  # what an earlier job left here is not this job's answer
+            (local / name).unlink(missing_ok=True)
         there = f'{folder}/{FOLDER}'
         present = _patient(lambda: connection.text(f'cd {shell_path(there)} 2>/dev/null && ls -1'), log, wait).split()
         _patient(lambda: connection.download([n for n in FILES if n in present], there, local), log, wait)
@@ -356,12 +390,14 @@ def main(argv=None):
         print(line, flush=True)
 
     try:
-        run(args.paths, args.out, max(1, args.cores), args.server, not args.no_metals, args.hours, log=say,
-            resume=args.resume, job_id=args.slurm_job)
+        value = run(args.paths, args.out, max(1, args.cores), args.server, not args.no_metals, args.hours, log=say,
+                    resume=args.resume, job_id=args.slurm_job)
     except Exception as exc:  # noqa: BLE001 — every failure said in the log of the job
         say(f'Ошибка: {exc}')
         return 2
-    return 0
+    from azimuth import headless_qtaim
+
+    return headless_qtaim.outcome(value, say)
 
 
 if __name__ == '__main__':

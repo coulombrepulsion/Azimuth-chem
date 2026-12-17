@@ -183,6 +183,21 @@ def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=prin
     return value
 
 
+ALL_FAILED, SOME_FAILED = 3, 4  # exit codes of the job: no molecule analysed; some of them not
+
+
+def outcome(value, log=print):
+    """The exit code of a QTAIM job by its molecules (0.380.2: a job whose every molecule failed ended with 0 and was
+    «done» with empty tables): 0 — all analysed, SOME_FAILED, ALL_FAILED; the count said in the log."""
+    molecules = (value or {}).get('molecules') or []
+    failed = [m for m in molecules if m.get('error')]
+    if not failed:
+        return 0
+    log(f'Не получилось: {len(failed)} из {len(molecules)} — ' + '; '.join(
+        f'{Path(m["path"]).name}: {str(m["error"]).splitlines()[0]}' for m in failed[:5]))
+    return ALL_FAILED if len(failed) == len(molecules) else SOME_FAILED
+
+
 def _metal_bonds(result, program, molden, cores, charge, basins, entry, log):
     """The AIM charges and DI of a molecule with a metal; its contacts named again with them."""
     from modules.spectrum.analysis import contacts
@@ -234,11 +249,11 @@ def main(argv=None):
         print(line, flush=True)
 
     try:
-        run(args.paths, args.out, max(1, args.cores), orca, program, log=say, metals=not args.no_metals)
+        value = run(args.paths, args.out, max(1, args.cores), orca, program, log=say, metals=not args.no_metals)
     except ValueError as exc:
         say(f'Ошибка: {exc}')
         return 2
-    return 0
+    return outcome(value, say)
 
 
 if __name__ == '__main__':
