@@ -329,6 +329,8 @@ Tooltips appear only where they tell something new: on icons without a label, on
 
 **Atoms in input fields.** Where atom numbers are needed (the plane and line of Spectrum maps, the fragments of charge transfer and CDA, «Select by numbers»), atoms are shown as «H1», «C3–C8». They can be entered either so or by numbers: «1-4, 7», «N1, H2–H4», and a plain «H» means all hydrogen atoms. A symbol that does not match the element of the atom with that number is not accepted – this protects against mixed-up numbers.
 
+**Changing the theme** (0.375.4) is a smooth animation, without a pause.
+
 ### Program settings
 
 «File → Settings…» in any section (or the gear icon on the left panel) opens one window for the settings of the whole program. Since 0.365.0 the sections lie on five tabs: «General» (appearance, files, units), «Model», «Pictures and spectra» (with the analysis tables), «Calculations and programs» (with Multiwfn), «Errors and transfer»; each section has an icon at its heading and its own fields. Changes act at once and are kept until the next start. Most sections have a «Defaults» button.
@@ -352,6 +354,8 @@ Table: Sections of the «Settings» window
 | All settings | «Save to a file…» (JSON, without passwords and keys), «Load from a file…» (for example on another computer), «Reset all settings…» |
 
 > **Tip.** By default the columns of the CSV tables are separated by a semicolon and the fraction of a number by a comma (1,5). Excel and Numbers open such tables with a double click on a computer with Russian settings. If a table is for a program that expects a comma between the columns and a point in the numbers (1.5), choose «,» and a point.
+
+**Small things of «Settings»** (0.375.8). Changes are saved at once and stay after a restart. When the tabs do not fit in the row, scroll buttons appear at its two ends. The list «Conformer search method» is grey until the search for the best conformer before a queue is ticked.
 
 ### Files from the Finder and Explorer
 
@@ -742,6 +746,8 @@ While the field is empty, it tells you to open a crystal from a CIF file («File
 
 **Crystals from Materials Project and OQMD** (0.310.0). «File → Find a crystal in Materials Project or OQMD…» searches calculated structures: both databases hold crystals relaxed by DFT (PBE, PBE+U) with their formation energy ΔHf (eV/atom) and the distance to the convex hull – 0 for a stable phase, a few hundredths of eV/atom for a metastable one (such phases can often be made), more – the phase decomposes into its neighbours. OQMD also gives the band gap (PBE underestimates it) and the structure prototype. The conditions are a formula (TiO2, SrTiO3) or elements, «only these elements»; the results come stable first, and «Stable only» keeps the phases within 0.05 eV/atom of the hull. A double click opens the structure in «Compass · Crystal» (a CIF in space group P 1 – Compass finds the symmetry itself) and saves it to the «Materials» folder; «Page in the database» opens its page on the site. This is handy for checking your own calculation: the lattice constant, the gap, which polymorph is more stable. The requests use the open OPTIMADE standard, no key is needed; only the formula and the elements are sent. Materials Project gives no space group through OPTIMADE – the table shows «—» for it.
 
+**The choice of origin** (0.376.4). Twenty-four space groups have two choices of origin. When a CIF has no symmetry operations and the symbol of the group has no suffix (`:1`, `:2`), the program takes the choice that gives fewer atoms in the cell (silicon at 0 0 0 – the first choice, 8 atoms in the cell); with equal numbers – the second. The notes of the structure say which choice was taken. The old symbols of cubic groups without the bar («F d 3 m») are recognised too.
+
 ### The «Crystal» panel
 
 The panels «Crystal», «Contacts», «Hirshfeld surface» and «Calculation results» open to the right of the model (one at a time); the button of the open panel is highlighted, a second press or a click on the field away from the atoms closes it. The «Crystal» panel is divided into collapsible sections.
@@ -975,6 +981,14 @@ For simple solids (Si, Ge, C, SiC, GaAs, NaCl, LiF, MgO, metals – 30 substance
 
 **CRYSTAL.** «Calculation → CRYSTAL input file…» writes a CRYSTAL input file (`.d12`): the task (energy, optimization, elastic constants, frequencies at Γ), the functional (PBE0, B3LYP, HSE06, PBE, PBEsol, Hartree–Fock), a basis set from the CRYSTAL library (pob-TZVP, pob-DZVP and others), the pressure and the k grid. Next to it – «Save .d3 for TOPOND…» (a search for all critical points of the density). The program does not run CRYSTAL itself. A CRYSTAL output (`.out`) opens as a crystal with optimization steps, energy and elastic constants; a TOPOND output (`.outp`) – as a table of the critical points of the density.
 
+**The axes of the cell for Quantum ESPRESSO** (0.376.5). The cell is written to the input file so that the symmetry axes of the lattice lie along x, y, z: pw.x finds the whole symmetry of a primitive cell (48 operations instead of 12 for a face-centred cubic one) and computes fewer k-points. The atoms are given in fractions of the cell and do not change.
+
+**MPI processes and SCF mixing** (0.376.6). On this computer pw.x runs on no more processes than the processor has performance cores: a process on an efficiency core holds all the others back. The field «SCF mixing» of the calculation panel sets `mixing_beta`; an empty field – the default of pw.x (0.7).
+
+**The path of a cell in the group P1** (0.378.1). For a cell without recorded symmetry the lattice is found from the cell itself (cubic P, F, I, tetragonal P, I, hexagonal, orthorhombic P), and the path through the Brillouin zone for bands and phonons is that of this lattice. The cell is taken as primitive: a supercell saved in P1 gets the path of its own large cell.
+
+**MACE** (0.377.0). «Sextant → Calculation → Install calculation programs…» installs the machine-learned potential MACE-MP-0 «small» (about 1.5 GB). For now it computes only through a language model (the chapter «Control from a language model»): energy, optimisation, equation of state, phonons, NVT molecular dynamics. The window of the program has no MACE calculations.
+
 ### Saving and export
 
 «File → Save the crystal as CIF…» writes the crystal from the file with its symmetry or the slab built. «File → Export» – POSCAR, extended XYZ, a block of cells in CIF (P 1) and a picture. «File → Export → Model for 3D printing…» saves a block of cells or a shell for a printer together with the cell edges.
@@ -1085,6 +1099,10 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 
 **Chains of calculations.** «Calculation → Chain of calculations» (and chains in the «Task» list): «Optimization + frequencies → UV spectrum (TD-DFT)», «… → NMR», «… → energy in a bigger basis set», «… → UV spectrum → NMR». Each step is computed at the geometry of the previous one; the following steps can have their own method and basis set. A chain runs as a queue; if a step fails, the following ones are not computed.
 
+**Hyperfine coupling** (0.378.0). The tick «Hyperfine coupling (A iso, ORCA)» under the task «Energy» adds the isotropic constants A iso of all the nuclei of a radical (`%eprnmr`); the values in MHz are in the output file. An open shell is needed: a singlet is refused. The basis sets EPR-II and EPR-III (H, B–F) are there for such calculations; def2-QZVPP is added too. The H atom, UKS B3LYP: EPR-III gives 1449 MHz, def2-TZVP – 1327 MHz against the experimental 1420 MHz.
+
+**GFN2-xTB in ORCA** (0.378.0). With the method GFN2-xTB in ORCA the frequencies, «Optimisation + frequencies» and the search for a transition state (with a numerical Hessian) are available too.
+
 ### Additional settings
 
 «Calculation → Additional settings…» (or the icon with sliders) – a window with sections on the left and the page of the section on the right.
@@ -1098,6 +1116,8 @@ Which tasks each program has is in Appendix C. Only the task settings the progra
 - **Basis sets by element** – a basis set of its own for some elements, for example `Fe=def2-TZVP; Cl=def2-SVP`; the other atoms take the basis set of the calculation.
 - **Initial guess** – the orbitals of a previous ORCA calculation (MORead) or, without them, how the SCF starts (0.250.0): the default start of ORCA (PModel), the Hückel method, atoms (PAtom) or the core only (HCore). The default is almost always the best; HCore is the crudest and may converge to another solution – this is how the ways to start the SCF are compared.
 - **Properties and output** – charges (Mulliken, Hirshfeld, NBO – the NBO program is needed), orbitals in the output. «NBO (Azimuth, without the NBO program)» (0.307.0): ORCA computes as usual, and Azimuth itself does the NBO analysis from the orbitals of the result – the «NBO» tab of Spectrum computes it as soon as it is opened.
+
+**Lanthanides and actinides without a relativistic Hamiltonian** (0.381.0). With a def2 basis and no relativistic correction, lanthanides in ORCA are computed with the pseudopotential Def2-ECP (28 core electrons), actinides Ac–Lr – with the basis def-TZVP and the pseudopotential def-ECP (60 core electrons); Sextant puts them in by itself. This is a cheap level for a geometry; with DKH and ZORA a heavy atom gets the all-electron SARC as before. The D3 correction has no parameters for elements heavier than plutonium – take D4 with them. Fr, Ra and elements heavier than Lr are not supported; Psi4 refuses f elements.
 
 Theory – in the Atlas: [«Solvent models»](https://www.azimuth-chem.com/atlas/?lang=en#solv), [«Intermolecular interactions»](https://www.azimuth-chem.com/atlas/?lang=en#disp), [«Heavy elements»](https://www.azimuth-chem.com/atlas/?lang=en#rel).
 
@@ -1195,6 +1215,10 @@ While a calculation runs on the server, the next one can be started: the running
 
 **The cluster queue.** «Server → Cluster queue…» – the SLURM jobs on the server (squeue): number, name, user, state, time, nodes, cores, node or the reason for waiting; Azimuth calculations are highlighted in blue. The table is reread every 30 s («Refresh by itself»). «All users» shows other people's jobs too, «Cancel the chosen» cancels your own jobs (scancel) after a question.
 
+**The time limit** (0.387.0). When no more than 15 minutes or a tenth of the time limit of the SLURM job is left, the window of the calculation says: «… min are left to the time limit…». A calculation the server ended at the limit is named so; its orbitals and last geometry are downloaded, and the calculation can be continued from them («Additional settings → Initial guess»). Only the administrator of SLURM can raise the limit of a running job.
+
+**Whole cores** (0.383.0). The job asks SLURM for whole cores (`--threads-per-core=1`): on a server with two threads per core every process gets a core of its own, not one of its two threads.
+
 #### Files on the server
 
 The «Files on the server» icon next to «Server…» opens a two-panel window: this computer on the left, the server on the right.
@@ -1270,6 +1294,8 @@ The «Vibrations and IR» tab – the table of frequencies and intensities, imag
 
 Export – SVG, PDF, PNG and CSV.
 
+**Choosing a mode** (0.375.8). Choosing another mode does not stop the animation: the new mode moves at once.
+
 Theory – in the Atlas: [«Normal modes»](https://www.azimuth-chem.com/atlas/?lang=en#nm).
 
 ### UV-Vis, ECD and emission
@@ -1344,6 +1370,10 @@ Volume fields (surfaces, critical points) are shown on the Compass model (sectio
 - **NCI** – after an NCI or IRI calculation in Compass: the RDG – sign(λ₂)ρ plot (on the left, blue – hydrogen bonds; near zero, green – van der Waals; on the right, red – repulsion) and a table of weak-interaction domains – each region of the surface as a row: the type (hydrogen, halogen, chalcogen bond, C–H···π, π-stacking, van der Waals contact, repulsion), atoms, sign(λ₂)ρ, volume, distance and angle; for a hydrogen bond – an energy estimate from ρ. The number of the row stands above the dip on the plot and at the centre of the region on the model.
 - **IGMH between molecules** – δg_inter: the density gradient that appears only where the densities of different molecules meet. In the «NCI» tab – the plot, the domain table and the table of atom pairs with their contribution to the interaction.
 
+**The donor atom** (0.385.0). In the table of contacts a bond of a metal has two columns: «Donor atom» – the type of the atom itself by its neighbours (O of water, hydroxide, alcohol, carboxylate, amide, carbonyl, ether; N of an amine, an imine or aromatic, a nitrile; S of a thiolate, a thioether; P of a phosphine; halide, oxide, sulfide) – and «q(donor), e» – its AIM charge.
+
+**The labels of NBO** (0.376.2). A hybrid with less than 0.5 % of s is labelled «p» (or «d»), not «sp» with a huge exponent. The numbers BD(1), BD(2) of a pair of atoms follow the occupancy, as in NBO 7: BD(1) of a double bond may be the π bond.
+
 Theory – in the Atlas: [«Electron density»](https://www.azimuth-chem.com/atlas/?lang=en#dens), [«Atoms in molecules (Bader)»](https://www.azimuth-chem.com/atlas/?lang=en#aim).
 
 ### Analysis files
@@ -1411,12 +1441,19 @@ Table: Tools of the Azimuth MCP server
 | Files and pictures (0.354.0) | A list of calculation folders with their outcome (normal end, last energy), filtered by name, program and date; copying outputs into a chosen folder without overwriting, with renaming; a picture of the window – and of all open windows of the program – into a chosen file or folder |
 | Projects and reactions (0.355.0) | Compass projects and their molecules with roles and results; adding molecules, setting roles from an equation, calculating a project by one protocol as a queue – the results are recorded in the project; ΔH°, −TΔS°, ΔG° and lg K of a reaction from outputs or from a project – solution or gas, water as the solvent, a reference reaction, a table over temperature; missing species are built and queued |
 | Wavefunction (0.356.0) | Orbitals (HOMO/LUMO, energies, gap); surfaces – orbital, density, spin density, −∇²ρ, ELF, LOL – as a cube file and a picture; a map in the plane of three atoms (ρ, −∇²ρ, an orbital or a Multiwfn function) with critical points and bond paths; the QTAIM molecular graph; NCI/IRI – the scatter plot and a coloured surface; ESP on the molecular surface; IR, Raman, UV-Vis and NMR spectra of an output – PNG and tables in the «Анализ» folder next to the calculation |
-| Server | An ORCA or MOPAC calculation on the SLURM server of a Sextant profile – with the limits below |
+| Server | An ORCA, MOPAC or xtb calculation on the server of a Sextant profile, with SLURM or without it – with the limits below |
+| NBO (0.376.0) | The natural bond orbital analysis from the orbitals of a result, without the NBO program: hybrids, bonds (σ or π), E(2) interactions |
+| MACE (0.377.0) | A crystal with the machine-learned potential MACE-MP-0 on this computer: energy, optimisation, equation of state, phonons, molecular dynamics |
+| Reaction path and ghost atoms (0.378.0, 0.379.0) | A NEB-CI reaction path with a given end; ghost atoms; the interaction energy with the BSSE correction – as a queue of five calculations |
+| Bond analysis on a server (0.380.0) | QTAIM of calculations made on a server by the Multiwfn of that server – by itself or as a step after a calculation; one table of the metal–donor bonds over a list of folders (0.385.0) |
+| Batch and chain (0.383.0, 0.387.0) | Many calculations to a server by one call, at most N at once; a chain – every stage from the geometry of the one before, the bond analysis after the last; a calculation in two stages of the basis (0.386.0) |
+| Time limit (0.387.0) | The time left to a job, a request for more time, a calculation ended at the limit continued from its orbitals and last geometry |
+| Short answers (0.384.0) | A short status, the status of a list of jobs at once, the list of jobs filtered by name, kind and date |
 | Tests | Runs the tests of the program |
 
 **Connecting.** In the client settings set the command `.venv/bin/python` (on Windows `.venv\Scripts\python.exe`) from the program folder and the argument `tools/azimuth_mcp.py`. Details – `docs/features/HEADLESS.md`.
 
-**Limits of server calculations.** The model can send an ORCA or MOPAC calculation to a SLURM server of a Sextant profile, but only:
+**Limits of server calculations.** The model can send an ORCA, MOPAC or xtb calculation to the server of a Sextant profile, but only:
 
 - with an SSH key login (never with a password);
 - on a server with SLURM the job goes into the queue (0.242.0): as many cores as asked for, but at most 80 % of the cores of the node for one job; when fewer are free, the job waits; the number of jobs in the queue is not limited;
@@ -1425,6 +1462,8 @@ Table: Tools of the Azimuth MCP server
 - it may stop only its own jobs; nothing is deleted on the server, and no command of the model is run there.
 
 All actions are written into a journal.
+
+**After a restart** (0.382.0). The jobs of a server and of an analysis are written to the journal: after a restart of the MCP server Azimuth connects to them again by itself, also to an analysis on a server without SLURM (0.387.1). The answer to a sending says whether the job reached the queue.
 
 ## When something goes wrong
 

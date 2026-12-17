@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.387.2 — 17 December 2026
+
+### Program
+
+- ### 0.387.2 — The manual has caught up with the program
+
+The manual now has everything that appeared over the last week: the new abilities of calculations, crystals and the reading of results, and in the chapter on control from a language model — the new requests the assistant can carry out.
+
 ## 0.387.1 — 17 December 2026
 
 ### Spectrum
