@@ -464,6 +464,9 @@ class Calculation:
     # the start from the orbitals of an earlier calculation — the path of its .gbw (ORCA MORead); the job
     # folder gets a copy named GUESS_FILE
     guess: str = ''
+    # 0.386.0: the SCF first in this smaller basis, then in the basis of the calculation from those orbitals (ORCA: two
+    # jobs in one input, core_orca.orca_two_stage); '' — at once in the basis of the calculation
+    pre_basis: str = ''
     nto: bool = False  # the natural transition orbitals of the TD-DFT states (ORCA %tddft DoNTO)
     # CDA_TASK — the atoms of fragment 1 (the donor; «1-4, 7», 1-based), its charge and multiplicity; fragment
     # 2 is the rest, its charge the charge of the complex minus cda_charge
@@ -605,6 +608,8 @@ class Calculation:
                 or type(self.qm_charge) is not int or type(self.qm_mult) is not int or not 1 <= self.qm_mult <= 11:
             raise ValueError(tr('QM/QM2: атомы высокого уровня — номера, низкий уровень — XTB, HF-3c или PBEh-3c, '
                                 'мультиплетность — от 1 до 11.'))
+        if getattr(self, 'pre_basis', '') and (self.pre_basis not in BASES or self.pre_basis in CBS_BASES):
+            raise ValueError(tr('Базис первой ступени — один из базисов списка (не экстраполяция).'))
         if type(self.guess) is not str or len(self.guess) > 4096 or self.guess and (
                 not self.guess.lower().endswith('.gbw') or any(ord(ch) < 32 for ch in self.guess)):
             raise ValueError(tr('Начальные орбитали — файл .gbw прошлого расчёта ORCA.'))
@@ -919,7 +924,7 @@ ETHANE_START = (
 # import orca_input), found by this __getattr__ when first asked — core_orca imports the tables of this module.
 _MOVED = frozenset(('irc_block', 'neb_block', 'META_GGA', 'orca_xtb_input', 'md_steps', 'md_block', 'qm_layers',
                     'qm_block', 'orca_input', 'orca_cosmors_input', 'coordinate_lines', 'nmr_couplings_block',
-                    'hyperfine_block'))
+                    'hyperfine_block', 'orca_two_stage'))
 
 
 def __getattr__(name):

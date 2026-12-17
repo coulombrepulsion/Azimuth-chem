@@ -1,0 +1,28 @@
+# EuF3_PBE0_def2-SVP
+! PBE0 D3BJ def2-SVP TightSCF
+%pal nprocs 7 end
+%maxcore 1000
+%base "pre-basis"
+
+* xyz 0 7
+Eu  0.00000000  0.00000000 -0.34000000
+F   1.95000000  0.00000000  0.41000000
+F  -0.97500000  1.68870000  0.41000000
+F  -0.97500000 -1.68870000  0.41000000
+*
+
+$new_job
+# EuF3_PBE0_def2-TZVP
+! PBE0 D3BJ def2-TZVP TightSCF MORead
+%pal nprocs 7 end
+%maxcore 1000
+%base "EuF3_PBE0_def2-TZVP"
+
+%moinp "pre-basis.gbw"
+
+* xyz 0 7
+Eu  0.00000000  0.00000000 -0.34000000
+F   1.95000000  0.00000000  0.41000000
+F  -0.97500000  1.68870000  0.41000000
+F  -0.97500000 -1.68870000  0.41000000
+*

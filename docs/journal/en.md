@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.386.0 — 17 December 2026
+
+### Sextant
+
+- ### 0.386.0 — A calculation in two stages: a small basis, then the large one
+
+The assistant can ask ORCA to find the orbitals in a small basis first and to start the calculation in the large one from them — as one job. For europium fluoride this took less than half the time of the large basis at once, with the same energy.
+
 ## 0.385.0 — 17 December 2026
 
 ### Spectrum

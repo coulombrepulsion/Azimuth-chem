@@ -174,6 +174,8 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         return orca_cosmors_input(molecule, c)
     if c.method == XTB_ORCA:
         return orca_xtb_input(molecule, c, constraints, neb_end, neb_images, neb_guess)
+    if getattr(c, 'pre_basis', '') and c.pre_basis != c.basis:
+        return orca_two_stage(molecule, c, constraints, neb_end, neb_images, neb_guess)
     beyond = sorted({a.symbol for a in molecule.atoms if Z.get(a.symbol, 0) > 94}, key=Z.get)
     if beyond and c.dispersion.startswith('D3'):
         # ORCA 6.0.1 stops at once — «No D3 parameters available for elements with Z > 94» (AmF₃, 2026-12-17); D4 of
@@ -301,6 +303,30 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         f'%pal nprocs {c.cores} end\n%maxcore {c.memory_mb}\n' + (blocks and '\n' + blocks) + '\n'
         f'* xyz {charge} {mult}\n' + coordinate_lines(molecule, c) + '\n*\n'
     ) + (nmr_couplings_block(molecule) if couplings else '') + (hyperfine_block(molecule) if hyperfine else '')
+
+
+PRE_BASE = 'pre-basis'  # the files of the first stage of orca_two_stage
+
+
+def orca_two_stage(molecule, c, constraints=(), neb_end=None, neb_images=8, neb_guess=None):
+    """Two jobs in one input (0.386.0; the owner, 2026-12-17: «двухступенчатый режим „сначала малый базис, потом
+    большой“. Сейчас трудные SCF идут по 4–9 часов»): a single point in c.pre_basis — the same method, charge and
+    multiplicity, from the orbitals of c.guess when given — its files named PRE_BASE; then, after «$new_job», the
+    calculation itself with MORead of PRE_BASE.gbw (ORCA projects the orbitals onto the larger basis) and its files
+    named as those of a one-job input (%base: else ORCA would call them <name>_job2). ORCA 6.0.1 ran it
+    (tests/data/orca601/two_stage)."""
+    from dataclasses import replace
+
+    from azimuth.core import file_base
+
+    first = orca_input(molecule, replace(c, pre_basis='', basis=c.pre_basis, task='Энергия', element_basis='',
+                                         orbitals=False, polar=False, hyperfine=False, stability=False))
+    second = orca_input(molecule, replace(c, pre_basis='', guess=PRE_BASE + '.gbw'), constraints, neb_end, neb_images,
+                        neb_guess)
+    second = second.replace(f'%moinp "{GUESS_FILE}"', f'%moinp "{PRE_BASE}.gbw"')
+    named = lambda text, base: re.sub(r'^(%maxcore .*)$', lambda m: f'{m[1]}\n%base "{base}"', text, count=1, flags=re.M)
+    return (named(first, PRE_BASE).rstrip('\n') + '\n\n$new_job\n'
+            + named(second, file_base(molecule, c, 'orca')))
 
 
 def orca_cosmors_input(molecule, c):

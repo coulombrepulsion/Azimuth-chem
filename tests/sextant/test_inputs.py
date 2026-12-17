@@ -790,3 +790,37 @@ def test_psi4_is_not_written_with_less_memory_than_it_starts_with():
     assert 'memory 264 mb' in inputs.psi4_input(WATER, Calculation(task='Энергия', cores=1, memory_mb=264))
     assert 'memory 400 mb' in inputs.psi4_input(WATER, Calculation(task='Энергия', cores=4, memory_mb=100))
     assert '%maxcore 100' in orca_input(WATER, Calculation(task='Энергия', cores=2, memory_mb=100))  # ORCA runs with it
+
+
+def test_two_stages_a_small_basis_first():
+    """0.386.0: the SCF in a small basis, then the calculation from its orbitals — two jobs in one input. ORCA 6.0.1
+    ran it on EuF₃ (tests/data/orca601/two_stage, PBE0, def2-SVP → def2-TZVP, 7 processes): 38 + 16 SCF cycles and
+    126 s against 54 cycles and 300 s at once in def2-TZVP; −1009.945651361 against −1009.945651365 Eh."""
+    from modules.spectrum.readers.outputs import read_any
+
+    folder = Path(__file__).resolve().parents[1] / 'data' / 'orca601' / 'two_stage'
+    euf3 = Molecule('EuF3', (Atom('Eu', 0.0, 0.0, -0.34), Atom('F', 1.95, 0.0, 0.41), Atom('F', -0.975, 1.6887, 0.41),
+                             Atom('F', -0.975, -1.6887, 0.41)))
+    calc = Calculation(method='PBE0', basis='def2-TZVP', pre_basis='def2-SVP', task='Энергия', multiplicity=7, cores=7,
+                       dispersion='D3BJ')
+    text = orca_input(euf3, calc)
+    ran = (folder / 'EuF3_PBE0_def2-TZVP.inp').read_text(encoding='utf-8')
+    assert [line for line in text.splitlines() if not line.startswith('#')] == \
+        [line for line in ran.splitlines() if not line.startswith('#')]
+    first, second = text.split('\n$new_job\n')
+    assert '! PBE0 D3BJ def2-SVP TightSCF\n' in first and '%base "pre-basis"' in first and 'MORead' not in first
+    assert '! PBE0 D3BJ def2-TZVP TightSCF MORead\n' in second and '%moinp "pre-basis.gbw"' in second
+    assert '%base "EuF3_PBE0_def2-TZVP"' in second  # the files named as those of a one-job input, not «_job2»
+    # the first stage is a single point whatever the task; the second is the calculation itself
+    opt = orca_input(euf3, Calculation(method='PBE0', basis='def2-TZVP', pre_basis='def2-SVP', task='Оптимизация',
+                                       multiplicity=7, dispersion='D3BJ'))
+    assert ' Opt ' not in opt.split('\n$new_job\n')[0] and ' Opt ' in opt.split('\n$new_job\n')[1]
+    # the same basis twice, or none: one job
+    assert '$new_job' not in orca_input(euf3, Calculation(basis='def2-SVP', pre_basis='def2-SVP', task='Энергия',
+                                                           multiplicity=7))
+    with pytest.raises(ValueError, match='первой ступени'):
+        orca_input(euf3, Calculation(pre_basis='no-such', task='Энергия', multiplicity=7))
+    out = folder / 'EuF3_PBE0_def2-TZVP.out'
+    found = read_any(out.read_text(encoding='utf-8', errors='replace'), out)
+    assert found.normal_exit and found.energies[-1] == -1009.945651360745  # the energy of the second stage alone
+    assert -1009.525437986206 not in found.energies  # that of the small basis is not a step of the calculation

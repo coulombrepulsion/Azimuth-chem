@@ -206,9 +206,22 @@ def read_cosmors(text):
             'missing': 'error termination in OpenCOSMO-RS' in text}
 
 
+def last_stage(text):
+    """The output of the two jobs of core_orca.orca_two_stage (0.386.0: the SCF in a small basis, then the calculation
+    from its orbitals) as that of the calculation alone: the head of the file and the part of the second job. Known by
+    the name of the files of the first stage in the input ORCA echoes; any other output is returned as it is."""
+    if '%base "pre-basis"' not in text[:200_000]:
+        return text
+    marks = [m.start() for m in re.finditer(r'^.*\$+\s*JOB NUMBER\s+\d+\s*\$+.*$', text, re.M)]
+    if len(marks) != 2:
+        return text  # the second job has not begun (or more jobs than the two stages): as it is
+    return text[:marks[0]] + text[marks[1]:]
+
+
 def read_output(text):
     if len(text) > MAX_BYTES:
         raise too_large()
+    text = last_stage(text)
     if text.count('ORCA TERMINATED NORMALLY') > 1 or len(re.findall(r'JOB NUMBER\s+\d+', text)) > 1:
         raise ValueError(tr('Обнаружено несколько заданий. Откройте выходной файл одного задания.'))
     energies = tuple(number(v) for v in final_energies(text))

@@ -61,7 +61,11 @@ SETTINGS = {
                    '"Энергия взаимодействия с BSSE (две молекулы)" (ORCA, azimuth_run) runs five single points as a '
                    'queue — the pair, each molecule in the basis of the pair, each alone — and its status has '
                    '"interaction" (dE, bsse, dE_cp in kcal/mol and kJ/mol); the two molecules are found by the bonds, '
-                   'or "fragment_a": [1, 2, 3] names the atoms of the first.',
+                   'or "fragment_a": [1, 2, 3] names the atoms of the first. Start orbitals (ORCA): "guess": '
+                   '"<path of a .gbw>" — the SCF starts from the orbitals of another calculation (another basis or '
+                   'another metal of the same charge will do); "pre_basis": "def2-SVP" — two stages in one job: the SCF '
+                   'in this small basis first, then the calculation in "basis" from its orbitals (EuF3, PBE0, def2-SVP → '
+                   'def2-TZVP: 126 s against 300 s at once).',
 }
 # the programs of calculation (inputs.KINDS): Gaussian no more (0.358.0) — its outputs are still read (azimuth_result)
 PROGRAM = {'type': 'string', 'enum': ['orca', 'psi4', 'xtb', 'crest', 'mopac', 'gamess', 'nwchem', 'pyscf', 'dftbplus', 'sparrow', 'veloxchem', 'gpaw', 'siesta']}
