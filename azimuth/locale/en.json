@@ -8240,5 +8240,7 @@
   "Изотропные константы сверхтонкого взаимодействия A всех ядер радикала (МГц): ORCA %eprnmr { aiso }. Нужна открытая оболочка; базисы для этого — EPR-II и EPR-III.": "Isotropic hyperfine coupling constants A of all nuclei of a radical (MHz): ORCA %eprnmr { aiso }. Needs an open shell; the basis sets made for it are EPR-II and EPR-III.",
   "Сверхтонкое взаимодействие": "Hyperfine coupling",
   "Бароне (EPR)": "Barone (EPR)",
-  "Формат пути по зоне: crystal (все точки) или crystal_b (вершины пути).": "The format of the zone path: crystal (every point) or crystal_b (the corners of the path)."
+  "Формат пути по зоне: crystal (все точки) или crystal_b (вершины пути).": "The format of the zone path: crystal (every point) or crystal_b (the corners of the path).",
+  "У поправки D3 нет параметров для элементов тяжелее плутония ({}) — выберите D4 или расчёт без дисперсии.": "The D3 correction has no parameters for elements heavier than plutonium ({}) — choose D4 or a calculation without dispersion.",
+  "Лантаноиды и актиноиды здесь считает ORCA (def2 и def-TZVP с псевдопотенциалом), не Psi4.": "Lanthanides and actinides are computed here by ORCA (def2 and def-TZVP with a pseudopotential), not by Psi4."
 }

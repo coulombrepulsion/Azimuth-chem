@@ -667,8 +667,35 @@ def test_heavy_elements():
     assert '  NewGTO Eu "SARC-DKH-TZVP" end\n' in dkh and 'NewGTO Cl' not in dkh
     # SARC also for Rb–Ba (the ORCA 6.1 manual: «Rb--Rn, Ac--Lr»), before refused
     assert '  NewGTO Y "SARC-DKH-TZVP" end\n' in orca_input(ycl3, energy(relativistic='DKH'))
-    for molecule, calc in ((eucl2, energy(multiplicity=8)),  # no def2 ECP for Ce–Lu
-                           (eucl2, energy(relativistic='X2C', multiplicity=8)),  # x2c: H–Rn without Ce–Lu
+    # 0.381.0: def2 of a lanthanide has its ECP (ORCA 6.0.1 ran PBE0/def2-SVP of Gd³⁺ — «Def2-ECP, replacing 28 core
+    # electrons»); an actinide gets def-TZVP with def-ECP and AutoAux for its Coulomb fitting (Am³⁺ ran: «Def-ECP,
+    # replacing 60 core electrons», 99 basis functions) — both were refused without DKH or ZORA
+    plain = orca_input(eucl2, energy(multiplicity=8))
+    assert plain.splitlines()[1] == '! B3LYP def2-SVP TightSCF' and '%basis' not in plain
+    amf3 = read_xyz('4\nAmF3\nAm 0 0 0\nF 2.1 0 0.3\nF -1.05 1.8187 0.3\nF -1.05 -1.8187 0.3')
+    cheap = orca_input(amf3, energy(multiplicity=7, basis='def2-TZVP'))
+    assert cheap.splitlines()[1] == '! B3LYP def2-TZVP TightSCF def2/J'  # the fitting basis of the other atoms, named
+    whole = orca_input(amf3, energy(multiplicity=7, auto_aux=True))  # AutoAux for every atom: nothing per element
+    assert 'AutoAux' in whole.splitlines()[1] and 'def2/J' not in whole and 'NewAuxJGTO' not in whole
+    assert '%basis\n  NewGTO Am "def-TZVP" end\n  NewECP Am "def-ECP" end\n  NewAuxJGTO Am "AutoAux" end\nend\n' in cheap
+    bare = orca_input(amf3, energy(multiplicity=7, no_ri=True))
+    assert 'NewAuxJGTO' not in bare and 'def2/J' not in bare and 'NewECP Am "def-ECP"' in bare
+    own = orca_input(amf3, energy(multiplicity=7, element_basis='Am=def2-TZVP; F=def2-TZVP'))
+    assert 'NewGTO Am "def2-TZVP"' not in own and 'NewGTO Am "def-TZVP"' in own and 'NewGTO F "def2-TZVP"' in own
+    assert 'NewGTO Am "SARC-DKH-TZVP"' in orca_input(amf3, energy(multiplicity=7, relativistic='DKH')) \
+        and 'def-ECP' not in orca_input(amf3, energy(multiplicity=7, relativistic='DKH'))
+    # D3 ends at plutonium: ORCA 6.0.1 stopped AmF₃ («No D3 parameters available for elements with Z > 94»), its D4 ran
+    with pytest.raises(ValueError, match='D4'):
+        orca_input(amf3, energy(multiplicity=7, dispersion='D3BJ'))
+    assert ' D4 ' in orca_input(amf3, energy(multiplicity=7, dispersion='D4')).splitlines()[1]
+    assert ' D3BJ ' in orca_input(eucl2, energy(multiplicity=8, dispersion='D3BJ')).splitlines()[1]
+    with pytest.raises(ValueError, match='ORCA'):  # the f elements are written for ORCA only
+        inputs.psi4_input(amf3, energy(multiplicity=7))
+    with pytest.raises(ValueError, match='ORCA'):
+        inputs.psi4_input(eucl2, energy(multiplicity=8))
+    with pytest.raises(ValueError, match='SARC'):  # Ra: neither def2 nor def-TZVP here
+        orca_input(read_xyz('3\nRaCl2\nRa 0 0 0\nCl 0 0 2.9\nCl 0 0 -2.9'), energy())
+    for molecule, calc in ((eucl2, energy(relativistic='X2C', multiplicity=8)),  # x2c: H–Rn without Ce–Lu
                            (auh, energy(relativistic='DKH', basis='cc-pVDZ'))):  # cc-pVnZ-DK: not for Au here
         with pytest.raises(ValueError):
             orca_input(molecule, calc)

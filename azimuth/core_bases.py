@@ -81,7 +81,12 @@ _EPR = ((1, 1), (5, 9))  # H and B–F
 # def2 — all-electron H–Kr, the Stuttgart–Cologne ECP Rb–La (28, 46 core electrons) and Hf–Rn (60); the
 # lanthanides Ce–Lu and the elements after Rn are not covered (Weigend, Ahlrichs 2005; the Atlas topic «Тяжёлые
 # элементы», quas_atlas/core/relativity.ecp). ORCA, Gaussian 16 and Psi4 take the ECP together with the basis.
-_DEF2 = ((1, 57), (72, 86))
+# def2 with its ECP: H–Rn, the lanthanides too (Gulde, Pollak, Weigend 2012 — «Def2-ECP», 28 core electrons; ORCA
+# 6.0.1 ran PBE0/def2-SVP of Gd³⁺, 2026-12-17: before, Ce–Lu were refused). Ac–Lr have no def2: ORCA gives them
+# def-TZVP with «def-ECP» (ACTINIDES, orca_bases); Psi4 is not offered the f elements here (inputs.psi4_input)
+_DEF2 = ((1, 86), (89, 103))
+ACTINIDES = frozenset(range(89, 104))
+ACTINIDE_BASIS, ACTINIDE_ECP = 'def-TZVP', 'def-ECP'  # ORCA: the small core, 60 electrons (Am³⁺ ran, 2026-12-17)
 
 
 BASIS_TABLE = {
@@ -379,10 +384,25 @@ def orca_bases(calculation, molecule):
                 names = ', '.join(RELATIVISTIC_BASES[c.relativistic])
                 raise ValueError(tr(f'У базиса {key} нет релятивистской версии для {c.relativistic}: обычный базис с '
                                     f'релятивистским гамильтонианом несогласован. Выберите один из: {names}.'))
+        if not c.relativistic and Z[symbol] in ACTINIDES and BASIS_TABLE[key][4] == _DEF2:
+            continue  # no def2 of an actinide: def-TZVP and def-ECP below, whatever def2 was asked for it
         lines += f'  NewGTO {symbol} "{name}" end\n'
         if not c.relativistic and Z[symbol] > 36 and BASIS_TABLE[key][4] == _DEF2:
             lines += f'  NewECP {symbol} "def2-ECP" end\n'
     if c.relativistic:
         main, fitting, heavy = relativistic_basis(c, molecule)
         lines += heavy
+    else:
+        # 0.381.0: an actinide without a relativistic Hamiltonian — the small-core pseudopotential of Stuttgart (60
+        # electrons) with the basis def-TZVP of ORCA; no Coulomb-fitting basis def2/J exists for it — AutoAux for that
+        # atom when RI is used, and «def2/J» named for the others: an AuxJ basis given to one element takes the
+        # default one from the rest («There are no AuxJ basis functions on atom F», AmF₃, 2026-12-17). Before, Ac–Lr were refused without DKH or ZORA: the cheap level of a two-level scheme
+        # (the geometry with an ECP, the bonding analysis all-electron) could not be asked for (the owner, 2026-12-17)
+        for symbol in sorted((s for s in present if Z[s] in ACTINIDES), key=Z.get):
+            if BASIS_TABLE[own.get(symbol, c.basis)][4] != _DEF2:
+                continue  # its own basis, not def2: checked by its ranges
+            lines += f'  NewGTO {symbol} "{ACTINIDE_BASIS}" end\n  NewECP {symbol} "{ACTINIDE_ECP}" end\n'
+            if not c.no_ri and not (c.auto_aux or c.method in ('B2PLYP', 'DLPNO-CCSD(T)')):  # those: AutoAux for all
+                lines += f'  NewAuxJGTO {symbol} "AutoAux" end\n'
+                fitting = 'def2/J'
     return main, fitting, '%basis\n' + lines + 'end\n' if lines else ''

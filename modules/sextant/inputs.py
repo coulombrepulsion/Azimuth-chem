@@ -151,6 +151,11 @@ def psi4_input(molecule, calculation, constraints=()):
     c.validate(molecule)
     if c.relativistic:
         raise ValueError(tr('Релятивистские поправки здесь пишутся для ORCA, не для Psi4.'))
+    from azimuth.core import Z
+
+    if any(58 <= Z.get(a.symbol, 0) <= 71 or Z.get(a.symbol, 0) > 86 for a in molecule.atoms):
+        # def2 of the lanthanides and def-TZVP of the actinides are written for ORCA (0.381.0), not checked in Psi4
+        raise ValueError(tr('Лантаноиды и актиноиды здесь считает ORCA (def2 и def-TZVP с псевдопотенциалом), не Psi4.'))
     if c.task == EXCITED_OPT_TASK:
         raise ValueError(tr('Оптимизацию возбуждённого состояния здесь пишет ORCA, не Psi4.'))
     if c.task == NMR_TASK:

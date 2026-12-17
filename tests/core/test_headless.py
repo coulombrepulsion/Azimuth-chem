@@ -365,3 +365,16 @@ def test_the_folders_of_the_calculations_are_listed_and_copied(tmp_path):
     assert Path(again['copied'][0][1]).name == 'NO2 2.out'  # never over a file
     with pytest.raises(ValueError, match='home folder'):
         headless_files.copy_outputs([found[1]['folder']], '/etc/azimuth', program_root=tmp_path)
+
+
+def test_an_actinide_without_the_window():
+    """0.381.0: americium with def2 — def-TZVP and the small-core pseudopotential (ORCA 6.0.1 ran AmF₃, PBE0: 39 SCF
+    cycles, −894.644105 Eh); the default dispersion D3(BJ) has no americium — D4 instead, D3 asked for is refused."""
+    amf3 = {'xyz': '4\nAmF3\nAm 0 0 0\nF 2.1 0 0.3\nF -1.05 1.8187 0.3\nF -1.05 -1.8187 0.3'}
+    level = {'method': 'PBE0', 'basis': 'def2-SVP', 'task': 'Оптимизация', 'multiplicity': 7, 'cores': 1}
+    text = headless.preview('orca', amf3, level)
+    assert text.splitlines()[1] == '! PBE0 D4 def2-SVP Opt TightSCF def2/J'
+    assert '  NewGTO Am "def-TZVP" end\n  NewECP Am "def-ECP" end\n  NewAuxJGTO Am "AutoAux" end\n' in text
+    with pytest.raises(ValueError, match='D4'):
+        headless.preview('orca', amf3, {**level, 'dispersion': 'D3BJ'})
+    assert ' D4 ' not in headless.preview('orca', amf3, {**level, 'dispersion': ''}).splitlines()[1]

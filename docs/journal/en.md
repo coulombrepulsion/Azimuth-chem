@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.381.0 — 17 December 2026
+
+### Sextant
+
+- ### 0.381.0 — Lanthanides and actinides with a pseudopotential
+
+Complexes of lanthanides and actinides can now be computed in ORCA the cheap way — with a pseudopotential, without a relativistic Hamiltonian. Before, Azimuth demanded DKH or ZORA. For elements heavier than plutonium D4 is taken instead of D3.
+
 ## 0.380.2 — 17 December 2026
 
 ### Spectrum

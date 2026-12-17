@@ -241,7 +241,7 @@ def recommend(molecule, task, kind, charge=0, multiplicity=1):
         basis = 'def2-SVP'
     relativistic = ''
     symbols = {v: k for k, v in Z.items()}
-    if f_block:  # def2 has no ECP for Ce–Lu and after Rn — DKH2 with SARC in ORCA
+    if f_block:  # an f element: all-electron DKH2 with SARC in ORCA (def2 / def-TZVP with an ECP is the cheap level)
         names = ', '.join(symbols[z] for z in f_block)
         if kind == 'orca':
             relativistic = 'DKH'
@@ -250,7 +250,7 @@ def recommend(molecule, task, kind, charge=0, multiplicity=1):
                 why.append(tr('диффузных версий DKH-def2 нет — диффузные функции здесь не добавить'))
             # the triple-zeta of an energy or NMR (def2-TZVP did not fit the lanthanide above and fell to def2-SVP)
             basis = 'def2-TZVP' if task in ('Энергия', NMR_TASK) else 'def2-SVP'
-            why.append(tr(f'{names}: в def2 нет псевдопотенциала — гамильтониан DKH2, на {names} всеэлектронный '
+            why.append(tr(f'{names}: f-элемент — надёжнее всеэлектронный расчёт: гамильтониан DKH2, на {names} всеэлектронный '
                           f'SARC-DKH-TZVP, на остальных атомах {basis} в версии DKH; f-оболочка открыта — сравните '
                           'мультиплетности'))
         else:

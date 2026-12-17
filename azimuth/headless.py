@@ -301,6 +301,13 @@ def _request(kind, spec, settings):
         from dataclasses import replace
 
         calc = replace(calc, dispersion='')
+    if 'dispersion' not in settings and calc.dispersion.startswith('D3') and kind == 'orca':
+        from azimuth.core import Z
+
+        if any(Z.get(a.symbol, 0) > 94 for a in made.atoms):  # 0.381.0: D3 ends at Pu — the default becomes D4
+            from dataclasses import replace
+
+            calc = replace(calc, dispersion='D4')
     from azimuth.core import INTERACTION_TASK
 
     if calc.task in headless_ghosts.queue_tasks():

@@ -174,6 +174,12 @@ def orca_input(molecule, calculation, constraints=(), neb_end=None, neb_images=8
         return orca_cosmors_input(molecule, c)
     if c.method == XTB_ORCA:
         return orca_xtb_input(molecule, c, constraints, neb_end, neb_images, neb_guess)
+    beyond = sorted({a.symbol for a in molecule.atoms if Z.get(a.symbol, 0) > 94}, key=Z.get)
+    if beyond and c.dispersion.startswith('D3'):
+        # ORCA 6.0.1 stops at once — «No D3 parameters available for elements with Z > 94» (AmF₃, 2026-12-17); D4 of
+        # the same ORCA ran it (DFTD4 3.4.0)
+        raise ValueError(tr('У поправки D3 нет параметров для элементов тяжелее плутония ({}) — выберите D4 или '
+                            'расчёт без дисперсии.').format(', '.join(beyond)))
     if c.task == EXCITED_OPT_TASK and c.method in META_GGA:
         # ORCA 6.0.1 stops at once — «Meta-GGA functionals can only be used in combination with the
         # excited-state gradient if the functional is defined via the %method block» (the user's run, TPSSh)

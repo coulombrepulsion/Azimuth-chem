@@ -653,11 +653,12 @@ class Calculation:
         if self.relativistic:  # the heavy atoms: relativistic_basis of orca_input, or the refusal of the other programs
             elements = [s for s in elements if Z[s] <= 36]
         else:
-            outside = [Z[s] for s in elements if (58 <= Z[s] <= 71 or Z[s] > 86) and BASIS_TABLE[self.basis_of(s)][4] == _DEF2]
+            # 0.381.0: Ce–Lu have def2 with its ECP, Ac–Lr get def-TZVP with def-ECP in ORCA (core_bases.orca_bases);
+            # Fr, Ra and what is heavier than Lr — nothing here
+            outside = [Z[s] for s in elements if (Z[s] in (87, 88) or Z[s] > 103) and BASIS_TABLE[self.basis_of(s)][4] == _DEF2]
             if outside:
-                raise ValueError(tr(f'В def2 нет псевдопотенциалов для {_names(outside)} (лантаноиды Ce–Lu и элементы '
-                                    'тяжелее Rn): выберите в ORCA гамильтониан DKH или ZORA — подставится '
-                                    'всеэлектронный базис SARC.'))
+                raise ValueError(tr(f'Для {_names(outside)} здесь нет базиса с псевдопотенциалом: выберите в ORCA '
+                                    'гамильтониан DKH или ZORA — подставится всеэлектронный базис SARC.'))
         for symbol in elements:
             key = self.basis_of(symbol)
             ranges = BASIS_TABLE[key][4]  # the elements every basis set is defined for
