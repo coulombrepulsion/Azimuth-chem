@@ -213,8 +213,11 @@ try:
     alive = not os.path.exists(f'/proc/{pid}/stat') or open(f'/proc/{pid}/stat').read().split()[2] != 'Z'
 except OSError:
     alive = False
-if alive:
-    print('RUNNING|0:07|serv3')
+if alive:  # <root>/time_left — «left|limit» as squeue prints %L|%l (0.387.0)
+    left = os.path.join(root, 'time_left')
+    print('RUNNING|0:07|serv3' + ('|' + open(left).read().strip() if os.path.exists(left) else ''))
+elif os.path.exists(os.path.join(queue, f'{job}.timeout')):  # SLURM lists an ended job for a while (MinJobAge)
+    print('TIMEOUT|1:00:12|serv3|0:00|1:00:00')
 '''
 
 SACCT = r'''
@@ -250,6 +253,16 @@ try:
     os.killpg(int(open(pidfile).read()), signal.SIGTERM)
 except (OSError, ValueError):
     pass
+'''
+
+# scontrol (0.387.0): «update JobId=N TimeLimit+=…» — written to scontrol.log; granted when <root>/scontrol_admin
+# exists, else refused as SLURM refuses a user who raises a limit
+SCONTROL = r'''
+import os, sys
+root = os.environ['FAKE_ROOT']
+open(os.path.join(root, 'scontrol.log'), 'a').write(' '.join(sys.argv[1:]) + '\n')
+if not os.path.exists(os.path.join(root, 'scontrol_admin')):
+    print('Access/permission denied for job ' + sys.argv[2].split('=')[-1]); sys.exit(1)
 '''
 
 ORCA = r'''
@@ -323,7 +336,7 @@ import os, sys
 os.execv('/usr/bin/find', ['find'] + [a for a in sys.argv[1:] if a not in ('/opt', '/usr/local')])
 '''
 
-SLURM = ('sbatch', 'squeue', 'sacct', 'scancel', 'srun')
+SLURM = ('sbatch', 'squeue', 'sacct', 'scancel', 'srun', 'scontrol')
 
 
 def make(root, slurm=True):
@@ -332,6 +345,7 @@ def make(root, slurm=True):
     bin_dir.mkdir(parents=True, exist_ok=True)
     (root / 'home').mkdir(exist_ok=True)
     for name, code in (('ssh', SSH), ('scp', SCP), ('sbatch', SBATCH), ('squeue', SQUEUE), ('sacct', SACCT), ('scancel', SCANCEL), ('srun', SRUN),
+                       ('scontrol', SCONTROL),
                        # mpirun of the «server»: one copy of the program, as srun here (a real mpirun of the computer of the
                        # tests would start N copies of the fake pw.x)
                        ('mpirun', SRUN),

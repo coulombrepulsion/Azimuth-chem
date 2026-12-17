@@ -517,12 +517,14 @@ def crest_result(path, text, code=None):
 from azimuth.headless_queue import QueueJobs  # noqa: E402 — queues, waiting, the journal (0.354.0)
 from azimuth.headless_registry import RegistryJobs  # noqa: E402 — the jobs of a server and QTAIM across a restart
 from azimuth.headless_batch import BatchJobs  # noqa: E402 — many calculations to a server, at most N at once
+from azimuth.headless_limit import LimitJobs  # noqa: E402 — the time limit of a server: an extension, a restart
+from azimuth.headless_chain import ChainJobs  # noqa: E402 — stages one after another, each from the geometry before
 
 
 SENT_WAIT = 60.0  # s a call that sends a calculation waits for the number of its job in the queue of the server
 
 
-class Jobs(BatchJobs, RegistryJobs, QueueJobs):
+class Jobs(BatchJobs, ChainJobs, RegistryJobs, LimitJobs, QueueJobs):
     """The jobs started by this process: calculations of this computer and runs of tools/test.py; with a journal
     (headless_queue.journal_path) — those of an earlier process too."""
 
@@ -701,6 +703,20 @@ class Jobs(BatchJobs, RegistryJobs, QueueJobs):
                'last_energy_hartree': energy, 'folder': str(entry['spec'].folder), 'tail': runner.tail(text, min(lines, 60))}
         if entry.get('qtaim'):
             out['qtaim'] = dict(entry['qtaim'])
+        left = getattr(job, 'time_left', None)
+        if code is None and left is not None:  # 0.387.0 (headless_limit §2.1)
+            from modules.sextant import cluster
+
+            out['time_left_s'] = left
+            if cluster.near_limit(left, getattr(job, 'time_limit', None)):
+                out['near_limit'] = True
+                out['next'] = ('the server ends the job at its limit: azimuth_server_extend asks for more time (SLURM '
+                               'grants it to its administrator only); after the end azimuth_server_restart takes the '
+                               'calculation up from its orbitals and last geometry')
+        if getattr(job, 'timed_out', False):
+            out['timed_out'] = True
+            out['next'] = (f'azimuth_server_restart {{"job": "{ident}", "hours": <more>}} — the same calculation from '
+                           'the orbitals and the last geometry it saved')
         if code is not None:
             headless_server.ended(entry['root'], entry['spec'].folder, job.state, code)
             try:
@@ -941,6 +957,8 @@ class Jobs(BatchJobs, RegistryJobs, QueueJobs):
             return self._queue_status(ident, entry, lines)
         if entry['kind'] == 'server_batch':
             return self._batch_status(ident, entry, lines)
+        if entry['kind'] == 'chain':
+            return self._chain_status(ident, entry, lines)
         if entry['kind'] == 'task':
             return self._task_status(ident, entry)
         if entry['kind'] == 'restored':
@@ -979,6 +997,9 @@ class Jobs(BatchJobs, RegistryJobs, QueueJobs):
         if entry['kind'] == 'server_batch':
             self._journal_write({'event': 'batch_stopped', 'job': ident})
             return self._batch_stop(ident, entry)
+        if entry['kind'] == 'chain':
+            self._journal_write({'event': 'chain_stopped', 'job': ident})
+            return self._chain_stop(ident, entry)
         if entry['kind'] in ('task', 'restored_task'):  # a function in a thread: it ends by itself
             return {'job': ident, 'stopping': False, 'note': 'an analysis cannot be stopped; it ends by itself'}
         if entry['kind'] == 'restored':  # a calculation of an earlier server: its process group, by its id
@@ -1038,6 +1059,7 @@ class Jobs(BatchJobs, RegistryJobs, QueueJobs):
                  **({'folder': v['folder'], 'program': v['program']} if v['kind'] == 'restored' else {}),
                  **({'program': v['program'], 'folder': str(v['spec'].folder)} if v['kind'] == 'calculation' else {}),
                  **({'positions': len(v['items'])} if v['kind'] in ('queue', 'restored_queue', 'server_batch') else {}),
+                 **({'stages': len(v['stages']), 'where': v['where']} if v['kind'] == 'chain' else {}),
                  **({'task': v['name']} if v['kind'] in ('task', 'restored_task') else {}),
                  **({'queue': v['queue']} if v.get('queue') else {})}
                 for k, v in self.jobs.items()]

@@ -8266,5 +8266,7 @@
   "P фосфина": "P of a phosphine",
   "галогенид": "halide",
   "другой атом": "another atom",
-  "Базис первой ступени — один из базисов списка (не экстраполяция).": "The basis of the first stage is one of the basis sets of the list (not an extrapolation)."
+  "Базис первой ступени — один из базисов списка (не экстраполяция).": "The basis of the first stage is one of the basis sets of the list (not an extrapolation).",
+  "До лимита времени осталось {} мин: потом сервер снимет задачу. Орбитали и последняя геометрия сохранятся — расчёт можно будет продолжить с них.": "{} min are left to the time limit: then the server ends the job. The orbitals and the last geometry are kept — the calculation can be continued from them.",
+  "Сервер снял расчёт: вышел лимит времени задачи. Орбитали и последняя геометрия скачаны — расчёт можно продолжить с них, с большим лимитом.": "The server ended the calculation: the time limit of the job ran out. The orbitals and the last geometry are downloaded — the calculation can be continued from them, with a longer limit."
 }

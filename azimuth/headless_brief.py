@@ -22,7 +22,8 @@ from datetime import datetime
 
 KEPT = ('job', 'state', 'restored', 'exit_code', 'seconds', 'progress', 'server', 'where', 'folder', 'out_folder', 'cycles',
         'last_energy_hartree', 'slurm_job', 'server_job', 'in_queue', 'at_once', 'counts', 'interaction', 'qtaim', 'after',
-        'errors', 'note', 'timed_out', 'waited', 'ahead_in_queue')
+        'errors', 'note', 'timed_out', 'waited', 'ahead_in_queue', 'time_left_s', 'near_limit', 'next',
+        'restarted_from', 'stages')
 RESULT = ('energy_hartree', 'normal_exit', 'optimization_converged', 'scf_failed', 'steps', 'atoms',
           'imaginary_frequencies', 'heat_of_formation_kcal', 'file', 'files', 'hyperfine_mhz', 'error')
 ROW = ('position', 'title', 'role', 'job', 'state', 'energy_hartree', 'error')

@@ -396,6 +396,29 @@ TOOLS = [
          'settings': SETTINGS, 'server': {'type': 'string'}, 'cores': {'type': 'integer'},
          'memory_mb': {'type': 'integer'}, 'hours': {'type': 'integer'}, 'at_once': {'type': 'integer', 'default': 4},
          'qtaim': QTAIM_STEP}, 'required': ['program', 'items']}},
+    {'name': 'azimuth_run_chain', 'description': 'A chain of calculations by one call: stages — two or more '
+                                                 '{"settings", "program"? (orca), "cores"?, "memory_mb"?, "hours"?}; '
+                                                 'each stage starts from the last geometry of the one before, e.g. '
+                                                 '[{"settings": {"task": "Оптимизация", "method": "PBE0", "basis": '
+                                                 '"def2-SVP"}}, {"settings": {"task": "Энергия", "method": "PBE0", '
+                                                 '"basis": "def2-TZVP", "relativistic": "ZORA"}}] with "qtaim": '
+                                                 'true — an optimisation at a cheap level, an all-electron single point '
+                                                 'at its geometry, the bond analysis of that point. where — "server" '
+                                                 '(default; server, cores, memory_mb, hours as azimuth_run_server, '
+                                                 'those of a stage first) or "here". Every input is checked before the '
+                                                 'first stage starts; a stage that fails or does not converge ends the '
+                                                 'chain. Returns the job of the chain: azimuth_status lists the stages '
+                                                 'with the job and the energy of each; it goes on after a restart of '
+                                                 'this server.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'molecule': MOLECULE,
+         'stages': {'type': 'array', 'items': {'type': 'object', 'properties': {
+             'settings': SETTINGS, 'program': {'type': 'string', 'enum': ['orca', 'mopac', 'xtb']},
+             'cores': {'type': 'integer'}, 'memory_mb': {'type': 'integer'}, 'hours': {'type': 'integer'}},
+             'required': ['settings']}},
+         'where': {'type': 'string', 'enum': ['server', 'here'], 'default': 'server'}, 'server': {'type': 'string'},
+         'cores': {'type': 'integer'}, 'memory_mb': {'type': 'integer'}, 'hours': {'type': 'integer'},
+         'qtaim': QTAIM_STEP}, 'required': ['molecule', 'stages']}},
     {'name': 'azimuth_qtaim_server', 'description': 'QTAIM of calculations already made on a server from here (their '
                                                     'outputs here, next to job.json): Multiwfn of the server in one '
                                                     'SLURM job, one calculation after another on `cores` threads — '
@@ -422,6 +445,21 @@ TOOLS = [
                                                      'server process was restarted (its folder is in azimuth_server → '
                                                      'calculations_open): nothing is sent again; returns a job id.',
      'inputSchema': {'type': 'object', 'properties': {'folder': {'type': 'string'}}, 'required': ['folder']}},
+    {'name': 'azimuth_server_extend', 'description': 'Ask the server for more time for a calculation that runs there '
+                                                     '(its azimuth_status has "time_left_s" and, near the limit, '
+                                                     '"near_limit"): scontrol raises the limit by "hours". SLURM grants '
+                                                     'it to its administrator only — the answer has "extended" and what '
+                                                     'the server said.',
+     'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'hours': {'type': 'integer'}},
+                     'required': ['job', 'hours']}},
+    {'name': 'azimuth_server_restart', 'description': 'Take up again a calculation of ORCA that ended on a server '
+                                                      'before its end — the server ended it at the time limit (status '
+                                                      '"timed_out"), or it was stopped: the same settings, the '
+                                                      'geometry of its last step and its orbitals as the start, sent '
+                                                      'as a new job with "hours" (and cores, memory_mb) of this call.',
+     'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'hours': {'type': 'integer'},
+                                                      'cores': {'type': 'integer'}, 'memory_mb': {'type': 'integer'}},
+                     'required': ['job']}},
     {'name': 'azimuth_structure_molecule', 'description': 'Build a molecule and edit it, as Compass does by hand; '
                                                           'write it to a file Compass opens. Atoms are numbered from 1 '
                                                           '(the answer lists them with the bonds — use the numbers in the '
@@ -653,6 +691,10 @@ class Server:
                                                 settings_store(), args.get('server'), args.get('cores'),
                                                 args.get('memory_mb'), args.get('hours'), args.get('at_once') or 4,
                                                 qtaim=args.get('qtaim'))
+        if name == 'azimuth_run_chain':
+            return self.jobs.start_chain(args['molecule'], args.get('stages'), args.get('where') or 'server',
+                                         settings_store(), args.get('server'), args.get('cores'), args.get('memory_mb'),
+                                         args.get('hours'), qtaim=args.get('qtaim'), configured=self.configured)
         if name == 'azimuth_qtaim_server':
             if not args.get('resume') and not (args.get('paths') and args.get('out_folder')):
                 raise ValueError('paths and out_folder are needed (or resume: the folder of a job sent before)')
@@ -662,6 +704,11 @@ class Server:
                                          slurm_job=args.get('slurm_job'))
         if name == 'azimuth_server_resume':
             return self.jobs.resume_server(args['folder'], settings_store())
+        if name == 'azimuth_server_extend':
+            return self.jobs.extend_server(args['job'], args['hours'])
+        if name == 'azimuth_server_restart':
+            return self.jobs.restart_server(args['job'], settings_store(), args.get('cores'), args.get('memory_mb'),
+                                            args.get('hours'))
         if name in ('azimuth_structure_molecule', 'azimuth_structure_crystal', 'azimuth_structure_catalogue'):
             from azimuth import headless_structure
 

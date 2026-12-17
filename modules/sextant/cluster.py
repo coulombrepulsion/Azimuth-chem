@@ -802,7 +802,7 @@ def queue_command(job_id):
     """The state of the job: squeue — or, on a server without SLURM, the process started by the helper (nohup,
     azimuth/runtime/runs.py: the number is its pid), while it still runs a script of Azimuth."""
     n = int(job_id)
-    return (f'if command -v squeue >/dev/null 2>&1; then squeue -h -j {n} -o "%T|%M|%R" 2>/dev/null; '
+    return (f'if command -v squeue >/dev/null 2>&1; then squeue -h -j {n} -o "%T|%M|%R|%L|%l" 2>/dev/null; '
             f'elif ps -p {n} -o args= 2>/dev/null | grep -q "\\.sh"; then '
             f'echo "RUNNING|$(ps -p {n} -o etime= | tr -d " ")|nohup"; fi')
 
@@ -820,6 +820,53 @@ def cancel_command(ids):
 # runs no more, so it is «not in the queue» for the watching (was taken for running until it was forgotten)
 ENDED_STATES = ('COMPLETED', 'FAILED', 'CANCELLED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEMPTED', 'BOOT_FAIL',
                 'DEADLINE', 'SPECIAL_EXIT', 'REVOKED')
+
+
+def clock_seconds(text):
+    """A time of SLURM — «1-02:03:04», «02:03:04», «03:04» — in seconds; None for UNLIMITED, INVALID, N/A, NOT_SET."""
+    match = re.fullmatch(r'(?:(\d+)-)?(?:(\d+):)?(\d+):(\d+)', (text or '').strip())
+    if not match:
+        return None
+    days, hours, minutes, seconds = (int(v or 0) for v in match.groups())
+    return ((days * 24 + hours) * 60 + minutes) * 60 + seconds
+
+
+# 0.387.0: «near the limit» — a quarter of an hour, or a tenth of a long limit, is left (headless_limit §2.1)
+NEAR_LIMIT_S, NEAR_LIMIT_SHARE = 900, 0.1
+
+
+def time_left(text):
+    """(the seconds left to the job, the seconds of its limit) of the answer of queue_command — the fields %L and %l
+    of squeue; None each where SLURM does not say (no limit, a server without SLURM, an older answer of three fields)."""
+    for line in (text or '').splitlines():
+        parts = line.split('|')
+        if parts[0].strip() and len(parts) >= 5:
+            return clock_seconds(parts[3]), clock_seconds(parts[4])
+    return None, None
+
+
+def near_limit(left, limit=None):
+    return left is not None and left <= max(NEAR_LIMIT_S, NEAR_LIMIT_SHARE * (limit or 0))
+
+
+def ended_state(text):
+    """The state of ENDED_STATES squeue still lists the job in (TIMEOUT …), None otherwise."""
+    for line in (text or '').splitlines():
+        state = line.split('|')[0].strip()
+        if state:
+            return state.split()[0].upper() if state.split()[0].upper() in ENDED_STATES else None
+    return None
+
+
+TIME_LIMIT_MARK = 'DUE TO TIME LIMIT'  # slurmstepd in slurm-<number>.out: «*** JOB 6364 ON n1 CANCELLED AT … DUE TO TIME LIMIT ***»
+
+
+def extend_command(job_id, hours):
+    """The limit of the job raised by hours («TimeLimit+=», man scontrol); «@code» — what scontrol returned, «@none» —
+    a server without SLURM. Only the administrator of SLURM may raise a limit: a user is answered «Access/permission
+    denied»."""
+    return ('if command -v scontrol >/dev/null 2>&1; then '
+            f'scontrol update JobId={int(job_id)} TimeLimit+={int(hours)}:00:00 2>&1; echo "@code $?"; else echo "@none"; fi')
 
 
 def queue_state(text):

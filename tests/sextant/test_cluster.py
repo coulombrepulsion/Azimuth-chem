@@ -111,7 +111,7 @@ def test_the_orca_reported_is_the_one_the_job_runs():
 def test_job_number_and_queue_state():
     assert cluster.submitted('Submitted batch job 4127\n') == '4127'
     assert cluster.submitted('sbatch: error: Batch job submission failed') is None
-    assert 'squeue -h -j 4127 -o "%T|%M|%R" 2>/dev/null' in cluster.queue_command(4127)
+    assert 'squeue -h -j 4127 -o "%T|%M|%R|%L|%l" 2>/dev/null' in cluster.queue_command(4127)
     assert cluster.queue_state('RUNNING|1:02|localhost\n') == 'RUNNING'
     assert cluster.queue_state('PENDING|0:00|(Resources)') == 'PENDING' and cluster.queue_state('') is None
 

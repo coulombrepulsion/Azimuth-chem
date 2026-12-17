@@ -139,6 +139,8 @@ class QueueJobs:
                 continue
         if hasattr(self, 'restore_batches'):
             restored += self.restore_batches(records)
+        if hasattr(self, 'restore_chains'):
+            restored += self.restore_chains(records)
         if hasattr(self, 'restore_registry'):
             restored += self.restore_registry(records)
             for ident in getattr(self, '_servers', {}):  # their ids are taken: a new job never repeats one

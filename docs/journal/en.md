@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.387.0 — 17 December 2026
+
+### Sextant
+
+- ### 0.387.0 — The time limit of a server and a chain of calculations
+
+A calculation on a server now warns ahead that its time is running out, and when the server does end the job it says so — the assistant can then continue the calculation from the saved orbitals and the last geometry. The assistant can also start a chain by one request: an optimisation, then an accurate calculation at the geometry found, then the bond analysis.
+
 ## 0.386.0 — 17 December 2026
 
 ### Sextant

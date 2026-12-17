@@ -199,6 +199,9 @@ class RemoteJob:
         self.stopped = False
         self.size = 0
         self.seen = None  # T09: (state, ISO time) of the last answer of the server
+        self.time_left = self.time_limit = None  # 0.387.0: seconds, as squeue said last (cluster.time_left)
+        self.ended_as = None  # the state SLURM gave the ended job while squeue still listed it (TIMEOUT …)
+        self.timed_out = False  # SLURM ended the job at its time limit
         self._gone = 0
         self._gone_size = -1
         parent = profile.folder.strip().rstrip('/') or '~'
@@ -634,7 +637,10 @@ class RemoteJob:
                 marked = bool(re.fullmatch(r'-?\d+', line[5:].strip()))
             else:
                 rest.append(line)
-        return cluster.queue_state('\n'.join(rest)), size, marked
+        answer = '\n'.join(rest)
+        self.time_left, self.time_limit = cluster.time_left(answer)
+        self.ended_as = cluster.ended_state(answer) or self.ended_as
+        return cluster.queue_state(answer), size, marked
 
     def _fetch_output(self, size=None):
         # wc -c, not stat -c %s: the same on Linux servers and in the macOS tests (BSD stat has no -c)
@@ -719,7 +725,12 @@ class RemoteJob:
                 self._set('queued', tr(f'В очереди (задача {self.job_id}).'))
             else:
                 self._observed('running')
-                self._set('running', tr(f'Идёт на сервере (задача {self.job_id}).'))
+                near = ''
+                if cluster.near_limit(self.time_left, self.time_limit):  # 0.387.0
+                    minutes = max(1, round(self.time_left / 60))
+                    near = ' ' + tr(f'До лимита времени осталось {minutes} мин: потом сервер снимет задачу. Орбитали и '
+                                    'последняя геометрия сохранятся — расчёт можно будет продолжить с них.')
+                self._set('running', tr(f'Идёт на сервере (задача {self.job_id}).') + near)
             self._wait(self.interval)
 
     def _finish(self):
@@ -750,6 +761,11 @@ class RemoteJob:
         else:
             name = PROGRAM_TITLES.get(self.spec.kind, self.spec.kind)
             why = self._job_log()  # what the job itself printed: «orca not found in PATH» is there, not in the output
+            if self.ended_as == 'TIMEOUT' or cluster.TIME_LIMIT_MARK in why.upper():  # 0.387.0: said «ошибка ORCA»
+                self.timed_out = True
+                self._end(1, 'failed', tr('Сервер снял расчёт: вышел лимит времени задачи. Орбитали и последняя '
+                                          'геометрия скачаны — расчёт можно продолжить с них, с большим лимитом.') + left)
+                return
             self._end(1, 'failed', tr(f'{name} завершилась с ошибкой — см. вывод программы.')
                       + (tr(' Сервер: ') + why if why else ''))
 
