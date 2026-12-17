@@ -169,6 +169,8 @@ class Contact:
     metal_charge: float | None = None  # the AIM charge of the metal, e (a bond of a metal, with aim)
     ligand_charge: float | None = None  # the AIM charge of the ligand of the partner as a whole, e
     ligand: str | None = None  # 'neutral' | 'anion' | 'cation' (LIGANDS)
+    donor_kind: str | None = None  # what the donor atom of a bond of a metal is (DONORS): by its own neighbours
+    donor_charge: float | None = None  # the AIM charge of that atom, e (with aim)
 
 
 def _angle(a, b, c):
@@ -262,6 +264,58 @@ def _metal_near(i, j, symbols, xyz):
     return dist(xyz[i], xyz[j]) <= METAL_FACTOR * (radius(symbols[i]) + radius(symbols[j]))
 
 
+# 0.385.0: the donor atom of a bond of a metal named by itself. «Лиганд» is the charge of the whole ligand: the amine
+# nitrogen of glycinate stood as «анион» with its carboxylate (the owner, 2026-12-17: «Для статистики по типам доноров
+# нужна метка самого донорного атома»).
+DONORS = {'water': 'O воды', 'hydroxide': 'O гидроксида', 'alcohol': 'O спирта', 'carboxylate': 'O карбоксилата',
+          'amide': 'O амида', 'carbonyl': 'O карбонила', 'alkoxide': 'O алкоголята / фенолята', 'ether': 'O эфира',
+          'phosphoryl': 'O при фосфоре', 'sulfur_oxo': 'O при сере', 'nitrogen_oxo': 'O при азоте', 'oxide': 'оксид',
+          'oxygen': 'O', 'amine': 'N амина', 'imine': 'N имина / ароматический', 'nitrile': 'N нитрила',
+          'nitrogen': 'N', 'thiolate': 'S тиолата / тиона', 'thioether': 'S тиоэфира', 'sulfide': 'сульфид',
+          'sulfur': 'S', 'phosphine': 'P фосфина', 'halide': 'галогенид', 'carbon': 'C', 'other': 'другой атом'}
+CARBONYL = 1.29  # Å: a C–O shorter than this at a three-coordinate carbon is a carbonyl, longer — a phenolate
+
+
+def donor_kind(k, symbols, neighbours, xyz=None):
+    """The key of DONORS for the atom k by its neighbours that are not metals (the bonds of _bonds)."""
+    s = symbols[k]
+    near = [n for n in neighbours[k] if symbols[n] not in METALS]
+    heavy = [n for n in near if symbols[n] != 'H']
+    hydrogens = len(near) - len(heavy)
+    if not near:
+        return {'O': 'oxide', 'S': 'sulfide'}.get(s, 'halide' if s in ('F', 'Cl', 'Br', 'I') else 'other')
+    if s == 'O':
+        if not heavy:
+            return 'water' if hydrogens >= 2 else 'hydroxide'
+        if len(heavy) >= 2:
+            return 'ether'
+        centre = heavy[0]
+        if hydrogens:
+            return 'alcohol'
+        others = [symbols[n] for n in neighbours[centre] if n != k and symbols[n] not in METALS]
+        if symbols[centre] == 'C':
+            if 'O' in others:
+                return 'carboxylate'
+            if len(others) >= 3:
+                return 'alkoxide'
+            if 'N' in others:
+                return 'amide'
+            if xyz is not None and dist(xyz[k], xyz[centre]) > CARBONYL:
+                return 'alkoxide'
+            return 'carbonyl'
+        return {'P': 'phosphoryl', 'S': 'sulfur_oxo', 'N': 'nitrogen_oxo'}.get(symbols[centre], 'oxygen')
+    if s == 'N':
+        return 'amine' if len(near) >= 3 else 'imine' if len(near) == 2 else \
+            'nitrile' if symbols[near[0]] == 'C' else 'nitrogen'
+    if s == 'S':
+        return 'thiolate' if len(near) == 1 else 'thioether' if len(near) == 2 else 'sulfur'
+    if s == 'P':
+        return 'phosphine'
+    if s in ('F', 'Cl', 'Br', 'I'):
+        return 'halide'
+    return 'carbon' if s == 'C' else 'other'
+
+
 def _metal_kind(i, j, symbols, neighbours):
     """(kind, metal, partner) of a pair with a metal: 'metal' (both), 'ionic' (a monoatomic ion), 'coordination' (a
     donor atom of a polyatomic ligand), 'vdw' (an H or a saturated C of a ligand)."""
@@ -315,7 +369,7 @@ def classify(molecule, topology=None, charge=0, aim=None):
         extra = {'di': float(di[i, j])}
         if c.kind in ('coordination', 'ionic') and c.site is not None and c.acceptor is not None:
             ligand = sum(q[k] for k in range(n) if group[k] == group[c.acceptor] and symbols[k] not in METALS)
-            extra.update(metal_charge=float(q[c.site]), ligand_charge=float(ligand),
+            extra.update(metal_charge=float(q[c.site]), ligand_charge=float(ligand), donor_charge=float(q[c.acceptor]),
                          ligand='anion' if ligand <= -LIGAND_CHARGE else 'cation' if ligand >= LIGAND_CHARGE
                          else 'neutral')
         elif c.kind == 'metal':
@@ -367,7 +421,9 @@ def _classify(molecule, topology=None, charge=0):
             if kind == 'vdw':
                 found.append(Contact('vdw', (i, j), None, None, None, d, vdw, None, point, region, intra=intra))
             else:
-                found.append(Contact(kind, (i, j), None, m, partner, d, vdw, None, point, region, intra=intra))
+                found.append(Contact(kind, (i, j), None, m, partner, d, vdw, None, point, region, intra=intra,
+                                     donor_kind=donor_kind(partner, symbols, neighbours, xyz)
+                                     if kind in ('coordination', 'ionic') else None))
             continue
         if j in neighbours[i]:
             found.append(Contact('covalent', (i, j), None, None, None, d, vdw, None, point, region, intra=True))
@@ -463,7 +519,8 @@ def detail(contact, symbols):
 
 def table(contacts, symbols):
     header = [tr('Тип'), tr('Атомы'), 'd, Å', tr('Σ r(вдВ), Å'), tr('Угол, °'), 'BCP', 'ρ', '|V|/G',
-              tr('E ≈, ккал/моль'), tr('Характер'), 'DI', tr('q(M), e'), tr('q(лиганда), e'), tr('Лиганд')]
+              tr('E ≈, ккал/моль'), tr('Характер'), 'DI', tr('q(M), e'), tr('q(лиганда), e'), tr('Лиганд'),
+              tr('Донорный атом'), tr('q(донора), e')]
     rows = []
     for c in contacts:
         if c.kind == 'covalent':
@@ -478,5 +535,7 @@ def table(contacts, symbols):
                      '' if c.di is None else f'{c.di:.3f}',
                      '' if c.metal_charge is None else f'{c.metal_charge:+.3f}',
                      '' if c.ligand_charge is None else f'{c.ligand_charge:+.3f}',
-                     tr(LIGANDS[c.ligand]) if c.ligand in LIGANDS else ''])
+                     tr(LIGANDS[c.ligand]) if c.ligand in LIGANDS else '',
+                     tr(DONORS[c.donor_kind]) if c.donor_kind in DONORS else '',
+                     '' if c.donor_charge is None else f'{c.donor_charge:+.3f}'])
     return header, rows

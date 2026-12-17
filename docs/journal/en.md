@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.385.0 — 17 December 2026
+
+### Spectrum
+
+- ### 0.385.0 — The type of the donor atom and one table of the bonds
+
+In the table of contacts every bond of a metal now names the donor atom itself — an amine nitrogen, a carboxylate oxygen, water and so on — with its charge. The assistant can gather the metal–donor bonds of many calculations into one table.
+
 ## 0.384.0 — 17 December 2026
 
 ### Program

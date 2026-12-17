@@ -87,6 +87,26 @@ def test_csf_with_the_core_of_caesium(tmp_path):
     weak = value['tables']['contacts']
     row = weak['rows'][0]
     assert row[weak['header'].index('q(M), e')] == '+0.846' and row[weak['header'].index('Лиганд')] == 'анион'
+    # 0.385.0: the donor atom named by itself, with its own AIM charge (F⁻: −0.8455 e, the second of aim_charges)
+    assert row[weak['header'].index('Донорный атом')] == 'галогенид'
+    assert row[weak['header'].index('q(донора), e')] in ('-0.845', '-0.846')
+    # the tables of several jobs in one CSV: this folder twice (as two jobs) and one without a result
+    import csv
+
+    shutil.copytree(tmp_path / 'tables', tmp_path / 'more' / 'second')
+    (tmp_path / 'empty').mkdir()
+    found = headless_qtaim.collect([tmp_path / 'tables', tmp_path / 'more', tmp_path / 'empty'], tmp_path / 'all.csv')
+    assert found['rows'] == 2 and found['missing'] == [str(tmp_path / 'empty')] and not found['skipped']
+    assert found['sources'] == {str(tmp_path / 'tables'): 1, str(tmp_path / 'more' / 'second'): 1}
+    text = (tmp_path / 'all.csv').read_text(encoding='utf-8-sig')
+    gathered = list(csv.reader(text.splitlines(), delimiter=';' if ';' in text.splitlines()[0] else ','))
+    assert gathered[0][0] == 'Папка' and gathered[0][1:] == ['Молекула'] + weak['header'][1:] and len(gathered) == 3
+    assert gathered[1][0] == str(tmp_path / 'tables') and 'галогенид' in gathered[1] and gathered[2][0].endswith('second')
+    assert headless_qtaim.collect([tmp_path / 'tables'], tmp_path / 'b.csv', table='bonds')['rows'] == len(bonds)
+    with pytest.raises(ValueError, match='no table'):
+        headless_qtaim.collect([tmp_path / 'empty'])
+    with pytest.raises(ValueError, match='table'):
+        headless_qtaim.collect([tmp_path / 'tables'], table='x')
     assert float(bonds[0][4]) == 0.056103 and float(bonds[0][5]) == 0.265989
     for name in ('summary', 'bonds', 'contacts'):
         assert (tmp_path / 'tables' / f'qtaim_{name}.csv').is_file()

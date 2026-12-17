@@ -184,6 +184,55 @@ def run(paths, out_folder, cores=7, orca=None, program=None, step=None, log=prin
 
 
 ALL_FAILED, SOME_FAILED = 3, 4  # exit codes of the job: no molecule analysed; some of them not
+COLLECTED = 'qtaim_collected_{}.csv'
+
+
+def collect(folders, out_file=None, table='contacts', metal_only=True):
+    """One table of many QTAIM jobs (0.385.0; the owner, 2026-12-17: «Сбор связей металл–донор из многих расчётов в
+    один CSV я делал вручную скриптом… „собрать таблицу по списку папок“»). folders — the folders of the tables
+    (out_folder of azimuth_qtaim) or folders above them: every RESULT under each is read. table — 'contacts' (with
+    metal_only: the bonds of the metals only), 'bonds' or 'summary'. The rows get the folder they came from in the
+    first column; a file whose header differs (another version or language) is named in 'skipped', not mixed in.
+    Returns {'file', 'rows', 'sources': {folder: rows}, 'missing': [folders without a result], 'skipped'}."""
+    from azimuth.i18n import tr
+    from modules.spectrum.analysis import contacts
+    from modules.spectrum.wavefunction import field_tables
+
+    if table not in FILES:
+        raise ValueError(f'table: one of {", ".join(FILES)}')
+    folders = [Path(str(f)).expanduser() for f in (folders or [])]
+    if not folders:
+        raise ValueError('folders: the folders of the tables of QTAIM (or folders above them)')
+    metal = {name for kind in contacts.METAL_KINDS for name in (contacts.NAMES[kind], tr(contacts.NAMES[kind]))}
+    header, rows, sources, missing, skipped = None, [], {}, [], []
+    for folder in folders:
+        found = sorted(folder.rglob(RESULT)) if folder.is_dir() else []
+        if not found:
+            missing.append(str(folder))
+            continue
+        for path in found:
+            try:
+                data = json.loads(path.read_text(encoding='utf-8'))['tables'][table]
+                head, body = list(data['header']), [list(r) for r in data['rows']]
+            except (OSError, ValueError, KeyError, TypeError):
+                skipped.append(f'{path}: not a result of QTAIM with the table {table}')
+                continue
+            if header is None:
+                header = head
+            elif head != header:
+                skipped.append(f'{path}: its columns differ from those of the first table')
+                continue
+            if table == 'contacts' and metal_only and len(head) > 1:
+                body = [r for r in body if len(r) > 1 and r[1] in metal]
+            rows += [[str(path.parent)] + r for r in body]
+            sources[str(path.parent)] = len(body)
+    if header is None:
+        raise ValueError('no table of QTAIM in these folders: ' + '; '.join(missing + skipped))
+    out = Path(str(out_file)).expanduser() if out_file else folders[0] / COLLECTED.format(table)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    field_tables.write_csv(out, [tr('Папка')] + header, rows)
+    return {'file': str(out), 'table': table, 'rows': len(rows), 'columns': [tr('Папка')] + header, 'sources': sources,
+            'missing': missing, 'skipped': skipped}
 
 
 def outcome(value, log=print):

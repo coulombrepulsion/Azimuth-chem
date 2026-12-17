@@ -362,6 +362,18 @@ TOOLS = [
          'program': {'type': 'string', 'enum': ['orca', 'mopac', 'xtb']}, 'molecule': MOLECULE, 'settings': SETTINGS,
          'server': {'type': 'string'}, 'cores': {'type': 'integer'}, 'memory_mb': {'type': 'integer'},
          'hours': {'type': 'integer'}, 'qtaim': QTAIM_STEP}, 'required': ['program', 'molecule']}},
+    {'name': 'azimuth_qtaim_collect', 'description': 'One CSV of the tables of many QTAIM jobs: folders — the folders '
+                                                     'of the tables (out_folder of azimuth_qtaim or '
+                                                     'azimuth_qtaim_server) or folders above them, searched for every '
+                                                     'result. table — contacts (default; with metal_only, default '
+                                                     'true: the bonds of the metals only — metal, donor atom and its '
+                                                     'type, d, ρ, |V|/G, DI, the AIM charges), bonds or summary. The '
+                                                     'first column is the folder of each row. Answers the file and the '
+                                                     'counts, not the rows.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'folders': {'type': 'array', 'items': {'type': 'string'}}, 'out_file': {'type': 'string'},
+         'table': {'type': 'string', 'enum': ['contacts', 'bonds', 'summary']},
+         'metal_only': {'type': 'boolean', 'default': True}}, 'required': ['folders']}},
     {'name': 'azimuth_run_server_batch', 'description': 'Many calculations of ORCA or MOPAC sent to the server by one '
                                                         'call: items — [{"molecule", "settings"?, "title"?}], the '
                                                         'settings of an item laid over the common settings; every '
@@ -659,6 +671,11 @@ class Server:
         if name == 'azimuth_qtaim':
             return self.jobs.start_qtaim(args['paths'], args['out_folder'], args.get('cores') or 7,
                                          args.get('metals', True) is not False)
+        if name == 'azimuth_qtaim_collect':
+            from azimuth import headless_qtaim
+
+            return headless_qtaim.collect(args.get('folders'), args.get('out_file'), args.get('table') or 'contacts',
+                                          args.get('metal_only', True) is not False)
         raise ValueError(f'unknown tool {name!r}')
 
     def wavefunction(self, name, args):
