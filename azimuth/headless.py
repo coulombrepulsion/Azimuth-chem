@@ -515,9 +515,13 @@ def crest_result(path, text, code=None):
 
 
 from azimuth.headless_queue import QueueJobs  # noqa: E402 — queues, waiting, the journal (0.354.0)
+from azimuth.headless_registry import RegistryJobs  # noqa: E402 — the jobs of a server and QTAIM across a restart
 
 
-class Jobs(QueueJobs):
+SENT_WAIT = 60.0  # s a call that sends a calculation waits for the number of its job in the queue of the server
+
+
+class Jobs(RegistryJobs, QueueJobs):
     """The jobs started by this process: calculations of this computer and runs of tools/test.py; with a journal
     (headless_queue.journal_path) — those of an earlier process too."""
 
@@ -626,7 +630,7 @@ class Jobs(QueueJobs):
         out.update(task=prepared.task, atoms=prepared.atoms, files=[name for name, _, _ in prepared.steps])
         return out
 
-    def resume_server(self, folder, store=None, root=None, opener=None, interval=10.0):
+    def resume_server(self, folder, store=None, root=None, opener=None, interval=10.0, ident=None, settings=None):
         """A calculation sent from here before this process was restarted, watched again (nothing is sent again)."""
         from azimuth import headless_server
 
@@ -635,12 +639,15 @@ class Jobs(QueueJobs):
         if known is not None:
             return {'job': known, 'folder': folder, 'watched': 'already'}
         job = headless_server.resume(folder, store, root, opener, interval)
-        return self._watch_server(job, job.spec.kind, None, root, job.profile.title(), None)
+        return self._watch_server(job, job.spec.kind, settings, root, job.profile.title(), None, ident=ident)
 
-    def _watch_server(self, job, kind, settings, root, title, plan):
-        ident = self._id('server')
+    def _watch_server(self, job, kind, settings, root, title, plan, ident=None):
+        restored = ident is not None  # watched again after a restart: its id and its row of the journal are kept
+        ident = ident or self._id('server')
         self.jobs[ident] = {'kind': 'server', 'program': kind, 'job': job, 'spec': job.spec, 'settings': settings,
                             'started': time.time(), 'root': root, 'server': title}
+        if not restored:
+            self._note_server(ident, self.jobs[ident])
         # the end goes into the journal when the watcher ends, asked or not (the status asked only then wrote it, and a
         # calculation nobody asked about stayed «open»)
         from azimuth import headless_server
@@ -661,6 +668,23 @@ class Jobs(QueueJobs):
         out = {'job': ident, 'server': title, 'folder': str(job.spec.folder), 'output': str(job.spec.output)}
         if plan is not None:
             out.update(cores=plan.processes, memory_mb_per_process=plan.maxcore, waits_in_queue=bool(plan.queued))
+            # 0.382.0: the answer says whether the calculation reached the queue. The upload and sbatch are done by
+            # the watcher after this call returned, and the call said «sent» whatever became of them — a calculation
+            # was lost that way without a line anywhere (the owner, 2026-12-17: «молча не запустился»)
+            deadline = time.time() + SENT_WAIT
+            while time.time() < deadline and getattr(job, 'state', 'queued') in ('new', 'sending') and job.poll() is None:
+                time.sleep(0.2)
+            number = getattr(job, 'job_id', None)
+            if job.poll() is not None and not number and getattr(job, 'state', '') not in ('done',):
+                why = getattr(job, 'message', '') or getattr(job, 'state', '')
+                self.jobs[ident]['not_sent'] = why
+                raise ValueError(f'the calculation was not sent to {title}: {why} (its folder here: {job.spec.folder})')
+            out['in_queue'] = bool(number)
+            if number:
+                out['server_job'] = str(number)
+            else:
+                out['note'] = (f'still being sent after {SENT_WAIT:g} s ({getattr(job, "message", "")}): '
+                               'azimuth_status of this job says when it is in the queue or why not')
         return out
 
     def _server_status(self, ident, entry, lines):
@@ -714,7 +738,7 @@ class Jobs(QueueJobs):
         return {'job': ident, 'log': str(log), 'command': ' '.join(args[1:])}
 
     def start_qtaim(self, paths, out_folder, cores=7, metals=True, server=None, hours=None, after=None, resume=None,
-                    slurm_job=None):
+                    slurm_job=None, ident=None):
         """QTAIM of ORCA outputs (azimuth/headless_qtaim.py) — a process of its own, its log as that of the tests, the
         tables in out_folder. On this computer the QTAIM jobs go one after another (a queue: the owner's rule — one
         calculation at a time on 7 cores); server — its Multiwfn in one SLURM job (azimuth/headless_qtaim_server.py),
@@ -746,7 +770,7 @@ class Jobs(QueueJobs):
                 headless_qtaim_server.remote_of(p)  # ValueError: not a calculation of a server
         folder = ROOT / 'artifacts' / 'mcp'
         folder.mkdir(parents=True, exist_ok=True)
-        ident = self._id('qtaim')
+        ident = ident or self._id('qtaim')
         log = folder / f'{ident}.log'
         module = 'azimuth.headless_qtaim_server' if server is not None else 'azimuth.headless_qtaim'
         args = [self.python, '-m', module, '--out', str(out), '--cores', str(max(1, int(cores)))]
@@ -759,6 +783,7 @@ class Jobs(QueueJobs):
                  'started': time.time(), 'args': args, 'where': 'server' if server is not None else 'here',
                  'after': after}
         self.jobs[ident] = entry
+        self._note_qtaim(ident, entry)
         if server is not None:
             self._launch(entry)
             return {'job': ident, 'log': str(log), 'out_folder': str(out), 'files': len(paths), 'where': 'server'}
@@ -775,6 +800,7 @@ class Jobs(QueueJobs):
                                             env={**os.environ, 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8'},
                                             **group)
         entry['handle'], entry['began'] = handle, time.time()
+        self._note_qtaim_pid(entry)
         return entry['process']
 
     def _qtaim_waiting(self):
@@ -818,6 +844,11 @@ class Jobs(QueueJobs):
         if entry.get('program') != 'orca':
             raise ValueError('qtaim: only for ORCA (its orbitals by orca_2mkl)')
         entry['qtaim'] = {'state': 'waiting', 'where': where}
+        self._note_after(ident, options, entry['qtaim'])
+
+        def note(state):
+            entry['qtaim'] = state
+            self._note_after(ident, options, state)
 
         def follow():
             from modules.sextant import runner
@@ -827,7 +858,7 @@ class Jobs(QueueJobs):
                 time.sleep(5)
             text = job.text(limit=4_000_000) or ''
             if not runner.finished_normally('orca', text, job.poll()):
-                entry['qtaim'] = {'state': 'skipped', 'where': where, 'reason': 'the calculation did not end normally'}
+                note({'state': 'skipped', 'where': where, 'reason': 'the calculation did not end normally'})
                 return
             output = Path(entry['spec'].output)
             out = Path(options.get('out_folder') or output.parent / 'qtaim').expanduser()
@@ -837,9 +868,9 @@ class Jobs(QueueJobs):
                                          server=(entry.get('server') or '') if where == 'server' else None,
                                          after=ident)
             except (OSError, ValueError) as exc:
-                entry['qtaim'] = {'state': 'failed', 'where': where, 'reason': str(exc)}
+                note({'state': 'failed', 'where': where, 'reason': str(exc)})
                 return
-            entry['qtaim'] = {'state': 'started', 'where': where, 'job': found['job'], 'out_folder': str(out)}
+            note({'state': 'started', 'where': where, 'job': found['job'], 'out_folder': str(out)})
 
         waiting = dict(entry['qtaim'])
         threading.Thread(target=follow, name='azimuth-qtaim-after', daemon=True).start()
@@ -972,6 +1003,8 @@ class Jobs(QueueJobs):
 
     def listing(self):
         return [{'job': k, 'kind': v['kind'], 'seconds': round(time.time() - v['started']),
+                 **({'not_reconnected': self.reconnect_errors[k]} if (self.reconnect_errors or {}).get(k) else {}),
+                 **({'where': v.get('where'), 'out_folder': str(v['out'])} if v['kind'] == 'qtaim' else {}),
                  **({'server': v['server'], 'folder': str(v['spec'].folder)} if v['kind'] == 'server' else {}),
                  **({'folder': v['folder'], 'program': v['program']} if v['kind'] == 'restored' else {}),
                  **({'program': v['program'], 'folder': str(v['spec'].folder)} if v['kind'] == 'calculation' else {}),

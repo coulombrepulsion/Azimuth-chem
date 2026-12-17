@@ -101,6 +101,8 @@ def test_a_calculation_sent_watched_and_read(server, tmp_path):
     sent = jobs.start_server('orca', {'smiles': 'O'}, {'task': 'Оптимизация'}, store(), cores=2, root=tmp_path / 'calc',
                              opener=opener(tmp_path), interval=0.1)
     assert sent['server'] == 'serv3' and sent['cores'] == 2 and sent['memory_mb_per_process'] == 2000
+    # 0.382.0: the call answers after the queue of the server took the job — its number is in the answer
+    assert sent['in_queue'] is True and sent['server_job'] == '101' and 'note' not in sent
     done = wait(jobs, sent['job'])
     assert done['state'] == 'finished' and done['exit_code'] == 0 and done['slurm_job'] == '101', done
     assert done['result']['normal_exit'] and done['cycles'] == 4
@@ -394,3 +396,38 @@ def test_a_crystal_sent_to_the_server_watched_and_read(server, tmp_path, monkeyp
     assert '#SBATCH -n 2' in script and '#SBATCH -t 04:00:00' in script and (there / 'pseudo' / 'Si.upf').is_file()
     rows = [json.loads(line) for line in (tmp_path / 'calc' / headless_server.JOURNAL).read_text().splitlines()]
     assert [r['event'] for r in rows] == ['sent', 'ended'] and rows[0]['program'] == 'qe' and rows[0]['title'] == 'Si'
+
+
+def test_a_sending_that_failed_is_said_by_the_call():
+    """The owner, 2026-12-17: a calculation «молча не запустился: вызов вернул успех, а в папке не оказалось ни
+    выходного файла, ни записи о задании». The watcher sends after the call returns: the call now waits for the number
+    of the job, raises when the sending ended without one, and says so when it is still going on."""
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    class Sending:
+        def __init__(self, state, code, number=None, message=''):
+            self.state, self.code, self.job_id, self.message = state, code, number, message
+            self.spec = SimpleNamespace(kind='orca', folder=Path('/x/calc'), output=Path('/x/calc/a.out'))
+
+        def poll(self):
+            return self.code
+
+        def join(self):
+            return None
+
+    plan = SimpleNamespace(processes=8, maxcore=2000, queued=False)
+    jobs = headless.Jobs()
+    with pytest.raises(ValueError, match='was not sent to srv: Нет связи с сервером'):
+        jobs._watch_server(Sending('failed', 1, message='Нет связи с сервером'), 'orca', None, None, 'srv', plan)
+    assert [v.get('not_sent') for v in jobs.jobs.values()] == ['Нет связи с сервером']  # the job stays, with the reason
+    queued = jobs._watch_server(Sending('queued', None, 6401), 'orca', None, None, 'srv', plan)
+    assert queued['in_queue'] is True and queued['server_job'] == '6401'
+    import azimuth.headless as module
+
+    old, module.SENT_WAIT = module.SENT_WAIT, 0.3
+    try:
+        slow = jobs._watch_server(Sending('sending', None, message='Отправка на сервер…'), 'orca', None, None, 'srv', plan)
+    finally:
+        module.SENT_WAIT = old
+    assert slow['in_queue'] is False and 'still being sent' in slow['note'] and 'azimuth_status' in slow['note']

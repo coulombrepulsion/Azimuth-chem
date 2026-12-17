@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.382.0 — 17 December 2026
+
+### Program
+
+- ### 0.382.0 — The assistant’s jobs survive a restart
+
+Calculations on a server, bond analyses and the analysis put off “until the calculation ends” no longer vanish when the assistant restarts: it finds them again and goes on watching. And a calculation sent is now confirmed by its number in the queue of the server.
+
 ## 0.381.0 — 17 December 2026
 
 ### Sextant

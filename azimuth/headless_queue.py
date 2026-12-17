@@ -49,7 +49,7 @@ JOURNAL_NAME = 'mcp-jobs.jsonl'
 KEEP = 300  # the last entries read back
 LOST = ('процесс сервера Азимута закончился раньше задания (перезапуск MCP-сервера или обрыв моста до компьютера); '
         'результата нет — запустите заново с тем же запросом (retry)')
-RUNNING = ('running', 'queued', 'waiting', 'sending', 'new', 'offline')  # a job not yet ended (a server: all but done)
+RUNNING = ('running', 'queued', 'waiting', 'sending', 'new', 'offline', 'reconnecting')  # a job not yet ended (a server: all but done)
 
 
 def journal_path():
@@ -131,6 +131,22 @@ class QueueJobs:
                 self.jobs[ident].update(_task_end(record))
             elif record.get('event') == 'position' and ident in self.jobs:
                 self.jobs[ident].setdefault('children', {})[int(record['index'])] = record.get('child')
+        records = []
+        for line in lines:  # the jobs of a server and of QTAIM (headless_registry, 0.382.0)
+            try:
+                records.append(json.loads(line))
+            except ValueError:
+                continue
+        if hasattr(self, 'restore_registry'):
+            restored += self.restore_registry(records)
+            for ident in getattr(self, '_servers', {}):  # their ids are taken: a new job never repeats one
+                self.jobs.setdefault(ident, {'kind': 'restored', 'program': self._servers[ident].get('program'),
+                                             'folder': self._servers[ident].get('folder'),
+                                             'output': self._servers[ident].get('output'),
+                                             'settings': self._servers[ident].get('settings'),
+                                             'started': self._servers[ident].get('started') or time.time(),
+                                             'pid': None, 'queue': None, 'server': self._servers[ident].get('server'),
+                                             'awaiting_reconnect': True})
         numbers = [int(k.split('-')[0][1:]) for k in self.jobs if k[:1].isalpha() and k.split('-')[0][1:].isdigit()]
         self.counter = max([self.counter, *numbers])  # a new id never repeats one restored
         return restored
@@ -147,6 +163,13 @@ class QueueJobs:
         out = {'job': ident, 'state': state, 'restored': True, 'exit_code': None if running else '?',
                'seconds': round(time.time() - entry['started']), 'cycles': cycles, 'last_energy_hartree': energy,
                'folder': entry['folder'], 'tail': runner.tail(text, min(lines, 60))}
+        if entry.get('awaiting_reconnect'):  # a calculation of a server not yet watched again (headless_registry)
+            why = (getattr(self, 'reconnect_errors', None) or {}).get(ident)
+            out['state'] = 'not_reconnected' if why else 'reconnecting'
+            out['note'] = ('sent to a server before this process started; ' + (
+                f'it could not be watched again: {why} — azimuth_server_resume with its folder tries once more' if why
+                else 'the connection to the server is being opened'))
+            return out
         if not running and output.is_file():
             try:
                 out['result'] = headless.result(output, entry['program'], entry.get('settings'),

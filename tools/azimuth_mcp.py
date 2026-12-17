@@ -465,6 +465,16 @@ class Server:
         # the jobs of an earlier server process too (0.354.0: the journal beside the folder of the calculations)
         self.jobs = headless.Jobs(journal=headless_queue.journal_path() if journal is True else journal or None)
         self.configured = configured_programs()
+        if journal is True:  # 0.382.0: what was sent to a server before a restart is watched again, by itself
+            import threading
+
+            def again():
+                try:
+                    self.jobs.reconnect(settings_store())
+                except Exception as exc:  # noqa: BLE001 — the start of the server never fails for it
+                    self.jobs.reconnect_errors = {'registry': f'{type(exc).__name__}: {exc}'}
+
+            threading.Thread(target=again, name='azimuth-reconnect', daemon=True).start()
 
     def call(self, name, args):
         if name == 'azimuth_programs':
