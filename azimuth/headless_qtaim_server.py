@@ -99,7 +99,8 @@ def script(items, cores, metals, hours_line=(), setup=''):
     from modules.spectrum.wavefunction import multiwfn, multiwfn_populations
 
     head, body = cluster.split_setup(setup or '')
-    lines = ['#!/bin/bash -l', '#SBATCH -J azimuth_qtaim', '#SBATCH -N 1', '#SBATCH -n 1', f'#SBATCH -c {int(cores)}',
+    lines = ['#!/bin/bash -l', '#SBATCH -J azimuth_qtaim', '#SBATCH -N 1', cluster.WHOLE_CORES, '#SBATCH -n 1',
+             f'#SBATCH -c {int(cores)}',
              f'#SBATCH --mem={max(4000, 1000 * int(cores))}M', *hours_line, *head, '#SBATCH -o slurm-%j.out',
              '# written by Azimuth: QTAIM of calculations of this server (headless_qtaim_server.py)', '', *body,
              'HERE="${SLURM_SUBMIT_DIR:-$PWD}"', 'cd "$HERE"',

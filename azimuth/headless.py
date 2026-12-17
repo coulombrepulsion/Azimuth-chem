@@ -516,12 +516,13 @@ def crest_result(path, text, code=None):
 
 from azimuth.headless_queue import QueueJobs  # noqa: E402 — queues, waiting, the journal (0.354.0)
 from azimuth.headless_registry import RegistryJobs  # noqa: E402 — the jobs of a server and QTAIM across a restart
+from azimuth.headless_batch import BatchJobs  # noqa: E402 — many calculations to a server, at most N at once
 
 
 SENT_WAIT = 60.0  # s a call that sends a calculation waits for the number of its job in the queue of the server
 
 
-class Jobs(RegistryJobs, QueueJobs):
+class Jobs(BatchJobs, RegistryJobs, QueueJobs):
     """The jobs started by this process: calculations of this computer and runs of tools/test.py; with a journal
     (headless_queue.journal_path) — those of an earlier process too."""
 
@@ -934,6 +935,8 @@ class Jobs(RegistryJobs, QueueJobs):
             return headless_install.status(ident, entry, lines)
         if entry['kind'] in ('queue', 'restored_queue'):
             return self._queue_status(ident, entry, lines)
+        if entry['kind'] == 'server_batch':
+            return self._batch_status(ident, entry, lines)
         if entry['kind'] == 'task':
             return self._task_status(ident, entry)
         if entry['kind'] == 'restored':
@@ -969,6 +972,9 @@ class Jobs(RegistryJobs, QueueJobs):
             raise ValueError(f'no job {ident!r}')
         if entry['kind'] in ('queue', 'restored_queue'):
             return self._queue_stop(ident, entry)
+        if entry['kind'] == 'server_batch':
+            self._journal_write({'event': 'batch_stopped', 'job': ident})
+            return self._batch_stop(ident, entry)
         if entry['kind'] in ('task', 'restored_task'):  # a function in a thread: it ends by itself
             return {'job': ident, 'stopping': False, 'note': 'an analysis cannot be stopped; it ends by itself'}
         if entry['kind'] == 'restored':  # a calculation of an earlier server: its process group, by its id
@@ -1008,7 +1014,7 @@ class Jobs(RegistryJobs, QueueJobs):
                  **({'server': v['server'], 'folder': str(v['spec'].folder)} if v['kind'] == 'server' else {}),
                  **({'folder': v['folder'], 'program': v['program']} if v['kind'] == 'restored' else {}),
                  **({'program': v['program'], 'folder': str(v['spec'].folder)} if v['kind'] == 'calculation' else {}),
-                 **({'positions': len(v['items'])} if v['kind'] in ('queue', 'restored_queue') else {}),
+                 **({'positions': len(v['items'])} if v['kind'] in ('queue', 'restored_queue', 'server_batch') else {}),
                  **({'task': v['name']} if v['kind'] in ('task', 'restored_task') else {}),
                  **({'queue': v['queue']} if v.get('queue') else {})}
                 for k, v in self.jobs.items()]

@@ -170,5 +170,7 @@ class RegistryJobs:
                 errors[ident] = str(exc)
                 continue
             out['qtaim_resumed'].append(ident)
+        if hasattr(self, 'reconnect_batches'):  # the batches go on after their calculations are jobs again
+            out['batches'] = self.reconnect_batches(store, opener)
         self._journal_write({'event': 'reconnect', 'job': 'registry', **{k: v for k, v in out.items()}})
         return out

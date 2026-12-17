@@ -350,6 +350,24 @@ TOOLS = [
          'program': {'type': 'string', 'enum': ['orca', 'mopac', 'xtb']}, 'molecule': MOLECULE, 'settings': SETTINGS,
          'server': {'type': 'string'}, 'cores': {'type': 'integer'}, 'memory_mb': {'type': 'integer'},
          'hours': {'type': 'integer'}, 'qtaim': QTAIM_STEP}, 'required': ['program', 'molecule']}},
+    {'name': 'azimuth_run_server_batch', 'description': 'Many calculations of ORCA or MOPAC sent to the server by one '
+                                                        'call: items — [{"molecule", "settings"?, "title"?}], the '
+                                                        'settings of an item laid over the common settings; every '
+                                                        'input is checked before the first is sent. They are sent one '
+                                                        'by one, at most at_once (default 4) of them on the server at '
+                                                        'a time — a queue also where the server has no SLURM. cores, '
+                                                        'memory_mb, hours — of each calculation, as azimuth_run_server; '
+                                                        'qtaim — the step after each. Returns the job of the batch: '
+                                                        'azimuth_status lists the positions with the job of each; '
+                                                        'azimuth_stop cancels what was not sent yet. It goes on after '
+                                                        'a restart of this server.',
+     'inputSchema': {'type': 'object', 'properties': {
+         'program': {'type': 'string', 'enum': ['orca', 'mopac', 'xtb']},
+         'items': {'type': 'array', 'items': {'type': 'object', 'properties': {
+             'molecule': MOLECULE, 'settings': SETTINGS, 'title': {'type': 'string'}}, 'required': ['molecule']}},
+         'settings': SETTINGS, 'server': {'type': 'string'}, 'cores': {'type': 'integer'},
+         'memory_mb': {'type': 'integer'}, 'hours': {'type': 'integer'}, 'at_once': {'type': 'integer', 'default': 4},
+         'qtaim': QTAIM_STEP}, 'required': ['program', 'items']}},
     {'name': 'azimuth_qtaim_server', 'description': 'QTAIM of calculations already made on a server from here (their '
                                                     'outputs here, next to job.json): Multiwfn of the server in one '
                                                     'SLURM job, one calculation after another on `cores` threads — '
@@ -584,6 +602,11 @@ class Server:
             return self.jobs.start_server(args['program'], args['molecule'], args.get('settings'), settings_store(),
                                           args.get('server'), args.get('cores'), args.get('memory_mb'), args.get('hours'),
                                           qtaim=args.get('qtaim'))
+        if name == 'azimuth_run_server_batch':
+            return self.jobs.start_server_batch(args['program'], args.get('items'), args.get('settings'),
+                                                settings_store(), args.get('server'), args.get('cores'),
+                                                args.get('memory_mb'), args.get('hours'), args.get('at_once') or 4,
+                                                qtaim=args.get('qtaim'))
         if name == 'azimuth_qtaim_server':
             if not args.get('resume') and not (args.get('paths') and args.get('out_folder')):
                 raise ValueError('paths and out_folder are needed (or resume: the folder of a job sent before)')

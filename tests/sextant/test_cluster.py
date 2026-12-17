@@ -83,6 +83,9 @@ def test_summary_line():
 def test_job_script():
     p = cluster.plan(cluster.parse_probe(PROBE_48_THREADS))
     text = cluster.job_script(p, 'module add mpi/openmpi-x86_64 && module add orca-6.1.1', 'az-H₂O; rm -rf ~')
+    # 0.383.0: a process gets a whole core where SLURM counts hardware threads (sbatch --test-only on 192.168.2.103,
+    # SLURM 22.05, CR_CORE, 2 threads per core: «-n 8» — 8 processors, with this line — 16)
+    assert '#SBATCH -N 1\n#SBATCH --threads-per-core=1\n' in text
     lines = text.splitlines()
     assert lines[0] == '#!/bin/bash -l'
     assert '#SBATCH -n 40' in lines and '#SBATCH -N 1' in lines and f'#SBATCH --mem={p.mem_request}M' in lines

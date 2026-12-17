@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.383.0 — 17 December 2026
+
+### Sextant
+
+- ### 0.383.0 — Whole cores on a server and calculations sent as a batch
+
+Calculations on a server now get a whole core per process: before, on a server with two threads per core the jobs shared cores and ran twice as slowly. The assistant can send a list of molecules by one call and keep no more than a given number of calculations on the server at once.
+
 ## 0.382.0 — 17 December 2026
 
 ### Program

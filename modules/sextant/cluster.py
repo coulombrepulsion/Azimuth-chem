@@ -650,6 +650,14 @@ EXIT_MARK = '.az-exit'
 END_LINES = [f'rm -f "${{SLURM_SUBMIT_DIR:-.}}/{EXIT_MARK}"', f"trap 'echo $? > \"${{SLURM_SUBMIT_DIR:-.}}/{EXIT_MARK}\"' EXIT"]
 
 
+# 0.383.0: a process (or a thread) of a job gets a whole core. Where the node has two hardware threads per core, SLURM
+# counts the threads: «-n 8» was 8 threads — 4 cores for 8 processes of ORCA, and 12 such jobs ran at once on the 48
+# cores of 192.168.2.103, two processes per core (the owner, 2026-12-17: «SLURM запустил 11 задач по 8 процессов на 48
+# ядрах»). sbatch --test-only there (SLURM 22.05, CR_CORE): «-n 8» — 8 processors, with this line — 16, as «-n 8 -c 2»;
+# «-n 1 -c 8» — 8 and 16. A node with one thread per core takes the line as it is.
+WHOLE_CORES = '#SBATCH --threads-per-core=1'
+
+
 def job_script(chosen, setup='', name='azimuth', base='input', program='orca', steps=None):
     """Base — the name of the input without .inp (core.file_base); the output is <base>.out. Program
     'mopac' — one task with chosen.processes threads (OpenMP: -n 1 -c N, OMP_NUM_THREADS), «mopac <base>.mop»; MOPAC
@@ -659,6 +667,7 @@ def job_script(chosen, setup='', name='azimuth', base='input', program='orca', s
         '#!/bin/bash -l',
         f'#SBATCH -J {safe}',
         '#SBATCH -N 1',
+        WHOLE_CORES,
     ]
     if program in ('mopac', 'xtb'):  # OpenMP: one task with its threads
         lines += ['#SBATCH -n 1', f'#SBATCH -c {chosen.processes}']
@@ -726,7 +735,7 @@ def batch_script(chosen, setup, name, jobs, program='orca'):
     «<time> <attempt>», FINISHED «<exit code> <attempt>», each written to a temporary file and moved (a cut write never
     leaves half a marker)."""
     safe = re.sub(r'[^A-Za-z0-9._-]', '_', name)[:40] or 'azimuth'
-    lines = ['#!/bin/bash -l', f'#SBATCH -J {safe}', '#SBATCH -N 1']
+    lines = ['#!/bin/bash -l', f'#SBATCH -J {safe}', '#SBATCH -N 1', WHOLE_CORES]
     if program in ('mopac', 'xtb'):
         lines += ['#SBATCH -n 1', f'#SBATCH -c {chosen.processes}']
     else:
