@@ -107,7 +107,8 @@ def test_near_the_limit_extended_ended_and_taken_up_again(server, tmp_path, monk
     sent = jobs.start_server('orca', {'smiles': 'O'}, {'task': 'Оптимизация'}, store(), cores=2, root=calc,
                              opener=opener(tmp_path), interval=0.1)
     ident = sent['job']
-    seen = until(lambda: (s := jobs.status(ident)).get('near_limit') and s)
+    # both: the answer of squeue is kept a moment before the state of the job is set (a loaded computer saw «queued»)
+    seen = until(lambda: (s := jobs.status(ident)).get('near_limit') and s['state'] == 'running' and s)
     assert seen['state'] == 'running' and seen['time_left_s'] == 300 and 'azimuth_server_extend' in seen['next']
     assert 'До лимита времени осталось 5 мин' in seen['message']
     assert headless_brief.brief(seen)['near_limit'] is True

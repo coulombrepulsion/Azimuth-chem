@@ -16,7 +16,8 @@
        limit says so (timed_out) — azimuth_server_restart takes that calculation up, the chain is then sent anew
        from its geometry.
     4. The chain is a job ('chain'): its status lists the stages (waiting | the state of its job | failed) with the
-       energy of each and the state of the analysis; stop ends the running stage and starts no more.
+       energy of each and the state of the analysis ('finished_with_failures' — the stages are done, the analysis
+       is not); stop ends the running stage and starts no more.
     5. It is written to the journal ('chain', 'chain_stage') and taken up after a restart (reconnect_chains): the
        stages started are known by their jobs, the rest go on.
 §3 INTERFACE
@@ -32,6 +33,7 @@ import time
 
 PAUSE = 5.0  # s between the looks at the running stage
 ENDED_WELL = ('done', 'finished')
+NO_ANALYSIS = ('failed', 'skipped', 'stopped', 'finished_with_failures')  # the states of the step «qtaim» that gave no tables
 
 
 class ChainJobs:
@@ -176,7 +178,11 @@ class ChainJobs:
         state = ('failed' if failed else 'stopped' if entry['stopped'] and not going
                  else 'running' if alive or going or waits
                  else 'interrupted' if entry.get('restored') and len(entry['children']) < len(rows)
-                 else 'done' if all(r['state'] in ENDED_WELL for r in rows) else 'failed')
+                 else 'failed' if not all(r['state'] in ENDED_WELL for r in rows)
+                 # the stages are done and the analysis after them is not: not «done» (LaF3, 2026-12-17: Multiwfn was
+                 # not found and the chain said «done»)
+                 else 'finished_with_failures' if isinstance(analysis, dict) and analysis.get('state') in NO_ANALYSIS
+                 else 'done')
         out = {'job': ident, 'state': state, 'seconds': round(time.time() - entry['started']), 'where': entry['where'],
                'stages': rows}
         if entry.get('server'):
@@ -185,7 +191,10 @@ class ChainJobs:
             out['qtaim'] = analysis
         if failed:
             out['errors'] = [f'stage {failed["stage"]}: {failed["reason"]}']
-        if state == 'done' and rows[-1].get('energy_hartree') is not None:
+        elif state == 'finished_with_failures':
+            why = analysis.get('reason') or f'its job {analysis.get("job")}: azimuth_status says why'
+            out['errors'] = [f'the analysis after the last stage — {analysis.get("state")}: {why}']
+        if state in ('done', 'finished_with_failures') and rows[-1].get('energy_hartree') is not None:
             out['last_energy_hartree'] = rows[-1]['energy_hartree']
         return out
 

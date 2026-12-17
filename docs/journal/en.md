@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.387.1 — 17 December 2026
+
+### Spectrum
+
+- ### 0.387.1 — An analysis on a server without a queue is taken up after a restart
+
+When the program was restarted while a bond analysis ran on a server without a job queue, the assistant now finds it there by itself and brings the results — no job number is needed for that any more.
+
 ## 0.387.0 — 17 December 2026
 
 ### Sextant

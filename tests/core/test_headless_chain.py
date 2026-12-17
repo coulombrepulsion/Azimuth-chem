@@ -55,7 +55,8 @@ class Stub(headless.Jobs):
     def _start(self, where, program, molecule, settings, **more):
         ident = f'x{len(self.given) + 1}'
         self.given.append({'where': where, 'program': program, 'molecule': molecule, 'settings': settings, **more})
-        self.jobs[ident] = {'kind': 'stub', 'started': time.time(), 'answer': self.results[len(self.given) - 1]}
+        self.jobs[ident] = {'kind': 'stub', 'started': time.time(), 'answer': self.results[len(self.given) - 1],
+                            'qtaim': more.get('qtaim')}
         return {'job': ident, **({'qtaim': {'state': 'waiting'}} if more.get('qtaim') else {})}
 
     def start_server(self, kind, spec, settings=None, store=None, server=None, cores=None, memory_mb=None, hours=None,
@@ -71,7 +72,8 @@ class Stub(headless.Jobs):
         entry = self.jobs.get(ident)
         if entry is not None and entry['kind'] == 'stub':
             answer = entry['answer']() if callable(entry['answer']) else entry['answer']
-            return {'job': ident, 'folder': f'/calc/{ident}', **answer}
+            waiting = {'qtaim': {'state': 'waiting'}} if entry.get('qtaim') else {}
+            return {'job': ident, 'folder': f'/calc/{ident}', **waiting, **answer}
         return super().status(ident, lines)
 
     def stop(self, ident):
@@ -89,7 +91,7 @@ def done(energy, converged=None, geometry=MOVED):
 
 
 def test_each_stage_takes_the_geometry_of_the_one_before():
-    jobs = Stub([done(-76.2, True), done(-76.4)])
+    jobs = Stub([done(-76.2, True), dict(done(-76.4), qtaim={'state': 'done'})])
     sent = jobs.start_chain(WATER, [OPT, POINT], 'server', server='serv3', cores=8, hours=4, qtaim={'cores': 6}, pause=0.02)
     assert sent['stages'] == 2 and sent['where'] == 'server'
     status = until(lambda: (s := jobs.status(sent['job']))['state'] == 'done' and s)
@@ -107,6 +109,18 @@ def test_each_stage_takes_the_geometry_of_the_one_before():
     assert short['state'] == 'done' and len(short['stages']) == 2
     row = next(r for r in jobs.listing() if r['job'] == sent['job'])
     assert row['kind'] == 'chain' and row['stages'] == 2
+
+
+def test_an_analysis_that_failed_is_not_done():
+    """LaF3, 2026-12-17: both stages ended, Multiwfn was not found — and the chain said «done»."""
+    jobs = Stub([done(-76.2, True), done(-76.4)])
+    sent = jobs.start_chain(WATER, [OPT, POINT], qtaim=True, pause=0.02)
+    until(lambda: len(jobs.given) == 2)
+    assert jobs.status(sent['job'])['state'] == 'running'  # the analysis waits for its start
+    jobs.jobs['x2']['answer'] = dict(done(-76.4), qtaim={'state': 'failed', 'reason': 'Multiwfn не найден'})
+    status = until(lambda: (s := jobs.status(sent['job']))['state'] != 'running' and s)
+    assert status['state'] == 'finished_with_failures' and 'Multiwfn не найден' in status['errors'][0]
+    assert status['last_energy_hartree'] == -76.4 and [r['state'] for r in status['stages']] == ['finished'] * 2
 
 
 def test_a_chain_on_this_computer(tmp_path):
@@ -171,7 +185,7 @@ def test_a_chain_goes_on_after_a_restart(tmp_path):
     jobs.jobs[sent['job']]['stopped'] = True  # the process ends: its thread with it (the journal is not told)
     state['now'] = {'state': 'stopped'}
     # a new process: the chain and its first stage are known; the stage ended meanwhile — the second is started
-    again = Stub([done(-76.4)], journal=journal)
+    again = Stub([dict(done(-76.4), qtaim={'state': 'done'})], journal=journal)
     entry = again.jobs[sent['job']]
     assert entry['kind'] == 'chain' and entry['restored'] and entry['children'] == {0: 'x1'} and entry['qtaim'] is True
     again.jobs['x1'] = {'kind': 'stub', 'started': time.time(), 'answer': done(-76.2, True)}

@@ -51,8 +51,14 @@ PATIENCE = 6 * 3600.0  # s a server may stay silent before the watching gives up
 RECORD = 'qtaim.json'  # in the folder of the job here: the server, the folder there, the number, the outputs
 NOHUP = 'az-nohup.out'  # what the script printed on a server without SLURM
 # sbatch where SLURM is; else the script in the background, its process as the number
+PID = 'az.pid'  # 0.387.1: the process of the script on a server without SLURM, written there when it starts
 START = ('if command -v sbatch >/dev/null 2>&1; then sbatch job.sh; else nohup bash job.sh > az-nohup.out 2>&1 '
-         '< /dev/null & echo "no SLURM. Submitted batch job $!"; fi')
+         f'< /dev/null & echo $! > {PID}; echo "no SLURM. Submitted batch job $!"; fi')
+# the process of a job without SLURM found again (0.387.1): the one written at its start, else a «bash job.sh» whose
+# working folder is the folder of the job; «@pid» without a number — no such process (the job has ended)
+FIND = ('here=$(pwd -P); found=$(cat ' + PID + ' 2>/dev/null); if [ -z "$found" ]; then for p in $(pgrep -f "bash job.sh" '
+        '2>/dev/null); do if [ "$(readlink /proc/$p/cwd 2>/dev/null)" = "$here" ]; then found=$p; fi; done; fi; '
+        'echo "@pid $found"')
 
 
 def remote_of(output):
@@ -286,12 +292,22 @@ def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, s
         if not job_id:  # a job of a version without RECORD: SLURM names its log by the number
             listed = _patient(lambda: connection.text(f'cd {shell_path(remote)} && ls -1'), log, wait)
             numbers = [int(n) for n in re.findall(r'^slurm-(\d+)\.out$', listed, re.M)]
-            if not numbers:
-                raise ValueError(f'в {remote} нет slurm-<номер>.out: задание ещё не начиналось или папка не та — '
-                                 'укажите номер задачи (slurm_job)')
-            job_id = str(max(numbers))
-        note(send, remote, job_id)
-        log(f'Задача {job_id}')
+            if numbers:
+                job_id = str(max(numbers))
+            elif NOHUP in listed.split():
+                # 0.387.1: a server without SLURM has no number to give — «возобновление требует номер задачи,
+                # которого там нет» (the owner, 2026-12-17, .101). Its process is looked for; none — it has ended
+                said = _patient(lambda: connection.text(f'cd {shell_path(remote)} && {FIND}'), log, wait)
+                found = re.search(r'@pid (\d+)', said or '')
+                job_id = found.group(1) if found else ''
+                log(f'На сервере нет SLURM: процесс задания {job_id}' if job_id else
+                    'На сервере нет SLURM, процесса задания уже нет: оно закончилось — забираю результаты')
+            else:
+                raise ValueError(f'в {remote} нет ни slurm-<номер>.out, ни {NOHUP}: задание ещё не начиналось или '
+                                 'папка не та — укажите номер задачи (slurm_job)')
+        if job_id:
+            note(send, remote, job_id)
+            log(f'Задача {job_id}')
     else:
         hours_line = headless_server.time_directive(chosen, hours)
         if (getattr(chosen, 'partition', '') or '').strip():
@@ -335,7 +351,7 @@ def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, s
         log(f'Задача SLURM {job_id} в очереди' if 'no SLURM' not in answer else
             f'На сервере нет SLURM: задание запущено сразу, процесс {job_id}')
     seen, ready = None, 0
-    while True:
+    while job_id:  # '' — a job without SLURM whose process has ended: only its files are brought
         state = cluster.queue_state(_patient(lambda: connection.text(cluster.queue_command(job_id)), log, wait))
         if state is None:
             break

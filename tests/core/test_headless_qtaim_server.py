@@ -212,12 +212,59 @@ def test_a_server_without_slurm_runs_the_job_at_once(tmp_path, profile):
     headless_qtaim_server.run([output], tmp_path / 'tables', 8, store=object(), log=lines.append,
                               connect=lambda chosen: server, wait=lambda s: None)
     start = next(c for c in server.commands if 'job.sh' in c)
-    assert 'else nohup bash job.sh > az-nohup.out 2>&1 < /dev/null & echo "no SLURM. Submitted batch job $!"; fi' in start
+    assert ('else nohup bash job.sh > az-nohup.out 2>&1 < /dev/null & echo $! > az.pid; '
+            'echo "no SLURM. Submitted batch job $!"; fi') in start
     assert 'На сервере нет SLURM: задание запущено сразу, процесс 4242' in lines
     assert any('ps -p 4242' in c for c in server.commands)
     script = server.sent[0][2]
     assert 'HERE="${SLURM_SUBMIT_DIR:-$PWD}"' in script and 'cd "$SLURM_SUBMIT_DIR"' not in script
     assert script.count('cd "$HERE"') == 2
+
+
+def test_a_job_without_slurm_is_taken_up_without_a_number(tmp_path, profile):
+    """The owner, 2026-12-17: «Задание на .101 … после перезапуска Азимута подхватить не удалось: на сервере без
+    SLURM возобновление требует номер задачи, которого там нет». The process is found there by the folder of the job;
+    when it is no more, the job has ended and its files are brought."""
+    output = calculation(tmp_path)
+
+    class Plain(Server):
+        pid = '4242'
+
+        def text(self, command):
+            if 'job.sh' in command and 'nohup' in command:
+                return 'no SLURM. Submitted batch job 4242\n'
+            if command.endswith('&& ls -1') and '2>/dev/null' not in command:  # the folder of the job there
+                self.commands.append(command)
+                return 'job.sh\naz-nohup.out\n'
+            if '@pid' in command:
+                self.commands.append(command)
+                return f'@pid {self.pid}\n'
+            if 'ps -p' in command:
+                self.commands.append(command)
+                self.looks += 1
+                return 'RUNNING|0:05|nohup\n' if self.looks == 1 else ''
+            return super().text(command)
+
+    headless_qtaim_server.run([output], tmp_path / 'tables', 8, store=object(), log=lambda line: None,
+                              connect=lambda chosen: Plain(), wait=lambda s: None)
+    sent = next((tmp_path / 'tables').glob('qtaim-*'))
+    (sent / headless_qtaim_server.RECORD).unlink()  # sent by a process that left no number
+    running, lines = Plain(), []
+    value = headless_qtaim_server.run([output], None, store=object(), log=lines.append, connect=lambda chosen: running,
+                                      wait=lambda s: None, resume=sent)
+    find = next(c for c in running.commands if '@pid' in c)
+    assert 'cat az.pid' in find and 'pgrep -f "bash job.sh"' in find and 'readlink /proc/$p/cwd' in find
+    assert 'На сервере нет SLURM: процесс задания 4242' in lines and any('ps -p 4242' in c for c in running.commands)
+    assert not running.sent and value['molecules'][0]['aim_charges'] == [0.8461, -0.8455]
+    assert headless_qtaim_server.record_of(sent)['job_id'] == '4242'
+    # the process is no more: nothing to watch, the files are brought
+    (sent / headless_qtaim_server.RECORD).unlink()
+    ended, lines = Plain(), []
+    ended.pid = ''
+    value = headless_qtaim_server.run([output], None, store=object(), log=lines.append, connect=lambda chosen: ended,
+                                      wait=lambda s: None, resume=sent)
+    assert any('процесса задания уже нет' in line for line in lines) and not any('ps -p' in c for c in ended.commands)
+    assert value['molecules'][0]['aim_charges'] == [0.8461, -0.8455]
 
 
 def test_no_wavefunction_file_there_is_said_and_the_job_is_not_done(tmp_path, profile):
