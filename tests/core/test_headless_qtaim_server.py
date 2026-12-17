@@ -287,6 +287,37 @@ def test_a_calculation_of_another_server_brings_its_wavefunction(tmp_path, profi
     assert not nothing.sent and not list((tmp_path / 't3').glob('qtaim-*'))
 
 
+def test_the_progress_is_counted_while_the_server_works(tmp_path, profile):
+    """The owner, 2026-12-17: the counter stood at «0 из 13» for eight hours. The script of the job prints «done
+    <name>» after each calculation: the watcher counts those lines at every look at the queue."""
+    output = calculation(tmp_path)
+
+    class Counting(Server):
+        def text(self, command):
+            if 'grep -c' in command:
+                self.commands.append(command)
+                return '1\n'
+            if 'squeue' in command:
+                self.looks += 1
+                return 'RUNNING|0:05|serv3\n' if self.looks <= 2 else ''
+            return super().text(command)
+
+    server, lines = Counting(), []
+    headless_qtaim_server.run([output], tmp_path / 'tables', 8, store=object(), log=lines.append,
+                              connect=lambda chosen: server, wait=lambda s: None)
+    assert lines.count('  на сервере готово 1 из 1') == 1  # said once, not at every look
+    counted = next(c for c in server.commands if 'grep -c' in c)
+    assert 'slurm-77.out az-nohup.out' in counted and '"^done "' in counted
+    jobs = headless.Jobs()
+    log = tmp_path / 'q.log'
+    log.write_text('Сервер srv: 13 расчётов\nЗадача SLURM 77 в очереди\n  RUNNING\n  на сервере готово 4 из 13\n'
+                   '  на сервере готово 5 из 13\n', encoding='utf-8')
+    jobs.jobs['q1'] = {'kind': 'qtaim', 'process': type('P', (), {'poll': lambda self: None})(), 'log': log,
+                       'out': tmp_path, 'paths': ['a'] * 13, 'started': time.time(), 'where': 'server'}
+    said = jobs.status('q1')
+    assert said['state'] == 'running' and said['progress'] == '5/13' and 'server' in said['progress_note']
+
+
 class Process:
     def __init__(self, order, ident):
         self.order, self.ident, self.code = order, ident, None

@@ -37,6 +37,7 @@
 - `azimuth/handbook_window.py` — «Справка → Справочник»: units and constants, solvents, scaling factors of frequencies, where to find measured data (azimuth/handbook.py — the data and their sources) and the character tables of the point groups (azimuth/character_tables.…
 - `azimuth/headless.py` — Azimuth without its window: a molecule, the settings of a calculation, its input file, the run on this computer, its state and its result — the same code Sextant and Spectrum use; and the checks of the program (tools/test.py) as jobs.
 - `azimuth/headless_batch.py` — Many calculations sent to a server by one call, at most N of them there at once (a mixin of headless.Jobs).
+- `azimuth/headless_brief.py` — Short answers about the jobs (azimuth_status brief, a list of jobs at once, the filter of azimuth_jobs).
 - `azimuth/headless_crystal.py` — Azimuth without its window: a calculation of a crystal in Quantum ESPRESSO or CP2K on this computer.
 - `azimuth/headless_files.py` — The folders of the calculations for a language model (0.354.0): which there are, and their files copied where the work needs them — tools/azimuth_mcp.py (azimuth_calculations, azimuth_copy_outputs).
 - `azimuth/headless_ghosts.py` — Ghost atoms and the counterpoise queue without the window (azimuth/headless.py, the MCP server).

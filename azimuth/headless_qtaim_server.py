@@ -334,7 +334,7 @@ def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, s
         note(send, remote, job_id)
         log(f'Задача SLURM {job_id} в очереди' if 'no SLURM' not in answer else
             f'На сервере нет SLURM: задание запущено сразу, процесс {job_id}')
-    seen = None
+    seen, ready = None, 0
     while True:
         state = cluster.queue_state(_patient(lambda: connection.text(cluster.queue_command(job_id)), log, wait))
         if state is None:
@@ -342,6 +342,16 @@ def run(paths, out_folder=None, cores=8, server=None, metals=True, hours=None, s
         if state != seen:
             log(f'  {state}')
             seen = state
+        # 0.384.0: how many of the calculations the job has finished — its script says «done <name>» after each (the
+        # counter stood at «0 из 13» for eight hours and moved only after the download; the owner, 2026-12-17)
+        try:
+            count = int(connection.text(f'cd {shell_path(remote)} && cat slurm-{int(job_id)}.out {NOHUP} 2>/dev/null '
+                                        '| grep -c "^done "; true').split()[0])
+        except Exception:  # noqa: BLE001 — the progress is a help: a silent server is asked again at the next look
+            count = ready
+        if count > ready:
+            ready = count
+            log(f'  на сервере готово {ready} из {len(items)}')
         wait(WAIT)
     said = ''
     for name in (f'slurm-{job_id}.out', NOHUP):

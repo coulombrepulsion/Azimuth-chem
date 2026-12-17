@@ -890,9 +890,13 @@ class Jobs(BatchJobs, RegistryJobs, QueueJobs):
             state = ('running' if code is None else 'done' if code == 0 else 'stopped' if entry.get('stopped')
                      else 'finished_with_failures' if code == headless_qtaim.SOME_FAILED else 'failed')
         done = len(re.findall(r'^  [✓✗]', text, re.M))  # the line of its outcome for every file finished
+        there = re.findall(r'^  на сервере готово (\d+) из (\d+)', text, re.M)  # while the job of the server counts
         out = {'job': ident, 'state': state, 'where': entry.get('where', 'here'), 'exit_code': code,
                'seconds': round(time.time() - entry['started']), 'progress': f'{done}/{len(entry["paths"])}',
                'out_folder': str(entry['out']), 'tail': '\n'.join(text.splitlines()[-lines:])}
+        if there and not done:
+            out['progress'] = f'{there[-1][0]}/{there[-1][1]}'
+            out['progress_note'] = 'counted on the server; the tables are made here after the download'
         if entry.get('after'):
             out['after'] = entry['after']
         if state == 'queued':
@@ -1007,8 +1011,27 @@ class Jobs(BatchJobs, RegistryJobs, QueueJobs):
             entry['job'].stop()
         return {'job': ident, 'stopping': True}
 
-    def listing(self):
+    def statuses(self, idents, lines=5):
+        """The short state of several jobs at once (headless_brief.brief); a job not known — its row says so."""
+        from azimuth import headless_brief
+
+        out = []
+        for ident in idents or []:
+            try:
+                out.append(headless_brief.brief(self.status(str(ident), lines)))
+            except ValueError as exc:
+                out.append({'job': str(ident), 'error': str(exc).split(';')[0]})
+        return out
+
+    def listing(self, text='', since='', kind=''):
+        from azimuth import headless_brief
+
+        return headless_brief.chosen(self._listing(), text, since, kind)
+
+    def _listing(self):
         return [{'job': k, 'kind': v['kind'], 'seconds': round(time.time() - v['started']),
+                 'started': time.strftime('%Y-%m-%d %H:%M', time.localtime(v['started'])),
+                 **({'title': Path(str(v['spec'].folder)).name} if v.get('spec') is not None else {}),
                  **({'not_reconnected': self.reconnect_errors[k]} if (self.reconnect_errors or {}).get(k) else {}),
                  **({'where': v.get('where'), 'out_folder': str(v['out'])} if v['kind'] == 'qtaim' else {}),
                  **({'server': v['server'], 'folder': str(v['spec'].folder)} if v['kind'] == 'server' else {}),

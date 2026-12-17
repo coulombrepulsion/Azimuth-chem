@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.384.0 — 17 December 2026
+
+### Program
+
+- ### 0.384.0 — Short answers about jobs and the progress of an analysis
+
+The assistant can ask about a job briefly — without the geometry and the tables — and about several jobs at once. The list of jobs is filtered by name and time. While a bond analysis runs on a server, the count of finished complexes is shown.
+
 ## 0.383.0 — 17 December 2026
 
 ### Sextant

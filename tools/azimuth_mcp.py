@@ -194,7 +194,8 @@ TOOLS = [
     {'name': 'azimuth_wait', 'description': 'Wait until a job (a calculation, a queue, the tests, QTAIM, a server) no '
                                             'longer runs — at most `seconds` (default 120, at most 150 — a longer call is cut by the bridge); answers its '
                                             'status with waited and timed_out. Call it again when timed_out.',
-     'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'seconds': {'type': 'integer'}},
+     'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'seconds': {'type': 'integer'},
+                                                      'brief': {'type': 'boolean', 'description': 'the short status'}},
                      'required': ['job']}},
     {'name': 'azimuth_calculations', 'description': 'The folders of the calculations of this computer, the newest '
                                                     'first: the output, whether it ended normally, the last energy. '
@@ -314,13 +315,24 @@ TOOLS = [
                    '(kcal/mol) and NCI, the signs and isovalue of an orbital'}},
          'required': ['path', 'action']}},
     {'name': 'azimuth_status', 'description': 'The state of a job (calculation or tests): running or finished, its '
-                                              'progress, the end of its output; for a finished calculation — its result.',
-     'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'lines': {'type': 'integer'}},
-                     'required': ['job']}},
+                                              'progress, the end of its output; for a finished calculation — its '
+                                              'result. brief: true — the short answer: the state and the numbers to '
+                                              'decide by (energy, convergence, imaginary frequencies, problems; of '
+                                              'QTAIM the files of the tables), no geometry, no tables, the last line '
+                                              'of the output. jobs: [ids] — the short state of several jobs by one '
+                                              'call. Prefer these two when following many jobs.',
+     'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}, 'lines': {'type': 'integer'},
+                                                      'brief': {'type': 'boolean'},
+                                                      'jobs': {'type': 'array', 'items': {'type': 'string'}}}}},
     {'name': 'azimuth_stop', 'description': 'Stop a job started here.',
      'inputSchema': {'type': 'object', 'properties': {'job': {'type': 'string'}}, 'required': ['job']}},
-    {'name': 'azimuth_jobs', 'description': 'The jobs started by this server.',
-     'inputSchema': {'type': 'object', 'properties': {}}},
+    {'name': 'azimuth_jobs', 'description': 'The jobs started by this server (and those of an earlier one taken back '
+                                            'from the journal): id, kind, when started, title, folder. text — only '
+                                            'those whose id, title, folder, program or server holds it; since — '
+                                            'started at or after «2026-12-17», «2026-12-17 14:30» or «14:30» (today); '
+                                            'kind — calculation, server, qtaim, queue, server_batch, tests…',
+     'inputSchema': {'type': 'object', 'properties': {'text': {'type': 'string'}, 'since': {'type': 'string'},
+                                                      'kind': {'type': 'string'}}}},
     {'name': 'azimuth_result', 'description': 'Read an output (or the folder of a calculation): energy, convergence, '
                                               'frequencies, thermochemistry, excitations, problems and the remedies '
                                               'of the doctor of Sextant; of a crystal (pw.out, cp2k.out) — energy, '
@@ -374,7 +386,11 @@ TOOLS = [
                                                     'the critical points and, with a metal, the AIM charges and the '
                                                     'delocalization indices; its files downloaded next to each output '
                                                     '(qtaim_server/), the tables of azimuth_qtaim made here into '
-                                                    'out_folder. Returns a job id for azimuth_status. A slow '
+                                                    'out_folder. metals: false — the quick analysis: the critical '
+                                                    'points only, no AIM basins (charges, delocalization indices), '
+                                                    'several times faster. The status counts the calculations done on '
+                                                    'the server while the job runs. Returns a job id for '
+                                                    'azimuth_status. A slow '
                                                     'answer of the server is asked again, not a failure. resume: the '
                                                     'folder of a job sent before (<out_folder>/qtaim-<date>-<time>) — '
                                                     'nothing is sent again, the job is watched from where it is and '
@@ -547,7 +563,12 @@ class Server:
                 return self.jobs.resume_queue(args['resume'])
             return self.jobs.start_queue(args.get('items'), int(args.get('cores') or 7), configured=self.configured)
         if name == 'azimuth_wait':
-            return self.jobs.wait(args['job'], args.get('seconds'))
+            found = self.jobs.wait(args['job'], args.get('seconds'))
+            if args.get('brief'):
+                from azimuth import headless_brief
+
+                return headless_brief.brief(found)
+            return found
         if name in ('azimuth_calculations', 'azimuth_copy_outputs'):
             from azimuth import headless_files
 
@@ -587,11 +608,20 @@ class Server:
                                         bool(args.get('resonance')), args.get('out'),
                                         (self.configured or {}).get('orca'))
         if name == 'azimuth_status':
-            return self.jobs.status(args['job'], int(args.get('lines', 40)))
+            if args.get('jobs'):  # several at once: always short (0.384.0)
+                return self.jobs.statuses(args['jobs'], int(args.get('lines', 5)))
+            if not args.get('job'):
+                raise ValueError('job (one id) or jobs (a list of ids) is needed')
+            found = self.jobs.status(args['job'], int(args.get('lines', 40)))
+            if args.get('brief'):
+                from azimuth import headless_brief
+
+                return headless_brief.brief(found)
+            return found
         if name == 'azimuth_stop':
             return self.jobs.stop(args['job'])
         if name == 'azimuth_jobs':
-            return self.jobs.listing()
+            return self.jobs.listing(args.get('text', ''), args.get('since', ''), args.get('kind', ''))
         if name == 'azimuth_result':
             return headless.result(args['path'])
         if name == 'azimuth_server':
