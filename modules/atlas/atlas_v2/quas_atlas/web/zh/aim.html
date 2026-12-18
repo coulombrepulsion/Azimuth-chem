@@ -61,6 +61,7 @@
   <p class="small">在临界点处 ∇ρ = 0。点的类型由 ρ 的黑塞矩阵三个本征值（曲率 λ₁ ≤ λ₂ ≤ λ₃）的符号决定：极大值 (3, −3)，通常位于原子核处；键临界点 (3, −1)——沿键径为极小、垂直于键径为极大；环临界点 (3, +1) 位于环内；笼临界点 (3, +3) 位于多面体内。各类点的数目总满足 Poincaré–Hopf 关系 n − b + r − c = 1。根据键临界点处的密度 ρ<sub>b</sub>、拉普拉斯量 ∇²ρ<sub>b</sub> = λ₁ + λ₂ + λ₃、椭圆度 ε = <span class=fr><span>λ₁</span><span>λ₂</span></span> − 1 和能量密度 H<sub>b</sub> = G<sub>b</sub> + V<sub>b</sub> 判断键的性质。</p>
   <div class="tablewrap" id="cpTab"></div>
   <div class="status" id="st2"></div>
+  <p class="hint" id="aimInterp">键临界点处的密度由格点（cube 文件）插值得到。应对 ln ρ 插值，而不是对 ρ 本身：原子核处的密度是数十原子单位的尖峰，对它做三次样条插值会沿整个键产生振荡，甚至出现负值。在课程的 ORCA 计算中，这样得到苯的 ρ<sub>b</sub> = −0.32；改用 ln ρ 后，结果与 Multiwfn 一致到小数点后第三位。</p>
 </section>
 
 <section class="panel" aria-labelledby="h3s">

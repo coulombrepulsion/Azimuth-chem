@@ -39,6 +39,7 @@
   <div class="cards" id="ncards"></div>
   <p class="status" id="nNote"></p>
   <p class="hint">The Müller–Brown surface (1979): the reactant A (−0.56, 1.44), the product C (−0.05, 0.47), the saddle between them (−0.82, 0.62), a barrier of 106.0 in its units. F<sub>i</sub> = −∇E + (∇E·τ)τ + k(|R<sub>i+1</sub> − R<sub>i</sub>| − |R<sub>i</sub> − R<sub>i−1</sub>|)τ; the climbing image: F = −∇E + 2(∇E·τ)τ. 1500 steps of steepest descent; the ends are fixed.</p>
+  <p class="hint" id="nebLinear">The initial band is a straight interpolation between the ends. If both ends are linear molecules on one line (HCN → HNC), every image lies on that line too: H passes through C and N, the sideways forces vanish by symmetry, and the band cannot turn towards the bent saddle. An initial image off the line is needed: a geometry from a scan over the angle, or a guess of the saddle (NEB-CI in ORCA accepts one).</p>
 </section>
 <section class="panel" aria-labelledby="h3s">
   <h2 id="h3s">A relaxed scan against the saddle</h2>

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.387.3 — 18 December 2026
+
+### Atlas
+
+- ### 0.387.3 — The BSSE numbers checked by another program
+
+The table of the binding energies of the water dimer on the BSSE page was recomputed in ORCA at the same geometry: all 46 numbers agree to five thousandths of a kcal/mol. The pages on the density and on the search for a transition state each have a lesson from the course: the density on a grid is interpolated through ln ρ, and an NEB band between linear molecules needs a guess of the saddle.
+
 ## 0.387.2 — 17 December 2026
 
 ### Program

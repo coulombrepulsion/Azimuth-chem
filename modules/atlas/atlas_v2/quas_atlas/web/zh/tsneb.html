@@ -39,6 +39,7 @@
   <div class="cards" id="ncards"></div>
   <p class="status" id="nNote"></p>
   <p class="hint">Müller–Brown 表面（1979）：反应物 A (−0.56, 1.44)，产物 C (−0.05, 0.47)，两者间鞍点 (−0.82, 0.62)，势垒为其单位下 106.0。F<sub>i</sub> = −∇E + (∇E·τ)τ + k(|R<sub>i+1</sub> − R<sub>i</sub>| − |R<sub>i</sub> − R<sub>i−1</sub>|)τ；攀爬像：F = −∇E + 2(∇E·τ)τ。最速下降 1500 步；端点固定。</p>
+  <p class="hint" id="nebLinear">初始弹性带是两端之间的直线插值。若两端都是同一直线上的线性分子（HCN → HNC），所有像也都在这条直线上：H 穿过 C 和 N，横向力因对称性为零，弹性带无法转向弯曲的鞍点。需要一个偏离直线的初始像：沿角度扫描得到的几何结构，或对鞍点的猜测（ORCA 的 NEB-CI 可以接受）。</p>
 </section>
 <section class="panel" aria-labelledby="h3s">
   <h2 id="h3s">弛豫扫描与鞍点对比</h2>

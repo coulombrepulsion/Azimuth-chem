@@ -61,6 +61,7 @@
   <p class="small">At a critical point ∇ρ = 0. The type of the point is set by the signs of the three eigenvalues of the Hessian of ρ (curvatures λ₁ ≤ λ₂ ≤ λ₃): a maximum (3, −3), usually at a nucleus; a bond critical point (3, −1), a minimum along the bond path and a maximum across it; a ring point (3, +1) inside a ring; a cage point (3, +3) inside a polyhedron. The numbers of points always obey the Poincaré–Hopf relation n − b + r − c = 1. The character of a bond is judged from the density at the bond point ρ<sub>b</sub>, the Laplacian ∇²ρ<sub>b</sub> = λ₁ + λ₂ + λ₃, the ellipticity ε = <span class=fr><span>λ₁</span><span>λ₂</span></span> − 1 and the energy density H<sub>b</sub> = G<sub>b</sub> + V<sub>b</sub>.</p>
   <div class="tablewrap" id="cpTab"></div>
   <div class="status" id="st2"></div>
+  <p class="hint" id="aimInterp">The density at a bond point is found from a grid (a cube file) by interpolation. Interpolate ln ρ, not ρ itself: at a nucleus the density is a sharp peak of tens of atomic units, and a cubic spline through it rings along the whole bond, down to negative values. In a course calculation with ORCA this gave ρ<sub>b</sub> = −0.32 for benzene; with ln ρ the values agreed with Multiwfn to the third digit.</p>
 </section>
 
 <section class="panel" aria-labelledby="h3s">

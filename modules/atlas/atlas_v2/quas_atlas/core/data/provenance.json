@@ -4,7 +4,8 @@
     "content": "(H2O)2: interaction energies without and with counterpoise at R(O...O) = 2.91 A in 11 basis sets; R scan 2.5-4.5 A",
     "method": "RHF (conv_tol 1e-10), MP2 and CCSD(T) with frozen O 1s",
     "basis": "6-31G, 6-31G*, 6-31G**, 6-31+G*, 6-31++G**, cc-pVXZ and aug-cc-pVXZ (X = D, T, Q); Pople sets with spherical d (PySCF default)",
-    "geometry": "rigid monomers r(OH) = 0.9572 A, HOH = 104.52 deg; dimer(R) in the script",
+    "geometry": "rigid monomers r(OH) = 0.9572 A, HOH = 104.52 deg; linear O-H...O along x, the acceptor HOH bisector at 57 deg to the O...O axis (Cs, the free H of the donor on the other side) -- recovered from the HF numbers, the script is not in the repository",
+    "checked": "ORCA 6.0.1 at that geometry (conventional MP2, MDCI CCSD(T), frozen core, ghost atoms): HF and MP2 in 8 basis sets 6-31G ... aug-cc-pVTZ, CCSD(T) in 7; 46 values agree to 0.005 kcal/mol (tests/atlas/test_atlas_bsse_orca.py)",
     "program": "PySCF (version not recorded)",
     "script": "tools/data_sources/bsse.py",
     "by": "author of the Atlas, 2026"
