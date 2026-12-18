@@ -124,7 +124,7 @@ details.first summary{cursor:pointer;font-weight:600}
 details.first p,details.first li{color:var(--muted);font-size:15px;text-wrap:pretty}
 details.first ul{margin:8px 0 0;padding-left:20px}
 details.first li{margin:6px 0}
-details.first code{font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+details.first code,.card code{font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
 /* a card of a system is the link of its download (0.249.58): the line picture of a computer and beside it the name of the
    system, the processor under the name */
 .dl .osCard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:2px;align-items:center;padding:22px 22px;color:var(--ink);text-decoration:none;cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
@@ -343,6 +343,25 @@ main,footer{position:relative;z-index:1}
     <p class="ask"><span data-t="askT"></span> <a class="btn" id="askProgram" href="#download" data-t="reqBtn"></a></p>
   </section>
 
+  <!-- 0.387.5: the first calculation in four steps (the chapter «Быстрый старт» of the manual, shortened) -->
+  <section id="start">
+    <h2 data-t="startT"></h2>
+    <p class="sub" data-t="startSub"></p>
+    <div class="parts">
+      <div class="card"><h3 data-t="st1T"></h3><p data-t="st1"></p></div>
+      <div class="card"><h3 data-t="st2T"></h3><p data-t="st2"></p></div>
+      <div class="card"><h3 data-t="st3T"></h3><p data-t="st3"></p></div>
+      <div class="card"><h3 data-t="st4T"></h3><p data-t="st4"></p></div>
+    </div>
+  </section>
+
+  <!-- 0.387.5: the program driven by a language model (the chapter «Управление из языковой модели» of the manual) -->
+  <section id="assistant">
+    <h2 data-t="aiT"></h2>
+    <p class="sub" data-t="aiSub"></p>
+    <div class="card"><h3 data-t="aiExT"></h3><p data-t="aiEx"></p></div>
+  </section>
+
   <!-- 0.387.4: the last notes of the journal of Quill (docs/journal/<lang>.md), put in at the build — news() -->
   <section id="news">
     <h2 data-t="newsT"></h2>
@@ -465,6 +484,12 @@ function showVersion(lang) {
   const date = isNaN(day) ? '' : day.toLocaleDateString(lang === 'zh' ? 'zh-CN' : lang, {day: 'numeric', month: 'long', year: 'numeric'});
   line.textContent = T[lang].verLine.replace('{v}', RELEASE.tag_name.replace(/^v/, '')).replace(' · {d}', date ? ' · ' + date : '');
   line.hidden = false;
+  /* 0.387.5: the size of each download beside its system, from the same answer of GitHub (its files by their names) */
+  document.querySelectorAll('.osCard').forEach(card => {
+    const file = (RELEASE.assets || []).find(a => a.name === card.href.split('/').pop());
+    const sub = card.querySelector('.osSub');
+    if (file && file.size && sub) sub.textContent = T[lang][sub.dataset.t] + ' · ' + Math.round(file.size / 1048576) + ' ' + T[lang].mb;
+  });
 }
 fetch(LATEST, {headers: {Accept: 'application/vnd.github+json'}}).then(r => r.ok ? r.json() : null).then(d => {
   if (d && /^v?\d+\.\d+\.\d+$/.test(d.tag_name || '') && !d.draft && !d.prerelease) {
@@ -474,10 +499,10 @@ fetch(LATEST, {headers: {Accept: 'application/vnd.github+json'}}).then(r => r.ok
 }).catch(() => {});
 function apply(lang) {
   const u = T[lang];
-  showVersion(lang);
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
   document.title = u.title;
   document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = say(u[e.dataset.t]); });
+  showVersion(lang);  /* after the texts: it adds the sizes to the words of the systems */
   document.querySelectorAll('[data-alt]').forEach(e => { e.alt = u[e.dataset.alt]; });
   const b = document.getElementById('brand'); b.innerHTML = WORD[lang] || WORD.ru;
   document.getElementById('openAtlas').href = 'atlas/?lang=' + lang;

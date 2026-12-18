@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.387.5 — 18 December 2026
+
+### Program
+
+- ### 0.387.5 — The site shows the first calculation step by step
+
+The home page of the site now has a short guide «the first calculation in four steps», a word on how a language model drives the program, and the size of the download beside each system.
+
 ## 0.387.4 — 18 December 2026
 
 ### Program

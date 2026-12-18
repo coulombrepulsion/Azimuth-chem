@@ -1256,3 +1256,35 @@ def test_the_home_page_says_what_is_new_who_made_it_and_on_what_terms(tmp_path):
     assert 'Собалев С. А. Азимут (Azimuth): учебная программа для квантово-химических расчётов. Версия X.Y.Z. 2026.' in texts['ru']['tCite']
     assert texts['ru']['tCite'].split('обязательна: ')[1] in (root / 'README.md').read_text(encoding='utf-8')
     assert 'Академическая лицензия Азимута, версия 1.0' in (root / 'LICENSE').read_text(encoding='utf-8')
+
+
+def test_the_home_page_has_the_first_calculation_the_language_model_and_the_sizes(tmp_path):
+    """0.387.5 (the owner, 2026-12-18: «Дальше»): the first calculation in four steps, the control from a language
+    model, and the size of each download beside its system — asked of GitHub with the version."""
+    import json
+
+    out, _ = _built(tmp_path)
+    texts = json.loads((Path(__file__).resolve().parents[2] / 'site' / 'texts.json').read_text(encoding='utf-8'))
+    for lang, folder in (('ru', ''), ('en', 'en/'), ('zh', 'zh/')):
+        home = (out / folder / 'index.html').read_text(encoding='utf-8')
+        start = home[home.index('<section id="start">'):home.index('<section id="assistant">')]
+        assert start.count('<div class="card">') == 4 and '<code>CCO</code>' in start and 'xtb' in start
+        assert [texts[lang][f'st{k}T'][:2] for k in (1, 2, 3, 4)] == ['1.', '2.', '3.', '4.']
+        model = home[home.index('<section id="assistant">'):home.index('<section id="news">')]
+        assert 'MCP' in model and 'Claude' in model and model.count('<div class="card">') == 1
+        assert texts[lang]['mb'] in ('МБ', 'MB')
+        # the order of the page: the program, the download, the first steps, the model, the news, the terms, the mail
+        places = [home.index(f'<section id="{name}">') for name in ('program', 'download', 'start', 'assistant', 'news',
+                                                                    'terms', 'author')]
+        assert places == sorted(places)
+    home = (out / 'index.html').read_text(encoding='utf-8')
+    # the sizes: from the files of the release by the names of the links, after the texts of the language are put in
+    assert "(RELEASE.assets || []).find(a => a.name === card.href.split('/').pop())" in home
+    assert "Math.round(file.size / 1048576) + ' ' + T[lang].mb" in home
+    script = home[home.index('function apply(lang)'):]
+    assert script.index("e.innerHTML = say(u[e.dataset.t])") < script.index('showVersion(lang);')
+    # the names of the buttons and menus are those of the manual
+    manual = (Path(__file__).resolve().parents[2] / 'docs' / 'manual' / 'ru.md').read_text(encoding='utf-8')
+    for words in ('Установить программы для расчёта…', 'Молекула по SMILES…', 'К параметрам расчёта', 'Оптимизация + частоты',
+                  'Запустить расчёт', 'Перейти в Спектр', 'Перейти в Компас'):
+        assert words in manual and any(words in texts['ru'][key] for key in ('st1', 'st2', 'st3', 'st4')), words
