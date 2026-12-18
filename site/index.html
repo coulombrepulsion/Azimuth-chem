@@ -90,6 +90,7 @@ section{scroll-margin-top:16px}  /* no header since 0.249.57 */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 .card h3{margin:0 0 6px;font-size:17px}
 .card p{margin:0;color:var(--muted);font-size:15px}
+.card p.when{font-size:13px;margin-bottom:8px}.card p a{color:var(--accent)}  /* 0.387.4: the date of a note; links in a card */
 /* three real topics of the Atlas (the design review §10) */
 .examples{margin:0 0 26px}
 .examples h3{margin:0 0 12px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
@@ -340,6 +341,23 @@ main,footer{position:relative;z-index:1}
     </div>
     <p class="note" data-t="dlNote"></p>
     <p class="ask"><span data-t="askT"></span> <a class="btn" id="askProgram" href="#download" data-t="reqBtn"></a></p>
+  </section>
+
+  <!-- 0.387.4: the last notes of the journal of Quill (docs/journal/<lang>.md), put in at the build — news() -->
+  <section id="news">
+    <h2 data-t="newsT"></h2>
+    <p class="sub" data-t="newsSub"></p>
+    <div class="atlas" data-t="newsList"></div>
+  </section>
+
+  <!-- 0.387.4: who made the program, on what terms it is given (LICENSE) and how it is cited (CITATION.cff) -->
+  <section id="terms">
+    <h2 data-t="termsT"></h2>
+    <div class="atlas">
+      <div class="card"><h3 data-t="tAuthT"></h3><p data-t="tAuth"></p></div>
+      <div class="card"><h3 data-t="tLicT"></h3><p data-t="tLic"></p></div>
+      <div class="card"><h3 data-t="tCiteT"></h3><p data-t="tCite"></p></div>
+    </div>
   </section>
 
   <section id="author">

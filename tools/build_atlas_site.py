@@ -1123,6 +1123,38 @@ SITE_URL = 'https://www.azimuth-chem.com/'  # the address of the site: the previ
 MAIL = '<a class="mail" href="#author"></a>'
 
 
+JOURNAL = ROOT / 'docs' / 'journal'  # «заметки Квил»: what is new, in the words of a user (ru.md, en.md, zh.md)
+NEWS = 3  # notes on the home page
+
+
+def news(lang, count=NEWS, folder=JOURNAL):
+    """The last notes of the journal of a language: [(version, date, title, text)], the newest first. A note is a
+    line «- ### <version> — <title>» with its paragraph, under the heading «## <version> — <date>» of its version."""
+    found, date, head = [], '', None
+    for line in (Path(folder) / f'{lang}.md').read_text(encoding='utf-8').split('\n'):
+        version = re.match(r'## (\S+) — (.+)', line)
+        note = re.match(r'- ### (\S+) — (.+)', line)
+        if version:
+            date, head = version.group(2).strip(), None
+        elif note:
+            head = (note.group(1), date, note.group(2).strip())
+        elif head and line.strip() and not line.startswith('#'):
+            found.append(head + (line.strip(),))
+            head = None
+            if len(found) == count:
+                break
+    return found
+
+
+def news_cards(lang, count=NEWS, folder=JOURNAL):
+    """The notes of news() as the cards of the home page (the text of the journal is plain: escaped)."""
+    import html as _html
+
+    return ''.join(f'<div class="card"><h3>{_html.escape(title)}</h3><p class="when">{_html.escape(version)} · '
+                   f'{_html.escape(date)}</p><p>{_html.escape(text)}</p></div>'
+                   for version, date, title, text in news(lang, count, folder))
+
+
 def home_page(template, texts, url=SITE_URL, title='title', lead='lead', path='', lang='ru'):
     """The home page from its template (site/index.html) and its texts (site/texts.json: {ru, en, zh: {key: text}}).
 
@@ -1435,6 +1467,8 @@ def build(out, package=PACKAGE, pyodide=PYODIDE, landing=LANDING, answered=True,
         topic_pictures(landing.parent, out, home)
         home = shot_figures(home, 'img/program/', shot_languages(landing.parent))
         texts = json.loads((landing.parent / 'texts.json').read_text(encoding='utf-8'))
+        for language, words in texts.items():  # 0.387.4: «Что нового» — the last notes of the journal, at each build
+            words['newsList'] = news_cards(language)
         # the mirror for Russia (ru.azimuth-chem.com, Yandex Object Storage) — the main site points to it,
         # the mirror names the main address
         if 'ru.azimuth-chem.com' in url:

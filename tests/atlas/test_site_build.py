@@ -1217,3 +1217,42 @@ def test_the_hint_of_the_pictures_only_under_a_section_with_pictures(tmp_path):
     assert 'data-shot' not in atlas and '<p class="secNote" data-t="gShots" id="shotsHint">' in home
     assert "hint.hidden = !drawer.querySelector('.dpart[data-part=\"' + name + '\"] a[data-shot]')" in home
     assert '.secNote[hidden]{display:none}' in home
+
+
+def test_the_home_page_says_what_is_new_who_made_it_and_on_what_terms(tmp_path):
+    """0.387.4 (the owner, 2026-12-18: «чего на сайте не хватает?» — «сделай»): the last notes of the journal of
+    Quill, the author, the license and the form of the citation stand on the home page in its three languages."""
+    import json
+
+    from tools import build_atlas_site
+
+    root = Path(__file__).resolve().parents[2]
+    journal = tmp_path / 'journal'
+    journal.mkdir()
+    (journal / 'ru.md').write_text('# Что нового\n\n## 0.2.0 — 2 мая 2026\n\n### Спектр\n\n- ### 0.2.0 — Вторая <заметка>\n\n'
+                                   'Текст второй & последней.\n\n### Секстант\n\n- ### 0.2.0 — Ещё одна\n\nЕё текст.\n\n'
+                                   '## 0.1.0 — 1 мая 2026\n\n### Программа\n\n- ### 0.1.0 — Первая\n\nТекст первой.\n',
+                                   encoding='utf-8')
+    assert build_atlas_site.news('ru', 2, journal) == [('0.2.0', '2 мая 2026', 'Вторая <заметка>', 'Текст второй & последней.'),
+                                                       ('0.2.0', '2 мая 2026', 'Ещё одна', 'Её текст.')]
+    assert len(build_atlas_site.news('ru', 9, journal)) == 3
+    cards = build_atlas_site.news_cards('ru', 1, journal)
+    assert cards == ('<div class="card"><h3>Вторая &lt;заметка&gt;</h3><p class="when">0.2.0 · 2 мая 2026</p>'
+                     '<p>Текст второй &amp; последней.</p></div>')
+    out, _ = _built(tmp_path)
+    texts = json.loads((root / 'site' / 'texts.json').read_text(encoding='utf-8'))
+    for lang, folder in (('ru', ''), ('en', 'en/'), ('zh', 'zh/')):
+        home = (out / folder / 'index.html').read_text(encoding='utf-8')
+        latest = build_atlas_site.news(lang)
+        assert len(latest) == 3
+        part = home[home.index('<section id="news">'):home.index('<section id="terms">')]
+        assert part.count('<div class="card">') == 3 and f'<p class="when">{latest[0][0]} · {latest[0][1]}</p>' in part
+        terms = home[home.index('<section id="terms">'):home.index('<section id="author">')]
+        assert terms.count('<div class="card">') == 3
+        assert 'Azimuth-chem/blob/main/LICENSE' in terms and 'href="https://github.com/coulombrepulsion/Azimuth-chem"' in terms
+        assert 'https://azimuth-chem.com' in terms and ('Собалев' in terms or 'Sobalev' in terms)
+        assert 'newsList' not in texts[lang]  # made at the build, not kept in the file
+    # the form of the citation is that of README.md and the license is the one of the repository
+    assert 'Собалев С. А. Азимут (Azimuth): учебная программа для квантово-химических расчётов. Версия X.Y.Z. 2026.' in texts['ru']['tCite']
+    assert texts['ru']['tCite'].split('обязательна: ')[1] in (root / 'README.md').read_text(encoding='utf-8')
+    assert 'Академическая лицензия Азимута, версия 1.0' in (root / 'LICENSE').read_text(encoding='utf-8')

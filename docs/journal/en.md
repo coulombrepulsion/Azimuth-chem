@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.387.4 — 18 December 2026
+
+### Program
+
+- ### 0.387.4 — The site shows what is new and on what terms
+
+The home page of the site now has the three latest notes on the changes, the name of the author, the terms of the license and the line by which the program is cited in a work.
+
 ## 0.387.3 — 18 December 2026
 
 ### Atlas

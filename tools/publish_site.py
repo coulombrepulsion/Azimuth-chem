@@ -52,7 +52,11 @@ def main(argv=None):
         out = PLACES['www'][1]
         if run(['npx', '--yes', 'wrangler', 'pages', 'deploy', out, '--project-name', args.project,
                 '--branch', args.branch, '--commit-dirty=true']):
-            sys.exit('Cloudflare: wrangler не выложил сайт (npx wrangler login?)')
+            # 0.387.4: «fetch failed» and «auth server could not be reached» were the VPN of the department (the
+            # owner, 2026-12-18) — the login was whole; the hint named the login alone
+            sys.exit('Cloudflare: wrangler не выложил сайт. «fetch failed» или «auth server could not be reached» — это '
+                     'сеть: выключите VPN кафедры и повторите (зеркало отдельно: --only ru). Ошибка авторизации — '
+                     'npx wrangler login.')
     if 'ru' in places:
         if run([sys.executable, 'tools/upload_site_yandex.py', PLACES['ru'][1]] + (['--delete'] if args.delete else [])):
             sys.exit('Яндекс: загрузка не удалась')
