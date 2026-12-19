@@ -1421,30 +1421,24 @@ def test_the_molecules_of_the_panel_background(app):
     bar.close()
 
 
-def test_the_panel_of_the_site_has_the_background_of_the_program(app):
-    # molecules and cells in thin lines behind the icons
-    # of the panel, under the line of the name — the drawings, their order and the scatter of the narrow rail of the
-    # program (hub/molecule_art.py, MoleculeArt); not on the bar of a phone
-    import re
+def test_the_panel_of_the_site_is_glass_without_the_molecules():
+    """0.388.0 (the owner, 2026-12-18: «Левую панель такую же, без молекул, тоже полупрозрачную»): the side panel of
+    the site is glass as the cards of its home page — the same blur — and the molecules and cells drawn behind its icons
+    (the background of the panel of the program, MoleculeArt) are no longer on the site. The bar of a phone, a browser
+    without backdrop-filter and «reduce transparency» keep the panel whole."""
     from pathlib import Path
 
-    from hub.molecule_art import MoleculeArt
-
-    rail = (Path(__file__).resolve().parents[2] / 'site' / 'rail.js').read_text(encoding='utf-8')
-    art = re.search(r'const ART = \{row: (\d+), edge: (\d+), reach: (\d+), jy: (\d+), jx: (\d+), cellTurn: (\d+), order: \[([\d, ]+)\]\}', rail)
-    assert art, 'the constants of the background'
-    numbers = tuple(int(v) for v in art.groups()[:6])
-    assert numbers == (MoleculeArt.ROW, MoleculeArt.EDGE, MoleculeArt.REACH, MoleculeArt.JITTER_Y, MoleculeArt.RAIL, MoleculeArt.CELL_TURN)
-    assert tuple(int(v) for v in art.group(7).split(',')) == MoleculeArt.ORDER[0]
-    for constant in ('374761393', '668265263', '2246822519', '3266489917', '1274126177'):  # the same scatter
-        assert constant in rail
-    drawings = re.findall(r'^      function (\w+)\(\)', rail, re.M)
-    assert len(drawings) == len(MoleculeArt().drawings()) == 15 and drawings[-3:] == ['cubicCell', 'centredCell', 'hexagonalCell']
-    assert "34 + (2 * r[1] - 1) * ART.jx" in rail and '0.74 + 0.30 * r[3]' in rail
-    assert '#siteRail .rArt{position:absolute' in rail and 'pointer-events:none' in rail and 'z-index:-1' in rail
-    assert "art.setAttribute('aria-hidden', 'true')" in rail
-    assert rail.index('#siteRail .rArt{position:absolute') < rail.index('  #siteRail .rArt{display:none}')  # a phone: none
-    assert "art.style.height = height + 'px'" in rail  # «#siteRail svg» would make it an icon of 22 px
+    root = Path(__file__).resolve().parents[2]
+    rail = (root / 'site' / 'rail.js').read_text(encoding='utf-8')
+    home = (root / 'site' / 'index.html').read_text(encoding='utf-8')
+    assert 'rArt' not in rail and 'drawArt' not in rail and 'cubicCell' not in rail
+    blur = 'backdrop-filter:blur(9px) saturate(1.25)'
+    assert f'#siteRail{{background:var(--rail-glass);-webkit-{blur};{blur};' in rail and blur in home
+    assert '@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){' in rail
+    glass, phone = rail.index('#siteRail{background:var(--rail-glass)'), rail.index('  #siteRail{top:auto;right:0;width:auto;height:54px')
+    assert glass < phone  # the bar of a phone comes later and is whole
+    assert 'background:var(--rail-bg);-webkit-backdrop-filter:none;backdrop-filter:none}' in rail[phone:phone + 400]
+    assert '@media (prefers-reduced-transparency:reduce){#siteRail{background:var(--rail-bg)' in rail
 
 
 def test_the_journal_shown_is_its_latest_minors():

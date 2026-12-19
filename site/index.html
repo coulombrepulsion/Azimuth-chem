@@ -257,11 +257,31 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cardArt .gstar{fill:#e3b341}}
 main,footer{position:relative;z-index:1}
 @media (max-width:700px){.scale{display:none}}
+/* 0.388.0 — the depth of the program's home page (hub/backdrop.py): light from the upper left corner, the isolines of
+   nitrobenzene with the stars of its atoms in the lower left one, shadows round the panels, and the panels as glass —
+   what lies under a card is seen through it, blurred. The numbers are those of the program: SHADE, SHADOW (REACH 22,
+   DOWN 5), Ornament.STRENGTH; the lines are site/isolines.svg (tools/site_isolines.py), a mask the theme colours. */
+:root{--shade:rgba(27,34,48,.075);--depth:0 5px 22px rgba(27,34,48,.15);--glass:color-mix(in srgb,var(--panel) 62%,transparent);--glass-edge:rgba(255,255,255,.75)}
+:root[data-theme="dark"]{--shade:rgba(0,0,0,.34);--depth:0 5px 22px rgba(0,0,0,.5);--glass:color-mix(in srgb,var(--panel) 58%,transparent);--glass-edge:rgba(255,255,255,.07)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--shade:rgba(0,0,0,.34);--depth:0 5px 22px rgba(0,0,0,.5);--glass:color-mix(in srgb,var(--panel) 58%,transparent);--glass-edge:rgba(255,255,255,.07)}}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(135deg,transparent 0%,var(--shade) 100%)}
+.iso{position:fixed;left:calc(var(--rail-w, 0px) - 264px);bottom:-44px;width:1228px;height:868px;z-index:0;pointer-events:none}
+.iso::before{content:"";position:absolute;inset:0;background:var(--accent);-webkit-mask:url('img/isolines.svg') 0 0/100% 100% no-repeat;mask:url('img/isolines.svg') 0 0/100% 100% no-repeat}
+.iso svg{position:absolute;inset:0;display:block}
+.card,.example,.hello{box-shadow:var(--depth)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.example,.hello{background:var(--glass);-webkit-backdrop-filter:blur(9px) saturate(1.25);backdrop-filter:blur(9px) saturate(1.25);box-shadow:var(--depth),inset 0 1px 0 var(--glass-edge)}
+}
+/* a phone: no lines under the cards and no blur to pay for; «reduce transparency» of the system: the cards whole */
+@media (max-width:700px){.iso{display:none}.card,.example,.hello{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--depth)}}
+@media (prefers-reduced-transparency:reduce){.card,.example,.hello{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--depth)}}
 </style>
 </head>
 <body>
 <!-- the gyroscope of the program's home page top right (hub/backdrop.py Gyro; drawn by rail.js SiteGyro, 0.249.57) -->
 <div class="scale gyroBox" aria-hidden="true"><canvas></canvas></div>
+<!-- 0.388.0: the isolines of the home page of the program, lower left; the stars of the atoms over them -->
+<div class="iso" aria-hidden="true"><!--STARS--></div>
 <!-- the side panel right after the header, not at the end
      of the page — it is drawn with the header (rail.js needs nothing of the page below it) -->
 <script src="rail.js" data-root="./" data-here="home"></script>

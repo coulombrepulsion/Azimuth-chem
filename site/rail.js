@@ -73,16 +73,19 @@ body.hasRail{padding-left:var(--rail-w);box-sizing:border-box}
 #siteRail .rSave[data-state="done"]{color:var(--rail-accent)}
 #siteRail .rSave span{white-space:normal;line-height:1.15;font-size:12px}
 #siteRail .rCycle{display:none}
-/* molecules and cells of crystals in thin lines behind the
-   icons, under the line of the name — the background of the panel of the program (hub/chrome.py, MoleculeArt) */
-#siteRail .rArt{position:absolute;left:0;width:var(--rail-w);height:auto;bottom:0;z-index:-1;pointer-events:none;overflow:hidden;color:var(--rail-accent);opacity:.22}
-:root[data-theme="dark"] #siteRail .rArt{opacity:.19}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #siteRail .rArt{opacity:.19}}
-#siteRail .rArt *{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke}
+/* 0.388.0 — the panel as glass (the cards of the home page, site/index.html: the same blur, shadow and edge): what lies
+   under it — the isolines of the home page — is seen through it, blurred. Without backdrop-filter, on the bar of a
+   phone and with «reduce transparency» of the system the panel is whole, as before. */
+:root{--rail-glass:color-mix(in srgb,#eef1f6 58%,transparent);--rail-depth:5px 0 22px rgba(27,34,48,.15);--rail-shine:rgba(255,255,255,.75)}
+:root[data-theme="dark"]{--rail-glass:color-mix(in srgb,#1b2638 56%,transparent);--rail-depth:5px 0 22px rgba(0,0,0,.5);--rail-shine:rgba(255,255,255,.07)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--rail-glass:color-mix(in srgb,#1b2638 56%,transparent);--rail-depth:5px 0 22px rgba(0,0,0,.5);--rail-shine:rgba(255,255,255,.07)}}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #siteRail{background:var(--rail-glass);-webkit-backdrop-filter:blur(9px) saturate(1.25);backdrop-filter:blur(9px) saturate(1.25);box-shadow:var(--rail-depth),inset -1px 0 0 var(--rail-shine)}
+}
+@media (prefers-reduced-transparency:reduce){#siteRail{background:var(--rail-bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (max-width:700px){
   body.hasRail{padding-left:0;padding-bottom:54px}
-  #siteRail .rArt{display:none}
-  #siteRail{top:auto;right:0;width:auto;height:54px;flex-direction:row;align-items:center;gap:0;padding:0 6px;border-right:0;border-top:1px solid var(--rail-edge);box-shadow:none;justify-content:space-between}
+  #siteRail{top:auto;right:0;width:auto;height:54px;flex-direction:row;align-items:center;gap:0;padding:0 6px;border-right:0;border-top:1px solid var(--rail-edge);box-shadow:none;justify-content:space-between;background:var(--rail-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   #siteRail a,#siteRail button{width:44px;height:44px;padding:0;justify-content:center}
   #siteRail button span,#siteRail .rRule,#siteRail .rGap,#siteRail .rLang{display:none}
   /* the design review §3 the pages of the bar with their names under the icons, each as wide
@@ -167,83 +170,8 @@ body.hasRail .qtip.qtipL{left:calc(var(--rail-w) + 18px)}
   document.body.insertBefore(rail, document.body.firstChild);
   document.body.classList.add('hasRail');
 
-  /* The background of the panel: the drawings and their places are those of the program (hub/chrome.py, MoleculeArt —
-     its column of the narrow rail): a row every ART.row px from the line under the name to the bottom, each moved,
-     turned and scaled by a fixed scatter (the same numbers as in the program — the picture never changes). */
-  const ART = {row: 104, edge: 26, reach: 30, jy: 22, jx: 9, cellTurn: 28, order: [0, 5, 12, 8, 2, 10, 6, 3, 14, 9, 1, 7, 11, 4, 13]};
-  const artDrawings = (function () {
-    const f = v => Math.round(v * 100) / 100;
-    const L = (a, b, dash) => `<path d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-    const C = (c, r) => `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${r}"/>`;
-    const P = pts => `<path d="M${pts.map(p => f(p[0]) + ' ' + f(p[1])).join('L')}Z"/>`;
-    const add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
-    const unit = a => mul(a, 1 / Math.hypot(a[0], a[1])), rad = d => d * Math.PI / 180;
-    const ring = (c, r, n) => Array.from({length: n}, (_, k) => [c[0] + r * Math.cos(rad(90 + 360 / n * k)), c[1] - r * Math.sin(rad(90 + 360 / n * k))]);
-    const bonded = (c, r, ends, small) => C(c, r) + ends.map(e => { const d = unit(e); return L(add(c, mul(d, r)), add(add(c, e), mul(d, -small))) + C(add(c, e), small); }).join('');
-    function cell(a, shift) {
-      const front = [[-a / 2, -a / 2 + 4], [a / 2, -a / 2 + 4], [a / 2, a / 2 + 4], [-a / 2, a / 2 + 4]], back = front.map(p => add(p, shift));
-      let out = P(front);
-      for (let k = 0; k < 4; k++) {
-        const hidden = k === 3;
-        out += L(front[k], back[k], hidden && '3 2') + L(back[k], back[(k + 1) % 4], (hidden || (k + 1) % 4 === 3) && '3 2');
-      }
-      return {front, back, svg: out + front.concat(back).map(p => C(p, 2.4)).join('')};
-    }
-    return [
-      function benzene() { const pts = ring([0, 0], 17, 6); return P(pts) + C([0, 0], 9.86) + pts.map(p => L(p, add(p, mul(unit(p), 7)))).join(''); },
-      function water() { const o = [0, -6]; return C(o, 6) + [-1, 1].map(s => { const a = rad(90 + s * 52.25), d = [Math.cos(a), Math.sin(a)], h = add(o, mul(d, 21)); return L(add(o, mul(d, 6)), add(h, mul(d, -4))) + C(h, 4); }).join(''); },
-      function chain() { const pts = [0, 1, 2, 3].map(k => [-21 + 14 * k, k % 2 ? -6 : 6]); return pts.slice(1).map((q, k) => L(pts[k], q)).join('') + pts.map(p => C(p, 2.2)).join('') + L(add(pts[1], [0, -2.2]), add(pts[1], [0, -14])) + C(add(pts[1], [0, -17]), 3); },
-      function methane() { return C([0, 0], 5) + [[0, -20], [-18, 9], [15, 12], [15, -7]].map((e, k) => { const d = unit(e); return L(mul(d, 5), e, k === 3 && '3 2') + C(add(e, mul(d, 3)), 3); }).join(''); },
-      function ammonia() { return bonded([0, -5], 5.5, [[-17, 13], [0, 20], [17, 13]], 3); },
-      function carbonDioxide() { return C([0, 0], 4) + [-1, 1].map(s => C([s * 21, 0], 5.5) + [-2, 2].map(dy => L([s * 4.5, dy], [s * 15, dy])).join('')).join(''); },
-      function ethene() { return [-2, 2].map(dy => L([-9, dy], [9, dy])).join('') + [-1, 1].map(s => [-13, 13].map(dy => L([s * 9, 0], [s * 20, dy]) + C([s * 22, dy + dy / 6.5], 2.6)).join('')).join(''); },
-      function naphthalene() { const h = 13 * Math.cos(rad(30)); return [-1, 1].map(s => P(ring([s * h, 0], 13, 6)) + C([s * h, 0], 7.15)).join(''); },
-      function pyridine() { const pts = ring([0, 0], 16, 6); return pts.map((p, k) => { const q = pts[(k + 1) % 6], d = unit([q[0] - p[0], q[1] - p[1]]); return L(add(p, mul(d, k === 0 ? 5 : 0)), add(q, mul(d, k === 5 ? -5 : 0))); }).join('') + C(pts[0], 5) + C([0, 0], 8.8); },
-      function ethanol() { const pts = [[-20, 6], [-6, -6], [8, 6]]; return L(pts[0], pts[1]) + L(pts[1], pts[2]) + C(pts[0], 2.2) + C(pts[1], 2.2) + C([12, 9], 5) + L([16.5, 6.5], [26, -1]) + C([28.5, -3], 2.8); },
-      function cyclopentane() { const pts = ring([0, 0], 15, 5); return P(pts) + pts.map(p => C(p, 2.2)).join(''); },
-      function formaldehyde() { return C([0, -17], 5.5) + [-2, 2].map(dx => L([dx, 4], [dx, -11.5])).join('') + [-1, 1].map(s => L([0, 4], [s * 14, 15]) + C([s * 16, 16.6], 2.8)).join(''); },
-      function cubicCell() { const c = cell(26, [11, -9]); return c.svg + c.front.map((p, k) => C(mul(add(p, c.front[(k + 1) % 4]), 0.5), 1.5)).join(''); },
-      function centredCell() { const c = cell(26, [11, -9]), m = mul(add(c.front[0], c.back[2]), 0.5); return c.svg + C(m, 4) + L(m, c.front[3], '1 2') + L(m, c.back[1], '1 2'); },
-      function hexagonalCell() {
-        const hex = cy => Array.from({length: 6}, (_, k) => [17 * Math.cos(rad(60 * k)), cy - 7 * Math.sin(rad(60 * k))]), top = hex(-11), bottom = hex(13);
-        return P(top) + top.map((p, k) => L(bottom[k], bottom[(k + 1) % 6], k < 3 && '3 2') + L(p, bottom[k], (k === 1 || k === 2) && '3 2')).join('') + top.concat(bottom).map(p => C(p, 2.2)).join('');
-      }
-    ];
-  })();
-  function artScatter(row, column, salt) {  // hub/chrome.py MoleculeArt._scatter, the same 32-bit numbers
-    let n = (Math.imul(row, 374761393) + Math.imul(column, 668265263) + Math.imul(salt, 2246822519 | 0) + 3266489917) >>> 0;
-    n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
-    return ((n ^ (n >>> 16)) & 0xFFFF) / 0xFFFF;
-  }
-  function artPlaces(height) {  // [[drawing, x, y, turn °, scale]] under the line (y = 0) down to `height`
-    const found = [], cells = artDrawings.length - 3;
-    for (let row = 0; ; row++) {
-      const base = ART.reach + 8 + row * ART.row;
-      if (base > height - ART.edge) break;
-      const r = [0, 1, 2, 3].map(salt => artScatter(row, 0, salt)), index = ART.order[row % ART.order.length];
-      const y = Math.min(Math.max(base + (2 * r[0] - 1) * ART.jy, ART.reach), height - ART.edge);
-      found.push([index, 34 + (2 * r[1] - 1) * ART.jx, y, (2 * r[2] - 1) * (index >= cells ? ART.cellTurn : 180), 0.74 + 0.30 * r[3]]);
-    }
-    return found;
-  }
-  const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  art.setAttribute('class', 'rArt');
-  art.setAttribute('aria-hidden', 'true');
-  rail.appendChild(art);
-  function drawArt() {
-    const rule = rail.querySelector('.rRule'), top = rule.offsetTop + rule.offsetHeight + 1, height = rail.clientHeight - top;
-    if (!rule.offsetHeight || height < 60) { art.innerHTML = ''; return; }  // the bar of a phone: no background
-    if (art.dataset.h === String(height)) return;
-    art.dataset.h = String(height);
-    art.style.top = top + 'px';
-    art.style.height = height + 'px';  // «#siteRail svg» gives an icon its 22 px
-    art.setAttribute('viewBox', `0 0 68 ${height}`);
-    art.innerHTML = artPlaces(height).map(([k, x, y, turn, scale]) =>
-      `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)}) scale(${scale.toFixed(3)})">${artDrawings[k]()}</g>`).join('');
-  }
-  drawArt();
-  addEventListener('resize', drawArt);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawArt);
+  /* 0.388.0 (the owner: «Левую панель такую же, без молекул, тоже полупрозрачную»): the panel is glass, as the cards
+     of the home page; the molecules and cells that were drawn behind its icons are gone. */
 
   /* the parts of the home page the panel leads to; on the home page «Атлас» too goes to its part
      the Atlas itself is opened by the button «Открыть Атлас» */

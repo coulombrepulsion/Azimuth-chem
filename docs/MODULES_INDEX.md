@@ -666,6 +666,7 @@
 - `tools/record_multiwfn_resp.py` — Record the answers of Multiwfn for the RESP charges (docs/plans/ROADMAP.md, beta item 7): main menu 7 (population analysis and atomic charges) → 18 (RESP) — its menu, the standard two-stage fitting and what it asks after it; the outputs …
 - `tools/run_references.py` — Compute the reference outputs of a set in tests/data/<set>/inputs with the programs installed here.
 - `tools/run_test_groups.py` — Run every group of the tests in a process of its own.
+- `tools/site_isolines.py` — The isolines of the home page of the program as SVG, for the home page of the site (0.388.0).
 - `tools/site_scales.py` — The faint scales of the program's background as SVG, for the site (tools/build_atlas_site.py).
 - `tools/site_screenshots.py` — Pictures of the program for the panels of its sections on the home page of the site — taken from the program itself.
 - `tools/sort_projects.py` — Sort the projects made into «Проекты/Молекулы» and «Проекты/Кристаллы» (azimuth/project_kinds.py).

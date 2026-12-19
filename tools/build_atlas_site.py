@@ -1466,6 +1466,9 @@ def build(out, package=PACKAGE, pyodide=PYODIDE, landing=LANDING, answered=True,
         program_pictures(landing.parent, out, home)
         topic_pictures(landing.parent, out, home)
         home = shot_figures(home, 'img/program/', shot_languages(landing.parent))
+        if home.count('<!--STARS-->') != 1:
+            raise ValueError('the home page: the place of the stars of the isolines (<!--STARS-->) was not found once')
+        home = home.replace('<!--STARS-->', (landing.parent / 'isolines-stars.svg').read_text(encoding='utf-8').strip())
         texts = json.loads((landing.parent / 'texts.json').read_text(encoding='utf-8'))
         for language, words in texts.items():  # 0.387.4: «Что нового» — the last notes of the journal, at each build
             words['newsList'] = news_cards(language)
@@ -1493,6 +1496,8 @@ def build(out, package=PACKAGE, pyodide=PYODIDE, landing=LANDING, answered=True,
             (out / path / 'index.html').write_text(page, encoding='utf-8')
         (out / 'sitemap.xml').write_text(sitemap(out, url), encoding='utf-8')
         (out / 'img').mkdir(exist_ok=True)
+        # 0.388.0: the isolines under the glass of the cards — a mask of the page (tools/site_isolines.py)
+        shutil.copy2(landing.parent / 'isolines.svg', out / 'img' / 'isolines.svg')
         shutil.copy2(landing.parent / 'og.jpg', out / 'img' / 'og.jpg')  # the picture of a link's preview, 1200 × 630
         (out / 'program').mkdir(exist_ok=True)
         (out / 'program' / 'index.html').write_text(PROGRAM_GONE.replace('{url}', url), encoding='utf-8')

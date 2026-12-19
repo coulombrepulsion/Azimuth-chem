@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.388.0 — 18 December 2026
+
+### Program
+
+- ### 0.388.0 — The site has the glass and the isolines of the program
+
+The home page of the site got the depth of the main window of the program: the isolines of nitrobenzene with stars at its atoms in the corner, and the cards and the side panel as translucent glass with shadows.
+
 ## 0.387.5 — 18 December 2026
 
 ### Program

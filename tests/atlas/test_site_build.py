@@ -1288,3 +1288,29 @@ def test_the_home_page_has_the_first_calculation_the_language_model_and_the_size
     for words in ('Установить программы для расчёта…', 'Молекула по SMILES…', 'К параметрам расчёта', 'Оптимизация + частоты',
                   'Запустить расчёт', 'Перейти в Спектр', 'Перейти в Компас'):
         assert words in manual and any(words in texts['ru'][key] for key in ('st1', 'st2', 'st3', 'st4')), words
+
+
+def test_the_home_page_has_the_depth_of_the_program(tmp_path):
+    """0.388.0 (the owner, 2026-12-18: «а на сайт можно перенести дизайн прозрачного стекла с тенями и размытием за
+    панелями?»): the isolines of the home page of the program under the cards, light, shadows, and the cards as glass
+    — whole where a browser has no backdrop-filter, on a phone and with «reduce transparency»."""
+    out, _ = _built(tmp_path)
+    root = Path(__file__).resolve().parents[2]
+    assert (out / 'img' / 'isolines.svg').read_bytes() == (root / 'site' / 'isolines.svg').read_bytes()
+    stars = (root / 'site' / 'isolines-stars.svg').read_text(encoding='utf-8').strip()
+    for folder, up in (('', ''), ('en/', '../'), ('zh/', '../')):
+        home = (out / folder / 'index.html').read_text(encoding='utf-8')
+        assert f'<div class="iso" aria-hidden="true">{stars}</div>' in home and '<!--STARS-->' not in home
+        assert home.count(f"url('{up}img/isolines.svg')") == 2  # the mask, with and without the prefix of WebKit
+        assert home.index('<div class="iso"') < home.index('<main')  # under the page, not over it
+    home = (out / 'index.html').read_text(encoding='utf-8')
+    blur = 'backdrop-filter:blur(9px) saturate(1.25)'
+    assert f'.card,.example,.hello{{background:var(--glass);-webkit-{blur};{blur};' in home
+    assert '@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){' in home
+    # the numbers of the program: hub/backdrop.py SHADE, SHADOW, REACH and DOWN; the field of the isolines
+    assert '--shade:rgba(27,34,48,.075);--depth:0 5px 22px rgba(27,34,48,.15)' in home
+    assert home.count('--shade:rgba(0,0,0,.34);--depth:0 5px 22px rgba(0,0,0,.5)') == 2  # the dark theme, chosen or of the system
+    assert '.iso{position:fixed;left:calc(var(--rail-w, 0px) - 264px);bottom:-44px;width:1228px;height:868px;z-index:0' in home
+    whole = '.card,.example,.hello{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none'
+    assert '@media (max-width:700px){.iso{display:none}' + whole in home
+    assert '@media (prefers-reduced-transparency:reduce){' + whole in home
