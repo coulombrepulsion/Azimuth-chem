@@ -19,7 +19,7 @@ place — polyhedra, symmetry, contacts, the experiment, channels and the underl
     CrystalOverlays(studio): refresh() — the switches follow the crystal of the tab and the state of crystal_tool;
     the widgets coord, voronoi (a holder of voronoi_boxes, QCheckBox), symmetry, lattice, tints, contacts, rings, ellipsoids, voids, probe, path,
     mobile, radius, net, nodes, hetero, net_info.
-§7 TESTS tests/gui/test_gui_files.py::test_the_page_on_the_model_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_page_on_the_model_of_a_crystal.
 """
 
 from PySide6.QtCore import Qt

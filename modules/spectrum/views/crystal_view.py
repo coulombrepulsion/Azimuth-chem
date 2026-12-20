@@ -16,7 +16,7 @@
     CrystalResultsView(window): show_project(manifest, title) -> number of runs; choose(index); tabs, runs (combo),
     line, energy_plot, cell_plot, steps_table, bands_plot, dos_plot, charges_table, aim_table, the buttons.
 §7 TESTS
-    tests/gui/test_gui_files.py::test_the_spectrum_of_a_crystal.
+    tests/gui/test_gui_crystal.py::test_the_spectrum_of_a_crystal.
 """
 
 from pathlib import Path

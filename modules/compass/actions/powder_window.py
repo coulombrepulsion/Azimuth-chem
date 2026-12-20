@@ -11,7 +11,7 @@
     'fixed' | 'caglioti') with u, v, w, eta (the Lorentzian share), step; texture (check box), texture_hkl (line),
     texture_r — March–Dollase; second — the lines of Kα₂ drawn; shape() -> the shape of the curve.
 §7 TESTS
-    tests/gui/test_gui_files.py::test_crystal_powder_pattern.
+    tests/gui/test_gui_crystal.py::test_crystal_powder_pattern.
 """
 
 from pathlib import Path

@@ -11,7 +11,7 @@
 §4 SPECIFICATION
     show_modes(studio, quiet=False) -> number of modes | None (quiet: at the opening of a project); show_points(studio)
     -> number of points | None (each says why not).
-§7 TESTS tests/gui/test_gui_files.py::test_the_modes_and_the_critical_points_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_modes_and_the_critical_points_of_a_crystal.
 """
 
 from types import SimpleNamespace

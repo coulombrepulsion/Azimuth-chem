@@ -71,7 +71,7 @@
   atoms, PAW of pslibrary), several MPI processes: the output ends with the notes «floating-point exceptions are
   signalling» of each process after «JOB DONE». The scf run has no final coordinates — the crystal is taken from the
   table «positions (alat units)» of the start. Used by `tests/spectrum/test_qe_open.py` and
-  `tests/gui/test_gui_files.py::test_an_output_of_pw_x_opens_as_its_crystal` (it was read as ORCA before 0.249.1).
+  `tests/gui/test_gui_crystal_calc.py::test_an_output_of_pw_x_opens_as_its_crystal` (it was read as ORCA before 0.249.1).
 
 - `bader/` (0.311.0) — the charges of Bader: NaCl and MgO of pw.x 7.6 (SSSP 1.3 efficiency, PBE, 8×8×8 k, the
   primitive cells of tests/data/qe/nacl_phonon_gamma_scf.in; MgO a = 4.211 Å, ecutwfc 45 / ecutrho 360 Ry) on the

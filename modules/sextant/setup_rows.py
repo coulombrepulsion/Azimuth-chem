@@ -37,8 +37,8 @@
     dispersion, the resources and the supercell; the name, the cell (primitive) and the thresholds of a relaxation are
     inside. The panel (qe_window.QePanel.show_rows) hides the rows a program does not use in whichever form holds them.
 §7 TESTS
-    tests/gui/test_gui_files.py::test_the_fields_of_the_crystal_setup_move_into_the_dialog,
-    tests/gui/test_gui_sextant.py::test_the_fields_of_the_setup_move_between_the_card_and_the_dialog,
+    tests/gui/test_gui_crystal_calc.py::test_the_fields_of_the_crystal_setup_move_into_the_dialog,
+    tests/gui/test_gui_sextant_setup.py::test_the_fields_of_the_setup_move_between_the_card_and_the_dialog,
     ::test_the_setup_fits_the_window_of_a_laptop_for_every_task.
 """
 

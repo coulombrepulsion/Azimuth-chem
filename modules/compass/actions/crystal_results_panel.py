@@ -12,7 +12,7 @@ Spectrum, greyed or not, and nowhere was there a list of the runs with their ene
 §4 SPECIFICATION
     rows(manifest) -> [dict(title, time, energy, pressure, state, run, details)]; show(studio) -> ResultsPanel | None.
 §7 TESTS
-    tests/gui/test_gui_files.py::test_the_results_of_a_crystal_beside_its_model.
+    tests/gui/test_gui_crystal.py::test_the_results_of_a_crystal_beside_its_model.
 """
 
 from PySide6.QtWidgets import (QAbstractItemView, QDialog, QHBoxLayout, QHeaderView, QLabel, QPlainTextEdit,

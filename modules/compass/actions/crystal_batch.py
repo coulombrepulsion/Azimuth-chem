@@ -22,7 +22,7 @@ after another, with the settings of the window.
     CrystalBatch; CrystalBatch: rows (crystal, status, energy Eh, P kbar, V Å³), running, stop(), window (the table at
     the end).
 §7 TESTS
-    tests/gui/test_gui_files.py::test_a_batch_of_crystals (a fake pw.x).
+    tests/gui/test_gui_crystal_calc.py::test_a_batch_of_crystals (a fake pw.x).
 """
 
 from PySide6.QtCore import QTimer

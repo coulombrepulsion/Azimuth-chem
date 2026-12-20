@@ -14,7 +14,7 @@
 §4 SPECIFICATION
     CustomTask(QWidget): main (QComboBox), boxes {key: QCheckBox}; changed — a signal; values() -> (main, 'a,b');
     set_values(main, extras); extras() -> tuple.
-§7 TESTS tests/gui/test_gui_sextant.py::test_the_custom_task_builds_its_input.
+§7 TESTS tests/gui/test_gui_sextant_setup.py::test_the_custom_task_builds_its_input.
 """
 
 from PySide6.QtCore import Signal

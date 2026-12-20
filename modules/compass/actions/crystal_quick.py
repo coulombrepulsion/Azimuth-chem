@@ -13,7 +13,7 @@
     TASKS — (key of cp2k_inputs.TASKS, title of the menu, tooltip); run(studio, task) -> QePanel | None;
     running(studio) -> bool.
 §7 TESTS
-    tests/gui/test_gui_files.py::test_the_quick_xtb_of_a_crystal."""
+    tests/gui/test_gui_crystal_calc.py::test_the_quick_xtb_of_a_crystal."""
 
 from azimuth.i18n import tr
 

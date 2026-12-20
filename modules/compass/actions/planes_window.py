@@ -7,7 +7,7 @@ of the crystal between two such planes (crystal_slice, as «Slicing» of Mercury
     studio): hkl() -> (h, k, l); update_info() -> text; show_planes() / clear(); start, thickness (Å), whole;
     block() -> n of the block shown, at least 2 × 2 × 2; suggest() puts one spacing in the middle of the block;
     show_slice() -> crystal_slice.Slice | None.
-§7 TESTS tests/gui/test_gui_files.py::test_lattice_planes_in_the_cell, ::test_a_slice_between_planes.
+§7 TESTS tests/gui/test_gui_crystal.py::test_lattice_planes_in_the_cell, ::test_a_slice_between_planes.
 """
 
 from math import asin, degrees

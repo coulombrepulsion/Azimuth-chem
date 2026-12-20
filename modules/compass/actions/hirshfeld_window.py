@@ -12,7 +12,7 @@ CrystalExplorer.
     (combo), mapped (combo: 'd_norm' | 'd_i' | 'd_e' | 'shape_index' | 'curvedness' — 0.175.0), pair (combo: None or a
     reciprocal pair 'H···O'), plot (FingerprintPlot), table (the shares of the contacts), compute() ->
     crystal_hirshfeld.Surface | None, show_on_model() -> bool, save_plot(path) -> path.
-§7 TESTS tests/gui/test_gui_files.py::test_the_hirshfeld_surface_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_hirshfeld_surface_of_a_crystal.
 """
 
 from types import SimpleNamespace

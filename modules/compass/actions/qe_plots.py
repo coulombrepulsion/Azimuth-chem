@@ -18,7 +18,7 @@
     of the plans of the projects; the students put these plots into their reports). Every _Plot offers it in its
     menu of the right button too (the tabs «Зоны» and «Плотность состояний» of Spectrum have no window of their own).
 §7 TESTS
-    tests/gui/test_gui_files.py::test_crystal_quantum_espresso_bands (the real bands and DOS of silicon).
+    tests/gui/test_gui_crystal_calc.py::test_crystal_quantum_espresso_bands (the real bands and DOS of silicon).
 """
 
 from PySide6.QtCore import QPointF, QRectF, Qt

@@ -19,7 +19,7 @@
     guides=None) -> ParameterPlot | None; modes_of_selected()
     -> text | None.
 §7 TESTS
-    tests/compass/test_step_tools.py (the data); tests/gui/test_gui_compass.py::test_calculation_menu_of_compass.
+    tests/compass/test_step_tools.py (the data); tests/gui/test_gui_compass_tools.py::test_calculation_menu_of_compass.
 """
 
 from dataclasses import replace

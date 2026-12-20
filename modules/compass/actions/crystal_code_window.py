@@ -15,7 +15,7 @@
     taken for ORCA and nothing opened): in the folder of a run of a crystal project — that project, Spectrum on that
     run; elsewhere — the crystal of the output in a new project, the run copied into it (without out/, the wave
     functions), Spectrum on it.
-§7 TESTS tests/gui/test_gui_files.py::test_crystal_input_window, ::test_a_crystal_output_opens_with_its_steps."""
+§7 TESTS tests/gui/test_gui_crystal_calc.py::test_crystal_input_window, ::test_a_crystal_output_opens_with_its_steps."""
 
 from pathlib import Path
 

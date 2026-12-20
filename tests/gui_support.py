@@ -117,3 +117,23 @@ if answer(0) == '12':
     cat({q(data / "water_fchk_esp_2026.7.15.txt")})
 ''')
     return fake
+
+
+def crystal_project_with_charges(tmp_path):
+    """CsCl of the examples as a project with the real CELL_OPT of CP2K (1 × 1 × 1) and its file for Multiwfn; the
+    charges of the 3 × 3 × 3 run recorded by Multiwfn (54 atoms) put on its two atoms — Cs +0.547, Cl −0.547 (CM5).
+    Used by test_gui_crystal.py and test_gui_crystal_projects.py."""
+    import shutil
+
+    from azimuth import crystal_projects
+    from modules.compass.chemistry import crystal_results
+
+    data = Path(__file__).resolve().parent / 'data'
+    cif = Path(__file__).resolve().parents[1] / 'examples' / '10-crystals' / 'CsCl.cif'
+    manifest = crystal_projects.create(tmp_path, 'CsCl', cif.read_text(encoding='utf-8'))
+    run = Path(manifest).parent / 'calculations' / 'cp2k-CsCl-1'
+    shutil.copytree(data / 'cp2k' / 'cscl_cellopt', run)
+    crystal_projects.record_run(manifest, {'folder': 'calculations/cp2k-CsCl-1', 'program': 'cp2k'})
+    crystal_results.write_charges(run, [('Cs', None), ('Cl', None)], {'cm5': (0.546776, -0.546776),
+                                                                      'hirshfeld': (0.299477, -0.299477)})
+    return Path(manifest), run

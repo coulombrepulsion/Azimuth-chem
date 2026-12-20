@@ -30,7 +30,7 @@ QUICK = (
     'tests/gui/test_gui_sextant.py::test_spin_validation_in_ui',
     'tests/gui/test_gui_settings.py::test_atomic_unicode_save',
     'tests/projects/test_scenarios_t01_t04.py::test_t03_the_first_molecule_drawn_survives_the_exit_as_a_draft',
-    'tests/gui/test_gui_files.py::test_a_crystal_is_a_project',
+    'tests/gui/test_gui_crystal_projects.py::test_a_crystal_is_a_project',
 )
 
 NOT_IN_QUICK = ('большинство сценариев окна', 'восстановление после сбоя (test_recovery)',

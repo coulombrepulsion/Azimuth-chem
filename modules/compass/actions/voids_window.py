@@ -8,7 +8,7 @@ cavities and channels, the surface on the model.
 §4 SPECIFICATION
     show(studio) -> VoidsWindow | None; VoidsWindow(parent, crystal, studio): probe (Å), step (Å), compute() -> Voids,
     show_on_model() -> bool.
-§7 TESTS tests/gui/test_gui_files.py::test_the_voids_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_voids_of_a_crystal.
 """
 
 from types import SimpleNamespace

@@ -6,7 +6,7 @@
     menu «Кристалл → Анализ структуры» open it on their tab.
 §4 SPECIFICATION
     show(studio, tab) -> StructureWindow | None (tab: TABS); StructureWindow(parent, crystal, project, run).
-§7 TESTS tests/gui/test_gui_files.py::test_crystal_structure_window*.
+§7 TESTS tests/gui/test_gui_crystal.py::test_crystal_structure_window*.
 """
 
 from pathlib import Path

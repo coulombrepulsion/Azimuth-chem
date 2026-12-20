@@ -7,7 +7,7 @@
 §4 SPECIFICATION
     show(studio) -> MorphologyWindow | None; MorphologyWindow(parent, crystal, title); ShapeView.along(k) — look along
     the edge k of the cell; save_picture(path).
-§7 TESTS tests/gui/test_gui_files.py::test_the_shape_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_shape_of_a_crystal.
 """
 
 from PySide6.QtCore import QPointF, QRectF, Qt

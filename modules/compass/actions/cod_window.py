@@ -12,7 +12,7 @@
     show(studio) -> CodWindow; CodWindow(parent, studio): words, formula, elements (QLineEdit), exact (QCheckBox),
     table, status; find(wait=False) -> started; answer((kind, payload, error)); open_entry(row=None) -> started;
     folder() -> Path. The worker's function: worker (default cod.search / cod.fetch; replaced in the tests).
-§7 TESTS tests/gui/test_gui_files.py::test_a_crystal_from_cod (a fake server).
+§7 TESTS tests/gui/test_gui_crystal.py::test_a_crystal_from_cod (a fake server).
 """
 
 import json

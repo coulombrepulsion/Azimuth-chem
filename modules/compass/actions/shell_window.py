@@ -12,7 +12,7 @@
     'vdw'), compute() -> crystal_shell.Shell | None, show_on_model() -> bool, pick(row) -> [atom indices] of the
     neighbour selected on the model (empty when the shell is not there). The centre: the molecules of the atoms
     selected on the model when the window opens, else the first molecule of the cell.
-§7 TESTS tests/gui/test_gui_files.py::test_the_molecular_shell_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_molecular_shell_of_a_crystal.
 """
 
 from PySide6.QtWidgets import (QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel, QTableWidget,

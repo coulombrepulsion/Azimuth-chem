@@ -15,7 +15,7 @@ the lattice energy and the energy framework on the model (crystal_pairs), as Cry
     E_прочее (the terms of GFN2) when the energy gives them (run_xtb terms=True);
     compute(wait=False) -> started; answer((kind, payload, error)); show_frame() -> bool; energy — the function
     of a molecule (run_xtb by default; replaced in the tests).
-§7 TESTS tests/gui/test_gui_files.py::test_the_pair_energies_of_a_crystal (a model energy instead of xtb).
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_pair_energies_of_a_crystal (a model energy instead of xtb).
 """
 
 from datetime import datetime

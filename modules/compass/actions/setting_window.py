@@ -7,7 +7,7 @@ reduced cell (crystal_setting) — the crystal shown again in the cell chosen.
 §4 SPECIFICATION
     show(studio) -> SettingWindow | None; SettingWindow(parent, crystal, studio): rows — [(title, M)], the reduced cell
     last; apply(row) -> the crystal built in that cell.
-§7 TESTS tests/gui/test_gui_files.py::test_another_setting_of_the_cell.
+§7 TESTS tests/gui/test_gui_crystal.py::test_another_setting_of_the_cell.
 """
 
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout,

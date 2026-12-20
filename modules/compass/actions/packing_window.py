@@ -4,7 +4,7 @@ optimization of the project (packing_similarity) — as «Crystal Packing Simila
 §4 SPECIFICATION
     show(studio) -> PackingWindow | None; PackingWindow(parent, crystal, studio): compare_with(other, name) ->
     Similarity; open_file(path=None); with_optimization().
-§7 TESTS tests/gui/test_gui_files.py::test_packing_similarity_window.
+§7 TESTS tests/gui/test_gui_crystal.py::test_packing_similarity_window.
 """
 
 from pathlib import Path

@@ -6,7 +6,7 @@ number, coordination sequence N₁…N₁₀, td10, point symbol.
     show(studio) -> TopologyWindow | None; TopologyWindow(parent, crystal): hetero, simplify (QCheckBox), skip
     (QLineEdit, elements that are not nodes), nodes (QComboBox: crystal_topology.NODES); find() -> Topology | None
     (the table filled, or the reason in info).
-§7 TESTS tests/gui/test_gui_files.py::test_the_net_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_net_of_a_crystal.
 """
 
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QTableWidget,

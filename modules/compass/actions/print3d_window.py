@@ -8,7 +8,7 @@
     rod, mm), colored (the bonds in the colours of their atoms, for VRML), cell (the edges of the cell, when the
     crystal shows them), size (a label: the size of the model in mm); model() -> [print3d.Part]; save(kind, path=None)
     -> path | None, kind 'stl' or 'vrml'.
-§7 TESTS tests/gui/test_gui_files.py::test_a_model_for_3d_printing.
+§7 TESTS tests/gui/test_gui_crystal.py::test_a_model_for_3d_printing.
 """
 
 from PySide6.QtWidgets import QCheckBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel, QVBoxLayout

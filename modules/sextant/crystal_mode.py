@@ -16,7 +16,7 @@
     CrystalModeTool(window): build() -> QWidget; active; panel; program_combo; follow(document) -> bool;
     enter(document=None) -> bool; leave(); update_card().
 §7 TESTS
-    tests/gui/test_gui_files.py::test_sextant_quantum_espresso.
+    tests/gui/test_gui_crystal_calc.py::test_sextant_quantum_espresso.
 """
 
 from PySide6.QtCore import Qt

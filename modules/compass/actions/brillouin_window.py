@@ -8,7 +8,7 @@ and the path of its band structure (modules/compass/chemistry/brillouin.py), tur
 §4 SPECIFICATION
     show(studio) -> BrillouinWindow | None; BrillouinWindow(parent, crystal, title); ZoneView.turn(rotation 3 × 3),
     ZoneView.along(k) — look along b_k.
-§7 TESTS tests/gui/test_gui_files.py::test_brillouin_zone_window.
+§7 TESTS tests/gui/test_gui_crystal.py::test_crystal_labels_and_brillouin_zone.
 """
 
 from math import cos, sin

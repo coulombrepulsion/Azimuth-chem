@@ -7,7 +7,7 @@ energy of the defect from the energies of the two calculations and the chemical 
     of crystal_defects.KINDS), atom (QComboBox — the atoms of the cell), element (QLineEdit), position (3
     QDoubleSpinBox, fractions of the supercell); find_free() -> fractions; build() -> Defect | None (opened);
     e_defect, e_host, potentials (QLineEdit: «Na -1.30, K -1.03»), energy() -> eV | None.
-§7 TESTS tests/gui/test_gui_files.py::test_a_defect_in_a_supercell.
+§7 TESTS tests/gui/test_gui_crystal.py::test_a_defect_in_a_supercell.
 """
 
 import re

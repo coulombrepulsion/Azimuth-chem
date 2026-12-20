@@ -8,7 +8,7 @@ the labels of their atoms with their number in the cell; the row chosen is selec
     crystal_fragments.GROUPS); fragment() -> Fragment; search() ->
     rows | None; mark_chosen() -> the number of atoms selected on the model; near (QDoubleSpinBox, Å) and
     find_pairs() -> the pairs of places nearer than it (crystal_fragments.pairs), told in pairs_info.
-§7 TESTS tests/gui/test_gui_files.py::test_a_fragment_searched_in_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_a_fragment_searched_in_a_crystal.
 """
 
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel,

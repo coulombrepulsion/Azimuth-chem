@@ -18,7 +18,7 @@ window does not have (as Avogadro and Chemcraft export it).
     scene(atoms [(symbol, (x, y, z))], bonds [(i, j)], colors {symbol: '#rrggbb'}, radii [Å per atom], view(p) ->
     (x, y, z), centre=(0, 0, 0), bond_radius=0.08, cell=(), background='#ffffff' | None, size=(1600, 1200),
     title='') -> str.
-§7 TESTS tests/compass/test_povray.py; the action — tests/gui/test_gui_files.py::test_the_model_as_a_povray_scene.
+§7 TESTS tests/compass/test_povray.py; the action — tests/gui/test_gui_crystal.py::test_the_model_as_a_povray_scene.
 """
 
 GREY = '#8a97a6'

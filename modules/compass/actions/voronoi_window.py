@@ -5,7 +5,7 @@ below: neighbour, distance, solid angle (% of 4π), area.
 §4 SPECIFICATION
     show(studio) -> VoronoiWindow | None; VoronoiWindow(parent, crystal): atoms, faces (QTableWidget); find() -> the
     polyhedra | None (the reason in info); choose(row) fills the faces; show_on_model() -> bool (viewer.polyhedra).
-§7 TESTS tests/gui/test_gui_files.py::test_the_voronoi_polyhedra_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_voronoi_polyhedra_of_a_crystal.
 """
 
 from PySide6.QtCore import Qt

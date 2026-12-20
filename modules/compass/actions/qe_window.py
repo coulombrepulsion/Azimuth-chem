@@ -28,7 +28,7 @@
     Serial pw.x for one process; with more, the mpirun of .tools/qe (Open MPI 5 of the package), OPAL_PREFIX set to its
     prefix. Not on Windows (no build of Quantum ESPRESSO there) — the window says so.
 §7 TESTS
-    tests/gui/test_gui_files.py::test_crystal_quantum_espresso_window (a fake pw.x printing the real outputs).
+    tests/gui/test_gui_crystal_calc.py::test_crystal_quantum_espresso_window (a fake pw.x printing the real outputs).
 """
 
 import os

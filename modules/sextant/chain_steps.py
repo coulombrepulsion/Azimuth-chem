@@ -14,7 +14,7 @@
     CHAIN_ROLE; ChainSteps(window): show_for(key), sync() (the form changed), overrides(key) -> [dict] | None
     (per step: {'method', 'basis'} that differ from the form, or the preset's), rows -> [(task, method, basis)].
 §7 TESTS
-    tests/gui/test_gui_sextant.py::test_a_chain_chosen_in_the_list_of_tasks.
+    tests/gui/test_gui_sextant_queues.py::test_a_chain_chosen_in_the_list_of_tasks.
 """
 
 from PySide6.QtWidgets import QComboBox, QGridLayout, QLabel, QSizePolicy, QWidget

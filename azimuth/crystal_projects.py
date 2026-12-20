@@ -22,7 +22,7 @@
     remove(path, ids) -> ids removed (0.375.1: the files kept, the last crystal never); removed(path) -> [records];
     restore(path, count=None) -> ids.
 §7 TESTS
-    tests/core/test_crystal_projects.py; tests/gui/test_gui_files.py::test_a_crystal_is_a_project."""
+    tests/core/test_crystal_projects.py; tests/gui/test_gui_crystal_projects.py::test_a_crystal_is_a_project."""
 
 from pathlib import Path
 

@@ -6,7 +6,7 @@ on the model.
     show(studio) -> MotifWindow | None; MotifWindow(parent, crystal, studio): a, b (QLineEdit, elements), d_min, d_max
     (QDoubleSpinBox, Å); search() -> rows [(kind, atoms, d, Σr, angle, count)] | None; mark_chosen() -> lines on the
     model.
-§7 TESTS tests/gui/test_gui_files.py::test_a_contact_searched_in_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_a_contact_searched_in_a_crystal.
 """
 
 from PySide6.QtWidgets import (QDialog, QDoubleSpinBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QTableWidget,

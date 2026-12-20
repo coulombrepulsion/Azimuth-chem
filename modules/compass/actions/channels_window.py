@@ -6,7 +6,7 @@ passing along a, b, c (crystal_channels.channels) — whether an ion of a given 
     mobile (QComboBox: — or an element taken out of the framework), radius (QDoubleSpinBox, Å, the ion), step
     (QComboBox); find() -> Channels | None (the table filled, or the reason in info); show_on_model() -> bool — the
     places the centre of the ion reaches on its path, a surface over the model (crystal_channels.reachable).
-§7 TESTS tests/gui/test_gui_files.py::test_the_channels_of_a_crystal.
+§7 TESTS tests/gui/test_gui_crystal.py::test_the_channels_of_a_crystal.
 """
 
 from types import SimpleNamespace

@@ -7,7 +7,7 @@ chosen and opened as a crystal for a calculation, and the adsorption energy from
     slab); AdsorptionWindow(parent, slab, studio): site (QComboBox of crystal_adsorption.sites), adsorbate (editable
     QComboBox), height (QDoubleSpinBox, 0 — by the covalent radii); build() -> Crystal | None (opened); e_total, e_slab,
     e_adsorbate (QLineEdit, eV), energy() -> eV | None.
-§7 TESTS tests/gui/test_gui_files.py::test_adsorption_on_a_slab.
+§7 TESTS tests/gui/test_gui_crystal.py::test_adsorption_on_a_slab.
 """
 
 import re

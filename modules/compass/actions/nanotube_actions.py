@@ -6,7 +6,7 @@ ESPRESSO and CP2K.
 §4 SPECIFICATION
     NanotubePort(parent, error, confirm_replace, edit_structure, open_crystal(text, name)); NanotubeTool(port).action;
     dialog(values=None) -> Molecule | Crystal | None, values = (n, m, cells, periodic) without the window — the tests.
-§7 TESTS tests/gui/test_gui_compass.py::test_nanotube_builder.
+§7 TESTS tests/gui/test_gui_compass_tools.py::test_nanotube_builder.
 """
 
 from dataclasses import dataclass
