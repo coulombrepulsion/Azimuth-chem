@@ -137,36 +137,6 @@ def paint_edge(painter, body, radius, side, background):
     painter.restore()
 
 
-class _Edge(QObject):
-    """Keeps the strip at the right edge of the box, full height, above the content; coloured for the theme."""
-
-    def __init__(self, box):
-        super().__init__(box)
-        self.box = box
-        self.strip = QFrame(box)
-        self.strip.setObjectName('quillEdge')
-        self.strip.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        box.installEventFilter(self)
-        self.place()
-
-    def place(self):
-        dark = self.box.palette().window().color().lightness() < 128
-        self.strip.setStyleSheet(f'background: {EDGE_COLOR["dark" if dark else "light"]}; border: none;')
-        self.strip.setGeometry(self.box.width() - EDGE, 0, EDGE, self.box.height())
-        self.strip.raise_()
-
-    def eventFilter(self, watched, event):
-        if event.type() in (QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.PaletteChange, QEvent.Type.StyleChange):
-            self.place()
-        return False
-
-
-def mark_edge(box):
-    if getattr(box, '_quill_edge', None) is None:
-        box._quill_edge = _Edge(box)
-    return box._quill_edge.strip
-
-
 ICON = 44  # the picture given to the box of Qt (its icon label — hidden when the picture stands at the side, _Side)
 ICON_SIDE = 48  # px: the picture of the state at the top of its column (0.247.0)
 SIDE = 64  # the column of the picture at the left of a dialog, px
@@ -334,27 +304,6 @@ def warning(parent, title, text, name='error'):
     set_icon(box, name, QMessageBox.Icon.Warning)
     box.exec()
     return QMessageBox.StandardButton.Ok
-
-
-def trimmed(picture):
-    """The picture without its clear edges (unused by the pictures of states since 0.247.0)."""
-    from PySide6.QtGui import QImage
-
-    if picture.isNull():
-        return picture
-    image = picture.toImage().convertToFormat(QImage.Format.Format_ARGB32)
-    w, h = image.width(), image.height()
-    left, top, right, bottom = w, h, -1, -1
-    for y in range(0, h, 2):  # every second row and column: enough for the margins, fast in pure Python
-        for x in range(0, w, 2):
-            if (image.pixel(x, y) >> 24) > 8:
-                left, right, top, bottom = min(left, x), max(right, x), min(top, y), max(bottom, y)
-    if right < 0:
-        return picture
-    left, top = max(0, left - 1), max(0, top - 1)
-    cut = picture.copy(left, top, min(w, right + 2) - left, min(h, bottom + 2) - top)
-    cut.setDevicePixelRatio(picture.devicePixelRatio())
-    return cut
 
 
 _TRIMMED = {}

@@ -171,11 +171,6 @@ def _named(base, prefixes):
     return sorted(found, key=_version_key, reverse=True)
 
 
-def tools_bin():
-    """The programs installed by «Установить программы для расчёта» (install_tools.py)."""
-    return tools_bins()[0]
-
-
 def tools_bins():
     """All the folders of those programs — on Windows conda-forge puts them into Library\\bin."""
     from modules.sextant.install_tools import bin_dirs, tool_roots

@@ -406,13 +406,6 @@ class DocumentActions:
         # геометрия» stayed Russian in English); a title of the user's file is not in the tables and stays as it is
         return tr(molecule.title) if molecule.title else molecule.formula
 
-    # -- the molecule tabs for Sextant and Spectrum ---------------------------------------------------------
-    def molecule_documents(self):
-        """(the molecule tabs, the index of the current one) — shown or waiting on the shelf."""
-        if self.document_kind == 'molecule':
-            return self.documents, self.current_document
-        return self.shelved_documents.get('molecule', ([], 0))
-
     def ensure_molecule_tabs(self):
         """Sextant and Spectrum work on the molecule tabs: from «Компас · Кристалл» they come back."""
         if self.document_kind != 'molecule':

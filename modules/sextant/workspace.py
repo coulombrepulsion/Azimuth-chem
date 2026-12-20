@@ -195,10 +195,6 @@ class SextantWorkspace:
         slot = Slotted.slots(self).slot(place)
         return slot.job_window.show_window() if slot.job_window is not None else None
 
-    def slot_of(self, job):
-        """The RunSlot of the place whose calculation job is (identity) — not the place chosen now."""
-        return Slotted.slots(self).of_job(job)
-
     calculation_page = _page.calculation_page
 
     def run_by_key(self):

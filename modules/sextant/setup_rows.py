@@ -188,9 +188,6 @@ class SetupRows:
         """Shown in its place (the card or the dialog) — what the program and the task want."""
         return self.wanted.get(widget, True)
 
-    def shown_outside(self, widget):
-        return self.visible(widget) and self.form_of(widget) is self.form
-
     def label(self, widget):
         return self.labels.get(widget)
 

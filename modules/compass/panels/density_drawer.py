@@ -778,5 +778,3 @@ class DensityDrawerTool:
         elif self.w.drawer.page() in PAGES:
             self.w.trajectory_tool.set_trajectory_open(False)
 
-    def toggle_density_drawer(self):
-        self.set_density_open(not self.w.density_drawer.isVisible())

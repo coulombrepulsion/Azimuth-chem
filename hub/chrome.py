@@ -516,17 +516,6 @@ class Ornament(QWidget):
         finally:  # ended even after an error (Qt warned «endPaint() called with active painter»)
             painter.end()
 
-    def paint_depth(self, painter, surfaces):
-        """The light and the shadows of the panels, on the bare page only (hub/backdrop.py)."""
-        from hub import backdrop
-
-        painter.save()
-        painter.setClipRegion(QRegion(self.rect()).subtracted(surfaces))
-        backdrop.shade(painter, QRectF(self.rect()), self.dark)
-        backdrop.edge_shadow(painter, self.height(), self.dark)
-        backdrop.shadows(painter, self.panels, self.dark, (self.width(), self.height()))
-        painter.restore()
-
     def paint_layers(self, painter, surfaces, opaque=None, gyro=True):
         """The scales at full strength on the background; under the surfaces — at THROUGH and as through glass
         (blurred and moved); none under `opaque`. The gyroscope too (gyro), from a small copy of its picture made each
@@ -701,10 +690,6 @@ class Ornament(QWidget):
         from hub import backdrop
 
         backdrop.draw_glass(painter, self.glass(), self.MARGIN)
-
-    def _scales(self, painter):
-        self._art(painter)
-        self._azimuth(painter)  # top right, in every section
 
     STRENGTH = {False: 1.6, True: 1.5}  # of the isolines and the stars of the home page, by the theme (dark)
 

@@ -5,8 +5,7 @@ check of it (input_check), saving it and the inputs of a set, opening an input f
 from dataclasses import replace
 from pathlib import Path
 
-from PySide6.QtCore import QUrl
-from PySide6.QtGui import QColor, QDesktopServices, QTextCursor, QTextFormat
+from PySide6.QtGui import QColor, QTextCursor, QTextFormat
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QTextEdit
 
 from azimuth import quill
@@ -180,12 +179,6 @@ class InputTool:
                                        and runner.find_mpirun(self.w.found_program) is None and self.w.install_job is None)
         if self.w.has('method_picker'):
             self.w.update_advice()
-
-    def open_msmpi_page(self):
-        """The page of Microsoft MPI (msmpisetup.exe); after installing, the program is restarted (PATH)."""
-        QDesktopServices.openUrl(QUrl(runner.MSMPI_PAGE))
-        self.w.notify(tr('Скачайте и установите msmpisetup.exe, затем перезапустите «Азимут» — ORCA сможет считать на '
-                       'нескольких процессах.'), 15000)
 
     def export_program_input(self):
         """«Сохранить входной файл выбранной программы…»: .inp, .gjf, input.dat or, for xtb, the XYZ."""

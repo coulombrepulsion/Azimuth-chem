@@ -250,13 +250,6 @@ class BatchItemJob(RemoteJob):
         finished, started, skipped = seen[2].get(own, ('', '', ''))
         return (cluster.queue_state(seen[1]),) + self._own_markers(finished, started, skipped)
 
-    def _markers(self):
-        command = (f'cd {self._remote()} 2>/dev/null && printf "%s|%s|%s" "$(cat {cluster.FINISHED} 2>/dev/null)" '
-                   f'"$(cat {cluster.STARTED} 2>/dev/null)" "$(test -f {cluster.SKIP} && echo 1)"')
-        answer = self.connection.text(command + ' || echo "||"', timeout=30).strip()
-        finished, started, skipped = (answer.split('|') + ['', '', ''])[:3]
-        return self._own_markers(finished, started, skipped)
-
     def _own_markers(self, finished, started, skipped):
         # a marker names its attempt («<code or time> <attempt>»); a marker of another attempt is not this one's
         mine = self._attempt()

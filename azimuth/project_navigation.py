@@ -309,10 +309,6 @@ class ProjectNavigation(ProjectCrystals, ProjectRows, ProjectMoves, ProjectSavin
             holder.layout().activate()
         slide_log_step(started, width)
 
-    def project_pane_open(self):
-        return self.project_slide.isVisible() and self.project_slide.width() > 0 and (
-            self.project_motion is None or self.project_motion.endValue() > 0)
-
     def slide_project_pane(self, opened, animate=True):
         """The panel of the molecules comes out (OutCubic) and goes back (InOutCubic) in SLIDE_MS, the curves
         and the time of the drawer of Compass; at once when the window is not shown."""
