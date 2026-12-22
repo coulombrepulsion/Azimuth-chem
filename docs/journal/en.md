@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.388.1 — 22 December 2026
+
+### Program
+
+- ### 0.388.1 — A faster start
+
+The program opens about a second faster: the events of the windows are checked by one filter instead of eight.
+
 ## 0.388.0 — 18 December 2026
 
 ### Program

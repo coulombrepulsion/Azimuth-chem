@@ -34,7 +34,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QObject
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
-from azimuth import links
+from azimuth import app_events, links
 
 NAME = 'azimuth-links-'
 WAIT_MS = 700
@@ -102,7 +102,7 @@ class Early(QObject):
     def __init__(self, app):
         super().__init__(app)
         self.kept = []
-        app.installEventFilter(self)
+        app_events.listen(app, self, (QEvent.Type.FileOpen,))
 
     def eventFilter(self, watched, event):
         if event.type() == QEvent.Type.FileOpen:
@@ -129,9 +129,9 @@ class Listener(QObject):
         if not self._alive():
             QLocalServer.removeServer(self.name)  # §2.2: left by a program that crashed, if anything is left
             self.listening = self.server.listen(self.name)
-        app.installEventFilter(self)
+        app_events.listen(app, self, (QEvent.Type.FileOpen,))
         if early is not None:
-            app.removeEventFilter(early)
+            app_events.unlisten(early)
             kept, early.kept = list(early.kept), []
             if kept:
                 from PySide6.QtCore import QTimer

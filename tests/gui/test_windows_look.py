@@ -12,7 +12,7 @@ from tests.gui_support import *  # noqa: F401,F403 — the fixtures app, window 
 
 
 def test_every_menu_is_rounded_when_it_is_polished(app, monkeypatch):
-    from azimuth import ui
+    from azimuth import app_events, ui
 
     monkeypatch.setattr(ui._MenuRounding, 'filter', None)
     monkeypatch.setattr(sys, 'platform', 'darwin')  # the Mac too (0.249.32)
@@ -26,7 +26,7 @@ def test_every_menu_is_rounded_when_it_is_polished(app, monkeypatch):
         assert not ui.system_corners_off(menu)  # not Windows: nothing asked of the system
         menu.deleteLater()
     finally:
-        app.removeEventFilter(ui._MenuRounding.filter)
+        app_events.unlisten(ui._MenuRounding.filter)
 
 
 def test_the_corners_of_windows_are_asked_only_of_popups_of_the_program(app, monkeypatch):

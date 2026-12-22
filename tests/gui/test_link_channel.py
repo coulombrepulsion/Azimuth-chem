@@ -13,7 +13,7 @@ from PySide6.QtGui import QFileOpenEvent
 from PySide6.QtNetwork import QLocalSocket
 from PySide6.QtWidgets import QApplication
 
-from azimuth import link_channel
+from azimuth import app_events, link_channel
 
 
 @pytest.fixture(scope='module')
@@ -55,7 +55,7 @@ def send(app, address, name):
 
 
 def closed(listener, app):
-    app.removeEventFilter(listener)
+    app_events.unlisten(listener)
     listener.server.close()
 
 
@@ -154,7 +154,7 @@ def test_a_link_that_comes_before_the_window_is_kept_for_it(app, name, tmp_path)
         QCoreApplication.sendEvent(app, QFileOpenEvent(QUrl(address)))
         QCoreApplication.sendEvent(app, QFileOpenEvent(QUrl.fromLocalFile(str(project))))
     except TypeError:
-        app.removeEventFilter(early)
+        app_events.unlisten(early)
         pytest.skip('QFileOpenEvent cannot be made here')
     assert [k for k, _ in early.kept] == ['link', 'file']
     got, files = [], []

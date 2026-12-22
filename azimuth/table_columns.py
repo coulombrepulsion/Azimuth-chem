@@ -30,6 +30,7 @@
 
 import hashlib
 
+import shiboken6
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 from PySide6.QtWidgets import QAbstractItemView, QApplication, QHeaderView
 
@@ -92,8 +93,15 @@ class _Table(QObject):
         edge = header.sectionViewportPosition(shown[-1]) + header.sectionSize(shown[-1])
         return abs(event.position().x() - edge) <= self.EDGE
 
+    HEARD = frozenset((QEvent.Type.Resize, QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick,
+                       QEvent.Type.MouseMove, QEvent.Type.MouseButtonRelease))
+
     def eventFilter(self, watched, event):
         kind = event.type()
+        # the last events of a table being deleted come after its header is gone: this asked it for its viewport, and
+        # the error surfaced in whatever Python code Qt called next
+        if kind not in self.HEARD or not shiboken6.isValid(self.header):
+            return False
         if kind == QEvent.Type.Resize and watched is not self.header.viewport():
             QTimer.singleShot(0, self.squeeze)
             return False
@@ -257,7 +265,9 @@ def install(app=None):
     app = app or QApplication.instance()
     if app is None or app.property('azimuthColumnSizer'):
         return
+    from azimuth import app_events
+
     sizer = ColumnSizer(app)
-    app.installEventFilter(sizer)
+    app_events.listen(app, sizer, (QEvent.Type.Show,))
     app.setProperty('azimuthColumnSizer', True)
     app._azimuth_column_sizer = sizer  # kept alive

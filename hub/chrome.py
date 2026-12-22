@@ -107,7 +107,9 @@ class Ornament(QWidget):
         self._layout_pending = False
         app = QApplication.instance()
         if app is not None:
-            app.installEventFilter(self)
+            from azimuth import app_events
+
+            app_events.listen(app, self, self.LAYOUT_EVENTS)
 
     LAYOUT_EVENTS = (QEvent.Type.Move, QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.Hide)
 

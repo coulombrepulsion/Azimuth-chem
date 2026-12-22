@@ -8,6 +8,7 @@
 
 - `azimuth/activities.py` — Long work of the program that goes on behind a window put away — one sign for all of it.
 - `azimuth/app.py` — The main window of «Азимут» (Studio): the left panel, the File menus, the pages of the modules and the settings.
+- `azimuth/app_events.py` — One event filter of the application for all that listen to the events of every widget.
 - `azimuth/app_files.py` — Saving and opening in Azimuth: a text, the project (Ctrl+S, «Сохранить как…»), the recent files of each kind, opening a molecule or a project. Methods of Studio (self is the window), kept here to make app.py shorter.
 - `azimuth/app_menus.py` — The menu bar of Azimuth: «Файл», «Правка», «Вид», «Структура», «Расчёт», «Анализ», «Справка» and their items. build_menus is a method of Studio (self is the window), kept here to make app.py shorter.
 - `azimuth/app_style.py` — The style sheets of Azimuth: STYLE (light) and DARK_STYLE (dark), with the paths of the pictures of the arrows, the check mark and the closing cross put in. theme_extra(dark) — the part made at run time; theme_style_sheet() — both themes…

@@ -61,6 +61,8 @@ class _Filter(QObject):
 
 def install(app):
     if getattr(app, '_azimuth_tooltips', None) is None:
+        from azimuth import app_events
+
         app._azimuth_tooltips = _Filter(app)
-        app.installEventFilter(app._azimuth_tooltips)
+        app_events.listen(app, app._azimuth_tooltips, (QEvent.Type.ToolTip,))
     return app._azimuth_tooltips

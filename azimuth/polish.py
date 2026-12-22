@@ -496,8 +496,10 @@ def install(app):
     for child in app.children():
         if isinstance(child, Polisher):
             return child
+    from azimuth import app_events
+
     polisher = Polisher(app)
-    app.installEventFilter(polisher)
+    app_events.listen(app, polisher, WANTED)
     app.applicationStateChanged.connect(polisher.came_back)
     return polisher
 
@@ -525,10 +527,12 @@ def uninstall(app):
     """The filter taken off the application (True if there was one). The tests that install it take it off again: left
     on, it watched every event of the next test files too, and the language switch of the Atlas (tests/hub/test_hub.py,
     after test_gui.py) ended in a segmentation fault — the full run only, the file alone passed."""
+    from azimuth import app_events
+
     found = False
     for child in list(app.children()):
         if isinstance(child, Polisher):
-            app.removeEventFilter(child)
+            app_events.unlisten(child)
             child.setParent(None)
             child.deleteLater()
             found = True

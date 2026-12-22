@@ -146,3 +146,20 @@ def test_an_interactive_table_is_as_wide_as_its_panel_and_its_edge_is_not_taken(
     QApplication.processEvents()
     assert [header.sectionSize(c) for c in range(3)] == widths  # the right edge of the table is not dragged
     table.close()
+
+
+def test_the_last_events_of_a_deleted_table_are_let_through(app):
+    # the header goes before the filter of its columns: «already deleted» was raised there, and surfaced elsewhere
+    import shiboken6
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QHeaderView, QTableWidget
+
+    from azimuth.table_columns import _Table
+
+    table = QTableWidget(1, 2)
+    header = table.horizontalHeader()
+    columns = _Table(header, [QHeaderView.ResizeMode.Interactive] * 2)
+    columns.setParent(None)  # outlives the header here
+    shiboken6.delete(table)
+    for kind in (QEvent.Type.Resize, QEvent.Type.Hide, QEvent.Type.MouseMove):
+        assert columns.eventFilter(None, QEvent(kind)) is False

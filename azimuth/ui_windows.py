@@ -244,8 +244,10 @@ class DialogCentre:
                         pass
                 return False
 
+        from azimuth import app_events
+
         cls._filter = _Filter(app)
-        app.installEventFilter(cls._filter)
+        app_events.listen(app, cls._filter, (QEvent.Type.Show,))
         return cls._filter
 
 

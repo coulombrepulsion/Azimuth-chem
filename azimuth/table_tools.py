@@ -287,6 +287,8 @@ def install(app):
     global _installer
     if app is None or _installer is not None:
         return False
+    from azimuth import app_events
+
     _installer = _Installer(app)
-    app.installEventFilter(_installer)
+    app_events.listen(app, _installer, (QEvent.Type.Polish,))
     return True

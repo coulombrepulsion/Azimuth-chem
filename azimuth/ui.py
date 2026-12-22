@@ -313,8 +313,10 @@ class _MenuRounding:
                     rounded(watched)
                 return False
 
+        from azimuth import app_events
+
         cls.filter = Rounding(app)
-        app.installEventFilter(cls.filter)
+        app_events.listen(app, cls.filter, (QEvent.Type.Polish,))
         return True
 
 
