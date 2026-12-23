@@ -90,3 +90,30 @@ def test_search_of_rdkit_where_it_is():
     assert rows[reference].values[series.SIMILARITY] == 1.0 and rows[reference].values[series.MATCHES] == 1
     with pytest.raises(ValueError, match='образец'):
         descriptors.search(python, molecules[:2], smarts='c1ccc(')
+
+
+def test_the_area_open_to_the_solvent(tmp_path):
+    from dataclasses import replace
+
+    from modules.compass.chemistry import molecular_size
+
+    project = project_of(tmp_path)
+    rows = series.rows(project)
+    with pytest.raises(ValueError):
+        series.select(rows, 'SASA < 500')  # not counted yet
+    with pytest.raises(InterruptedError):
+        series.add_surface(rows, lambda done, total: done < 1)
+    assert series.SASA not in rows[0].values
+    assert series.add_surface(rows) == []
+    water = round(molecular_size.area(WATER, 1.4), 1)
+    assert rows[0].values[series.SASA] == water and series.SASA in series.columns(rows)
+    assert [r.name for r in series.select(rows, f'SASA <= {water}')] == ['вода 1', 'вода 2']
+    # read again: kept for the same geometry, dropped for another one
+    again = series.rows(project)
+    moved = again[1].molecule
+    again[1].molecule = replace(moved, atoms=(replace(moved.atoms[0], z=0.5), *moved.atoms[1:]))
+    again[1].values.pop(series.SASA, None)
+    rows[1].values[series.LOGP] = 1.0
+    series.carry(rows, again)
+    assert again[0].values[series.SASA] == water and series.SASA not in again[1].values
+    assert again[1].values[series.LOGP] == 1.0

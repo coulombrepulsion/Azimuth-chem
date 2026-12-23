@@ -16,8 +16,8 @@ found, the similarity to one of them — sorted, filtered by conditions, as CSV.
     title or a short name (ALIASES), case not minded; a row without the value does not pass; numbers with a comma too.
 §4 SPECIFICATION
     Row(ident, name, molecule, charge, values {column: value}); rows(project) -> [Row]; columns(rows) -> [title];
-    add_descriptors(rows, found), add_search(rows, found) — the results of descriptors.search; select(rows, text) ->
-    [Row] (ValueError: a condition not understood); csv_text(rows, columns) -> text; number(value) -> float | None.
+    add_descriptors(rows, found), add_search(rows, found) — the results of descriptors.search; add_surface(rows,
+    step=None) — SASA; carry(old, new) — the computed values kept by a refresh; select(rows, text) -> [Row] (ValueError: a condition not understood); csv_text(rows, columns) -> text; number(value) -> float | None.
 §7 TESTS tests/compass/test_series.py.
 """
 
@@ -32,13 +32,13 @@ NAME, FORMULA, MASS, ATOMS, CHARGE = 'Название', 'Формула', 'M, �
 ENERGY, GIBBS, DELTA, METHOD = 'E, Eh', 'G, Eh', 'ΔE, ккал/моль', 'Метод'
 LOGP, TPSA, DONORS, ACCEPTORS, ROTATABLE, LIPINSKI = 'logP', 'TPSA, Å²', 'Доноры H', 'Акцепторы H', 'Вращ. связи', \
     'Нарушений Липинского'
-MATCHES, SIMILARITY, SMILES = 'Подструктура', 'Сходство', 'SMILES'
+MATCHES, SIMILARITY, SMILES, SASA = 'Подструктура', 'Сходство', 'SMILES', 'SASA, Å²'
 COLUMNS = (NAME, FORMULA, MASS, ATOMS, CHARGE, ENERGY, GIBBS, DELTA, METHOD)
-COMPUTED = (LOGP, TPSA, DONORS, ACCEPTORS, ROTATABLE, LIPINSKI, MATCHES, SIMILARITY, SMILES)
+COMPUTED = (LOGP, TPSA, DONORS, ACCEPTORS, ROTATABLE, LIPINSKI, SASA, MATCHES, SIMILARITY, SMILES)
 ALIASES = {'name': NAME, 'название': NAME, 'formula': FORMULA, 'формула': FORMULA, 'm': MASS, 'mw': MASS,
            'масса': MASS, 'атомов': ATOMS, 'atoms': ATOMS, 'charge': CHARGE, 'заряд': CHARGE, 'e': ENERGY,
            'energy': ENERGY, 'энергия': ENERGY, 'g': GIBBS, 'de': DELTA, 'δe': DELTA, 'dE': DELTA, 'method': METHOD,
-           'метод': METHOD, 'logp': LOGP, 'tpsa': TPSA, 'hbd': DONORS, 'доноры': DONORS, 'hba': ACCEPTORS,
+           'метод': METHOD, 'logp': LOGP, 'tpsa': TPSA, 'sasa': SASA, 'hbd': DONORS, 'доноры': DONORS, 'hba': ACCEPTORS,
            'акцепторы': ACCEPTORS, 'rotb': ROTATABLE, 'вращ': ROTATABLE, 'lipinski': LIPINSKI, 'липинский': LIPINSKI,
            'substructure': MATCHES, 'подструктура': MATCHES, 'similarity': SIMILARITY, 'сходство': SIMILARITY,
            'tanimoto': SIMILARITY, 'smiles': SMILES}
@@ -129,6 +129,35 @@ def add_descriptors(rows_, found):
             continue
         row.values.update({LOGP: round(d.logp, 2), TPSA: round(d.tpsa, 1), DONORS: d.donors,
                            ACCEPTORS: d.acceptors, ROTATABLE: d.rotatable, LIPINSKI: len(lipinski(d))})
+
+
+def add_surface(rows_, step=None):
+    """SASA (molecular_size.py, the probe of water) of the structure of every row; step(done, total) -> False stops
+    (InterruptedError, nothing written). -> the elements without a radius of their own."""
+    from modules.compass.chemistry import molecular_size
+
+    found, unknown = [], []
+    for k, row in enumerate(rows_):
+        if step is not None and not step(k, len(rows_)):
+            raise InterruptedError('cancelled')
+        if any(a.symbol != 'X' for a in row.molecule.atoms):
+            found.append((row, round(molecular_size.area(row.molecule, molecular_size.WATER), 1)))
+            unknown += [s for s in molecular_size.missing(row.molecule) if s not in unknown]
+    for row, value in found:
+        row.values[SASA] = value
+    return unknown
+
+
+def carry(old, new):
+    """The computed values of the rows before (old) for the same molecules read again; SASA — only of the same
+    geometry: an optimization adopted since then changed it."""
+    before = {r.ident: r for r in old}
+    for row in new:
+        known = before.get(row.ident)
+        if known is None:
+            continue
+        same = known.molecule.atoms == row.molecule.atoms
+        row.values.update({k: v for k, v in known.values.items() if k in COMPUTED and (k != SASA or same)})
 
 
 def add_search(rows_, found):

@@ -38,6 +38,10 @@ def test_the_table_of_a_series(window, tmp_path, monkeypatch):
     box.table.sortItems(2)  # by mass, as numbers
     masses = [series.number(box.table.item(r, 2).text()) for r in range(box.table.rowCount())]
     assert masses == sorted(masses)
+    assert box.surface() == [] and series.SASA in box.order  # the area open to the solvent
+    box.filter.setText('SASA < 400')
+    assert 0 < box.table.rowCount() < 39
+    box.filter.setText('')
     row = box.open_row(0)
     assert window.molecule.formula == row.molecule.formula
     python = embed3d.find_python(None)

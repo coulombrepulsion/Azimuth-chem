@@ -182,7 +182,9 @@ class SeriesWindow(QDialog):
         self.search_button = QPushButton(tr('Найти'))
         self.similar_button = QPushButton(tr('Похожие на выбранную'))
         self.descriptors_button = QPushButton(tr('Дескрипторы (RDKit)'))
-        for b in (self.search_button, self.similar_button, self.descriptors_button):
+        self.surface_button = QPushButton('SASA')
+        self.surface_button.setToolTip(tr('Площадь, доступная растворителю (зонд 1,4 Å), по геометрии каждой молекулы'))
+        for b in (self.search_button, self.similar_button, self.descriptors_button, self.surface_button):
             line.addWidget(b)
         lay.addLayout(line)
         split = QSplitter(Qt.Orientation.Vertical)
@@ -223,6 +225,7 @@ class SeriesWindow(QDialog):
         self.pattern.returnPressed.connect(lambda: self.search())
         self.similar_button.clicked.connect(lambda: self.search(similar=True))
         self.descriptors_button.clicked.connect(lambda: self.search(pattern=False))
+        self.surface_button.clicked.connect(lambda: self.surface())
         self.table.cellDoubleClicked.connect(lambda r, c: self.open_row(r))
         self.table.itemSelectionChanged.connect(self.update_plot)
         self.x_axis.currentIndexChanged.connect(self.update_plot)
@@ -242,13 +245,12 @@ class SeriesWindow(QDialog):
 
         try:
             project = Project.view(self.path)
-            computed = {r.ident: {k: v for k, v in r.values.items() if k in series.COMPUTED} for r in self.rows}
-            self.rows = series.rows(project)
+            fresh = series.rows(project)
         except (OSError, ValueError) as exc:
             self.note.setText(tr('Проект не читается: {}').format(exc))
             return
-        for row in self.rows:
-            row.values.update(computed.get(row.ident, {}))
+        series.carry(self.rows, fresh)
+        self.rows = fresh
         self.apply_filter()
 
     def apply_filter(self):
@@ -357,6 +359,24 @@ class SeriesWindow(QDialog):
             self.table.sortItems(self.order.index(series.SIMILARITY), Qt.SortOrder.DescendingOrder)
         self.note.setText(' '.join(said) or tr('Дескрипторы посчитаны.'))
         return found
+
+    def surface(self):
+        """The column SASA: of every molecule of the table, in a thread (≈0.1 s for 100 atoms)."""
+        from azimuth.tasks import run_waiting
+
+        if not self.rows:
+            return None
+        try:
+            unknown = run_waiting(self, tr('SASA: {} молекул…').format(len(self.rows)),
+                                  lambda step: series.add_surface(self.rows, step))
+        except InterruptedError:
+            return None
+        self.apply_filter()
+        said = tr('SASA посчитана: зонд 1,4 Å, геометрия — из проекта.')
+        if unknown:
+            said += ' ' + tr('Радиуса нет, взято 1,8 Å: {}.').format(', '.join(unknown))
+        self.note.setText(said)
+        return unknown
 
     # -- the plot, opening, CSV ----------------------------------------------------------------------------------------
     def update_plot(self):

@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.389.0 — 23 December 2026
+
+### Compass
+
+- ### 0.389.0 — How open an atom is to the solvent
+
+«Tools → Volume and surface area…» shows the area open to the solvent (SASA) for every atom and in per cent: how much of a metal its ligands close is seen. The radius of the probe can be changed. The table of compounds has a SASA column. The lanthanides, the actinides and the other metals absent from Bondi have the radii of Alvarez, so the volume and the area of such complexes have changed.
+
 ## 0.388.2 — 23 December 2026
 
 ### Program

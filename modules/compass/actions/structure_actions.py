@@ -55,6 +55,7 @@ from modules.compass.actions import structure_editing as _editing
 from modules.compass.actions import structure_measures as _measures
 from modules.compass.actions import selection_dialog as _rules
 from modules.compass.actions import series_window as _series
+from modules.compass.actions import size_window as _size
 from modules.compass.actions import protonation_dialog as _ph
 
 
@@ -286,7 +287,7 @@ class StructureTool:
         make('internal', 'Таблица внутренних координат…', self.show_internal_coordinates,
              tip='Все длины связей, валентные и двугранные углы; сохранить CSV')
         make('size', 'Объём и площадь поверхности…', self.show_molecular_size,
-             tip='Ван-дер-ваальсов объём, площадь поверхности и доступная растворителю площадь')
+             tip='Ван-дер-ваальсов объём, площадь поверхности, доступная растворителю площадь — всей молекулы и по атомам')
         make('bond_lengths', 'Длины связей по CSD…', self.show_bond_lengths,
              tip='Длины связей против средних по кристаллам (CSD); необычные выделяются')
         make('invert_centre', 'Обратить стереоцентр', lambda: self.invert_centre(),
@@ -712,7 +713,7 @@ class StructureTool:
     save_internal_csv = _measures.save_internal_csv
     show_internal_coordinates = _measures.show_internal_coordinates
     molecular_size_text = _measures.molecular_size_text
-    show_molecular_size = _measures.show_molecular_size
+    show_molecular_size = _size.show_molecular_size
     show_descriptors = _measures.show_descriptors
     show_bond_lengths = _measures.show_bond_lengths
     show_stereo = _measures.show_stereo

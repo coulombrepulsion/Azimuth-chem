@@ -356,24 +356,10 @@ def show_internal_coordinates(self):
 
 
 def molecular_size_text(self):
+    from modules.compass.actions.size_window import text_of
     from modules.compass.chemistry import molecular_size as ms
 
-    s = ms.size(self.w.molecule)
-    return '\n'.join([
-        tr('Ван-дер-ваальсов объём: ') + f'{s["volume"]:.1f} Å³',
-        tr('Площадь ван-дер-ваальсовой поверхности: ') + f'{s["area"]:.1f} Å²',
-        tr('Площадь, доступная растворителю (зонд 1,4 Å): ') + f'{s["sasa"]:.1f} Å²',
-        tr('Эффективный диаметр (шар того же объёма): ') + f'{s["diameter"]:.2f} Å', '',
-        tr('Радиусы Ван-дер-Ваальса — Бонди (1964); объём — по сетке 0,1 Å, площади — 960 точек на атом '
-           '(Шрейк — Рапли).')])
-
-
-def show_molecular_size(self):
-    if not self.w.molecule.atoms:
-        return None
-    text = self.molecular_size_text()
-    self._report(tr('Объём и площадь поверхности'), text)
-    return text
+    return text_of(self.w.molecule, ms.size(self.w.molecule), ms.WATER)
 
 
 def show_bond_lengths(self):

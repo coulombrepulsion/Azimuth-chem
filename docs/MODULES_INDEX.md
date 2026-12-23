@@ -227,6 +227,7 @@
 - `modules/compass/actions/series_window.py` — «Инструменты → Таблица соединений проекта…» (0.329.0): the molecules of the project as rows (series.py) — sorted by a click on a column, filtered by conditions, searched by a substructure (SMARTS) and by similarity, with the descriptors …
 - `modules/compass/actions/setting_window.py` — «Кристалл → Установка ячейки…»: the cell of the crystal in another setting of its group or as the reduced cell (crystal_setting) — the crystal shown again in the cell chosen.
 - `modules/compass/actions/shell_window.py` — «Кристалл → Молекулярная оболочка…»: a molecule of the crystal and all the molecules near it (crystal_shell), as «Molecular Shell» of Mercury.
+- `modules/compass/actions/size_window.py` — «Инструменты → Объём и площадь поверхности…»: the volume and the areas of the molecule, and the area open to the solvent atom by atom — how much of a metal its ligands leave open (molecular_size.py).
 - `modules/compass/actions/sketch_window.py` — «Построить → Двумерный редактор формул…» of Compass (0.341.0): a skeletal formula drawn on the plane, raised into a 3D structure of a tab and saved as a picture.
 - `modules/compass/actions/structure_actions.py` — Compass: the actions of the Chemcraft-like menus that Compass did not have.
 - `modules/compass/actions/structure_editing.py` — Changes of the content of a structure in Compass: «Проверить структуру…», the solvent round it, the isotopes, a proton added, removed or moved. Methods of StructureTool (self is the tool; the window only through its port self.w), kept he…

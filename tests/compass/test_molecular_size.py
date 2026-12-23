@@ -33,3 +33,28 @@ def test_dummy_atoms_and_unknown_elements():
     water_x = read_xyz('4\n\nO 0 0 0\nH 0.96 0 0\nH -0.24 0.93 0\nX 0 0 5')
     assert ms.size(water_x, 0.1)['atoms'] == 3
     assert ms.radius('Og') == ms.DEFAULT and ms.radius('C') == 1.70
+
+
+def test_the_areas_of_the_atoms():
+    # He in the middle of a cube of eight Ar 2 Å away: a probe reaches it nowhere; the parts sum to the whole
+    d = 2 / 3 ** 0.5
+    corners = [(x, y, z) for x in (-d, d) for y in (-d, d) for z in (-d, d)]
+    cage = read_xyz('10\n\nX 0 0 9\nHe 0 0 0\n' + '\n'.join(f'Ar {x} {y} {z}' for x, y, z in corners))
+    areas = ms.atom_areas(cage)
+    assert [a.index for a in areas] == list(range(1, 10))  # the numbers in the molecule, X left out
+    assert areas[0].symbol == 'He' and areas[0].area == 0 and areas[0].share == 0
+    assert sum(a.area for a in areas) == pytest.approx(ms.area(cage, ms.WATER))
+    # two Ar: each loses the cap 2πRh, R = r + probe, h = R − d/2 — a share of h / 2R
+    pair = ms.atom_areas(read_xyz('2\n\nAr 0 0 0\nAr 2.5 0 0'), points=4000)
+    grown = 1.88 + 1.4
+    assert pair[0].share == pytest.approx(1 - (grown - 1.25) / (2 * grown), abs=0.003)
+    # a larger probe finds less of a hollow open
+    assert ms.atom_areas(cage, 3.0)[1].share <= ms.atom_areas(cage, 1.4)[1].share
+
+
+def test_the_radii_of_the_metals():
+    # Alvarez, Dalton Trans. 2013, 42, 8617, Table 1
+    assert [ms.radius(s) for s in ('Eu', 'Gd', 'Am', 'U', 'Cs', 'Fe')] == [2.87, 2.83, 2.83, 2.71, 3.48, 2.44]
+    assert ms.radius('Zn') == 1.39 and 'Eu' not in ms.BONDI  # Bondi's kept where he has one; the drawing — his alone
+    odd = read_xyz('4\n\nPm 0 0 0\nCf 5 0 0\nC 9 0 0\nX 1 1 1')
+    assert ms.missing(odd) == ['Pm'] and ms.rough(odd) == ['Cf']

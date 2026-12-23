@@ -687,3 +687,29 @@ def test_a_stereocentre_turned_over_from_its_menu(window, app, monkeypatch):
     assert said and said[-1].startswith('C2: S → R.') and '⚠' not in said[-1]
     window.viewer.set_selection([0, 1])
     assert window.structure_tool.invert_centre() is None and said[-1] == 'Выделите один стереоцентр.'
+
+
+def test_the_open_area_of_the_atoms(window, app, tmp_path):
+    # «Инструменты → Объём и площадь поверхности…»: the area atom by atom, the probe, the selection both ways
+    from azimuth.core import read_xyz
+
+    window.load_molecule(read_xyz('4\nпероксид\nO 0 0 0\nO 1.45 0 0\nH -0.32 0.94 0\nH 1.77 0 0.94'), record=False)
+    box = window.structure_tool.show_molecular_size()
+    assert box.table.rowCount() == 4 and 'зонд 1,4 Å' in box.summary.text()
+    whole = box.size['sasa']
+    window.viewer.set_selection([0, 2])  # picked on the model
+    assert box.chosen() == [0, 2] and 'Выбрано атомов: 2' in box.total.text()
+    box.table.clearSelection()
+    row = next(r for r in range(4) if box.table.item(r, 0).text() == 'O2')
+    box.table.selectRow(row)
+    assert list(window.viewer.selected) == [1]  # and in the table
+    volume = box.size['volume']
+    box.probe.setValue(2.0)
+    assert box.size['sasa'] > whole and box.size['volume'] == volume and box.chosen() == [1]
+    lines = box.save_csv(tmp_path / 'sasa').read_text(encoding='utf-8').splitlines()
+    assert lines[0].startswith('atom,element') and lines[2].startswith('2,O,1.52,2,') and len(lines) == 5
+    window.load_molecule(read_xyz('2\nпара\nPm 0 0 0\nAm 3 0 0'), record=False)
+    assert box.follow() or box.table.rowCount() == 2
+    assert 'взято 1,8 Å: Pm' in box.summary.text()
+    assert window.structure_tool.show_molecular_size() is box  # one window
+    box.close()
