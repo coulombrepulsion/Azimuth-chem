@@ -17,6 +17,7 @@
 - `azimuth/button_icons.py` — Icons of the text buttons of the program.
 - `azimuth/bytecode_cache.py` — The compiled code of Azimuth kept between starts, outside the folder of the program.
 - `azimuth/character_tables.py` — Character tables of the point groups with real characters, the coordinates x, y, z and the rotations Rx, Ry, Rz of their irreducible representations, and the reduction of a representation — «Справочник → Таблицы характеров».
+- `azimuth/cloud_files.py` — Files whose content is only in the cloud: fetched in a thread, the window alive.
 - `azimuth/compass_glyph.py` — The compass of the icon of the program, for the signs of waiting. Oracle: assets/app-icon/glyph.svg (from SMALL_BELOW px up) and glyph-small.svg (smaller) — read off their lines and paths: the ring, the divisions, the meridian, the arc o…
 - `azimuth/consoles.py` — No console windows on Windows for the programs Azimuth starts.
 - `azimuth/controls.py` — Press for a discrete step; hold for smaller timed increments.

@@ -156,3 +156,4 @@ modules/compass/view/quill_hint.py — Квил с облачком-подска
 docs/art/QUAIL_ATLAS_ART.md — задание на картинки Квил для новых тем Атласа (0.64.7).
 docs/features/MULTIWFN.md — план анализа волновой функции в Multiwfn (0.70; ещё не начато).
 azimuth/app_events.py — один фильтр событий приложения вместо восьми на Python (0.388.1): listen(app, listener, kinds) — слушатель получает только свои виды событий, последний спрашивается первым; unlisten.
+azimuth/cloud_files.py — файлы, содержимое которых только в облаке (iCloud Drive, OneDrive; 0.388.2): offloaded, any_offloaded, fetch, bring(window, paths) — скачать в потоке, окно живёт.

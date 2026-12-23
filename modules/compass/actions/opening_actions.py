@@ -390,10 +390,14 @@ class OpeningTool:
         XYZ with several frames → the optimization drawer of Compass."""
         from modules.compass.chemistry import formats
 
+        from azimuth import cloud_files, projects
         from azimuth.tasks import held
 
         if held():  # a work goes on in this document (azimuth.tasks.run_waiting)
             return None
+        # the kind of a file is told by its text, read below in the window
+        if not cloud_files.bring(self.w.widget, projects.own_files(path) if Path(path).suffix == '.qcc' else [path]):
+            return None  # Esc
         if Path(path).name == 'batch.json':
             return self.w.batch_tool.show_saved_batches(Path(path).parent)
         if self.w.has('open_output_in_its_project') and self.w.open_output_in_its_project(path):

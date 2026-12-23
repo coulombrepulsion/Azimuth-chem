@@ -69,6 +69,49 @@ def stamp(path):
     return key + ((project_store.generation(database),) if database.is_file() else (None,))
 
 
+def _trial(output):
+    """What an output that gave nothing was read with: this version and the files beside it (the time of the folder)."""
+    from azimuth import __version__
+
+    return [__version__, Path(output).parent.stat().st_mtime_ns]
+
+
+def read_before(attempt, stamp, output):
+    if attempt.get('stamp') != stamp:
+        return False
+    return bool(attempt.get('usable')) or attempt.get('tried') == _trial(output)
+
+
+def own_files(path):
+    """The files of the project itself, read by the window at every look at it (Project.view)."""
+    path = Path(path)
+    if path.is_dir():
+        path /= MANIFEST
+    return [path, path.parent / project_store.DATABASE]
+
+
+def reading_needed(path):
+    """Whether refresh(path) has files to read that may take long: an output not read yet, or a file of the project whose
+    content is in the cloud. The window then does it in a thread (project_actions.open_research_project)."""
+    from azimuth.cloud_files import offloaded
+
+    project = Project.view(path)
+    if any(offloaded(project.absolute(folder) / batch.FILE) for folder in project.data['batches']):
+        return True
+    for entry in project.molecules:
+        for attempt in entry['attempts']:
+            if not attempt.get('output') or attempt['state'] not in ('done', 'running', 'sent', 'waiting'):
+                continue
+            output = project.absolute(attempt['output'])
+            try:
+                stat = output.stat()
+            except OSError:
+                continue
+            if attempt['state'] != 'done' or not read_before(attempt, [stat.st_size, stat.st_mtime_ns], output):
+                return True
+    return False
+
+
 @contextmanager
 def edit(path):
     key = str(Path(path).resolve())
@@ -275,7 +318,8 @@ class Project:
             stamp = [stat.st_size, stat.st_mtime_ns]
         # an output read before is not read again — unless it gave nothing then: an older version may not have read it
         # (the feedback of 2026-11-18: an xtb run of methane stayed «геометрия не прочитана» for good, Spectrum empty)
-        cached = stamp is not None and attempt.get('stamp') == stamp and bool(attempt.get('usable'))
+        # — once by each version, and again when files came into its folder (a geometry fetched after the output)
+        cached = stamp is not None and read_before(attempt, stamp, output)
         if not cached:
             attempt['usable'] = False
         if stamp is not None and not cached:
@@ -290,6 +334,10 @@ class Project:
             if geometry is not None:
                 attempt.update(usable=True, geometry=batch._molecule_dict(geometry), energy=energy, gibbs=gibbs, heat=heat)
                 self.adopt_geometry(entry, attempt, geometry, kind, text)
+            if attempt['usable']:
+                attempt.pop('tried', None)
+            else:
+                attempt['tried'] = _trial(output)
         attempt['stamp'] = stamp
         entry['current'] = current_of(entry)
         return attempt
@@ -912,8 +960,10 @@ def sync(queue):
             project.sync_queue(queue)
 
 
-def refresh(path):
+def refresh(path, step=None):
     """Refresh completed/pending queue records after reopening. No server contact or task submission.
+    step(done, total) -> False asks to stop (azimuth.tasks.run_waiting): InterruptedError, the records of single jobs as
+    they were.
     A queue that is unreadable or linked to another project is skipped (its folder is named in .skipped) — one bad
     queue must not keep the whole project closed."""
     project = Project.load(path)
@@ -936,8 +986,13 @@ def refresh(path):
     from modules.sextant import runner
 
     with edit(path) as project:
+        total = sum(len(entry['attempts']) for entry in project.molecules)
+        done = 0
         for entry in project.molecules:
             for attempt in entry['attempts']:
+                if step is not None and not step(done, total):
+                    raise InterruptedError('the opening of the project was cancelled')
+                done += 1
                 if attempt.get('batch') or not attempt.get('output'):
                     continue
                 state = attempt['state']

@@ -201,8 +201,10 @@ class ProjectActions(ProjectNavigation):
         if held():  # a work goes on in this document (azimuth.tasks.run_waiting)
             return None
         try:
-            from azimuth import crystal_projects
+            from azimuth import cloud_files, crystal_projects
 
+            if not cloud_files.bring(self, projects.own_files(path)):
+                return None  # Esc
             if crystal_projects.is_crystal(path):  # a crystal project — its tab of «Кристалл»
                 target = Path(path) / projects.MANIFEST if Path(path).is_dir() else Path(path)
                 if target.resolve() not in self.project_sessions:
@@ -213,7 +215,16 @@ class ProjectActions(ProjectNavigation):
                 return projects.Project.view(target)
             if self.research_path():
                 self.save_research_project()
-            project = projects.refresh(path)
+            if projects.reading_needed(path):  # in a thread: a file in iCloud took seconds, the window stood
+                from azimuth.tasks import run_waiting
+
+                try:
+                    project = run_waiting(self, tr('Читаю расчёты проекта…'),
+                                          lambda step: projects.refresh(path, step), alone=False)
+                except InterruptedError:  # Esc: the project is not opened, nothing to report
+                    return None
+            else:
+                project = projects.refresh(path)
             self._research_path = project.path
             self.register_project_tab(project.path)
             if getattr(project, 'skipped', None):

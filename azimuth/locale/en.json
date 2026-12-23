@@ -1265,6 +1265,8 @@
  "Установка уже идёт.": "The installation is already running.",
  "Ставлю программы для расчёта… (лог — .tools/install.log)": "Installing the calculation programs… (log: .tools/install.log)",
  "Программы для расчёта установлены.": "The calculation programs are installed.",
+  "Читаю расчёты проекта…": "Reading the calculations of the project…",
+  "Файлы скачиваются из облака…": "The files are being fetched from the cloud…",
   "Нужен интернет; права администратора не нужны. О каждой программе — «?».": "An internet connection is needed; no administrator rights are needed. About each program — «?».",
   "xtb, MOPAC, CREST и MPI вместе — около 30 МБ загрузки и 75 МБ на диске; первая установка ещё скачивает менеджер пакетов micromamba (7 МБ). Права администратора не нужны, настройки терминала не меняются.": "xtb, MOPAC, CREST and MPI together are about 30 MB to download and 75 MB on disk; the first installation also downloads the package manager micromamba (7 MB). No administrator rights are needed, and the settings of the terminal do not change.",
   "С conda-forge в папку программы ({}).": "From conda-forge into the folder of the program ({}).",

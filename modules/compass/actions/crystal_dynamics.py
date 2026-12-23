@@ -74,6 +74,8 @@ def _block(studio):
 
 def show_modes(studio, quiet=False, project=None):
     """quiet — at the opening of a project: the modes loaded into the drawer without a word, the drawer not opened."""
+    from azimuth import cloud_files
+    from azimuth.tasks import run_waiting
     from modules.compass.chemistry import crystal_model_map
 
     original, _ = _block(studio)
@@ -86,7 +88,11 @@ def show_modes(studio, quiet=False, project=None):
                          '«Частоты (точка Γ)» (лучше после оптимизации).'), 9000)
         return None
     try:
-        atoms, modes, computed_rows = read_modes(run)
+        if cloud_files.any_offloaded([run.folder]):
+            atoms, modes, computed_rows = run_waiting(studio, tr('Читаю расчёты проекта…'),
+                                                      lambda step: read_modes(run), alone=False)
+        else:
+            atoms, modes, computed_rows = read_modes(run)
     except (OSError, ValueError, TypeError) as exc:
         if not quiet:
             studio.error(exc)

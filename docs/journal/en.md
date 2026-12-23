@@ -1,5 +1,13 @@
 # What’s new — Quail’s notes
 
+## 0.388.2 — 23 December 2026
+
+### Program
+
+- ### 0.388.2 — Projects open without stopping the window
+
+When the results of a project are not read yet or its files are in iCloud, the program reads them in the background: the window answers, the share left is shown below, Esc cancels the opening.
+
 ## 0.388.1 — 22 December 2026
 
 ### Program

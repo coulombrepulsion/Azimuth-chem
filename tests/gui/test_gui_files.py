@@ -829,3 +829,45 @@ def test_structure_chosen_in_the_list_keeps_its_charge(window, app, tmp_path):
     assert window.molecule.formula == 'Cl' and window.charge.value() == -1
     window.project_molecules.setCurrentRow(0)
     assert window.molecule.formula == 'H2O' and window.charge.value() == 0
+
+
+def test_a_project_with_results_to_read_opens_while_the_window_lives(window, app, tmp_path, monkeypatch):
+    # an output whose content was in iCloud held the window for 2.6 s: the results of a project are read in a thread
+    import threading
+    import time
+
+    from PySide6.QtCore import QTimer
+
+    from azimuth import projects
+    from azimuth.core import Calculation
+    from modules.sextant import batch
+
+    project = projects.Project.create(tmp_path / 'P')
+    molecule = read_xyz('3\n\nO 0 0 0.117\nH 0 0.757 -0.471\nH 0 -0.757 -0.471\n')
+    entry = project.add(molecule, Calculation(), 'orca', name='W')
+    folder = project.root / 'calculations' / 'run'
+    folder.mkdir()
+    output = folder / 'w.out'
+    output.write_text('x', encoding='utf-8')
+    project.record(entry['id'], 'a1', molecule, Calculation(), 'orca', 'done', folder, output)
+    project.save()
+    output.write_text('a longer output', encoding='utf-8')  # not read yet
+    where, ticks = [], []
+
+    def slow(kind, text, path=None):
+        where.append(threading.current_thread())
+        time.sleep(0.4)
+        return None, None, None, None
+
+    monkeypatch.setattr(batch, 'result_of', slow)
+    timer = QTimer()
+    timer.setInterval(20)
+    timer.timeout.connect(lambda: ticks.append(1) if where else None)
+    timer.start()
+    opened = window.open_research_project(project.path)
+    timer.stop()
+    assert opened is not None and window.research_path() == project.path
+    assert len(where) == 1 and where[0] is not threading.main_thread() and len(ticks) > 3
+    # everything read: at once, no thread
+    monkeypatch.setattr('azimuth.tasks.run_waiting', lambda *a, **k: pytest.fail('nothing to wait for'))
+    assert not projects.reading_needed(project.path)

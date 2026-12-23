@@ -246,7 +246,8 @@ class ProjectCrystals:
         """A project of a crystal opened — the steps of its last optimization (crystal_steps. project_steps: CP2K or
         Quantum ESPRESSO, its supercell read back from its first step) in the panel of the steps of its tab, as after
         the run; «Взять эту геометрию» gives the optimized cell of the file. False without steps."""
-        from azimuth import crystal_projects
+        from azimuth import cloud_files, crystal_projects
+        from azimuth.tasks import run_waiting
         from modules.compass.chemistry import crystal_steps
 
         shown = getattr(self, 'crystal', None)  # (the crystal of the file, the block, …)
@@ -254,7 +255,14 @@ class ProjectCrystals:
         if crystal is None or not hasattr(self, 'trajectory_tool'):
             return False
         try:
-            steps, folder = crystal_steps.project_steps(target, crystal, crystal_projects.title(target))
+            def read(step=None):
+                return crystal_steps.project_steps(target, crystal, crystal_projects.title(target))
+
+            if cloud_files.any_offloaded(Path(target).parent / str(run.get('folder', ''))
+                                         for run in crystal_projects.info(target).get('runs') or []):
+                steps, folder = run_waiting(self, tr('Читаю расчёты проекта…'), read, alone=False)
+            else:
+                steps, folder = read()
         except (OSError, ValueError, KeyError):
             return False
         if not steps:

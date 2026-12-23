@@ -401,3 +401,43 @@ def test_every_calculation_of_a_project_on_a_server_is_taken_up():
     # a queue going on on the server: none is taken up, they wait in the history
     queued = _Watcher(queue=True)
     assert queued.watch(found) == [] and queued.taken == [] and '3' in queued.said[-1]
+
+
+def test_an_output_that_gives_nothing_is_read_once_by_each_version(tmp_path, monkeypatch):
+    # 6 of 107 calculations of the owner gave no geometry and were read again at every opening of their projects; a new
+    # version reads them again (it may understand them), and so do files that came into the folder
+    import os
+
+    from modules.sextant import batch
+
+    project = projects.Project.create(tmp_path / 'P')
+    entry = project.add(WATER, Calculation(), 'xtb', name='W')
+    folder = project.root / 'calculations' / 'run'
+    folder.mkdir()
+    output = folder / 'w.out'
+    output.write_text('nothing here', encoding='utf-8')
+    reads = []
+    monkeypatch.setattr(batch, 'result_of', lambda *a: reads.append(1) or (None, None, None, None))
+    assert not project.record(entry['id'], 'a1', WATER, Calculation(), 'xtb', 'done', folder, output)['usable']
+    project.save()
+    assert len(reads) == 1 and not projects.reading_needed(project.path)
+    projects.refresh(project.path)
+    assert len(reads) == 1
+    os.utime(folder, (1, 1))  # as when a file is added
+    assert projects.reading_needed(project.path)
+    projects.refresh(project.path)
+    assert len(reads) == 2 and not projects.reading_needed(project.path)
+    monkeypatch.setattr('azimuth.__version__', '99.0.0')
+    assert projects.reading_needed(project.path)
+
+
+def test_the_opening_of_a_project_can_be_cancelled(tmp_path):
+    project = projects.Project.create(tmp_path / 'P')
+    entry = project.add(WATER, Calculation(), 'orca', name='W')
+    project.record(entry['id'], 'a1', WATER, Calculation(), 'orca', 'waiting')
+    project.save()
+    before = projects.Project.load(project.path).data
+    told = []
+    with pytest.raises(InterruptedError):
+        projects.refresh(project.path, lambda done, total: told.append((done, total)) and False)
+    assert told == [(0, 1)] and projects.Project.load(project.path).data == before
